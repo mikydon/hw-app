@@ -4459,9 +4459,10 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
       <div style={{ padding: "0 18px" }}>
       {<InboxPanel open={ib.open} onClose={() => inboxSet({ open: false })}>
         <div data-inbox={inboxKeys.join(" ") || "none"} onClickCapture={e => { if (e.target.closest(INBOX_GO)) setTimeout(() => inboxSet({ open: false }), 0); }}>
-        {has("soc") && <div data-inbox-soc style={{ ...card, padding: 6, marginBottom: 12 }}>{soc.map(n => { const p = n.p || people[n.uid] || { nick: "…" }, fresh = inboxFresh.includes(socId(n)); return (
-          <button type="button" key={socId(n)} data-inbox-msg={n.kind} data-fresh={fresh ? 1 : 0} onClick={() => { sfxTap(); onSoc && onSoc(n); }}
-            style={{ ...btnBase, width: "100%", display: "flex", alignItems: "center", gap: 11, padding: "9px 10px", borderRadius: 14, background: fresh ? `${C.signal}14` : "transparent", textAlign: "left", color: C.chalk }}>
+        {/* Michael, Dec 21, 23:04: every message / request is its own notification, not rows joined in one box */}
+        {has("soc") && <div data-inbox-soc>{soc.map(n => { const p = n.p || people[n.uid] || { nick: "…" }, fresh = inboxFresh.includes(socId(n)); return (
+          <button type="button" key={socId(n)} data-inbox-msg={n.kind} data-fresh={fresh ? 1 : 0} onClick={() => { sfxTap(); onSoc && onSoc(n); }} className="cardIn hitPad"
+            style={{ ...btnBase, ...card, "--hp": "7px", fontWeight: 400, width: "100%", display: "flex", alignItems: "center", gap: 11, padding: "12px 14px", marginBottom: 12, textAlign: "left", color: C.chalk }}>
             <PersonAvatar p={p} size={38} />
             <span style={{ flex: 1, minWidth: 0 }}>
               <span style={{ display: "block", fontSize: 14, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n.kind === "req" ? T("ntReq", { nick: p.nick }) : p.nick}</span>
