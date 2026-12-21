@@ -10849,10 +10849,10 @@ function CardCollection({ cs, on, own }) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(92px, 1fr))", gap: 10 }}>
         {all.map((id, i) => { const got = has(id), cur = (on || null) === id; return (
           <button key={id || "classic"} type="button" data-pf-card={id || "classic"} data-own={got ? 1 : 0} data-on={cur ? 1 : 0} onClick={() => { sfxTap(); setBig(id || "classic"); }}
-            className="bdTile" style={{ animationDelay: `${40 + i * 40}ms`, ...btnBase, fontWeight: 400, position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "10px 4px 8px", borderRadius: 14, background: SOFT(), color: C.chalk, border: `1.5px solid ${cur ? C.signal : "transparent"}`, opacity: got ? 1 : 0.38, filter: got ? undefined : "grayscale(1)" }}>
+            className="bdTile" style={{ animationDelay: `${40 + i * 40}ms`, ...btnBase, fontWeight: 400, position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "10px 4px 8px", borderRadius: 14, background: SOFT(), color: C.chalk, border: `2px solid ${id ? RAR_COL()[lookRar(id)] : "transparent"}`, outline: cur ? `2px solid ${SYS.fg}` : "2px solid transparent", outlineOffset: 2, opacity: got ? 1 : 0.38, filter: got ? undefined : "grayscale(1)" }}>
             <CardFan sk={id} w={26} />
             <span style={{ fontSize: 11, fontWeight: 800, lineHeight: 1.2, textAlign: "center", width: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{id ? lookName(id) : T("cardClassic")}</span>
-            {!got && <span style={{ position: "absolute", top: 6, right: 6 }}><Ico n="lock" size={12} color={C.dim} /></span>}
+            {!got && <span style={{ position: "absolute", top: 6, right: 6 }}><Ico n="lock" size={12} color={SYS.dim} /></span>}
           </button>); })}
       </div>
       {big && (
@@ -10904,7 +10904,7 @@ function LookCard({ id, right, onOpen, extra = {} }) {
   const r = lookRar(id), col = RAR_COL()[r];
   return (
     <button ref={ref} type="button" onClick={onOpen} data-look-on={on ? 1 : 0} className={(r === 3 ? "foil" : "") + (on ? "" : " lkOff")} {...extra}
-      style={{ ...btnBase, display: "block", padding: 8, borderRadius: 20, background: SOFT(), border: `1.5px solid ${col}55`, color: C.chalk, textAlign: "left", fontWeight: 400, width: "100%", boxShadow: r >= 2 ? `0 0 18px ${col}1f` : "none" }}>
+      style={{ ...btnBase, display: "block", padding: 8, borderRadius: 20, background: SOFT(), border: `2px solid ${col}`, color: C.chalk, textAlign: "left", fontWeight: 400, width: "100%" }}>
       <LookDemo id={id} on={on} r={11} />
       <span style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 6px 4px" }}>
         <span style={{ flex: 1, minWidth: 0 }}>

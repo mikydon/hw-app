@@ -44,7 +44,7 @@ const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTi
 {
   const opts = rankedOpts("rk1");
   const cloud = { ranked: { r: 1000, w: 0, l: 0, d: 0 }, rkStart: { why: "ok", seed: "rk1", opp: { nick: "Ema", r: 1010, sk: "c_neon" }, r: 1000, left: 1 } };
-  const h = await start({ viewport: { width: 380, height: 820 }, cloud, seed: { history: [entry(new Date().toISOString().slice(0, 10), "A", it)], profile: { name: "Michael", shop: { buys }, look: { card: "c_gold" }, game: { tut: 1 } } } });
+  const h = await start({ viewport: { width: 380, height: 820 }, cloud, seed: { history: [entry(new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), "A", it)], profile: { name: "Michael", shop: { buys }, look: { card: "c_gold" }, game: { tut: 1 } } } });
   const p = h.page;
   await go(p, "game");
   await p.click('[data-gm-mode="ranked"]'); await p.waitForSelector("[data-gm-rk-sheet]");
