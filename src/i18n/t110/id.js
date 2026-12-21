@@ -1,6 +1,9 @@
 // Indonesian: texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    inboxT: "Notifikasi",
+    inboxNone: "Tidak ada yang baru. Pembaruan, hal yang perlu diselesaikan, peti, dan ringkasan mingguan muncul di sini.",
+    tourBell: "Lonceng: pembaruan, hal yang perlu diselesaikan, peti, dan ringkasan mingguan menunggu di sini, jadi Beranda tidak melompat. Angkanya menunjukkan berapa yang baru.",
     trainedYesterdayPlan: "Kemarin: {name}. Hari ini kamu boleh istirahat atau latihan lagi, sesukamu.",
     hint_themes: "Mau tampilan lain? Di Pengaturan → Tampilan ada tema terang, gelap dan otomatis, serta 6 warna utama.",
     themeAutoD: "Terang pukul {a}–{b}, {t} di malam hari.",
@@ -213,6 +216,7 @@ export default {
     gmWhyDead: "Bosnya: kartu ini tidak dihitung",
   },
   tour: { c5: { 0: "Kalender: hari hijau berarti ada latihan, titik di bawah angka berarti kalori. Ketuk satu hari untuk melihat apa yang kamu lakukan; ketuk hari kosong untuk menambah latihan." }, c7: { 3: "Tambahkan teman di sini lewat kode atau nama panggilan. Di bawah, teman dan obrolan jadi satu daftar: ketuk teman untuk menulis, ketuk foto untuk profilnya. Tahan teman untuk kartunya: duo, hapus obrolan, blokir.", 5: "Undang teman dengan tautanmu: setelah dia latihan 3 kali, kalian berdua dapat 100 💎." } },
+  pl: { inboxBellN: {"other": "Notifikasi, {n} baru"} },
   ach: { duo: ["Lebih baik berdua", "{x} dengan teman"] },
   themes: { light: "Terang", auto: "Otomatis" },
   looks: {
@@ -267,6 +271,7 @@ export default {
     "Tersimpan: {name}. Satu bata lagi di dinding.",
   ],
   news1_10_2: [
+    "Baru: lonceng di atas Beranda. Pembaruan, hal yang perlu diselesaikan, peti, ringkasan minggu dan tahun, serta kartu selesai menunggu di sana, bukan di atas Beranda. Angkanya menunjukkan yang baru, dan lonceng berbunyi saat ada pembaruan.",
     "Beranda tidak lagi melompat: kutipan harian dan tips aplikasi hilang dari atas. Kalimatnya kini muncul saat latihan di layar istirahat, plus 22 yang baru: fakta penelitian (tidur, pertumbuhan otot, kebiasaan), pujian, dan kalimat setelah latihan.",
     "Beranda setelah latihan dari rencanamu sendiri: kartu selesai menampilkan hari seperti potongan kode dalam kurung, dan keesokan harinya baris status juga. Sekarang keduanya menampilkan nama latihan.",
     "Menu dan daftar: ketukan di celah tipis antara dua baris sekarang membuka baris yang lebih dekat, bukan tidak melakukan apa-apa (menu, serta Aktivitas di luar aplikasi di Kalori dan saat pertama kali dibuka).",

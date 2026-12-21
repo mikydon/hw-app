@@ -1,6 +1,9 @@
 // French: texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    inboxT: "Notifications",
+    inboxNone: "Rien de nouveau. Les mises à jour, les choses à terminer, les coffres et ton récap de la semaine arrivent ici.",
+    tourBell: "La cloche : les mises à jour, les choses à terminer, les coffres et ton récap de la semaine t'attendent ici, pour que l'accueil ne saute plus. Le nombre indique combien sont nouvelles.",
     trainedYesterdayPlan: "Hier : {name}. Aujourd'hui tu peux te reposer ou t'entraîner à nouveau, comme tu veux.",
     hint_themes: "Envie d'un autre look ? Dans Réglages → Apparence, il y a des thèmes clairs, sombres et automatique, et 6 couleurs principales.",
     themeAutoD: "Clair de {a} à {b}, {t} la nuit.",
@@ -213,6 +216,7 @@ export default {
     gmWhyDead: "Le boss : cette carte ne compte pas",
   },
   tour: { c5: { 0: "Calendrier : un jour vert est une séance, le point sous un numéro, ce sont les calories. Touche un jour pour voir ce que tu as fait ; touche un jour vide pour ajouter une séance." }, c7: { 3: "Ajoute ici un ami par code ou pseudo. En dessous, amis et discussions forment une seule liste : touche un ami pour lui écrire, touche la photo pour son profil. Garde le doigt sur un ami pour sa carte : duo, supprimer la discussion, bloquer.", 5: "Invite un ami avec ton lien : quand il fait 3 séances, vous recevez tous les deux 100 💎." } },
+  pl: { inboxBellN: {"one": "Notifications, {n} nouvelle", "many": "Notifications, {n} nouvelles", "other": "Notifications, {n} nouvelles"} },
   ach: { duo: ["Plus forts à deux", "{x} avec un ami"] },
   themes: { light: "Clair", auto: "Automatique" },
   looks: {
@@ -267,6 +271,7 @@ export default {
     "Enregistré : {name}. Encore une brique dans le mur.",
   ],
   news1_10_2: [
+    "Nouveau : la cloche en haut de l'accueil. Les mises à jour, les choses à terminer, les coffres, tes récaps de la semaine et de l'année et la carte « terminé » t'y attendent au lieu d'être en haut de l'accueil. Le nombre indique les nouveautés, et elle sonne pour une mise à jour.",
     "L'accueil ne saute plus : la citation du jour et les astuces de l'appli ont quitté le haut. Les phrases s'affichent maintenant pendant la séance, sur l'écran de repos, avec 22 nouvelles : faits issus de la recherche (sommeil, croissance musculaire, habitudes), encouragements et phrases après la séance.",
     "Accueil après une séance de ton propre plan : la carte « terminé » affichait le jour comme un bout de code entre accolades, et le lendemain la ligne d'état aussi. Maintenant les deux donnent le nom de la séance.",
     "Menu et listes : un appui dans le petit espace entre deux lignes ouvre maintenant la ligne la plus proche au lieu de ne rien faire (le menu, et Activité hors de l'appli dans Calories et au premier lancement).",

@@ -1,6 +1,9 @@
 // Hungarian: texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    inboxT: "Értesítések",
+    inboxNone: "Nincs újdonság. Ide érkeznek a frissítések, a befejezendő dolgok, a ládák és a heti összefoglaló.",
+    tourBell: "A csengő: itt várnak a frissítések, a befejezendő dolgok, a ládák és a heti összefoglaló, hogy a főoldal ne ugráljon. A szám mutatja, hány új van.",
     trainedYesterdayPlan: "Tegnap: {name}. Ma pihenhetsz, vagy edzhetsz újra, ahogy neked jó.",
     hint_themes: "Más megjelenést szeretnél? A Beállítások → Megjelenés alatt világos, sötét és automatikus témák és 6 fő szín vannak.",
     themeAutoD: "Világos {a} és {b} között, éjjel {t}.",
@@ -213,6 +216,7 @@ export default {
     gmWhyDead: "A boss: ez a lap nem ér semmit",
   },
   tour: { c5: { 0: "Naptár: a zöld nap edzés, a szám alatti pötty kalória. Koppints egy napra, hogy lásd, mit csináltál; koppints egy üres napra, hogy edzést adj hozzá." }, c7: { 3: "Itt adhatsz hozzá barátot kód vagy becenév alapján. Lent a barátok és a csevegések egy listában vannak: koppints egy barátra, hogy írj neki, koppints a fotóra a profiljáért. Tartsd lenyomva a barátot a kártyájáért: duó, csevegés törlése, letiltás.", 5: "Hívj meg egy barátot a linkeddel: ha elvégez 3 edzést, mindketten kaptok 100 💎-ot." } },
+  pl: { inboxBellN: {"one": "Értesítések, {n} új", "other": "Értesítések, {n} új"} },
   ach: { duo: ["Együtt jobb", "{x} egy baráttal"] },
   themes: { light: "Világos", auto: "Automatikus" },
   looks: {
@@ -267,6 +271,7 @@ export default {
     "Elmentve: {name}. Újabb tégla a falban.",
   ],
   news1_10_2: [
+    "Újdonság: csengő a főoldal tetején. A frissítések, a befejezendő dolgok, a ládák, a heti és éves összefoglaló és a „kész” kártya ott várnak, nem a főoldal tetején. A szám mutatja, mi új, frissítésnél pedig megszólal.",
     "A főoldal már nem ugrál: a napi idézet és az app-tippek eltűntek a tetejéről. A mondatok most edzés közben, a pihenő képernyőn jelennek meg, és 22 új érkezett: kutatási tények (alvás, izomnövekedés, szokások), dicséretek és edzés utáni mondatok.",
     "Főoldal saját terv szerinti edzés után: a „kész” kártya a napot kódként, kapcsos zárójelben mutatta, és másnap az állapotsor is. Most mindkettő az edzés nevét írja.",
     "Menü és listák: ha két sor közti keskeny résre koppintasz, most a közelebbi sor nyílik meg, ahelyett hogy semmi sem történne (a menü, valamint a Mozgás az appon kívül a Kalóriáknál és az első indításkor).",

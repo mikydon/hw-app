@@ -44,7 +44,7 @@ export async function start(o = {}) {
     store["domaci-trening-v1"] = JSON.stringify({ history: s.history || [], session: s.session || null });
     store["domaci-trening-v1-profile"] = JSON.stringify({ name: "Tester", ...(s.profile || {}) });
     store["domaci-trening-v1-settings"] = JSON.stringify({ lang: o.lang || "en", onboarded: !s.onboard, seenVersion: APP_VERSION, seenApp: true, ...(s.settings || {}) });
-    store["domaci-trening-v1-ui"] = JSON.stringify({ welcomeHidden: true, ...(s.ui || {}) });
+    store["domaci-trening-v1-ui"] = JSON.stringify({ welcomeHidden: true, tour1102: 1, ...(s.ui || {}) }); // tour1102: Home's 1.10.2 repeat (bell) already seen, unless a test sets it to 0
     if (s.kcal) store["domaci-trening-v1-kcal"] = JSON.stringify(s.kcal);
     Object.entries(s.extra || {}).forEach(([k, v]) => { store[k] = typeof v === "string" ? v : JSON.stringify(v); });
   }

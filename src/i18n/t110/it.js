@@ -1,6 +1,9 @@
 // Italian: texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    inboxT: "Notifiche",
+    inboxNone: "Niente di nuovo. Qui arrivano aggiornamenti, cose da finire, forzieri e il riepilogo della settimana.",
+    tourBell: "La campanella: qui ti aspettano aggiornamenti, cose da finire, forzieri e il riepilogo della settimana, così la Home non salta. Il numero indica quante sono nuove.",
     trainedYesterdayPlan: "Ieri: {name}. Oggi puoi riposare o allenarti di nuovo, come preferisci.",
     hint_themes: "Vuoi un altro aspetto? In Impostazioni → Aspetto ci sono temi chiari, scuri e automatico, e 6 colori principali.",
     themeAutoD: "Chiaro dalle {a} alle {b}, {t} di notte.",
@@ -213,6 +216,7 @@ export default {
     gmWhyDead: "Il boss: questa carta non conta",
   },
   tour: { c5: { 0: "Calendario: un giorno verde è un allenamento, il punto sotto un numero sono le calorie. Tocca un giorno per vedere cosa hai fatto; tocca un giorno vuoto per aggiungere un allenamento." }, c7: { 3: "Qui aggiungi un amico con il codice o il nickname. Sotto, amici e chat sono un'unica lista: tocca un amico per scrivergli, tocca la foto per il suo profilo. Tieni premuto un amico per la sua scheda: duo, eliminare la chat, bloccare.", 5: "Invita un amico con il tuo link: quando fa 3 allenamenti, ricevete entrambi 100 💎." } },
+  pl: { inboxBellN: {"one": "Notifiche, {n} nuova", "many": "Notifiche, {n} nuove", "other": "Notifiche, {n} nuove"} },
   ach: { duo: ["Meglio in due", "{x} con un amico"] },
   themes: { light: "Chiaro", auto: "Automatico" },
   looks: {
@@ -267,6 +271,7 @@ export default {
     "Salvato: {name}. Un altro mattone nel muro.",
   ],
   news1_10_2: [
+    "Novità: la campanella in alto nella Home. Aggiornamenti, cose da finire, forzieri, i riepiloghi della settimana e dell'anno e la scheda «fatto» ti aspettano lì invece che in cima alla Home. Il numero indica le novità e suona per un aggiornamento.",
     "La Home non salta più: la frase del giorno e i consigli sull'app sono spariti dall'alto. Le frasi ora compaiono durante l'allenamento, nella schermata di recupero, e ce ne sono 22 nuove: fatti dalla ricerca (sonno, crescita muscolare, abitudini), incoraggiamenti e frasi dopo l'allenamento.",
     "Home dopo un allenamento dal tuo piano: la scheda «fatto» mostrava il giorno come un pezzo di codice tra parentesi, e il giorno dopo anche la riga di stato. Ora entrambe indicano il nome dell'allenamento.",
     "Menu ed elenchi: un tocco nel piccolo spazio tra due righe ora apre la riga più vicina invece di non fare nulla (il menu e Movimento fuori dall'app in Calorie e al primo avvio).",

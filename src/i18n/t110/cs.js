@@ -1,6 +1,9 @@
 // Czech: texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    inboxT: "Upozornění",
+    inboxNone: "Nic nového. Sem přijdou aktualizace, věci k dokončení, truhly a přehled týdne.",
+    tourBell: "Zvoneček: tady čekají aktualizace, věci k dokončení, truhly a přehled týdne, aby Domů neposkakoval. Číslo ukazuje, kolik je nových.",
     trainedYesterdayPlan: "Včera: {name}. Dnes si můžeš odpočinout, nebo znovu cvičit, jak ti to sedí.",
     hint_themes: "Chceš jiný vzhled? V Nastavení → Vzhled jsou světlá, tmavá i automatická témata a 6 hlavních barev.",
     themeAutoD: "Světlý od {a} do {b}, v noci {t}.",
@@ -213,6 +216,7 @@ export default {
     gmWhyDead: "Boss: tahle karta nedává nic",
   },
   tour: { c5: { 0: "Kalendář: zelený den je trénink, tečka pod číslem jsou kalorie. Ťukni na den a uvidíš, co jsi dělal; ťukni na prázdný den a přidáš trénink." }, c7: { 3: "Tady přidáš kamaráda podle kódu nebo přezdívky. Níže jsou kamarádi a zprávy v jednom seznamu: ťukni na kamaráda a piš mu, ťukni na fotku a uvidíš profil. Podrž kamaráda pro jeho kartu: duo, smazání zpráv, blokování.", 5: "Pozvi kamaráda svým odkazem: když odcvičí 3 tréninky, oba dostanete 100 💎." } },
+  pl: { inboxBellN: {"one": "Upozornění, {n} nové", "few": "Upozornění, {n} nová", "many": "Upozornění, {n} nových", "other": "Upozornění, {n} nových"} },
   ach: { duo: ["Ve dvou se to lépe táhne", "{x} s kamarádem"] },
   themes: { light: "Světlý", auto: "Automatický" },
   looks: {
@@ -267,6 +271,7 @@ export default {
     "Zapsáno: {name}. Další cihla ve zdi.",
   ],
   news1_10_2: [
+    "Novinka: zvoneček nahoře na Domů. Aktualizace, věci k dokončení, truhly, přehled týdne a roku i karta „hotovo“ čekají tam, už ne nahoře na Domů. Číslo ukazuje, co je nové, a při aktualizaci zvoneček zazvoní.",
     "Domů už neposkakuje: citát dne a tipy na appku zmizely shora. Věty se teď ukazují během tréninku na obrazovce pauzy a přibylo 22 nových: fakta z výzkumu (spánek, růst svalů, návyky), pochvaly a věty po tréninku.",
     "Domů po tréninku z vlastního plánu: karta „hotovo“ ukazovala den jako kousek kódu v závorkách a druhý den i řádek stavu. Teď obě ukazují název tréninku.",
     "Menu a seznamy: klepnutí do úzké mezery mezi dvěma řádky teď otevře bližší řádek, místo aby neudělalo nic (menu a Pohyb mimo appku v Kaloriích i při prvním spuštění).",

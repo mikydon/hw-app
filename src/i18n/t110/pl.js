@@ -1,6 +1,9 @@
 // Polish: texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    inboxT: "Powiadomienia",
+    inboxNone: "Nic nowego. Tu pojawiają się aktualizacje, rzeczy do dokończenia, skrzynie i podsumowanie tygodnia.",
+    tourBell: "Dzwonek: tu czekają aktualizacje, rzeczy do dokończenia, skrzynie i podsumowanie tygodnia, żeby ekran główny nie skakał. Liczba pokazuje, ile jest nowych.",
     trainedYesterdayPlan: "Wczoraj: {name}. Dziś możesz odpocząć albo znów ćwiczyć, jak ci pasuje.",
     hint_themes: "Chcesz inny wygląd? W Ustawieniach → Wygląd są motywy jasne, ciemne i automatyczny oraz 6 głównych kolorów.",
     themeAutoD: "Jasny od {a} do {b}, nocą {t}.",
@@ -213,6 +216,7 @@ export default {
     gmWhyDead: "Boss: ta karta nic nie daje",
   },
   tour: { c5: { 0: "Kalendarz: zielony dzień to trening, kropka pod liczbą to kalorie. Stuknij dzień, aby zobaczyć, co robiłeś; stuknij pusty dzień, aby dodać trening." }, c7: { 3: "Tu dodasz znajomego po kodzie albo nicku. Niżej znajomi i czaty to jedna lista: dotknij znajomego, aby pisać, dotknij zdjęcia, aby zobaczyć profil. Przytrzymaj znajomego, aby otworzyć jego kartę: duet, usunięcie czatu, blokada.", 5: "Zaproś znajomego swoim linkiem: gdy zrobi 3 treningi, oboje dostaniecie 100 💎." } },
+  pl: { inboxBellN: {"one": "Powiadomienia, {n} nowe", "few": "Powiadomienia, {n} nowe", "many": "Powiadomienia, {n} nowych", "other": "Powiadomienia, {n} nowych"} },
   ach: { duo: ["Razem raźniej", "{x} ze znajomym"] },
   themes: { light: "Jasny", auto: "Automatyczny" },
   looks: {
@@ -267,6 +271,7 @@ export default {
     "Zapisane: {name}. Kolejna cegła w murze.",
   ],
   news1_10_2: [
+    "Nowość: dzwonek u góry ekranu głównego. Aktualizacje, rzeczy do dokończenia, skrzynie, podsumowanie tygodnia i roku oraz karta „gotowe” czekają tam, a nie na górze ekranu głównego. Liczba pokazuje, co nowego, a przy aktualizacji dzwonek dzwoni.",
     "Ekran główny już nie skacze: cytat dnia i wskazówki o aplikacji zniknęły z góry. Zdania pokazują się teraz w trakcie treningu na ekranie przerwy, a doszły 22 nowe: fakty z badań (sen, wzrost mięśni, nawyki), pochwały i zdania po treningu.",
     "Ekran główny po treningu z własnego planu: karta „gotowe” pokazywała dzień jako kawałek kodu w nawiasach, a następnego dnia także linia stanu. Teraz obie podają nazwę treningu.",
     "Menu i listy: dotknięcie wąskiej przerwy między dwoma wierszami otwiera teraz bliższy wiersz, zamiast nic nie robić (menu oraz Ruch poza aplikacją w Kaloriach i przy pierwszym uruchomieniu).",

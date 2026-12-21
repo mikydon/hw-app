@@ -10,9 +10,10 @@ for (const lang of LANGS) {
     const hist = [entry("2026-12-18", "A", [{ id: "k1", name: "k1", unit: "", res: [10, 9] }]), entry(date, null, [{ id: "k1", name: "k1", unit: "", res: [8, 8] }], { day: null, plan })];
     const h = await start({ lang, clock: today, seed: { history: hist, profile: { name: "M" } } });
     const p = h.page; await p.waitForTimeout(1100);
+    if (when === "today") { await p.click("[data-bell]"); await p.waitForTimeout(600); } // 1.10.2: the done card waits behind the bell
     const txt = await p.evaluate(() => document.body.innerText);
     const code = (txt.match(/[^\n]*\{[a-z]+\}[^\n]*/g) || []);
-    T.eq(code, [], `${lang}, plan workout ${when}: no {placeholder} left on Home`);
+    T.eq(code, [], `${lang}, plan workout ${when}: no {placeholder} left on Home or in the bell sheet`);
     T.ok(txt.includes("Push day"), `${lang}, plan workout ${when}: Home names the workout`);
     if (when === "today") T.ok(await p.locator("[data-done-card]").count() === 1, `${lang}: the done card is there`);
     T.eq(h.errors, [], `${lang} ${when}: no page errors`);

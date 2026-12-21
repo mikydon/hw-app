@@ -618,6 +618,9 @@ const en = {
     miniOpen: "Back to the workout",
     miniBack: "Open",
     openProfile: "Open profile",
+    inboxT: "Notifications",
+    inboxNone: "Nothing new. Updates, things to finish, chests and your weekly recap show up here.",
+    tourBell: "The bell: updates, things to finish, chests and your weekly recap wait here, so Home stays calm. The number shows how many are new.",
     streakAria: "Streak {n}",
     levelAria: "Level {n}",
 
@@ -1405,6 +1408,7 @@ const en = {
 
   // Plural forms. Keys match Intl.PluralRules categories (one, few, many, other).
   pl: {
+    inboxBellN: {"one": "Notifications, {n} new", "other": "Notifications, {n} new"},
     workouts: { one: "{n} workout", other: "{n} workouts" },
     days: { one: "{n} day", other: "{n} days" },
     kcStreakDays: { one: "{n} day", other: "{n} days" },
@@ -1978,6 +1982,7 @@ const en = {
     "Saved: {name}. Another brick in the wall.",
   ],
   news1_10_2: [
+    "New: the bell at the top of Home. Updates, things to finish, chests, your weekly and yearly recap and the done card wait there instead of on top of Home. The number shows what's new, and it rings for an update.",
     "Home no longer jumps: the daily quote and the app tips are gone from the top. The lines show during the workout instead, on the rest screen, plus 22 new ones: research facts (sleep, muscle growth, habits), cheers and lines after the workout.",
     "Home after a workout from your own plan: the done card showed the day as a bit of code in brackets, and the next day the status line did too. Now both name the workout.",
     "Menu and lists: a tap into the thin gap between two rows now opens the nearer row instead of doing nothing (the menu, and Activity outside the app in Calories and at the first start).",

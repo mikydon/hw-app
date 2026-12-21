@@ -1,6 +1,9 @@
 // German: texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    inboxT: "Mitteilungen",
+    inboxNone: "Nichts Neues. Hier erscheinen Updates, Dinge zum Abschließen, Truhen und dein Wochenrückblick.",
+    tourBell: "Die Glocke: Hier warten Updates, Dinge zum Abschließen, Truhen und dein Wochenrückblick, damit Start ruhig bleibt. Die Zahl zeigt, wie viele neu sind.",
     trainedYesterdayPlan: "Gestern: {name}. Heute kannst du dich ausruhen oder wieder trainieren, wie es dir passt.",
     hint_themes: "Lieber ein anderer Look? Unter Einstellungen → Darstellung gibt es helle, dunkle und automatische Themes und 6 Hauptfarben.",
     themeAutoD: "Hell von {a} bis {b}, nachts {t}.",
@@ -213,6 +216,7 @@ export default {
     gmWhyDead: "Der Boss: Diese Karte zählt nichts",
   },
   tour: { c5: { 0: "Kalender: Ein grüner Tag ist ein Training, der Punkt unter einer Zahl sind Kalorien. Tippe auf einen Tag, um zu sehen, was du gemacht hast; tippe auf einen leeren Tag, um ein Training hinzuzufügen." }, c7: { 3: "Hier fügst du Freunde per Code oder Nickname hinzu. Darunter sind Freunde und Chats eine Liste: Tippe auf einen Freund, um zu schreiben, tippe auf das Foto für sein Profil. Halte einen Freund gedrückt für seine Karte: Duo, Chat löschen, blockieren.", 5: "Lade einen Freund mit deinem Link ein: Wenn er 3 Trainings macht, bekommt ihr beide 100 💎." } },
+  pl: { inboxBellN: {"one": "Mitteilungen, {n} neu", "other": "Mitteilungen, {n} neu"} },
   ach: { duo: ["Gemeinsam stärker", "{x} mit einem Freund"] },
   themes: { light: "Hell", auto: "Automatisch" },
   looks: {
@@ -267,6 +271,7 @@ export default {
     "Gespeichert: {name}. Noch ein Stein in der Mauer.",
   ],
   news1_10_2: [
+    "Neu: die Glocke oben auf Start. Updates, Dinge zum Abschließen, Truhen, dein Wochen- und Jahresrückblick und die Fertig-Karte warten dort statt oben auf Start. Die Zahl zeigt, was neu ist, und bei einem Update klingelt sie.",
     "Start springt nicht mehr: Das Zitat des Tages und die App-Tipps sind oben weg. Die Sätze erscheinen jetzt während des Trainings auf dem Pausenbildschirm, dazu 22 neue: Fakten aus der Forschung (Schlaf, Muskelaufbau, Gewohnheiten), Lob und Sätze nach dem Training.",
     "Start nach einem Training aus deinem eigenen Plan: Die Fertig-Karte zeigte den Tag als Stück Code in Klammern, am nächsten Tag auch die Statuszeile. Jetzt nennen beide das Training.",
     "Menü und Listen: Ein Tippen in den schmalen Spalt zwischen zwei Zeilen öffnet jetzt die nähere Zeile, statt nichts zu tun (das Menü sowie Bewegung außerhalb der App bei Kalorien und beim ersten Start).",

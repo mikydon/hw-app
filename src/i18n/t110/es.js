@@ -1,6 +1,9 @@
 // Spanish: texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    inboxT: "Notificaciones",
+    inboxNone: "Nada nuevo. Aquí aparecen las actualizaciones, cosas por terminar, cofres y tu resumen semanal.",
+    tourBell: "La campana: aquí esperan las actualizaciones, cosas por terminar, cofres y tu resumen semanal, para que Inicio no salte. El número muestra cuántas son nuevas.",
     trainedYesterdayPlan: "Ayer: {name}. Hoy puedes descansar o volver a entrenar, como te venga mejor.",
     hint_themes: "¿Quieres otro aspecto? En Ajustes → Apariencia hay temas claros, oscuros y automático, y 6 colores principales.",
     themeAutoD: "Claro de {a} a {b}, {t} por la noche.",
@@ -213,6 +216,7 @@ export default {
     gmWhyDead: "El jefe: esta carta no puntúa",
   },
   tour: { c5: { 0: "Calendario: un día verde es un entrenamiento, el punto bajo un número son calorías. Toca un día para ver qué hiciste; toca un día vacío para añadir un entrenamiento." }, c7: { 3: "Aquí añades un amigo por código o apodo. Debajo, amigos y chats son una sola lista: toca a un amigo para escribirle, toca la foto para ver su perfil. Mantén pulsado a un amigo para ver su tarjeta: dúo, borrar el chat, bloquear.", 5: "Invita a un amigo con tu enlace: cuando haga 3 entrenamientos, los dos recibiréis 100 💎." } },
+  pl: { inboxBellN: {"one": "Notificaciones, {n} nueva", "many": "Notificaciones, {n} nuevas", "other": "Notificaciones, {n} nuevas"} },
   ach: { duo: ["Mejor juntos", "{x} con un amigo"] },
   themes: { light: "Claro", auto: "Automático" },
   looks: {
@@ -267,6 +271,7 @@ export default {
     "Guardado: {name}. Otro ladrillo en el muro.",
   ],
   news1_10_2: [
+    "Nuevo: la campana arriba en Inicio. Las actualizaciones, cosas por terminar, cofres, tus resúmenes de la semana y del año y la tarjeta de hecho esperan ahí en lugar de arriba de Inicio. El número muestra lo nuevo, y suena cuando hay una actualización.",
     "Inicio ya no salta: la frase del día y los consejos de la app ya no están arriba. Las frases aparecen ahora durante el entreno, en la pantalla de descanso, y hay 22 nuevas: datos de estudios (sueño, crecimiento muscular, hábitos), ánimos y frases tras el entreno.",
     "Inicio tras un entreno de tu propio plan: la tarjeta de hecho mostraba el día como un trozo de código entre llaves, y al día siguiente también la línea de estado. Ahora ambas dicen el nombre del entreno.",
     "Menú y listas: tocar el pequeño hueco entre dos filas ahora abre la fila más cercana en vez de no hacer nada (el menú y Actividad fuera de la app en Calorías y al empezar por primera vez).",

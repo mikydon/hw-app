@@ -1,6 +1,9 @@
 // Portuguese (Brazil): texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    inboxT: "Notificações",
+    inboxNone: "Nada novo. Aqui aparecem atualizações, coisas para terminar, baús e seu resumo da semana.",
+    tourBell: "O sino: aqui esperam atualizações, coisas para terminar, baús e seu resumo da semana, para o Início não pular. O número mostra quantas são novas.",
     trainedYesterdayPlan: "Ontem: {name}. Hoje você pode descansar ou treinar de novo, como preferir.",
     hint_themes: "Quer outro visual? Em Ajustes → Aparência há temas claros, escuros e automático, e 6 cores principais.",
     themeAutoD: "Claro das {a} às {b}, {t} à noite.",
@@ -213,6 +216,7 @@ export default {
     gmWhyDead: "O chefe: esta carta não pontua",
   },
   tour: { c5: { 0: "Calendário: um dia verde é um treino, o ponto embaixo de um número são calorias. Toque em um dia para ver o que você fez; toque em um dia vazio para adicionar um treino." }, c7: { 3: "Aqui você adiciona um amigo pelo código ou apelido. Abaixo, amigos e conversas são uma lista só: toque num amigo para escrever, toque na foto para ver o perfil. Segure um amigo para ver o cartão dele: dupla, apagar a conversa, bloquear.", 5: "Convide um amigo com seu link: quando ele fizer 3 treinos, vocês dois ganham 100 💎." } },
+  pl: { inboxBellN: {"one": "Notificações, {n} nova", "many": "Notificações, {n} novas", "other": "Notificações, {n} novas"} },
   ach: { duo: ["Melhor em dupla", "{x} com um amigo"] },
   themes: { light: "Claro", auto: "Automático" },
   looks: {
@@ -267,6 +271,7 @@ export default {
     "Salvo: {name}. Mais um tijolo no muro.",
   ],
   news1_10_2: [
+    "Novidade: o sino no topo do Início. Atualizações, coisas para terminar, baús, seus resumos da semana e do ano e o cartão de concluído esperam lá, e não mais no topo do Início. O número mostra o que é novo, e ele toca quando há atualização.",
     "O Início não pula mais: a frase do dia e as dicas do app saíram do topo. As frases agora aparecem durante o treino, na tela de descanso, com 22 novas: fatos de pesquisas (sono, crescimento muscular, hábitos), elogios e frases depois do treino.",
     "Início depois de um treino do seu próprio plano: o cartão de concluído mostrava o dia como um pedaço de código entre chaves, e no dia seguinte a linha de status também. Agora os dois mostram o nome do treino.",
     "Menu e listas: tocar no espaço estreito entre duas linhas agora abre a linha mais próxima em vez de não fazer nada (o menu e Atividade fora do app em Calorias e no primeiro uso).",
