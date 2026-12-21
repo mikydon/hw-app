@@ -628,6 +628,7 @@ const en = {
     firstWorkout: "Your first workout. Let's go.",
     anytime: "Whenever you want.",
     idealOn: "Ideally on {date}, since you train every other day.",
+    trainedYesterdayPlan: "Yesterday: {name}. Rest today or train again, whatever fits you.",
     trainedYesterday: "You trained day {day} yesterday. The plan (every other day) says the next workout is tomorrow, but you can go today too.",
     streakAtRisk: "Today is a training day. If you skip it, your 🔥 {n} streak ends tomorrow.",
     trainingDay: "Today is a training day. Last workout: {date} ({ago}).",
@@ -1970,7 +1971,14 @@ const en = {
     ],
   },
   // 1.10: keys with "_" from here on (news1_10, news1_10_1), see newsKey in App.jsx
+  // 1.10.2: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
+  doneSubsPlan: [
+    "Done: {name}. Now eat and sleep, your muscles grow while you rest.",
+    "Done: {name}. Good work, now take it easy.",
+    "Saved: {name}. Another brick in the wall.",
+  ],
   news1_10_2: [
+    "Home after a workout from your own plan: the done card showed the day as a bit of code in brackets, and the next day the status line did too. Now both name the workout.",
     "Menu and lists: a tap into the thin gap between two rows now opens the nearer row instead of doing nothing (the menu, and Activity outside the app in Calories and at the first start).",
     "Rounded corners: the lit button in the bar at the bottom of Workout and the look previews in the Shop now follow the curve of the box around them.",
   ],

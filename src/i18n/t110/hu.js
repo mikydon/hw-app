@@ -1,6 +1,7 @@
 // Hungarian: texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    trainedYesterdayPlan: "Tegnap: {name}. Ma pihenhetsz, vagy edzhetsz újra, ahogy neked jó.",
     hint_themes: "Más megjelenést szeretnél? A Beállítások → Megjelenés alatt világos, sötét és automatikus témák és 6 fő szín vannak.",
     themeAutoD: "Világos {a} és {b} között, éjjel {t}.",
     offT: "Offline",
@@ -259,7 +260,14 @@ export default {
       secondwind: ["Még egy ismétlés", "Antenként egyszer: ha elfogynak a kezeid, kapsz még egyet."],
     },
   },
+  // 1.10.2: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
+  doneSubsPlan: [
+    "Kész: {name}. Most egyél és aludj, az izmok pihenés közben nőnek.",
+    "Kész: {name}. Szép munka, most pihenj.",
+    "Elmentve: {name}. Újabb tégla a falban.",
+  ],
   news1_10_2: [
+    "Főoldal saját terv szerinti edzés után: a „kész” kártya a napot kódként, kapcsos zárójelben mutatta, és másnap az állapotsor is. Most mindkettő az edzés nevét írja.",
     "Menü és listák: ha két sor közti keskeny résre koppintasz, most a közelebbi sor nyílik meg, ahelyett hogy semmi sem történne (a menü, valamint a Mozgás az appon kívül a Kalóriáknál és az első indításkor).",
     "Lekerekített sarkok: az Edzés alján lévő sáv kiemelt gombja és a Bolt kinézet-előnézetei most követik a körülöttük lévő doboz ívét.",
   ],

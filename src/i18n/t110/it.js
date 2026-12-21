@@ -1,6 +1,7 @@
 // Italian: texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    trainedYesterdayPlan: "Ieri: {name}. Oggi puoi riposare o allenarti di nuovo, come preferisci.",
     hint_themes: "Vuoi un altro aspetto? In Impostazioni → Aspetto ci sono temi chiari, scuri e automatico, e 6 colori principali.",
     themeAutoD: "Chiaro dalle {a} alle {b}, {t} di notte.",
     offT: "Offline",
@@ -259,7 +260,14 @@ export default {
       secondwind: ["Un'altra ripetizione", "Una volta per ante: quando finisci le mani, ne ricevi un'altra."],
     },
   },
+  // 1.10.2: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
+  doneSubsPlan: [
+    "Fatto: {name}. Ora mangia e dormi, i muscoli crescono col riposo.",
+    "Fatto: {name}. Ottimo lavoro, ora riposati.",
+    "Salvato: {name}. Un altro mattone nel muro.",
+  ],
   news1_10_2: [
+    "Home dopo un allenamento dal tuo piano: la scheda «fatto» mostrava il giorno come un pezzo di codice tra parentesi, e il giorno dopo anche la riga di stato. Ora entrambe indicano il nome dell'allenamento.",
     "Menu ed elenchi: un tocco nel piccolo spazio tra due righe ora apre la riga più vicina invece di non fare nulla (il menu e Movimento fuori dall'app in Calorie e al primo avvio).",
     "Angoli arrotondati: il pulsante evidenziato nella barra in basso di Allenamento e le anteprime dei look nel Negozio ora seguono la curva del riquadro che li circonda.",
   ],

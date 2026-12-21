@@ -1,6 +1,7 @@
 // Korean: texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    trainedYesterdayPlan: "어제: {name}. 오늘은 쉬어도 되고 다시 운동해도 돼요, 편한 대로.",
     hint_themes: "다른 모습을 원하나요? 설정 → 화면에 라이트, 다크, 자동 테마와 6가지 메인 색상이 있어요.",
     themeAutoD: "{a}~{b}에는 라이트, 밤에는 {t}.",
     offT: "오프라인",
@@ -259,7 +260,14 @@ export default {
       secondwind: ["한 번만 더", "앤티마다 한 번: 패 내기를 다 쓰면 한 번 더 받아요."],
     },
   },
+  // 1.10.2: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
+  doneSubsPlan: [
+    "완료: {name}. 이제 먹고 자요, 근육은 쉬는 동안 자라요.",
+    "완료: {name}. 잘했어요, 이제 쉬세요.",
+    "기록됨: {name}. 벽에 벽돌 하나가 더 쌓였어요.",
+  ],
   news1_10_2: [
+    "내 플랜으로 운동한 뒤 홈: 완료 카드에 날짜가 괄호 속 코드처럼 보였고, 다음 날 상태 줄도 그랬어요. 이제 둘 다 운동 이름을 보여 줘요.",
     "메뉴와 목록: 두 줄 사이의 좁은 틈을 탭하면 이제 아무 반응이 없는 대신 더 가까운 줄이 열립니다(메뉴, 그리고 칼로리와 처음 시작할 때의 앱 밖 활동량).",
     "둥근 모서리: 운동 화면 아래 바의 강조된 버튼과 상점의 스타일 미리보기가 이제 둘러싼 상자의 곡선을 따릅니다.",
   ],

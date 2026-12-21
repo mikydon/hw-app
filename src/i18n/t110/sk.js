@@ -1,6 +1,7 @@
 // Slovak: texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    trainedYesterdayPlan: "Včera: {name}. Dnes si môžeš oddýchnuť alebo znova cvičiť, ako ti to sedí.",
     hint_themes: "Chceš iný vzhľad? V Nastaveniach → Vzhľad sú svetlé, tmavé aj automatické témy a 6 hlavných farieb.",
     themeAutoD: "Svetlá od {a} do {b}, v noci {t}.",
     offT: "Offline",
@@ -259,7 +260,14 @@ export default {
       secondwind: ["Ešte jedno opakovanie", "Raz za ante: keď ti dôjdu ruky, dostaneš ešte jednu."],
     },
   },
+  // 1.10.2: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
+  doneSubsPlan: [
+    "Hotovo: {name}. Teraz jedz a spi, svaly rastú pri oddychu.",
+    "Hotovo: {name}. Dobrá práca, teraz si oddýchni.",
+    "Zapísané: {name}. Ďalšia tehla v stene.",
+  ],
   news1_10_2: [
+    "Domov po tréningu z vlastného plánu: karta „hotovo“ ukazovala deň ako kúsok kódu v zátvorkách a na druhý deň aj riadok stavu. Teraz obe ukazujú názov tréningu.",
     "Menu a zoznamy: ťuk do tenkej medzery medzi dvoma riadkami teraz otvorí bližší riadok, namiesto toho, aby nespravil nič (menu a Pohyb mimo appky v Kalóriách aj pri prvom spustení).",
     "Zaoblené rohy: zvýraznené tlačidlo v lište dole na Tréningu a náhľady vzhľadov v Obchode teraz kopírujú oblúk boxu okolo seba.",
   ],

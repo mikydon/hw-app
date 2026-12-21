@@ -1,6 +1,7 @@
 // Spanish: texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    trainedYesterdayPlan: "Ayer: {name}. Hoy puedes descansar o volver a entrenar, como te venga mejor.",
     hint_themes: "¿Quieres otro aspecto? En Ajustes → Apariencia hay temas claros, oscuros y automático, y 6 colores principales.",
     themeAutoD: "Claro de {a} a {b}, {t} por la noche.",
     offT: "Sin conexión",
@@ -259,7 +260,14 @@ export default {
       secondwind: ["Una repetición más", "Una vez por ante: cuando te quedas sin manos, recibes una más."],
     },
   },
+  // 1.10.2: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
+  doneSubsPlan: [
+    "Hecho: {name}. Ahora come y duerme, los músculos crecen al descansar.",
+    "Hecho: {name}. Buen trabajo, ahora descansa.",
+    "Guardado: {name}. Otro ladrillo en el muro.",
+  ],
   news1_10_2: [
+    "Inicio tras un entreno de tu propio plan: la tarjeta de hecho mostraba el día como un trozo de código entre llaves, y al día siguiente también la línea de estado. Ahora ambas dicen el nombre del entreno.",
     "Menú y listas: tocar el pequeño hueco entre dos filas ahora abre la fila más cercana en vez de no hacer nada (el menú y Actividad fuera de la app en Calorías y al empezar por primera vez).",
     "Esquinas redondeadas: el botón resaltado de la barra inferior de Entrenar y las vistas previas de estilos en la Tienda ahora siguen la curva del recuadro que las rodea.",
   ],

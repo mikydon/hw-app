@@ -4186,7 +4186,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
   let status = T("firstWorkout");
   if (last) {
     if (doneToday) status = nextIdeal <= today ? T("anytime") : T("idealOn", { date: fmtDate(nextIdeal) });
-    else if (gap === 1) status = T("trainedYesterday", { day: last.day });
+    else if (gap === 1) status = last.day ? T("trainedYesterday", { day: last.day }) : T("trainedYesterdayPlan", { name: entryTitle(last) }); // 1.10.2: own plans have no day A/B/C
     else if (gap === 2) status = T("streakAtRisk", { n: st.n });
     else status = T("trainingDay", { date: fmtDate(last.date), ago: TP("daysAgo", gap) });
   }
@@ -4384,7 +4384,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
         <div className="pop" style={{ width: 38, height: 38, borderRadius: 99, background: C.mint, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, fontWeight: 900, flexShrink: 0 }}>✓</div>
         <div style={{ minWidth: 0 }}>
           <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, lineHeight: 1, color: C.mint }}>{L.doneTitles[dv.t % L.doneTitles.length]}</div>
-          <div style={{ fontSize: 13, color: C.chalk, marginTop: 3, fontWeight: 600 }}>{fmt(L.doneSubs[dv.s % L.doneSubs.length], { day: last.day })}</div>
+          <div style={{ fontSize: 13, color: C.chalk, marginTop: 3, fontWeight: 600 }}>{last.day ? fmt(L.doneSubs[dv.s % L.doneSubs.length], { day: last.day }) : fmt(L.doneSubsPlan[dv.s % L.doneSubsPlan.length], { name: entryTitle(last) })}</div>
           <div style={{ fontSize: 12, color: C.dim, marginTop: 3, lineHeight: 1.45, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{last.items.map(it => `${exName(it)} ${it.res.map(r => fmtRes(r, "")).join("/")}`).join(", ")}</div>
         </div>
       </>, () => setUi({ ...ui, doneHiddenTs: lastTs }), { "data-done-card": 1 })}

@@ -1,6 +1,7 @@
 // Indonesian: texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    trainedYesterdayPlan: "Kemarin: {name}. Hari ini kamu boleh istirahat atau latihan lagi, sesukamu.",
     hint_themes: "Mau tampilan lain? Di Pengaturan → Tampilan ada tema terang, gelap dan otomatis, serta 6 warna utama.",
     themeAutoD: "Terang pukul {a}–{b}, {t} di malam hari.",
     offT: "Offline",
@@ -259,7 +260,14 @@ export default {
       secondwind: ["Satu repetisi lagi", "Sekali per ante: saat tanganmu habis, kamu dapat satu lagi."],
     },
   },
+  // 1.10.2: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
+  doneSubsPlan: [
+    "Selesai: {name}. Sekarang makan dan tidur, otot tumbuh saat istirahat.",
+    "Selesai: {name}. Kerja bagus, sekarang istirahatlah.",
+    "Tersimpan: {name}. Satu bata lagi di dinding.",
+  ],
   news1_10_2: [
+    "Beranda setelah latihan dari rencanamu sendiri: kartu selesai menampilkan hari seperti potongan kode dalam kurung, dan keesokan harinya baris status juga. Sekarang keduanya menampilkan nama latihan.",
     "Menu dan daftar: ketukan di celah tipis antara dua baris sekarang membuka baris yang lebih dekat, bukan tidak melakukan apa-apa (menu, serta Aktivitas di luar aplikasi di Kalori dan saat pertama kali dibuka).",
     "Sudut membulat: tombol yang menyala di bilah bawah Latihan dan pratinjau tampilan di Toko sekarang mengikuti lengkung kotak di sekitarnya.",
   ],

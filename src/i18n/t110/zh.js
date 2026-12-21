@@ -1,6 +1,7 @@
 // Chinese (Simplified): texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    trainedYesterdayPlan: "昨天：{name}。今天可以休息，也可以再练，看你自己。",
     hint_themes: "想换个样子？设置 → 外观里有浅色、深色和自动主题，以及 6 种主色。",
     themeAutoD: "{a} 至 {b} 为浅色，夜间为{t}。",
     offT: "离线",
@@ -259,7 +260,14 @@ export default {
       secondwind: ["再来一次", "每个底注一次：手数用完时，再给你一手。"],
     },
   },
+  // 1.10.2: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
+  doneSubsPlan: [
+    "完成：{name}。现在好好吃饭睡觉，肌肉在休息时生长。",
+    "完成：{name}。干得好，现在休息一下。",
+    "已记录：{name}。又一块砖砌进了墙。",
+  ],
   news1_10_2: [
+    "按自己的计划训练后的首页：完成卡片把日期显示成带括号的代码，第二天的状态行也是。现在两处都显示训练名称。",
     "菜单和列表：点按两行之间的细小空隙，现在会打开较近的那一行，而不是没有反应（菜单，以及热量和首次启动时的「应用之外的活动量」）。",
     "圆角：训练页底部栏中高亮的按钮和商店里的外观预览，现在会顺着外框的弧度。",
   ],
