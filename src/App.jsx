@@ -7000,7 +7000,9 @@ function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, hi
   const label = { fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: C.dim };
   // 1.10.2 (Michael, Dec 21, 23:38): the tile itself has the rarity colour, only the name stays (the rarity is written
   // in the Shop); "None" has no name; no Shop tile here. Picked = a white border + tick (neutral, like every edit).
-  const tile = (on, col) => ({ ...btnBase, fontWeight: 400, position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 7, padding: "12px 6px 10px", borderRadius: 16, background: col ? `radial-gradient(120% 90% at 50% 0%, ${col}33, ${col}12 70%)` : SOFT(), color: C.chalk, textAlign: "center", border: `2px solid ${on ? SYS.fg : col ? col + "4d" : "transparent"}`, minWidth: 0, transition: `border-color ${MO.t1}, background ${MO.t1}` });
+  // (23:54: only the EDGE in the rarity colour: a tinted background changed how the effect itself looks.) Picked = a
+  // white ring outside the rarity edge + tick, so the rarity stays visible on the picked one too.
+  const tile = (on, col) => ({ ...btnBase, fontWeight: 400, position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 7, padding: "12px 6px 10px", borderRadius: 16, background: RAISE, color: C.chalk, textAlign: "center", border: `2px solid ${col || "transparent"}`, outline: on ? `2px solid ${SYS.fg}` : "2px solid transparent", outlineOffset: 2, minWidth: 0, transition: `outline-color ${MO.t1}` });
   const tick = <span aria-hidden="true" style={{ position: "absolute", top: 6, right: 6, width: 20, height: 20, borderRadius: 99, background: SYS.fg, color: SYS.ink, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="check" size={13} sw={3} /></span>;
   const nameS = { fontSize: 12, fontWeight: 800, lineHeight: 1.2, width: "100%", overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" };
   const vv = v || "friends";
