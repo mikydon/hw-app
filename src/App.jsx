@@ -2357,6 +2357,38 @@ function useOnline() {
   }, []);
   return on;
 }
+// 1.10.2 (Michael: "in every app notifications show at the top, putting them at the bottom makes no sense"): the inbox
+// drops down from the top bar right under the bell, like a phone's notification shade (not a bottom sheet).
+function InboxPanel({ open, onClose, children }) {
+  const [shown, setShown] = useState(open);
+  const [top, setTop] = useState(70);
+  useEffect(() => { if (open) { setShown(true); return; } if (!shown) return; const t = setTimeout(() => setShown(false), 240); return () => clearTimeout(t); }, [open]);
+  useBack(onClose, open);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const b = [...document.querySelectorAll("[data-bell]")].find(e => e.offsetParent);
+    if (b) setTop(Math.round(b.getBoundingClientRect().bottom + 10));
+    const k = e => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", k);
+    const prev = document.body.style.overflow; document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", k); document.body.style.overflow = prev; };
+  }, [open]);
+  if (!shown) return null;
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label={T("inboxT")} data-inbox-panel className={open ? "ibOn" : "ibOff"} style={{ position: "fixed", inset: 0, zIndex: 58, fontFamily: BODY }}>
+      <div className="ibBg" onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(3,8,20,.55)" }} />
+      <div className="ibBox" style={{ position: "absolute", top, right: 10, left: 10, marginLeft: "auto", maxWidth: 440, maxHeight: `calc(100dvh - ${top}px - 14px)`, overflowY: "auto", overscrollBehavior: "contain", boxSizing: "border-box", background: C.ink, border: `1px solid ${C.line}`, borderRadius: 22, padding: "12px 12px 0", boxShadow: "0 22px 54px rgba(0,0,0,.5)", transformOrigin: "calc(100% - 70px) 0", ...(LOOK === "liquid" ? { background: liquidGrad(), border: "1px solid rgba(255,255,255,.14)" } : {}) }}>
+        <div style={{ position: "relative", display: "flex", alignItems: "center", minHeight: 34, padding: "0 40px 8px 6px" }}>
+          <div data-inbox-title style={{ fontFamily: DISPLAY, fontSize: 17, fontWeight: 800, color: C.chalk }}>{T("inboxT")}</div>
+          <CloseX onClick={onClose} />
+        </div>
+        {children}
+      </div>
+    </div>,
+    document.body
+  );
+}
+
 // 1.10.2: the inbox bell (only on Home, where the inbox lives): the number of things not opened yet, a ring when one of
 // them is an update; opens the inbox sheet.
 function InboxBell() {
@@ -4380,7 +4412,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
       {howEx && <HowTo id={howEx} history={history} onClose={() => setHowEx(null)} />}
 
       <div style={{ padding: "0 18px" }}>
-      {ib.open && <Sheet title={T("inboxT")} onClose={() => inboxSet({ open: false })}>
+      {<InboxPanel open={ib.open} onClose={() => inboxSet({ open: false })}>
         <div data-inbox={inboxKeys.join(" ") || "none"} onClickCapture={e => { if (e.target.closest(INBOX_GO)) setTimeout(() => inboxSet({ open: false }), 0); }}>
         {!inboxKeys.length && <div data-inbox-none style={{ fontSize: 14, color: C.dim, lineHeight: 1.5, padding: "6px 2px 10px" }}>{T("inboxNone")}</div>}
         <UpdateBanner dl={dl} busy={!!active} onClose={onDlClose} />
@@ -4421,7 +4453,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
           </div>
         </>, () => tourOffer.close(), { "data-tour-offer": 1 })}
         </div>
-      </Sheet>}
+      </InboxPanel>}
       <div data-notice={notice || "none"}>
       {notice === "bday" && <BirthdayCard profile={profile} ui={ui} setUi={setUi} />}
       {notice === "welcome" && (
@@ -6965,7 +6997,7 @@ function ProfilePlans({ plans, own, onOpen, onMore }) {
 // 1.10.0 (idea 10, PC): keys. "/" jumps into the search field of the list on screen; ← → change the month of the
 // calendar on screen. Never while typing, while a sheet / box / guide is open, or for a list on a hidden page.
 const typing = e => { const t = e.target; return !!(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))); };
-const overlayOpen = () => !!document.querySelector(".sheetWrap, [data-confirm], [data-tour], [data-reveal], .drawerOn");
+const overlayOpen = () => !!document.querySelector(".sheetWrap, [data-confirm], [data-tour], [data-reveal], .drawerOn, .ibOn");
 const onScreen = el => { if (!el || !el.offsetParent) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight; };
 let KEYS_ON = false;
 function startKeys() {
@@ -14689,6 +14721,7 @@ export default function App() {
         @keyframes dFadeIn{from{opacity:0}to{opacity:1}} @keyframes dFadeOut{from{opacity:1}to{opacity:0}}
         @keyframes dIn{from{transform:translateX(104%)}to{transform:none}} @keyframes dOut{from{transform:none}to{transform:translateX(104%)}}
         @keyframes dItem{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+        .ibOff{pointer-events:none} .ibOn .ibBg{animation:dFadeIn ${MO.t2} ease both} .ibOff .ibBg{animation:dFadeOut ${MO.out} ease-in both} .ibOn .ibBox{animation:ibIn ${MO.t2} ${MO.ease} both} .ibOff .ibBox{animation:ibOut ${MO.out} ${MO.exit} both} @keyframes ibIn{from{opacity:0;transform:translateY(-12px) scale(.96)}} @keyframes ibOut{to{opacity:0;transform:translateY(-10px) scale(.97)}}
         .drawerOff{pointer-events:none} .drawerOn .drawerBg{animation:dFadeIn ${MO.t2} ease both} .drawerOff .drawerBg{animation:dFadeOut ${MO.out} ease-in both}
         .drawerOn .drawerPanel{animation:dIn ${MO.t2} ${MO.ease} both} .drawerOff .drawerPanel{animation:dOut ${MO.out} ${MO.exit} both}
         .drawerPanel{will-change:transform;contain:layout paint}

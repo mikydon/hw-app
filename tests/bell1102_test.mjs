@@ -19,10 +19,15 @@ const mon = new Date(2026, 10, 16, 10, 0).getTime(); // Monday: last week's reca
   T.ok((await p.getAttribute("[data-inbox]", "data-inbox")).split(" ").includes("recap"), "the sheet lists last week's recap");
   T.ok(await p.locator("[data-inbox] [data-recap]").count() === 1, "with the whole recap card");
   await shot(p, "bell_sheet");
+  // Michael (Dec 21, 22:43): notifications come from the top in every app: the panel hangs right under the bell
+  const bb = await p.locator("[data-bell]").boundingBox(), pb = await p.locator("[data-inbox-panel] .ibBox").boundingBox();
+  T.ok(pb.y >= bb.y + bb.height && pb.y - (bb.y + bb.height) <= 16, `the panel starts right under the bell (${Math.round(pb.y)} px, bell ends ${Math.round(bb.y + bb.height)})`);
+  T.ok(pb.x + pb.width <= 380 && pb.x >= 0, "and stays on the screen");
   T.eq(await p.getAttribute("[data-bell]", "data-bell"), "0", "opened = seen: the number is gone");
   await p.click("[data-recap-share]").catch(() => {}); await p.waitForTimeout(400);
   T.ok(await p.locator("[data-inbox]").count() === 1, "sharing keeps the sheet open");
-  await p.keyboard.press("Escape").catch(() => {}); await p.locator(".sheetBox button[aria-label]").first().click().catch(() => {}); await p.waitForTimeout(500);
+  await p.mouse.click(190, 800); await p.waitForTimeout(500);
+  T.eq(await p.locator("[data-inbox-panel]").count(), 0, "a tap outside closes the panel");
   await p.reload(); await p.waitForTimeout(1100);
   T.eq(await p.getAttribute("[data-bell]", "data-bell"), "0", "after a reload it stays seen");
   await p.tap("[data-menu-btn]").catch(() => p.click("[data-menu-btn]")); await p.waitForTimeout(500);
