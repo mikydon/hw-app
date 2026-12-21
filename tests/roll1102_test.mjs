@@ -21,5 +21,23 @@ T.ok(mid.some((m, i) => end[i] && Math.abs(m - end[i].t) > 2), "the changed digi
 T.ok(await p.$eval("[data-reps] .rollD", d => { const a = getComputedStyle(d, "::after"); return a.transitionProperty.includes("transform"); }), "it moves by transform only");
 await p.emulateMedia({ reducedMotion: "reduce" }); await p.waitForTimeout(100);
 T.ok(await p.$eval("[data-reps] .rollD", d => getComputedStyle(d, "::after").transitionDuration === "0s"), "reduced motion: no roll");
+// at rest it must look exactly like the plain number (Michael, Dec 22: "the 1 is cut off"): the font has no tabular
+// figures, a "1" is narrower than a "0", and the column used to be cut at the digit's box and placed off-centre
+await p.emulateMedia({ reducedMotion: "no-preference" });
+const zlib = await import("zlib");
+for (const v of ["110", "1", "47", "908", "111"]) {
+  await p.click("[data-reps]"); await p.fill("[data-reps-input]", v); await p.keyboard.press("Enter"); await p.waitForTimeout(900);
+  // a twin of the counter with the plain text, placed right over it (same box, same styles)
+  await p.evaluate(v => { const o = document.querySelector("[data-reps]"), r = o.getBoundingClientRect(), c = o.cloneNode(true); c.removeAttribute("data-reps"); c.id = "twin"; c.querySelector("[data-roll]").replaceWith(document.createTextNode(v)); Object.assign(c.style, { position: "fixed", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", margin: 0, zIndex: 999, boxSizing: "border-box", background: getComputedStyle(document.body).backgroundColor, visibility: "hidden" }); document.body.appendChild(c); }, v);
+  const box = await p.locator("[data-reps]").boundingBox();
+  const a = await p.screenshot({ clip: box });
+  await p.evaluate(() => { document.getElementById("twin").style.visibility = "visible"; });
+  const b = await p.screenshot({ clip: box });
+  await p.evaluate(() => document.getElementById("twin").remove());
+  const fs = await import("fs"); fs.writeFileSync(`tests/out/roll_rest_${v}.png`, a); fs.writeFileSync(`tests/out/roll_plain_${v}.png`, b);
+  const diff = await p.evaluate(async ([a, b]) => { const load = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = "data:image/png;base64," + s; }); const [ia, ib] = await Promise.all([load(a), load(b)]); const c = document.createElement("canvas"); c.width = ia.width; c.height = ia.height; const x = c.getContext("2d"); x.drawImage(ia, 0, 0); const da = x.getImageData(0, 0, c.width, c.height).data; x.clearRect(0, 0, c.width, c.height); x.drawImage(ib, 0, 0); const db = x.getImageData(0, 0, c.width, c.height).data; const W = c.width, H = c.height, ink = d => { let x0 = W, x1 = -1, y0 = H, y1 = -1, cols = []; for (let x = 0; x < W; x++) { let on = false; for (let y = 0; y < H * 0.92; y++) { const i = (y * W + x) * 4; if (d[i] > 180 && d[i + 1] > 180) { on = true; if (y < y0) y0 = y; if (y > y1) y1 = y; } } if (on) { if (x < x0) x0 = x; x1 = x; } cols.push(on ? 1 : 0); } let runs = 0; for (let x = 1; x < W; x++) if (cols[x] && !cols[x - 1]) runs++; return [x0, x1, y0, y1, runs + (cols[0] ? 1 : 0)]; }; return [ink(da), ink(db)]; }, [a.toString("base64"), b.toString("base64")]);
+  const [ra, rb] = diff, near = ra.every((x, i) => Math.abs(x - rb[i]) <= 1.5);
+  T.ok(near, `${v}: at rest it looks like the plain number: same ink box and glyph count (${ra} vs ${rb})`);
+}
 T.eq(h.errors, [], "no page errors"); await h.close();
 T.done();
