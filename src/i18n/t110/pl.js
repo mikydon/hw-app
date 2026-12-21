@@ -267,6 +267,7 @@ export default {
     "Zapisane: {name}. Kolejna cegła w murze.",
   ],
   news1_10_2: [
+    "Ekran główny już nie skacze: cytat dnia i wskazówki o aplikacji zniknęły z góry. Zdania pokazują się teraz w trakcie treningu na ekranie przerwy, a doszły 22 nowe: fakty z badań (sen, wzrost mięśni, nawyki), pochwały i zdania po treningu.",
     "Ekran główny po treningu z własnego planu: karta „gotowe” pokazywała dzień jako kawałek kodu w nawiasach, a następnego dnia także linia stanu. Teraz obie podają nazwę treningu.",
     "Menu i listy: dotknięcie wąskiej przerwy między dwoma wierszami otwiera teraz bliższy wiersz, zamiast nic nie robić (menu oraz Ruch poza aplikacją w Kaloriach i przy pierwszym uruchomieniu).",
     "Zaokrąglone rogi: podświetlony przycisk na pasku na dole Treningu i podglądy wyglądów w Sklepie podążają teraz za łukiem ramki wokół nich.",

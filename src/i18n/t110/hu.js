@@ -267,6 +267,7 @@ export default {
     "Elmentve: {name}. Újabb tégla a falban.",
   ],
   news1_10_2: [
+    "A főoldal már nem ugrál: a napi idézet és az app-tippek eltűntek a tetejéről. A mondatok most edzés közben, a pihenő képernyőn jelennek meg, és 22 új érkezett: kutatási tények (alvás, izomnövekedés, szokások), dicséretek és edzés utáni mondatok.",
     "Főoldal saját terv szerinti edzés után: a „kész” kártya a napot kódként, kapcsos zárójelben mutatta, és másnap az állapotsor is. Most mindkettő az edzés nevét írja.",
     "Menü és listák: ha két sor közti keskeny résre koppintasz, most a közelebbi sor nyílik meg, ahelyett hogy semmi sem történne (a menü, valamint a Mozgás az appon kívül a Kalóriáknál és az első indításkor).",
     "Lekerekített sarkok: az Edzés alján lévő sáv kiemelt gombja és a Bolt kinézet-előnézetei most követik a körülöttük lévő doboz ívét.",

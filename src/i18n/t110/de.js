@@ -267,6 +267,7 @@ export default {
     "Gespeichert: {name}. Noch ein Stein in der Mauer.",
   ],
   news1_10_2: [
+    "Start springt nicht mehr: Das Zitat des Tages und die App-Tipps sind oben weg. Die Sätze erscheinen jetzt während des Trainings auf dem Pausenbildschirm, dazu 22 neue: Fakten aus der Forschung (Schlaf, Muskelaufbau, Gewohnheiten), Lob und Sätze nach dem Training.",
     "Start nach einem Training aus deinem eigenen Plan: Die Fertig-Karte zeigte den Tag als Stück Code in Klammern, am nächsten Tag auch die Statuszeile. Jetzt nennen beide das Training.",
     "Menü und Listen: Ein Tippen in den schmalen Spalt zwischen zwei Zeilen öffnet jetzt die nähere Zeile, statt nichts zu tun (das Menü sowie Bewegung außerhalb der App bei Kalorien und beim ersten Start).",
     "Abgerundete Ecken: Der hervorgehobene Knopf in der Leiste unten im Training und die Vorschauen der Looks im Shop folgen jetzt dem Bogen der Box um sie herum.",

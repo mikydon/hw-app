@@ -656,35 +656,12 @@ const myDays = (history, profile) => [...new Set([...history.map(e => e.date), .
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 // Random index 0..n-1 that differs from `not` (when there is a choice).
 function pickOther(n, not) { if (n <= 1) return 0; let i = Math.floor(Math.random() * n); if (i === not) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n; return i; }
-// Daily line on the Train tab. Right after a workout (today or yesterday) it is a rest day, so the
-// line comes from `restDay` and never says "go train". Otherwise it comes from `quotes`.
-function dayKind(history, today) {
-  const last = history[history.length - 1];
-  return last && daysBetween(last.date, today) <= 1 ? "rest" : "train";
-}
-const dailyPool = kind => (kind === "rest" ? L.restDay : L.quotes);
-// Picks today's line (random, but none shown in the last 3 days) and the texts of the "done today"
+// Picks the texts of the "done today"
 // card (new ones for every workout). Returns the same object when nothing needs to change.
 function uiForToday(ui, history, today, profile) {
   let n = ui;
-  // Helper hint (every other day): picked once per day and marked as seen right away.
-  const dayNo = Math.round(parseKey(today).getTime() / 86400000);
-  if (dayNo % 2 === 0 && history.length > 0 && !(ui.hint && ui.hint.date === today)) {
-    const avail = HINTS.filter(h => !(h.k === "birthday" && profile && profile.birth && profile.birth.m));
-    const seen0 = ui.hintsSeen || [];
-    const seen = avail.every(h => seen0.includes(h.k)) ? [] : seen0;
-    const h = avail.find(x => !seen.includes(x.k)) || avail[0];
-    if (h) n = { ...n, hint: { date: today, k: h.k }, hintsSeen: [...seen, h.k] };
-  }
-  const kind = dayKind(history, today);
-  if (!(ui.daily && ui.daily.date === today && ui.daily.kind === kind)) {
-    const recent = (ui.recent || []).filter(r => { const d = daysBetween(r.date, today); return d >= 0 && d <= 3; });
-    const blocked = new Set(recent.filter(r => r.kind === kind).map(r => r.i));
-    const all = dailyPool(kind).map((_, i) => i);
-    const free = all.filter(i => !blocked.has(i));
-    const i = pick(free.length ? free : all);
-    n = { ...n, daily: { date: today, kind, i }, recent: [...recent, { date: today, kind, i }] };
-  }
+  // 1.10.2 (Michael, Dec 21, 2026: "the tips and the motivation on top make Home jump"): no helper hints and no daily
+  // line on Home any more; the lines (quotes) show on the rest screen during a workout instead.
   const last = history[history.length - 1];
   if (last && last.date === today) {
     const ts = entryTs(last);
@@ -3283,28 +3260,6 @@ function ApkUpdateCard({ info, busy, onClose, inMenu }) {
 
 // Helper hints: now and then (every other day) one short "did you know" card on Home, each pointing
 // to a feature, with a button that opens it. Seen hints are skipped until all were shown.
-const HINTS = [
-  { k: "themes", go: "settings", page: "look" }, { k: "exercises", go: "settings", page: "exercises" }, { k: "calories", go: "calories" },
-  { k: "minimize", go: null }, { k: "backup", go: "settings" }, { k: "history", go: "history" },
-  { k: "howto", go: null }, { k: "freeze", go: "profile" }, { k: "profile", go: "profile" }, { k: "language", go: "settings" }, { k: "birthday", go: "calories" },
-];
-function HintCard({ ui, setUi, onGo }) {
-  const today = dateKey();
-  if (!ui.hint || ui.hint.date !== today || ui.hintHidden === today) return null;
-  const h = HINTS.find(x => x.k === ui.hint.k);
-  if (!h) return null;
-  return (
-    <div data-hint={h.k} style={{ ...card, position: "relative", padding: "12px 40px 12px 14px", marginTop: 14, display: "flex", gap: 10, alignItems: "flex-start", borderColor: `${C.sky}66` }}>
-      <CloseX onClick={() => setUi({ ...ui, hintHidden: today })} />
-      <Ico n="bulb" size={22} color={C.signal} />
-      <div style={{ minWidth: 0 }}>
-        <div style={{ fontSize: 12, fontWeight: 800, color: C.sky }}>{T("hintTitle")}</div>
-        <div style={{ fontSize: 14, color: C.chalk, lineHeight: 1.45, marginTop: 2 }}>{emo(T("hint_" + h.k))}</div>
-        {h.go && <button onClick={() => { setUi({ ...ui, hintHidden: today }); onGo(h.go, h.page ? { page: h.page } : undefined); }} style={{ ...btnBase, background: "transparent", color: C.sky, padding: "6px 0 0", fontSize: 13 }}>{T("hintGo")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>}
-      </div>
-    </div>
-  );
-}
 
 // Confetti once per app start on the birthday (kept in memory, so no write races with the daily line).
 let BDAY_BURST = null;
@@ -4181,7 +4136,6 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
   const lastTs = last ? entryTs(last) : 0;
   const showDone = doneToday && ui.doneHiddenTs !== lastTs;
   const dv = ui.doneVar && ui.doneVar.ts === lastTs ? ui.doneVar : { t: 0, s: 0 };
-  const dailyText = ui.daily && ui.daily.date === today && ui.dailyHidden !== today ? (bdayToday() ? T("bdayDaily") : (() => { const pool = dailyPool(ui.daily.kind); return pool[ui.daily.i % pool.length]; })()) : null;
   const nextIdeal = last ? addDays(last.date, 2) : today;
   let status = T("firstWorkout");
   if (last) {
@@ -4220,7 +4174,6 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
 
   // One notice at a time (Michael marked it in design A), the most important first. A download in progress and a new
   // APK always show (rare and important).
-  const hint = ui.hint && ui.hint.date === today && ui.hintHidden !== today ? HINTS.find(x => x.k === ui.hint.k) : null;
   const recapWk = addDays(weekKey(today), -7);
   const yr = yearOfRecap(today);
   const yearR = useMemo(() => (yr && ui.yearHidden !== yr ? yearRecap(history, yr) : null), [history, yr, ui.yearHidden]);
@@ -4236,8 +4189,6 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
     tourOffer && "tour",
     history.length === 0 && !ui.welcomeHidden && "welcome", // a new user first sees what the app is, then what is missing
     profile && !(ui && ui.setupHidden) && (() => { const m = missingSetup(profile, kcal); return m.name || m.kcal.length || m.goal; })() && "setup",
-    hint && onGo && "hint",
-    dailyText && "daily",
   ].filter(Boolean);
   const notice = notices[0];
   const ntBox = (key, color, kids, onClose, extra = {}) => (
@@ -4433,16 +4384,6 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
           )}
         </div>
       )}
-      {notice === "hint" && ntBox("hint", C.sky, <>
-        <IcoBox n="bulb" size={34} />
-        <div style={{ minWidth: 0, fontSize: 14, color: C.chalk, lineHeight: 1.4 }}>
-          {emo(T("hint_" + hint.k))}
-          {hint.go && <button onClick={() => { setUi({ ...ui, hintHidden: today }); onGo(hint.go); }} style={{ ...btnBase, display: "inline", background: "transparent", color: C.sky, padding: "0 0 0 6px", fontSize: 13, whiteSpace: "nowrap" }}>{T("hintGo")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>}
-        </div>
-      </>, () => setUi({ ...ui, hintHidden: today }), { "data-hint": hint.k })}
-      {notice === "daily" && ntBox("daily", C.signal, (
-        <div style={{ borderLeft: `3px solid ${C.signal}`, paddingLeft: 12, fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, lineHeight: 1.15, color: C.chalk }}>{emo(dailyText)}</div>
-      ), () => setUi({ ...ui, dailyHidden: today }), { "data-daily": 1 })}
       </div>
 
       {active && pg.tabs(homeTabL, swapHome)}
@@ -13413,7 +13354,7 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
       else { const l = lastFor(history, it.id); if (l && l.kg) l.res.forEach((v, i) => { if (l.kg[i] === k && !isNaN(numVal(v))) from = Math.max(from, numVal(v)); }); }
       lvl = { id: it.id, kg: k, from: Math.min(from, n), to: n };
     }
-    setSession({ ...session, results, kg: kgs, phase: "rest", rest: { lvl, endAt: Date.now() + secs * 1000, total: secs, startAt: Date.now(), nextPos: session.pos + 1, newRound: !session.plan && next.r !== it.r && !next.extra, pr, cheer, tip: pick(L.facts), moti: pick(L.moti) } });
+    setSession({ ...session, results, kg: kgs, phase: "rest", rest: { lvl, endAt: Date.now() + secs * 1000, total: secs, startAt: Date.now(), nextPos: session.pos + 1, newRound: !session.plan && next.r !== it.r && !next.extra, pr, cheer, tip: pick(L.facts), moti: pick([...L.moti, ...L.quotes]) } });
   };
   // 1.9.0: more exercises during the workout (not tired yet): straight sets after the rest, they count for today
   const addExtra = id => {

@@ -267,6 +267,7 @@ export default {
     "Zapísané: {name}. Ďalšia tehla v stene.",
   ],
   news1_10_2: [
+    "Domov už neposkakuje: citát dňa a tipy na appku zmizli zhora. Vety sa teraz ukazujú počas tréningu na obrazovke pauzy a pribudlo 22 nových: fakty z výskumu (spánok, rast svalov, návyky), pochvaly a vety po tréningu.",
     "Domov po tréningu z vlastného plánu: karta „hotovo“ ukazovala deň ako kúsok kódu v zátvorkách a na druhý deň aj riadok stavu. Teraz obe ukazujú názov tréningu.",
     "Menu a zoznamy: ťuk do tenkej medzery medzi dvoma riadkami teraz otvorí bližší riadok, namiesto toho, aby nespravil nič (menu a Pohyb mimo appky v Kalóriách aj pri prvom spustení).",
     "Zaoblené rohy: zvýraznené tlačidlo v lište dole na Tréningu a náhľady vzhľadov v Obchode teraz kopírujú oblúk boxu okolo seba.",

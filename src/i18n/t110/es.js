@@ -267,6 +267,7 @@ export default {
     "Guardado: {name}. Otro ladrillo en el muro.",
   ],
   news1_10_2: [
+    "Inicio ya no salta: la frase del día y los consejos de la app ya no están arriba. Las frases aparecen ahora durante el entreno, en la pantalla de descanso, y hay 22 nuevas: datos de estudios (sueño, crecimiento muscular, hábitos), ánimos y frases tras el entreno.",
     "Inicio tras un entreno de tu propio plan: la tarjeta de hecho mostraba el día como un trozo de código entre llaves, y al día siguiente también la línea de estado. Ahora ambas dicen el nombre del entreno.",
     "Menú y listas: tocar el pequeño hueco entre dos filas ahora abre la fila más cercana en vez de no hacer nada (el menú y Actividad fuera de la app en Calorías y al empezar por primera vez).",
     "Esquinas redondeadas: el botón resaltado de la barra inferior de Entrenar y las vistas previas de estilos en la Tienda ahora siguen la curva del recuadro que las rodea.",

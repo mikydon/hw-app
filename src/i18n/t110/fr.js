@@ -267,6 +267,7 @@ export default {
     "Enregistré : {name}. Encore une brique dans le mur.",
   ],
   news1_10_2: [
+    "L'accueil ne saute plus : la citation du jour et les astuces de l'appli ont quitté le haut. Les phrases s'affichent maintenant pendant la séance, sur l'écran de repos, avec 22 nouvelles : faits issus de la recherche (sommeil, croissance musculaire, habitudes), encouragements et phrases après la séance.",
     "Accueil après une séance de ton propre plan : la carte « terminé » affichait le jour comme un bout de code entre accolades, et le lendemain la ligne d'état aussi. Maintenant les deux donnent le nom de la séance.",
     "Menu et listes : un appui dans le petit espace entre deux lignes ouvre maintenant la ligne la plus proche au lieu de ne rien faire (le menu, et Activité hors de l'appli dans Calories et au premier lancement).",
     "Coins arrondis : le bouton en surbrillance de la barre en bas d'Entraînement et les aperçus de looks dans la Boutique suivent maintenant la courbe du cadre qui les entoure.",

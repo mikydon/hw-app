@@ -267,6 +267,7 @@ export default {
     "Salvo: {name}. Mais um tijolo no muro.",
   ],
   news1_10_2: [
+    "O Início não pula mais: a frase do dia e as dicas do app saíram do topo. As frases agora aparecem durante o treino, na tela de descanso, com 22 novas: fatos de pesquisas (sono, crescimento muscular, hábitos), elogios e frases depois do treino.",
     "Início depois de um treino do seu próprio plano: o cartão de concluído mostrava o dia como um pedaço de código entre chaves, e no dia seguinte a linha de status também. Agora os dois mostram o nome do treino.",
     "Menu e listas: tocar no espaço estreito entre duas linhas agora abre a linha mais próxima em vez de não fazer nada (o menu e Atividade fora do app em Calorias e no primeiro uso).",
     "Cantos arredondados: o botão destacado da barra na parte de baixo de Treino e as prévias de visuais na Loja agora seguem a curva da caixa ao redor.",

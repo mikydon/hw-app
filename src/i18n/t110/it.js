@@ -267,6 +267,7 @@ export default {
     "Salvato: {name}. Un altro mattone nel muro.",
   ],
   news1_10_2: [
+    "La Home non salta più: la frase del giorno e i consigli sull'app sono spariti dall'alto. Le frasi ora compaiono durante l'allenamento, nella schermata di recupero, e ce ne sono 22 nuove: fatti dalla ricerca (sonno, crescita muscolare, abitudini), incoraggiamenti e frasi dopo l'allenamento.",
     "Home dopo un allenamento dal tuo piano: la scheda «fatto» mostrava il giorno come un pezzo di codice tra parentesi, e il giorno dopo anche la riga di stato. Ora entrambe indicano il nome dell'allenamento.",
     "Menu ed elenchi: un tocco nel piccolo spazio tra due righe ora apre la riga più vicina invece di non fare nulla (il menu e Movimento fuori dall'app in Calorie e al primo avvio).",
     "Angoli arrotondati: il pulsante evidenziato nella barra in basso di Allenamento e le anteprime dei look nel Negozio ora seguono la curva del riquadro che li circonda.",

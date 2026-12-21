@@ -267,6 +267,7 @@ export default {
     "Tersimpan: {name}. Satu bata lagi di dinding.",
   ],
   news1_10_2: [
+    "Beranda tidak lagi melompat: kutipan harian dan tips aplikasi hilang dari atas. Kalimatnya kini muncul saat latihan di layar istirahat, plus 22 yang baru: fakta penelitian (tidur, pertumbuhan otot, kebiasaan), pujian, dan kalimat setelah latihan.",
     "Beranda setelah latihan dari rencanamu sendiri: kartu selesai menampilkan hari seperti potongan kode dalam kurung, dan keesokan harinya baris status juga. Sekarang keduanya menampilkan nama latihan.",
     "Menu dan daftar: ketukan di celah tipis antara dua baris sekarang membuka baris yang lebih dekat, bukan tidak melakukan apa-apa (menu, serta Aktivitas di luar aplikasi di Kalori dan saat pertama kali dibuka).",
     "Sudut membulat: tombol yang menyala di bilah bawah Latihan dan pratinjau tampilan di Toko sekarang mengikuti lengkung kotak di sekitarnya.",
