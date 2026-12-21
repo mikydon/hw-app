@@ -259,6 +259,10 @@ export default {
       secondwind: ["Un'altra ripetizione", "Una volta per ante: quando finisci le mani, ne ricevi un'altra."],
     },
   },
+  news1_10_2: [
+    "Menu ed elenchi: un tocco nel piccolo spazio tra due righe ora apre la riga più vicina invece di non fare nulla (il menu e Movimento fuori dall'app in Calorie e al primo avvio).",
+    "Angoli arrotondati: il pulsante evidenziato nella barra in basso di Allenamento e le anteprime dei look nel Negozio ora seguono la curva del riquadro che li circonda.",
+  ],
   news1_10_1: [
     "Piani di allenamento sul telefono: con l'accesso effettuato, lo schermo poteva spostarsi in basso a destra e il selettore delle pagine in basso era tagliato, perché una parte della pagina Libreria sporgeva di lato. Risolto; anche la guida di questa schermata funziona di nuovo.",
     "Guida: non può più bloccare lo schermo. Se un passaggio si blocca, dopo pochi secondi compare Salta la guida e funziona anche il tasto indietro; un fumetto che finirebbe fuori dallo schermo si sposta in basso.",

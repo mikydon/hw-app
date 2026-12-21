@@ -10,6 +10,12 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 
 <!-- New version: add a "## x.y.z (date)" section on top (web-only history uses "## Browser beta x.y.z (date)"). On a push to main, .github/workflows/build.yml builds everything and .github/scripts/releases.sh creates/updates the releases (commit = the push, or the one in a commit comment). -->
 
+## 1.10.2 (2026-12-21)
+
+- Menu and lists: a tap into the thin gap between two rows did nothing (2 px between the menu rows, 6–7 px between the "Activity outside the app" choices in Calories and at the first start). Now each row reaches half the gap up and down, so the tap opens the nearer row; nothing looks different. A test scans the menu and every screen as a phone for such gaps.
+- Rounded corners: the lit button in the bar at the bottom of Workout (16 px inside an 18 px bar) and the look previews in the Shop cards (16 px inside 20 px) now follow the curve of the box around them (inner = outer − the gap: 13 px and 11 px). A test checks every screen for boxes close to a corner whose corners don't match.
+- Website only: on a phone browser the page no longer scrolls a little when its content is short (its height follows the visible screen, `100dvh`).
+
 ## 1.10.1 (2026-11-15)
 
 - Workout plans on a phone: when you were signed in, the screen could slide to the bottom right and the page switch at the bottom was cut off, because a part of the Library page (the search icon and a hidden "Loading…" text) stuck out to the side and the phone zoomed the page out. The guide on that screen only dimmed it. Fixed: every swipe page now holds its own parts, and a test checks every screen and page at phone width.

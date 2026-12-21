@@ -259,6 +259,10 @@ export default {
       secondwind: ["Una repetición más", "Una vez por ante: cuando te quedas sin manos, recibes una más."],
     },
   },
+  news1_10_2: [
+    "Menú y listas: tocar el pequeño hueco entre dos filas ahora abre la fila más cercana en vez de no hacer nada (el menú y Actividad fuera de la app en Calorías y al empezar por primera vez).",
+    "Esquinas redondeadas: el botón resaltado de la barra inferior de Entrenar y las vistas previas de estilos en la Tienda ahora siguen la curva del recuadro que las rodea.",
+  ],
   news1_10_1: [
     "Planes de entrenamiento en el móvil: con la sesión iniciada, la pantalla podía desplazarse abajo a la derecha y el selector de páginas de abajo quedaba cortado, porque una parte de la página Biblioteca sobresalía hacia un lado. Arreglado; la guía de esa pantalla vuelve a funcionar.",
     "Guía: ya no puede bloquear la pantalla. Si un paso se queda atascado, a los pocos segundos aparece Saltar la guía y el botón Atrás también funciona; una burbuja que quedaría fuera de la pantalla pasa abajo.",

@@ -259,6 +259,10 @@ export default {
       secondwind: ["Mais uma repetição", "Uma vez por ante: quando suas mãos acabam, você ganha mais uma."],
     },
   },
+  news1_10_2: [
+    "Menu e listas: tocar no espaço estreito entre duas linhas agora abre a linha mais próxima em vez de não fazer nada (o menu e Atividade fora do app em Calorias e no primeiro uso).",
+    "Cantos arredondados: o botão destacado da barra na parte de baixo de Treino e as prévias de visuais na Loja agora seguem a curva da caixa ao redor.",
+  ],
   news1_10_1: [
     "Planos de treino no celular: com a conta conectada, a tela podia escorregar para baixo e para a direita e o seletor de páginas embaixo ficava cortado, porque uma parte da página Biblioteca saía para o lado. Corrigido; o guia dessa tela também volta a funcionar.",
     "Guia: não pode mais travar a tela. Se uma etapa travar, depois de alguns segundos aparece Saltar o guia e o botão voltar também funciona; um balão que ficaria fora da tela vai para baixo.",

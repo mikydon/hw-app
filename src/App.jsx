@@ -45,7 +45,7 @@ const THEMES = {
   slate:  { ink: "#15181d", panel: "#1f242b", panelHi: "#2a313a", line: "#3a434f", chalk: "#f1f4f8", dim: "#9aa6b4", edge: "#0e1115" },
   coffee: { ink: "#1c140f", panel: "#2a1f17", panelHi: "#382a20", line: "#4d3a2c", chalk: "#fbf3ec", dim: "#b8a291", edge: "#130d09" },
 };
-const APP_VERSION = "1.10.1";
+const APP_VERSION = "1.10.2";
 // Big Shoulders has no Cyrillic, so Oswald (also condensed) covers Ukrainian. The browser only
 // downloads the Oswald unicode ranges a page actually uses.
 // 1.7.0: 'HW Emoji' = the app's own emoji (Fluent 3D, fonts/hw-emoji.ttf) for the emoji the app shows; BODY_SYS
@@ -2801,8 +2801,8 @@ function NavRows({ items, screen, onGo }) {
         const on = it.id === screen, dragging = drag && drag.from === i;
         return (
           <div key={it.id} ref={el => { rowRefs.current[it.id] = el; }} data-nav-row={it.id} style={{ position: "relative", transform: `translateY(${shift(i)}px)`, transition: dragging || drop ? "none" : `transform ${MO.t1} ${MO.ease}`, zIndex: dragging || (drop && drop.id === it.id) ? 2 : 1 }}>
-            <button onClick={() => !edit && onGo(it.id)} aria-current={on ? "page" : undefined} className="drawerItem" data-screen={it.id} tabIndex={edit ? -1 : 0}
-              style={{ ...btnBase, "--i": i + 2, width: "100%", display: "flex", alignItems: "center", gap: 14, padding: "10px 10px", margin: "2px 0", borderRadius: 14, background: dragging ? C.panelHi : on && !edit ? `${C.signal}1a` : "transparent", color: on && !edit ? C.signal : C.chalk, textAlign: "left", boxShadow: dragging ? "0 10px 26px rgba(0,0,0,.45)" : "none" }}>
+            <button onClick={() => !edit && onGo(it.id)} aria-current={on ? "page" : undefined} className="drawerItem hitPad" data-screen={it.id} tabIndex={edit ? -1 : 0}
+              style={{ ...btnBase, "--i": i + 2, "--hp": "1px", width: "100%", display: "flex", alignItems: "center", gap: 14, padding: "10px 10px", margin: "2px 0", borderRadius: 14, background: dragging ? C.panelHi : on && !edit ? `${C.signal}1a` : "transparent", color: on && !edit ? C.signal : C.chalk, textAlign: "left", boxShadow: dragging ? "0 10px 26px rgba(0,0,0,.45)" : "none" }}>
               <span style={{ width: 40, height: 40, borderRadius: 12, background: on && !edit ? `${C.signal}26` : LOOK === "liquid" ? "rgba(255,255,255,.08)" : C.panelHi, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><TabIcon name={it.id} active={on && !edit} /></span>
               <span style={{ minWidth: 0, fontSize: 16, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{it.label}</span>
               {edit && i === 0 && <span data-nav-start style={{ fontSize: 11, fontWeight: 800, color: C.mint, border: `1px solid ${C.mint}66`, borderRadius: 99, padding: "1px 8px", flexShrink: 0 }}>{T("menuStart")}</span>}
@@ -3462,7 +3462,7 @@ function FloatStart({ show, day, rounds, setRounds, onStart, plan, tabs }) {
           <div role="tablist" {...{ [`data-${tabs.name}-tabs`]: 1 }} style={{ display: "flex", padding: 4, borderRadius: 18, ...SUNK(), flexShrink: 0 }}>
             <div style={{ position: "relative", display: "flex" }}>
               {/* 1.9.0 (Michael, Nov 7: "the bar doesn't keep up"): the lit pill slides with the pages */}
-              <span ref={tabs.knob} data-ftabs-knob aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${100 / tabs.items.length}%`, borderRadius: 16, background: `${C.signal}26`, willChange: "transform" }} />
+              <span ref={tabs.knob} data-ftabs-knob aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${100 / tabs.items.length}%`, borderRadius: 13, /* 1.10.2: concentric with its tab list (18 − 4 padding − 1 border) */ background: `${C.signal}26`, willChange: "transform" }} />
               {tabs.items.map((it, i) => { const on = tabs.active === i; return (
                 <button key={i} type="button" role="tab" tabIndex={show ? 0 : -1} aria-selected={on} aria-label={it.label} title={it.label} {...{ [`data-${tabs.name}-tab`]: i }} {...tabs.extra.btn(i)}
                   onClick={() => { if (tabs.extra.cancel()) return; sfxTap(); tabs.onPick(i); }}
@@ -3790,8 +3790,8 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
           {about("activity", T("kcActivityHint"))}
           <div role="radiogroup" aria-label={T("kcActivity")} style={{ display: "flex", flexDirection: "column", gap: 7 }}>
             {ACTIVITY.map(([a]) => (
-              <button key={a} role="radio" aria-checked={activity === a} data-ob-act={a} onClick={() => { sfxTap(); setActivity(a); }}
-                style={{ ...btnBase, textAlign: "left", padding: "12px 14px", background: activity === a ? `${C.signal}1f` : C.panel, border: `1.5px solid ${activity === a ? C.signal : C.line}`, color: C.chalk }}>
+              <button key={a} className="hitPad" role="radio" aria-checked={activity === a} data-ob-act={a} onClick={() => { sfxTap(); setActivity(a); }}
+                style={{ ...btnBase, "--hp": "5px", textAlign: "left", padding: "12px 14px", background: activity === a ? `${C.signal}1f` : C.panel, border: `1.5px solid ${activity === a ? C.signal : C.line}`, color: C.chalk }}>
                 <span style={{ display: "block", fontSize: 15, fontWeight: 800, color: activity === a ? C.signal : C.chalk }}>{T("kcAct_" + a)}</span>
                 <span style={{ display: "block", fontSize: 12, fontWeight: 500, color: C.dim, marginTop: 1 }}>{T("kcActD_" + a)}</span>
               </button>
@@ -4716,8 +4716,8 @@ function KcalSetup({ kcal, profile, onSave, onCancel }) {
           <div style={{ ...hint, marginTop: 0, marginBottom: 8, color: C.sky }}>{T("kcActivityHint")}</div>
           <div role="radiogroup" aria-label={T("kcActivity")} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {ACTIVITY.map(([id]) => (
-              <button key={id} role="radio" aria-checked={activity === id} onClick={() => { sfxTap(); setActivity(id); setErr(""); }}
-                style={{ ...btnBase, textAlign: "left", padding: "10px 12px", background: activity === id ? `${C.signal}1f` : "transparent", border: `1.5px solid ${activity === id ? C.signal : C.line}`, color: C.chalk }}>
+              <button key={id} className="hitPad" role="radio" aria-checked={activity === id} onClick={() => { sfxTap(); setActivity(id); setErr(""); }}
+                style={{ ...btnBase, "--hp": "4.5px", textAlign: "left", padding: "10px 12px", background: activity === id ? `${C.signal}1f` : "transparent", border: `1.5px solid ${activity === id ? C.signal : C.line}`, color: C.chalk }}>
                 <span style={{ display: "block", fontSize: 14, fontWeight: 800, color: activity === id ? C.signal : C.chalk }}>{T("kcAct_" + id)}</span>
                 <span style={{ display: "block", fontSize: 12, fontWeight: 500, color: C.dim, marginTop: 1 }}>{T("kcActD_" + id)}</span>
               </button>
@@ -10690,7 +10690,7 @@ function LookCard({ id, right, onOpen, extra = {} }) {
   return (
     <button ref={ref} type="button" onClick={onOpen} data-look-on={on ? 1 : 0} className={(r === 3 ? "foil" : "") + (on ? "" : " lkOff")} {...extra}
       style={{ ...btnBase, display: "block", padding: 8, borderRadius: 20, background: SOFT(), border: `1.5px solid ${col}55`, color: C.chalk, textAlign: "left", fontWeight: 400, width: "100%", boxShadow: r >= 2 ? `0 0 18px ${col}1f` : "none" }}>
-      <LookDemo id={id} on={on} />
+      <LookDemo id={id} on={on} r={11} />
       <span style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 6px 4px" }}>
         <span style={{ flex: 1, minWidth: 0 }}>
           <LookName id={id} />
@@ -10701,17 +10701,17 @@ function LookCard({ id, right, onOpen, extra = {} }) {
     </button>
   );
 }
-function LookDemo({ id, h = 124, on }) {
+function LookDemo({ id, h = 124, on, r = 16 }) { // r: 11 in the shop card (1.10.2: concentric, 20 − 8 padding − 1 border)
   const ref = useRef(null), own = useOnScreen(ref), seen = on === undefined ? own : on;
   const kind = EC.LOOKS[id] && EC.LOOKS[id].kind, grey = `${C.chalk}17`, av = 58, fr = Math.round(av * 116 / 84);
   const bar = (w, ht, extra) => <span style={{ display: "block", width: w, height: ht, borderRadius: 99, background: grey, ...extra }} />;
   if (kind === "card") return (
-    <span ref={ref} data-look-demo={id} aria-hidden="true" style={{ display: "flex", alignItems: "center", justifyContent: "center", position: "relative", height: h, borderRadius: 16, overflow: "hidden", background: `radial-gradient(80% 90% at 50% 100%, #1f6b46, #0f3a26)`, border: `1px solid ${C.line}`, boxSizing: "border-box" }}>
+    <span ref={ref} data-look-demo={id} aria-hidden="true" style={{ display: "flex", alignItems: "center", justifyContent: "center", position: "relative", height: h, borderRadius: r, overflow: "hidden", background: `radial-gradient(80% 90% at 50% 100%, #1f6b46, #0f3a26)`, border: `1px solid ${C.line}`, boxSizing: "border-box" }}>
       <CardFan sk={id} w={Math.round(h * 0.4)} />
     </span>
   );
   return (
-    <span ref={ref} data-look-demo={id} aria-hidden="true" style={{ display: "block", position: "relative", height: h, borderRadius: 16, overflow: "hidden", background: `linear-gradient(160deg, ${C.panelHi}, ${C.ink})`, border: `1px solid ${C.line}`, boxSizing: "border-box", isolation: "isolate" }}>
+    <span ref={ref} data-look-demo={id} aria-hidden="true" style={{ display: "block", position: "relative", height: h, borderRadius: r, overflow: "hidden", background: `linear-gradient(160deg, ${C.panelHi}, ${C.ink})`, border: `1px solid ${C.line}`, boxSizing: "border-box", isolation: "isolate" }}>
       {kind === "bg" && <span style={{ position: "absolute", left: 0, right: 0, top: 0, height: h * 1.05, WebkitMaskImage: "linear-gradient(180deg, #000 50%, transparent 100%)", maskImage: "linear-gradient(180deg, #000 50%, transparent 100%)" }}><LookBanner id={id} /></span>}
       {kind === "fx" && seen && <LookFx id={id} />}
       <span style={{ position: "relative", display: "flex", alignItems: "center", gap: kind === "frame" ? 20 : 14, padding: kind === "frame" ? "14px 14px 0 24px" : "16px 14px 0 16px" }}>
@@ -14484,7 +14484,7 @@ export default function App() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: LOOK === "liquid" ? "transparent" : C.ink, color: C.chalk, fontFamily: BODY, paddingLeft: "var(--side, 0px)" }}>
+    <div className="appRoot" style={{ background: LOOK === "liquid" ? "transparent" : C.ink, color: C.chalk, fontFamily: BODY, paddingLeft: "var(--side, 0px)" }}>
       {(LOOK === "liquid" || LOOK === "glass") && <LiquidBg />}
       <style>{`
         button:focus-visible{outline:3px solid ${C.signal};outline-offset:2px}
@@ -14518,6 +14518,8 @@ export default function App() {
         @keyframes shIn{from{opacity:0;transform:translateY(48px)}to{opacity:1;transform:none}} @keyframes shOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(48px)}}
         .sheetDim{animation:dFadeIn ${MO.t2} ease both} .sheetWrap>.sheetBox{animation:shIn ${MO.t3} ${MO.pop} both}
         .sheetGhost>.sheetDim{animation:dFadeOut ${MO.out} ease-in both} .sheetGhost>.sheetGhostBox{box-sizing:border-box;animation:shOut ${MO.out} ${MO.exit} both}
+        .appRoot{min-height:100vh;min-height:100dvh}
+        .hitPad{position:relative} .hitPad::before{content:"";position:absolute;left:0;right:0;top:calc(var(--hp,4px) * -1);bottom:calc(var(--hp,4px) * -1)}
         .sheetBox{box-sizing:border-box;max-height:86vh;max-height:calc(100dvh - 24px - var(--sat) - var(--sab))}
         .exq{position:relative} .exq::before{content:"";position:absolute;inset:-4px}
         .swPager{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;align-items:flex-start}.swPager::-webkit-scrollbar{display:none}.swPage{flex:0 0 100%;min-width:0;box-sizing:border-box;position:relative;scroll-snap-align:start;scroll-snap-stop:always;padding:0 18px 18px}.swPager.anim{scroll-snap-type:none}

@@ -259,6 +259,10 @@ export default {
       secondwind: ["Encore une répétition", "Une fois par ante : quand tu n'as plus de mains, tu en reçois une de plus."],
     },
   },
+  news1_10_2: [
+    "Menu et listes : un appui dans le petit espace entre deux lignes ouvre maintenant la ligne la plus proche au lieu de ne rien faire (le menu, et Activité hors de l'appli dans Calories et au premier lancement).",
+    "Coins arrondis : le bouton en surbrillance de la barre en bas d'Entraînement et les aperçus de looks dans la Boutique suivent maintenant la courbe du cadre qui les entoure.",
+  ],
   news1_10_1: [
     "Programmes d'entraînement sur téléphone : connecté, l'écran pouvait glisser en bas à droite et le sélecteur de pages en bas était coupé, car une partie de la page Bibliothèque dépassait sur le côté. Corrigé ; le guide de cet écran fonctionne de nouveau.",
     "Guide : il ne peut plus bloquer l'écran. Si une étape reste bloquée, Passer le guide apparaît après quelques secondes et le bouton retour fonctionne aussi ; une bulle qui serait hors de l'écran passe en bas.",

@@ -259,6 +259,10 @@ export default {
       secondwind: ["Satu repetisi lagi", "Sekali per ante: saat tanganmu habis, kamu dapat satu lagi."],
     },
   },
+  news1_10_2: [
+    "Menu dan daftar: ketukan di celah tipis antara dua baris sekarang membuka baris yang lebih dekat, bukan tidak melakukan apa-apa (menu, serta Aktivitas di luar aplikasi di Kalori dan saat pertama kali dibuka).",
+    "Sudut membulat: tombol yang menyala di bilah bawah Latihan dan pratinjau tampilan di Toko sekarang mengikuti lengkung kotak di sekitarnya.",
+  ],
   news1_10_1: [
     "Rencana latihan di ponsel: saat masuk ke akun, layar bisa bergeser ke kanan bawah dan pengalih halaman di bawah terpotong, karena sebagian halaman Pustaka menonjol ke samping. Sudah diperbaiki; panduan di layar ini juga berfungsi lagi.",
     "Panduan: tidak bisa lagi mengunci layar. Jika satu langkah macet, setelah beberapa detik muncul Lewati panduan dan tombol kembali juga berfungsi; gelembung yang akan berada di luar layar pindah ke bawah.",

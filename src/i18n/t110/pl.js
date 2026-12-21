@@ -259,6 +259,10 @@ export default {
       secondwind: ["Jeszcze jedno powtórzenie", "Raz na ante: gdy skończą ci się ręce, dostajesz jeszcze jedną."],
     },
   },
+  news1_10_2: [
+    "Menu i listy: dotknięcie wąskiej przerwy między dwoma wierszami otwiera teraz bliższy wiersz, zamiast nic nie robić (menu oraz Ruch poza aplikacją w Kaloriach i przy pierwszym uruchomieniu).",
+    "Zaokrąglone rogi: podświetlony przycisk na pasku na dole Treningu i podglądy wyglądów w Sklepie podążają teraz za łukiem ramki wokół nich.",
+  ],
   news1_10_1: [
     "Plany treningowe na telefonie: po zalogowaniu ekran mógł przesunąć się w prawy dolny róg, a przełącznik stron na dole był ucięty, bo część strony Biblioteka wystawała w bok. Naprawione; przewodnik na tym ekranie też znów działa.",
     "Przewodnik: nie może już zablokować ekranu. Jeśli krok się zatnie, po kilku sekundach pojawi się Pomiń przewodnik i działa też przycisk wstecz; dymek, który byłby poza ekranem, przesuwa się na dół.",

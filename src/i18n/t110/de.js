@@ -259,6 +259,10 @@ export default {
       secondwind: ["Noch eine Wiederholung", "Einmal pro Ante: Wenn dir die Hände ausgehen, bekommst du noch eine."],
     },
   },
+  news1_10_2: [
+    "Menü und Listen: Ein Tippen in den schmalen Spalt zwischen zwei Zeilen öffnet jetzt die nähere Zeile, statt nichts zu tun (das Menü sowie Bewegung außerhalb der App bei Kalorien und beim ersten Start).",
+    "Abgerundete Ecken: Der hervorgehobene Knopf in der Leiste unten im Training und die Vorschauen der Looks im Shop folgen jetzt dem Bogen der Box um sie herum.",
+  ],
   news1_10_1: [
     "Trainingspläne auf dem Handy: Angemeldet konnte der Bildschirm nach rechts unten rutschen und der Seitenwechsel unten war abgeschnitten, weil ein Teil der Bibliothek-Seite seitlich herausragte. Behoben; auch die Anleitung auf diesem Bildschirm funktioniert wieder.",
     "Anleitung: Sie kann den Bildschirm nicht mehr sperren. Hängt ein Schritt, erscheint nach ein paar Sekunden „Anleitung überspringen“ und auch die Zurück-Taste funktioniert; eine Sprechblase außerhalb des Bildschirms rutscht nach unten.",

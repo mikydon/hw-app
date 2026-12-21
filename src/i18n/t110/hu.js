@@ -259,6 +259,10 @@ export default {
       secondwind: ["Még egy ismétlés", "Antenként egyszer: ha elfogynak a kezeid, kapsz még egyet."],
     },
   },
+  news1_10_2: [
+    "Menü és listák: ha két sor közti keskeny résre koppintasz, most a közelebbi sor nyílik meg, ahelyett hogy semmi sem történne (a menü, valamint a Mozgás az appon kívül a Kalóriáknál és az első indításkor).",
+    "Lekerekített sarkok: az Edzés alján lévő sáv kiemelt gombja és a Bolt kinézet-előnézetei most követik a körülöttük lévő doboz ívét.",
+  ],
   news1_10_1: [
     "Edzéstervek telefonon: bejelentkezve a képernyő a jobb alsó sarokba csúszhatott, és az alsó oldalváltó le volt vágva, mert a Könyvtár oldal egy része kilógott oldalra. Javítva; az útmutató is újra működik ezen a képernyőn.",
     "Útmutató: már nem tudja lezárni a képernyőt. Ha egy lépés elakad, néhány másodperc múlva megjelenik az Útmutató kihagyása, és a vissza gomb is működik; a képernyőn kívülre kerülő buborék lekerül az aljára.",

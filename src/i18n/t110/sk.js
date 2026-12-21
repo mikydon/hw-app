@@ -259,6 +259,10 @@ export default {
       secondwind: ["Ešte jedno opakovanie", "Raz za ante: keď ti dôjdu ruky, dostaneš ešte jednu."],
     },
   },
+  news1_10_2: [
+    "Menu a zoznamy: ťuk do tenkej medzery medzi dvoma riadkami teraz otvorí bližší riadok, namiesto toho, aby nespravil nič (menu a Pohyb mimo appky v Kalóriách aj pri prvom spustení).",
+    "Zaoblené rohy: zvýraznené tlačidlo v lište dole na Tréningu a náhľady vzhľadov v Obchode teraz kopírujú oblúk boxu okolo seba.",
+  ],
   news1_10_1: [
     "Tréningové plány na telefóne: keď si bol prihlásený, obrazovka sa mohla posunúť dole doprava a prepínač stránok dole bol odrezaný, lebo časť stránky Knižnica vytŕčala do strany. Opravené; aj návod na tejto obrazovke znova funguje.",
     "Návod: už nemôže zamknúť obrazovku. Ak sa krok zasekne, po pár sekundách sa ukáže Preskočiť návod a funguje aj tlačidlo späť; bublina, ktorá by bola mimo obrazovky, sa presunie dole.",
