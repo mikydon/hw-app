@@ -6976,8 +6976,10 @@ function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, hi
     setBusy(false); onClose();
   };
   const label = { fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: C.dim };
-  const tile = on => ({ ...btnBase, fontWeight: 400, position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: 7, padding: "12px 6px 10px", borderRadius: 16, background: on ? `${C.signal}14` : SOFT(), color: C.chalk, textAlign: "center", border: `1.5px solid ${on ? C.signal : "transparent"}`, minWidth: 0, transition: `border-color ${MO.t1}, background ${MO.t1}` });
-  const tick = <span aria-hidden="true" style={{ position: "absolute", top: 6, right: 6, width: 20, height: 20, borderRadius: 99, background: C.signal, color: C.signalInk, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="check" size={13} sw={3} /></span>;
+  // 1.10.2 (Michael, Dec 21, 23:38): the tile itself has the rarity colour, only the name stays (the rarity is written
+  // in the Shop); "None" has no name; no Shop tile here. Picked = a white border + tick (neutral, like every edit).
+  const tile = (on, col) => ({ ...btnBase, fontWeight: 400, position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 7, padding: "12px 6px 10px", borderRadius: 16, background: col ? `radial-gradient(120% 90% at 50% 0%, ${col}33, ${col}12 70%)` : SOFT(), color: C.chalk, textAlign: "center", border: `2px solid ${on ? C.chalk : col ? col + "4d" : "transparent"}`, minWidth: 0, transition: `border-color ${MO.t1}, background ${MO.t1}` });
+  const tick = <span aria-hidden="true" style={{ position: "absolute", top: 6, right: 6, width: 20, height: 20, borderRadius: 99, background: C.chalk, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="check" size={13} sw={3} /></span>;
   const nameS = { fontSize: 12, fontWeight: 800, lineHeight: 1.2, width: "100%", overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" };
   const vv = v || "friends";
   return (
@@ -7001,22 +7003,16 @@ function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, hi
           </div>
         </div>
         <div data-looks-grid style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, marginTop: 4 }}>
-          <button type="button" data-look-none={kind} onClick={() => pickLook(null)} aria-pressed={!cur(kind)} style={tile(!cur(kind))}>
-            <span aria-hidden="true" style={{ width: 56, height: 56, borderRadius: 16, border: `1.5px dashed ${C.line}`, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", color: C.dim }}><Ico n="ban" size={20} /></span>
-            <span style={{ ...nameS, color: C.dim }}>{T("shNone")}</span>
+          <button type="button" data-look-none={kind} onClick={() => pickLook(null)} aria-pressed={!cur(kind)} aria-label={T("shNone")} title={T("shNone")} style={{ ...tile(!cur(kind)), minHeight: 96 }}>
+            <Ico n="ban" size={24} color={C.dim} />
             {!cur(kind) && tick}
           </button>
           {mine.map(id => { const on = cur(kind) === id, r = EC.LOOKS[id].r; return (
-            <button key={id} type="button" data-look-own={id} onClick={() => pickLook(on ? null : id)} aria-pressed={on} style={tile(on)}>
+            <button key={id} type="button" data-look-own={id} data-rar={r} onClick={() => pickLook(on ? null : id)} aria-pressed={on} aria-label={`${lookName(id)} · ${T("gmRar" + r)}`} style={tile(on, RAR_COL()[r])}>
               <LookThumb id={id} size={56} />
               <span style={nameS}>{lookName(id)}</span>
-              <span style={{ fontSize: 10, marginTop: -3, color: RAR_COL()[r], fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4 }}>{T("gmRar" + r)}</span>
               {on && tick}
             </button>); })}
-          <button type="button" data-looks-shop onClick={() => { sfxTap(); onClose(); onShop && onShop(); }} style={{ ...tile(false), border: `1.5px dashed ${C.line}`, background: "transparent" }}>
-            <span aria-hidden="true" style={{ width: 56, height: 56, borderRadius: 16, background: SOFT(), display: "flex", alignItems: "center", justifyContent: "center", color: C.chalk }}><Ico n="bag" size={22} sw={2.2} /></span>
-            <span style={{ ...nameS, color: C.chalk }}>{T("tabShop")}</span>
-          </button>
         </div>
         {!mine.length && <div data-looks-empty style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, margin: "12px 2px 0" }}>{T("pfLooksNone")}</div>}
         {/* who sees it: one row, three icons; ⓘ explains the chosen one */}
