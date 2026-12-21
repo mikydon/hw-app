@@ -2398,7 +2398,7 @@ function InboxBell() {
   return (
     <button type="button" data-bell={n} data-bell-hot={ib.hot ? 1 : undefined} className={ib.hot ? "bellHot" : undefined} onClick={() => { sfxTap(); inboxSet({ open: true }); }}
       aria-label={n ? TP("inboxBellN", n) : T("inboxT")}
-      style={{ ...btnBase, position: "relative", width: 42, height: 42, padding: 0, borderRadius: 12, flexShrink: 0, background: C.panel, border: `1.5px solid ${n ? C.signal : C.line}`, color: n ? C.signal : C.chalk, display: "flex", alignItems: "center", justifyContent: "center", ...(LOOK === "liquid" ? { ...LIQUID_PILL(), background: "rgba(255,255,255,.09)" } : {}) }}>
+      style={{ ...btnBase, position: "relative", width: 42, height: 42, padding: 0, borderRadius: 12, flexShrink: 0, background: C.panel, border: `1.5px solid ${C.line}`, color: C.chalk, /* 1.10.2: calm like ☰ (Michael: no rainbow top bar), only the badge has colour */ display: "flex", alignItems: "center", justifyContent: "center", ...(LOOK === "liquid" ? { ...LIQUID_PILL(), background: "rgba(255,255,255,.09)" } : {}) }}>
       <Ico n="bell" size={21} sw={2.2} />
       {n > 0 && <span data-bell-badge={n} aria-hidden="true" style={{ position: "absolute", top: -4, right: -4, minWidth: 17, height: 17, borderRadius: 8, padding: "0 4px", boxSizing: "border-box", background: "#ff5a5a", color: "#fff", fontSize: 11, fontWeight: 800, lineHeight: "17px", fontFamily: BODY, border: `2px solid ${C.ink}` }}>{n > 9 ? "9+" : n}</span>}
     </button>
@@ -2563,6 +2563,7 @@ const ICONS = {
   copy: '<rect x="8.5" y="8.5" width="11" height="12" rx="2.2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6.5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/>',
   bulb: '<path d="M9 17.5h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+  refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5v4.5h-4.5"/>', // 1.10.2: the tip tile's next button
   bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>', // 1.10.2: the inbox bell
   compass: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
@@ -3335,6 +3336,36 @@ function ApkUpdateCard({ info, busy, onClose, inMenu }) {
 
 // Helper hints: now and then (every other day) one short "did you know" card on Home, each pointing
 // to a feature, with a button that opens it. Seen hints are skipped until all were shown.
+
+// 1.10.2 (Michael, Dec 21, 22:45: "put the tips at the bottom, as a tile that doesn't change, so it doesn't jump"; "and add
+// many more"): one tile at the end of Home's Today page, always there, always the same height (a title row + 4 lines in em, so it
+// also holds with bigger text); a tip a day in turn, ↻ shows the next one, › opens the place the tip is about.
+const TIPS = [
+  { k: "reps" }, { k: "bell" }, { k: "themes", go: "settings", page: "look" }, { k: "quick5" }, { k: "plans", go: "plans" },
+  { k: "lastRound" }, { k: "exercises", go: "settings", page: "exercises" }, { k: "badges", go: "profile" }, { k: "minimize" },
+  { k: "calories", go: "calories" }, { k: "goal" }, { k: "deck", go: "game" }, { k: "backup", go: "settings" }, { k: "sides" },
+  { k: "friends", go: "friends" }, { k: "history", go: "history" }, { k: "swap" }, { k: "ranks", go: "profile" }, { k: "recap" },
+  { k: "howto" }, { k: "shop", go: "shop" }, { k: "freeze", go: "profile" }, { k: "keepAwake", go: "settings" }, { k: "rest" },
+  { k: "stats", go: "profile" }, { k: "profile", go: "profile" }, { k: "kcalWorkout", go: "calories" }, { k: "tour" },
+  { k: "language", go: "settings" }, { k: "sounds", go: "settings" }, { k: "news" }, { k: "birthday", go: "calories" },
+];
+function TipTile({ onGo }) {
+  const day = Math.floor(new Date(dateKey() + "T12:00:00").getTime() / 864e5);
+  const [off, setOff] = useState(0);
+  const tip = TIPS[(((day + off) % TIPS.length) + TIPS.length) % TIPS.length];
+  const side = { ...btnBase, width: 36, height: 36, padding: 0, borderRadius: 12, background: "transparent", border: `1.5px solid ${C.line}`, color: C.chalk, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 };
+  return (
+    <div data-tip-tile={tip.k} style={{ ...card, marginTop: 14, padding: "10px 10px 14px 14px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <Ico n="bulb" size={20} color={C.signal} />
+        <div style={{ flex: 1, minWidth: 0, fontSize: 12, fontWeight: 800, color: C.dim, letterSpacing: ".02em" }}>{T("hintTitle")}</div>
+        {tip.go ? <button type="button" data-tip-go={tip.go} aria-label={T("hintGo")} onClick={() => { sfxTap(); onGo(tip.go, tip.page ? { page: tip.page } : undefined); }} style={{ ...side, color: C.signal }}><Arrow /></button> : null}
+        <button type="button" data-tip-next aria-label={T("hintNext")} onClick={() => { sfxTap(); setOff(o => o + 1); }} style={side}><Ico n="refresh" size={17} sw={2.2} /></button>
+      </div>
+      <div data-tip-text style={{ fontSize: 14, color: C.chalk, lineHeight: "1.45em", height: "5.8em", overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical", marginTop: 4, paddingRight: 4 }}>{emo(T("hint_" + tip.k))}</div>
+    </div>
+  );
+}
 
 // Confetti once per app start on the birthday (kept in memory, so no write races with the daily line).
 let BDAY_BURST = null;
@@ -4486,6 +4517,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
         <div key="today" {...pg.pageProps(homeIdx("today"))} data-home-pagename="today">
           {weekCard}
           <HomeTiles history={history} onCalories={() => onGo("calories")} onHistory={() => onGo("history")} />
+          <TipTile onGo={onGo} />
           {!active && <FsSpace />}
         </div>
         ) : (
@@ -12430,6 +12462,7 @@ function tourSteps(ch, x) {
     // 1.9.0: Home's first page is the week; the workout (day, picker, exercises) is on the Exercises page
     s("[data-home-week]", 4, { prep: screen("train", ["home", HOME_TAB.today]) }),
     s("[data-bell]", 4, { t: T("tourBell") }), // 1.10.2: the inbox bell (the cards that sat on top of Home)
+    s("[data-tip-tile]", 4, { t: T("tourTip") }), // 1.10.2: the tip of the day at the bottom of Today
     s("[data-quick5]", 10, { opt: true, t: T("tourQuick5") }), // 1.10.0: Only 5 minutes (not shown once trained today)
     s("[data-home-ch]", 10, { opt: true }), // 1.8.2: the weekly challenges as rows with icons
     s(`[data-home-tab="${HOME_TAB.ex}"]`, 5, { tap: true, opt: true }),
