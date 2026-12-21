@@ -295,6 +295,7 @@ export default {
     "Zapsáno: {name}. Další cihla ve zdi.",
   ],
   news1_10_2: [
+    "Hloubka: co je vpředu, je světlejší a vrhá stín (obrazovka, nad ní karty, pak zvoneček, menu a lišty, navrchu okna a bubliny), takže vždy vidíš, co leží nad čím.",
     "Profil: jedna tužka, jeden editor. Nahoře vidíš profil tak, jak ho vidí ostatní: klepni na fotku a změň ji, jméno píšeš přímo v něm; pod tím vzhled (rámečky, bannery, tituly, efekty, karty) a kdo vidí profil jako tři ikony. Jedno Uložit na všechno (dřív dva editory a tlačítko ✨). Tlačítka pro úpravu vypadají všude stejně a ručně přidané tréninky mají ruku místo tužky.",
     "Klepni na ⓘ a rozsvítí se, dokud se vysvětlení ukazuje přímo u něj (dřív se otevíralo okno zdola).",
     "Zvoneček svítí, dokud je jeho panel otevřený, a jsou v něm i nové zprávy a žádosti o přátelství: fotka, jméno, text a čas, s tečkou u nových. Klepnutí tě přenese rovnou do chatu.",

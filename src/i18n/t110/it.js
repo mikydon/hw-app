@@ -295,6 +295,7 @@ export default {
     "Salvato: {name}. Un altro mattone nel muro.",
   ],
   news1_10_2: [
+    "Profondità: ciò che sta davanti è più chiaro e proietta un'ombra (schermo, sopra le schede, poi campanella, menu e barre, in cima finestre e fumetti), così vedi sempre cosa sta sopra cosa.",
     "Profilo: una matita, un editor. In alto vedi il profilo come lo vedono gli altri: tocca la foto per cambiarla e scrivi il nome direttamente lì; sotto il tuo look (cornici, banner, titoli, effetti, carte) e chi vede il profilo, con tre icone. Un solo Salva per tutto (prima due editor e un pulsante ✨). I pulsanti di modifica sono uguali ovunque e gli allenamenti aggiunti a mano mostrano una mano invece della matita.",
     "Tocca ⓘ: si illumina mentre la spiegazione compare proprio accanto (prima si apriva una finestra dal basso).",
     "La campanella si illumina finché il suo pannello è aperto, e dentro ci sono anche i nuovi messaggi e le richieste di amicizia: foto, nome, testo e ora, con un punto sulle novità. Un tocco ti porta subito nella chat.",

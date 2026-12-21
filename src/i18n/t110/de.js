@@ -295,6 +295,7 @@ export default {
     "Gespeichert: {name}. Noch ein Stein in der Mauer.",
   ],
   news1_10_2: [
+    "Tiefe: Was vorne liegt, ist heller und wirft einen Schatten (Bildschirm, darüber Karten, dann Glocke, Menü und Leisten, ganz oben Fenster und Pop-ups), so siehst du immer, was worüber liegt.",
     "Profil: ein Stift, ein Editor. Oben siehst du dein Profil so wie andere: tippe aufs Foto, um es zu ändern, und schreib deinen Namen direkt hinein; darunter dein Look (Rahmen, Banner, Titel, Effekte, Karten), dann wer dein Profil sieht, als drei Symbole. Ein Speichern für alles (vorher zwei Editoren und ein ✨-Knopf). Bearbeiten-Knöpfe sehen überall gleich aus, und von Hand eingetragene Workouts zeigen eine Hand statt eines Stifts.",
     "Tippe auf ⓘ: Es leuchtet, während die Erklärung direkt daneben aufspringt (vorher öffnete sich ein Fenster von unten).",
     "Die Glocke leuchtet, solange ihr Feld offen ist, und neue Nachrichten und Freundschaftsanfragen sind auch darin: Foto, Name, Text und Zeit, mit einem Punkt bei Neuem. Ein Tippen bringt dich direkt in den Chat.",

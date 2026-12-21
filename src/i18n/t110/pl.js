@@ -295,6 +295,7 @@ export default {
     "Zapisane: {name}. Kolejna cegła w murze.",
   ],
   news1_10_2: [
+    "Głębia: to, co z przodu, jest jaśniejsze i rzuca cień (ekran, nad nim karty, potem dzwonek, menu i paski, na wierzchu okna i dymki), więc zawsze widać, co leży nad czym.",
     "Profil: jeden ołówek, jeden edytor. Na górze widzisz profil tak, jak widzą go inni: dotknij zdjęcia, by je zmienić, a imię wpisujesz bezpośrednio w nim; pod spodem wygląd (ramki, banery, tytuły, efekty, karty) i kto widzi profil jako trzy ikony. Jeden przycisk Zapisz na wszystko (wcześniej dwa edytory i przycisk ✨). Przyciski edycji wszędzie wyglądają tak samo, a treningi dodane ręcznie mają dłoń zamiast ołówka.",
     "Dotknij ⓘ, a zaświeci się, gdy wyjaśnienie pojawi się tuż obok (wcześniej otwierało się okno od dołu).",
     "Dzwonek świeci, gdy jego panel jest otwarty, a są w nim też nowe wiadomości i zaproszenia do znajomych: zdjęcie, imię, tekst i czas, z kropką przy nowych. Dotknięcie przenosi prosto do czatu.",

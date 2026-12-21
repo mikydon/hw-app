@@ -26,6 +26,7 @@ const C = {
   ink: "#0e1b36",
   panel: "#16284d",
   panelHi: "#1f3765",
+  over: "#1b315d",
   line: "#2c4679",
   chalk: "#eef2ff",
   dim: "#93a3c9",
@@ -34,6 +35,16 @@ const C = {
   mint: "#5fe3a1",
   sky: "#7cc4ff",
 };
+// 1.10.2 (Michael, Dec 21, 23:44, design video: "everything is on top of each other, you can't see what is in front"):
+// elevation. In dark mode what is in front is lighter AND casts a shadow: screen (C.ink) < cards (C.panel, ELEV.card)
+// < floating bars, the drawer and the inbox (ELEV.float) < sheets and pop-ups (C.over, lighter than cards, ELEV.pop).
+// Shadow colours come from CSS vars (--shc shadow, --hl top highlight) so the light mode's inversion keeps them right.
+const ELEV = {
+  card: "inset 0 1px 0 rgba(var(--hl),.045), 0 1px 2px rgba(var(--shc),.28), 0 8px 22px -10px rgba(var(--shc),.5)",
+  float: "inset 0 1px 0 rgba(var(--hl),.07), 0 4px 12px rgba(var(--shc),.35), 0 22px 50px -12px rgba(var(--shc),.65)",
+  pop: "inset 0 1px 0 rgba(var(--hl),.09), 0 -2px 10px rgba(var(--shc),.25), 0 -18px 50px rgba(var(--shc),.5)",
+};
+const RAISE = "rgba(255,255,255,.05)"; // a box on a lighter (front) surface: lighter still, on every theme
 // Dark themes share the accent colours; only the surfaces change, so contrast stays the same.
 const THEMES = {
   navy:   {   ink: "#0e1b36", panel: "#16284d", panelHi: "#1f3765", line: "#2c4679", chalk: "#eef2ff", dim: "#93a3c9", edge: "#0f2147" },
@@ -1193,6 +1204,11 @@ function setLightMode(on) {
     if (m && on) m.setAttribute("content", "#ffffff");
   } catch (_) {}
 }
+function mixHex(a, b, k) {
+  const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
+  const A = h(a), B = h(b);
+  return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, "0")).join("");
+}
 function applyTheme(id, accent) {
   const t = THEMES[id] || THEMES.black;
   Object.keys(t).forEach(k => { if (k !== "edge") C[k] = t[k]; });
@@ -1208,6 +1224,8 @@ function applyTheme(id, accent) {
     if (!a.mint) { C.mint = "#089c4a"; EDGE[C.mint] = "#2fc070"; }
     if (!a.kc) KC_LOG = "#844200";
   }
+  // 1.10.2: sheets/pop-ups are lighter than cards (front = lighter); in light mode (inverted) they stay the card colour
+  C.over = LIGHT ? t.panel : mixHex(t.panel, t.panelHi, 0.6);
   EDGE[C.panelHi] = t.edge;
   EDGE[C.chalk] = "#8e9cc2";
   try {
@@ -1219,7 +1237,7 @@ function applyTheme(id, accent) {
   ghostBtn = { ...btnBase, background: "transparent", color: C.dim, border: `1.5px solid ${C.line}`, padding: "10px 14px", fontSize: 13 };
   // 1.4.0: section labels look the same everywhere (small capitals, like the titles inside the Home boxes).
   sectionTitle = { fontFamily: BODY, fontSize: 11, fontWeight: 800, letterSpacing: 0.9, textTransform: "uppercase", color: C.dim, margin: "22px 4px 8px" };
-  card = { background: C.panel, border: `1px solid ${C.line}`, borderRadius: 18 };
+  card = { background: C.panel, border: `1px solid ${C.line}`, borderRadius: 18, boxShadow: ELEV.card };
 }
 // Copies the current language's texts into the data objects (like applyTheme does for colours).
 function applyLang(code) {
@@ -1315,7 +1333,7 @@ function Sheet({ title, onClose, children, short, sysEmo }) {
   return createPortal(
     <div ref={wrap} className="sheetWrap" onClick={close} style={{ position: "fixed", inset: 0, zIndex: 100, display: "flex", alignItems: "flex-end", justifyContent: "center", padding: "calc(12px + var(--sat)) 12px calc(12px + var(--sab))" }}>
       <div className="sheetDim" aria-hidden="true" style={{ position: "absolute", inset: 0, background: LOOK === "liquid" ? "rgba(5,10,24,0.66)" : "rgba(5,10,24,0.82)" }} />
-      <div onClick={e => e.stopPropagation()} className="sheetBox" style={{ position: "relative", ...(short ? { maxHeight: "70dvh" } : {}), background: C.panel, borderRadius: 20, padding: "22px 20px 26px", width: "100%", maxWidth: 460, border: `1px solid ${C.line}`, overflowY: "auto", overscrollBehavior: "contain", fontFamily: BODY, ...(LOOK === "liquid" ? { background: `${C.panel}f2`, border: "1px solid rgba(255,255,255,.16)", borderRadius: 24, boxShadow: "inset 0 1px 0 rgba(255,255,255,.14), 0 20px 50px rgba(0,0,0,.4)" } : {}) }}>
+      <div onClick={e => e.stopPropagation()} className="sheetBox" style={{ position: "relative", ...(short ? { maxHeight: "70dvh" } : {}), background: C.over, boxShadow: ELEV.pop, borderRadius: 20, padding: "22px 20px 26px", width: "100%", maxWidth: 460, border: `1px solid ${C.line}`, overflowY: "auto", overscrollBehavior: "contain", fontFamily: BODY, ...(LOOK === "liquid" ? { background: `${C.panel}f2`, border: "1px solid rgba(255,255,255,.16)", borderRadius: 24, boxShadow: "inset 0 1px 0 rgba(255,255,255,.14), 0 20px 50px rgba(0,0,0,.4)" } : {}) }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 14 }}>
           <div style={{ fontFamily: DISPLAY, fontSize: 30, fontWeight: 800, lineHeight: 1, color: C.chalk }}>{title}</div>
           <button onClick={close} aria-label={T("close")} style={{ ...btnBase, background: C.panelHi, color: C.dim, padding: "8px 12px", fontSize: 14 }}>✕</button>
@@ -1878,7 +1896,7 @@ function Avatar({ profile, size = 38 }) {
 }
 
 let sectionTitle = { fontFamily: BODY, fontSize: 11, fontWeight: 800, letterSpacing: 0.9, textTransform: "uppercase", color: C.dim, margin: "22px 4px 8px" };
-let card = { background: C.panel, border: `1px solid ${C.line}`, borderRadius: 18 };
+let card = { background: C.panel, border: `1px solid ${C.line}`, borderRadius: 18, boxShadow: ELEV.card };
 // Look of the main screen (Michael, Oct 10: try a few and compare): "cards" (boxes, default), "tiles" (lighter, tighter boxes),
 // "flat" (the old open layout). Set from settings.look in App.
 let LOOK = "cards";
@@ -1967,7 +1985,7 @@ function Sect({ title, meta, children, style, titlePad, accent, flatTitle, onHea
   if (LOOK === "accent") {
     const a = accent || C.signal;
     return (
-      <section {...rest} data-sect style={{ background: C.panel, borderRadius: 16, borderLeft: `4px solid ${a}`, padding: "14px 16px", marginTop: 12, ...style }}>
+      <section {...rest} data-sect style={{ background: C.panel, borderRadius: 16, borderLeft: `4px solid ${a}`, padding: "14px 16px", marginTop: 12, boxShadow: ELEV.card, ...style }}>
         {head({ fontSize: 12, fontWeight: 900, letterSpacing: 0.6, textTransform: "uppercase", color: a, marginBottom: 10, padding: titlePad || 0 })}
         {children}
       </section>
@@ -2211,7 +2229,7 @@ function ExitPrompt({ onStay, onLeave, history, session }) {
   const [on, setOn] = useState(false);
   useEffect(() => { const r = requestAnimationFrame(() => setOn(true)); return () => cancelAnimationFrame(r); }, []);
   // the same box as the day card on Home (opaque in every look, so nothing shows through)
-  const box = LOOK === "glass" ? GLASS() : LOOK === "liquid" ? { ...LIQUID_FLOAT(), borderRadius: 24 } : LOOK === "tiles" ? { ...card, borderRadius: 20, boxShadow: "0 22px 50px rgba(0,0,0,.5)" } : { background: C.panel, border: `1px solid ${C.line}`, borderRadius: 20, boxShadow: "0 22px 50px rgba(0,0,0,.5)" };
+  const box = LOOK === "glass" ? GLASS() : LOOK === "liquid" ? { ...LIQUID_FLOAT(), borderRadius: 24 } : LOOK === "tiles" ? { ...card, borderRadius: 20, boxShadow: "0 22px 50px rgba(0,0,0,.5)" } : { background: C.over, border: `1px solid ${C.line}`, borderRadius: 20, boxShadow: ELEV.float };
   const title = T("exitAskTitle");
   return createPortal(
     <div data-exit-back onClick={onStay} style={{ position: "fixed", inset: 0, zIndex: 90, display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + var(--sat)) 16px calc(16px + var(--sab))", background: on ? "rgba(0,0,0,.55)" : "rgba(0,0,0,0)", transition: "background .25s", fontFamily: BODY }}>
@@ -2305,7 +2323,7 @@ function AboutBox({ gh: gh0, dl, onNews, apk, busy }) {
     );
   }
   return (
-    <div data-about style={{ margin: "auto 14px 14px", background: C.panel, border: `1px solid ${C.line}`, borderRadius: 18, padding: "4px 14px", ...(LOOK === "liquid" ? { ...LIQUID_PILL(), borderRadius: 20 } : {}) }}>
+    <div data-about style={{ margin: "auto 14px 14px", background: RAISE, border: `1px solid ${C.line}`, borderRadius: 18, padding: "4px 14px", ...(LOOK === "liquid" ? { ...LIQUID_PILL(), borderRadius: 20 } : {}) }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "10px 0" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}><Logo size={30} /><span style={{ fontSize: 14, fontWeight: 800, color: C.chalk }}>HW App {APP_VERSION}</span></div>
         {onNews && <button onClick={onNews} data-news-btn style={{ ...btnBase, background: "transparent", color: C.sky, fontSize: 13, padding: "4px 0" }}>{T("newsLink")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>}
@@ -2426,7 +2444,7 @@ function InboxPanel({ open, onClose, children }) {
     <div role="dialog" aria-modal="true" aria-label={T("inboxT")} data-inbox-panel className={open ? "ibOn" : "ibOff"} style={{ position: "fixed", inset: 0, zIndex: 58, fontFamily: BODY, pointerEvents: "none" }}>
       {/* the dimming starts under the top bar, so the lit bell stays bright and a tap on it closes the panel */}
       <div className="ibBg" onClick={onClose} style={{ position: "absolute", left: 0, right: 0, bottom: 0, top: Math.max(0, top - 10), background: "rgba(3,8,20,.55)", pointerEvents: open ? "auto" : "none" }} />
-      <div className="ibBox" style={{ pointerEvents: open ? "auto" : "none", position: "absolute", top, right: 10, left: 10, marginLeft: "auto", maxWidth: 440, maxHeight: `calc(100dvh - ${top}px - 14px)`, overflowY: "auto", overscrollBehavior: "contain", boxSizing: "border-box", background: C.ink, border: `1px solid ${C.line}`, borderRadius: 22, padding: "12px 12px 0", boxShadow: "0 22px 54px rgba(0,0,0,.5)", transformOrigin: "calc(100% - 70px) 0", ...(LOOK === "liquid" ? { background: liquidGrad(), border: "1px solid rgba(255,255,255,.14)" } : {}) }}>
+      <div className="ibBox" style={{ pointerEvents: open ? "auto" : "none", position: "absolute", top, right: 10, left: 10, marginLeft: "auto", maxWidth: 440, maxHeight: `calc(100dvh - ${top}px - 14px)`, overflowY: "auto", overscrollBehavior: "contain", boxSizing: "border-box", background: C.over, border: `1px solid ${C.line}`, borderRadius: 22, padding: "12px 12px 0", boxShadow: ELEV.float, transformOrigin: "calc(100% - 70px) 0", ...(LOOK === "liquid" ? { background: liquidGrad(), border: "1px solid rgba(255,255,255,.14)" } : {}) }}>
         <div style={{ position: "relative", display: "flex", alignItems: "center", minHeight: 34, padding: "0 40px 8px 6px" }}>
           <div data-inbox-title style={{ fontFamily: DISPLAY, fontSize: 17, fontWeight: 800, color: C.chalk }}>{T("inboxT")}</div>
           <CloseX onClick={onClose} />
@@ -2838,7 +2856,7 @@ function MenuDrawer({ open, screen, history, profile, session, onGo, onResume, o
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={T("mainMenu")} className={open ? "drawerOn" : "drawerOff"} style={{ position: "fixed", inset: 0, zIndex: 60 }}>
       <div onClick={onClose} className="drawerBg" style={{ position: "absolute", inset: 0, background: "rgba(3,8,20,.6)" }} />
-      <nav aria-label={T("mainMenu")} className="drawerPanel" style={{ fontFamily: BODY, position: "absolute", top: 0, right: 0, bottom: 0, width: "min(86vw, 340px)", background: C.ink, borderLeft: `1px solid ${C.line}`, boxShadow: "-20px 0 50px rgba(0,0,0,.35)", ...(LOOK === "liquid" ? { background: liquidGrad(), borderLeft: "1px solid rgba(255,255,255,.16)" } : LOOK === "glass" ? { background: glassGrad() } : {}), display: "flex", flexDirection: "column", paddingTop: "var(--sat)", paddingBottom: "var(--sab)", overflowY: "auto" }}>
+      <nav aria-label={T("mainMenu")} className="drawerPanel" style={{ fontFamily: BODY, position: "absolute", top: 0, right: 0, bottom: 0, width: "min(86vw, 340px)", background: C.over, borderLeft: `1px solid ${C.line}`, boxShadow: "inset 1px 0 0 rgba(var(--hl),.06), -24px 0 60px rgba(var(--shc),.55)", ...(LOOK === "liquid" ? { background: liquidGrad(), borderLeft: "1px solid rgba(255,255,255,.16)" } : LOOK === "glass" ? { background: glassGrad() } : {}), display: "flex", flexDirection: "column", paddingTop: "var(--sat)", paddingBottom: "var(--sab)", overflowY: "auto" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 14px 4px 18px" }}>
           <div style={{ fontFamily: DISPLAY, fontSize: 15, fontWeight: 800, color: C.dim, letterSpacing: 1 }}>HW APP</div>
           <MenuButton open={true} onClick={onClose} btnRef={closeRef} />
@@ -2894,7 +2912,7 @@ function NavRows({ items, screen, onGo }) {
     return 0;
   };
   return (
-    <div data-nav-box data-nav-edit={edit ? 1 : 0} style={{ position: "relative", margin: "6px 14px 12px", padding: "4px", background: C.panel, border: `1px solid ${C.line}`, borderRadius: 18, ...(LOOK === "liquid" ? { ...LIQUID_PILL(), borderRadius: 20 } : {}) }}>
+    <div data-nav-box data-nav-edit={edit ? 1 : 0} style={{ position: "relative", margin: "6px 14px 12px", padding: "4px", background: RAISE, border: `1px solid ${C.line}`, borderRadius: 18, ...(LOOK === "liquid" ? { ...LIQUID_PILL(), borderRadius: 20 } : {}) }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 6px 2px 10px" }}>
         <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.9, textTransform: "uppercase", color: C.dim }}>{edit ? T("menuOrderT") : ""}</span>
         <button data-nav-pencil aria-pressed={edit} aria-label={T(edit ? "noteDone" : "menuOrderT")} onClick={() => { sfxTap(); setEdit(!edit); }} style={{ ...btnBase, padding: "6px 8px", borderRadius: 10, background: edit ? SYS.bgOn : "transparent", color: edit ? SYS.fg : SYS.dim, display: "inline-flex", alignItems: "center", gap: 5, fontSize: 13 }}>{edit ? <><Ico n="check" size={16} />{T("noteDone")}</> : <Ico n="pencil" size={16} />}</button>
@@ -3285,7 +3303,7 @@ function WhatsNew({ onClose, at }) {
         ))}
       </div>
       {/* dots + button stay pinned to the bottom of the sheet, also while page 1 is scrolled */}
-      <div data-news-foot style={{ position: "sticky", bottom: -26, margin: "0 -20px -26px", padding: "2px 20px 22px", background: `linear-gradient(${C.panel}00, ${C.panel} 14px)`, zIndex: 1 }}>
+      <div data-news-foot style={{ position: "sticky", bottom: -26, margin: "0 -20px -26px", padding: "2px 20px 22px", background: `linear-gradient(${C.over}00, ${C.over} 14px)`, zIndex: 1 }}>
         {pages.length > 1 && <PageDots n={pages.length} prog={prog} />}
         <button onClick={onClose} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 12 }}>{T("newsOk")}</button>
       </div>
@@ -4673,7 +4691,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
       {freePick && (
         <Sheet title={T("freeWorkout")} onClose={() => setFreePick(null)}>
           <ExLibrary picked={freePick} onPick={id => setFreePick(f => (f.includes(id) ? f.filter(x => x !== id) : [...f, id]))} />
-          <div style={{ position: "sticky", bottom: -26, padding: "12px 0 4px", background: C.panel, marginTop: 10 }}>
+          <div style={{ position: "sticky", bottom: -26, padding: "12px 0 4px", background: C.over, marginTop: 10 }}>
             <button data-free-start disabled={!freePick.length} onClick={() => { unlockAudio(); const ids = freePick; setFreePick(null); onStartFree(ids); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), padding: 16, fontSize: 16, opacity: freePick.length ? 1 : 0.5 }}>{T("startN", { n: freePick.length })}</button>
           </div>
         </Sheet>
@@ -6656,7 +6674,7 @@ function ProfileHero({ m, own, onPhoto, onEditProfile, onLooks, onStreak, extra,
             <button type="button" {...(ed ? { "data-pf-photo": true } : {})} onClick={ed ? ed.onPhoto : own && !preview ? onPhoto : undefined} disabled={!ed && (!own || preview)} aria-label={own ? T("changePhoto") : undefined} className="cardIn" style={{ ...btnBase, background: "transparent", padding: 0, borderRadius: 99, position: "relative", flexShrink: 0, cursor: ed || (own && !preview) ? "pointer" : "default", margin: lk.frame ? "12px 0 12px 12px" : 0 }}>
               {own ? <BdayHalo size={80}><Avatar profile={{ name: m.nick, pfp: m.pfp }} size={80} /></BdayHalo> : <Avatar profile={{ name: m.nick, pfp: m.pfp }} size={80} />}
               {lk.frame && <LookFrame id={lk.frame} size={110} style={{ left: -15, top: -15 }} />}
-              {ed && <span aria-hidden="true" style={{ position: "absolute", right: -4, bottom: -2, zIndex: 2, width: 30, height: 30, borderRadius: 99, background: SYS.fg, color: SYS.ink, display: "flex", alignItems: "center", justifyContent: "center", border: `3px solid ${C.panel}` }}><Ico n="camera" size={15} sw={2.4} /></span>}
+              {ed && <span aria-hidden="true" style={{ position: "absolute", right: -4, bottom: -2, zIndex: 2, width: 30, height: 30, borderRadius: 99, background: SYS.fg, color: SYS.ink, display: "flex", alignItems: "center", justifyContent: "center", border: `3px solid ${C.over}` }}><Ico n="camera" size={15} sw={2.4} /></span>}
               {/* 1.9.0 (Michael, Nov 7): no level circle on the photo any more, the Level tile below shows it once */}
             </button>
             <div style={{ flex: 1, minWidth: 0 }}>
@@ -6991,7 +7009,7 @@ function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, hi
       <div data-pf-edit-sheet data-looks-sheet data-changed={changed ? 1 : 0}>
         <input ref={fileRef} type="file" accept="image/*" onChange={pick} style={{ display: "none" }} />
         <style>{`@media (max-height: 679px){[data-looks-preview]{position:static!important}}`}</style>
-        <div data-looks-preview style={{ position: "sticky", top: -22, zIndex: 2, margin: "-6px -20px 0", padding: "6px 20px 12px", background: C.panel }}>
+        <div data-looks-preview style={{ position: "sticky", top: -22, zIndex: 2, margin: "-6px -20px 0", padding: "6px 20px 12px", background: C.over }}>
           {kind === "card"
             ? <div data-looks-cards style={{ height: 150, borderRadius: 20, display: "flex", alignItems: "center", justifyContent: "center", background: "radial-gradient(80% 90% at 50% 100%, #1f6b46, #0f3a26)" }}><CardFan sk={cur("card")} w={58} /></div>
             : <div style={{ borderRadius: 20, overflow: "hidden", isolation: "isolate" }}><LookPreview profile={profile} look={draft} history={history} ed={{ name, nick: nm, pfp, onName: setName, onPhoto: () => { sfxTap(); fileRef.current && fileRef.current.click(); } }} /></div>}
@@ -7006,7 +7024,7 @@ function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, hi
               </button>); })}
           </div>
           {/* 1.10.2 (Michael: the tiles looked cut off under the preview): they fade out under it instead of a hard edge */}
-          <span aria-hidden="true" data-looks-fade style={{ position: "absolute", left: 0, right: 0, bottom: -18, height: 18, pointerEvents: "none", background: `linear-gradient(${C.panel}, ${C.panel}00)` }} />
+          <span aria-hidden="true" data-looks-fade style={{ position: "absolute", left: 0, right: 0, bottom: -18, height: 18, pointerEvents: "none", background: `linear-gradient(${C.over}, ${C.over}00)` }} />
         </div>
         <div data-looks-grid style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, marginTop: 4 }}>
           <button type="button" data-look-none={kind} onClick={() => pickLook(null)} aria-pressed={!cur(kind)} aria-label={T("shNone")} title={T("shNone")} style={{ ...tile(!cur(kind)), minHeight: 96 }}>
@@ -7043,7 +7061,7 @@ function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, hi
         )}
         {err && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", marginTop: 14, textAlign: "center" }}>{err}</div>}
         {/* Save at the bottom; the arrow puts back what is saved */}
-        <div style={{ position: "sticky", bottom: -26, zIndex: 2, display: "flex", gap: 8, margin: "18px -20px -26px", padding: "12px 20px 18px", borderRadius: "0 0 22px 22px", background: `linear-gradient(${C.panel}00, ${C.panel} 14px)` }}>
+        <div style={{ position: "sticky", bottom: -26, zIndex: 2, display: "flex", gap: 8, margin: "18px -20px -26px", padding: "12px 20px 18px", borderRadius: "0 0 22px 22px", background: `linear-gradient(${C.over}00, ${C.over} 14px)` }}>
           {changed && <button type="button" data-looks-undo aria-label={T("pfLooksUndo")} title={T("pfLooksUndo")} onClick={undo} style={{ ...btnBase, width: 54, flexShrink: 0, borderRadius: 16, ...SUNK(), color: C.chalk, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="undo" size={20} /></button>}
           <button type="button" data-pf-save data-looks-save disabled={!changed || busy} onClick={save} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), flex: 1, opacity: changed && !busy ? 1 : 0.45 }}>{busy ? "…" : T("save")}</button>
         </div>
@@ -12881,7 +12899,7 @@ function TourAsk({ onGo, onNo }) {
   const [on, setOn] = useState(false);
   useEffect(() => { const r = requestAnimationFrame(() => setOn(true)); return () => cancelAnimationFrame(r); }, []);
   useBack(onNo, true);
-  const box = LOOK === "glass" ? GLASS() : LOOK === "liquid" ? { ...LIQUID_FLOAT(), borderRadius: 24 } : LOOK === "tiles" ? { ...card, borderRadius: 20, boxShadow: "0 22px 50px rgba(0,0,0,.5)" } : { background: C.panel, border: `1px solid ${C.line}`, borderRadius: 20, boxShadow: "0 22px 50px rgba(0,0,0,.5)" };
+  const box = LOOK === "glass" ? GLASS() : LOOK === "liquid" ? { ...LIQUID_FLOAT(), borderRadius: 24 } : LOOK === "tiles" ? { ...card, borderRadius: 20, boxShadow: "0 22px 50px rgba(0,0,0,.5)" } : { background: C.over, border: `1px solid ${C.line}`, borderRadius: 20, boxShadow: ELEV.float };
   const title = T("tourAskT");
   return createPortal(
     <div data-tour-ask-back style={{ position: "fixed", inset: 0, zIndex: 105, display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + var(--sat)) 16px calc(16px + var(--sab))", background: on ? "rgba(0,0,0,.6)" : "rgba(0,0,0,0)", transition: "background .25s", fontFamily: BODY }}>
@@ -12910,7 +12928,7 @@ function ConfirmBox({ icon, title, text, yes, no, danger, onYes, onNo, onDismiss
   useEffect(() => { const r = requestAnimationFrame(() => setOn(true)); return () => cancelAnimationFrame(r); }, []);
   useBack(dismiss, true);
   const col = danger ? "#ff6b6b" : C.signal;
-  const box = LOOK === "glass" ? GLASS() : LOOK === "liquid" ? { ...LIQUID_FLOAT(), borderRadius: 24 } : LOOK === "tiles" ? { ...card, borderRadius: 20, boxShadow: "0 22px 50px rgba(0,0,0,.5)" } : { background: C.panel, border: `1px solid ${C.line}`, borderRadius: 20, boxShadow: "0 22px 50px rgba(0,0,0,.5)" };
+  const box = LOOK === "glass" ? GLASS() : LOOK === "liquid" ? { ...LIQUID_FLOAT(), borderRadius: 24 } : LOOK === "tiles" ? { ...card, borderRadius: 20, boxShadow: ELEV.float } : { background: C.over, border: `1px solid ${C.line}`, borderRadius: 20, boxShadow: ELEV.float };
   return createPortal(
     <div data-confirm-back onClick={e => { if (e.target === e.currentTarget) { sfxTap(); dismiss(); } }} style={{ position: "fixed", inset: 0, zIndex: 106, display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + var(--sat)) 16px calc(16px + var(--sab))", background: on ? "rgba(0,0,0,.6)" : "rgba(0,0,0,0)", transition: "background .25s", fontFamily: BODY }}>
       <div data-confirm role="alertdialog" aria-modal="true" aria-label={title}
@@ -13700,7 +13718,7 @@ export default function App() {
   LOOK = settings.look || "cards";
   if (LOOK === "tiles") card = { background: C.panelHi, border: `1px solid ${C.panelHi}`, borderRadius: 16 };
   if (LOOK === "glass") card = GLASS();
-  if (LOOK === "accent") card = { background: C.panel, border: `1px solid ${C.line}`, borderLeft: `4px solid ${C.chalk}40`, borderRadius: 16 };
+  if (LOOK === "accent") card = { background: C.panel, border: `1px solid ${C.line}`, borderLeft: `4px solid ${C.chalk}40`, borderRadius: 16, boxShadow: ELEV.card };
   if (LOOK === "liquid") card = LIQUID();
   if (LOOK === "liquid") sectionTitle = { ...sectionTitle, color: `${C.chalk}b3` };
   // The liquid background sits at z-index -1: it shows only when body has no background of its own (html keeps the colour).
@@ -14658,7 +14676,7 @@ export default function App() {
         .bellHot svg{animation:bellRing 2.6s ease-in-out infinite;transform-origin:50% 12%} @keyframes bellRing{0%,72%,100%{transform:none}76%{transform:rotate(14deg)}81%{transform:rotate(-12deg)}86%{transform:rotate(8deg)}91%{transform:rotate(-4deg)}} @media (prefers-reduced-motion: reduce){.bellHot svg{animation:none}}
         .hitPad{position:relative} .hitPad::before{content:"";position:absolute;left:0;right:0;top:calc(var(--hp,4px) * -1);bottom:calc(var(--hp,4px) * -1)}
         .sheetBox{box-sizing:border-box;max-height:86vh;max-height:calc(100dvh - 24px - var(--sat) - var(--sab))}
-        .exq{position:relative} .exq::before{content:"";position:absolute;inset:-4px} .pfNameIn:focus{background:none!important;filter:none!important;text-shadow:none!important;-webkit-text-stroke:0!important;-webkit-text-fill-color:${C.chalk};animation:none!important} [data-pf-name-edit]:focus-within{border-bottom-color:${SYS.fg}!important} .infoQ{border-radius:99px;transition:color .18s ${MO.ease},background .18s ${MO.ease},box-shadow .18s ${MO.ease}} .infoQ:active{transform:scale(.88)} [data-info-on]{color:var(--io)!important;background:color-mix(in srgb,var(--io) 20%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--io) 20%,transparent),0 0 16px color-mix(in srgb,var(--io) 45%,transparent)}
+        :root{--shc:0,0,0;--hl:255,255,255} [data-light]{--shc:255,255,255;--hl:0,0,0} .ibBox [data-inbox]>*:not([data-inbox-soc]),.ibBox [data-inbox-soc]>button{background:rgba(var(--hl),.05)!important;box-shadow:none!important} .exq{position:relative} .exq::before{content:"";position:absolute;inset:-4px} .pfNameIn:focus{background:none!important;filter:none!important;text-shadow:none!important;-webkit-text-stroke:0!important;-webkit-text-fill-color:${C.chalk};animation:none!important} [data-pf-name-edit]:focus-within{border-bottom-color:${SYS.fg}!important} .infoQ{border-radius:99px;transition:color .18s ${MO.ease},background .18s ${MO.ease},box-shadow .18s ${MO.ease}} .infoQ:active{transform:scale(.88)} [data-info-on]{color:var(--io)!important;background:color-mix(in srgb,var(--io) 20%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--io) 20%,transparent),0 0 16px color-mix(in srgb,var(--io) 45%,transparent)}
         @keyframes ipIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}} @keyframes ipOut{to{opacity:0;transform:scale(.95)}} .ipIn{animation:ipIn .2s ${MO.pop} both} .ipOut{animation:ipOut .14s ${MO.exit} both}
         .swPager{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;align-items:flex-start}.swPager::-webkit-scrollbar{display:none}.swPage{flex:0 0 100%;min-width:0;box-sizing:border-box;position:relative;scroll-snap-align:start;scroll-snap-stop:always;padding:0 18px 18px}.swPager.anim{scroll-snap-type:none}
         .noBar{scrollbar-width:none}.noBar::-webkit-scrollbar{display:none}

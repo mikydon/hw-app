@@ -295,6 +295,7 @@ export default {
     "Salvo: {name}. Mais um tijolo no muro.",
   ],
   news1_10_2: [
+    "Profundidade: o que está na frente é mais claro e projeta sombra (tela, acima os cartões, depois o sino, o menu e as barras, no topo janelas e balões), então você sempre vê o que está sobre o quê.",
     "Perfil: um lápis, um editor. No topo você vê seu perfil como os outros veem: toque na foto para trocá-la e digite seu nome direto nele; abaixo, seu visual (molduras, banners, títulos, efeitos, cartas) e quem vê seu perfil, em três ícones. Um só Salvar para tudo (antes eram dois editores e um botão ✨). Os botões de editar são iguais em todo lugar, e treinos adicionados à mão mostram uma mão em vez de um lápis.",
     "Toque em ⓘ e ele acende enquanto a explicação aparece logo ao lado (antes abria uma janela de baixo).",
     "O sino acende enquanto o painel está aberto, e agora traz também novas mensagens e pedidos de amizade: foto, nome, texto e hora, com um ponto no que é novo. Um toque leva você direto ao chat.",

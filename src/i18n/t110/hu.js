@@ -295,6 +295,7 @@ export default {
     "Elmentve: {name}. Újabb tégla a falban.",
   ],
   news1_10_2: [
+    "Mélység: ami elöl van, világosabb és árnyékot vet (képernyő, fölötte kártyák, aztán a csengő, a menü és a sávok, legfelül az ablakok és buborékok), így mindig látod, mi van mi fölött.",
     "Profil: egy ceruza, egy szerkesztő. Fent úgy látod a profilodat, ahogy mások: koppints a fotóra a cseréhez, a nevedet közvetlenül benne írod; alatta a kinézet (keretek, bannerek, címek, effektek, kártyák), majd hogy ki látja a profilt, három ikonnal. Egy Mentés mindenre (korábban két szerkesztő és egy ✨ gomb). A szerkesztés gombok mindenhol egyformák, a kézzel hozzáadott edzéseknél kéz látszik ceruza helyett.",
     "Koppints az ⓘ-re: világít, amíg a magyarázat közvetlenül mellette látszik (korábban alulról nyílt egy ablak).",
     "A csengő világít, amíg a panelje nyitva van, és benne vannak az új üzenetek és barátkérések is: fotó, név, szöveg és idő, az újaknál ponttal. Egy koppintás egyből a csetbe visz.",

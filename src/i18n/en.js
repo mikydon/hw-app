@@ -2006,6 +2006,7 @@ const en = {
     "Saved: {name}. Another brick in the wall.",
   ],
   news1_10_2: [
+    "Depth: what is in front is lighter and casts a shadow (screen, then cards, then the bell, the menu and bars, then sheets and pop-ups on top), so you always see what lies over what.",
     "Profile: one pencil, one editor. On top you see your profile as others do: tap the photo to change it and type your name right in it; under it your looks (frames, banners, titles, effects, cards), then who sees your profile as three icons. One Save for everything (there were two editors and a ✨ button). Edit buttons look the same everywhere, and workouts added by hand show a hand instead of a pencil.",
     "Tap ⓘ and it lights up while its explanation pops up right next to it (it used to open a sheet from the bottom).",
     "The bell lights up while its panel is open, and new messages and friend requests are in it too: photo, name, text and time, with a dot on what's new. A tap takes you straight to the chat.",
