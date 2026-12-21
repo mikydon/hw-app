@@ -2598,8 +2598,8 @@ function TopBar({ screen, history, menuOpen, onMenu, onGo, dlPct, badge, head, s
             <Ico n="cloudOff" size={17} sw={2.2} />
           </button>
         )}
-        <button onClick={() => onGo && onGo("profile")} data-chip="streak" style={{ ...btnBase, ...chip(st.n ? "#ffa94d" : C.dim), ...pill, fontSize: "calc(20px / var(--ts, 1))" }} aria-label={T("streakAria", { n: st.n })}><span className={st.n ? "wiggle" : ""}><IcoI n="flame" /></span>{st.n}</button>
-        <button onClick={() => onGo && onGo("profile")} data-chip="level" style={{ ...btnBase, ...chip(C.sky), ...pill, position: "relative", fontSize: "calc(20px / var(--ts, 1))" }} aria-label={T("levelAria", { n: lv.lvl })}><IcoI n="bolt" />{lv.lvl}{EC.boostUntil(META.boosts) > Date.now() && <span data-chip-boost aria-hidden="true" style={{ position: "absolute", top: -6, right: -6, fontFamily: BODY, fontSize: 10, fontWeight: 900, lineHeight: 1, color: C.signalInk, background: C.signal, borderRadius: 99, padding: "2px 4px" }}>2×</span>}</button>
+        <button onClick={() => onGo && onGo("profile")} data-chip="streak" style={{ ...btnBase, ...chip(st.n ? "#ffa94d" : C.dim), ...pill, fontSize: "calc(20px / var(--ts, 1))" }} aria-label={T("streakAria", { n: st.n })}><span className={st.n ? "wiggle" : ""}><IcoI n="flame" /></span><RollNum n={st.n} /></button>
+        <button onClick={() => onGo && onGo("profile")} data-chip="level" style={{ ...btnBase, ...chip(C.sky), ...pill, position: "relative", fontSize: "calc(20px / var(--ts, 1))" }} aria-label={T("levelAria", { n: lv.lvl })}><IcoI n="bolt" /><RollNum n={lv.lvl} />{EC.boostUntil(META.boosts) > Date.now() && <span data-chip-boost aria-hidden="true" style={{ position: "absolute", top: -6, right: -6, fontFamily: BODY, fontSize: 10, fontWeight: 900, lineHeight: 1, color: C.signalInk, background: C.signal, borderRadius: 99, padding: "2px 4px" }}>2×</span>}</button>
         <InboxBell />
         {!side && <MenuButton open={menuOpen} onClick={onMenu} badge={badge} />}
         </>}
@@ -8120,6 +8120,16 @@ function PersonSheet({ p, isFriend, onAdd, onChat, onRemove, onBlock, onReport, 
 }
 
 // A number that counts up to its value when it first shows (profile tiles, 1.7.0); instant with reduced motion.
+// 1.10.2 (Michael, Dec 21, design video "rolling numbers"): a number whose digits roll like an odometer when it changes
+// (only the digits that changed move). The real text stays in the DOM (transparent, tabular), so screen readers,
+// copy and tests read the plain number; the rolling 0–9 column is a ::after moved with transform only (perf rule).
+// Separators come from nf (Slovak "1 284", English "1,284"). Reduced motion: no roll.
+function RollNum({ n, fmt = nf }) {
+  const s = String(fmt(n)), ch = [...s];
+  return <span data-roll={n} style={{ display: "inline-flex", fontVariantNumeric: "tabular-nums", whiteSpace: "pre" }}>
+    {ch.map((c, i) => { const k = ch.length - i; return /[0-9]/.test(c) ? <span key={"d" + k} className="rollD" style={{ "--d": c }}><span className="rollT">{c}</span></span> : <span key={"s" + k}>{c}</span>; })}
+  </span>;
+}
 function CountUp({ n, ms = 650 }) {
   const [v, setV] = useState(() => (reducedMotion() ? n : 0));
   useEffect(() => {
@@ -9979,7 +9989,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
                   onKeyDown={e => { if (e.key === "Enter") e.target.blur(); }}
                   style={{ width: 150, fontFamily: DISPLAY, fontSize: 104, fontWeight: 900, lineHeight: 1, textAlign: "center", color: C.chalk, background: C.panel, border: `2px solid ${C.signal}`, borderRadius: 18, padding: "4px 0", outline: "none", MozAppearance: "textfield" }} />
               ) : (
-                <button data-reps onClick={() => { sfxTap(); setTyping(true); }} aria-label={`${reps}. ${T("typeReps")}`} key={reps} className="bump" style={{ ...btnBase, background: "transparent", padding: 0, fontFamily: DISPLAY, fontSize: 132, fontWeight: 900, lineHeight: 0.85, color: best !== null && (wt ? setScore(item.id, reps, kg) > best : reps > best) ? C.signal : C.chalk, borderBottom: `2px dashed ${C.line}` }}>{reps}</button>
+                <button data-reps onClick={() => { sfxTap(); setTyping(true); }} aria-label={`${reps}. ${T("typeReps")}`} style={{ ...btnBase, background: "transparent", padding: 0, fontFamily: DISPLAY, fontSize: 132, fontWeight: 900, lineHeight: 0.85, color: best !== null && (wt ? setScore(item.id, reps, kg) > best : reps > best) ? C.signal : C.chalk, borderBottom: `2px dashed ${C.line}` }}><RollNum n={reps} fmt={String} /></button>
               )}
             </div>
             <button className={LOOK === "liquid" ? "" : "b3d"} onClick={() => { const n = reps + 1; if (!wt && best !== null && n === best + 1) sfxRecord(); else sfxTap(); setReps(n); }} aria-label={T("more")} style={stepBtn()}>+</button>
@@ -11532,7 +11542,6 @@ function ShopTab({ history, profile, setProfile, onGo }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { if (!sure) return; const t = setTimeout(() => setSure(null), 3000); return () => clearTimeout(t); }, [sure]);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
-  const balT = useTween(bal);
   // the latest profile for actions taken inside a sheet that stays open (buy, then equip)
   const profRef = useRef(profile); profRef.current = profile;
   const buy = what => {
@@ -11580,7 +11589,7 @@ function ShopTab({ history, profile, setProfile, onGo }) {
           <IcoBox n="diamond" color={C.sky} size={54} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 12, color: C.dim, fontWeight: 700 }}>{T("shDia")}</div>
-            <div data-shop-num style={{ fontFamily: DISPLAY, fontSize: 40, fontWeight: 900, lineHeight: 1, color: C.chalk, fontVariantNumeric: "tabular-nums" }}>{nf(Math.round(balT))}</div>
+            <div data-shop-num style={{ fontFamily: DISPLAY, fontSize: 40, fontWeight: 900, lineHeight: 1, color: C.chalk, fontVariantNumeric: "tabular-nums" }}><RollNum n={bal} /></div>
           </div>
           <button type="button" data-shop-how onClick={() => { sfxTap(); setHowOpen(o => !o); }} aria-expanded={howOpen} style={{ ...btnBase, background: SOFT(), color: C.chalk, padding: "8px 12px", fontSize: 13, borderRadius: 12, display: "inline-flex", alignItems: "center", gap: 6 }}>{T("shHow")}<Chevron open={howOpen} /></button>
         </div>
@@ -14678,7 +14687,7 @@ export default function App() {
         .bellHot svg{animation:bellRing 2.6s ease-in-out infinite;transform-origin:50% 12%} @keyframes bellRing{0%,72%,100%{transform:none}76%{transform:rotate(14deg)}81%{transform:rotate(-12deg)}86%{transform:rotate(8deg)}91%{transform:rotate(-4deg)}} @media (prefers-reduced-motion: reduce){.bellHot svg{animation:none}}
         .hitPad{position:relative} .hitPad::before{content:"";position:absolute;left:0;right:0;top:calc(var(--hp,4px) * -1);bottom:calc(var(--hp,4px) * -1)}
         .sheetBox{box-sizing:border-box;max-height:86vh;max-height:calc(100dvh - 24px - var(--sat) - var(--sab))}
-        :root{--shc:0,0,0;--hl:255,255,255} [data-light]{--shc:255,255,255;--hl:0,0,0} .ibBox [data-inbox]>*:not([data-inbox-soc]),.ibBox [data-inbox-soc]>button{background:rgba(var(--hl),.05)!important;box-shadow:none!important} .exq{position:relative} .exq::before{content:"";position:absolute;inset:-4px} .pfNameIn:focus{background:none!important;filter:none!important;text-shadow:none!important;-webkit-text-stroke:0!important;-webkit-text-fill-color:${C.chalk};animation:none!important} [data-pf-name-edit]:focus-within{border-bottom-color:${SYS.fg}!important} .infoQ{border-radius:99px;transition:color .18s ${MO.ease},background .18s ${MO.ease},box-shadow .18s ${MO.ease}} .infoQ:active{transform:scale(.88)} [data-info-on]{color:var(--io)!important;background:color-mix(in srgb,var(--io) 20%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--io) 20%,transparent),0 0 16px color-mix(in srgb,var(--io) 45%,transparent)}
+        :root{--shc:0,0,0;--hl:255,255,255} [data-light]{--shc:255,255,255;--hl:0,0,0} .ibBox [data-inbox]>*:not([data-inbox-soc]),.ibBox [data-inbox-soc]>button{background:rgba(var(--hl),.05)!important;box-shadow:none!important} .exq{position:relative} .exq::before{content:"";position:absolute;inset:-4px} .rollD{position:relative;display:inline-block;overflow:hidden} .rollT{color:transparent} .rollD::after{content:"0\\A 1\\A 2\\A 3\\A 4\\A 5\\A 6\\A 7\\A 8\\A 9";white-space:pre;position:absolute;left:0;top:0;transform:translateY(calc(var(--d) * -10%));transition:transform .6s ${MO.ease}} @media (prefers-reduced-motion: reduce){.rollD::after{transition:none}} .pfNameIn:focus{background:none!important;filter:none!important;text-shadow:none!important;-webkit-text-stroke:0!important;-webkit-text-fill-color:${C.chalk};animation:none!important} [data-pf-name-edit]:focus-within{border-bottom-color:${SYS.fg}!important} .infoQ{border-radius:99px;transition:color .18s ${MO.ease},background .18s ${MO.ease},box-shadow .18s ${MO.ease}} .infoQ:active{transform:scale(.88)} [data-info-on]{color:var(--io)!important;background:color-mix(in srgb,var(--io) 20%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--io) 20%,transparent),0 0 16px color-mix(in srgb,var(--io) 45%,transparent)}
         @keyframes ipIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}} @keyframes ipOut{to{opacity:0;transform:scale(.95)}} .ipIn{animation:ipIn .2s ${MO.pop} both} .ipOut{animation:ipOut .14s ${MO.exit} both}
         .swPager{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;align-items:flex-start}.swPager::-webkit-scrollbar{display:none}.swPage{flex:0 0 100%;min-width:0;box-sizing:border-box;position:relative;scroll-snap-align:start;scroll-snap-stop:always;padding:0 18px 18px}.swPager.anim{scroll-snap-type:none}
         .noBar{scrollbar-width:none}.noBar::-webkit-scrollbar{display:none}

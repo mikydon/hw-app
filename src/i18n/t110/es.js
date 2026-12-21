@@ -295,6 +295,7 @@ export default {
     "Guardado: {name}. Otro ladrillo en el muro.",
   ],
   news1_10_2: [
+    "Números rodantes: el contador de repeticiones, la racha y el nivel arriba y tus diamantes en la Tienda ruedan como un cuentakilómetros al cambiar (solo se mueven las cifras que cambian).",
     "Profundidad: lo que está delante es más claro y proyecta sombra (pantalla, encima tarjetas, luego la campana, el menú y las barras, arriba del todo ventanas y avisos), así siempre ves qué está sobre qué.",
     "Perfil: un lápiz, un editor. Arriba ves tu perfil como lo ven los demás: toca la foto para cambiarla y escribe tu nombre ahí mismo; debajo, tu estilo (marcos, banners, títulos, efectos, cartas) y quién ve tu perfil, con tres iconos. Un solo Guardar para todo (antes eran dos editores y un botón ✨). Los botones de editar se ven igual en todas partes y los entrenamientos añadidos a mano muestran una mano en vez de un lápiz.",
     "Toca ⓘ y se ilumina mientras la explicación aparece justo al lado (antes se abría una ventana desde abajo).",

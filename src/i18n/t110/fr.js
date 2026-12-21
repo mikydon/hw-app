@@ -295,6 +295,7 @@ export default {
     "Enregistré : {name}. Encore une brique dans le mur.",
   ],
   news1_10_2: [
+    "Chiffres qui défilent : le compteur de répétitions, la série et le niveau en haut et tes diamants dans la Boutique défilent comme un compteur kilométrique quand ils changent (seuls les chiffres modifiés bougent).",
     "Profondeur : ce qui est devant est plus clair et projette une ombre (écran, puis cartes, puis la cloche, le menu et les barres, tout en haut fenêtres et bulles), pour toujours voir ce qui est au-dessus de quoi.",
     "Profil : un crayon, un éditeur. En haut, tu vois ton profil comme les autres : touche la photo pour la changer et écris ton nom directement dedans ; en dessous, ton look (cadres, bannières, titres, effets, cartes), puis qui voit ton profil, en trois icônes. Un seul Enregistrer pour tout (avant : deux éditeurs et un bouton ✨). Les boutons de modification se ressemblent partout et les séances ajoutées à la main montrent une main au lieu d'un crayon.",
     "Touche ⓘ : il s'allume pendant que l'explication s'affiche juste à côté (avant, une fenêtre s'ouvrait par le bas).",

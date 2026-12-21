@@ -295,6 +295,7 @@ export default {
     "Elmentve: {name}. Újabb tégla a falban.",
   ],
   news1_10_2: [
+    "Pörgő számok: az ismétlésszámláló, a sorozat és a szint fent, valamint a gyémántok a boltban kilométeróra-szerűen pörögnek változáskor (csak a változó számjegyek mozdulnak).",
     "Mélység: ami elöl van, világosabb és árnyékot vet (képernyő, fölötte kártyák, aztán a csengő, a menü és a sávok, legfelül az ablakok és buborékok), így mindig látod, mi van mi fölött.",
     "Profil: egy ceruza, egy szerkesztő. Fent úgy látod a profilodat, ahogy mások: koppints a fotóra a cseréhez, a nevedet közvetlenül benne írod; alatta a kinézet (keretek, bannerek, címek, effektek, kártyák), majd hogy ki látja a profilt, három ikonnal. Egy Mentés mindenre (korábban két szerkesztő és egy ✨ gomb). A szerkesztés gombok mindenhol egyformák, a kézzel hozzáadott edzéseknél kéz látszik ceruza helyett.",
     "Koppints az ⓘ-re: világít, amíg a magyarázat közvetlenül mellette látszik (korábban alulról nyílt egy ablak).",

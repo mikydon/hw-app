@@ -295,6 +295,7 @@ export default {
     "Zapsáno: {name}. Další cihla ve zdi.",
   ],
   news1_10_2: [
+    "Rolovací čísla: počítadlo opakování, série a level nahoře a diamanty v obchodě se při změně přetočí jako tachometr (pohnou se jen číslice, které se mění).",
     "Hloubka: co je vpředu, je světlejší a vrhá stín (obrazovka, nad ní karty, pak zvoneček, menu a lišty, navrchu okna a bubliny), takže vždy vidíš, co leží nad čím.",
     "Profil: jedna tužka, jeden editor. Nahoře vidíš profil tak, jak ho vidí ostatní: klepni na fotku a změň ji, jméno píšeš přímo v něm; pod tím vzhled (rámečky, bannery, tituly, efekty, karty) a kdo vidí profil jako tři ikony. Jedno Uložit na všechno (dřív dva editory a tlačítko ✨). Tlačítka pro úpravu vypadají všude stejně a ručně přidané tréninky mají ruku místo tužky.",
     "Klepni na ⓘ a rozsvítí se, dokud se vysvětlení ukazuje přímo u něj (dřív se otevíralo okno zdola).",
