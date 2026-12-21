@@ -294,6 +294,7 @@ export default {
     "Gespeichert: {name}. Noch ein Stein in der Mauer.",
   ],
   news1_10_2: [
+    "Die Glocke leuchtet, solange ihr Feld offen ist, und neue Nachrichten und Freundschaftsanfragen sind auch darin: Foto, Name, Text und Zeit, mit einem Punkt bei Neuem. Ein Tippen bringt dich direkt in den Chat.",
     "Tipps sind zurück, unten auf Start in einer Kachel, die ihre Größe nie ändert: ein Tipp pro Tag, ↻ für einen anderen, › bringt dich hin. 32 Tipps statt 11.",
     "Das Profil läuft viel flüssiger: Es öffnet sich etwa doppelt so schnell, und während du es ansiehst, arbeitet das Handy etwa dreimal weniger (endlose Glanz- und Lichteffekte stoppen außerhalb des Bildschirms).",
     "Neu: die Glocke oben auf Start. Updates, Dinge zum Abschließen, Truhen, dein Wochen- und Jahresrückblick und die Fertig-Karte warten dort statt oben auf Start. Die Zahl zeigt, was neu ist, und bei einem Update klingelt sie.",

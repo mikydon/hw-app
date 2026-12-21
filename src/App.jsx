@@ -16,7 +16,7 @@ import * as GM from "./game/engine.js";
 import { fairStats } from "./fair.js";
 import EN from "./i18n/en.js";
 import * as EC from "./economy.js";
-import { L, LANG, t as T, tp as TP, fmt, setLang, detectLang, LANGS, fmtLong, fmtShortDM, fmtMonthYear, weekdaysShort, capFirst } from "./i18n/index.js";
+import { L, LANG, t as T, tp as TP, fmt, setLang, detectLang, LANGS, fmtLong, fmtShortDM, fmtMonthYear, weekdaysShort, capFirst, locale } from "./i18n/index.js";
 
 // ─── DESIGN TOKENS ──────────────────────────────────────────────────────────
 // Scoreboard look: deep navy, chalk-white type, one signal yellow for "do this
@@ -1974,9 +1974,17 @@ let TEXT_SCALE = 1;
 // 1.10.2 (Michael, Dec 21, 2026: "Home jumps; put the important info, like an update, in a bell in the top bar"): Home
 // (TrainTab) works out what it has to tell (update, setup, chest, recaps, …) and publishes it here; the top bar shows a
 // bell with the number of things not opened yet (it pulses for an update) and the bell opens them all in one sheet.
+// "5 min ago", "2 h ago", "yesterday" … in the app's language (1.10.2, the bell's messages)
+const agoShort = ts => {
+  const s = Math.max(0, (Date.now() - ts) / 1000);
+  try {
+    const rtf = new Intl.RelativeTimeFormat(locale(LANG), { numeric: "auto", style: "short" });
+    return s < 3600 ? rtf.format(-Math.max(1, Math.round(s / 60)), "minute") : s < 86400 ? rtf.format(-Math.round(s / 3600), "hour") : rtf.format(-Math.round(s / 86400), "day");
+  } catch (_) { return ""; }
+};
 const INBOX = { ids: [], unseen: 0, hot: false, open: false, onHome: false, subs: new Set() };
 // buttons in the inbox that go somewhere else or open another sheet close the inbox first (sharing, ✕, downloads don't)
-const INBOX_GO = "[data-setup-fix], [data-update-open], [data-chest-go], [data-tour-offer-go], [data-apk-install], [data-play-update], [data-dl-now]";
+const INBOX_GO = "[data-inbox-msg], [data-setup-fix], [data-update-open], [data-chest-go], [data-tour-offer-go], [data-apk-install], [data-play-update], [data-dl-now]";
 const inboxSet = o => { Object.assign(INBOX, o); INBOX.subs.forEach(f => f()); };
 function useInbox() {
   const [, bump] = useState(0);
@@ -2375,9 +2383,10 @@ function InboxPanel({ open, onClose, children }) {
   }, [open]);
   if (!shown) return null;
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={T("inboxT")} data-inbox-panel className={open ? "ibOn" : "ibOff"} style={{ position: "fixed", inset: 0, zIndex: 58, fontFamily: BODY }}>
-      <div className="ibBg" onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(3,8,20,.55)" }} />
-      <div className="ibBox" style={{ position: "absolute", top, right: 10, left: 10, marginLeft: "auto", maxWidth: 440, maxHeight: `calc(100dvh - ${top}px - 14px)`, overflowY: "auto", overscrollBehavior: "contain", boxSizing: "border-box", background: C.ink, border: `1px solid ${C.line}`, borderRadius: 22, padding: "12px 12px 0", boxShadow: "0 22px 54px rgba(0,0,0,.5)", transformOrigin: "calc(100% - 70px) 0", ...(LOOK === "liquid" ? { background: liquidGrad(), border: "1px solid rgba(255,255,255,.14)" } : {}) }}>
+    <div role="dialog" aria-modal="true" aria-label={T("inboxT")} data-inbox-panel className={open ? "ibOn" : "ibOff"} style={{ position: "fixed", inset: 0, zIndex: 58, fontFamily: BODY, pointerEvents: "none" }}>
+      {/* the dimming starts under the top bar, so the lit bell stays bright and a tap on it closes the panel */}
+      <div className="ibBg" onClick={onClose} style={{ position: "absolute", left: 0, right: 0, bottom: 0, top: Math.max(0, top - 10), background: "rgba(3,8,20,.55)", pointerEvents: open ? "auto" : "none" }} />
+      <div className="ibBox" style={{ pointerEvents: open ? "auto" : "none", position: "absolute", top, right: 10, left: 10, marginLeft: "auto", maxWidth: 440, maxHeight: `calc(100dvh - ${top}px - 14px)`, overflowY: "auto", overscrollBehavior: "contain", boxSizing: "border-box", background: C.ink, border: `1px solid ${C.line}`, borderRadius: 22, padding: "12px 12px 0", boxShadow: "0 22px 54px rgba(0,0,0,.5)", transformOrigin: "calc(100% - 70px) 0", ...(LOOK === "liquid" ? { background: liquidGrad(), border: "1px solid rgba(255,255,255,.14)" } : {}) }}>
         <div style={{ position: "relative", display: "flex", alignItems: "center", minHeight: 34, padding: "0 40px 8px 6px" }}>
           <div data-inbox-title style={{ fontFamily: DISPLAY, fontSize: 17, fontWeight: 800, color: C.chalk }}>{T("inboxT")}</div>
           <CloseX onClick={onClose} />
@@ -2395,12 +2404,13 @@ function InboxBell() {
   const ib = useInbox();
   if (!ib.onHome) return null;
   const n = ib.unseen;
+  const on = ib.open; // 1.10.2 (Michael: "I need feedback that I'm looking at the notifications now"): lit while open
   return (
-    <button type="button" data-bell={n} data-bell-hot={ib.hot ? 1 : undefined} className={ib.hot ? "bellHot" : undefined} onClick={() => { sfxTap(); inboxSet({ open: true }); }}
+    <button type="button" data-bell={n} data-bell-on={on ? 1 : 0} aria-expanded={on} data-bell-hot={ib.hot ? 1 : undefined} className={ib.hot && !on ? "bellHot" : undefined} onClick={() => { sfxTap(); inboxSet({ open: !INBOX.open }); }}
       aria-label={n ? TP("inboxBellN", n) : T("inboxT")}
-      style={{ ...btnBase, position: "relative", width: 42, height: 42, padding: 0, borderRadius: 12, flexShrink: 0, background: C.panel, border: `1.5px solid ${C.line}`, color: C.chalk, /* 1.10.2: calm like ☰ (Michael: no rainbow top bar), only the badge has colour */ display: "flex", alignItems: "center", justifyContent: "center", ...(LOOK === "liquid" ? { ...LIQUID_PILL(), background: "rgba(255,255,255,.09)" } : {}) }}>
+      style={{ ...btnBase, position: "relative", width: 42, height: 42, padding: 0, borderRadius: 12, flexShrink: 0, background: on ? `${C.signal}26` : C.panel, border: `1.5px solid ${on ? C.signal : C.line}`, color: on ? C.signal : C.chalk, /* 1.10.2: calm like ☰ (Michael: no rainbow top bar), only the badge has colour; lit while open */ display: "flex", alignItems: "center", justifyContent: "center", ...(LOOK === "liquid" ? { ...LIQUID_PILL(), background: "rgba(255,255,255,.09)" } : {}) }}>
       <Ico n="bell" size={21} sw={2.2} />
-      {n > 0 && <span data-bell-badge={n} aria-hidden="true" style={{ position: "absolute", top: -4, right: -4, minWidth: 17, height: 17, borderRadius: 8, padding: "0 4px", boxSizing: "border-box", background: "#ff5a5a", color: "#fff", fontSize: 11, fontWeight: 800, lineHeight: "17px", fontFamily: BODY, border: `2px solid ${C.ink}` }}>{n > 9 ? "9+" : n}</span>}
+      {n > 0 && !on && <span data-bell-badge={n} aria-hidden="true" style={{ position: "absolute", top: -4, right: -4, minWidth: 17, height: 17, borderRadius: 8, padding: "0 4px", boxSizing: "border-box", background: "#ff5a5a", color: "#fff", fontSize: 11, fontWeight: 800, lineHeight: "17px", fontFamily: BODY, border: `2px solid ${C.ink}` }}>{n > 9 ? "9+" : n}</span>}
     </button>
   );
 }
@@ -4216,7 +4226,7 @@ function RecapCard({ recap: r, history, onClose }) {
     </div>
   );
 }
-function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, setUi, active, onResume, profile, onGo, upd, apk, kcal, setKcal, dl, onDlClose, onSetup, settings, setSettings, tourOffer }) {
+function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, setUi, active, onResume, profile, onGo, upd, apk, kcal, setKcal, dl, onDlClose, onSetup, settings, setSettings, tourOffer, soc = [], people = {}, onSoc }) {
   const today = dateKey();
   // Make sure today's daily line and the "done" card texts are picked (and saved) before painting.
   useLayoutEffect(() => { const n = uiForToday(ui, history, today, profile); if (n !== ui) setUi(n); });
@@ -4298,14 +4308,18 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
   ].filter(Boolean);
   // 1.10.2: only the welcome (first start, no workout yet) and the birthday stay on Home; everything else waits behind the bell
   // the birthday stays on Home too (once a year, with its confetti when the app starts)
-  const inboxKeys = [dl && "dl", apk && "apk", ...notices.filter(k => k !== "welcome" && k !== "bday")].filter(Boolean);
+  const inboxKeys = [soc.length && "soc", dl && "dl", apk && "apk", ...notices.filter(k => k !== "welcome" && k !== "bday")].filter(Boolean);
   const inboxId = k => k + ":" + ({ dl: dl && dl.kind + (dl.v || ""), apk: apk && apk.info && apk.info.version, upd: APP_VERSION, done: lastTs, recap: recap && recap.wk, year: yearR && yearR.y, chest: weekKey(today), bday: today, autofz: ui.autoFz && ui.autoFz.day }[k] ?? "");
-  const inboxIds = inboxKeys.map(inboxId), inboxSeen = ui.inboxSeen || [];
+  const socId = n => n.kind === "msg" ? `msg:${n.cid}:${n.ts}` : `req:${n.uid}`; // every new message counts again
+  const inboxIds = inboxKeys.flatMap(k => (k === "soc" ? soc.map(socId) : [inboxId(k)])), inboxSeen = ui.inboxSeen || [];
   const inboxUnseen = inboxIds.filter(i => !inboxSeen.includes(i)).length;
   const inboxHot = inboxIds.some(i => /^(upd|apk|dl):/.test(i) && !inboxSeen.includes(i));
   const ib = useInbox();
   useEffect(() => { inboxSet({ ids: inboxIds, unseen: inboxUnseen, hot: inboxHot, onHome: true }); }, [inboxIds.join("|"), inboxUnseen, inboxHot]);
   useEffect(() => () => inboxSet({ onHome: false, open: false, ids: [], unseen: 0, hot: false }), []);
+  // what was new when the panel opened keeps its dot while it stays open (opening marks everything seen)
+  const [inboxFresh, setInboxFresh] = useState([]);
+  useEffect(() => { if (!ib.open) return; setInboxFresh(inboxIds.filter(i => !inboxSeen.includes(i))); }, [ib.open]);
   useEffect(() => { if (ib.open && inboxUnseen) setUi({ ...ui, inboxSeen: inboxIds }); }, [ib.open, inboxUnseen]);
   const has = k => inboxKeys.includes(k);
   const notice = notices.includes("bday") ? "bday" : notices.includes("welcome") ? "welcome" : null;
@@ -4445,6 +4459,19 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
       <div style={{ padding: "0 18px" }}>
       {<InboxPanel open={ib.open} onClose={() => inboxSet({ open: false })}>
         <div data-inbox={inboxKeys.join(" ") || "none"} onClickCapture={e => { if (e.target.closest(INBOX_GO)) setTimeout(() => inboxSet({ open: false }), 0); }}>
+        {has("soc") && <div data-inbox-soc style={{ ...card, padding: 6, marginBottom: 12 }}>{soc.map(n => { const p = n.p || people[n.uid] || { nick: "…" }, fresh = inboxFresh.includes(socId(n)); return (
+          <button type="button" key={socId(n)} data-inbox-msg={n.kind} data-fresh={fresh ? 1 : 0} onClick={() => { sfxTap(); onSoc && onSoc(n); }}
+            style={{ ...btnBase, width: "100%", display: "flex", alignItems: "center", gap: 11, padding: "9px 10px", borderRadius: 14, background: fresh ? `${C.signal}14` : "transparent", textAlign: "left", color: C.chalk }}>
+            <PersonAvatar p={p} size={38} />
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: "block", fontSize: 14, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n.kind === "req" ? T("ntReq", { nick: p.nick }) : p.nick}</span>
+              <span className={n.kind === "req" ? undefined : "sysEmo"} style={{ display: "block", fontSize: 13, color: C.dim, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginTop: 1 }}>{n.kind === "req" ? T("ntReqD") : n.text}</span>
+            </span>
+            <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6, flexShrink: 0 }}>
+              {n.ts > 0 && <span style={{ fontSize: 12, color: C.dim }}>{agoShort(n.ts)}</span>}
+              {fresh && <span data-fresh-dot aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 99, background: C.signal }} />}
+            </span>
+          </button>); })}</div>}
         {!inboxKeys.length && <div data-inbox-none style={{ fontSize: 14, color: C.dim, lineHeight: 1.5, padding: "6px 2px 10px" }}>{T("inboxNone")}</div>}
         <UpdateBanner dl={dl} busy={!!active} onClose={onDlClose} />
         {apk && <ApkUpdateCard info={apk.info} busy={!!active} onClose={apk.close} />}
@@ -14160,6 +14187,12 @@ export default function App() {
   const claimN = useMemo(() => (profLoaded ? unclaimedFor(history, profile, kcal).length : 0), [history, profile, kcal, profLoaded]);
   const chestN = useMemo(() => (profLoaded ? readyChests(history, profile).length : 0), [history, profile, profLoaded]); // 1.9.0
   const socialCount = (social.reqs || []).length + (social.chats || []).filter(k => k.last.from !== acct.uid && !social.blocked.includes(k.other) && k.last.ts > Math.max(social.read[k.cid] || 0, (cloudMem().clr || {})[k.cid] || 0)).length;
+  // 1.10.2 (Michael: "put messages in the notifications too, so I can go straight to the chat"): unread chats and friend
+  // requests for the bell, newest first
+  const socPeople = Object.fromEntries([...(social.friends || []), ...(social.reqs || [])].map(x => [x.uid, x]));
+  const inboxSoc = [...(social.reqs || []).map(r => ({ kind: "req", uid: r.uid, p: r, ts: r.ts || 0 })),
+    ...(social.chats || []).filter(k => k.last.from !== acct.uid && !social.blocked.includes(k.other) && k.last.ts > Math.max(social.read[k.cid] || 0, (cloudMem().clr || {})[k.cid] || 0))
+      .map(k => ({ kind: "msg", uid: k.other, cid: k.cid, text: k.last.text, ts: k.last.ts }))].sort((a, b) => b.ts - a.ts);
   // Stats for the leaderboard: sent when they change (and once a day, for the streak).
   useEffect(() => {
     if (acct.st !== "in" || !acct.prof || !loaded || !profLoaded || swOffer) return;
@@ -14806,7 +14839,7 @@ export default function App() {
               <TopBar side={sideOn} head={screen === "friends" ? topHead : null} badge={socialCount + claimN + chestN} dlPct={dl && dl.kind === "downloading" ? dl.pct || 0 : null} screen={screen} history={history} menuOpen={menuOpen} onGo={go} onMenu={() => { sfxTap(); setMenuOpen(o => !o); }} />
               {/* 1.8.2: the screen's slide-in (translateY 14 px) must not leave 14 px of extra scroll at the end */}
               <div key={screen} style={{ overflowY: "clip" }}>
-                {screen === "train" && <TrainTab tourOffer={tourOffer ? { start: () => startTour(1), close: () => setUi({ ...ui, tourOff: true }) } : null} settings={settings} setSettings={setSettings} onSetup={st => setOnboard(st)} dl={dlHidden ? null : dl} onDlClose={() => setDlHidden(true)} kcal={kcal} setKcal={setKcal} history={history} onStart={start} onStartPlan={startPlan} onStartFree={startFree} onFreeze={applyFreeze} ui={ui} setUi={setUi} active={session} onResume={resume} profile={profile} onGo={go} upd={updCard ? { open: () => { setUpdCard(false); setNewsAt(APP_VERSION); setNewsOpen(true); }, close: () => setUpdCard(false) } : null}
+                {screen === "train" && <TrainTab soc={inboxSoc} people={socPeople} onSoc={n => { go("friends"); setChatWith(n.kind === "msg" ? n.uid : null); }} tourOffer={tourOffer ? { start: () => startTour(1), close: () => setUi({ ...ui, tourOff: true }) } : null} settings={settings} setSettings={setSettings} onSetup={st => setOnboard(st)} dl={dlHidden ? null : dl} onDlClose={() => setDlHidden(true)} kcal={kcal} setKcal={setKcal} history={history} onStart={start} onStartPlan={startPlan} onStartFree={startFree} onFreeze={applyFreeze} ui={ui} setUi={setUi} active={session} onResume={resume} profile={profile} onGo={go} upd={updCard ? { open: () => { setUpdCard(false); setNewsAt(APP_VERSION); setNewsOpen(true); }, close: () => setUpdCard(false) } : null}
                   apk={apkUpd && !apkHidden ? { info: apkUpd, close: () => setApkHidden(true) } : null} />}
                 {screen === "history" && <HistoryTab history={history} profile={profile} editDate={histEdit} onEditOpened={() => setHistEdit(null)}
                   onDelete={idx => { const e = history[idx]; if (e) syncTomb("del", entryId(e)); editHistory(h => h.filter((_, i) => i !== idx)); }}

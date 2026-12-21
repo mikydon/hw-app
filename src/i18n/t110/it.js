@@ -294,6 +294,7 @@ export default {
     "Salvato: {name}. Un altro mattone nel muro.",
   ],
   news1_10_2: [
+    "La campanella si illumina finché il suo pannello è aperto, e dentro ci sono anche i nuovi messaggi e le richieste di amicizia: foto, nome, testo e ora, con un punto sulle novità. Un tocco ti porta subito nella chat.",
     "I consigli sono tornati, in fondo alla Home in un riquadro che non cambia mai dimensione: uno al giorno, ↻ per un altro, › ti ci porta. 32 consigli invece di 11.",
     "Il profilo è molto più fluido: si apre circa 2 volte più in fretta e, mentre lo guardi, il telefono lavora circa 3 volte meno (riflessi ed effetti infiniti si fermano fuori dallo schermo).",
     "Novità: la campanella in alto nella Home. Aggiornamenti, cose da finire, forzieri, i riepiloghi della settimana e dell'anno e la scheda «fatto» ti aspettano lì invece che in cima alla Home. Il numero indica le novità e suona per un aggiornamento.",

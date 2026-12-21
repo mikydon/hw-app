@@ -2005,6 +2005,7 @@ const en = {
     "Saved: {name}. Another brick in the wall.",
   ],
   news1_10_2: [
+    "The bell lights up while its panel is open, and new messages and friend requests are in it too: photo, name, text and time, with a dot on what's new. A tap takes you straight to the chat.",
     "Tips are back, at the bottom of Home in a tile that never changes its size: a tip a day, ↻ for another, › takes you there. 32 tips instead of 11.",
     "Profile is much smoother: it opens about twice as fast, and while you look at it the phone works about three times less (endless shine and sweep effects stop when they're off the screen).",
     "New: the bell at the top of Home. Updates, things to finish, chests, your weekly and yearly recap and the done card wait there instead of on top of Home. The number shows what's new, and it rings for an update.",

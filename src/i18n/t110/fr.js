@@ -294,6 +294,7 @@ export default {
     "Enregistré : {name}. Encore une brique dans le mur.",
   ],
   news1_10_2: [
+    "La cloche s'allume tant que son panneau est ouvert, et les nouveaux messages et demandes d'ami y sont aussi : photo, nom, texte et heure, avec un point sur les nouveautés. Un appui t'emmène directement dans le chat.",
     "Les astuces sont de retour, en bas de l'accueil dans une tuile qui ne change jamais de taille : une par jour, ↻ pour une autre, › t'y emmène. 32 astuces au lieu de 11.",
     "Le profil est bien plus fluide : il s'ouvre environ 2 fois plus vite et, pendant que tu le regardes, le téléphone travaille environ 3 fois moins (les reflets et effets en boucle s'arrêtent hors de l'écran).",
     "Nouveau : la cloche en haut de l'accueil. Les mises à jour, les choses à terminer, les coffres, tes récaps de la semaine et de l'année et la carte « terminé » t'y attendent au lieu d'être en haut de l'accueil. Le nombre indique les nouveautés, et elle sonne pour une mise à jour.",

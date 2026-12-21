@@ -294,6 +294,7 @@ export default {
     "Zapisane: {name}. Kolejna cegła w murze.",
   ],
   news1_10_2: [
+    "Dzwonek świeci, gdy jego panel jest otwarty, a są w nim też nowe wiadomości i zaproszenia do znajomych: zdjęcie, imię, tekst i czas, z kropką przy nowych. Dotknięcie przenosi prosto do czatu.",
     "Wskazówki wróciły, na dole ekranu głównego w kafelku, który nie zmienia rozmiaru: jedna dziennie, ↻ pokazuje kolejną, › zabiera cię na miejsce. 32 wskazówki zamiast 11.",
     "Profil działa dużo płynniej: otwiera się około 2× szybciej, a gdy go oglądasz, telefon pracuje około 3× mniej (niekończące się połyski i efekty zatrzymują się poza ekranem).",
     "Nowość: dzwonek u góry ekranu głównego. Aktualizacje, rzeczy do dokończenia, skrzynie, podsumowanie tygodnia i roku oraz karta „gotowe” czekają tam, a nie na górze ekranu głównego. Liczba pokazuje, co nowego, a przy aktualizacji dzwonek dzwoni.",

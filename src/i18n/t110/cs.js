@@ -294,6 +294,7 @@ export default {
     "Zapsáno: {name}. Další cihla ve zdi.",
   ],
   news1_10_2: [
+    "Zvoneček svítí, dokud je jeho panel otevřený, a jsou v něm i nové zprávy a žádosti o přátelství: fotka, jméno, text a čas, s tečkou u nových. Klepnutí tě přenese rovnou do chatu.",
     "Tipy jsou zpět, dole na Domů v dlaždici, která nemění velikost: každý den jeden, ↻ ukáže další, › tě tam přenese. 32 tipů místo 11.",
     "Profil je mnohem plynulejší: otevře se asi 2× rychleji a když se na něj díváš, telefon pracuje asi 3× méně (nekonečné lesky a efekty se zastaví, když nejsou na obrazovce).",
     "Novinka: zvoneček nahoře na Domů. Aktualizace, věci k dokončení, truhly, přehled týdne a roku i karta „hotovo“ čekají tam, už ne nahoře na Domů. Číslo ukazuje, co je nové, a při aktualizaci zvoneček zazvoní.",

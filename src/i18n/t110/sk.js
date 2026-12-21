@@ -294,6 +294,7 @@ export default {
     "Zapísané: {name}. Ďalšia tehla v stene.",
   ],
   news1_10_2: [
+    "Zvonček svieti, kým je jeho panel otvorený, a sú v ňom aj nové správy a žiadosti o priateľstvo: fotka, meno, text a čas, s bodkou pri nových. Ťuk ťa prenesie rovno do chatu.",
     "Tipy sú späť, dole na Domove v dlaždici, ktorá nemení veľkosť: každý deň jeden, ↻ ukáže ďalší, › ťa tam prenesie. 32 tipov namiesto 11.",
     "Profil je oveľa plynulejší: otvorí sa asi 2× rýchlejšie a kým sa naň pozeráš, telefón pracuje asi 3× menej (nekonečné lesky a efekty sa zastavia, keď nie sú na obrazovke).",
     "Novinka: zvonček hore na Domove. Aktualizácie, veci na dokončenie, truhlice, prehľad týždňa a roka aj karta „hotovo“ čakajú tam, už nie navrchu Domova. Číslo ukazuje, čo je nové, a pri aktualizácii zvonček zazvoní.",

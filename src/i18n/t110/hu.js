@@ -294,6 +294,7 @@ export default {
     "Elmentve: {name}. Újabb tégla a falban.",
   ],
   news1_10_2: [
+    "A csengő világít, amíg a panelje nyitva van, és benne vannak az új üzenetek és barátkérések is: fotó, név, szöveg és idő, az újaknál ponttal. Egy koppintás egyből a csetbe visz.",
     "Visszatértek a tippek a főoldal alján, egy mindig azonos méretű csempében: naponta egy, a ↻ másikat mutat, a › odavisz. 11 helyett 32 tipp.",
     "A profil sokkal simább: kb. kétszer gyorsabban nyílik meg, és amíg nézed, a telefon kb. harmadannyit dolgozik (a végtelen csillogás és effektek megállnak, ha nincsenek a képernyőn).",
     "Újdonság: csengő a főoldal tetején. A frissítések, a befejezendő dolgok, a ládák, a heti és éves összefoglaló és a „kész” kártya ott várnak, nem a főoldal tetején. A szám mutatja, mi új, frissítésnél pedig megszólal.",

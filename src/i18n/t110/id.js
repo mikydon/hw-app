@@ -294,6 +294,7 @@ export default {
     "Tersimpan: {name}. Satu bata lagi di dinding.",
   ],
   news1_10_2: [
+    "Lonceng menyala selama panelnya terbuka, dan pesan baru serta permintaan pertemanan juga ada di sana: foto, nama, teks, dan waktu, dengan titik pada yang baru. Satu ketukan langsung membawamu ke chat.",
     "Tips kembali, di bawah Beranda dalam kotak yang ukurannya tidak pernah berubah: satu per hari, ↻ untuk yang lain, › membawamu ke sana. 32 tips, bukan 11.",
     "Profil jauh lebih mulus: terbuka sekitar 2× lebih cepat, dan saat kamu melihatnya ponsel bekerja sekitar 3× lebih ringan (kilau dan efek tanpa henti berhenti saat di luar layar).",
     "Baru: lonceng di atas Beranda. Pembaruan, hal yang perlu diselesaikan, peti, ringkasan minggu dan tahun, serta kartu selesai menunggu di sana, bukan di atas Beranda. Angkanya menunjukkan yang baru, dan lonceng berbunyi saat ada pembaruan.",

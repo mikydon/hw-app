@@ -294,6 +294,7 @@ export default {
     "Salvo: {name}. Mais um tijolo no muro.",
   ],
   news1_10_2: [
+    "O sino acende enquanto o painel está aberto, e agora traz também novas mensagens e pedidos de amizade: foto, nome, texto e hora, com um ponto no que é novo. Um toque leva você direto ao chat.",
     "As dicas voltaram, no fim do Início, num bloco que nunca muda de tamanho: uma por dia, ↻ para outra, › leva você lá. 32 dicas em vez de 11.",
     "O perfil ficou bem mais fluido: abre cerca de 2× mais rápido e, enquanto você olha, o celular trabalha cerca de 3× menos (brilhos e efeitos sem fim param fora da tela).",
     "Novidade: o sino no topo do Início. Atualizações, coisas para terminar, baús, seus resumos da semana e do ano e o cartão de concluído esperam lá, e não mais no topo do Início. O número mostra o que é novo, e ele toca quando há atualização.",
