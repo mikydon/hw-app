@@ -64,7 +64,7 @@ for (const fx of ["fx_rain", "fx_bubbles", "fx_hearts", "fx_fireflies", "fx_star
     return { kids: kids.length, anim, clip: getComputedStyle(box).overflow, name: 1 };
   }, fx);
   T.ok(r && r.kids >= 8 && r.anim >= 8 && r.clip === "hidden", `${fx} runs inside the hero (${r && r.kids} parts, ${r && r.anim} animations)`);
-  await p.click("[data-pf-looks]"); await p.waitForTimeout(400); await p.click('[data-look-kind="fx"]'); await p.waitForTimeout(200);
+  await p.click("[data-pf-edit]"); await p.waitForTimeout(400); await p.click('[data-look-kind="fx"]'); await p.waitForTimeout(200);
   const label = await p.locator(`[data-look-own="${fx}"]`).innerText();
   T.ok(label.trim().length > 2 && !label.includes("fx_"), `${fx} has a name in the looks list (${label.trim().split("\n")[0]})`);
   await h.close();
@@ -88,7 +88,7 @@ for (const fx of ["fx_rain", "fx_bubbles", "fx_hearts", "fx_fireflies", "fx_star
     const want = { frame: look.frame || null, title: look.title || null, bg: look.bg ? 1 : null, fx: look.fx || null, name: look.name || null };
     T.eq(got, want, `worn and drawn: ${Object.values(look).join(", ")}`);
     if (i === 0) {
-      await p.click("[data-pf-looks]"); await p.waitForTimeout(400);
+      await p.click("[data-pf-edit]"); await p.waitForTimeout(400);
       for (const k of ["frame", "bg", "title", "name", "fx"]) {
         await p.click(`[data-look-kind="${k}"]`); await p.waitForTimeout(150);
         const r = await p.evaluate(() => { const els = [...document.querySelectorAll("[data-look-own]")]; return { n: els.length, raw: els.filter(e => /\b[fbtn]x?_[a-z0-9]+/.test(e.innerText)).map(e => e.dataset.lookOwn) }; });

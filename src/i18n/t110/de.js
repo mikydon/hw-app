@@ -26,6 +26,7 @@ export default {
     hint_rest: "Pause ist 30 s zwischen Übungen und 60 s zwischen Runden: genug zum Weitermachen, kurz genug, um warm zu bleiben.",
     inboxT: "Mitteilungen",
     inboxNone: "Nichts Neues. Hier erscheinen Updates, Dinge zum Abschließen, Truhen und dein Wochenrückblick.",
+    tourPfEdit: "Hier änderst du Namen, Foto, Look (Rahmen, Banner, Titel, Effekte) und wer dein Profil sieht.",
     tourBell: "Die Glocke: Hier warten Updates, Dinge zum Abschließen, Truhen und dein Wochenrückblick, damit Start ruhig bleibt. Die Zahl zeigt, wie viele neu sind.",
     trainedYesterdayPlan: "Gestern: {name}. Heute kannst du dich ausruhen oder wieder trainieren, wie es dir passt.",
     hint_themes: "Lieber ein anderer Look? Unter Einstellungen → Darstellung gibt es helle, dunkle und automatische Themes und 6 Hauptfarben.",
@@ -294,6 +295,8 @@ export default {
     "Gespeichert: {name}. Noch ein Stein in der Mauer.",
   ],
   news1_10_2: [
+    "Profil: ein Stift, ein Editor. Oben siehst du dein Profil so wie andere: tippe aufs Foto, um es zu ändern, und schreib deinen Namen direkt hinein; darunter dein Look (Rahmen, Banner, Titel, Effekte, Karten), dann wer dein Profil sieht, als drei Symbole. Ein Speichern für alles (vorher zwei Editoren und ein ✨-Knopf). Bearbeiten-Knöpfe sehen überall gleich aus, und von Hand eingetragene Workouts zeigen eine Hand statt eines Stifts.",
+    "Tippe auf ⓘ: Es leuchtet, während die Erklärung direkt daneben aufspringt (vorher öffnete sich ein Fenster von unten).",
     "Die Glocke leuchtet, solange ihr Feld offen ist, und neue Nachrichten und Freundschaftsanfragen sind auch darin: Foto, Name, Text und Zeit, mit einem Punkt bei Neuem. Ein Tippen bringt dich direkt in den Chat.",
     "Tipps sind zurück, unten auf Start in einer Kachel, die ihre Größe nie ändert: ein Tipp pro Tag, ↻ für einen anderen, › bringt dich hin. 32 Tipps statt 11.",
     "Das Profil läuft viel flüssiger: Es öffnet sich etwa doppelt so schnell, und während du es ansiehst, arbeitet das Handy etwa dreimal weniger (endlose Glanz- und Lichteffekte stoppen außerhalb des Bildschirms).",

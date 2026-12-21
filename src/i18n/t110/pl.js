@@ -26,6 +26,7 @@ export default {
     hint_rest: "Przerwa to 30 s między ćwiczeniami i 60 s między rundami: tyle, by dać radę, i tak krótko, by nie ostygnąć.",
     inboxT: "Powiadomienia",
     inboxNone: "Nic nowego. Tu pojawiają się aktualizacje, rzeczy do dokończenia, skrzynie i podsumowanie tygodnia.",
+    tourPfEdit: "Tu zmienisz imię, zdjęcie, wygląd (ramki, banery, tytuły, efekty) i kto widzi twój profil.",
     tourBell: "Dzwonek: tu czekają aktualizacje, rzeczy do dokończenia, skrzynie i podsumowanie tygodnia, żeby ekran główny nie skakał. Liczba pokazuje, ile jest nowych.",
     trainedYesterdayPlan: "Wczoraj: {name}. Dziś możesz odpocząć albo znów ćwiczyć, jak ci pasuje.",
     hint_themes: "Chcesz inny wygląd? W Ustawieniach → Wygląd są motywy jasne, ciemne i automatyczny oraz 6 głównych kolorów.",
@@ -294,6 +295,8 @@ export default {
     "Zapisane: {name}. Kolejna cegła w murze.",
   ],
   news1_10_2: [
+    "Profil: jeden ołówek, jeden edytor. Na górze widzisz profil tak, jak widzą go inni: dotknij zdjęcia, by je zmienić, a imię wpisujesz bezpośrednio w nim; pod spodem wygląd (ramki, banery, tytuły, efekty, karty) i kto widzi profil jako trzy ikony. Jeden przycisk Zapisz na wszystko (wcześniej dwa edytory i przycisk ✨). Przyciski edycji wszędzie wyglądają tak samo, a treningi dodane ręcznie mają dłoń zamiast ołówka.",
+    "Dotknij ⓘ, a zaświeci się, gdy wyjaśnienie pojawi się tuż obok (wcześniej otwierało się okno od dołu).",
     "Dzwonek świeci, gdy jego panel jest otwarty, a są w nim też nowe wiadomości i zaproszenia do znajomych: zdjęcie, imię, tekst i czas, z kropką przy nowych. Dotknięcie przenosi prosto do czatu.",
     "Wskazówki wróciły, na dole ekranu głównego w kafelku, który nie zmienia rozmiaru: jedna dziennie, ↻ pokazuje kolejną, › zabiera cię na miejsce. 32 wskazówki zamiast 11.",
     "Profil działa dużo płynniej: otwiera się około 2× szybciej, a gdy go oglądasz, telefon pracuje około 3× mniej (niekończące się połyski i efekty zatrzymują się poza ekranem).",

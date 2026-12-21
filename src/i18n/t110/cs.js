@@ -26,6 +26,7 @@ export default {
     hint_rest: "Pauza je 30 s mezi cviky a 60 s mezi koly: dost na to, abys vydržel, a krátce, abys nevychladl.",
     inboxT: "Upozornění",
     inboxNone: "Nic nového. Sem přijdou aktualizace, věci k dokončení, truhly a přehled týdne.",
+    tourPfEdit: "Tady změníš jméno, fotku, vzhled (rámečky, bannery, tituly, efekty) a kdo vidí tvůj profil.",
     tourBell: "Zvoneček: tady čekají aktualizace, věci k dokončení, truhly a přehled týdne, aby Domů neposkakoval. Číslo ukazuje, kolik je nových.",
     trainedYesterdayPlan: "Včera: {name}. Dnes si můžeš odpočinout, nebo znovu cvičit, jak ti to sedí.",
     hint_themes: "Chceš jiný vzhled? V Nastavení → Vzhled jsou světlá, tmavá i automatická témata a 6 hlavních barev.",
@@ -294,6 +295,8 @@ export default {
     "Zapsáno: {name}. Další cihla ve zdi.",
   ],
   news1_10_2: [
+    "Profil: jedna tužka, jeden editor. Nahoře vidíš profil tak, jak ho vidí ostatní: klepni na fotku a změň ji, jméno píšeš přímo v něm; pod tím vzhled (rámečky, bannery, tituly, efekty, karty) a kdo vidí profil jako tři ikony. Jedno Uložit na všechno (dřív dva editory a tlačítko ✨). Tlačítka pro úpravu vypadají všude stejně a ručně přidané tréninky mají ruku místo tužky.",
+    "Klepni na ⓘ a rozsvítí se, dokud se vysvětlení ukazuje přímo u něj (dřív se otevíralo okno zdola).",
     "Zvoneček svítí, dokud je jeho panel otevřený, a jsou v něm i nové zprávy a žádosti o přátelství: fotka, jméno, text a čas, s tečkou u nových. Klepnutí tě přenese rovnou do chatu.",
     "Tipy jsou zpět, dole na Domů v dlaždici, která nemění velikost: každý den jeden, ↻ ukáže další, › tě tam přenese. 32 tipů místo 11.",
     "Profil je mnohem plynulejší: otevře se asi 2× rychleji a když se na něj díváš, telefon pracuje asi 3× méně (nekonečné lesky a efekty se zastaví, když nejsou na obrazovce).",

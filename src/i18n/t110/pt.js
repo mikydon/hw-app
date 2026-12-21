@@ -26,6 +26,7 @@ export default {
     hint_rest: "O descanso é de 30 s entre exercícios e 60 s entre rodadas: o bastante para continuar e curto para não esfriar.",
     inboxT: "Notificações",
     inboxNone: "Nada novo. Aqui aparecem atualizações, coisas para terminar, baús e seu resumo da semana.",
+    tourPfEdit: "Aqui você muda seu nome, foto, visual (molduras, banners, títulos, efeitos) e quem vê seu perfil.",
     tourBell: "O sino: aqui esperam atualizações, coisas para terminar, baús e seu resumo da semana, para o Início não pular. O número mostra quantas são novas.",
     trainedYesterdayPlan: "Ontem: {name}. Hoje você pode descansar ou treinar de novo, como preferir.",
     hint_themes: "Quer outro visual? Em Ajustes → Aparência há temas claros, escuros e automático, e 6 cores principais.",
@@ -294,6 +295,8 @@ export default {
     "Salvo: {name}. Mais um tijolo no muro.",
   ],
   news1_10_2: [
+    "Perfil: um lápis, um editor. No topo você vê seu perfil como os outros veem: toque na foto para trocá-la e digite seu nome direto nele; abaixo, seu visual (molduras, banners, títulos, efeitos, cartas) e quem vê seu perfil, em três ícones. Um só Salvar para tudo (antes eram dois editores e um botão ✨). Os botões de editar são iguais em todo lugar, e treinos adicionados à mão mostram uma mão em vez de um lápis.",
+    "Toque em ⓘ e ele acende enquanto a explicação aparece logo ao lado (antes abria uma janela de baixo).",
     "O sino acende enquanto o painel está aberto, e agora traz também novas mensagens e pedidos de amizade: foto, nome, texto e hora, com um ponto no que é novo. Um toque leva você direto ao chat.",
     "As dicas voltaram, no fim do Início, num bloco que nunca muda de tamanho: uma por dia, ↻ para outra, › leva você lá. 32 dicas em vez de 11.",
     "O perfil ficou bem mais fluido: abre cerca de 2× mais rápido e, enquanto você olha, o celular trabalha cerca de 3× menos (brilhos e efeitos sem fim param fora da tela).",

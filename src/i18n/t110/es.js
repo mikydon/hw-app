@@ -26,6 +26,7 @@ export default {
     hint_rest: "El descanso es de 30 s entre ejercicios y 60 s entre rondas: suficiente para seguir y corto para no enfriarte.",
     inboxT: "Notificaciones",
     inboxNone: "Nada nuevo. Aquí aparecen las actualizaciones, cosas por terminar, cofres y tu resumen semanal.",
+    tourPfEdit: "Aquí cambias tu nombre, foto, estilo (marcos, banners, títulos, efectos) y quién ve tu perfil.",
     tourBell: "La campana: aquí esperan las actualizaciones, cosas por terminar, cofres y tu resumen semanal, para que Inicio no salte. El número muestra cuántas son nuevas.",
     trainedYesterdayPlan: "Ayer: {name}. Hoy puedes descansar o volver a entrenar, como te venga mejor.",
     hint_themes: "¿Quieres otro aspecto? En Ajustes → Apariencia hay temas claros, oscuros y automático, y 6 colores principales.",
@@ -294,6 +295,8 @@ export default {
     "Guardado: {name}. Otro ladrillo en el muro.",
   ],
   news1_10_2: [
+    "Perfil: un lápiz, un editor. Arriba ves tu perfil como lo ven los demás: toca la foto para cambiarla y escribe tu nombre ahí mismo; debajo, tu estilo (marcos, banners, títulos, efectos, cartas) y quién ve tu perfil, con tres iconos. Un solo Guardar para todo (antes eran dos editores y un botón ✨). Los botones de editar se ven igual en todas partes y los entrenamientos añadidos a mano muestran una mano en vez de un lápiz.",
+    "Toca ⓘ y se ilumina mientras la explicación aparece justo al lado (antes se abría una ventana desde abajo).",
     "La campana se ilumina mientras su panel está abierto, y ahora incluye los mensajes nuevos y las solicitudes de amistad: foto, nombre, texto y hora, con un punto en lo nuevo. Un toque te lleva directo al chat.",
     "Los consejos vuelven, abajo en Inicio en una tarjeta que no cambia de tamaño: uno al día, ↻ para otro, › te lleva allí. 32 consejos en vez de 11.",
     "El perfil va mucho más fluido: se abre unas 2 veces más rápido y, mientras lo miras, el móvil trabaja unas 3 veces menos (los brillos y efectos sin fin se paran fuera de la pantalla).",

@@ -1365,11 +1365,47 @@ let tryPlanGlobal = null;
 let openProfileGlobal = null; // 1.10.0 (idea 5): someone's profile from the Library (Friends screen page)
 let openPlanGlobal = null; // 1.10.0: History → the plan a workout came from // 1.10.0 (idea 7): a trial workout of someone's plan, nothing saved to My plans // 1.10.0: open My plans and flash one plan (after saving a copy)
 function InfoQ({ title, text, id, style }) {
-  const go = e => { e.stopPropagation(); e.preventDefault(); sfxTap(); if (openInfoGlobal) openInfoGlobal({ title, text }); };
+  const go = e => { e.stopPropagation(); e.preventDefault(); sfxTap(); if (openInfoGlobal) openInfoGlobal({ title, text, at: e.currentTarget }); };
   return (
-    <span role="button" tabIndex={0} data-info={id || ""} className="exq" aria-label={`${T("infoMore")}: ${title}`} onClick={go} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") go(e); }}
+    <span role="button" tabIndex={0} data-info={id || ""} className="exq infoQ" aria-label={`${T("infoMore")}: ${title}`} onClick={go} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") go(e); }}
       style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", color: C.dim, marginLeft: 6, verticalAlign: "middle", position: "relative", top: "-0.08em", cursor: "pointer", flexShrink: 0, lineHeight: 1, ...style }}><Ico n="info" size={(style && style.width) || 16} sw={2.1} /></span>
   );
+}
+// 1.10.2 (Michael, Dec 21, 23:09, with a design video): a tap on ⓘ must show that it was tapped (the ⓘ glows while
+// its explanation is open) and the explanation pops up next to it, on the lightest surface (in dark mode what is in
+// front is lighter: screen < card < pop-up). Without an anchor (old callers) it stays the bottom sheet.
+function InfoPop({ info, onClose }) {
+  const box = useRef(null);
+  const [pos, setPos] = useState(null), [out, setOut] = useState(false);
+  const close = () => { if (out) return; setOut(true); setTimeout(onClose, 140); };
+  useBack(close);
+  useEffect(() => {
+    const a = info.at; if (!a) return;
+    a.setAttribute("data-info-on", "1"); a.setAttribute("aria-expanded", "true"); a.style.setProperty("--io", C.signal);
+    const place = () => {
+      const r = a.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, w = Math.min(320, vw - 24);
+      const h = box.current ? box.current.offsetHeight : 120, below = r.bottom + 10 + h < vh - 12 || r.top < vh / 2;
+      const cx = r.left + r.width / 2, left = Math.max(12, Math.min(vw - 12 - w, cx - w / 2));
+      setPos({ left, w, top: below ? r.bottom + 10 : r.top - 10 - h, below, ax: cx - left });
+    };
+    place(); const t = requestAnimationFrame(place);
+    const k = e => { if (e.key === "Escape") close(); };
+    window.addEventListener("resize", place); window.addEventListener("keydown", k);
+    return () => { cancelAnimationFrame(t); window.removeEventListener("resize", place); window.removeEventListener("keydown", k); a.removeAttribute("data-info-on"); a.removeAttribute("aria-expanded"); };
+  }, [info]);
+  const paras = (Array.isArray(info.text) ? info.text : [info.text]).filter(Boolean);
+  return createPortal(
+    <div data-info-pop-wrap onPointerDown={e => { if (!box.current || !box.current.contains(e.target)) { e.preventDefault(); close(); } }} style={{ position: "fixed", inset: 0, zIndex: 120 }}>
+      <div ref={box} role="dialog" aria-label={info.title} data-info-sheet data-info-pop className={out ? "ipOut" : "ipIn"}
+        style={{ position: "absolute", left: pos ? pos.left : -9999, top: pos ? pos.top : 0, width: pos ? pos.w : 300, boxSizing: "border-box", borderRadius: 16, fontFamily: BODY, userSelect: "none",
+          background: C.panelHi, border: `1px solid ${C.chalk}1f`, boxShadow: "0 14px 40px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.35)", color: C.chalk, transformOrigin: pos ? `${pos.ax}px ${pos.below ? 0 : "100%"}` : "50% 0" }}>
+        {pos && <span aria-hidden="true" style={{ position: "absolute", left: pos.ax - 7, [pos.below ? "top" : "bottom"]: -7, width: 14, height: 14, background: C.panelHi, transform: "rotate(45deg)", borderRadius: 3, [pos.below ? "borderTop" : "borderBottom"]: `1px solid ${C.chalk}1f`, [pos.below ? "borderLeft" : "borderRight"]: `1px solid ${C.chalk}1f` }} />}
+        <div style={{ position: "relative", maxHeight: "60dvh", overflowY: "auto", padding: "13px 16px 14px", borderRadius: 16 }}>
+          <div style={{ fontSize: 15, fontWeight: 800, marginBottom: 4 }}>{info.title}</div>
+          <div style={{ fontSize: 14, lineHeight: 1.5, color: `${C.chalk}d9` }}>{paras.map((t, i) => <p key={i} style={{ margin: i ? "8px 0 0" : 0 }}>{emo(t)}</p>)}</div>
+        </div>
+      </div>
+    </div>, document.body);
 }
 function InfoSheet({ info, onClose }) {
   const paras = Array.isArray(info.text) ? info.text : [info.text];
@@ -5496,9 +5532,9 @@ function KcalCalendar({ history, kcal, sel, onSel }) {
 function Seg({ label, items, value, onPick, big, disabled, style }) {
   return (
     <div role="radiogroup" aria-label={label} data-segm style={{ display: "flex", gap: 4, padding: 4, borderRadius: 14, ...SUNK(), ...style }}>
-      {items.map(([id, text, extra]) => { const on = value === id; return (
-        <button key={id} type="button" role="radio" aria-checked={on} disabled={disabled} {...(extra || {})} onClick={() => onPick(id, on)}
-          style={{ ...btnBase, flex: 1, minWidth: 0, padding: big ? "11px 4px" : "8px 4px", fontSize: big ? 14 : 13, borderRadius: 10, background: on ? C.chalk : "transparent", color: on ? C.ink : C.dim, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", opacity: disabled ? 0.5 : 1, transition: `background ${MO.t1}, color ${MO.t1}` }}>{text}</button>
+      {items.map(([id, text, extra]) => { const on = value === id, { style: xs, ...ex } = extra || {}; return (
+        <button key={id} type="button" role="radio" aria-checked={on} disabled={disabled} {...ex} onClick={() => onPick(id, on)}
+          style={{ ...btnBase, display: "flex", alignItems: "center", justifyContent: "center", flex: 1, minWidth: 0, padding: big ? "11px 4px" : "8px 4px", fontSize: big ? 14 : 13, borderRadius: 10, background: on ? C.chalk : "transparent", color: on ? C.ink : C.dim, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", opacity: disabled ? 0.5 : 1, transition: `background ${MO.t1}, color ${MO.t1}`, ...(xs || {}) }}>{text}</button>
       ); })}
     </div>
   );
@@ -5850,7 +5886,7 @@ function HistoryTab({ history, profile = {}, onDelete, onSaveEntry, editDate, on
                         {mins > 0 && meta("timer", fmtMins(mins), "#ffa94d")}
                         {meta("layers", setsIn(s), C.sky, { "aria-label": TP("sets", setsIn(s)) })}
                         {nPr > 0 && meta("trophy", nPr, C.signal, { "aria-label": `${T("tilePRs")}: ${nPr}` })}
-                        {s.manual && meta("pencil", "", C.dim, { "aria-label": T("hsByHand"), title: T("hsByHand") })}
+                        {s.manual && meta("hand", "", C.dim, { "aria-label": T("hsByHand"), title: T("hsByHand") })}
                       </div>
                     </div>
                     <div data-hist-xp style={{ fontFamily: DISPLAY, fontSize: 16, fontWeight: 800, color: C.sky, flexShrink: 0, whiteSpace: "nowrap" }}>+{xps[idx]} XP</div>
@@ -5883,7 +5919,7 @@ function HistoryTab({ history, profile = {}, onDelete, onSaveEntry, editDate, on
                       <div style={{ display: "flex", gap: 8, marginTop: 4, paddingTop: 10, borderTop: `1px solid ${C.line}` }}>
                         {s.plan && (plansOfP(profile).list.some(x => x.id === s.plan.id) || (typeof s.plan.t === "string" && s.plan.t)) && <button data-hist-open-plan={s.plan.t ? "pub" : "own"} onClick={() => { sfxTap(); openPlanGlobal && openPlanGlobal(s.plan); }} aria-label={T("histOpenPlan")} title={T("histOpenPlan")}
                           style={{ ...btnBase, padding: "0 14px", ...SUNK(), color: C.chalk, fontSize: 14, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, flexShrink: 0 }}><Ico n={s.plan.t ? "globe" : "checklist"} size={16} color={C.signal} />{T("histOpenPlan")}</button>}
-                        <button data-hist-edit onClick={() => { sfxTap(); setConfirmDel(null); setEditing(idx); }} style={{ ...btnBase, flex: 1, background: `${C.sky}1f`, color: C.sky, fontSize: 14, padding: "10px 12px", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7 }}><Ico n="pencil" size={15} />{noEmo(T("editWorkout"))}</button>
+                        <button data-hist-edit onClick={() => { sfxTap(); setConfirmDel(null); setEditing(idx); }} style={{ ...btnBase, flex: 1, background: SOFT(), color: C.chalk, fontSize: 14, padding: "10px 12px", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7 }}><Ico n="pencil" size={15} />{noEmo(T("editWorkout"))}</button>
                         <button data-hist-delete onClick={() => { sfxTap(); setConfirmDel(idx); }} aria-label={T("deleteWorkout")} title={T("deleteWorkout")}
                           style={{ ...btnBase, width: 44, padding: 0, ...SUNK(), color: C.dim, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ico n="trash" size={16} /></button>
                       </div>
@@ -6605,7 +6641,7 @@ function HeroBadges({ list, onAll, still, own }) {
 }
 // The top of a profile: photo, frame, banner, effect, name, title, level and streak. The Profile page and the Shop's
 // preview (Michael: "show it on my profile") draw the very same box; preview = nothing to tap, no edit buttons.
-function ProfileHero({ m, own, onPhoto, onEditProfile, onLooks, onStreak, extra, preview, badges, onAllBadges }) {
+function ProfileHero({ m, own, onPhoto, onEditProfile, onLooks, onStreak, extra, preview, badges, onAllBadges, ed }) {
   const lv = levelInfo(m.xp), lr = RANKS[lvRank(m.lvl)], lk = m.look || {};
   return (
         <Sect {...(preview ? { "data-look-preview": true } : { "data-pf-hero": true })} style={{ marginTop: 0, padding: LOOK === "flat" ? 0 : "16px 16px 14px", position: "relative", overflow: "hidden" }}>
@@ -6613,21 +6649,28 @@ function ProfileHero({ m, own, onPhoto, onEditProfile, onLooks, onStreak, extra,
           {lk.bg ? <div data-pf-banner={lk.bg} aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 190, pointerEvents: "none", WebkitMaskImage: "linear-gradient(180deg, #000 45%, transparent 100%)", maskImage: "linear-gradient(180deg, #000 45%, transparent 100%)" }}><LookBanner id={lk.bg} /></div>
             : <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: `radial-gradient(80% 70% at 0% 0%, ${lr.color}26, transparent 60%)`, pointerEvents: "none" }} />}
           <div style={{ position: "relative", display: "flex", alignItems: "center", gap: lk.frame ? 18 : 14 }}>
-            <button type="button" onClick={own && !preview ? onPhoto : undefined} disabled={!own || preview} aria-label={own ? T("changePhoto") : undefined} className="cardIn" style={{ ...btnBase, background: "transparent", padding: 0, borderRadius: 99, position: "relative", flexShrink: 0, cursor: own && !preview ? "pointer" : "default", margin: lk.frame ? "12px 0 12px 12px" : 0 }}>
+            <button type="button" {...(ed ? { "data-pf-photo": true } : {})} onClick={ed ? ed.onPhoto : own && !preview ? onPhoto : undefined} disabled={!ed && (!own || preview)} aria-label={own ? T("changePhoto") : undefined} className="cardIn" style={{ ...btnBase, background: "transparent", padding: 0, borderRadius: 99, position: "relative", flexShrink: 0, cursor: ed || (own && !preview) ? "pointer" : "default", margin: lk.frame ? "12px 0 12px 12px" : 0 }}>
               {own ? <BdayHalo size={80}><Avatar profile={{ name: m.nick, pfp: m.pfp }} size={80} /></BdayHalo> : <Avatar profile={{ name: m.nick, pfp: m.pfp }} size={80} />}
               {lk.frame && <LookFrame id={lk.frame} size={110} style={{ left: -15, top: -15 }} />}
+              {ed && <span aria-hidden="true" style={{ position: "absolute", right: -4, bottom: -2, zIndex: 2, width: 30, height: 30, borderRadius: 99, background: C.chalk, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center", border: `3px solid ${C.panel}` }}><Ico n="camera" size={15} sw={2.4} /></span>}
               {/* 1.9.0 (Michael, Nov 7): no level circle on the photo any more, the Level tile below shows it once */}
             </button>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div data-pf-name data-name-fx={lk.name || ""} style={{ fontFamily: DISPLAY, fontSize: 30, fontWeight: 900, lineHeight: 1, color: C.chalk, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" , ...INK, ...nameFx(lk.name), ...(lk.name ? FX_ROOM : {}) }}>{m.nick}</div>
+              {ed ? <label data-pf-name-edit style={{ display: "flex", alignItems: "center", gap: 6, borderBottom: `1.5px dashed ${C.chalk}40`, paddingBottom: 2, cursor: "text" }}>
+                  {/* 1.10.2 (Michael: "the name I can change right in the preview"): the name is the field itself, with its effect */}
+                  <input data-name-input data-pf-name value={ed.name} placeholder={T("defaultName")} maxLength={24} onChange={e => ed.onName(e.target.value.slice(0, 24))} aria-label={T("nameLabel")} className="pfNameIn" spellCheck={false}
+                    style={{ flex: 1, minWidth: 0, width: "100%", fontFamily: DISPLAY, fontSize: 30, fontWeight: 900, lineHeight: 1.1, color: C.chalk, caretColor: C.chalk, background: "transparent", border: "none", outline: "none", padding: 0, margin: 0, ...INK, ...nameFx(lk.name) }} />
+                  <Ico n="pencil" size={15} color={C.dim} style={{ flexShrink: 0 }} />
+                </label>
+                : <div data-pf-name data-name-fx={lk.name || ""} style={{ fontFamily: DISPLAY, fontSize: 30, fontWeight: 900, lineHeight: 1, color: C.chalk, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" , ...INK, ...nameFx(lk.name), ...(lk.name ? FX_ROOM : {}) }}>{m.nick}</div>}
               {lk.title && <div style={{ marginTop: 6 }}><LookTitle id={lk.title} /></div>}
               {own && bdayToday() ? <div style={{ fontSize: 13, color: C.signal, fontWeight: 800, marginTop: 4 }}>{emo(T("bdayHero"))}</div>
                 : badges && badges.length ? <HeroBadges list={badges} onAll={onAllBadges} still={preview} own={own} />
                 : !m.since ? <div style={{ fontSize: 13, color: C.dim, marginTop: 4 }}>{T("newMember")}</div> : null /* 1.9.0 (Michael, Nov 7): no "Training since" line any more, the badges say it */}
             </div>
-            {own && !preview && <span style={{ alignSelf: "flex-start", display: "flex", flexDirection: "column", gap: 6, flexShrink: 0 }}>
+            {own && !preview && <span style={{ alignSelf: "flex-start", display: "flex", flexShrink: 0 }}>
               <button type="button" data-pf-edit onClick={() => { sfxTap(); onEditProfile(); }} aria-label={T("pfEdit")} style={{ ...btnBase, background: SOFT(), color: C.chalk, width: 38, height: 38, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="pencil" size={18} /></button>
-              {onLooks && <button type="button" data-pf-looks onClick={() => { sfxTap(); onLooks(); }} aria-label={T("pfLooks")} title={T("pfLooks")} style={{ ...btnBase, background: SOFT(), color: C.signal, width: 38, height: 38, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="sparkle" size={19} /></button>}
+              {/* 1.10.2 (Michael, Dec 21, 23:04): one pencil for everything; the looks moved into the editor (the ✨ button in the accent colour said nothing) */}
             </span>}
           </div>
           <div style={{ position: "relative", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 14 }}>
@@ -6671,7 +6714,7 @@ function LastWorkLine({ lw }) {
           {lw.m ? bit("timer", lw.m + "′", "min") : null}
           {bit("layers", lw.s, "sets")}
           {lw.r ? bit("repeat", lw.r, "reps") : null}
-          {lw.h ? <span data-lw="hand" title={T("pfLastHand")} style={{ display: "inline-flex" }}><Ico n="pencil" size={14} color="#ffb02e" /></span> : null}
+          {lw.h ? <span data-lw="hand" title={T("pfLastHand")} style={{ display: "inline-flex" }}><Ico n="hand" size={14} color={C.dim} /></span> : null}
         </span>
         <Chevron open={open} color={C.dim} />
       </button>
@@ -6683,7 +6726,7 @@ function LastWorkLine({ lw }) {
             {tile("layers", lw.s, T("sumSets"), "sets")}
             {tile("repeat", lw.r, T("stM_reps"), "reps")}
           </div>
-          {lw.h ? <div data-lw-hand style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "#ffb02e", fontWeight: 700, marginTop: 7 }}><Ico n="pencil" size={13} color="#ffb02e" />{capFirst(T("pfLastHand"))}</div> : null}
+          {lw.h ? <div data-lw-hand style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: C.dim, fontWeight: 700, marginTop: 7 }}><Ico n="hand" size={13} color={C.dim} />{capFirst(T("pfLastHand"))}</div> : null}
         </div>
       </Expand>
     </div>
@@ -6895,75 +6938,112 @@ function SlotSheet({ m, i, cur, onSave, onClose }) {
 // 1.9.0 (Michael, Nov 7: "make editing the profile bigger, more minimal and modern, and add a Save button: someone may
 // only be trying things and not want to keep them"): everything here is a draft (photo, name, who sees the profile,
 // automatic showcase) until Save; closing the sheet (✕, back, tap outside) keeps the profile as it was.
-function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, onClose }) {
+// 1.10.2 (Michael, Dec 21, 23:04–23:11: "only the pencil", "open it right in there, the name I change right in the
+// preview", "who sees with icons"): ONE editor for the profile. On top the live preview (the hero as others see it):
+// the photo picks a new one, the name is typed right in it; under it the looks (frame, banner, title, name effect,
+// effect, cards); then who sees the profile as three icons with ⓘ; one Save for everything (nothing is kept without it).
+const VIS_ICO = { friends: "team", all: "globe", none: "lock" };
+function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, history, own, onShop, onClose }) {
   const fileRef = useRef(null);
   const [name, setName] = useState(profile.name && profile.name !== T("defaultName") ? profile.name : "");
   const [pfp, setPfp] = useState(profile.pfp || null);
   const [v, setV] = useState(vis);
   const [auto, setAuto] = useState(false);
   const [err, setErr] = useState(""), [busy, setBusy] = useState(false);
+  const [kind, setKind] = useState("frame");
+  const saved = lookOn(profile, own);
+  const [draft, setDraft] = useState(() => ({ ...saved }));
   useEffect(() => { if (v === undefined && vis !== undefined) setV(vis); }, [vis]);
   const signed = acct && acct.st === "in" && acct.prof;
   const nm = name.trim() || T("defaultName");
-  const changed = nm !== (profile.name || T("defaultName")) || pfp !== (profile.pfp || null) || (signed && v !== undefined && v !== vis) || auto;
+  const cur = k => draft[k] || null, diff = k => cur(k) !== (saved[k] || null);
+  const lookCh = EC.LOOK_KINDS.some(diff);
+  const changed = nm !== (profile.name || T("defaultName")) || pfp !== (profile.pfp || null) || (signed && v !== undefined && v !== vis) || auto || lookCh;
+  const mine = EC.LOOK_IDS.filter(id => EC.LOOKS[id].kind === kind && own.includes(id));
+  const pickLook = id => { sfxTap(); setDraft(d => ({ ...d, [kind]: id || null })); };
   const pick = async e => {
     const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
     try { setPfp(await fileToAvatar(f)); setErr(""); sfxTap(); } catch (_) { setErr(T("photoErr")); }
   };
+  const undo = () => { sfxTap(); setName(profile.name && profile.name !== T("defaultName") ? profile.name : ""); setPfp(profile.pfp || null); setV(vis); setAuto(false); setDraft({ ...saved }); setErr(""); };
   const save = async () => {
     if (!changed || busy) return;
     setBusy(true); setErr("");
     try { if (signed && v !== undefined && v !== vis) await onVis(v); }
     catch (e) { setErr(cloudErr(e) || T("frOffline")); setBusy(false); return; }
-    setProfile({ ...profile, name: nm, pfp, ...(auto ? { show: [] } : {}) }); sfxCheck(); vibrate([15]);
+    const look = { ...(profile.look || {}) }; EC.LOOK_KINDS.forEach(k => { look[k] = cur(k); });
+    setProfile({ ...profile, name: nm, pfp, ...(lookCh ? { look } : {}), ...(auto ? { show: [] } : {}) }); sfxCheck(); vibrate([15]);
     setBusy(false); onClose();
   };
-  const label = { fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: C.dim, margin: "0 2px 8px" };
+  const label = { fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: C.dim };
+  const tile = on => ({ ...btnBase, fontWeight: 400, position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: 7, padding: "12px 6px 10px", borderRadius: 16, background: on ? `${C.signal}14` : SOFT(), color: C.chalk, textAlign: "center", border: `1.5px solid ${on ? C.signal : "transparent"}`, minWidth: 0, transition: `border-color ${MO.t1}, background ${MO.t1}` });
+  const tick = <span aria-hidden="true" style={{ position: "absolute", top: 6, right: 6, width: 20, height: 20, borderRadius: 99, background: C.signal, color: C.signalInk, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="check" size={13} sw={3} /></span>;
+  const nameS = { fontSize: 12, fontWeight: 800, lineHeight: 1.2, width: "100%", overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" };
+  const vv = v || "friends";
   return (
     <Sheet title={T("pfEdit")} onClose={onClose}>
-      <div data-pf-edit-sheet data-changed={changed ? 1 : 0}>
+      <div data-pf-edit-sheet data-looks-sheet data-changed={changed ? 1 : 0}>
         <input ref={fileRef} type="file" accept="image/*" onChange={pick} style={{ display: "none" }} />
-        {/* the photo, big and in the middle; a tap picks a new one */}
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "4px 0 20px" }}>
-          <button type="button" data-pf-photo onClick={() => { sfxTap(); fileRef.current && fileRef.current.click(); }} aria-label={T("changePhoto")}
-            style={{ ...btnBase, position: "relative", padding: 0, borderRadius: 99, background: "transparent" }}>
-            <Avatar profile={{ name: nm, pfp }} size={112} />
-            <span aria-hidden="true" style={{ position: "absolute", right: 0, bottom: 2, width: 36, height: 36, borderRadius: 99, background: C.signal, color: C.signalInk, display: "flex", alignItems: "center", justifyContent: "center", border: `3px solid ${C.panel}` }}><Ico n="camera" size={18} sw={2.3} /></span>
+        <style>{`@media (max-height: 679px){[data-looks-preview]{position:static!important}}`}</style>
+        <div data-looks-preview style={{ position: "sticky", top: -22, zIndex: 2, margin: "-6px -20px 0", padding: "6px 20px 12px", background: C.panel }}>
+          {kind === "card"
+            ? <div data-looks-cards style={{ height: 150, borderRadius: 20, display: "flex", alignItems: "center", justifyContent: "center", background: "radial-gradient(80% 90% at 50% 100%, #1f6b46, #0f3a26)" }}><CardFan sk={cur("card")} w={58} /></div>
+            : <div style={{ borderRadius: 20, overflow: "hidden", isolation: "isolate" }}><LookPreview profile={profile} look={draft} history={history} ed={{ name, nick: nm, pfp, onName: setName, onPhoto: () => { sfxTap(); fileRef.current && fileRef.current.click(); } }} /></div>}
+          {/* kinds as one segmented strip: icon + a small name; a dot = changed and not saved yet */}
+          <div role="tablist" style={{ display: "flex", gap: 3, padding: 4, marginTop: 12, borderRadius: 16, ...SUNK() }}>
+            {EC.LOOK_KINDS.map(k => { const on = kind === k; return (
+              <button key={k} type="button" role="tab" aria-selected={on} data-look-kind={k} aria-pressed={on} onClick={() => { if (on) return; sfxTap(); setKind(k); }}
+                style={{ ...btnBase, position: "relative", flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", gap: 3, padding: "8px 2px 6px", borderRadius: 12, background: on ? C.chalk : "transparent", color: on ? C.ink : C.dim, transition: `background ${MO.t1}, color ${MO.t1}` }}>
+                <Ico n={LOOK_KIND_ICO[k]} size={19} sw={2.2} />
+                <span style={{ fontSize: 10, fontWeight: 800, lineHeight: 1.1, maxWidth: "100%", textAlign: "center", overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{T("lookKind_" + k)}</span>
+                {diff(k) && <span data-look-kind-dot aria-hidden="true" style={{ position: "absolute", top: 5, right: "calc(50% - 17px)", width: 7, height: 7, borderRadius: 99, background: C.signal, boxShadow: `0 0 0 2px ${on ? C.chalk : C.ink}` }} />}
+              </button>); })}
+          </div>
+        </div>
+        <div data-looks-grid style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, marginTop: 4 }}>
+          <button type="button" data-look-none={kind} onClick={() => pickLook(null)} aria-pressed={!cur(kind)} style={tile(!cur(kind))}>
+            <span aria-hidden="true" style={{ width: 56, height: 56, borderRadius: 16, border: `1.5px dashed ${C.line}`, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", color: C.dim }}><Ico n="ban" size={20} /></span>
+            <span style={{ ...nameS, color: C.dim }}>{T("shNone")}</span>
+            {!cur(kind) && tick}
           </button>
-          <button type="button" data-pf-photo-text onClick={() => { sfxTap(); fileRef.current && fileRef.current.click(); }} style={{ ...btnBase, background: "transparent", color: C.signal, fontSize: 14, fontWeight: 800, marginTop: 10, padding: "4px 8px" }}>{T("changePhoto")}</button>
+          {mine.map(id => { const on = cur(kind) === id, r = EC.LOOKS[id].r; return (
+            <button key={id} type="button" data-look-own={id} onClick={() => pickLook(on ? null : id)} aria-pressed={on} style={tile(on)}>
+              <LookThumb id={id} size={56} />
+              <span style={nameS}>{lookName(id)}</span>
+              <span style={{ fontSize: 10, marginTop: -3, color: RAR_COL()[r], fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4 }}>{T("gmRar" + r)}</span>
+              {on && tick}
+            </button>); })}
+          <button type="button" data-looks-shop onClick={() => { sfxTap(); onClose(); onShop && onShop(); }} style={{ ...tile(false), border: `1.5px dashed ${C.line}`, background: "transparent" }}>
+            <span aria-hidden="true" style={{ width: 56, height: 56, borderRadius: 16, background: SOFT(), display: "flex", alignItems: "center", justifyContent: "center", color: C.chalk }}><Ico n="bag" size={22} sw={2.2} /></span>
+            <span style={{ ...nameS, color: C.chalk }}>{T("tabShop")}</span>
+          </button>
         </div>
-        {/* name */}
-        <div style={label}>{T("nameLabel")}</div>
-        <div style={{ position: "relative" }}>
-          <input data-name-input value={name} placeholder={T("defaultName")} onChange={e => setName(e.target.value.slice(0, 24))} aria-label={T("nameLabel")} className="obf"
-            style={{ fontFamily: BODY, fontSize: 18, fontWeight: 700, padding: "16px 58px 16px 16px", borderRadius: 16, border: `1.5px solid ${C.line}`, background: C.ink, color: C.chalk, width: "100%", boxSizing: "border-box", outline: "none" }} />
-          <span aria-hidden="true" style={{ position: "absolute", right: 16, top: "50%", transform: "translateY(-50%)", fontSize: 12, fontWeight: 700, color: C.dim }}>{name.length}/24</span>
+        {!mine.length && <div data-looks-empty style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, margin: "12px 2px 0" }}>{T("pfLooksNone")}</div>}
+        {/* who sees it: one row, three icons; ⓘ explains the chosen one */}
+        <div data-pv-who style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 22, padding: "12px 10px 12px 16px", borderRadius: 18, background: SOFT() }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ ...label, letterSpacing: ".04em", lineHeight: 1.35 }}>{T("pvWho")}<InfoQ id="pvWho" title={T("pvWho")} text={signed ? [v === undefined ? T("frLoading") : T("pvVisD_" + vv), T("pvPrivate")] : [T("pvSignIn"), T("pvPrivate")]} /></div>
+            <div data-pv-vis-desc style={{ fontSize: 15, fontWeight: 800, color: C.chalk, marginTop: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{signed ? (v === undefined ? T("frLoading") : T("pvVis_" + vv)) : T("pvVis_none")}</div>
+          </div>
+          {signed
+            ? <Seg label={T("pvWho")} value={vv} disabled={v === undefined} style={{ flexShrink: 0, flex: "none" }}
+                items={CARD_VIS.map(x => [x, <Ico n={VIS_ICO[x]} size={19} sw={2.2} />, { "data-vis": x, "data-on": vv === x ? 1 : 0, "aria-label": T("pvVis_" + x), title: T("pvVis_" + x), style: { width: 40, flex: "none", padding: "8px 0" } }])}
+                onPick={(x, on) => { if (on) return; sfxTap(); setErr(""); setV(x); }} />
+            : <button type="button" data-pv-signin onClick={() => { sfxTap(); onClose(); onFriends && onFriends(); }} style={{ ...btnBase, background: C.chalk, color: C.ink, padding: "10px 14px", fontSize: 14, borderRadius: 12, flexShrink: 0 }}>{T("pvSignInBtn")}</button>}
         </div>
-        {/* who sees it */}
-        <div style={{ ...label, marginTop: 24 }}>{T("pvWho")}</div>
-        {signed ? (
-          <div data-pv-who>
-            <Seg big label={T("pvWho")} value={v || "friends"} disabled={v === undefined} items={CARD_VIS.map(x => [x, T("pvVis_" + x), { "data-vis": x, "data-on": (v || "friends") === x ? 1 : 0 }])} onPick={(x, on) => { if (on) return; sfxTap(); setErr(""); setV(x); }} />
-            <div data-pv-vis-desc style={{ fontSize: 13, color: C.dim, lineHeight: 1.5, margin: "10px 2px 0" }}>{v === undefined ? T("frLoading") : T("pvVisD_" + v)} {T("pvPrivate")}</div>
-          </div>
-        ) : (
-          <div data-pv-who style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", borderRadius: 16, background: SOFT() }}>
-            <div style={{ flex: 1, fontSize: 14, color: C.dim, lineHeight: 1.5 }}>{T("pvSignIn")}</div>
-            <button type="button" data-pv-signin onClick={() => { sfxTap(); onClose(); onFriends && onFriends(); }} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 14px", fontSize: 14, borderRadius: 12, flexShrink: 0 }}>{T("pvSignInBtn")}</button>
-          </div>
-        )}
         {(profile.show || []).some(Boolean) && (
           <button type="button" data-pf-auto-all aria-pressed={auto} onClick={() => { sfxTap(); setAuto(a => !a); }}
-            style={{ ...btnBase, fontWeight: 400, width: "100%", marginTop: 24, padding: "14px 16px", borderRadius: 16, background: auto ? `${C.signal}1c` : SOFT(), border: `1px solid ${auto ? C.signal + "66" : "transparent"}`, color: C.chalk, fontSize: 15, display: "flex", alignItems: "center", gap: 12, textAlign: "left" }}>
+            style={{ ...btnBase, fontWeight: 400, width: "100%", marginTop: 10, padding: "14px 16px", borderRadius: 18, background: auto ? `${C.signal}1c` : SOFT(), border: `1px solid ${auto ? C.signal + "66" : "transparent"}`, color: C.chalk, fontSize: 15, display: "flex", alignItems: "center", gap: 12, textAlign: "left" }}>
             <Ico n="undo" size={19} color={auto ? C.signal : C.dim} />
             <span style={{ flex: 1, minWidth: 0, fontWeight: 700 }}>{T("pfAutoAll")}</span>
             {auto && <Ico n="check" size={18} sw={2.6} color={C.signal} />}
           </button>
         )}
         {err && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", marginTop: 14, textAlign: "center" }}>{err}</div>}
-        {/* Save stays at the bottom of the sheet; nothing is kept without it */}
-        <div style={{ position: "sticky", bottom: 0, margin: "22px 0 0", padding: "0 0 4px" }}>
-          <button type="button" data-pf-save disabled={!changed || busy} onClick={save} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), opacity: changed && !busy ? 1 : 0.45 }}>{busy ? "…" : T("save")}</button>
+        {/* Save at the bottom; the arrow puts back what is saved */}
+        <div style={{ position: "sticky", bottom: -26, zIndex: 2, display: "flex", gap: 8, margin: "18px -20px -26px", padding: "12px 20px 18px", borderRadius: "0 0 22px 22px", background: `linear-gradient(${C.panel}00, ${C.panel} 14px)` }}>
+          {changed && <button type="button" data-looks-undo aria-label={T("pfLooksUndo")} title={T("pfLooksUndo")} onClick={undo} style={{ ...btnBase, width: 54, flexShrink: 0, borderRadius: 16, ...SUNK(), color: C.chalk, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="undo" size={20} /></button>}
+          <button type="button" data-pf-save data-looks-save disabled={!changed || busy} onClick={save} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), flex: 1, opacity: changed && !busy ? 1 : 0.45 }}>{busy ? "…" : T("save")}</button>
         </div>
       </div>
     </Sheet>
@@ -6999,7 +7079,7 @@ function ProfileTab({ history, profile, setProfile, onFreeze, kcal, acct, vis, o
         onStreak={() => setSheet("freeze")} onEditSlot={i => setSheet({ slot: i })} onPickRank={setHowEx} onLooks={() => setSheet("looks")}
         top={err ? <div role="alert" style={{ fontSize: 13, color: "#ff8a80", marginBottom: 10 }}>{err}</div> : null} />
       {sheet && sheet.slot !== undefined && <SlotSheet m={sm} i={sheet.slot} cur={(showcase(sm)[sheet.slot] || {}).set ? slotStr(showcase(sm)[sheet.slot]) : ""} onSave={v => saveSlot(sheet.slot, v)} onClose={() => setSheet(null)} />}
-      {sheet === "looks" && <LooksSheet profile={profile} setProfile={setProfile} history={history} own={econState(history, profile).own} onShop={onShop || (() => {})} onClose={() => setSheet(null)} />}
+      {sheet === "looks" && <ProfileEditSheet profile={profile} setProfile={setProfile} acct={acct} vis={vis} onVis={onVis} onFriends={onFriends} history={history} own={econState(history, profile).own} onShop={onShop} onClose={() => setSheet(null)} />}
       {sheet === "freeze" && (
         <Sheet title={T("streak")} onClose={() => setSheet(null)} short>
           <div data-freeze-card style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -7015,7 +7095,7 @@ function ProfileTab({ history, profile, setProfile, onFreeze, kcal, acct, vis, o
           <div style={{ fontSize: 13, color: st.gap === 2 ? C.signal : C.dim, marginTop: 12 }}>{st.gap === 2 ? T("streakRisk") : T("streakHold")}</div>
         </Sheet>
       )}
-      {sheet === "edit" && <ProfileEditSheet profile={profile} setProfile={setProfile} acct={acct} vis={vis} onVis={onVis} onFriends={onFriends} onClose={() => setSheet(null)} />}
+      {sheet === "edit" && <ProfileEditSheet profile={profile} setProfile={setProfile} acct={acct} vis={vis} onVis={onVis} onFriends={onFriends} history={history} own={econState(history, profile).own} onShop={onShop} onClose={() => setSheet(null)} />}
     </div>
   );
 }
@@ -10840,11 +10920,11 @@ function LookName({ id, size = 22 }) {
   return <span data-look-name={id} style={{ display: "block", fontFamily: DISPLAY, fontSize: size, fontWeight: 900, lineHeight: 1.05, letterSpacing: 0.6, textTransform: "uppercase", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...INK, ...fx, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>{lookName(id)}</span>;
 }
 // The top of a profile with its looks (the Shop's preview; ProfilePage draws the same pieces into its own hero).
-function LookPreview({ profile, look, history }) {
+function LookPreview({ profile, look, history, ed }) {
   const base = useMemo(() => ownModel(history, profile, null), [history, profile]);
   const fz = useMemo(() => freezesAvailable(history), [history]);
   const shown = useMemo(() => { const pend = unclaimed(base, claimOf(profile)); return heroBadges(hideUnclaimed(base, new Set(pend.map(claimKey)))); }, [base, profile]);
-  return <ProfileHero m={{ ...base, look }} own preview extra={{ fz }} badges={shown} />;
+  return <ProfileHero m={{ ...base, look, ...(ed ? { nick: ed.nick, pfp: ed.pfp } : {}) }} own preview extra={{ fz }} badges={shown} ed={ed} />;
 }
 function DiaNum({ n, size = 15, color = C.chalk }) {
   return <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 900, color, fontVariantNumeric: "tabular-nums" }}><Ico n="diamond" size={size} color={C.sky} sw={2.4} />{nf(n)}</span>;
@@ -10950,66 +11030,6 @@ function LookShopSheet({ id, profile, history, own, bal, onBuy, onEquip, onGo, o
 // 1.9.0 (Michael, Nov 7: like the profile editor: bigger, modern, and a draft until Save, "someone may only be trying"):
 // the preview on top stays in view while you pick; closing without Save keeps the profile as it was.
 const LOOK_KIND_ICO = { frame: "frame", bg: "layers", title: "tag", name: "sparkle", fx: "burst", card: "cards" };
-function LooksSheet({ profile, setProfile, history, own, onShop, onClose }) {
-  const [kind, setKind] = useState("frame");
-  const saved = lookOn(profile, own);
-  const [draft, setDraft] = useState(() => ({ ...saved }));
-  const cur = k => draft[k] || null, diff = k => cur(k) !== (saved[k] || null);
-  const changed = EC.LOOK_KINDS.some(diff);
-  const mine = EC.LOOK_IDS.filter(id => EC.LOOKS[id].kind === kind && own.includes(id));
-  const pick = id => { sfxTap(); setDraft(d => ({ ...d, [kind]: id || null })); };
-  const save = () => { if (!changed) return; const look = { ...(profile.look || {}) }; EC.LOOK_KINDS.forEach(k => { look[k] = cur(k); }); setProfile({ ...profile, look }); sfxCheck(); vibrate([15]); onClose(); };
-  const tile = on => ({ ...btnBase, fontWeight: 400, position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: 7, padding: "12px 6px 10px", borderRadius: 16, background: on ? `${C.signal}14` : SOFT(), color: C.chalk, textAlign: "center", border: `1.5px solid ${on ? C.signal : "transparent"}`, minWidth: 0, transition: `border-color ${MO.t1}, background ${MO.t1}` });
-  const tick = <span aria-hidden="true" style={{ position: "absolute", top: 6, right: 6, width: 20, height: 20, borderRadius: 99, background: C.signal, color: C.signalInk, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="check" size={13} sw={3} /></span>;
-  const nameS = { fontSize: 12, fontWeight: 800, lineHeight: 1.2, width: "100%", overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" };
-  return (
-    <Sheet title={T("pfLooks")} onClose={onClose}>
-      <div data-looks-sheet data-changed={changed ? 1 : 0}>
-        {/* the preview stays on top while the list scrolls under it (not on a short screen: the list would have no room) */}
-        <style>{`@media (max-height: 679px){[data-looks-preview]{position:static!important}}`}</style>
-        <div data-looks-preview style={{ position: "sticky", top: -22, zIndex: 2, margin: "-6px -20px 0", padding: "6px 20px 12px", background: C.panel }}>
-          {kind === "card"
-            ? <div data-looks-cards style={{ height: 150, borderRadius: 20, display: "flex", alignItems: "center", justifyContent: "center", background: "radial-gradient(80% 90% at 50% 100%, #1f6b46, #0f3a26)" }}><CardFan sk={cur("card")} w={58} /></div>
-            : <div style={{ borderRadius: 20, overflow: "hidden", isolation: "isolate" }}><LookPreview profile={profile} look={draft} history={history} /></div>}
-          {/* kinds as one segmented strip: icon + a small name; a dot = changed and not saved yet */}
-          <div role="tablist" style={{ display: "flex", gap: 3, padding: 4, marginTop: 12, borderRadius: 16, ...SUNK() }}>
-            {EC.LOOK_KINDS.map(k => { const on = kind === k; return (
-              <button key={k} type="button" role="tab" aria-selected={on} data-look-kind={k} aria-pressed={on} onClick={() => { if (on) return; sfxTap(); setKind(k); }}
-                style={{ ...btnBase, position: "relative", flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", gap: 3, padding: "8px 2px 6px", borderRadius: 12, background: on ? C.chalk : "transparent", color: on ? C.ink : C.dim, transition: `background ${MO.t1}, color ${MO.t1}` }}>
-                <Ico n={LOOK_KIND_ICO[k]} size={19} sw={2.2} />
-                <span style={{ fontSize: 10, fontWeight: 800, lineHeight: 1.1, maxWidth: "100%", textAlign: "center", overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{T("lookKind_" + k)}</span>
-                {diff(k) && <span data-look-kind-dot aria-hidden="true" style={{ position: "absolute", top: 5, right: "calc(50% - 17px)", width: 7, height: 7, borderRadius: 99, background: C.signal, boxShadow: `0 0 0 2px ${on ? C.chalk : C.ink}` }} />}
-              </button>); })}
-          </div>
-        </div>
-        <div data-looks-grid style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, marginTop: 4 }}>
-          <button type="button" data-look-none={kind} onClick={() => pick(null)} aria-pressed={!cur(kind)} style={tile(!cur(kind))}>
-            <span aria-hidden="true" style={{ width: 56, height: 56, borderRadius: 16, border: `1.5px dashed ${C.line}`, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", color: C.dim }}><Ico n="ban" size={20} /></span>
-            <span style={{ ...nameS, color: C.dim }}>{T("shNone")}</span>
-            {!cur(kind) && tick}
-          </button>
-          {mine.map(id => { const on = cur(kind) === id, r = EC.LOOKS[id].r; return (
-            <button key={id} type="button" data-look-own={id} onClick={() => pick(on ? null : id)} aria-pressed={on} style={tile(on)}>
-              <LookThumb id={id} size={56} />
-              <span style={nameS}>{lookName(id)}</span>
-              <span style={{ fontSize: 10, marginTop: -3, color: RAR_COL()[r], fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4 }}>{T("gmRar" + r)}</span>
-              {on && tick}
-            </button>); })}
-          <button type="button" data-looks-shop onClick={() => { sfxTap(); onClose(); onShop(); }} style={{ ...tile(false), border: `1.5px dashed ${C.line}`, background: "transparent" }}>
-            <span aria-hidden="true" style={{ width: 56, height: 56, borderRadius: 16, background: `${C.signal}1c`, display: "flex", alignItems: "center", justifyContent: "center", color: C.signal }}><Ico n="bag" size={22} sw={2.2} /></span>
-            <span style={{ ...nameS, color: C.signal }}>{T("tabShop")}</span>
-          </button>
-        </div>
-        {!mine.length && <div data-looks-empty style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, margin: "12px 2px 0" }}>{T("pfLooksNone")}</div>}
-        {/* Save at the bottom; the arrow puts back what is saved */}
-        <div style={{ position: "sticky", bottom: -26, zIndex: 2, display: "flex", gap: 8, margin: "18px -20px -26px", padding: "12px 20px 18px", borderRadius: "0 0 22px 22px", background: `linear-gradient(${C.panel}00, ${C.panel} 14px)` }}>
-          {changed && <button type="button" data-looks-undo aria-label={T("pfLooksUndo")} title={T("pfLooksUndo")} onClick={() => { sfxTap(); setDraft({ ...saved }); }} style={{ ...btnBase, width: 54, flexShrink: 0, borderRadius: 16, ...SUNK(), color: C.chalk, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="undo" size={20} /></button>}
-          <button type="button" data-looks-save disabled={!changed} onClick={save} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), flex: 1, opacity: changed ? 1 : 0.45 }}>{T("save")}</button>
-        </div>
-      </div>
-    </Sheet>
-  );
-}
 // 1.8.2 (Michael: Shop and Muscle Deck started right under the top bar, "remember it so it never happens again"):
 // every screen is a .scr with the same 16 px gap under the top bar, side padding and room at the bottom.
 const SCR_STYLE = { padding: "16px 18px 124px", maxWidth: "var(--colMax)", margin: "0 auto" };
@@ -12525,8 +12545,7 @@ function tourSteps(ch, x) {
   if (ch === 4) return [
     s("[data-pf-hero]", 0, { prep: screen("profile", ["pf", 0]) }),
     s("[data-pf-last]", 10, { opt: true }), // 1.9.0: the last workout line
-    s("[data-pf-edit]", 1, { opt: true }),
-    s("[data-pf-looks]", 8, { opt: true }), // 1.8.2: profile looks (frames, banners, titles, effects)
+    s("[data-pf-edit]", 1, { opt: true, t: T("tourPfEdit") }), // 1.10.2: the one pencil also opens the looks (the ✨ button is gone)
     s("[data-body-ranks]", 9, { opt: true }), // 1.9.0: body ranks
     s("[data-pf-showcase]", 2, { opt: true }),
     s("[data-pf-plans]", 2, { opt: true, t: T("tourPfPlans") }), // 1.10.0: plans shown on the profile (signed in)
@@ -13380,7 +13399,7 @@ function NoteBox({ notes, targets, onChange }) {
   return (
     <div data-note style={{ marginTop: 16 }}>
       {!open ? (
-        <button data-note-open onClick={() => { sfxTap(); setOpen(true); }} style={{ ...btnBase, background: "transparent", color: has ? C.signal : C.dim, fontSize: 14, padding: "6px 2px", display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="pencil" size={15} />{has ? T("noteEdit") : T("noteAdd")}</button>
+        <button data-note-open onClick={() => { sfxTap(); setOpen(true); }} style={{ ...btnBase, background: "transparent", color: has ? C.chalk : C.dim, fontSize: 14, padding: "6px 2px", display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="pencil" size={15} />{has ? T("noteEdit") : T("noteAdd")}</button>
       ) : (
         <div style={{ ...card, padding: 12 }}>
           {targets.length > 1 && <div className="noBar" style={{ display: "flex", gap: 6, overflowX: "auto", marginBottom: 8 }}>
@@ -14546,7 +14565,7 @@ export default function App() {
     const seen = tourSeen(), drop = [];
     if (!u.tourPl3 && seen.has(10)) drop.push(10);
     if (!u.tour110) for (const c of [4, 5, 7, 8, 9, 10]) if (seen.has(c)) drop.push(c); // 1.10.0: Profile (plans), History, Friends (Together), Muscle Deck (Ranked), Shop, Workout plans (share)
-    if (!u.tour1102 && seen.has(1)) drop.push(1); // 1.10.2: Home got the bell
+    if (!u.tour1102) for (const c of [1, 4]) if (seen.has(c)) drop.push(c); // 1.10.2: Home got the bell, Profile one pencil
     setUi({ ...u, tourPl3: 1, tour110: 1, tour1102: 1, ...(drop.length ? { tourAuto: [...seen].filter(c => !drop.includes(c)) } : {}) });
   }, [profLoaded]);
   const tourAskNo = () => { setTourAsk(false); setTourAskDue(false); setUi({ ...uiRef.current, tourAskV: APP_VERSION }); };
@@ -14637,7 +14656,8 @@ export default function App() {
         .bellHot svg{animation:bellRing 2.6s ease-in-out infinite;transform-origin:50% 12%} @keyframes bellRing{0%,72%,100%{transform:none}76%{transform:rotate(14deg)}81%{transform:rotate(-12deg)}86%{transform:rotate(8deg)}91%{transform:rotate(-4deg)}} @media (prefers-reduced-motion: reduce){.bellHot svg{animation:none}}
         .hitPad{position:relative} .hitPad::before{content:"";position:absolute;left:0;right:0;top:calc(var(--hp,4px) * -1);bottom:calc(var(--hp,4px) * -1)}
         .sheetBox{box-sizing:border-box;max-height:86vh;max-height:calc(100dvh - 24px - var(--sat) - var(--sab))}
-        .exq{position:relative} .exq::before{content:"";position:absolute;inset:-4px}
+        .exq{position:relative} .exq::before{content:"";position:absolute;inset:-4px} .pfNameIn:focus{background:none!important;filter:none!important;text-shadow:none!important;-webkit-text-stroke:0!important;-webkit-text-fill-color:${C.chalk};animation:none!important} [data-pf-name-edit]:focus-within{border-bottom-color:${C.chalk}99!important} .infoQ{border-radius:99px;transition:color .18s ${MO.ease},background .18s ${MO.ease},box-shadow .18s ${MO.ease}} .infoQ:active{transform:scale(.88)} [data-info-on]{color:var(--io)!important;background:color-mix(in srgb,var(--io) 20%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--io) 20%,transparent),0 0 16px color-mix(in srgb,var(--io) 45%,transparent)}
+        @keyframes ipIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}} @keyframes ipOut{to{opacity:0;transform:scale(.95)}} .ipIn{animation:ipIn .2s ${MO.pop} both} .ipOut{animation:ipOut .14s ${MO.exit} both}
         .swPager{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;align-items:flex-start}.swPager::-webkit-scrollbar{display:none}.swPage{flex:0 0 100%;min-width:0;box-sizing:border-box;position:relative;scroll-snap-align:start;scroll-snap-stop:always;padding:0 18px 18px}.swPager.anim{scroll-snap-type:none}
         .noBar{scrollbar-width:none}.noBar::-webkit-scrollbar{display:none}
         ::selection{background:${C.signal}55;color:${C.chalk}} input,textarea{caret-color:${C.signal};accent-color:${C.signal}}
@@ -14872,7 +14892,7 @@ export default function App() {
           {gameEnd && <GameEnd res={gameEnd} onClose={() => setGameEnd(null)} onAgain={() => setGameEnd(null)} />}
           {skipOpen && <SkipSheet freezes={freezesAvailable(history)} onSave={saveSkip} onClose={() => setSkipOpen(false)} />}
       {howId && <HowTo id={howId} history={history} onClose={() => setHowId(null)} />}
-      {info && <InfoSheet info={info} onClose={() => setInfo(null)} />}
+      {info && (info.at ? <InfoPop info={info} onClose={() => setInfo(null)} /> : <InfoSheet info={info} onClose={() => setInfo(null)} />)}
           {tourRun && onboard === null && <Tour key={tourRun.ch} run={tourRun} x={tourX} done={tourDone} onStep={i => setTourRun(r => (r && i !== null ? { ...r, i } : null))} onEnd={endTour} onChapterDone={tourChapterDone} onStart={startTour} />}
           {tourAsk && <TourAsk onGo={() => { setTourAskDue(false); restartTour(); }} onNo={tourAskNo} />}
           {tourSheet && <TourSheet onRestart={restartTour} done={tourDone} ui={ui} onStart={startTour} on3={() => { setUi({ ...uiRef.current, tour3: !ui.tour3, tourOff: false }); }} onClose={() => setTourSheet(false)} />}

@@ -26,6 +26,7 @@ export default {
     hint_rest: "Le repos est de 30 s entre les exercices et 60 s entre les tours : assez pour continuer, assez court pour rester chaud.",
     inboxT: "Notifications",
     inboxNone: "Rien de nouveau. Les mises à jour, les choses à terminer, les coffres et ton récap de la semaine arrivent ici.",
+    tourPfEdit: "Ici, tu changes ton nom, ta photo, ton look (cadres, bannières, titres, effets) et qui voit ton profil.",
     tourBell: "La cloche : les mises à jour, les choses à terminer, les coffres et ton récap de la semaine t'attendent ici, pour que l'accueil ne saute plus. Le nombre indique combien sont nouvelles.",
     trainedYesterdayPlan: "Hier : {name}. Aujourd'hui tu peux te reposer ou t'entraîner à nouveau, comme tu veux.",
     hint_themes: "Envie d'un autre look ? Dans Réglages → Apparence, il y a des thèmes clairs, sombres et automatique, et 6 couleurs principales.",
@@ -294,6 +295,8 @@ export default {
     "Enregistré : {name}. Encore une brique dans le mur.",
   ],
   news1_10_2: [
+    "Profil : un crayon, un éditeur. En haut, tu vois ton profil comme les autres : touche la photo pour la changer et écris ton nom directement dedans ; en dessous, ton look (cadres, bannières, titres, effets, cartes), puis qui voit ton profil, en trois icônes. Un seul Enregistrer pour tout (avant : deux éditeurs et un bouton ✨). Les boutons de modification se ressemblent partout et les séances ajoutées à la main montrent une main au lieu d'un crayon.",
+    "Touche ⓘ : il s'allume pendant que l'explication s'affiche juste à côté (avant, une fenêtre s'ouvrait par le bas).",
     "La cloche s'allume tant que son panneau est ouvert, et les nouveaux messages et demandes d'ami y sont aussi : photo, nom, texte et heure, avec un point sur les nouveautés. Un appui t'emmène directement dans le chat.",
     "Les astuces sont de retour, en bas de l'accueil dans une tuile qui ne change jamais de taille : une par jour, ↻ pour une autre, › t'y emmène. 32 astuces au lieu de 11.",
     "Le profil est bien plus fluide : il s'ouvre environ 2 fois plus vite et, pendant que tu le regardes, le téléphone travaille environ 3 fois moins (les reflets et effets en boucle s'arrêtent hors de l'écran).",

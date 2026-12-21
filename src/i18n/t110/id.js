@@ -26,6 +26,7 @@ export default {
     hint_rest: "Istirahat 30 dtk antar gerakan dan 60 dtk antar ronde: cukup untuk lanjut, cukup singkat agar tetap hangat.",
     inboxT: "Notifikasi",
     inboxNone: "Tidak ada yang baru. Pembaruan, hal yang perlu diselesaikan, peti, dan ringkasan mingguan muncul di sini.",
+    tourPfEdit: "Ubah nama, foto, tampilan (bingkai, banner, gelar, efek) dan siapa yang bisa melihat profilmu di sini.",
     tourBell: "Lonceng: pembaruan, hal yang perlu diselesaikan, peti, dan ringkasan mingguan menunggu di sini, jadi Beranda tidak melompat. Angkanya menunjukkan berapa yang baru.",
     trainedYesterdayPlan: "Kemarin: {name}. Hari ini kamu boleh istirahat atau latihan lagi, sesukamu.",
     hint_themes: "Mau tampilan lain? Di Pengaturan → Tampilan ada tema terang, gelap dan otomatis, serta 6 warna utama.",
@@ -294,6 +295,8 @@ export default {
     "Tersimpan: {name}. Satu bata lagi di dinding.",
   ],
   news1_10_2: [
+    "Profil: satu pensil, satu editor. Di atas kamu melihat profil seperti orang lain melihatnya: ketuk foto untuk menggantinya dan ketik namamu langsung di situ; di bawahnya tampilan (bingkai, banner, gelar, efek, kartu), lalu siapa yang bisa melihat profil dengan tiga ikon. Satu Simpan untuk semuanya (sebelumnya dua editor dan tombol ✨). Tombol edit terlihat sama di mana-mana, dan latihan yang ditambahkan manual memakai ikon tangan, bukan pensil.",
+    "Ketuk ⓘ dan ia menyala selama penjelasannya muncul tepat di sebelahnya (sebelumnya jendela terbuka dari bawah).",
     "Lonceng menyala selama panelnya terbuka, dan pesan baru serta permintaan pertemanan juga ada di sana: foto, nama, teks, dan waktu, dengan titik pada yang baru. Satu ketukan langsung membawamu ke chat.",
     "Tips kembali, di bawah Beranda dalam kotak yang ukurannya tidak pernah berubah: satu per hari, ↻ untuk yang lain, › membawamu ke sana. 32 tips, bukan 11.",
     "Profil jauh lebih mulus: terbuka sekitar 2× lebih cepat, dan saat kamu melihatnya ponsel bekerja sekitar 3× lebih ringan (kilau dan efek tanpa henti berhenti saat di luar layar).",

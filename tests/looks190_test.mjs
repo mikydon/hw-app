@@ -7,7 +7,7 @@ const h = await start({ viewport: { width: 360, height: 760 }, dpr: 2, seed: { h
 const p = h.page;
 const look = () => p.evaluate(() => JSON.parse(localStorage.getItem("domaci-trening-v1-profile")).look || {});
 await p.click("[data-menu-btn]"); await p.click('[data-screen="profile"]'); await p.waitForTimeout(800);
-await p.click("[data-pf-looks]"); await p.waitForTimeout(500);
+await p.click("[data-pf-edit]"); await p.waitForTimeout(500);
 T.ok(await p.locator("[data-looks-sheet]").isVisible(), "the looks editor opens");
 T.ok(await p.locator("[data-looks-save]").isDisabled(), "Save is off while nothing changed");
 T.eq(await p.getAttribute('[data-look-own="f_neon"]', "aria-pressed"), "true", "the worn frame is picked");
@@ -36,7 +36,7 @@ await p.click('[aria-label="Close"] >> nth=-1'); await p.waitForTimeout(500);
 T.eq(JSON.stringify(await look()), JSON.stringify({ frame: "f_neon" }), "closed without Save: the look stays as it was");
 T.eq(await p.getAttribute("[data-pf-hero] [data-look-frame]", "data-look-frame"), "f_neon", "the profile still wears the old frame");
 // undo puts back the saved look
-await p.click("[data-pf-looks]"); await p.waitForTimeout(500);
+await p.click("[data-pf-edit]"); await p.waitForTimeout(500);
 await p.click("[data-look-none=frame]"); await p.waitForTimeout(150);
 T.eq(await p.locator("[data-looks-preview] [data-look-frame]").count(), 0, "None: the preview has no frame");
 await p.click("[data-looks-undo]"); await p.waitForTimeout(150);
@@ -50,7 +50,7 @@ T.ok(l.frame === "f_crown" && l.name === "n_fire", "Save keeps both: " + JSON.st
 T.eq(await p.locator("[data-looks-sheet]").count(), 0, "the editor closes after Save");
 T.eq(await p.getAttribute("[data-pf-hero] [data-look-frame]", "data-look-frame"), "f_crown", "the profile wears the new frame");
 // an empty kind: the Shop tile and a line
-await p.click("[data-pf-looks]"); await p.waitForTimeout(500);
+await p.click("[data-pf-edit]"); await p.waitForTimeout(500);
 await p.click('[data-look-kind="title"]'); await p.waitForTimeout(150);
 T.ok(await p.locator("[data-looks-empty]").isVisible() && await p.locator("[data-looks-shop]").isVisible(), "no titles yet: a line and the Shop tile");
 await p.click("[data-looks-shop]"); await p.waitForTimeout(700);

@@ -26,6 +26,7 @@ export default {
     hint_rest: "Pauza je 30 s medzi cvikmi a 60 s medzi kolami: dosť na to, aby si vládal, a krátko, aby si nevychladol.",
     inboxT: "Upozornenia",
     inboxNone: "Nič nové. Sem prídu aktualizácie, veci na dokončenie, truhlice a prehľad týždňa.",
+    tourPfEdit: "Tu zmeníš meno, fotku, vzhľad (rámiky, bannery, tituly, efekty) a kto vidí tvoj profil.",
     tourBell: "Zvonček: tu čakajú aktualizácie, veci na dokončenie, truhlice a prehľad týždňa, aby Domov neposkakoval. Číslo ukazuje, koľko je nových.",
     trainedYesterdayPlan: "Včera: {name}. Dnes si môžeš oddýchnuť alebo znova cvičiť, ako ti to sedí.",
     hint_themes: "Chceš iný vzhľad? V Nastaveniach → Vzhľad sú svetlé, tmavé aj automatické témy a 6 hlavných farieb.",
@@ -294,6 +295,8 @@ export default {
     "Zapísané: {name}. Ďalšia tehla v stene.",
   ],
   news1_10_2: [
+    "Profil: jedna ceruzka, jeden editor. Hore vidíš profil tak, ako ho vidia ostatní: ťukni na fotku a zmeň ju, meno píšeš priamo v ňom; pod tým vzhľad (rámiky, bannery, tituly, efekty, karty) a kto vidí profil ako tri ikony. Jedno Uložiť na všetko (predtým dva editory a tlačidlo ✨). Tlačidlá na úpravu vyzerajú všade rovnako a ručne pridané tréningy majú ruku namiesto ceruzky.",
+    "Ťukni na ⓘ a rozsvieti sa, kým sa vysvetlenie ukáže priamo pri ňom (predtým sa otváralo okno zdola).",
     "Zvonček svieti, kým je jeho panel otvorený, a sú v ňom aj nové správy a žiadosti o priateľstvo: fotka, meno, text a čas, s bodkou pri nových. Ťuk ťa prenesie rovno do chatu.",
     "Tipy sú späť, dole na Domove v dlaždici, ktorá nemení veľkosť: každý deň jeden, ↻ ukáže ďalší, › ťa tam prenesie. 32 tipov namiesto 11.",
     "Profil je oveľa plynulejší: otvorí sa asi 2× rýchlejšie a kým sa naň pozeráš, telefón pracuje asi 3× menej (nekonečné lesky a efekty sa zastavia, keď nie sú na obrazovke).",

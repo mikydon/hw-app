@@ -26,6 +26,7 @@ export default {
     hint_rest: "A pihenő 30 mp a gyakorlatok és 60 mp a körök között: elég a folytatáshoz, de rövid, hogy ne hűlj ki.",
     inboxT: "Értesítések",
     inboxNone: "Nincs újdonság. Ide érkeznek a frissítések, a befejezendő dolgok, a ládák és a heti összefoglaló.",
+    tourPfEdit: "Itt módosíthatod a neved, a fotód, a kinézeted (keretek, bannerek, címek, effektek) és hogy ki látja a profilodat.",
     tourBell: "A csengő: itt várnak a frissítések, a befejezendő dolgok, a ládák és a heti összefoglaló, hogy a főoldal ne ugráljon. A szám mutatja, hány új van.",
     trainedYesterdayPlan: "Tegnap: {name}. Ma pihenhetsz, vagy edzhetsz újra, ahogy neked jó.",
     hint_themes: "Más megjelenést szeretnél? A Beállítások → Megjelenés alatt világos, sötét és automatikus témák és 6 fő szín vannak.",
@@ -294,6 +295,8 @@ export default {
     "Elmentve: {name}. Újabb tégla a falban.",
   ],
   news1_10_2: [
+    "Profil: egy ceruza, egy szerkesztő. Fent úgy látod a profilodat, ahogy mások: koppints a fotóra a cseréhez, a nevedet közvetlenül benne írod; alatta a kinézet (keretek, bannerek, címek, effektek, kártyák), majd hogy ki látja a profilt, három ikonnal. Egy Mentés mindenre (korábban két szerkesztő és egy ✨ gomb). A szerkesztés gombok mindenhol egyformák, a kézzel hozzáadott edzéseknél kéz látszik ceruza helyett.",
+    "Koppints az ⓘ-re: világít, amíg a magyarázat közvetlenül mellette látszik (korábban alulról nyílt egy ablak).",
     "A csengő világít, amíg a panelje nyitva van, és benne vannak az új üzenetek és barátkérések is: fotó, név, szöveg és idő, az újaknál ponttal. Egy koppintás egyből a csetbe visz.",
     "Visszatértek a tippek a főoldal alján, egy mindig azonos méretű csempében: naponta egy, a ↻ másikat mutat, a › odavisz. 11 helyett 32 tipp.",
     "A profil sokkal simább: kb. kétszer gyorsabban nyílik meg, és amíg nézed, a telefon kb. harmadannyit dolgozik (a végtelen csillogás és effektek megállnak, ha nincsenek a képernyőn).",

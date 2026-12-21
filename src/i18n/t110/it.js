@@ -26,6 +26,7 @@ export default {
     hint_rest: "Il recupero è di 30 s tra gli esercizi e 60 s tra i giri: abbastanza per continuare, poco per non raffreddarti.",
     inboxT: "Notifiche",
     inboxNone: "Niente di nuovo. Qui arrivano aggiornamenti, cose da finire, forzieri e il riepilogo della settimana.",
+    tourPfEdit: "Qui cambi nome, foto, look (cornici, banner, titoli, effetti) e chi vede il tuo profilo.",
     tourBell: "La campanella: qui ti aspettano aggiornamenti, cose da finire, forzieri e il riepilogo della settimana, così la Home non salta. Il numero indica quante sono nuove.",
     trainedYesterdayPlan: "Ieri: {name}. Oggi puoi riposare o allenarti di nuovo, come preferisci.",
     hint_themes: "Vuoi un altro aspetto? In Impostazioni → Aspetto ci sono temi chiari, scuri e automatico, e 6 colori principali.",
@@ -294,6 +295,8 @@ export default {
     "Salvato: {name}. Un altro mattone nel muro.",
   ],
   news1_10_2: [
+    "Profilo: una matita, un editor. In alto vedi il profilo come lo vedono gli altri: tocca la foto per cambiarla e scrivi il nome direttamente lì; sotto il tuo look (cornici, banner, titoli, effetti, carte) e chi vede il profilo, con tre icone. Un solo Salva per tutto (prima due editor e un pulsante ✨). I pulsanti di modifica sono uguali ovunque e gli allenamenti aggiunti a mano mostrano una mano invece della matita.",
+    "Tocca ⓘ: si illumina mentre la spiegazione compare proprio accanto (prima si apriva una finestra dal basso).",
     "La campanella si illumina finché il suo pannello è aperto, e dentro ci sono anche i nuovi messaggi e le richieste di amicizia: foto, nome, testo e ora, con un punto sulle novità. Un tocco ti porta subito nella chat.",
     "I consigli sono tornati, in fondo alla Home in un riquadro che non cambia mai dimensione: uno al giorno, ↻ per un altro, › ti ci porta. 32 consigli invece di 11.",
     "Il profilo è molto più fluido: si apre circa 2 volte più in fretta e, mentre lo guardi, il telefono lavora circa 3 volte meno (riflessi ed effetti infiniti si fermano fuori dallo schermo).",
