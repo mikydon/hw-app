@@ -271,6 +271,7 @@ export default {
     "Enregistré : {name}. Encore une brique dans le mur.",
   ],
   news1_10_2: [
+    "Le profil est bien plus fluide : il s'ouvre environ 2 fois plus vite et, pendant que tu le regardes, le téléphone travaille environ 3 fois moins (les reflets et effets en boucle s'arrêtent hors de l'écran).",
     "Nouveau : la cloche en haut de l'accueil. Les mises à jour, les choses à terminer, les coffres, tes récaps de la semaine et de l'année et la carte « terminé » t'y attendent au lieu d'être en haut de l'accueil. Le nombre indique les nouveautés, et elle sonne pour une mise à jour.",
     "L'accueil ne saute plus : la citation du jour et les astuces de l'appli ont quitté le haut. Les phrases s'affichent maintenant pendant la séance, sur l'écran de repos, avec 22 nouvelles : faits issus de la recherche (sommeil, croissance musculaire, habitudes), encouragements et phrases après la séance.",
     "Accueil après une séance de ton propre plan : la carte « terminé » affichait le jour comme un bout de code entre accolades, et le lendemain la ligne d'état aussi. Maintenant les deux donnent le nom de la séance.",

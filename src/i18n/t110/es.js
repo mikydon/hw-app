@@ -271,6 +271,7 @@ export default {
     "Guardado: {name}. Otro ladrillo en el muro.",
   ],
   news1_10_2: [
+    "El perfil va mucho más fluido: se abre unas 2 veces más rápido y, mientras lo miras, el móvil trabaja unas 3 veces menos (los brillos y efectos sin fin se paran fuera de la pantalla).",
     "Nuevo: la campana arriba en Inicio. Las actualizaciones, cosas por terminar, cofres, tus resúmenes de la semana y del año y la tarjeta de hecho esperan ahí en lugar de arriba de Inicio. El número muestra lo nuevo, y suena cuando hay una actualización.",
     "Inicio ya no salta: la frase del día y los consejos de la app ya no están arriba. Las frases aparecen ahora durante el entreno, en la pantalla de descanso, y hay 22 nuevas: datos de estudios (sueño, crecimiento muscular, hábitos), ánimos y frases tras el entreno.",
     "Inicio tras un entreno de tu propio plan: la tarjeta de hecho mostraba el día como un trozo de código entre llaves, y al día siguiente también la línea de estado. Ahora ambas dicen el nombre del entreno.",

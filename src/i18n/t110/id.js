@@ -271,6 +271,7 @@ export default {
     "Tersimpan: {name}. Satu bata lagi di dinding.",
   ],
   news1_10_2: [
+    "Profil jauh lebih mulus: terbuka sekitar 2× lebih cepat, dan saat kamu melihatnya ponsel bekerja sekitar 3× lebih ringan (kilau dan efek tanpa henti berhenti saat di luar layar).",
     "Baru: lonceng di atas Beranda. Pembaruan, hal yang perlu diselesaikan, peti, ringkasan minggu dan tahun, serta kartu selesai menunggu di sana, bukan di atas Beranda. Angkanya menunjukkan yang baru, dan lonceng berbunyi saat ada pembaruan.",
     "Beranda tidak lagi melompat: kutipan harian dan tips aplikasi hilang dari atas. Kalimatnya kini muncul saat latihan di layar istirahat, plus 22 yang baru: fakta penelitian (tidur, pertumbuhan otot, kebiasaan), pujian, dan kalimat setelah latihan.",
     "Beranda setelah latihan dari rencanamu sendiri: kartu selesai menampilkan hari seperti potongan kode dalam kurung, dan keesokan harinya baris status juga. Sekarang keduanya menampilkan nama latihan.",

@@ -1983,6 +1983,20 @@ function useInbox() {
   useEffect(() => { const f = () => bump(n => n + 1); INBOX.subs.add(f); return () => { INBOX.subs.delete(f); }; }, []);
   return INBOX;
 }
+// 1.10.2 (Michael: "Profile lags"): decoration that loops forever (card shine and holo, foil, rank sweep, the "almost
+// there" pulse) runs only while it is on the screen; off the screen it gets data-off (an attribute React doesn't own,
+// so a re-render never drops it) and CSS pauses it. Browsers keep ticking such animations off the screen otherwise.
+const DECO = ".cdShine, .foil, .rkSweep, .nearPulse";
+let decoOn = false;
+function startDecoWatch() {
+  if (decoOn || typeof IntersectionObserver === "undefined" || typeof MutationObserver === "undefined") return;
+  decoOn = true;
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.removeAttribute("data-off"); else e.target.setAttribute("data-off", ""); }), { rootMargin: "120px" });
+  const each = (n, f) => { if (n.nodeType !== 1) return; if (n.matches(DECO)) f(n); n.querySelectorAll(DECO).forEach(f); };
+  each(document.body, x => io.observe(x));
+  new MutationObserver(ms => ms.forEach(m => { m.addedNodes.forEach(n => each(n, x => io.observe(x))); m.removedNodes.forEach(n => each(n, x => io.unobserve(x))); }))
+    .observe(document.body, { childList: true, subtree: true });
+}
 const tsSubs = new Set();
 let tsProbe = null;
 function readTextScale() {
@@ -4219,8 +4233,9 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
     history.length === 0 && !ui.welcomeHidden && "welcome", // a new user first sees what the app is, then what is missing
     profile && !(ui && ui.setupHidden) && (() => { const m = missingSetup(profile, kcal); return m.name || m.kcal.length || m.goal; })() && "setup",
   ].filter(Boolean);
-  // 1.10.2: only the welcome (first start, no workout yet) stays on Home; everything else waits behind the bell
-  const inboxKeys = [dl && "dl", apk && "apk", ...notices.filter(k => k !== "welcome")].filter(Boolean);
+  // 1.10.2: only the welcome (first start, no workout yet) and the birthday stay on Home; everything else waits behind the bell
+  // the birthday stays on Home too (once a year, with its confetti when the app starts)
+  const inboxKeys = [dl && "dl", apk && "apk", ...notices.filter(k => k !== "welcome" && k !== "bday")].filter(Boolean);
   const inboxId = k => k + ":" + ({ dl: dl && dl.kind + (dl.v || ""), apk: apk && apk.info && apk.info.version, upd: APP_VERSION, done: lastTs, recap: recap && recap.wk, year: yearR && yearR.y, chest: weekKey(today), bday: today, autofz: ui.autoFz && ui.autoFz.day }[k] ?? "");
   const inboxIds = inboxKeys.map(inboxId), inboxSeen = ui.inboxSeen || [];
   const inboxUnseen = inboxIds.filter(i => !inboxSeen.includes(i)).length;
@@ -4230,7 +4245,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
   useEffect(() => () => inboxSet({ onHome: false, open: false, ids: [], unseen: 0, hot: false }), []);
   useEffect(() => { if (ib.open && inboxUnseen) setUi({ ...ui, inboxSeen: inboxIds }); }, [ib.open, inboxUnseen]);
   const has = k => inboxKeys.includes(k);
-  const notice = notices.includes("welcome") ? "welcome" : null;
+  const notice = notices.includes("bday") ? "bday" : notices.includes("welcome") ? "welcome" : null;
   const ntBox = (key, color, kids, onClose, extra = {}) => (
     <div {...extra} className="cardIn" style={{ ...card, position: "relative", padding: "12px 40px 12px 14px", marginBottom: 12, display: "flex", alignItems: "center", gap: 11, borderColor: `${color}66`, ...(extra.style || {}) }}>
       <CloseX onClick={onClose} />
@@ -4370,7 +4385,6 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
         {!inboxKeys.length && <div data-inbox-none style={{ fontSize: 14, color: C.dim, lineHeight: 1.5, padding: "6px 2px 10px" }}>{T("inboxNone")}</div>}
         <UpdateBanner dl={dl} busy={!!active} onClose={onDlClose} />
         {apk && <ApkUpdateCard info={apk.info} busy={!!active} onClose={apk.close} />}
-        {has("bday") && <BirthdayCard profile={profile} ui={ui} setUi={setUi} />}
         {has("setup") && <SetupCard profile={profile} kcal={kcal} onFix={onSetup} onClose={() => setUi({ ...ui, setupHidden: true })} />}
         {has("upd") && <UpdateCard onOpen={upd.open} onClose={upd.close} />}
         {has("done") && ntBox("done", C.mint, <>
@@ -4409,6 +4423,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
         </div>
       </Sheet>}
       <div data-notice={notice || "none"}>
+      {notice === "bday" && <BirthdayCard profile={profile} ui={ui} setUi={setUi} />}
       {notice === "welcome" && (
         <div style={{ ...card, position: "relative", padding: "16px 16px", marginBottom: 12, borderColor: C.signal }}>
           <CloseX onClick={() => setUi({ ...ui, welcomeHidden: true })} />
@@ -6626,7 +6641,7 @@ function BodyRanks({ m, onPick }) {
     <Sect data-body-ranks title={<>{T("bodyTitle")}<InfoQ title={T("bodyTitle")} text={T("bodyD")} /></>} meta={br.all >= 0 ? <RankTag r={br.all} size={15} /> : null} style={{ marginTop: 0, marginBottom: 14 }}>
       <style>{`[data-body-ranks] [data-fam]{transition:filter ${MO.t1};cursor:pointer} [data-body-ranks] [data-fam]:hover{filter:brightness(1.18)}
 .bdFig{animation:bdFig .6s ${MO.ease} both}@keyframes bdFig{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
-.bdP{animation:bdPlate .7s ${MO.ease} both}@keyframes bdPlate{from{opacity:0;filter:brightness(2.4)}60%{opacity:1}to{opacity:1;filter:none}}
+.bdP{animation:bdPlate .7s ${MO.ease} backwards}@keyframes bdPlate{from{opacity:0;filter:brightness(2.4)}60%{opacity:1}to{opacity:1;filter:none}}
 .bdTile{animation:bdTile .42s ${MO.ease} both}@keyframes bdTile{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.bdFig,.bdP,.bdTile{animation:none}}`}</style>
       <div data-body-figs data-keep-color="" className="bdFig" style={{ height: 200, display: "flex", justifyContent: "center", gap: 22 }}>{fig("front")}{fig("back")}</div>
@@ -6673,6 +6688,16 @@ function BodyRanks({ m, onPick }) {
 function ProfilePage({ m, own, onEditProfile, onEditSlot, onStreak, onPhoto, onPickRank, onLooks, extra, top, claim, stats, plansEl }) {
   const pg = usePager("pf", 4, PF_LAY);
   const [focus, setFocus] = useState(null);
+  // 1.10.2 (Michael: "Profile lags, it stutters"): Badges (1100+ elements), Ranks and Stats are built after the first
+  // page, one per idle moment, or right away when you go there; side by side on a wide screen all at once
+  const [built, setBuilt] = useState(1);
+  const shown = pg.wide ? 4 : Math.max(built, pg.page + 1);
+  useEffect(() => {
+    if (shown >= 4) return;
+    const next = () => setBuilt(b => Math.max(b, shown) + 1);
+    const ric = typeof requestIdleCallback === "function", id = ric ? requestIdleCallback(next, { timeout: 700 }) : setTimeout(next, 300);
+    return () => { if (ric) cancelIdleCallback(id); else clearTimeout(id); };
+  }, [shown]);
   const lv = levelInfo(m.xp), lr = RANKS[lvRank(m.lvl)], lk = m.look || {};
   const sm = claim ? hideUnclaimed(m, claim.hid) : m; // the showcase never shows a card that is still face down
   const slots = showcase(sm), n = slots.length, nextLv = SLOT_LV[n];
@@ -6723,9 +6748,9 @@ function ProfilePage({ m, own, onEditProfile, onEditSlot, onStreak, onPhoto, onP
         <CardCollection cs={m.cs || []} on={(m.look || {}).card || null} own={own} />
         </div>
         {/* on a wide screen there are no tabs: each column gets its title */}
-        <div {...pg.pageProps(1)}>{pg.wide && <div data-pf-col-title style={{ ...sectionTitle, marginTop: 0 }}>{T("badgesTitle")}</div>}<BadgesList m={m} focus={focus} claim={claim} /></div>
-        <div {...pg.pageProps(2)}>{pg.wide && <div data-pf-col-title style={{ ...sectionTitle, marginTop: 0 }}>{T("ranksTitle")}</div>}<RanksList m={m} focus={focus} onPick={onPickRank} claim={claim} /></div>
-        <div {...pg.pageProps(3)}>{pg.wide && <div data-pf-col-title style={{ ...sectionTitle, marginTop: 14 }}>{T("pfStats")}</div>}{stats}{stats && <div data-st-all style={{ fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: C.dim, margin: "16px 2px 9px" }}>{T("stAllTime")}</div>}<StatsGrid m={m} /></div>
+        <div {...pg.pageProps(1)}>{shown > 1 && <>{pg.wide && <div data-pf-col-title style={{ ...sectionTitle, marginTop: 0 }}>{T("badgesTitle")}</div>}<BadgesList m={m} focus={focus} claim={claim} /></>}</div>
+        <div {...pg.pageProps(2)}>{shown > 2 && <>{pg.wide && <div data-pf-col-title style={{ ...sectionTitle, marginTop: 0 }}>{T("ranksTitle")}</div>}<RanksList m={m} focus={focus} onPick={onPickRank} claim={claim} /></>}</div>
+        <div {...pg.pageProps(3)}>{shown > 3 && <>{pg.wide && <div data-pf-col-title style={{ ...sectionTitle, marginTop: 14 }}>{T("pfStats")}</div>}{stats}{stats && <div data-st-all style={{ fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: C.dim, margin: "16px 2px 9px" }}>{T("stAllTime")}</div>}<StatsGrid m={m} /></>}</div>
       </div>
     </>
   );
@@ -13493,6 +13518,7 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
 
 // ─── APP ────────────────────────────────────────────────────────────────────
 export default function App() {
+  useEffect(() => { startDecoWatch(); }, []); // 1.10.2: loops pause off the screen
   const [history, setHistory] = useState(SEED_HISTORY);
   const [session, setSession] = useState(null);
   const [loaded, setLoaded] = useState(false);
@@ -14508,6 +14534,7 @@ export default function App() {
         .sheetDim{animation:dFadeIn ${MO.t2} ease both} .sheetWrap>.sheetBox{animation:shIn ${MO.t3} ${MO.pop} both}
         .sheetGhost>.sheetDim{animation:dFadeOut ${MO.out} ease-in both} .sheetGhost>.sheetGhostBox{box-sizing:border-box;animation:shOut ${MO.out} ${MO.exit} both}
         .appRoot{min-height:100vh;min-height:100dvh}
+        .swPager[data-pf-pager]>.swPage[aria-hidden="true"]{content-visibility:auto;contain-intrinsic-size:auto 900px}
         .bellHot svg{animation:bellRing 2.6s ease-in-out infinite;transform-origin:50% 12%} @keyframes bellRing{0%,72%,100%{transform:none}76%{transform:rotate(14deg)}81%{transform:rotate(-12deg)}86%{transform:rotate(8deg)}91%{transform:rotate(-4deg)}} @media (prefers-reduced-motion: reduce){.bellHot svg{animation:none}}
         .hitPad{position:relative} .hitPad::before{content:"";position:absolute;left:0;right:0;top:calc(var(--hp,4px) * -1);bottom:calc(var(--hp,4px) * -1)}
         .sheetBox{box-sizing:border-box;max-height:86vh;max-height:calc(100dvh - 24px - var(--sat) - var(--sab))}
@@ -14572,10 +14599,17 @@ export default function App() {
         html[data-light]{filter:invert(1) hue-rotate(180deg)}
         html[data-light] img,html[data-light] video,html[data-light] canvas,html[data-light] .sysEmo,html[data-light] [data-keep-color]{filter:invert(1) hue-rotate(180deg)}
         html[data-light] [data-keep-color] :is(img,video,canvas,.sysEmo,[data-keep-color]),html[data-light] .sysEmo img{filter:none}
-        .cdShine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);background-size:250% 100%;animation:cdShine 3.2s ease-in-out infinite;mix-blend-mode:soft-light}
-        .cdHolo{background:linear-gradient(115deg,rgba(255,0,170,.18),rgba(0,200,255,.22),rgba(120,255,120,.18),rgba(255,220,0,.2));background-size:300% 300%;animation:cdHolo 4s linear infinite;mix-blend-mode:color-dodge}
-        @keyframes cdShine{from{background-position:120% 0}to{background-position:-60% 0}}@keyframes cdHolo{from{background-position:0 50%}to{background-position:300% 50%}}
-        @media (prefers-reduced-motion:reduce){.cdShine,.cdHolo{animation:none}}
+        /* 1.10.2 (Michael: "Profile lags"): the shine and the holo moved their background (a repaint every frame on the main thread);
+           now a wide strip inside slides with transform (the GPU does it), same colours, path and speed as before */
+        .cdShine{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit;mix-blend-mode:soft-light}
+        .cdShine::before{content:"";position:absolute;top:0;bottom:0;left:0;width:250%;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);will-change:transform;animation:cdShine 3.2s ease-in-out infinite}
+        .cdHolo{mix-blend-mode:color-dodge}
+        .cdHolo::before{top:-100%;bottom:-100%;width:900%;background:linear-gradient(115deg,rgba(255,0,170,.18),rgba(0,200,255,.22),rgba(120,255,120,.18),rgba(255,220,0,.2)) 0 0/33.3334% 100% repeat-x;animation:cdHolo 4s linear infinite}
+        @keyframes cdShine{from{transform:translateX(-72%)}to{transform:translateX(36%)}}@keyframes cdHolo{from{transform:translateX(0)}to{transform:translateX(-66.6667%)}}
+        @media (prefers-reduced-motion:reduce){.cdShine::before,.cdHolo::before{animation:none}}
+        /* 1.10.2: decoration that loops forever stops on a swipe page that is not shown (it ran on the main thread there) */
+        [data-off],[data-off]::before,[data-off]::after{animation-play-state:paused}
+        .swPage[aria-hidden="true"] .nearPulse,.swPage[aria-hidden="true"] .cdShine::before,.swPage[aria-hidden="true"] .foil::after,.swPage[aria-hidden="true"] .rkSweep::after{animation-play-state:paused}
         .gmFlipIn{animation:gmFlipIn .5s ${MO.spring} both}@keyframes gmFlipIn{from{transform:perspective(600px) rotateY(90deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
         .gmWobble{animation:gmWobble 2.4s ease-in-out infinite}@keyframes gmWobble{0%,80%,100%{transform:none}86%{transform:rotate(-8deg) scale(1.08)}92%{transform:rotate(7deg) scale(1.08)}}
         .gmGlowCard{animation:gmGlowCard 1.1s ease-in-out infinite alternate}

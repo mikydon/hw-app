@@ -271,6 +271,7 @@ export default {
     "Elmentve: {name}. Újabb tégla a falban.",
   ],
   news1_10_2: [
+    "A profil sokkal simább: kb. kétszer gyorsabban nyílik meg, és amíg nézed, a telefon kb. harmadannyit dolgozik (a végtelen csillogás és effektek megállnak, ha nincsenek a képernyőn).",
     "Újdonság: csengő a főoldal tetején. A frissítések, a befejezendő dolgok, a ládák, a heti és éves összefoglaló és a „kész” kártya ott várnak, nem a főoldal tetején. A szám mutatja, mi új, frissítésnél pedig megszólal.",
     "A főoldal már nem ugrál: a napi idézet és az app-tippek eltűntek a tetejéről. A mondatok most edzés közben, a pihenő képernyőn jelennek meg, és 22 új érkezett: kutatási tények (alvás, izomnövekedés, szokások), dicséretek és edzés utáni mondatok.",
     "Főoldal saját terv szerinti edzés után: a „kész” kártya a napot kódként, kapcsos zárójelben mutatta, és másnap az állapotsor is. Most mindkettő az edzés nevét írja.",

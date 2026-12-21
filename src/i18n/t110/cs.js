@@ -271,6 +271,7 @@ export default {
     "Zapsáno: {name}. Další cihla ve zdi.",
   ],
   news1_10_2: [
+    "Profil je mnohem plynulejší: otevře se asi 2× rychleji a když se na něj díváš, telefon pracuje asi 3× méně (nekonečné lesky a efekty se zastaví, když nejsou na obrazovce).",
     "Novinka: zvoneček nahoře na Domů. Aktualizace, věci k dokončení, truhly, přehled týdne a roku i karta „hotovo“ čekají tam, už ne nahoře na Domů. Číslo ukazuje, co je nové, a při aktualizaci zvoneček zazvoní.",
     "Domů už neposkakuje: citát dne a tipy na appku zmizely shora. Věty se teď ukazují během tréninku na obrazovce pauzy a přibylo 22 nových: fakta z výzkumu (spánek, růst svalů, návyky), pochvaly a věty po tréninku.",
     "Domů po tréninku z vlastního plánu: karta „hotovo“ ukazovala den jako kousek kódu v závorkách a druhý den i řádek stavu. Teď obě ukazují název tréninku.",

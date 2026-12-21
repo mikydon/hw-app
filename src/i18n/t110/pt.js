@@ -271,6 +271,7 @@ export default {
     "Salvo: {name}. Mais um tijolo no muro.",
   ],
   news1_10_2: [
+    "O perfil ficou bem mais fluido: abre cerca de 2× mais rápido e, enquanto você olha, o celular trabalha cerca de 3× menos (brilhos e efeitos sem fim param fora da tela).",
     "Novidade: o sino no topo do Início. Atualizações, coisas para terminar, baús, seus resumos da semana e do ano e o cartão de concluído esperam lá, e não mais no topo do Início. O número mostra o que é novo, e ele toca quando há atualização.",
     "O Início não pula mais: a frase do dia e as dicas do app saíram do topo. As frases agora aparecem durante o treino, na tela de descanso, com 22 novas: fatos de pesquisas (sono, crescimento muscular, hábitos), elogios e frases depois do treino.",
     "Início depois de um treino do seu próprio plano: o cartão de concluído mostrava o dia como um pedaço de código entre chaves, e no dia seguinte a linha de status também. Agora os dois mostram o nome do treino.",

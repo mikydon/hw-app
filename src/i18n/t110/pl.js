@@ -271,6 +271,7 @@ export default {
     "Zapisane: {name}. Kolejna cegła w murze.",
   ],
   news1_10_2: [
+    "Profil działa dużo płynniej: otwiera się około 2× szybciej, a gdy go oglądasz, telefon pracuje około 3× mniej (niekończące się połyski i efekty zatrzymują się poza ekranem).",
     "Nowość: dzwonek u góry ekranu głównego. Aktualizacje, rzeczy do dokończenia, skrzynie, podsumowanie tygodnia i roku oraz karta „gotowe” czekają tam, a nie na górze ekranu głównego. Liczba pokazuje, co nowego, a przy aktualizacji dzwonek dzwoni.",
     "Ekran główny już nie skacze: cytat dnia i wskazówki o aplikacji zniknęły z góry. Zdania pokazują się teraz w trakcie treningu na ekranie przerwy, a doszły 22 nowe: fakty z badań (sen, wzrost mięśni, nawyki), pochwały i zdania po treningu.",
     "Ekran główny po treningu z własnego planu: karta „gotowe” pokazywała dzień jako kawałek kodu w nawiasach, a następnego dnia także linia stanu. Teraz obie podają nazwę treningu.",

@@ -271,6 +271,7 @@ export default {
     "Salvato: {name}. Un altro mattone nel muro.",
   ],
   news1_10_2: [
+    "Il profilo è molto più fluido: si apre circa 2 volte più in fretta e, mentre lo guardi, il telefono lavora circa 3 volte meno (riflessi ed effetti infiniti si fermano fuori dallo schermo).",
     "Novità: la campanella in alto nella Home. Aggiornamenti, cose da finire, forzieri, i riepiloghi della settimana e dell'anno e la scheda «fatto» ti aspettano lì invece che in cima alla Home. Il numero indica le novità e suona per un aggiornamento.",
     "La Home non salta più: la frase del giorno e i consigli sull'app sono spariti dall'alto. Le frasi ora compaiono durante l'allenamento, nella schermata di recupero, e ce ne sono 22 nuove: fatti dalla ricerca (sonno, crescita muscolare, abitudini), incoraggiamenti e frasi dopo l'allenamento.",
     "Home dopo un allenamento dal tuo piano: la scheda «fatto» mostrava il giorno come un pezzo di codice tra parentesi, e il giorno dopo anche la riga di stato. Ora entrambe indicano il nome dell'allenamento.",

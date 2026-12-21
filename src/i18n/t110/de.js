@@ -271,6 +271,7 @@ export default {
     "Gespeichert: {name}. Noch ein Stein in der Mauer.",
   ],
   news1_10_2: [
+    "Das Profil läuft viel flüssiger: Es öffnet sich etwa doppelt so schnell, und während du es ansiehst, arbeitet das Handy etwa dreimal weniger (endlose Glanz- und Lichteffekte stoppen außerhalb des Bildschirms).",
     "Neu: die Glocke oben auf Start. Updates, Dinge zum Abschließen, Truhen, dein Wochen- und Jahresrückblick und die Fertig-Karte warten dort statt oben auf Start. Die Zahl zeigt, was neu ist, und bei einem Update klingelt sie.",
     "Start springt nicht mehr: Das Zitat des Tages und die App-Tipps sind oben weg. Die Sätze erscheinen jetzt während des Trainings auf dem Pausenbildschirm, dazu 22 neue: Fakten aus der Forschung (Schlaf, Muskelaufbau, Gewohnheiten), Lob und Sätze nach dem Training.",
     "Start nach einem Training aus deinem eigenen Plan: Die Fertig-Karte zeigte den Tag als Stück Code in Klammern, am nächsten Tag auch die Statuszeile. Jetzt nennen beide das Training.",
