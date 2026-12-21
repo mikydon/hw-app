@@ -9,7 +9,7 @@ for (const [lang, word] of [["sk", "medzery"], ["en", "gap"], ["ja", "すき間"
   await btn.click(); await p.waitForTimeout(900);
   const txt = await p.locator('[data-news-page="1.10.2"]').innerText().catch(() => "");
   T.ok(txt.includes(word), `${lang}: What's new 1.10.2 shows the gap line`);
-  T.eq(await p.$$eval(`[data-news-page="1.10.2"] span`, e => e.filter(x => x.textContent === "•").length), 12, `${lang}: twelve lines`);
+  T.eq(await p.$$eval(`[data-news-page="1.10.2"] span`, e => e.filter(x => x.textContent === "•").length), 13, `${lang}: thirteen lines`);
   T.eq(h.errors, [], `${lang}: no page errors`);
   await h.close();
 }

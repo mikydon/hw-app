@@ -295,6 +295,7 @@ export default {
     "Tersimpan: {name}. Satu bata lagi di dinding.",
   ],
   news1_10_2: [
+    "Ketuk 🔥 atau ⚡ di atas untuk membuka profil dengan ubin Streak atau Level terlihat dan menyala sebentar, jadi kamu tahu kenapa sampai di sana.",
     "Angka bergulir: penghitung repetisi, streak dan level di atas, serta berlianmu di Toko bergulir seperti odometer saat berubah (hanya digit yang berubah yang bergerak).",
     "Kedalaman: yang di depan lebih terang dan berbayang (layar, di atasnya kartu, lalu lonceng, menu dan bilah, paling atas jendela dan pop-up), jadi kamu selalu tahu mana yang di atas mana.",
     "Profil: satu pensil, satu editor. Di atas kamu melihat profil seperti orang lain melihatnya: ketuk foto untuk menggantinya dan ketik namamu langsung di situ; di bawahnya tampilan (bingkai, banner, gelar, efek, kartu), lalu siapa yang bisa melihat profil dengan tiga ikon. Satu Simpan untuk semuanya (sebelumnya dua editor dan tombol ✨). Tombol edit terlihat sama di mana-mana, dan latihan yang ditambahkan manual memakai ikon tangan, bukan pensil.",

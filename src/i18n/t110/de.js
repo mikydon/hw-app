@@ -295,6 +295,7 @@ export default {
     "Gespeichert: {name}. Noch ein Stein in der Mauer.",
   ],
   news1_10_2: [
+    "Ein Tippen auf 🔥 oder ⚡ oben öffnet dein Profil mit der Serie- oder Level-Kachel im Blick, die kurz leuchtet, damit du siehst, warum du dort bist.",
     "Rollende Zahlen: Wiederholungszähler, Serie und Level oben und deine Diamanten im Shop rollen bei einer Änderung wie ein Kilometerzähler (nur die geänderten Ziffern bewegen sich).",
     "Tiefe: Was vorne liegt, ist heller und wirft einen Schatten (Bildschirm, darüber Karten, dann Glocke, Menü und Leisten, ganz oben Fenster und Pop-ups), so siehst du immer, was worüber liegt.",
     "Profil: ein Stift, ein Editor. Oben siehst du dein Profil so wie andere: tippe aufs Foto, um es zu ändern, und schreib deinen Namen direkt hinein; darunter dein Look (Rahmen, Banner, Titel, Effekte, Karten), dann wer dein Profil sieht, als drei Symbole. Ein Speichern für alles (vorher zwei Editoren und ein ✨-Knopf). Bearbeiten-Knöpfe sehen überall gleich aus, und von Hand eingetragene Workouts zeigen eine Hand statt eines Stifts.",

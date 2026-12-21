@@ -295,6 +295,7 @@ export default {
     "Zapisane: {name}. Kolejna cegła w murze.",
   ],
   news1_10_2: [
+    "Dotknięcie 🔥 lub ⚡ u góry otwiera profil z kafelkiem Seria lub Poziom na widoku, na chwilę podświetlonym, żeby było jasne, czemu tam trafiłeś.",
     "Przewijane liczby: licznik powtórzeń, seria i poziom u góry oraz diamenty w sklepie przewijają się przy zmianie jak licznik w aucie (ruszają się tylko zmienione cyfry).",
     "Głębia: to, co z przodu, jest jaśniejsze i rzuca cień (ekran, nad nim karty, potem dzwonek, menu i paski, na wierzchu okna i dymki), więc zawsze widać, co leży nad czym.",
     "Profil: jeden ołówek, jeden edytor. Na górze widzisz profil tak, jak widzą go inni: dotknij zdjęcia, by je zmienić, a imię wpisujesz bezpośrednio w nim; pod spodem wygląd (ramki, banery, tytuły, efekty, karty) i kto widzi profil jako trzy ikony. Jeden przycisk Zapisz na wszystko (wcześniej dwa edytory i przycisk ✨). Przyciski edycji wszędzie wyglądają tak samo, a treningi dodane ręcznie mają dłoń zamiast ołówka.",

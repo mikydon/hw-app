@@ -295,6 +295,7 @@ export default {
     "Salvato: {name}. Un altro mattone nel muro.",
   ],
   news1_10_2: [
+    "Un tocco su 🔥 o ⚡ in alto apre il profilo con il riquadro Serie o Livello in vista e illuminato per un attimo, così vedi perché sei lì.",
     "Numeri che scorrono: il contatore di ripetizioni, la serie e il livello in alto e i diamanti nel Negozio scorrono come un contachilometri quando cambiano (si muovono solo le cifre che cambiano).",
     "Profondità: ciò che sta davanti è più chiaro e proietta un'ombra (schermo, sopra le schede, poi campanella, menu e barre, in cima finestre e fumetti), così vedi sempre cosa sta sopra cosa.",
     "Profilo: una matita, un editor. In alto vedi il profilo come lo vedono gli altri: tocca la foto per cambiarla e scrivi il nome direttamente lì; sotto il tuo look (cornici, banner, titoli, effetti, carte) e chi vede il profilo, con tre icone. Un solo Salva per tutto (prima due editor e un pulsante ✨). I pulsanti di modifica sono uguali ovunque e gli allenamenti aggiunti a mano mostrano una mano invece della matita.",
