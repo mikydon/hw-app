@@ -1368,7 +1368,7 @@ function InfoQ({ title, text, id, style }) {
   const go = e => { e.stopPropagation(); e.preventDefault(); sfxTap(); if (openInfoGlobal) openInfoGlobal({ title, text, at: e.currentTarget }); };
   return (
     <span role="button" tabIndex={0} data-info={id || ""} className="exq infoQ" aria-label={`${T("infoMore")}: ${title}`} onClick={go} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") go(e); }}
-      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", color: C.dim, marginLeft: 6, verticalAlign: "middle", position: "relative", top: "-0.08em", cursor: "pointer", flexShrink: 0, lineHeight: 1, ...style }}><Ico n="info" size={(style && style.width) || 16} sw={2.1} /></span>
+      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", color: SYS.dim, marginLeft: 6, verticalAlign: "middle", position: "relative", top: "-0.08em", cursor: "pointer", flexShrink: 0, lineHeight: 1, ...style }}><Ico n="info" size={(style && style.width) || 16} sw={2.1} /></span>
   );
 }
 // 1.10.2 (Michael, Dec 21, 23:09, with a design video): a tap on ⓘ must show that it was tapped (the ⓘ glows while
@@ -1381,7 +1381,7 @@ function InfoPop({ info, onClose }) {
   useBack(close);
   useEffect(() => {
     const a = info.at; if (!a) return;
-    a.setAttribute("data-info-on", "1"); a.setAttribute("aria-expanded", "true"); a.style.setProperty("--io", C.signal);
+    a.setAttribute("data-info-on", "1"); a.setAttribute("aria-expanded", "true"); a.style.setProperty("--io", SYS.glow);
     const place = () => {
       const r = a.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, w = Math.min(320, vw - 24);
       const h = box.current ? box.current.offsetHeight : 120, below = r.bottom + 10 + h < vh - 12 || r.top < vh / 2;
@@ -1883,6 +1883,10 @@ let card = { background: C.panel, border: `1px solid ${C.line}`, borderRadius: 1
 // "flat" (the old open layout). Set from settings.look in App.
 let LOOK = "cards";
 // A soft inner tile inside a box (badges, ranks): visible but quiet, on any look.
+// 1.10.2 (Michael, Dec 21, 23:42): system controls (edit pencil, ⓘ, camera, "picked" ticks, by-hand marks) never take
+// the theme's or the main colour: one fixed neutral grey that reads on every (dark) theme. Fixed on purpose, so a
+// module constant is fine here (unlike theme colours).
+const SYS = { fg: "#dfe1e6", dim: "#9ea2ab", bg: "rgba(255,255,255,0.08)", bgOn: "rgba(255,255,255,0.16)", line: "rgba(255,255,255,0.26)", ink: "#15171c", glow: "#ffffff" };
 const SOFT = () => (LOOK === "tiles" ? `${C.ink}55` : LOOK === "liquid" ? "rgba(255,255,255,.06)" : `${C.chalk}0d`);
 // "Pressed in" (1.5.3, Michael liked the unselected 13-min square on the floating bar: "like a hole"): a choice that isn't
 // picked sits a little below the surface (darker than the card, shadow from the top edge, a faint light rim below),
@@ -2893,7 +2897,7 @@ function NavRows({ items, screen, onGo }) {
     <div data-nav-box data-nav-edit={edit ? 1 : 0} style={{ position: "relative", margin: "6px 14px 12px", padding: "4px", background: C.panel, border: `1px solid ${C.line}`, borderRadius: 18, ...(LOOK === "liquid" ? { ...LIQUID_PILL(), borderRadius: 20 } : {}) }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 6px 2px 10px" }}>
         <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.9, textTransform: "uppercase", color: C.dim }}>{edit ? T("menuOrderT") : ""}</span>
-        <button data-nav-pencil aria-pressed={edit} aria-label={T(edit ? "noteDone" : "menuOrderT")} onClick={() => { sfxTap(); setEdit(!edit); }} style={{ ...btnBase, padding: "6px 8px", borderRadius: 10, background: edit ? `${C.signal}22` : "transparent", color: edit ? C.signal : C.dim, display: "inline-flex", alignItems: "center", gap: 5, fontSize: 13 }}>{edit ? <><Ico n="check" size={16} />{T("noteDone")}</> : <Ico n="pencil" size={16} />}</button>
+        <button data-nav-pencil aria-pressed={edit} aria-label={T(edit ? "noteDone" : "menuOrderT")} onClick={() => { sfxTap(); setEdit(!edit); }} style={{ ...btnBase, padding: "6px 8px", borderRadius: 10, background: edit ? SYS.bgOn : "transparent", color: edit ? SYS.fg : SYS.dim, display: "inline-flex", alignItems: "center", gap: 5, fontSize: 13 }}>{edit ? <><Ico n="check" size={16} />{T("noteDone")}</> : <Ico n="pencil" size={16} />}</button>
       </div>
       {edit && <div data-nav-start-hint style={{ fontSize: 12, color: C.dim, padding: "0 10px 6px", lineHeight: 1.4 }}>{T("menuOrderD")}</div>}
       {items.map((it, i) => {
@@ -5886,7 +5890,7 @@ function HistoryTab({ history, profile = {}, onDelete, onSaveEntry, editDate, on
                         {mins > 0 && meta("timer", fmtMins(mins), "#ffa94d")}
                         {meta("layers", setsIn(s), C.sky, { "aria-label": TP("sets", setsIn(s)) })}
                         {nPr > 0 && meta("trophy", nPr, C.signal, { "aria-label": `${T("tilePRs")}: ${nPr}` })}
-                        {s.manual && meta("hand", "", C.dim, { "aria-label": T("hsByHand"), title: T("hsByHand") })}
+                        {s.manual && meta("hand", "", SYS.dim, { "aria-label": T("hsByHand"), title: T("hsByHand") })}
                       </div>
                     </div>
                     <div data-hist-xp style={{ fontFamily: DISPLAY, fontSize: 16, fontWeight: 800, color: C.sky, flexShrink: 0, whiteSpace: "nowrap" }}>+{xps[idx]} XP</div>
@@ -5919,7 +5923,7 @@ function HistoryTab({ history, profile = {}, onDelete, onSaveEntry, editDate, on
                       <div style={{ display: "flex", gap: 8, marginTop: 4, paddingTop: 10, borderTop: `1px solid ${C.line}` }}>
                         {s.plan && (plansOfP(profile).list.some(x => x.id === s.plan.id) || (typeof s.plan.t === "string" && s.plan.t)) && <button data-hist-open-plan={s.plan.t ? "pub" : "own"} onClick={() => { sfxTap(); openPlanGlobal && openPlanGlobal(s.plan); }} aria-label={T("histOpenPlan")} title={T("histOpenPlan")}
                           style={{ ...btnBase, padding: "0 14px", ...SUNK(), color: C.chalk, fontSize: 14, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, flexShrink: 0 }}><Ico n={s.plan.t ? "globe" : "checklist"} size={16} color={C.signal} />{T("histOpenPlan")}</button>}
-                        <button data-hist-edit onClick={() => { sfxTap(); setConfirmDel(null); setEditing(idx); }} style={{ ...btnBase, flex: 1, background: SOFT(), color: C.chalk, fontSize: 14, padding: "10px 12px", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7 }}><Ico n="pencil" size={15} />{noEmo(T("editWorkout"))}</button>
+                        <button data-hist-edit onClick={() => { sfxTap(); setConfirmDel(null); setEditing(idx); }} style={{ ...btnBase, flex: 1, background: SYS.bg, color: SYS.fg, fontSize: 14, padding: "10px 12px", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7 }}><Ico n="pencil" size={15} />{noEmo(T("editWorkout"))}</button>
                         <button data-hist-delete onClick={() => { sfxTap(); setConfirmDel(idx); }} aria-label={T("deleteWorkout")} title={T("deleteWorkout")}
                           style={{ ...btnBase, width: 44, padding: 0, ...SUNK(), color: C.dim, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ico n="trash" size={16} /></button>
                       </div>
@@ -6071,7 +6075,7 @@ function SlotTile({ sl, m, i, onTap, own, cols = 2 }) {
   const base = { ...btnBase, fontWeight: 400, textAlign: "left", color: C.chalk, borderRadius: 16, padding: "12px 14px", minHeight: 76, position: "relative", overflow: "hidden", gridColumn: wide && cols > 1 ? "span 2" : undefined, overflowWrap: "break-word", animationDelay: `${120 + i * 60}ms`, display: "flex", flexDirection: "column" };
   if (!sl) return <div className="cardIn" style={{ ...base, background: SOFT(), border: `1px dashed ${C.line}`, justifyContent: "center", alignItems: "center", color: C.dim, fontSize: 13 }}>{T("pfSlotEmpty")}</div>;
   const glow = col => ({ background: `radial-gradient(120% 90% at 100% 0%, ${col}33, transparent 60%), ${SOFT()}`, border: `1px solid ${col}40` });
-  const pen = own && <span aria-hidden="true" style={{ position: "absolute", right: 9, top: 8, opacity: 0.55, color: C.dim }}><Ico n="pencil" size={13} /></span>;
+  const pen = own && <span aria-hidden="true" style={{ position: "absolute", right: 9, top: 8, opacity: 0.7, color: SYS.dim }}><Ico n="pencil" size={13} /></span>;
   const mini = (icon, name, sub, col, k) => (
     <div key={k} style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 4 }}>
       {typeof icon === "number" ? <RankIcon r={icon} size={30} /> : <BadgeIco n={icon} col={col} size={34} />}
@@ -6652,15 +6656,15 @@ function ProfileHero({ m, own, onPhoto, onEditProfile, onLooks, onStreak, extra,
             <button type="button" {...(ed ? { "data-pf-photo": true } : {})} onClick={ed ? ed.onPhoto : own && !preview ? onPhoto : undefined} disabled={!ed && (!own || preview)} aria-label={own ? T("changePhoto") : undefined} className="cardIn" style={{ ...btnBase, background: "transparent", padding: 0, borderRadius: 99, position: "relative", flexShrink: 0, cursor: ed || (own && !preview) ? "pointer" : "default", margin: lk.frame ? "12px 0 12px 12px" : 0 }}>
               {own ? <BdayHalo size={80}><Avatar profile={{ name: m.nick, pfp: m.pfp }} size={80} /></BdayHalo> : <Avatar profile={{ name: m.nick, pfp: m.pfp }} size={80} />}
               {lk.frame && <LookFrame id={lk.frame} size={110} style={{ left: -15, top: -15 }} />}
-              {ed && <span aria-hidden="true" style={{ position: "absolute", right: -4, bottom: -2, zIndex: 2, width: 30, height: 30, borderRadius: 99, background: C.chalk, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center", border: `3px solid ${C.panel}` }}><Ico n="camera" size={15} sw={2.4} /></span>}
+              {ed && <span aria-hidden="true" style={{ position: "absolute", right: -4, bottom: -2, zIndex: 2, width: 30, height: 30, borderRadius: 99, background: SYS.fg, color: SYS.ink, display: "flex", alignItems: "center", justifyContent: "center", border: `3px solid ${C.panel}` }}><Ico n="camera" size={15} sw={2.4} /></span>}
               {/* 1.9.0 (Michael, Nov 7): no level circle on the photo any more, the Level tile below shows it once */}
             </button>
             <div style={{ flex: 1, minWidth: 0 }}>
-              {ed ? <label data-pf-name-edit style={{ display: "flex", alignItems: "center", gap: 6, borderBottom: `1.5px dashed ${C.chalk}40`, paddingBottom: 2, cursor: "text" }}>
+              {ed ? <label data-pf-name-edit style={{ display: "flex", alignItems: "center", gap: 6, borderBottom: `1.5px dashed ${SYS.line}`, paddingBottom: 2, cursor: "text" }}>
                   {/* 1.10.2 (Michael: "the name I can change right in the preview"): the name is the field itself, with its effect */}
                   <input data-name-input data-pf-name value={ed.name} placeholder={T("defaultName")} maxLength={24} onChange={e => ed.onName(e.target.value.slice(0, 24))} aria-label={T("nameLabel")} className="pfNameIn" spellCheck={false}
                     style={{ flex: 1, minWidth: 0, width: "100%", fontFamily: DISPLAY, fontSize: 30, fontWeight: 900, lineHeight: 1.1, color: C.chalk, caretColor: C.chalk, background: "transparent", border: "none", outline: "none", padding: 0, margin: 0, ...INK, ...nameFx(lk.name) }} />
-                  <Ico n="pencil" size={15} color={C.dim} style={{ flexShrink: 0 }} />
+                  <Ico n="pencil" size={15} color={SYS.dim} style={{ flexShrink: 0 }} />
                 </label>
                 : <div data-pf-name data-name-fx={lk.name || ""} style={{ fontFamily: DISPLAY, fontSize: 30, fontWeight: 900, lineHeight: 1, color: C.chalk, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" , ...INK, ...nameFx(lk.name), ...(lk.name ? FX_ROOM : {}) }}>{m.nick}</div>}
               {lk.title && <div style={{ marginTop: 6 }}><LookTitle id={lk.title} /></div>}
@@ -6669,7 +6673,7 @@ function ProfileHero({ m, own, onPhoto, onEditProfile, onLooks, onStreak, extra,
                 : !m.since ? <div style={{ fontSize: 13, color: C.dim, marginTop: 4 }}>{T("newMember")}</div> : null /* 1.9.0 (Michael, Nov 7): no "Training since" line any more, the badges say it */}
             </div>
             {own && !preview && <span style={{ alignSelf: "flex-start", display: "flex", flexShrink: 0 }}>
-              <button type="button" data-pf-edit onClick={() => { sfxTap(); onEditProfile(); }} aria-label={T("pfEdit")} style={{ ...btnBase, background: SOFT(), color: C.chalk, width: 38, height: 38, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="pencil" size={18} /></button>
+              <button type="button" data-pf-edit onClick={() => { sfxTap(); onEditProfile(); }} aria-label={T("pfEdit")} style={{ ...btnBase, background: SYS.bg, color: SYS.fg, width: 38, height: 38, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="pencil" size={18} /></button>
               {/* 1.10.2 (Michael, Dec 21, 23:04): one pencil for everything; the looks moved into the editor (the ✨ button in the accent colour said nothing) */}
             </span>}
           </div>
@@ -6714,7 +6718,7 @@ function LastWorkLine({ lw }) {
           {lw.m ? bit("timer", lw.m + "′", "min") : null}
           {bit("layers", lw.s, "sets")}
           {lw.r ? bit("repeat", lw.r, "reps") : null}
-          {lw.h ? <span data-lw="hand" title={T("pfLastHand")} style={{ display: "inline-flex" }}><Ico n="hand" size={14} color={C.dim} /></span> : null}
+          {lw.h ? <span data-lw="hand" title={T("pfLastHand")} style={{ display: "inline-flex" }}><Ico n="hand" size={14} color={SYS.dim} /></span> : null}
         </span>
         <Chevron open={open} color={C.dim} />
       </button>
@@ -6726,7 +6730,7 @@ function LastWorkLine({ lw }) {
             {tile("layers", lw.s, T("sumSets"), "sets")}
             {tile("repeat", lw.r, T("stM_reps"), "reps")}
           </div>
-          {lw.h ? <div data-lw-hand style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: C.dim, fontWeight: 700, marginTop: 7 }}><Ico n="hand" size={13} color={C.dim} />{capFirst(T("pfLastHand"))}</div> : null}
+          {lw.h ? <div data-lw-hand style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: SYS.dim, fontWeight: 700, marginTop: 7 }}><Ico n="hand" size={13} color={SYS.dim} />{capFirst(T("pfLastHand"))}</div> : null}
         </div>
       </Expand>
     </div>
@@ -6978,8 +6982,8 @@ function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, hi
   const label = { fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: C.dim };
   // 1.10.2 (Michael, Dec 21, 23:38): the tile itself has the rarity colour, only the name stays (the rarity is written
   // in the Shop); "None" has no name; no Shop tile here. Picked = a white border + tick (neutral, like every edit).
-  const tile = (on, col) => ({ ...btnBase, fontWeight: 400, position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 7, padding: "12px 6px 10px", borderRadius: 16, background: col ? `radial-gradient(120% 90% at 50% 0%, ${col}33, ${col}12 70%)` : SOFT(), color: C.chalk, textAlign: "center", border: `2px solid ${on ? C.chalk : col ? col + "4d" : "transparent"}`, minWidth: 0, transition: `border-color ${MO.t1}, background ${MO.t1}` });
-  const tick = <span aria-hidden="true" style={{ position: "absolute", top: 6, right: 6, width: 20, height: 20, borderRadius: 99, background: C.chalk, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="check" size={13} sw={3} /></span>;
+  const tile = (on, col) => ({ ...btnBase, fontWeight: 400, position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 7, padding: "12px 6px 10px", borderRadius: 16, background: col ? `radial-gradient(120% 90% at 50% 0%, ${col}33, ${col}12 70%)` : SOFT(), color: C.chalk, textAlign: "center", border: `2px solid ${on ? SYS.fg : col ? col + "4d" : "transparent"}`, minWidth: 0, transition: `border-color ${MO.t1}, background ${MO.t1}` });
+  const tick = <span aria-hidden="true" style={{ position: "absolute", top: 6, right: 6, width: 20, height: 20, borderRadius: 99, background: SYS.fg, color: SYS.ink, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="check" size={13} sw={3} /></span>;
   const nameS = { fontSize: 12, fontWeight: 800, lineHeight: 1.2, width: "100%", overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" };
   const vv = v || "friends";
   return (
@@ -7001,6 +7005,8 @@ function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, hi
                 {diff(k) && <span data-look-kind-dot aria-hidden="true" style={{ position: "absolute", top: 5, right: "calc(50% - 17px)", width: 7, height: 7, borderRadius: 99, background: C.signal, boxShadow: `0 0 0 2px ${on ? C.chalk : C.ink}` }} />}
               </button>); })}
           </div>
+          {/* 1.10.2 (Michael: the tiles looked cut off under the preview): they fade out under it instead of a hard edge */}
+          <span aria-hidden="true" data-looks-fade style={{ position: "absolute", left: 0, right: 0, bottom: -18, height: 18, pointerEvents: "none", background: `linear-gradient(${C.panel}, ${C.panel}00)` }} />
         </div>
         <div data-looks-grid style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, marginTop: 4 }}>
           <button type="button" data-look-none={kind} onClick={() => pickLook(null)} aria-pressed={!cur(kind)} aria-label={T("shNone")} title={T("shNone")} style={{ ...tile(!cur(kind)), minHeight: 96 }}>
@@ -8306,7 +8312,7 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
           <div style={{ flex: 1, minWidth: 0 }}>
             <button data-fr-rename onClick={() => { sfxTap(); setRename(true); }} style={{ ...btnBase, background: "transparent", color: C.chalk, padding: 0, display: "flex", alignItems: "center", gap: 6, maxWidth: "100%" }}>
               <span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" , ...INK }}>{me.nick}</span>
-              <span aria-hidden="true" style={{ opacity: 0.6, color: C.dim }}><Ico n="pencil" size={14} /></span>
+              <span aria-hidden="true" style={{ color: SYS.dim }}><Ico n="pencil" size={14} /></span>
             </button>
           </div>
         </div>
@@ -13395,7 +13401,7 @@ function NoteBox({ notes, targets, onChange }) {
   return (
     <div data-note style={{ marginTop: 16 }}>
       {!open ? (
-        <button data-note-open onClick={() => { sfxTap(); setOpen(true); }} style={{ ...btnBase, background: "transparent", color: has ? C.chalk : C.dim, fontSize: 14, padding: "6px 2px", display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="pencil" size={15} />{has ? T("noteEdit") : T("noteAdd")}</button>
+        <button data-note-open onClick={() => { sfxTap(); setOpen(true); }} style={{ ...btnBase, background: "transparent", color: has ? SYS.fg : SYS.dim, fontSize: 14, padding: "6px 2px", display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="pencil" size={15} />{has ? T("noteEdit") : T("noteAdd")}</button>
       ) : (
         <div style={{ ...card, padding: 12 }}>
           {targets.length > 1 && <div className="noBar" style={{ display: "flex", gap: 6, overflowX: "auto", marginBottom: 8 }}>
@@ -14652,7 +14658,7 @@ export default function App() {
         .bellHot svg{animation:bellRing 2.6s ease-in-out infinite;transform-origin:50% 12%} @keyframes bellRing{0%,72%,100%{transform:none}76%{transform:rotate(14deg)}81%{transform:rotate(-12deg)}86%{transform:rotate(8deg)}91%{transform:rotate(-4deg)}} @media (prefers-reduced-motion: reduce){.bellHot svg{animation:none}}
         .hitPad{position:relative} .hitPad::before{content:"";position:absolute;left:0;right:0;top:calc(var(--hp,4px) * -1);bottom:calc(var(--hp,4px) * -1)}
         .sheetBox{box-sizing:border-box;max-height:86vh;max-height:calc(100dvh - 24px - var(--sat) - var(--sab))}
-        .exq{position:relative} .exq::before{content:"";position:absolute;inset:-4px} .pfNameIn:focus{background:none!important;filter:none!important;text-shadow:none!important;-webkit-text-stroke:0!important;-webkit-text-fill-color:${C.chalk};animation:none!important} [data-pf-name-edit]:focus-within{border-bottom-color:${C.chalk}99!important} .infoQ{border-radius:99px;transition:color .18s ${MO.ease},background .18s ${MO.ease},box-shadow .18s ${MO.ease}} .infoQ:active{transform:scale(.88)} [data-info-on]{color:var(--io)!important;background:color-mix(in srgb,var(--io) 20%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--io) 20%,transparent),0 0 16px color-mix(in srgb,var(--io) 45%,transparent)}
+        .exq{position:relative} .exq::before{content:"";position:absolute;inset:-4px} .pfNameIn:focus{background:none!important;filter:none!important;text-shadow:none!important;-webkit-text-stroke:0!important;-webkit-text-fill-color:${C.chalk};animation:none!important} [data-pf-name-edit]:focus-within{border-bottom-color:${SYS.fg}!important} .infoQ{border-radius:99px;transition:color .18s ${MO.ease},background .18s ${MO.ease},box-shadow .18s ${MO.ease}} .infoQ:active{transform:scale(.88)} [data-info-on]{color:var(--io)!important;background:color-mix(in srgb,var(--io) 20%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--io) 20%,transparent),0 0 16px color-mix(in srgb,var(--io) 45%,transparent)}
         @keyframes ipIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}} @keyframes ipOut{to{opacity:0;transform:scale(.95)}} .ipIn{animation:ipIn .2s ${MO.pop} both} .ipOut{animation:ipOut .14s ${MO.exit} both}
         .swPager{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;align-items:flex-start}.swPager::-webkit-scrollbar{display:none}.swPage{flex:0 0 100%;min-width:0;box-sizing:border-box;position:relative;scroll-snap-align:start;scroll-snap-stop:always;padding:0 18px 18px}.swPager.anim{scroll-snap-type:none}
         .noBar{scrollbar-width:none}.noBar::-webkit-scrollbar{display:none}
