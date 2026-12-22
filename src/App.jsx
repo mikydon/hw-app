@@ -5712,6 +5712,7 @@ const exType = id => (EX[id] ? EX[id].type : "reps");
 const toKg = v => (typeof v === "number" ? String(v) : "");
 function kgFromField(sv) { const n = parseFloat(String(sv).replace(",", ".")); return isNaN(n) || n < 0 ? null : Math.min(999, Math.round(n * 4) / 4); }
 function EntryEditor({ entry, nextDay, onSave, onDelete, onClose, date: date0 }) {
+  const [savedOk, flashSave] = useSaveFlash();
   const today = dateKey();
   const isNew = !entry;
   const free = !!entry && !entry.day; // a plan or free workout: sets per exercise
@@ -5754,7 +5755,8 @@ function EntryEditor({ entry, nextDay, onSave, onDelete, onClose, date: date0 })
     const ts = entry && entry.date === date ? entryTs(entry) : isNew && date === today ? Date.now() : parseKey(date).getTime() + tod;
     const base = entry || { warm: false, cool: false, manual: true };
     sfxCheck();
-    onSave({ ...base, date, ts, ...(free ? {} : { day, rounds }), items, mts: Date.now() }); // mts: when it was last changed (sync, 1.7.0)
+    const out = { ...base, date, ts, ...(free ? {} : { day, rounds }), items, mts: Date.now() }; // mts: when it was last changed (sync, 1.7.0)
+    flashSave(() => onSave(out));
   };
 
   const field = { fontFamily: BODY, fontSize: 16, fontWeight: 700, padding: "10px 10px", borderRadius: 12, border: `1.5px solid ${C.line}`, background: C.ink, color: C.chalk, outline: "none", boxSizing: "border-box" };
@@ -5821,7 +5823,7 @@ function EntryEditor({ entry, nextDay, onSave, onDelete, onClose, date: date0 })
           </Sheet>
         )}
         {err && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", fontWeight: 600 }}>{err}</div>}
-        <button onClick={save} data-edit-save className="b3d" style={{ ...bigBtn(C.signal, C.signalInk) }}>{T("save")}</button>
+        <button onClick={save} data-edit-save data-saved={savedOk ? 1 : undefined} aria-label={T("save")} className={"b3d" + (savedOk ? " saveOk" : "")} style={{ ...bigBtn(C.signal, C.signalInk) }}>{savedOk ? <SaveCheck /> : T("save")}</button>
         {!isNew && (
           <button data-edit-delete onClick={() => { sfxTap(); setConfirmDel(true); }}
             style={{ ...ghostBtn, width: "100%", padding: 12, color: "#ff8a80", borderColor: C.line, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
@@ -6987,6 +6989,7 @@ function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, hi
   const [auto, setAuto] = useState(false);
   const [err, setErr] = useState(""), [busy, setBusy] = useState(false);
   const [kind, setKind] = useState("frame");
+  const [savedOk, flashSave] = useSaveFlash();
   const saved = lookOn(profile, own);
   const [draft, setDraft] = useState(() => ({ ...saved }));
   useEffect(() => { if (v === undefined && vis !== undefined) setV(vis); }, [vis]);
@@ -7008,8 +7011,8 @@ function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, hi
     try { if (signed && v !== undefined && v !== vis) await onVis(v); }
     catch (e) { setErr(cloudErr(e) || T("frOffline")); setBusy(false); return; }
     const look = { ...(profile.look || {}) }; EC.LOOK_KINDS.forEach(k => { look[k] = cur(k); });
-    setProfile({ ...profile, name: nm, pfp, ...(lookCh ? { look } : {}), ...(auto ? { show: [] } : {}) }); sfxCheck(); vibrate([15]);
-    setBusy(false); onClose();
+    sfxCheck(); vibrate([15]);
+    flashSave(() => { setProfile({ ...profile, name: nm, pfp, ...(lookCh ? { look } : {}), ...(auto ? { show: [] } : {}) }); setBusy(false); onClose(); });
   };
   const label = { fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: C.dim };
   // 1.10.2 (Michael, Dec 21, 23:38): the tile itself has the rarity colour, only the name stays (the rarity is written
@@ -7079,7 +7082,7 @@ function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, hi
         {/* Save at the bottom; the arrow puts back what is saved */}
         <div style={{ position: "sticky", bottom: -26, zIndex: 2, display: "flex", gap: 8, margin: "18px -20px -26px", padding: "12px 20px 18px", borderRadius: "0 0 22px 22px", background: `linear-gradient(${C.over}00, ${C.over} 14px)` }}>
           {changed && <button type="button" data-looks-undo aria-label={T("pfLooksUndo")} title={T("pfLooksUndo")} onClick={undo} style={{ ...btnBase, width: 54, flexShrink: 0, borderRadius: 16, ...SUNK(), color: C.chalk, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="undo" size={20} /></button>}
-          <button type="button" data-pf-save data-looks-save disabled={!changed || busy} onClick={save} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), flex: 1, opacity: changed && !busy ? 1 : 0.45 }}>{busy ? "…" : T("save")}</button>
+          <button type="button" data-pf-save data-looks-save data-saved={savedOk ? 1 : undefined} aria-label={T("save")} disabled={!changed || (busy && !savedOk)} onClick={save} className={"b3d" + (savedOk ? " saveOk" : "")} style={{ ...bigBtn(C.signal, C.signalInk), flex: 1, opacity: changed && (!busy || savedOk) ? 1 : 0.45 }}>{savedOk ? <SaveCheck /> : busy ? "…" : T("save")}</button>
         </div>
       </div>
     </Sheet>
@@ -8141,6 +8144,16 @@ function PersonSheet({ p, isFriend, onAdd, onChat, onRemove, onBlock, onReport, 
 // 1.10.2 (design video "Numbers move? Go tabular"): our display font has no tabular figures (a "1" is half as wide as
 // a "0"), so a running timer changed width every second and jumped sideways. TabNum puts every digit in a box 1ch wide
 // (the width of "0") and centres it; other characters stay as they are.
+// 1.10.2 (design video "pulse to confirm"): a Save button answers the tap: a check draws itself and the button gives a
+// small pulse, then the sheet closes (0.32 s, under the 0.4 s that still feels instant). The data is written when the
+// sheet closes; if the sheet is closed another way first (back), the save still runs right away.
+function useSaveFlash() {
+  const [ok, setOk] = useState(false), pend = useRef(null), tm = useRef(null);
+  useEffect(() => () => { clearTimeout(tm.current); const f = pend.current; pend.current = null; if (f) f(); }, []);
+  const flash = fn => { if (pend.current) return; if (reducedMotion()) return fn(); setOk(true); pend.current = fn; tm.current = setTimeout(() => { const f = pend.current; pend.current = null; if (f) f(); }, 320); };
+  return [ok, flash];
+}
+const SaveCheck = () => <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style={{ display: "block", margin: "0 auto" }}><path className="saveChk" d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 function TabNum({ v }) {
   return <>{[...String(v)].map((c, i) => /[0-9]/.test(c) ? <span key={i} className="tnum">{c}</span> : <Fragment key={i}>{c}</Fragment>)}</>;
 }
@@ -14772,7 +14785,7 @@ export default function App() {
         .bellHot svg{animation:bellRing 2.6s ease-in-out infinite;transform-origin:50% 12%} @keyframes bellRing{0%,72%,100%{transform:none}76%{transform:rotate(14deg)}81%{transform:rotate(-12deg)}86%{transform:rotate(8deg)}91%{transform:rotate(-4deg)}} @media (prefers-reduced-motion: reduce){.bellHot svg{animation:none}}
         .hitPad{position:relative} .hitPad::before{content:"";position:absolute;left:0;right:0;top:calc(var(--hp,4px) * -1);bottom:calc(var(--hp,4px) * -1)}
         .sheetBox{box-sizing:border-box;max-height:86vh;max-height:calc(100dvh - 24px - var(--sat) - var(--sab))}
-        :root{--shc:0,0,0;--hl:255,255,255} [data-light]{--shc:255,255,255;--hl:0,0,0} .ibBox [data-inbox]>*:not([data-inbox-soc]),.ibBox [data-inbox-soc]>button{background:rgba(var(--hl),.05)!important;box-shadow:none!important} .exq{position:relative} .exq::before{content:"";position:absolute;inset:-4px} .pfJump{animation:pfJump 1.8s ${MO.ease} both} @keyframes pfJump{0%{box-shadow:0 0 0 0 rgba(255,255,255,0)}18%{box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 26px rgba(255,255,255,.35)}70%{box-shadow:0 0 0 3px rgba(255,255,255,.75),0 0 18px rgba(255,255,255,.2)}100%{box-shadow:0 0 0 3px rgba(255,255,255,0)}} @media (prefers-reduced-motion: reduce){.pfJump{animation:none;box-shadow:0 0 0 3px rgba(255,255,255,.9)}} .tnum{display:inline-block;width:1ch;text-align:center} .rollD{position:relative;display:inline-block;width:1ch;text-align:center;clip-path:inset(0 -.4em);--L:1.3em;padding:calc((var(--L) - 1lh) / 2) 0;margin:calc((1lh - var(--L)) / 2) 0} .rollT{color:transparent} .rollD::after{line-height:var(--L);content:"0\\A 1\\A 2\\A 3\\A 4\\A 5\\A 6\\A 7\\A 8\\A 9";white-space:pre;position:absolute;left:0;right:0;top:0;text-align:center;transform:translateY(calc(var(--d) * -10%));transition:transform .6s ${MO.ease}} @media (prefers-reduced-motion: reduce){.rollD::after{transition:none}} .pfNameIn:focus{background:none!important;filter:none!important;text-shadow:none!important;-webkit-text-stroke:0!important;-webkit-text-fill-color:${C.chalk};animation:none!important} [data-pf-name-edit]:focus-within{border-bottom-color:${SYS.fg}!important} .infoQ{border-radius:99px;transition:color .18s ${MO.ease},background .18s ${MO.ease},box-shadow .18s ${MO.ease}} .infoQ:active{transform:scale(.88)} [data-info-on]{color:var(--io)!important;background:color-mix(in srgb,var(--io) 20%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--io) 20%,transparent),0 0 16px color-mix(in srgb,var(--io) 45%,transparent)}
+        :root{--shc:0,0,0;--hl:255,255,255} [data-light]{--shc:255,255,255;--hl:0,0,0} .ibBox [data-inbox]>*:not([data-inbox-soc]),.ibBox [data-inbox-soc]>button{background:rgba(var(--hl),.05)!important;box-shadow:none!important} .exq{position:relative} .exq::before{content:"";position:absolute;inset:-4px} .pfJump{animation:pfJump 1.8s ${MO.ease} both} @keyframes pfJump{0%{box-shadow:0 0 0 0 rgba(255,255,255,0)}18%{box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 26px rgba(255,255,255,.35)}70%{box-shadow:0 0 0 3px rgba(255,255,255,.75),0 0 18px rgba(255,255,255,.2)}100%{box-shadow:0 0 0 3px rgba(255,255,255,0)}} @media (prefers-reduced-motion: reduce){.pfJump{animation:none;box-shadow:0 0 0 3px rgba(255,255,255,.9)}} .tnum{display:inline-block;width:1ch;text-align:center} .saveOk{animation:saveOk .32s ${MO.pop} both} @keyframes saveOk{0%{transform:scale(1)}45%{transform:scale(1.05)}100%{transform:scale(1)}} .saveChk{stroke-dasharray:24;stroke-dashoffset:24;animation:saveChk .26s ${MO.ease} forwards} @keyframes saveChk{to{stroke-dashoffset:0}} .rollD{position:relative;display:inline-block;width:1ch;text-align:center;clip-path:inset(0 -.4em);--L:1.3em;padding:calc((var(--L) - 1lh) / 2) 0;margin:calc((1lh - var(--L)) / 2) 0} .rollT{color:transparent} .rollD::after{line-height:var(--L);content:"0\\A 1\\A 2\\A 3\\A 4\\A 5\\A 6\\A 7\\A 8\\A 9";white-space:pre;position:absolute;left:0;right:0;top:0;text-align:center;transform:translateY(calc(var(--d) * -10%));transition:transform .6s ${MO.ease}} @media (prefers-reduced-motion: reduce){.rollD::after{transition:none}} .pfNameIn:focus{background:none!important;filter:none!important;text-shadow:none!important;-webkit-text-stroke:0!important;-webkit-text-fill-color:${C.chalk};animation:none!important} [data-pf-name-edit]:focus-within{border-bottom-color:${SYS.fg}!important} .infoQ{border-radius:99px;transition:color .18s ${MO.ease},background .18s ${MO.ease},box-shadow .18s ${MO.ease}} .infoQ:active{transform:scale(.88)} [data-info-on]{color:var(--io)!important;background:color-mix(in srgb,var(--io) 20%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--io) 20%,transparent),0 0 16px color-mix(in srgb,var(--io) 45%,transparent)}
         @keyframes ipIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}} @keyframes ipOut{to{opacity:0;transform:scale(.95)}} .ipIn{animation:ipIn .2s ${MO.pop} both} .ipOut{animation:ipOut .14s ${MO.exit} both}
         .swPager{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;align-items:flex-start}.swPager::-webkit-scrollbar{display:none}.swPage{flex:0 0 100%;min-width:0;box-sizing:border-box;position:relative;scroll-snap-align:start;scroll-snap-stop:always;padding:0 18px 18px}.swPager.anim{scroll-snap-type:none}
         .noBar{scrollbar-width:none}.noBar::-webkit-scrollbar{display:none}
