@@ -14771,9 +14771,9 @@ export default function App() {
            now a wide strip inside slides with transform (the GPU does it), same colours, path and speed as before */
         .cdShine{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
         .cdShine::before{content:"";position:absolute;top:0;bottom:0;left:0;width:250%;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,var(--sh,.3)) 45%,transparent 60%);will-change:transform;animation:cdShine 7s ease-in-out var(--sd,0s) infinite both}
-        .cdHolo{mix-blend-mode:color-dodge}
-        .cdHolo::before{top:-100%;bottom:-100%;width:900%;background:linear-gradient(115deg,rgba(255,0,170,.18),rgba(0,200,255,.22),rgba(120,255,120,.18),rgba(255,220,0,.2)) 0 0/33.3334% 100% repeat-x;animation:cdHolo 4s linear infinite}
-        @keyframes cdShine{0%{transform:translateX(-72%)}28%,100%{transform:translateX(36%)}} /* 1.10.2: one sweep, then a rest (nothing to draw) */@keyframes cdHolo{from{transform:translateX(0)}to{transform:translateX(-66.6667%)}}
+        .cdHolo{opacity:.85} /* 1.10.2: no blend modes over moving content (perf) */
+        .cdHolo::before{top:-100%;bottom:-100%;width:900%;background:linear-gradient(115deg,rgba(255,0,170,.18),rgba(0,200,255,.22),rgba(120,255,120,.18),rgba(255,220,0,.2)) 0 0/33.3334% 100% repeat-x;animation:cdHolo 7s ease-in-out var(--sd,0s) infinite both}
+        @keyframes cdShine{0%{transform:translateX(-72%)}28%,100%{transform:translateX(36%)}} /* 1.10.2: one sweep, then a rest (nothing to draw) */@keyframes cdHolo{0%{transform:translateX(0)}28%,100%{transform:translateX(-33.3333%)}} /* one tile = one seamless period, moved with the sweep, then rest */
         @media (prefers-reduced-motion:reduce){.cdShine::before,.cdHolo::before{animation:none}}
         /* 1.10.2: decoration that loops forever stops on a swipe page that is not shown (it ran on the main thread there) */
         [data-off],[data-off]::before,[data-off]::after{animation-play-state:paused}
@@ -14806,7 +14806,7 @@ export default function App() {
         @property --fill{syntax:"<percentage>";inherits:false;initial-value:0%}
         .rkRow{position:relative;overflow:hidden;animation:rkFill .9s ${MO.ease} both}
         @keyframes rkFill{from{--fill:0%}}
-        .rkSweep::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:var(--sweep);mix-blend-mode:screen;opacity:.9;transform:translateX(-130%);animation:rkSweep 7s ease-in-out infinite;animation-delay:var(--sd,0s)}
+        .rkSweep::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:var(--sweep);opacity:.55;transform:translateX(-130%);animation:rkSweep 7s ease-in-out infinite;animation-delay:var(--sd,0s)}
         @keyframes rkSweep{0%,72%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
         @media (prefers-reduced-motion: reduce){.rkRow,.rkSweep::after{animation:none}}
         .foil{position:relative;overflow:hidden}.foil::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.16) 46%,rgba(255,255,255,.32) 50%,rgba(255,255,255,.16) 54%,transparent 62%);transform:translateX(-120%);animation:foil 3.4s ease-in-out infinite}
