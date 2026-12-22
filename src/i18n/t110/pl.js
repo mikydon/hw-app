@@ -295,6 +295,7 @@ export default {
     "Zapisane: {name}. Kolejna cegła w murze.",
   ],
   news1_10_2: [
+    "Muscle Deck działa płynniej, zwłaszcza z błyszczącymi kartami jak Obsydian: stół rysuje się mniej więcej cztery razy rzadziej (połysk przechodzi raz i odpoczywa, światło w tle już się ciągle nie rusza).",
     "Dotknięcie 🔥 lub ⚡ u góry otwiera profil z kafelkiem Seria lub Poziom na widoku, na chwilę podświetlonym, żeby było jasne, czemu tam trafiłeś.",
     "Przewijane liczby: licznik powtórzeń, seria i poziom u góry oraz diamenty w sklepie przewijają się przy zmianie jak licznik w aucie (ruszają się tylko zmienione cyfry).",
     "Głębia: to, co z przodu, jest jaśniejsze i rzuca cień (ekran, nad nim karty, potem dzwonek, menu i paski, na wierzchu okna i dymki), więc zawsze widać, co leży nad czym.",

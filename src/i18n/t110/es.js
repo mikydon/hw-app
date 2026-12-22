@@ -295,6 +295,7 @@ export default {
     "Guardado: {name}. Otro ladrillo en el muro.",
   ],
   news1_10_2: [
+    "Muscle Deck va más fluido, sobre todo con cartas brillantes como Obsidiana: la mesa se redibuja unas cuatro veces menos (el brillo pasa una vez y descansa, la luz del fondo ya no se mueve todo el rato).",
     "Tocar 🔥 o ⚡ arriba abre tu perfil con la ficha de Racha o Nivel a la vista y brillando un momento, para que veas por qué llegaste ahí.",
     "Números rodantes: el contador de repeticiones, la racha y el nivel arriba y tus diamantes en la Tienda ruedan como un cuentakilómetros al cambiar (solo se mueven las cifras que cambian).",
     "Profundidad: lo que está delante es más claro y proyecta sombra (pantalla, encima tarjetas, luego la campana, el menú y las barras, arriba del todo ventanas y avisos), así siempre ves qué está sobre qué.",

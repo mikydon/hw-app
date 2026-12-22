@@ -10401,7 +10401,10 @@ function PlayCard({ c, sel, onClick, w = 64, bests, dead, pop, i = 0, deal, out,
           ? <span style={{ fontSize: Math.max(8, Math.round(w * 0.135)), fontWeight: 800, color: S && !dead ? S.fg : "#2a2a35", lineHeight: 1.1, textAlign: "center", display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "anywhere" }}>{EX[ex].name}</span>
           : <SuitIcon s={s} size={Math.round(w * 0.42)} />}
       </span>
-      {S && S.shine && !dead && <span aria-hidden="true" className={"cdShine" + (S.holo ? " cdHolo" : "")} />}
+      {/* 1.10.2 (Michael: "Obsidian cards lag the game"): the shine had mix-blend-mode: soft-light, which re-blended every
+          card with the moving background behind the table each frame; now a plain see-through sweep (weaker on dark cards),
+          and none on the small cards in breakdowns */}
+      {S && S.shine && !dead && !still && w >= 40 && <span aria-hidden="true" className={"cdShine" + (S.holo ? " cdHolo" : "")} style={{ "--sh": S.dark ? 0.13 : 0.3, "--sd": `${(i % 8) * 0.12}s` }} />}
       {dead && <span aria-hidden="true" style={{ position: "absolute", inset: 0, background: "repeating-linear-gradient(45deg, rgba(0,0,0,.18) 0 4px, transparent 4px 9px)" }} />}
     </Tag>
   );
@@ -14766,24 +14769,24 @@ export default function App() {
         html[data-light] [data-keep-color] :is(img,video,canvas,.sysEmo,[data-keep-color]),html[data-light] .sysEmo img{filter:none}
         /* 1.10.2 (Michael: "Profile lags"): the shine and the holo moved their background (a repaint every frame on the main thread);
            now a wide strip inside slides with transform (the GPU does it), same colours, path and speed as before */
-        .cdShine{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit;mix-blend-mode:soft-light}
-        .cdShine::before{content:"";position:absolute;top:0;bottom:0;left:0;width:250%;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);will-change:transform;animation:cdShine 3.2s ease-in-out infinite}
+        .cdShine{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+        .cdShine::before{content:"";position:absolute;top:0;bottom:0;left:0;width:250%;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,var(--sh,.3)) 45%,transparent 60%);will-change:transform;animation:cdShine 7s ease-in-out var(--sd,0s) infinite both}
         .cdHolo{mix-blend-mode:color-dodge}
         .cdHolo::before{top:-100%;bottom:-100%;width:900%;background:linear-gradient(115deg,rgba(255,0,170,.18),rgba(0,200,255,.22),rgba(120,255,120,.18),rgba(255,220,0,.2)) 0 0/33.3334% 100% repeat-x;animation:cdHolo 4s linear infinite}
-        @keyframes cdShine{from{transform:translateX(-72%)}to{transform:translateX(36%)}}@keyframes cdHolo{from{transform:translateX(0)}to{transform:translateX(-66.6667%)}}
+        @keyframes cdShine{0%{transform:translateX(-72%)}28%,100%{transform:translateX(36%)}} /* 1.10.2: one sweep, then a rest (nothing to draw) */@keyframes cdHolo{from{transform:translateX(0)}to{transform:translateX(-66.6667%)}}
         @media (prefers-reduced-motion:reduce){.cdShine::before,.cdHolo::before{animation:none}}
         /* 1.10.2: decoration that loops forever stops on a swipe page that is not shown (it ran on the main thread there) */
         [data-off],[data-off]::before,[data-off]::after{animation-play-state:paused}
         .swPage[aria-hidden="true"] .nearPulse,.swPage[aria-hidden="true"] .cdShine::before,.swPage[aria-hidden="true"] .foil::after,.swPage[aria-hidden="true"] .rkSweep::after{animation-play-state:paused}
         .gmFlipIn{animation:gmFlipIn .5s ${MO.spring} both}@keyframes gmFlipIn{from{transform:perspective(600px) rotateY(90deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
         .gmWobble{animation:gmWobble 2.4s ease-in-out infinite}@keyframes gmWobble{0%,80%,100%{transform:none}86%{transform:rotate(-8deg) scale(1.08)}92%{transform:rotate(7deg) scale(1.08)}}
-        .gmGlowCard{animation:gmGlowCard 1.1s ease-in-out infinite alternate}
+        .gmGlowCard::after{content:"";position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 3px ${C.signal}, 0 0 22px ${C.signal}aa;opacity:.35;animation:gmGlowCard 1.1s ease-in-out infinite alternate}
         .gmLift{animation:gmLift .55s ${MO.spring} both}@keyframes gmLift{from{transform:perspective(700px) rotateY(-28deg) translateY(16px) scale(.8);opacity:0}}
         .gmSold{animation:gmSold .6s ${MO.exit} forwards}@keyframes gmSold{30%{transform:scale(1.06) rotate(-3deg)}100%{transform:scale(.2) rotate(14deg) translateY(-30px);opacity:0}}
         .gmCoinUp{animation:gmCoinUp .62s ${MO.pop} forwards}@keyframes gmCoinUp{from{opacity:0;margin-top:10px}35%{opacity:1}to{opacity:1;margin-top:-46px}}
         .gmLvUp{animation:gmLvUp 1.8s ${MO.pop} forwards}@keyframes gmLvUp{0%{opacity:0;transform:translate(-50%,14px) scale(.85)}14%{opacity:1;transform:translate(-50%,0) scale(1.06)}22%{transform:translate(-50%,0) scale(1)}80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-16px)}}
         .gmFloat{animation:gmFloat .7s ${MO.pop} forwards}@keyframes gmFloat{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}25%{opacity:1;transform:translate(-50%,-6px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-30px) scale(1)}}
-        .gmAmb{animation:gmAmb 16s ease-in-out infinite alternate;will-change:transform}@keyframes gmAmb{from{transform:translate(-4%,-3%) rotate(0)}to{transform:translate(5%,4%) rotate(8deg)}}
+        .gmAmb{transform:translate(-4%,-3%)} /* 1.10.2: it drifted forever and made every frame of the game redraw the whole screen (most of the game's drawing work); now it stays put */
         .gmHint{animation:gmHint 2.2s ease-in-out infinite}@keyframes gmHint{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
         .gmMeterHit{animation:gmMeterHit .5s ${MO.spring}}@keyframes gmMeterHit{40%{transform:scale(1.07)}100%{transform:none}}
         .pullSpin{animation:pullSpin .8s linear infinite}@keyframes pullSpin{to{transform:rotate(360deg)}}
@@ -14791,7 +14794,7 @@ export default function App() {
         .gmFlash{animation:gmFlash .45s ease-out forwards;opacity:0}@keyframes gmFlash{0%{opacity:.55}100%{opacity:0}}
         .gmRise{animation:gmRise 1s ${MO.pop} forwards}@keyframes gmRise{0%{opacity:0;transform:translate(-50%,-30px) scale(.5)}35%{opacity:1;transform:translate(-50%,4px) scale(1.18)}60%{transform:translate(-50%,0) scale(1)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
         .gmBossPulse{animation:gmBossPulse 1.8s ease-in-out infinite}@keyframes gmBossPulse{50%{box-shadow:0 0 0 6px #ff6b6b22,0 0 24px #ff6b6baa}}
-        @keyframes gmGlowCard{from{box-shadow:0 0 0 2px ${C.signal}66, 0 0 10px ${C.signal}55}to{box-shadow:0 0 0 3px ${C.signal}, 0 0 22px ${C.signal}aa}}
+        @keyframes gmGlowCard{to{opacity:1}} /* 1.10.2: opacity only (it animated box-shadow, a repaint every frame) */
         @keyframes gmGlow{0%{transform:translateY(0)}40%{transform:translateY(-6px) scale(1.08)}100%{transform:none}}
         @media (prefers-reduced-motion: reduce){.gmDeal,.gmPop,.gmBump,.gmGlow,.gmLift,.gmBossPulse,.gmAmb,.gmHint,.gmFlash{animation:none}}
         @keyframes revDeal{from{transform:translateY(55vh) rotate(-18deg) scale(.6);opacity:0}to{transform:none;opacity:1}}

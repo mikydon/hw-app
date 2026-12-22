@@ -295,6 +295,7 @@ export default {
     "Zapísané: {name}. Ďalšia tehla v stene.",
   ],
   news1_10_2: [
+    "Muscle Deck beží plynulejšie, najmä s lesklými kartami ako Obsidián: stôl sa prekresľuje asi štyrikrát menej (lesk prebehne raz a oddýchne si, svetlo v pozadí sa už stále nehýbe).",
     "Ťuk na 🔥 alebo ⚡ hore otvorí profil s dlaždicou Séria alebo Level na očiach a na chvíľu rozžiarenou, aby si videl, prečo si tam.",
     "Rolovacie čísla: počítadlo opakovaní, séria a level hore a diamanty v obchode sa pri zmene pretočia ako počítadlo v aute (pohnú sa len cifry, ktoré sa menia).",
     "Hĺbka: čo je vpredu, je svetlejšie a vrhá tieň (obrazovka, nad ňou karty, potom zvonček, menu a lišty, navrchu okná a bubliny), takže vždy vidíš, čo leží nad čím.",

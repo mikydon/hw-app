@@ -295,6 +295,7 @@ export default {
     "Elmentve: {name}. Újabb tégla a falban.",
   ],
   news1_10_2: [
+    "A Muscle Deck gördülékenyebben fut, főleg fényes kártyákkal, mint az Obszidián: az asztal nagyjából négyszer kevesebbet rajzol (a csillogás egyszer végigfut és pihen, a háttérfény már nem mozog folyton).",
     "A fenti 🔥 vagy ⚡ megnyitja a profilt, a Sorozat vagy Szint csempe látható és egy pillanatra felragyog, hogy tudd, miért kerültél oda.",
     "Pörgő számok: az ismétlésszámláló, a sorozat és a szint fent, valamint a gyémántok a boltban kilométeróra-szerűen pörögnek változáskor (csak a változó számjegyek mozdulnak).",
     "Mélység: ami elöl van, világosabb és árnyékot vet (képernyő, fölötte kártyák, aztán a csengő, a menü és a sávok, legfelül az ablakok és buborékok), így mindig látod, mi van mi fölött.",

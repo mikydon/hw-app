@@ -295,6 +295,7 @@ export default {
     "Enregistré : {name}. Encore une brique dans le mur.",
   ],
   news1_10_2: [
+    "Muscle Deck est plus fluide, surtout avec des cartes brillantes comme Obsidienne : la table se redessine environ quatre fois moins (le reflet passe une fois puis se repose, la lumière du fond ne bouge plus sans arrêt).",
     "Un appui sur 🔥 ou ⚡ en haut ouvre ton profil avec la tuile Série ou Niveau visible et brillante un instant, pour que tu voies pourquoi tu y es.",
     "Chiffres qui défilent : le compteur de répétitions, la série et le niveau en haut et tes diamants dans la Boutique défilent comme un compteur kilométrique quand ils changent (seuls les chiffres modifiés bougent).",
     "Profondeur : ce qui est devant est plus clair et projette une ombre (écran, puis cartes, puis la cloche, le menu et les barres, tout en haut fenêtres et bulles), pour toujours voir ce qui est au-dessus de quoi.",

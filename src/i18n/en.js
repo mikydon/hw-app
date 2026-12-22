@@ -2006,6 +2006,7 @@ const en = {
     "Saved: {name}. Another brick in the wall.",
   ],
   news1_10_2: [
+    "Muscle Deck runs smoother, most with shiny card styles like Obsidian: the table draws about four times less (the shine sweeps once and rests, the background light no longer drifts all the time).",
     "A tap on 🔥 or ⚡ at the top opens your profile with the Streak or Level tile in view and glowing for a moment, so you see why you landed there.",
     "Rolling numbers: the rep counter, the streak and level at the top and your diamonds in the Shop roll like an odometer when they change (only the digits that change move).",
     "Depth: what is in front is lighter and casts a shadow (screen, then cards, then the bell, the menu and bars, then sheets and pop-ups on top), so you always see what lies over what.",

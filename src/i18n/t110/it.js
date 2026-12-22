@@ -295,6 +295,7 @@ export default {
     "Salvato: {name}. Un altro mattone nel muro.",
   ],
   news1_10_2: [
+    "Muscle Deck è più fluido, soprattutto con carte lucide come Ossidiana: il tavolo si ridisegna circa quattro volte meno (il riflesso passa una volta e si ferma, la luce di sfondo non si muove più di continuo).",
     "Un tocco su 🔥 o ⚡ in alto apre il profilo con il riquadro Serie o Livello in vista e illuminato per un attimo, così vedi perché sei lì.",
     "Numeri che scorrono: il contatore di ripetizioni, la serie e il livello in alto e i diamanti nel Negozio scorrono come un contachilometri quando cambiano (si muovono solo le cifre che cambiano).",
     "Profondità: ciò che sta davanti è più chiaro e proietta un'ombra (schermo, sopra le schede, poi campanella, menu e barre, in cima finestre e fumetti), così vedi sempre cosa sta sopra cosa.",

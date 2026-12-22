@@ -295,6 +295,7 @@ export default {
     "Gespeichert: {name}. Noch ein Stein in der Mauer.",
   ],
   news1_10_2: [
+    "Muscle Deck läuft flüssiger, vor allem mit glänzenden Karten wie Obsidian: der Tisch zeichnet etwa viermal weniger (der Glanz zieht einmal durch und ruht, das Hintergrundlicht bewegt sich nicht mehr ständig).",
     "Ein Tippen auf 🔥 oder ⚡ oben öffnet dein Profil mit der Serie- oder Level-Kachel im Blick, die kurz leuchtet, damit du siehst, warum du dort bist.",
     "Rollende Zahlen: Wiederholungszähler, Serie und Level oben und deine Diamanten im Shop rollen bei einer Änderung wie ein Kilometerzähler (nur die geänderten Ziffern bewegen sich).",
     "Tiefe: Was vorne liegt, ist heller und wirft einen Schatten (Bildschirm, darüber Karten, dann Glocke, Menü und Leisten, ganz oben Fenster und Pop-ups), so siehst du immer, was worüber liegt.",

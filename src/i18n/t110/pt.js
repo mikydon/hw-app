@@ -295,6 +295,7 @@ export default {
     "Salvo: {name}. Mais um tijolo no muro.",
   ],
   news1_10_2: [
+    "O Muscle Deck roda mais suave, principalmente com cartas brilhantes como Obsidiana: a mesa se redesenha cerca de quatro vezes menos (o brilho passa uma vez e descansa, a luz do fundo não fica mais se mexendo).",
     "Tocar em 🔥 ou ⚡ no topo abre seu perfil com o bloco Sequência ou Nível à vista e brilhando por um momento, para você ver por que chegou ali.",
     "Números que rolam: o contador de repetições, a sequência e o nível no topo e seus diamantes na Loja rolam como um hodômetro quando mudam (só os dígitos que mudam se movem).",
     "Profundidade: o que está na frente é mais claro e projeta sombra (tela, acima os cartões, depois o sino, o menu e as barras, no topo janelas e balões), então você sempre vê o que está sobre o quê.",
