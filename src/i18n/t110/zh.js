@@ -244,6 +244,7 @@ export default {
   ach: { duo: ["一起更强", "与好友 {x}"] },
   themes: { light: "浅色", auto: "自动" },
   looks: {
+    f_target: "靶心", f_bubble: "泡泡", f_sun: "太阳", f_chain: "锁链", f_stars: "星环", f_thorn: "荆棘", f_dna: "DNA", f_halo: "光环", b_mesh: "彩色网格", b_dots: "圆点", b_desert: "沙漠", b_peaks: "群峰", b_moon: "月光", b_cherry: "樱花", b_storm: "风暴", b_prism: "棱镜", t_athlete: "运动达人", t_focus: "专注", t_daily: "每一天", t_rocket: "火箭", t_warrior: "战士", t_core: "钢铁核心", t_ninja: "忍者", t_spartan: "斯巴达", t_pushpro: "俯卧撑高手", t_phoenix: "凤凰", n_lime: "青柠", n_rose: "玫瑰", n_ocean: "海洋", n_retro: "复古", n_lava: "熔岩", n_toxic: "剧毒", n_holo: "全息", fx_bokeh: "光斑", fx_clouds: "云朵", fx_rings: "涟漪", fx_comet: "彗星", fx_shine: "金色光芒", c_paper: "牛皮纸", c_ocean: "海洋", c_sakura: "樱花", c_retro: "复古", c_emerald: "翡翠", c_galaxy: "银河",
     c_night: "夜色", c_mint: "薄荷", c_carbon: "碳纤维", c_marble: "大理石", c_gold: "黄金", c_neon: "霓虹", c_holo: "全息", c_obsidian: "黑曜石",
     fx_rain: "雨", fx_bubbles: "汽水", fx_hearts: "爱心", fx_fireflies: "萤火虫", fx_stars: "流星",
     f_ring2: "双环", f_dash: "虚线环", f_gear: "齿轮", f_petal: "花朵", f_ice: "冰冠", f_orbit: "轨道", f_rainbow: "彩虹环",
@@ -295,6 +296,7 @@ export default {
     "已记录：{name}。又一块砖砌进了墙。",
   ],
   news1_10_2: [
+    "商店新增 44 款外观：8 个头像框（光环、DNA、太阳…）、8 个横幅（风暴、月光、樱花…）、10 个称号（凤凰、斯巴达、忍者…）、7 个名字特效（熔岩、全息、剧毒…）、5 个资料特效（彗星、光斑、金色光芒…）和 6 种卡牌样式（银河、翡翠、樱花…）。商店现在每周展示 9 款外观，而不是 6 款。",
     "Muscle Deck 运行更流畅，尤其是黑曜石这类闪亮卡牌：牌桌的重绘约减少到四分之一（光泽扫过一次后会停一停，背景光也不再一直移动）。",
     "点顶部的 🔥 或 ⚡ 会打开个人资料，连续天数或等级卡片出现在眼前并短暂发光，让你知道为什么来到这里。",
     "滚动数字：次数计数器、顶部的连续天数和等级，以及商店里的钻石，变化时会像里程表一样滚动（只有变化的数字会动）。",

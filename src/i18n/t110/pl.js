@@ -244,6 +244,7 @@ export default {
   ach: { duo: ["Razem raźniej", "{x} ze znajomym"] },
   themes: { light: "Jasny", auto: "Automatyczny" },
   looks: {
+    f_target: "Tarcza", f_bubble: "Bąbelki", f_sun: "Słońce", f_chain: "Łańcuch", f_stars: "Gwiezdny krąg", f_thorn: "Ciernie", f_dna: "DNA", f_halo: "Aureola", b_mesh: "Kolorowa siatka", b_dots: "Kropki", b_desert: "Pustynia", b_peaks: "Szczyty", b_moon: "Blask księżyca", b_cherry: "Sakura", b_storm: "Burza", b_prism: "Pryzmat", t_athlete: "Sportowiec", t_focus: "Skupiony", t_daily: "Codziennie", t_rocket: "Rakieta", t_warrior: "Wojownik", t_core: "Stalowy brzuch", t_ninja: "Ninja", t_spartan: "Spartanin", t_pushpro: "Mistrz pompek", t_phoenix: "Feniks", n_lime: "Limonka", n_rose: "Róża", n_ocean: "Ocean", n_retro: "Retro", n_lava: "Lawa", n_toxic: "Toksyczny", n_holo: "Holo", fx_bokeh: "Bokeh", fx_clouds: "Chmury", fx_rings: "Kręgi na wodzie", fx_comet: "Komety", fx_shine: "Złoty blask", c_paper: "Papier kraft", c_ocean: "Ocean", c_sakura: "Sakura", c_retro: "Retro", c_emerald: "Szmaragd", c_galaxy: "Galaktyka",
     c_night: "Noc", c_mint: "Mięta", c_carbon: "Karbon", c_marble: "Marmur", c_gold: "Złoto", c_neon: "Neon", c_holo: "Hologram", c_obsidian: "Obsydian",
     fx_rain: "Deszcz", fx_bubbles: "Oranżada", fx_hearts: "Serduszka", fx_fireflies: "Świetliki", fx_stars: "Spadające gwiazdy",
     f_ring2: "Podwójny pierścień", f_dash: "Kreskowany pierścień", f_gear: "Zębatka", f_petal: "Kwiat", f_ice: "Lodowa korona", f_orbit: "Orbita", f_rainbow: "Tęczowy pierścień",
@@ -295,6 +296,7 @@ export default {
     "Zapisane: {name}. Kolejna cegła w murze.",
   ],
   news1_10_2: [
+    "44 nowe wyglądy w sklepie: 8 ramek (Aureola, DNA, Słońce…), 8 banerów (Burza, Blask księżyca, Sakura…), 10 tytułów (Feniks, Spartanin, Ninja…), 7 efektów imienia (Lawa, Holo, Toksyczny…), 5 efektów profilu (Komety, Bokeh, Złoty blask…) i 6 stylów kart (Galaktyka, Szmaragd, Sakura…). Sklep pokazuje teraz 9 wyglądów tygodniowo zamiast 6.",
     "Muscle Deck działa płynniej, zwłaszcza z błyszczącymi kartami jak Obsydian: stół rysuje się mniej więcej cztery razy rzadziej (połysk przechodzi raz i odpoczywa, światło w tle już się ciągle nie rusza).",
     "Dotknięcie 🔥 lub ⚡ u góry otwiera profil z kafelkiem Seria lub Poziom na widoku, na chwilę podświetlonym, żeby było jasne, czemu tam trafiłeś.",
     "Przewijane liczby: licznik powtórzeń, seria i poziom u góry oraz diamenty w sklepie przewijają się przy zmianie jak licznik w aucie (ruszają się tylko zmienione cyfry).",

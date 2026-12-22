@@ -244,6 +244,7 @@ export default {
   ach: { duo: ["2人ならもっと強い", "友だちと{x}"] },
   themes: { light: "ライト", auto: "自動" },
   looks: {
+    f_target: "ターゲット", f_bubble: "バブル", f_sun: "太陽", f_chain: "チェーン", f_stars: "星の輪", f_thorn: "いばら", f_dna: "DNA", f_halo: "光輪", b_mesh: "カラーメッシュ", b_dots: "ドット", b_desert: "砂漠", b_peaks: "山頂", b_moon: "月明かり", b_cherry: "桜", b_storm: "嵐", b_prism: "プリズム", t_athlete: "アスリート", t_focus: "集中", t_daily: "毎日", t_rocket: "ロケット", t_warrior: "戦士", t_core: "鋼の体幹", t_ninja: "忍者", t_spartan: "スパルタン", t_pushpro: "腕立てプロ", t_phoenix: "フェニックス", n_lime: "ライム", n_rose: "ローズ", n_ocean: "オーシャン", n_retro: "レトロ", n_lava: "溶岩", n_toxic: "トキシック", n_holo: "ホロ", fx_bokeh: "ボケ", fx_clouds: "雲", fx_rings: "波紋", fx_comet: "彗星", fx_shine: "金の輝き", c_paper: "クラフト紙", c_ocean: "オーシャン", c_sakura: "桜", c_retro: "レトロ", c_emerald: "エメラルド", c_galaxy: "銀河",
     c_night: "ナイト", c_mint: "ミント", c_carbon: "カーボン", c_marble: "マーブル", c_gold: "ゴールド", c_neon: "ネオン", c_holo: "ホログラム", c_obsidian: "オブシディアン",
     fx_rain: "雨", fx_bubbles: "ソーダ", fx_hearts: "ハート", fx_fireflies: "ホタル", fx_stars: "流れ星",
     f_ring2: "ダブルリング", f_dash: "破線リング", f_gear: "歯車", f_petal: "花", f_ice: "氷の冠", f_orbit: "軌道", f_rainbow: "虹のリング",
@@ -295,6 +296,7 @@ export default {
     "記録しました：{name}。壁にまたひとつレンガが積まれた。",
   ],
   news1_10_2: [
+    "ショップに44の新しい見た目：フレーム8種（光輪、DNA、太陽…）、バナー8種（嵐、月明かり、桜…）、称号10種（フェニックス、スパルタン、忍者…）、名前エフェクト7種（溶岩、ホロ、トキシック…）、プロフィールエフェクト5種（彗星、ボケ、金の輝き…）、カードスタイル6種（銀河、エメラルド、桜…）。ショップは毎週6つではなく9つ並びます。",
     "Muscle Deck がなめらかに。特にオブシディアンのような光るカードで効果大：テーブルの描画が約4分の1に（光沢は一度流れて休み、背景の光はもう動き続けません）。",
     "上の 🔥 か ⚡ をタップすると、プロフィールで連続記録またはレベルのタイルが表示され、少し光ります。なぜそこに来たのかがわかります。",
     "回転する数字：回数カウンター、上部の連続記録とレベル、ショップのダイヤが、変わるときに走行距離計のように回転します（変わる桁だけが動きます）。",

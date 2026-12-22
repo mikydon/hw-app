@@ -46,6 +46,19 @@ export const LOOKS = {
   // 1.10.0 (Michael, Nov 15): card styles for Muscle Deck (Runs and Ranked; the other player sees yours). Only looks.
   c_night: { kind: "card", r: 0 }, c_mint: { kind: "card", r: 0 }, c_carbon: { kind: "card", r: 1 }, c_marble: { kind: "card", r: 1 },
   c_gold: { kind: "card", r: 2 }, c_neon: { kind: "card", r: 2 }, c_holo: { kind: "card", r: 3 }, c_obsidian: { kind: "card", r: 3, won: "deck" },
+  // 1.10.2 (Michael, Dec 21: "many more things in the shop"): 44 more, all sold
+  f_target: { kind: "frame", r: 0 }, f_bubble: { kind: "frame", r: 0 }, f_sun: { kind: "frame", r: 1 }, f_chain: { kind: "frame", r: 1 },
+  f_stars: { kind: "frame", r: 1 }, f_thorn: { kind: "frame", r: 2 }, f_dna: { kind: "frame", r: 2 }, f_halo: { kind: "frame", r: 3 },
+  b_mesh: { kind: "bg", r: 0 }, b_dots: { kind: "bg", r: 0 }, b_desert: { kind: "bg", r: 1 }, b_peaks: { kind: "bg", r: 1 },
+  b_moon: { kind: "bg", r: 1 }, b_cherry: { kind: "bg", r: 2 }, b_storm: { kind: "bg", r: 2 }, b_prism: { kind: "bg", r: 3 },
+  t_athlete: { kind: "title", r: 0 }, t_focus: { kind: "title", r: 0 }, t_daily: { kind: "title", r: 0 }, t_rocket: { kind: "title", r: 1 },
+  t_warrior: { kind: "title", r: 1 }, t_core: { kind: "title", r: 1 }, t_ninja: { kind: "title", r: 2 }, t_spartan: { kind: "title", r: 2 },
+  t_pushpro: { kind: "title", r: 2 }, t_phoenix: { kind: "title", r: 3 },
+  n_lime: { kind: "name", r: 0 }, n_rose: { kind: "name", r: 0 }, n_ocean: { kind: "name", r: 1 }, n_retro: { kind: "name", r: 1 },
+  n_lava: { kind: "name", r: 2 }, n_toxic: { kind: "name", r: 2 }, n_holo: { kind: "name", r: 3 },
+  fx_bokeh: { kind: "fx", r: 1 }, fx_clouds: { kind: "fx", r: 1 }, fx_rings: { kind: "fx", r: 2 }, fx_comet: { kind: "fx", r: 2 }, fx_shine: { kind: "fx", r: 3 },
+  c_paper: { kind: "card", r: 0 }, c_ocean: { kind: "card", r: 0 }, c_sakura: { kind: "card", r: 1 }, c_retro: { kind: "card", r: 1 },
+  c_emerald: { kind: "card", r: 2 }, c_galaxy: { kind: "card", r: 3 },
 };
 export const LOOK_IDS = Object.keys(LOOKS);
 export const LOOK_KINDS = ["frame", "bg", "title", "name", "fx", "card"];
@@ -146,7 +159,7 @@ export function buy(profile, bal, what, now = Date.now()) {
 // now, we have few", then "every Friday"): 6 of the looks for sale, fixed by the week's key (App.jsx shopDay = the
 // latest Friday), the same on every device. Bought ones stay
 // in the list (shown as owned), so a purchase never reshuffles it.
-export const DAILY_N = 6;
+export const DAILY_N = 9; // 1.10.2: 9 a week (was 6; 120 looks for sale now)
 export function shopLooks(week) {
   const r = rng("shop", week), list = LOOK_IDS.filter(id => !LOOKS[id].won);
   const out = [];

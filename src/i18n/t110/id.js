@@ -244,6 +244,7 @@ export default {
   ach: { duo: ["Lebih baik berdua", "{x} dengan teman"] },
   themes: { light: "Terang", auto: "Otomatis" },
   looks: {
+    f_target: "Sasaran", f_bubble: "Gelembung", f_sun: "Matahari", f_chain: "Rantai", f_stars: "Cincin bintang", f_thorn: "Duri", f_dna: "DNA", f_halo: "Lingkaran cahaya", b_mesh: "Jaring warna", b_dots: "Titik", b_desert: "Gurun", b_peaks: "Puncak", b_moon: "Cahaya bulan", b_cherry: "Bunga sakura", b_storm: "Badai", b_prism: "Prisma", t_athlete: "Atlet", t_focus: "Fokus", t_daily: "Setiap hari", t_rocket: "Roket", t_warrior: "Pejuang", t_core: "Inti baja", t_ninja: "Ninja", t_spartan: "Sparta", t_pushpro: "Jago push-up", t_phoenix: "Phoenix", n_lime: "Limau", n_rose: "Mawar", n_ocean: "Samudra", n_retro: "Retro", n_lava: "Lava", n_toxic: "Toksik", n_holo: "Holo", fx_bokeh: "Bokeh", fx_clouds: "Awan", fx_rings: "Riak", fx_comet: "Komet", fx_shine: "Kilau emas", c_paper: "Kertas kraft", c_ocean: "Samudra", c_sakura: "Sakura", c_retro: "Retro", c_emerald: "Zamrud", c_galaxy: "Galaksi",
     c_night: "Malam", c_mint: "Mint", c_carbon: "Karbon", c_marble: "Marmer", c_gold: "Emas", c_neon: "Neon", c_holo: "Hologram", c_obsidian: "Obsidian",
     fx_rain: "Hujan", fx_bubbles: "Soda", fx_hearts: "Hati", fx_fireflies: "Kunang-kunang", fx_stars: "Bintang jatuh",
     f_ring2: "Cincin ganda", f_dash: "Cincin putus-putus", f_gear: "Roda gigi", f_petal: "Bunga", f_ice: "Mahkota es", f_orbit: "Orbit", f_rainbow: "Cincin pelangi",
@@ -295,6 +296,7 @@ export default {
     "Tersimpan: {name}. Satu bata lagi di dinding.",
   ],
   news1_10_2: [
+    "44 tampilan baru di Toko: 8 bingkai (Lingkaran cahaya, DNA, Matahari…), 8 banner (Badai, Cahaya bulan, Bunga sakura…), 10 gelar (Phoenix, Sparta, Ninja…), 7 efek nama (Lava, Holo, Toksik…), 5 efek profil (Komet, Bokeh, Kilau emas…) dan 6 gaya kartu (Galaksi, Zamrud, Sakura…). Toko kini menampilkan 9 tampilan per minggu, bukan 6.",
     "Muscle Deck berjalan lebih mulus, terutama dengan kartu mengilap seperti Obsidian: meja digambar ulang sekitar empat kali lebih sedikit (kilau lewat sekali lalu berhenti, cahaya latar tidak terus bergerak).",
     "Ketuk 🔥 atau ⚡ di atas untuk membuka profil dengan ubin Streak atau Level terlihat dan menyala sebentar, jadi kamu tahu kenapa sampai di sana.",
     "Angka bergulir: penghitung repetisi, streak dan level di atas, serta berlianmu di Toko bergulir seperti odometer saat berubah (hanya digit yang berubah yang bergerak).",

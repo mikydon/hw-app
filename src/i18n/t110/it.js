@@ -244,6 +244,7 @@ export default {
   ach: { duo: ["Meglio in due", "{x} con un amico"] },
   themes: { light: "Chiaro", auto: "Automatico" },
   looks: {
+    f_target: "Bersaglio", f_bubble: "Bolle", f_sun: "Sole", f_chain: "Catena", f_stars: "Anello di stelle", f_thorn: "Spine", f_dna: "DNA", f_halo: "Aureola", b_mesh: "Rete di colori", b_dots: "Pois", b_desert: "Deserto", b_peaks: "Vette", b_moon: "Chiaro di luna", b_cherry: "Fiore di ciliegio", b_storm: "Tempesta", b_prism: "Prisma", t_athlete: "Atleta", t_focus: "Concentrato", t_daily: "Ogni giorno", t_rocket: "Razzo", t_warrior: "Guerriero", t_core: "Core d'acciaio", t_ninja: "Ninja", t_spartan: "Spartano", t_pushpro: "Pro dei piegamenti", t_phoenix: "Fenice", n_lime: "Lime", n_rose: "Rosa", n_ocean: "Oceano", n_retro: "Retrò", n_lava: "Lava", n_toxic: "Tossico", n_holo: "Holo", fx_bokeh: "Bokeh", fx_clouds: "Nuvole", fx_rings: "Onde", fx_comet: "Comete", fx_shine: "Bagliore dorato", c_paper: "Carta kraft", c_ocean: "Oceano", c_sakura: "Sakura", c_retro: "Retrò", c_emerald: "Smeraldo", c_galaxy: "Galassia",
     c_night: "Notte", c_mint: "Menta", c_carbon: "Carbonio", c_marble: "Marmo", c_gold: "Oro", c_neon: "Neon", c_holo: "Ologramma", c_obsidian: "Ossidiana",
     fx_rain: "Pioggia", fx_bubbles: "Bibita", fx_hearts: "Cuori", fx_fireflies: "Lucciole", fx_stars: "Stelle cadenti",
     f_ring2: "Doppio anello", f_dash: "Anello tratteggiato", f_gear: "Ingranaggio", f_petal: "Fiore", f_ice: "Corona di ghiaccio", f_orbit: "Orbita", f_rainbow: "Anello arcobaleno",
@@ -295,6 +296,7 @@ export default {
     "Salvato: {name}. Un altro mattone nel muro.",
   ],
   news1_10_2: [
+    "44 nuovi look nel Negozio: 8 cornici (Aureola, DNA, Sole…), 8 banner (Tempesta, Chiaro di luna, Fiore di ciliegio…), 10 titoli (Fenice, Spartano, Ninja…), 7 effetti del nome (Lava, Holo, Tossico…), 5 effetti del profilo (Comete, Bokeh, Bagliore dorato…) e 6 stili di carte (Galassia, Smeraldo, Sakura…). Il Negozio ora mostra 9 look a settimana invece di 6.",
     "Muscle Deck è più fluido, soprattutto con carte lucide come Ossidiana: il tavolo si ridisegna circa quattro volte meno (il riflesso passa una volta e si ferma, la luce di sfondo non si muove più di continuo).",
     "Un tocco su 🔥 o ⚡ in alto apre il profilo con il riquadro Serie o Livello in vista e illuminato per un attimo, così vedi perché sei lì.",
     "Numeri che scorrono: il contatore di ripetizioni, la serie e il livello in alto e i diamanti nel Negozio scorrono come un contachilometri quando cambiano (si muovono solo le cifre che cambiano).",

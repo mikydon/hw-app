@@ -244,6 +244,7 @@ export default {
   ach: { duo: ["Lepšie vo dvojici", "{x} s kamarátom"] },
   themes: { light: "Svetlá", auto: "Automatická" },
   looks: {
+    f_target: "Terč", f_bubble: "Bublinky", f_sun: "Slnko", f_chain: "Reťaz", f_stars: "Hviezdny kruh", f_thorn: "Tŕne", f_dna: "DNA", f_halo: "Svätožiara", b_mesh: "Farebná sieť", b_dots: "Bodky", b_desert: "Púšť", b_peaks: "Štíty", b_moon: "Mesačný svit", b_cherry: "Sakura", b_storm: "Búrka", b_prism: "Hranol", t_athlete: "Športovec", t_focus: "Sústredený", t_daily: "Každý deň", t_rocket: "Raketa", t_warrior: "Bojovník", t_core: "Oceľový stred", t_ninja: "Ninja", t_spartan: "Sparťan", t_pushpro: "Kľukový profík", t_phoenix: "Fénix", n_lime: "Limetka", n_rose: "Ruža", n_ocean: "Oceán", n_retro: "Retro", n_lava: "Láva", n_toxic: "Toxický", n_holo: "Holo", fx_bokeh: "Bokeh", fx_clouds: "Oblaky", fx_rings: "Kruhy na vode", fx_comet: "Kométy", fx_shine: "Zlatý lesk", c_paper: "Kraftový papier", c_ocean: "Oceán", c_sakura: "Sakura", c_retro: "Retro", c_emerald: "Smaragd", c_galaxy: "Galaxia",
     c_night: "Noc", c_mint: "Mäta", c_carbon: "Karbón", c_marble: "Mramor", c_gold: "Zlato", c_neon: "Neón", c_holo: "Hologram", c_obsidian: "Obsidián",
     fx_rain: "Dážď", fx_bubbles: "Sóda", fx_hearts: "Srdiečka", fx_fireflies: "Svätojánske mušky", fx_stars: "Padajúce hviezdy",
     f_ring2: "Dvojitý kruh", f_dash: "Čiarkovaný kruh", f_gear: "Ozubené koleso", f_petal: "Kvet", f_ice: "Ľadová koruna", f_orbit: "Obežná dráha", f_rainbow: "Dúhový kruh",
@@ -295,6 +296,7 @@ export default {
     "Zapísané: {name}. Ďalšia tehla v stene.",
   ],
   news1_10_2: [
+    "44 nových vzhľadov v obchode: 8 rámikov (Svätožiara, DNA, Slnko…), 8 bannerov (Búrka, Mesačný svit, Sakura…), 10 titulov (Fénix, Sparťan, Ninja…), 7 efektov mena (Láva, Holo, Toxický…), 5 efektov profilu (Kométy, Bokeh, Zlatý lesk…) a 6 štýlov kariet (Galaxia, Smaragd, Sakura…). Obchod teraz ukazuje 9 vzhľadov týždenne namiesto 6.",
     "Muscle Deck beží plynulejšie, najmä s lesklými kartami ako Obsidián: stôl sa prekresľuje asi štyrikrát menej (lesk prebehne raz a oddýchne si, svetlo v pozadí sa už stále nehýbe).",
     "Ťuk na 🔥 alebo ⚡ hore otvorí profil s dlaždicou Séria alebo Level na očiach a na chvíľu rozžiarenou, aby si videl, prečo si tam.",
     "Rolovacie čísla: počítadlo opakovaní, séria a level hore a diamanty v obchode sa pri zmene pretočia ako počítadlo v aute (pohnú sa len cifry, ktoré sa menia).",

@@ -244,6 +244,7 @@ export default {
   ach: { duo: ["Gemeinsam stärker", "{x} mit einem Freund"] },
   themes: { light: "Hell", auto: "Automatisch" },
   looks: {
+    f_target: "Zielscheibe", f_bubble: "Blasen", f_sun: "Sonne", f_chain: "Kette", f_stars: "Sternenkranz", f_thorn: "Dornen", f_dna: "DNA", f_halo: "Heiligenschein", b_mesh: "Farbnetz", b_dots: "Punkte", b_desert: "Wüste", b_peaks: "Gipfel", b_moon: "Mondschein", b_cherry: "Kirschblüte", b_storm: "Sturm", b_prism: "Prisma", t_athlete: "Athlet", t_focus: "Fokussiert", t_daily: "Jeden Tag", t_rocket: "Rakete", t_warrior: "Krieger", t_core: "Stahlkern", t_ninja: "Ninja", t_spartan: "Spartaner", t_pushpro: "Liegestütz-Profi", t_phoenix: "Phönix", n_lime: "Limette", n_rose: "Rose", n_ocean: "Ozean", n_retro: "Retro", n_lava: "Lava", n_toxic: "Toxisch", n_holo: "Holo", fx_bokeh: "Bokeh", fx_clouds: "Wolken", fx_rings: "Wellenringe", fx_comet: "Kometen", fx_shine: "Goldglanz", c_paper: "Packpapier", c_ocean: "Ozean", c_sakura: "Sakura", c_retro: "Retro", c_emerald: "Smaragd", c_galaxy: "Galaxie",
     c_night: "Nacht", c_mint: "Minze", c_carbon: "Carbon", c_marble: "Marmor", c_gold: "Gold", c_neon: "Neon", c_holo: "Hologramm", c_obsidian: "Obsidian",
     fx_rain: "Regen", fx_bubbles: "Limo", fx_hearts: "Herzen", fx_fireflies: "Glühwürmchen", fx_stars: "Sternschnuppen",
     f_ring2: "Doppelring", f_dash: "Strichring", f_gear: "Zahnrad", f_petal: "Blüte", f_ice: "Eiskrone", f_orbit: "Umlaufbahn", f_rainbow: "Regenbogenring",
@@ -295,6 +296,7 @@ export default {
     "Gespeichert: {name}. Noch ein Stein in der Mauer.",
   ],
   news1_10_2: [
+    "44 neue Looks im Shop: 8 Rahmen (Heiligenschein, DNA, Sonne…), 8 Banner (Sturm, Mondschein, Kirschblüte…), 10 Titel (Phönix, Spartaner, Ninja…), 7 Namenseffekte (Lava, Holo, Toxisch…), 5 Profileffekte (Kometen, Bokeh, Goldglanz…) und 6 Kartenstile (Galaxie, Smaragd, Sakura…). Der Shop zeigt jetzt 9 Looks pro Woche statt 6.",
     "Muscle Deck läuft flüssiger, vor allem mit glänzenden Karten wie Obsidian: der Tisch zeichnet etwa viermal weniger (der Glanz zieht einmal durch und ruht, das Hintergrundlicht bewegt sich nicht mehr ständig).",
     "Ein Tippen auf 🔥 oder ⚡ oben öffnet dein Profil mit der Serie- oder Level-Kachel im Blick, die kurz leuchtet, damit du siehst, warum du dort bist.",
     "Rollende Zahlen: Wiederholungszähler, Serie und Level oben und deine Diamanten im Shop rollen bei einer Änderung wie ein Kilometerzähler (nur die geänderten Ziffern bewegen sich).",

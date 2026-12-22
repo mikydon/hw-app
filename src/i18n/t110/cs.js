@@ -244,6 +244,7 @@ export default {
   ach: { duo: ["Ve dvou se to lépe táhne", "{x} s kamarádem"] },
   themes: { light: "Světlý", auto: "Automatický" },
   looks: {
+    f_target: "Terč", f_bubble: "Bublinky", f_sun: "Slunce", f_chain: "Řetěz", f_stars: "Hvězdný kruh", f_thorn: "Trny", f_dna: "DNA", f_halo: "Svatozář", b_mesh: "Barevná síť", b_dots: "Puntíky", b_desert: "Poušť", b_peaks: "Štíty", b_moon: "Měsíční svit", b_cherry: "Sakura", b_storm: "Bouřka", b_prism: "Hranol", t_athlete: "Sportovec", t_focus: "Soustředěný", t_daily: "Každý den", t_rocket: "Raketa", t_warrior: "Bojovník", t_core: "Ocelový střed", t_ninja: "Ninja", t_spartan: "Sparťan", t_pushpro: "Klikový profík", t_phoenix: "Fénix", n_lime: "Limetka", n_rose: "Růže", n_ocean: "Oceán", n_retro: "Retro", n_lava: "Láva", n_toxic: "Toxický", n_holo: "Holo", fx_bokeh: "Bokeh", fx_clouds: "Mraky", fx_rings: "Kruhy na vodě", fx_comet: "Komety", fx_shine: "Zlatý lesk", c_paper: "Kraftový papír", c_ocean: "Oceán", c_sakura: "Sakura", c_retro: "Retro", c_emerald: "Smaragd", c_galaxy: "Galaxie",
     c_night: "Noc", c_mint: "Máta", c_carbon: "Karbon", c_marble: "Mramor", c_gold: "Zlato", c_neon: "Neon", c_holo: "Hologram", c_obsidian: "Obsidián",
     fx_rain: "Déšť", fx_bubbles: "Limonáda", fx_hearts: "Srdíčka", fx_fireflies: "Světlušky", fx_stars: "Padající hvězdy",
     f_ring2: "Dvojitý kruh", f_dash: "Čárkovaný kruh", f_gear: "Ozubené kolo", f_petal: "Květ", f_ice: "Ledová koruna", f_orbit: "Oběžná dráha", f_rainbow: "Duhový kruh",
@@ -295,6 +296,7 @@ export default {
     "Zapsáno: {name}. Další cihla ve zdi.",
   ],
   news1_10_2: [
+    "44 nových vzhledů v obchodě: 8 rámečků (Svatozář, DNA, Slunce…), 8 bannerů (Bouřka, Měsíční svit, Sakura…), 10 titulů (Fénix, Sparťan, Ninja…), 7 efektů jména (Láva, Holo, Toxický…), 5 efektů profilu (Komety, Bokeh, Zlatý lesk…) a 6 stylů karet (Galaxie, Smaragd, Sakura…). Obchod teď ukazuje 9 vzhledů týdně místo 6.",
     "Muscle Deck běží plynuleji, hlavně s lesklými kartami jako Obsidián: stůl se překresluje asi čtyřikrát méně (lesk přeběhne jednou a odpočine si, světlo v pozadí se už pořád nehýbe).",
     "Klepnutí na 🔥 nebo ⚡ nahoře otevře profil s dlaždicí Série nebo Level na očích a na chvíli rozzářenou, abys viděl, proč jsi tam.",
     "Rolovací čísla: počítadlo opakování, série a level nahoře a diamanty v obchodě se při změně přetočí jako tachometr (pohnou se jen číslice, které se mění).",

@@ -244,6 +244,7 @@ export default {
   ach: { duo: ["Mejor juntos", "{x} con un amigo"] },
   themes: { light: "Claro", auto: "Automático" },
   looks: {
+    f_target: "Diana", f_bubble: "Burbujas", f_sun: "Sol", f_chain: "Cadena", f_stars: "Anillo de estrellas", f_thorn: "Espinas", f_dna: "ADN", f_halo: "Aureola", b_mesh: "Malla de color", b_dots: "Puntos", b_desert: "Desierto", b_peaks: "Cumbres", b_moon: "Luz de luna", b_cherry: "Flor de cerezo", b_storm: "Tormenta", b_prism: "Prisma", t_athlete: "Atleta", t_focus: "Enfocado", t_daily: "Cada día", t_rocket: "Cohete", t_warrior: "Guerrero", t_core: "Núcleo de acero", t_ninja: "Ninja", t_spartan: "Espartano", t_pushpro: "Pro de flexiones", t_phoenix: "Fénix", n_lime: "Lima", n_rose: "Rosa", n_ocean: "Océano", n_retro: "Retro", n_lava: "Lava", n_toxic: "Tóxico", n_holo: "Holo", fx_bokeh: "Bokeh", fx_clouds: "Nubes", fx_rings: "Ondas", fx_comet: "Cometas", fx_shine: "Brillo dorado", c_paper: "Papel kraft", c_ocean: "Océano", c_sakura: "Sakura", c_retro: "Retro", c_emerald: "Esmeralda", c_galaxy: "Galaxia",
     c_night: "Noche", c_mint: "Menta", c_carbon: "Carbono", c_marble: "Mármol", c_gold: "Oro", c_neon: "Neón", c_holo: "Holograma", c_obsidian: "Obsidiana",
     fx_rain: "Lluvia", fx_bubbles: "Refresco", fx_hearts: "Corazones", fx_fireflies: "Luciérnagas", fx_stars: "Estrellas fugaces",
     f_ring2: "Anillo doble", f_dash: "Anillo discontinuo", f_gear: "Engranaje", f_petal: "Flor", f_ice: "Corona de hielo", f_orbit: "Órbita", f_rainbow: "Anillo arcoíris",
@@ -295,6 +296,7 @@ export default {
     "Guardado: {name}. Otro ladrillo en el muro.",
   ],
   news1_10_2: [
+    "44 estilos nuevos en la Tienda: 8 marcos (Aureola, ADN, Sol…), 8 banners (Tormenta, Luz de luna, Flor de cerezo…), 10 títulos (Fénix, Espartano, Ninja…), 7 efectos de nombre (Lava, Holo, Tóxico…), 5 efectos de perfil (Cometas, Bokeh, Brillo dorado…) y 6 estilos de cartas (Galaxia, Esmeralda, Sakura…). La Tienda muestra ahora 9 estilos por semana en vez de 6.",
     "Muscle Deck va más fluido, sobre todo con cartas brillantes como Obsidiana: la mesa se redibuja unas cuatro veces menos (el brillo pasa una vez y descansa, la luz del fondo ya no se mueve todo el rato).",
     "Tocar 🔥 o ⚡ arriba abre tu perfil con la ficha de Racha o Nivel a la vista y brillando un momento, para que veas por qué llegaste ahí.",
     "Números rodantes: el contador de repeticiones, la racha y el nivel arriba y tus diamantes en la Tienda ruedan como un cuentakilómetros al cambiar (solo se mueven las cifras que cambian).",

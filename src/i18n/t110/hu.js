@@ -244,6 +244,7 @@ export default {
   ach: { duo: ["Együtt jobb", "{x} egy baráttal"] },
   themes: { light: "Világos", auto: "Automatikus" },
   looks: {
+    f_target: "Céltábla", f_bubble: "Buborékok", f_sun: "Nap", f_chain: "Lánc", f_stars: "Csillaggyűrű", f_thorn: "Tüskék", f_dna: "DNS", f_halo: "Glória", b_mesh: "Színháló", b_dots: "Pöttyök", b_desert: "Sivatag", b_peaks: "Csúcsok", b_moon: "Holdfény", b_cherry: "Cseresznyevirág", b_storm: "Vihar", b_prism: "Prizma", t_athlete: "Sportoló", t_focus: "Fókuszált", t_daily: "Minden nap", t_rocket: "Rakéta", t_warrior: "Harcos", t_core: "Acélközép", t_ninja: "Nindzsa", t_spartan: "Spártai", t_pushpro: "Fekvőtámasz-profi", t_phoenix: "Főnix", n_lime: "Lime", n_rose: "Rózsa", n_ocean: "Óceán", n_retro: "Retró", n_lava: "Láva", n_toxic: "Mérgező", n_holo: "Holo", fx_bokeh: "Bokeh", fx_clouds: "Felhők", fx_rings: "Gyűrűk a vízen", fx_comet: "Üstökösök", fx_shine: "Arany ragyogás", c_paper: "Kraftpapír", c_ocean: "Óceán", c_sakura: "Szakura", c_retro: "Retró", c_emerald: "Smaragd", c_galaxy: "Galaxis",
     c_night: "Éjszaka", c_mint: "Menta", c_carbon: "Karbon", c_marble: "Márvány", c_gold: "Arany", c_neon: "Neon", c_holo: "Hologram", c_obsidian: "Obszidián",
     fx_rain: "Eső", fx_bubbles: "Szóda", fx_hearts: "Szívecskék", fx_fireflies: "Szentjánosbogarak", fx_stars: "Hullócsillagok",
     f_ring2: "Dupla gyűrű", f_dash: "Szaggatott gyűrű", f_gear: "Fogaskerék", f_petal: "Virág", f_ice: "Jégkorona", f_orbit: "Pálya", f_rainbow: "Szivárványgyűrű",
@@ -295,6 +296,7 @@ export default {
     "Elmentve: {name}. Újabb tégla a falban.",
   ],
   news1_10_2: [
+    "44 új kinézet a boltban: 8 keret (Glória, DNS, Nap…), 8 banner (Vihar, Holdfény, Cseresznyevirág…), 10 cím (Főnix, Spártai, Nindzsa…), 7 névhatás (Láva, Holo, Mérgező…), 5 profilhatás (Üstökösök, Bokeh, Arany ragyogás…) és 6 kártyastílus (Galaxis, Smaragd, Szakura…). A bolt mostantól hetente 9 kinézetet mutat 6 helyett.",
     "A Muscle Deck gördülékenyebben fut, főleg fényes kártyákkal, mint az Obszidián: az asztal nagyjából négyszer kevesebbet rajzol (a csillogás egyszer végigfut és pihen, a háttérfény már nem mozog folyton).",
     "A fenti 🔥 vagy ⚡ megnyitja a profilt, a Sorozat vagy Szint csempe látható és egy pillanatra felragyog, hogy tudd, miért kerültél oda.",
     "Pörgő számok: az ismétlésszámláló, a sorozat és a szint fent, valamint a gyémántok a boltban kilométeróra-szerűen pörögnek változáskor (csak a változó számjegyek mozdulnak).",

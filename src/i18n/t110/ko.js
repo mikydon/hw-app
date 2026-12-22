@@ -244,6 +244,7 @@ export default {
   ach: { duo: ["함께라서 더 강하게", "친구와 {x}"] },
   themes: { light: "라이트", auto: "자동" },
   looks: {
+    f_target: "과녁", f_bubble: "거품", f_sun: "태양", f_chain: "사슬", f_stars: "별 고리", f_thorn: "가시", f_dna: "DNA", f_halo: "후광", b_mesh: "컬러 메시", b_dots: "도트", b_desert: "사막", b_peaks: "봉우리", b_moon: "달빛", b_cherry: "벚꽃", b_storm: "폭풍", b_prism: "프리즘", t_athlete: "운동선수", t_focus: "집중", t_daily: "매일", t_rocket: "로켓", t_warrior: "전사", t_core: "강철 코어", t_ninja: "닌자", t_spartan: "스파르타", t_pushpro: "푸시업 프로", t_phoenix: "불사조", n_lime: "라임", n_rose: "장미", n_ocean: "오션", n_retro: "레트로", n_lava: "용암", n_toxic: "독성", n_holo: "홀로", fx_bokeh: "보케", fx_clouds: "구름", fx_rings: "물결", fx_comet: "혜성", fx_shine: "황금빛", c_paper: "크라프트지", c_ocean: "오션", c_sakura: "사쿠라", c_retro: "레트로", c_emerald: "에메랄드", c_galaxy: "은하",
     c_night: "나이트", c_mint: "민트", c_carbon: "카본", c_marble: "대리석", c_gold: "골드", c_neon: "네온", c_holo: "홀로그램", c_obsidian: "옵시디언",
     fx_rain: "비", fx_bubbles: "탄산", fx_hearts: "하트", fx_fireflies: "반딧불이", fx_stars: "별똥별",
     f_ring2: "이중 링", f_dash: "점선 링", f_gear: "톱니바퀴", f_petal: "꽃", f_ice: "얼음 왕관", f_orbit: "궤도", f_rainbow: "무지개 링",
@@ -295,6 +296,7 @@ export default {
     "기록됨: {name}. 벽에 벽돌 하나가 더 쌓였어요.",
   ],
   news1_10_2: [
+    "상점에 새 꾸미기 44개: 프레임 8개(후광, DNA, 태양…), 배너 8개(폭풍, 달빛, 벚꽃…), 칭호 10개(불사조, 스파르타, 닌자…), 이름 효과 7개(용암, 홀로, 독성…), 프로필 효과 5개(혜성, 보케, 황금빛…), 카드 스타일 6개(은하, 에메랄드, 사쿠라…). 상점은 이제 매주 6개 대신 9개를 보여 줘요.",
     "Muscle Deck이 더 부드러워졌어요. 특히 흑요석 같은 반짝이는 카드에서: 테이블 그리기가 약 4분의 1로 줄었어요(광택은 한 번 지나가고 쉬며, 배경 빛은 더 이상 계속 움직이지 않아요).",
     "위쪽 🔥 나 ⚡ 를 탭하면 프로필이 열리고 연속 기록 또는 레벨 타일이 보이며 잠깐 빛나요. 왜 여기로 왔는지 알 수 있어요.",
     "굴러가는 숫자: 횟수 카운터, 위쪽의 연속 기록과 레벨, 상점의 다이아가 바뀔 때 주행 거리계처럼 굴러가요(바뀌는 자리만 움직여요).",

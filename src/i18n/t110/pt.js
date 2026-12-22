@@ -244,6 +244,7 @@ export default {
   ach: { duo: ["Melhor em dupla", "{x} com um amigo"] },
   themes: { light: "Claro", auto: "Automático" },
   looks: {
+    f_target: "Alvo", f_bubble: "Bolhas", f_sun: "Sol", f_chain: "Corrente", f_stars: "Anel de estrelas", f_thorn: "Espinhos", f_dna: "DNA", f_halo: "Auréola", b_mesh: "Malha de cores", b_dots: "Bolinhas", b_desert: "Deserto", b_peaks: "Picos", b_moon: "Luar", b_cherry: "Flor de cerejeira", b_storm: "Tempestade", b_prism: "Prisma", t_athlete: "Atleta", t_focus: "Focado", t_daily: "Todo dia", t_rocket: "Foguete", t_warrior: "Guerreiro", t_core: "Core de aço", t_ninja: "Ninja", t_spartan: "Espartano", t_pushpro: "Pro da flexão", t_phoenix: "Fênix", n_lime: "Lima", n_rose: "Rosa", n_ocean: "Oceano", n_retro: "Retrô", n_lava: "Lava", n_toxic: "Tóxico", n_holo: "Holo", fx_bokeh: "Bokeh", fx_clouds: "Nuvens", fx_rings: "Ondas", fx_comet: "Cometas", fx_shine: "Brilho dourado", c_paper: "Papel kraft", c_ocean: "Oceano", c_sakura: "Sakura", c_retro: "Retrô", c_emerald: "Esmeralda", c_galaxy: "Galáxia",
     c_night: "Noite", c_mint: "Menta", c_carbon: "Carbono", c_marble: "Mármore", c_gold: "Ouro", c_neon: "Neon", c_holo: "Holograma", c_obsidian: "Obsidiana",
     fx_rain: "Chuva", fx_bubbles: "Refrigerante", fx_hearts: "Corações", fx_fireflies: "Vaga-lumes", fx_stars: "Estrelas cadentes",
     f_ring2: "Anel duplo", f_dash: "Anel tracejado", f_gear: "Engrenagem", f_petal: "Flor", f_ice: "Coroa de gelo", f_orbit: "Órbita", f_rainbow: "Anel arco-íris",
@@ -295,6 +296,7 @@ export default {
     "Salvo: {name}. Mais um tijolo no muro.",
   ],
   news1_10_2: [
+    "44 visuais novos na Loja: 8 molduras (Auréola, DNA, Sol…), 8 banners (Tempestade, Luar, Flor de cerejeira…), 10 títulos (Fênix, Espartano, Ninja…), 7 efeitos de nome (Lava, Holo, Tóxico…), 5 efeitos de perfil (Cometas, Bokeh, Brilho dourado…) e 6 estilos de cartas (Galáxia, Esmeralda, Sakura…). A Loja agora mostra 9 visuais por semana em vez de 6.",
     "O Muscle Deck roda mais suave, principalmente com cartas brilhantes como Obsidiana: a mesa se redesenha cerca de quatro vezes menos (o brilho passa uma vez e descansa, a luz do fundo não fica mais se mexendo).",
     "Tocar em 🔥 ou ⚡ no topo abre seu perfil com o bloco Sequência ou Nível à vista e brilhando por um momento, para você ver por que chegou ali.",
     "Números que rolam: o contador de repetições, a sequência e o nível no topo e seus diamantes na Loja rolam como um hodômetro quando mudam (só os dígitos que mudam se movem).",

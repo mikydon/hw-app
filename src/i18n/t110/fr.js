@@ -244,6 +244,7 @@ export default {
   ach: { duo: ["Plus forts à deux", "{x} avec un ami"] },
   themes: { light: "Clair", auto: "Automatique" },
   looks: {
+    f_target: "Cible", f_bubble: "Bulles", f_sun: "Soleil", f_chain: "Chaîne", f_stars: "Couronne d'étoiles", f_thorn: "Épines", f_dna: "ADN", f_halo: "Auréole", b_mesh: "Maille colorée", b_dots: "Pois", b_desert: "Désert", b_peaks: "Sommets", b_moon: "Clair de lune", b_cherry: "Fleur de cerisier", b_storm: "Orage", b_prism: "Prisme", t_athlete: "Athlète", t_focus: "Concentré", t_daily: "Chaque jour", t_rocket: "Fusée", t_warrior: "Guerrier", t_core: "Abdos d'acier", t_ninja: "Ninja", t_spartan: "Spartiate", t_pushpro: "Pro des pompes", t_phoenix: "Phénix", n_lime: "Citron vert", n_rose: "Rose", n_ocean: "Océan", n_retro: "Rétro", n_lava: "Lave", n_toxic: "Toxique", n_holo: "Holo", fx_bokeh: "Bokeh", fx_clouds: "Nuages", fx_rings: "Ondes", fx_comet: "Comètes", fx_shine: "Éclat doré", c_paper: "Papier kraft", c_ocean: "Océan", c_sakura: "Sakura", c_retro: "Rétro", c_emerald: "Émeraude", c_galaxy: "Galaxie",
     c_night: "Nuit", c_mint: "Menthe", c_carbon: "Carbone", c_marble: "Marbre", c_gold: "Or", c_neon: "Néon", c_holo: "Hologramme", c_obsidian: "Obsidienne",
     fx_rain: "Pluie", fx_bubbles: "Soda", fx_hearts: "Cœurs", fx_fireflies: "Lucioles", fx_stars: "Étoiles filantes",
     f_ring2: "Double anneau", f_dash: "Anneau pointillé", f_gear: "Engrenage", f_petal: "Fleur", f_ice: "Couronne de glace", f_orbit: "Orbite", f_rainbow: "Anneau arc-en-ciel",
@@ -295,6 +296,7 @@ export default {
     "Enregistré : {name}. Encore une brique dans le mur.",
   ],
   news1_10_2: [
+    "44 nouveaux looks dans la Boutique : 8 cadres (Auréole, ADN, Soleil…), 8 bannières (Orage, Clair de lune, Fleur de cerisier…), 10 titres (Phénix, Spartiate, Ninja…), 7 effets de nom (Lave, Holo, Toxique…), 5 effets de profil (Comètes, Bokeh, Éclat doré…) et 6 styles de cartes (Galaxie, Émeraude, Sakura…). La Boutique montre maintenant 9 looks par semaine au lieu de 6.",
     "Muscle Deck est plus fluide, surtout avec des cartes brillantes comme Obsidienne : la table se redessine environ quatre fois moins (le reflet passe une fois puis se repose, la lumière du fond ne bouge plus sans arrêt).",
     "Un appui sur 🔥 ou ⚡ en haut ouvre ton profil avec la tuile Série ou Niveau visible et brillante un instant, pour que tu voies pourquoi tu y es.",
     "Chiffres qui défilent : le compteur de répétitions, la série et le niveau en haut et tes diamants dans la Boutique défilent comme un compteur kilométrique quand ils changent (seuls les chiffres modifiés bougent).",
