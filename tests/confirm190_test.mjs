@@ -3,14 +3,17 @@
 import { start, T, shot, entry } from "./harness.mjs";
 import fs from "fs";
 const it = (id, res) => ({ id, name: id, unit: "", res });
-const hist = [entry("2026-11-02", "A", [it("k1", [20, 18])]), entry("2026-11-04", "B", [it("k1", [21, 19])]), entry("2026-11-06", "C", [it("k1", [22, 20])])];
+// days in the current month (the History list shows one month at a time since 1.10.0)
+const dk = back => { const d = new Date(); d.setDate(Math.max(1, d.getDate() - back)); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const hist = [entry(dk(4), "A", [it("k1", [20, 18])]), entry(dk(2), "B", [it("k1", [21, 19])]), entry(dk(0), "C", [it("k1", [22, 20])])];
 const centred = async p => p.evaluate(() => { const b = document.querySelector("[data-confirm]").getBoundingClientRect(); return Math.abs((b.top + b.bottom) / 2 - innerHeight / 2) < 40 && Math.abs((b.left + b.right) / 2 - innerWidth / 2) < 4; });
+const openRow = async p => { if (!(await p.locator("[data-hist-delete]").count())) { await p.locator("[data-workout-head]").first().click(); await p.waitForTimeout(300); } };
 let h = await start({ viewport: { width: 390, height: 844 }, seed: { history: hist, profile: { name: "Michael" } } });
 let p = h.page;
 await p.click("[data-menu-btn]"); await p.click('[data-screen="history"]'); await p.waitForTimeout(600);
 const n0 = await p.locator("[data-workout-row]").count();
 // History list: the delete button opens the box, Cancel keeps the workout
-await p.locator("[data-hist-delete]").first().click(); await p.waitForTimeout(400);
+await openRow(p); await p.locator("[data-hist-delete]").first().click(); await p.waitForTimeout(400);
 T.ok(await p.locator("[data-confirm]").isVisible(), "list: delete opens the confirmation box");
 T.ok(await centred(p), "the box sits in the middle of the screen");
 T.ok((await p.textContent("[data-confirm-title]")).includes("Delete this workout?"), "it asks a clear question");
@@ -19,10 +22,10 @@ await p.click("[data-confirm-no]"); await p.waitForTimeout(300);
 T.eq(await p.locator("[data-confirm]").count(), 0, "Cancel closes it");
 T.eq(await p.locator("[data-workout-row]").count(), n0, "…and nothing was deleted");
 // a tap outside the box = cancel too
-await p.locator("[data-hist-delete]").first().click(); await p.waitForTimeout(300);
+await openRow(p); await p.locator("[data-hist-delete]").first().click(); await p.waitForTimeout(300);
 await p.mouse.click(10, 10); await p.waitForTimeout(300);
 T.eq(await p.locator("[data-workout-row]").count(), n0, "a tap outside keeps the workout");
-await p.locator("[data-hist-delete]").first().click(); await p.waitForTimeout(300);
+await openRow(p); await p.locator("[data-hist-delete]").first().click(); await p.waitForTimeout(300);
 await p.click("[data-del-workout-yes]"); await p.waitForTimeout(400);
 T.eq(await p.locator("[data-workout-row]").count(), n0 - 1, "Yes deletes the workout");
 T.eq((await p.evaluate(() => JSON.parse(localStorage.getItem("domaci-trening-v1")).history.length)), 2, "and it is gone from the saved data");
@@ -42,7 +45,7 @@ T.eq(h.errors, [], "no page errors (history)"); await h.close();
 h = await start({ viewport: { width: 390, height: 844 }, seed: { history: hist, profile: { name: "Michael" } } });
 p = h.page;
 await p.click("[data-menu-btn]"); await p.click('[data-screen="settings"]'); await p.waitForTimeout(600);
-const file = "/tmp/claude-0/-home-claude/13cd6817-ba32-5f61-a043-b3a139dad897/scratchpad/bk.json";
+const file = "/tmp/confirm190_bk.json";
 fs.writeFileSync(file, JSON.stringify({ app: "hw-app", version: 1, exportedAt: "2026-11-01T10:00:00Z", history: [hist[0]], profile: { name: "Old" }, settings: {}, kcal: null }));
 await p.locator('input[type="file"][accept*="json"]').setInputFiles(file); await p.waitForTimeout(500);
 T.ok(await p.locator("[data-confirm]").isVisible(), "loading a backup asks in a box");

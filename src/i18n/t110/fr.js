@@ -296,6 +296,7 @@ export default {
     "Enregistré : {name}. Encore une brique dans le mur.",
   ],
   news1_10_2: [
+    "La progression ne part jamais de zéro : la barre de configuration a son premier morceau déjà plein (tu as l'appli), et les bulles du guide montrent une fine barre remplie jusqu'à ton étape. Dans le style Liquid, les coins sont doux comme sur iPhone, si le téléphone le permet.",
     "44 nouveaux looks dans la Boutique : 8 cadres (Auréole, ADN, Soleil…), 8 bannières (Orage, Clair de lune, Fleur de cerisier…), 10 titres (Phénix, Spartiate, Ninja…), 7 effets de nom (Lave, Holo, Toxique…), 5 effets de profil (Comètes, Bokeh, Éclat doré…) et 6 styles de cartes (Galaxie, Émeraude, Sakura…). La Boutique montre maintenant 9 looks par semaine au lieu de 6.",
     "Muscle Deck est plus fluide, surtout avec des cartes brillantes comme Obsidienne : la table se redessine environ quatre fois moins (le reflet passe une fois puis se repose, la lumière du fond ne bouge plus sans arrêt).",
     "Un appui sur 🔥 ou ⚡ en haut ouvre ton profil avec la tuile Série ou Niveau visible et brillante un instant, pour que tu voies pourquoi tu y es.",

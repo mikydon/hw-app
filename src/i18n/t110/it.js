@@ -296,6 +296,7 @@ export default {
     "Salvato: {name}. Un altro mattone nel muro.",
   ],
   news1_10_2: [
+    "I progressi non partono mai da zero: la barra della configurazione ha il primo pezzo già pieno (hai l'app) e le bolle della guida mostrano una barra sottile piena fino al tuo passo. Nello stile Liquid gli angoli sono morbidi come su iPhone, dove il telefono lo supporta.",
     "44 nuovi look nel Negozio: 8 cornici (Aureola, DNA, Sole…), 8 banner (Tempesta, Chiaro di luna, Fiore di ciliegio…), 10 titoli (Fenice, Spartano, Ninja…), 7 effetti del nome (Lava, Holo, Tossico…), 5 effetti del profilo (Comete, Bokeh, Bagliore dorato…) e 6 stili di carte (Galassia, Smeraldo, Sakura…). Il Negozio ora mostra 9 look a settimana invece di 6.",
     "Muscle Deck è più fluido, soprattutto con carte lucide come Ossidiana: il tavolo si ridisegna circa quattro volte meno (il riflesso passa una volta e si ferma, la luce di sfondo non si muove più di continuo).",
     "Un tocco su 🔥 o ⚡ in alto apre il profilo con il riquadro Serie o Livello in vista e illuminato per un attimo, così vedi perché sei lì.",

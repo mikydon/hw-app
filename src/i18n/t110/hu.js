@@ -296,6 +296,7 @@ export default {
     "Elmentve: {name}. Újabb tégla a falban.",
   ],
   news1_10_2: [
+    "A haladás sosem indul nulláról: a beállítás sávjának első darabja már tele van (megvan az app), a súgó buborékjaiban pedig egy vékony sáv addig telik, ahol tartasz. A Liquid stílusban a sarkok iPhone-szerűen simák, ahol a telefon támogatja.",
     "44 új kinézet a boltban: 8 keret (Glória, DNS, Nap…), 8 banner (Vihar, Holdfény, Cseresznyevirág…), 10 cím (Főnix, Spártai, Nindzsa…), 7 névhatás (Láva, Holo, Mérgező…), 5 profilhatás (Üstökösök, Bokeh, Arany ragyogás…) és 6 kártyastílus (Galaxis, Smaragd, Szakura…). A bolt mostantól hetente 9 kinézetet mutat 6 helyett.",
     "A Muscle Deck gördülékenyebben fut, főleg fényes kártyákkal, mint az Obszidián: az asztal nagyjából négyszer kevesebbet rajzol (a csillogás egyszer végigfut és pihen, a háttérfény már nem mozog folyton).",
     "A fenti 🔥 vagy ⚡ megnyitja a profilt, a Sorozat vagy Szint csempe látható és egy pillanatra felragyog, hogy tudd, miért kerültél oda.",

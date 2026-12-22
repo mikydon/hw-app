@@ -296,6 +296,7 @@ export default {
     "Gespeichert: {name}. Noch ein Stein in der Mauer.",
   ],
   news1_10_2: [
+    "Fortschritt beginnt nie bei null: der Balken der Einrichtung hat das erste Stück schon voll (du hast die App), und die Blasen der Anleitung zeigen einen dünnen Balken bis zu deinem Schritt. Im Liquid-Look sind die Ecken glatt wie beim iPhone, wo das Handy es kann.",
     "44 neue Looks im Shop: 8 Rahmen (Heiligenschein, DNA, Sonne…), 8 Banner (Sturm, Mondschein, Kirschblüte…), 10 Titel (Phönix, Spartaner, Ninja…), 7 Namenseffekte (Lava, Holo, Toxisch…), 5 Profileffekte (Kometen, Bokeh, Goldglanz…) und 6 Kartenstile (Galaxie, Smaragd, Sakura…). Der Shop zeigt jetzt 9 Looks pro Woche statt 6.",
     "Muscle Deck läuft flüssiger, vor allem mit glänzenden Karten wie Obsidian: der Tisch zeichnet etwa viermal weniger (der Glanz zieht einmal durch und ruht, das Hintergrundlicht bewegt sich nicht mehr ständig).",
     "Ein Tippen auf 🔥 oder ⚡ oben öffnet dein Profil mit der Serie- oder Level-Kachel im Blick, die kurz leuchtet, damit du siehst, warum du dort bist.",
