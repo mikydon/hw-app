@@ -2036,7 +2036,7 @@ let TEXT_SCALE = 1;
 const agoShort = ts => {
   const s = Math.max(0, (Date.now() - ts) / 1000);
   try {
-    const rtf = new Intl.RelativeTimeFormat(locale(LANG), { numeric: "auto", style: "short" });
+    const rtf = new Intl.RelativeTimeFormat(LANG, { numeric: "auto", style: "short" });
     return s < 3600 ? rtf.format(-Math.max(1, Math.round(s / 60)), "minute") : s < 86400 ? rtf.format(-Math.round(s / 3600), "hour") : rtf.format(-Math.round(s / 86400), "day");
   } catch (_) { return ""; }
 };

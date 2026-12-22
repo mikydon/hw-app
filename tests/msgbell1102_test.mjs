@@ -6,7 +6,7 @@ import { start, T, shot } from "./harness.mjs";
 const now = Date.now();
 const cloud = { friends: [{ uid: "f1", nick: "Zuzka", xp: 900, lvl: 3 }], reqs: [{ uid: "r1", nick: "Peter" }],
   chats: [{ cid: "f1_me", other: "f1", th: "", last: { from: "f1", text: "Ideme dnes cvičiť?", ts: now - 5 * 60000 } }] };
-const h = await start({ viewport: { width: 390, height: 820 }, cloud, seed: { profile: { name: "Michael" } } });
+const h = await start({ lang: "sk", viewport: { width: 390, height: 820 }, cloud, seed: { profile: { name: "Michael" } } });
 const p = h.page; await p.waitForTimeout(1500);
 const n0 = Number(await p.getAttribute("[data-bell]", "data-bell"));
 T.ok(n0 >= 2, `the bell counts the message and the request (${n0})`);
@@ -19,7 +19,7 @@ T.ok(bellDim, "the dimming starts under the top bar: the lit bell stays on top a
 const rows = await p.$$eval("[data-inbox-msg]", r => r.map(x => [x.getAttribute("data-inbox-msg"), x.innerText.replace(/\s+/g, " "), x.getAttribute("data-fresh")]));
 T.ok(rows.some(r => r[0] === "msg" && /Zuzka/.test(r[1]) && /cvičiť/.test(r[1]) && r[2] === "1"), "the chat row: name, text, new dot");
 T.ok(rows.some(r => r[0] === "req" && /Peter/.test(r[1])), "the friend request row");
-T.ok(rows.some(r => /min/.test(r[1])), "with how long ago");
+T.ok(rows.some(r => /pred \d+ min/.test(r[1])), "with how long ago, in the app language (it was English: \"5 min. ago\")");
 await shot(p, "bell_msgs");
 await p.click("[data-bell]"); await p.waitForTimeout(500);
 T.eq(await p.locator("[data-inbox-panel] .ibOn, .ibOn").count(), 0, "a tap on the lit bell closes the panel");
