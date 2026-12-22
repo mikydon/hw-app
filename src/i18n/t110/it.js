@@ -296,6 +296,7 @@ export default {
     "Salvato: {name}. Un altro mattone nel muro.",
   ],
   news1_10_2: [
+    "Le chat non lette risaltano come su Instagram: il nome e l’ultimo messaggio sono in grassetto e bianchi, l’ora segue il messaggio e in fondo alla riga c’è un punto rosso; le chat lette restano discrete e grigie. Anche i nuovi messaggi nella campanella sono in grassetto.",
     "Dimensioni del testo riordinate: l'app usava circa 30 dimensioni diverse, ora pochi livelli chiari (note piccole, testo secondario, testo normale, titoli), così risalta ciò che conta.",
     "I progressi non partono mai da zero: la barra della configurazione ha il primo pezzo già pieno (hai l'app) e le bolle della guida mostrano una barra sottile piena fino al tuo passo. Nello stile Liquid gli angoli sono morbidi come su iPhone, dove il telefono lo supporta.",
     "44 nuovi look nel Negozio: 8 cornici (Aureola, DNA, Sole…), 8 banner (Tempesta, Chiaro di luna, Fiore di ciliegio…), 10 titoli (Fenice, Spartano, Ninja…), 7 effetti del nome (Lava, Holo, Tossico…), 5 effetti del profilo (Comete, Bokeh, Bagliore dorato…) e 6 stili di carte (Galassia, Smeraldo, Sakura…). Il Negozio ora mostra 9 look a settimana invece di 6.",

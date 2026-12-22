@@ -296,6 +296,7 @@ export default {
     "Elmentve: {name}. Újabb tégla a falban.",
   ],
   news1_10_2: [
+    "Az olvasatlan csevegések kiemelkednek, mint az Instagramon: a név és az utolsó üzenet félkövér és fehér, az idő közvetlenül az üzenet után áll, a sor végén piros pötty világít; az olvasottak halványak és szürkék. A csengőben az új üzenetek is félkövérek.",
     "Rendbe tett betűméretek: az appban kb. 30 különböző méret volt, most néhány világos szint (apró megjegyzés, mellékszöveg, normál szöveg, címek), így kiemelkedik, ami fontos.",
     "A haladás sosem indul nulláról: a beállítás sávjának első darabja már tele van (megvan az app), a súgó buborékjaiban pedig egy vékony sáv addig telik, ahol tartasz. A Liquid stílusban a sarkok iPhone-szerűen simák, ahol a telefon támogatja.",
     "44 új kinézet a boltban: 8 keret (Glória, DNS, Nap…), 8 banner (Vihar, Holdfény, Cseresznyevirág…), 10 cím (Főnix, Spártai, Nindzsa…), 7 névhatás (Láva, Holo, Mérgező…), 5 profilhatás (Üstökösök, Bokeh, Arany ragyogás…) és 6 kártyastílus (Galaxis, Smaragd, Szakura…). A bolt mostantól hetente 9 kinézetet mutat 6 helyett.",

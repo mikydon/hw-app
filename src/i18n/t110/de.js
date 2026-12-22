@@ -296,6 +296,7 @@ export default {
     "Gespeichert: {name}. Noch ein Stein in der Mauer.",
   ],
   news1_10_2: [
+    "Ungelesene Chats stechen hervor wie bei Instagram: Name und letzte Nachricht sind fett und weiß, die Uhrzeit steht direkt dahinter und am Zeilenende leuchtet ein roter Punkt; gelesene Chats sind dezent und grau. Neue Nachrichten in der Glocke sind ebenfalls fett.",
     "Schriftgrößen aufgeräumt: die App hatte rund 30 verschiedene Größen, jetzt ein paar klare Stufen (kleine Hinweise, Nebentext, normaler Text, Überschriften), damit Wichtiges heraussticht.",
     "Fortschritt beginnt nie bei null: der Balken der Einrichtung hat das erste Stück schon voll (du hast die App), und die Blasen der Anleitung zeigen einen dünnen Balken bis zu deinem Schritt. Im Liquid-Look sind die Ecken glatt wie beim iPhone, wo das Handy es kann.",
     "44 neue Looks im Shop: 8 Rahmen (Heiligenschein, DNA, Sonne…), 8 Banner (Sturm, Mondschein, Kirschblüte…), 10 Titel (Phönix, Spartaner, Ninja…), 7 Namenseffekte (Lava, Holo, Toxisch…), 5 Profileffekte (Kometen, Bokeh, Goldglanz…) und 6 Kartenstile (Galaxie, Smaragd, Sakura…). Der Shop zeigt jetzt 9 Looks pro Woche statt 6.",

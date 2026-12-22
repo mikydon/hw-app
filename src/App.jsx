@@ -4526,11 +4526,11 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
             style={{ ...btnBase, ...card, "--hp": "7px", fontWeight: 400, width: "100%", display: "flex", alignItems: "center", gap: 11, padding: "12px 14px", marginBottom: 12, textAlign: "left", color: C.chalk }}>
             <PersonAvatar p={p} size={38} />
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: "block", fontSize: 15, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n.kind === "req" ? T("ntReq", { nick: p.nick }) : p.nick}</span>
-              <span className={n.kind === "req" ? undefined : "sysEmo"} style={{ display: "block", fontSize: 13, color: C.dim, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginTop: 1 }}>{n.kind === "req" ? T("ntReqD") : n.text}</span>
+              <span style={{ display: "block", fontSize: 15, fontWeight: fresh ? 800 : 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n.kind === "req" ? T("ntReq", { nick: p.nick }) : p.nick}</span>
+              <span className={n.kind === "req" ? undefined : "sysEmo"} style={{ display: "block", fontSize: 13, color: fresh ? C.chalk : C.dim, fontWeight: fresh ? 700 : 400, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginTop: 1 }}>{n.kind === "req" ? T("ntReqD") : n.text}</span>
             </span>
             <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6, flexShrink: 0 }}>
-              {n.ts > 0 && <span style={{ fontSize: 13, color: C.dim }}>{agoShort(n.ts)}</span>}
+              {n.ts > 0 && <span style={{ fontSize: 13, color: fresh ? C.chalk : C.dim }}>{agoShort(n.ts)}</span>}
               {fresh && <span data-fresh-dot aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 99, background: SYS.alert }} />}
             </span>
           </button>); })}</div>}
@@ -8507,19 +8507,19 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
                       onPointerDown={() => { holdRef.current.fired = false; clearTimeout(holdRef.current.t); holdRef.current.t = setTimeout(menuOpen, 480); }} onPointerUp={holdEnd} onPointerLeave={holdEnd} onPointerCancel={holdEnd}
                       onContextMenu={e => { e.preventDefault(); holdEnd(); menuOpen(); }}
                       style={{ ...btnBase, flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10, padding: "10px 14px 10px 12px", background: "transparent", color: C.chalk, textAlign: "left", borderRadius: 0, WebkitTouchCallout: "none", userSelect: "none" }}>
-                      <span style={{ flex: "0 1 62%", minWidth: 0 }}>
-                        <span style={{ display: "flex", alignItems: "baseline", gap: 7 }}>
-                          <span style={{ minWidth: 0, fontSize: 15, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...INK }}>{p.nick}</span>
-                          {c && <span style={{ fontSize: 11, color: u ? SYS.alert : C.dim, flexShrink: 0 }}>{chTime(c.last.ts)}</span>}
-                        </span>
-                        {c && <span style={{ display: "flex", alignItems: "center", gap: 7, marginTop: 2 }}>
-                          <span className="sysEmo" style={{ minWidth: 0, fontSize: 13, color: u ? C.chalk : C.dim, fontWeight: u ? 700 : 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.last.from === acct.uid ? `${T("chYou")}: ` : ""}{c.last.text}</span>
-                          {u && <span data-chat-dot aria-label={T("chNew")} style={{ width: 9, height: 9, borderRadius: 5, background: SYS.alert, flexShrink: 0 }} />}
+                      {/* Michael, Dec 22, 11:02 (Instagram picture): an unread chat stands out (name and text bold and
+                          white, the time after the text, a dot at the far right); a read one is quiet (name not bold, text grey) */}
+                      <span style={{ flex: "0 1 66%", minWidth: 0 }}>
+                        <span style={{ display: "block", fontSize: 15, fontWeight: u ? 800 : 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...INK }}>{p.nick}</span>
+                        {c && <span data-chat-last style={{ display: "flex", alignItems: "baseline", marginTop: 2, fontSize: 13, color: u ? C.chalk : C.dim, fontWeight: u ? 700 : 400 }}>
+                          <span className="sysEmo" style={{ minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.last.from === acct.uid ? `${T("chYou")}: ` : ""}{c.last.text}</span>
+                          <span data-chat-time style={{ flexShrink: 0, whiteSpace: "nowrap", fontWeight: 400, color: u ? C.chalk : C.dim }}>{"\u00a0· "}{chTime(c.last.ts)}</span>
                         </span>}
                       </span>
                       <span style={{ flex: 1 }} />
                       {fsn && <FsChip st={fsn} uid={p.uid} />}
                       <span data-fr-lvl style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 900, color: C.sky, flexShrink: 0 }}><IcoI n="bolt" />{p.lvl || 1}</span>
+                      <span data-chat-dot={u ? 1 : 0} aria-label={u ? T("chNew") : undefined} aria-hidden={u ? undefined : "true"} style={{ width: 10, height: 10, borderRadius: 99, background: u ? SYS.alert : "transparent", flexShrink: 0, marginLeft: -2 }} />
                     </button>
                   </div>
                 );

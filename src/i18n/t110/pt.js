@@ -296,6 +296,7 @@ export default {
     "Salvo: {name}. Mais um tijolo no muro.",
   ],
   news1_10_2: [
+    "Conversas não lidas se destacam como no Instagram: o nome e a última mensagem ficam em negrito e brancos, o horário vem logo depois da mensagem e um ponto vermelho aparece no fim da linha; as lidas ficam discretas e cinza. As mensagens novas no sino também ficam em negrito.",
     "Tamanhos de texto organizados: o app usava cerca de 30 tamanhos diferentes, agora poucos níveis claros (notas pequenas, texto secundário, texto normal, títulos), para o que importa se destacar.",
     "O progresso nunca começa do zero: a barra da configuração tem o primeiro pedaço já cheio (você tem o app), e os balões do guia mostram uma barra fina preenchida até o seu passo. No estilo Liquid, os cantos são suaves como no iPhone, onde o celular suporta.",
     "44 visuais novos na Loja: 8 molduras (Auréola, DNA, Sol…), 8 banners (Tempestade, Luar, Flor de cerejeira…), 10 títulos (Fênix, Espartano, Ninja…), 7 efeitos de nome (Lava, Holo, Tóxico…), 5 efeitos de perfil (Cometas, Bokeh, Brilho dourado…) e 6 estilos de cartas (Galáxia, Esmeralda, Sakura…). A Loja agora mostra 9 visuais por semana em vez de 6.",
