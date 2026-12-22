@@ -296,6 +296,7 @@ export default {
     "Zapsáno: {name}. Další cihla ve zdi.",
   ],
   news1_10_2: [
+    "Velikosti písma uklizené: appka měla asi 30 různých velikostí, teď má pár jasných úrovní (drobné poznámky, vedlejší text, běžný text, nadpisy), takže to důležité vynikne.",
     "Postup nikdy nezačíná od nuly: lišta nastavení má první dílek už plný (appku máš) a bubliny průvodce mají tenkou lištu vyplněnou po krok, na kterém jsi. Ve stylu Liquid jsou rohy plynulé jako na iPhonu, kde to telefon podporuje.",
     "44 nových vzhledů v obchodě: 8 rámečků (Svatozář, DNA, Slunce…), 8 bannerů (Bouřka, Měsíční svit, Sakura…), 10 titulů (Fénix, Sparťan, Ninja…), 7 efektů jména (Láva, Holo, Toxický…), 5 efektů profilu (Komety, Bokeh, Zlatý lesk…) a 6 stylů karet (Galaxie, Smaragd, Sakura…). Obchod teď ukazuje 9 vzhledů týdně místo 6.",
     "Muscle Deck běží plynuleji, hlavně s lesklými kartami jako Obsidián: stůl se překresluje asi čtyřikrát méně (lesk přeběhne jednou a odpočine si, světlo v pozadí se už pořád nehýbe).",

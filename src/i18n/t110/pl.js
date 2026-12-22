@@ -296,6 +296,7 @@ export default {
     "Zapisane: {name}. Kolejna cegła w murze.",
   ],
   news1_10_2: [
+    "Rozmiary tekstu uporządkowane: aplikacja miała ok. 30 różnych rozmiarów, teraz ma kilka wyraźnych poziomów (drobne notki, tekst poboczny, zwykły tekst, nagłówki), więc to, co ważne, się wyróżnia.",
     "Postęp nigdy nie zaczyna się od zera: pasek konfiguracji ma pierwszy fragment już pełny (masz aplikację), a dymki przewodnika mają cienki pasek wypełniony do kroku, na którym jesteś. W stylu Liquid rogi są płynne jak w iPhonie, jeśli telefon to obsługuje.",
     "44 nowe wyglądy w sklepie: 8 ramek (Aureola, DNA, Słońce…), 8 banerów (Burza, Blask księżyca, Sakura…), 10 tytułów (Feniks, Spartanin, Ninja…), 7 efektów imienia (Lawa, Holo, Toksyczny…), 5 efektów profilu (Komety, Bokeh, Złoty blask…) i 6 stylów kart (Galaktyka, Szmaragd, Sakura…). Sklep pokazuje teraz 9 wyglądów tygodniowo zamiast 6.",
     "Muscle Deck działa płynniej, zwłaszcza z błyszczącymi kartami jak Obsydian: stół rysuje się mniej więcej cztery razy rzadziej (połysk przechodzi raz i odpoczywa, światło w tle już się ciągle nie rusza).",
