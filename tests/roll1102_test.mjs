@@ -28,7 +28,7 @@ const zlib = await import("zlib");
 for (const v of ["110", "1", "47", "908", "111"]) {
   await p.click("[data-reps]"); await p.fill("[data-reps-input]", v); await p.keyboard.press("Enter"); await p.waitForTimeout(900);
   // a twin of the counter with the plain text, placed right over it (same box, same styles)
-  await p.evaluate(v => { const o = document.querySelector("[data-reps]"), r = o.getBoundingClientRect(), c = o.cloneNode(true); c.removeAttribute("data-reps"); c.id = "twin"; c.querySelector("[data-roll]").replaceWith(document.createTextNode(v)); Object.assign(c.style, { position: "fixed", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", margin: 0, zIndex: 999, boxSizing: "border-box", background: getComputedStyle(document.body).backgroundColor, visibility: "hidden" }); document.body.appendChild(c); }, v);
+  await p.evaluate(v => { const o = document.querySelector("[data-reps]"), r = o.getBoundingClientRect(), c = o.cloneNode(true); c.removeAttribute("data-reps"); c.id = "twin"; const f = document.createDocumentFragment(); [...v].forEach(ch => { const sp = document.createElement("span"); sp.className = "tnum"; sp.textContent = ch; f.appendChild(sp); }); c.querySelector("[data-roll]").replaceWith(f); Object.assign(c.style, { position: "fixed", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", margin: 0, zIndex: 999, boxSizing: "border-box", background: getComputedStyle(document.body).backgroundColor, visibility: "hidden" }); document.body.appendChild(c); }, v);
   const box = await p.locator("[data-reps]").boundingBox();
   const a = await p.screenshot({ clip: box });
   await p.evaluate(() => { document.getElementById("twin").style.visibility = "visible"; });
@@ -39,5 +39,13 @@ for (const v of ["110", "1", "47", "908", "111"]) {
   const [ra, rb] = diff, near = ra.every((x, i) => Math.abs(x - rb[i]) <= 1.5);
   T.ok(near, `${v}: at rest it looks like the plain number: same ink box and glyph count (${ra} vs ${rb})`);
 }
+// "Numbers move? Go tabular": the font has no tabular figures, so every digit sits in a box 1ch wide
+T.ok(await p.$$eval("[data-reps] .rollD", ds => ds.length > 0 && ds.every(d => Math.abs(d.getBoundingClientRect().width - ds[0].getBoundingClientRect().width) < 0.5)), "rolling digits all have the same width");
+await p.click("[data-done-btn]"); await p.waitForSelector("[data-rest-timer] .tnum", { timeout: 5000 }).catch(() => {});
+const tw = await p.$$eval("[data-rest-timer] .tnum", ds => ds.map(d => d.getBoundingClientRect().width));
+T.ok(tw.length > 0 && tw.every(w => Math.abs(w - tw[0]) < 0.5), `the rest countdown's digits all have the same width (${tw.map(Math.round)})`);
+const w1 = await p.$eval("[data-rest-timer] .tnum", d => d.parentElement.getBoundingClientRect().width); await p.waitForTimeout(2100);
+const w2 = await p.$eval("[data-rest-timer] .tnum", d => d.parentElement.getBoundingClientRect().width);
+T.ok(Math.abs(w1 - w2) < 0.5, `the countdown keeps its width while it runs (${Math.round(w1)} → ${Math.round(w2)})`);
 T.eq(h.errors, [], "no page errors"); await h.close();
 T.done();
