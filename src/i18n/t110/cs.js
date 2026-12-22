@@ -296,7 +296,7 @@ export default {
     "Zapsáno: {name}. Další cihla ve zdi.",
   ],
   news1_10_2: [
-    "Nepřečtené chaty vyniknou jako na Instagramu: jméno a poslední zpráva jsou tučné a bílé, čas je hned za zprávou a na konci řádku svítí červená tečka; přečtené chaty jsou tlumené a šedé. Nové zprávy ve zvonečku jsou také tučné.",
+    "Nepřečtené chaty vyniknou jako na Instagramu: jméno a poslední zpráva jsou tučné a bílé, čas je hned za zprávou a na konci řádku svítí červená tečka; přečtené chaty jsou tlumené a šedé.",
     "Velikosti písma uklizené: appka měla asi 30 různých velikostí, teď má pár jasných úrovní (drobné poznámky, vedlejší text, běžný text, nadpisy), takže to důležité vynikne.",
     "Postup nikdy nezačíná od nuly: lišta nastavení má první dílek už plný (appku máš) a bubliny průvodce mají tenkou lištu vyplněnou po krok, na kterém jsi. Ve stylu Liquid jsou rohy plynulé jako na iPhonu, kde to telefon podporuje.",
     "44 nových vzhledů v obchodě: 8 rámečků (Svatozář, DNA, Slunce…), 8 bannerů (Bouřka, Měsíční svit, Sakura…), 10 titulů (Fénix, Sparťan, Ninja…), 7 efektů jména (Láva, Holo, Toxický…), 5 efektů profilu (Komety, Bokeh, Zlatý lesk…) a 6 stylů karet (Galaxie, Smaragd, Sakura…). Obchod teď ukazuje 9 vzhledů týdně místo 6.",

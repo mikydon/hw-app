@@ -36,14 +36,12 @@ T.ok(tv, "with a long message the time is still fully visible");
 // light mode
 T.eq(h.errors, [], "no page errors");
 await h.close();
-// the bell: new rows bold
+// the bell stays as it was (Michael, Dec 22, 17:01: "not in the notifications, it belongs in the chat")
 const h2 = await start({ lang: "sk", viewport: { width: 390, height: 820 }, cloud, seed: { profile: { name: "Michael" } } });
 const p2 = h2.page; await p2.waitForTimeout(1500);
 await p2.click("[data-bell]"); await p2.waitForTimeout(600);
-const b = await p2.$eval('[data-inbox-msg="msg"]', x => { const s = x.querySelectorAll("span span"); return [x.getAttribute("data-fresh"), +getComputedStyle(s[0]).fontWeight, +getComputedStyle(s[1]).fontWeight]; });
-T.eq(b[0], "1", "the bell row is new");
-T.ok(b[1] >= 800 && b[2] >= 700, `a new bell row: name and text bold (${b[1]} / ${b[2]})`);
-await shot(p2, "unread_bell");
+const b = await p2.$eval('[data-inbox-msg="msg"]', x => { const s = x.querySelectorAll("span span"); return [+getComputedStyle(s[0]).fontWeight, +getComputedStyle(s[1]).fontWeight]; });
+T.ok(b[0] === 800 && b[1] <= 500, `the bell row is unchanged: bold name, normal grey text (${b[0]} / ${b[1]})`);
 T.eq(h2.errors, [], "no page errors (bell)");
 await h2.close();
 T.done();

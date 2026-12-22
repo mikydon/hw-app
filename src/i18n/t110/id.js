@@ -296,7 +296,7 @@ export default {
     "Tersimpan: {name}. Satu bata lagi di dinding.",
   ],
   news1_10_2: [
-    "Chat yang belum dibaca kini menonjol seperti di Instagram: nama dan pesan terakhir tebal dan putih, waktunya tepat setelah pesan, dan titik merah ada di ujung baris; chat yang sudah dibaca tampil redup dan abu-abu. Pesan baru di lonceng juga tebal.",
+    "Chat yang belum dibaca kini menonjol seperti di Instagram: nama dan pesan terakhir tebal dan putih, waktunya tepat setelah pesan, dan titik merah ada di ujung baris; chat yang sudah dibaca tampil redup dan abu-abu.",
     "Ukuran teks dirapikan: aplikasi dulu memakai sekitar 30 ukuran berbeda, kini hanya beberapa tingkat yang jelas (catatan kecil, teks sekunder, teks biasa, judul), jadi yang penting lebih menonjol.",
     "Kemajuan tidak pernah mulai dari nol: bilah penyiapan sudah penuh di bagian pertama (kamu sudah punya aplikasinya), dan gelembung panduan menampilkan bilah tipis yang terisi sampai langkahmu. Di gaya Liquid, sudutnya halus seperti iPhone jika ponsel mendukung.",
     "44 tampilan baru di Toko: 8 bingkai (Lingkaran cahaya, DNA, Matahari…), 8 banner (Badai, Cahaya bulan, Bunga sakura…), 10 gelar (Phoenix, Sparta, Ninja…), 7 efek nama (Lava, Holo, Toksik…), 5 efek profil (Komet, Bokeh, Kilau emas…) dan 6 gaya kartu (Galaksi, Zamrud, Sakura…). Toko kini menampilkan 9 tampilan per minggu, bukan 6.",

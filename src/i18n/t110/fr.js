@@ -296,7 +296,7 @@ export default {
     "Enregistré : {name}. Encore une brique dans le mur.",
   ],
   news1_10_2: [
-    "Les discussions non lues ressortent comme sur Instagram : le nom et le dernier message sont en gras et en blanc, l’heure suit le message et un point rouge s’affiche en bout de ligne ; les discussions lues restent discrètes et grises. Les nouveaux messages dans la cloche sont aussi en gras.",
+    "Les discussions non lues ressortent comme sur Instagram : le nom et le dernier message sont en gras et en blanc, l’heure suit le message et un point rouge s’affiche en bout de ligne ; les discussions lues restent discrètes et grises.",
     "Tailles de texte rangées : l'appli utilisait une trentaine de tailles, maintenant quelques niveaux clairs (petites notes, texte secondaire, texte normal, titres), pour que l'important ressorte.",
     "La progression ne part jamais de zéro : la barre de configuration a son premier morceau déjà plein (tu as l'appli), et les bulles du guide montrent une fine barre remplie jusqu'à ton étape. Dans le style Liquid, les coins sont doux comme sur iPhone, si le téléphone le permet.",
     "44 nouveaux looks dans la Boutique : 8 cadres (Auréole, ADN, Soleil…), 8 bannières (Orage, Clair de lune, Fleur de cerisier…), 10 titres (Phénix, Spartiate, Ninja…), 7 effets de nom (Lave, Holo, Toxique…), 5 effets de profil (Comètes, Bokeh, Éclat doré…) et 6 styles de cartes (Galaxie, Émeraude, Sakura…). La Boutique montre maintenant 9 looks par semaine au lieu de 6.",

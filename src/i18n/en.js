@@ -2006,7 +2006,7 @@ const en = {
     "Saved: {name}. Another brick in the wall.",
   ],
   news1_10_2: [
-    "Unread chats stand out like on Instagram: the name and the last message are bold and white, the time follows the message and a red dot sits at the end of the row; read chats are quiet and grey. New messages in the bell are bold too.",
+    "Unread chats stand out like on Instagram: the name and the last message are bold and white, the time follows the message and a red dot sits at the end of the row; read chats are quiet and grey.",
     "Text sizes tidied up: the app used about 30 different sizes, now a few clear levels (small notes, secondary text, normal text, titles), so what matters stands out.",
     "Progress never starts at zero: the setup's bar has a first piece already full (you got the app), and the guide's bubbles show a thin bar filled up to the step you are on. In the Liquid look, corners are smooth Apple-style curves where the phone supports them.",
     "44 new looks in the Shop: 8 frames (Halo, DNA, Sun…), 8 banners (Storm, Moonlight, Cherry blossom…), 10 titles (Phoenix, Spartan, Ninja…), 7 name effects (Lava, Holo, Toxic…), 5 profile effects (Comets, Bokeh, Golden shine…) and 6 card styles (Galaxy, Emerald, Sakura…). The Shop now shows 9 looks a week instead of 6.",

@@ -296,7 +296,7 @@ export default {
     "Guardado: {name}. Otro ladrillo en el muro.",
   ],
   news1_10_2: [
-    "Los chats sin leer destacan como en Instagram: el nombre y el último mensaje van en negrita y blanco, la hora sigue al mensaje y al final de la fila hay un punto rojo; los chats leídos se ven tenues y grises. Los mensajes nuevos de la campana también van en negrita.",
+    "Los chats sin leer destacan como en Instagram: el nombre y el último mensaje van en negrita y blanco, la hora sigue al mensaje y al final de la fila hay un punto rojo; los chats leídos se ven tenues y grises.",
     "Tamaños de texto ordenados: la app usaba unos 30 tamaños distintos, ahora unos pocos niveles claros (notas pequeñas, texto secundario, texto normal, títulos), para que lo importante destaque.",
     "El progreso nunca empieza en cero: la barra de configuración tiene el primer tramo ya lleno (tienes la app), y las burbujas de la guía muestran una barra fina llena hasta tu paso. En el estilo Liquid las esquinas son suaves como en el iPhone, donde el teléfono lo admite.",
     "44 estilos nuevos en la Tienda: 8 marcos (Aureola, ADN, Sol…), 8 banners (Tormenta, Luz de luna, Flor de cerezo…), 10 títulos (Fénix, Espartano, Ninja…), 7 efectos de nombre (Lava, Holo, Tóxico…), 5 efectos de perfil (Cometas, Bokeh, Brillo dorado…) y 6 estilos de cartas (Galaxia, Esmeralda, Sakura…). La Tienda muestra ahora 9 estilos por semana en vez de 6.",
