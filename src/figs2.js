@@ -223,3 +223,22 @@ export const FIG_LAB = {
     "fw_dumbbell_bench_press", "fw_lying_triceps_extension", "fw_goblet_squat", "fw_dumbbell_romanian_deadlift", "fw_dumbbell_bulgarian_split_squat"],
   step: ["fw_farmer_s_carry", "fw_suitcase_carry"],
 };
+
+// ── warm-up (1.11.0): the four moves of the warm-up list. flow = seconds from pose to pose without a stop ──
+const w1 = { flow: 0.4, fl: { torso: 22, ua: 12.5, fa: 12 }, hip: [60, 54], torso: -90, armBend: B1, feet: both([60, G]), legBend: BN, hide: no2 };
+const w2 = { hip: [56, 53.6], torso: -90, head: -90, hands: [[60, 53], [86, 40]], armBend: [1, 1], legBend: BN, props: [{ t: "wall", x: 88 }] };
+const plankW = { ...line([30, G], [89, 65]), hands: both([89, G]) };
+export const FIGS_WARM = {
+  w1: [[60, 7.6], [84.4, 32], [60, 56.4], [35.6, 32]].map(h => ({ ...w1, hands: both(h) })),
+  w2: [{ ...w2, feet: [[82, 84], [56, 93.5]] }, { ...w2, feet: [[28, 82], [56, 93.5]] }],
+  w3: [
+    { hip: [50, 74], torso: -20, hands: [[78, G], [74, G]], armBend: B1, feet: [[72, G], [13, 89]], toes: [[80, G], [17, G]], legBend: [-1, 1] },
+    { hip: [50, 74], torso: -20, hands: [[72, 36.4], [74, G]], armBend: B1, feet: [[72, G], [13, 89]], toes: [[80, G], [17, G]], legBend: [-1, 1] },
+  ],
+  w4: [
+    { hip: [31, 54], torso: -88, hands: both([34, 57]), armBend: B1, feet: both([30, G]), legBend: BN, hide: no2 },
+    { hip: [29, 54], torso: 60, head: 72, hands: both([56, G]), armBend: B1, feet: both([30, G]), legBend: BN, hide: no2 },
+    { ...plankW, armBend: B1, feet: both([30, G]), legBend: BN, hide: no2 },
+    { hip: [29, 54], torso: 60, head: 72, hands: both([56, G]), armBend: B1, feet: both([30, G]), legBend: BN, hide: no2 },
+  ],
+};

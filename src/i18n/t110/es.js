@@ -291,6 +291,7 @@ export default {
     ["Tienda: 29 aspectos nuevos", "6 aspectos por semana. La tormenta estaba vacía hasta que caía el rayo.", "6 marcos, 4 banners, 5 títulos, 4 efectos de nombre, 5 efectos y 5 estilos de cartas, desde un marco de discos hasta un banner a la velocidad de la luz. 8 aspectos por semana. La tormenta ya tiene nubes y lluvia."],
     ["Ejercicios: 58 figuras animadas más y 6 ejercicios nuevos", "Solo 27 de 134 ejercicios tenían imagen.", "85 de 140: cada ejercicio con peso corporal, mancuernas, barra o banda muestra cómo se hace. Nuevos: encogimiento abdominal, escalador, giro ruso, patada de glúteo en cuadrupedia, sentadilla con salto y burpee."],
     ["Amigos, más claro", "Antes de iniciar sesión, Amigos era solo texto.", "Ves de un vistazo de qué va. El encabezado del entrenamiento ya no se parte."],
+    ["Estiramiento guiado", "Cuatro estiramientos, cada uno con su propio botón y sin imagen.", "Un toque los pone en marcha todos: colócate, 30 s, un sonido y el siguiente. El calentamiento y los estiramientos ya tienen figuras."],
   ],
   news1_10_2: [
     "Más rápida: las pantallas se abren más rápido, sobre todo en móviles antiguos (Perfil y Tienda se abren aproximadamente el doble de rápido).",

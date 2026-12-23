@@ -2041,6 +2041,7 @@ const en = {
     ["Shop: 29 new looks", "6 looks a week. The Storm was an empty picture until the lightning struck.", "6 frames, 4 banners, 5 titles, 4 name effects, 5 effects and 5 card styles, from a barbell-plate frame to a warp-speed banner. 8 looks a week. The Storm has clouds and rain now."],
     ["Exercises: 58 more moving figures, 6 new ones", "Only 27 of 134 exercises had a picture.", "85 of 140: every bodyweight, dumbbell, bar and band exercise shows how it is done. New: crunch, mountain climber, Russian twist, donkey kick, jump squat and burpee."],
     ["Friends, clearer", "Before signing in, Friends was only text.", "You see what it's about at a glance. During a workout the header stays on one line."],
+    ["Guided stretching", "Four stretches, a Start button for each, no picture.", "One tap runs all four: into position, 30 s, a sound, the next one. The warm-up and stretches now have moving figures."],
   ],
   news1_10_2: [
     "Faster: screens open faster, most of all on older phones (Profile and Shop open about twice as fast).",

@@ -17,7 +17,7 @@ await p.click("[data-rest-ready]");
 // row1 is one arm at a time: right then left
 await p.click("[data-side-next]"); await p.click("[data-done-btn]"); await p.click("[data-rest-ready]");
 // swap squat for lunge
-await p.locator("button", { hasText: "⇄" }).first().click().catch(() => {});
+await p.click('[data-work-swap]');
 const swapped = await p.locator(".sheetBox").count();
 if (swapped) { await p.locator('.sheetBox button:has-text("Reverse lunge")').first().click(); }
 T.ok(swapped === 1, "swap sheet opens");

@@ -291,6 +291,7 @@ export default {
     ["Boutique : 29 nouveaux looks", "6 looks par semaine. L'orage restait vide jusqu'à l'éclair.", "6 cadres, 4 bannières, 5 titres, 4 effets de nom, 5 effets et 5 styles de cartes, du cadre en disques à la bannière vitesse lumière. 8 looks par semaine. L'orage a maintenant des nuages et de la pluie."],
     ["Exercices : 58 figures animées de plus et 6 nouveaux", "Seuls 27 exercices sur 134 avaient une image.", "85 sur 140 : chaque exercice au poids du corps, aux haltères, à la barre ou à l'élastique montre comment le faire. Nouveaux : crunch, grimpeur, rotation russe, kickback à quatre pattes, squat sauté et burpee."],
     ["Amis, plus clair", "Avant la connexion, Amis n'était que du texte.", "Tu vois d'un coup d'œil à quoi ça sert. L'en-tête de la séance tient sur une ligne."],
+    ["Étirements guidés", "Quatre étirements, un bouton pour chacun, aucune image.", "Un seul appui lance les quatre : mets-toi en place, 30 s, un son, le suivant. L'échauffement et les étirements ont des figures."],
   ],
   news1_10_2: [
     "Plus rapide : les écrans s'ouvrent plus vite, surtout sur les anciens téléphones (Profil et Boutique s'ouvrent environ deux fois plus vite).",

@@ -9,7 +9,7 @@ import { weightSeries, addWeight, delWeight, weightTrend, weightPace, dayNo } fr
 import { RANK_AT, EX_GROUPS } from "./ranks.js";
 import { LIB, W_RANK, wSetScore, wRankAt, REP_CAP, GROUPS_ORDER, EQUIP_ORDER } from "./exlib.js";
 import { EX_NAMES } from "./exnames.js";
-import { FIGS2, FIG_LAB } from "./figs2.js";
+import { FIGS2, FIG_LAB, FIGS_WARM } from "./figs2.js";
 import * as PLN from "./plans.js";
 import { isDefOwner, DEF_PLANS, DEF_OWNER, DEF_NICK } from "./defplans.js";
 import { drawShareCard, drawBadgeCard } from "./sharecard.js";
@@ -399,7 +399,7 @@ const WARMUP = [
 
 const COOL = [
   { id: "c1", fig: "hf", dur: 30 },
-  { id: "c2", fig: "hf", dur: 30 },
+  { id: "c2", fig: "hf2", dur: 30 },
   { id: "c4", fig: "cobra", dur: 30 },
   { id: "c3", fig: "child", dur: 30 },
 ];
@@ -967,7 +967,8 @@ const FIGS = {
   ],
 };
 
-Object.assign(FIGS, FIGS2); // 1.11.0: the library's bodyweight and free-weight exercises
+FIGS.hf2 = FIGS.hf.map(p => ({ ...p, feet: [p.feet[1], p.feet[0]] })); // the other side: the far leg is in front
+Object.assign(FIGS, FIGS2, FIGS_WARM); // 1.11.0: the library's bodyweight and free-weight exercises
 // where an arm (leg) starts: the shoulder (hip) itself from the side, left and right of it from the front or above
 const armAt = (p, i) => { const fl = p.fl ? { ...FL, ...p.fl } : FL, s = dirv(p.hip, p.torso, fl.torso); return p.front ? dirv(s, p.torso + 90, i ? 9 : -9) : s; };
 const legAt = (p, i) => (p.front ? dirv(p.hip, p.torso + 90, i ? 5 : -5) : p.hip);
@@ -1131,6 +1132,7 @@ function mixPose(a, b, k) {
 function moveSteps(id) {
   const f = FIGS[id], T0 = TEMPO[id];
   if (T0 && f.length === 2) { const out = []; let at = id === "legraise" ? 1 : 0; T0.forEach(([dir, sec]) => { if (dir === "hold") out.push([at, at, sec]); else { out.push([at, 1 - at, sec]); at = 1 - at; } }); out.push([at, at, 0.35]); return out; }
+  if (f[0].flow) return f.map((_, i) => [i, (i + 1) % f.length, f[0].flow]); // one even movement, no stops (arm circles)
   return f.flatMap((_, i) => [[i, (i + 1) % f.length, f.length > 2 ? 0.9 : 0.7], [(i + 1) % f.length, (i + 1) % f.length, 0.3]]);
 }
 const easeIO = t => t * t * (3 - 2 * t);
@@ -1151,7 +1153,7 @@ function MovingFigure({ id, still, at, onPose, style }) {
   if (steps && !still) {
     const total = steps.reduce((a, x) => a + x[2], 0); let t = now % total, i = 0;
     while (i < steps.length - 1 && t >= steps[i][2]) { t -= steps[i][2]; i++; }
-    const [a, b, sec] = steps[i], k = a === b ? 0 : easeIO(Math.min(1, t / sec));
+    const [a, b, sec] = steps[i], k = a === b ? 0 : (f[0].flow ? x => x : easeIO)(Math.min(1, t / sec));
     p = mixPose(f[a], f[b], k); pose = k < 0.5 ? a : b;
   }
   useEffect(() => { if (onPose) onPose(pose); }, [pose]);
@@ -9863,23 +9865,24 @@ function Warmup({ done, setDone, onNext }) {
   const count = done.filter(Boolean).length;
   return (
     <div>
-      <div style={{ fontFamily: DISPLAY, fontSize: 48, fontWeight: 900, lineHeight: 0.95, color: C.chalk }}>{T("warmup")}</div>
+      <div style={{ fontFamily: DISPLAY, fontSize: /[\u3040-\u30ff]/.test(T("warmup")) ? fitFont(T("warmup"), 48, 6) : 48, fontWeight: 900, lineHeight: 0.95, color: C.chalk }}>{T("warmup")}</div>
       <div style={{ fontSize: 14, color: C.dim, marginTop: 8, lineHeight: 1.5 }}>{T("warmupHint")}<InfoQ id="warmup" title={T("warmup")} text={T("warmupInfo")} /></div>
       <div data-warmup-list style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 10 }}>
         {WARMUP.map((w, i) => (
           <div key={w.id} style={{ display: "flex", alignItems: "stretch", gap: 8 }}>
             <button onClick={() => { const n = [...done]; n[i] = !n[i]; if (n[i]) sfxCheck(); setDone(n); }} aria-pressed={!!done[i]}
-              style={{ ...btnBase, flex: 1, textAlign: "left", display: "flex", alignItems: "center", gap: 14, padding: "14px 16px",
+              style={{ ...btnBase, flex: 1, minWidth: 0, textAlign: "left", display: "flex", alignItems: "center", gap: 12, padding: "13px 14px",
                 background: done[i] ? `${C.mint}1f` : LOOK === "liquid" ? "rgba(255,255,255,.07)" : C.panel, border: `1.5px solid ${done[i] ? C.mint : C.line}`, color: C.chalk }}>
               <div key={done[i] ? "on" : "off"} className={done[i] ? "pop" : ""} style={{ width: 30, height: 30, borderRadius: 99, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
                 border: `2px solid ${done[i] ? C.mint : C.dim}`, background: done[i] ? C.mint : "transparent", color: C.ink, fontSize: 16, fontWeight: 900 }}>{done[i] ? "✓" : ""}</div>
-              <div>
+              <div style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere", hyphens: "auto" }}>
                 <div style={{ fontSize: 16, fontWeight: 700 }}>{w.name}</div>
                 <div style={{ fontSize: 13, color: C.signal, fontWeight: 600, marginTop: 1 }}>{w.dose}</div>
                 <div style={{ fontSize: 12, color: C.dim, fontWeight: 500, marginTop: 2 }}>{w.why}</div>
               </div>
+              <span data-warm-fig={w.id} style={{ width: "clamp(58px, 20vw, 84px)", flexShrink: 0, background: C.ink, borderRadius: 12, padding: "4px 3px 2px", margin: "-4px -5px -4px 0" }}><MovingFigure id={w.id} still={!!done[i]} /></span>
             </button>
-            <button data-search-howto onClick={() => { sfxTap(); searchHowTo(w.name); }} aria-label={T("searchOf", { name: w.name })} style={{ ...btnBase, background: "transparent", border: `1.5px solid ${C.line}`, color: C.dim, padding: "0 14px", fontSize: 14 }}><Ico n="search" size={17} /></button>
+            <button data-search-howto onClick={() => { sfxTap(); searchHowTo(w.name); }} aria-label={T("searchOf", { name: w.name })} style={{ ...btnBase, background: "transparent", border: `1.5px solid ${C.line}`, color: C.dim, padding: "0 10px", fontSize: 14 }}><Ico n="search" size={17} /></button>
           </div>
         ))}
       </div>
@@ -10441,39 +10444,29 @@ function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm }) {
 }
 
 // ─── SESSION: COOL-DOWN (optional) ──────────────────────────────────────────
-function CoolItem({ def, done, onDone }) {
-  const [ph, setPh] = useState("idle"); // idle | prep | hold
-  const [endAt, setEndAt] = useState(null);
+// 1.11.0: guided. Before, every stretch had its own Start button, which you had to reach for from the floor. Now one
+// tap runs all of them: 5 s to get into position (3 s before), 30 s hold, a sound at each change, then the next one
+// that isn't done yet. A tap on ▶ of one stretch starts from that one.
+const COOL_PREP = 5;
+function CoolRow({ def, done, on, onGo }) {
   const [open, setOpen] = useState(false);
-  const left = useCountdown(endAt,
-    () => {
-      if (ph === "prep") { soundExercise(); setPh("hold"); setEndAt(Date.now() + def.dur * 1000); }
-      else if (ph === "hold") { soundExercise(); vibrate([250]); setPh("idle"); setEndAt(null); onDone(); }
-    },
-    () => { if (ph === "prep") soundPrepEnd(); }
-  );
-  const start = () => { unlockAudio(); setPh("prep"); setEndAt(Date.now() + 3000); };
-  const stop = () => { setPh("idle"); setEndAt(null); if (ph === "hold") onDone(); };
-
   return (
-    <div style={{ background: done ? `${C.mint}1f` : LOOK === "liquid" ? "rgba(255,255,255,.07)" : C.panel, border: `1.5px solid ${done ? C.mint : ph !== "idle" ? C.sky : C.line}`, borderRadius: 16, padding: "14px 16px" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 16, fontWeight: 700, color: C.chalk }}>{def.name}</div>
-          <div style={{ fontSize: 13, color: ph === "prep" ? C.signal : C.dim, marginTop: 2 }}>
-            {done ? T("coolDone") : ph === "prep" ? T("coolPrep", { n: left }) : ph === "hold" ? T("coolHold", { n: left }) : `${def.dur} s`}
-          </div>
-        </div>
-        {ph === "idle" && !done && <button onClick={start} style={{ ...btnBase, background: C.sky, color: C.ink, padding: "10px 16px", fontSize: 14 }}>{T("start")}</button>}
-        {ph !== "idle" && <button onClick={stop} style={{ ...ghostBtn, padding: "8px 12px" }}>{T("stop")}</button>}
-        {done && ph === "idle" && <span style={{ color: C.mint, fontSize: 22, fontWeight: 900 }}>✓</span>}
+    <div data-cool-row={def.id} data-done={done ? 1 : 0} style={{ background: done ? `${C.mint}1f` : LOOK === "liquid" ? "rgba(255,255,255,.07)" : C.panel, border: `1.5px solid ${done ? C.mint : on ? C.sky : C.line}`, borderRadius: 16, transition: "background .25s, border-color .25s" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "9px 12px 9px 9px" }}>
+        <button type="button" data-cool-open onClick={() => { sfxTap(); setOpen(!open); }} aria-expanded={open} style={{ ...btnBase, flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 12, background: "transparent", color: C.chalk, padding: 0, textAlign: "left" }}>
+          <span style={{ width: 76, flexShrink: 0, background: C.ink, borderRadius: 11, padding: "4px 3px 2px" }}><MovingFigure id={def.fig} /></span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: "block", fontSize: 16, fontWeight: 700, lineHeight: 1.25 }}>{def.name}</span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: C.dim, fontWeight: 600, marginTop: 3 }}>{done ? T("coolDone") : `${def.dur} s`}<Chevron open={open} size={11} /></span>
+          </span>
+        </button>
+        {done ? <span className="pop" style={{ color: C.mint, fontSize: 22, fontWeight: 900, padding: "0 11px" }}>✓</span>
+          : <button data-cool-one onClick={onGo} aria-label={`${T("start")}: ${def.name}`} style={{ ...btnBase, width: 42, height: 42, borderRadius: 99, padding: 0, flexShrink: 0, background: SOFT(), color: C.sky, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="play" size={18} /></button>}
       </div>
-      <div style={{ fontSize: 13, color: `${C.chalk}d9`, marginTop: 8, lineHeight: 1.55 }}>{def.why}</div>
-      <button onClick={() => setOpen(!open)} aria-expanded={open} style={{ ...btnBase, background: "transparent", color: C.dim, fontSize: 12, padding: "8px 0 0", fontWeight: 600 }}><span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>{T(open ? "hideHowTo" : "showHowTo").replace(/^[▸▾▴►▼]\s*/, "")}<Chevron open={open} size={12} /></span></button>
       <Expand open={open}>
-        <div style={{ fontSize: 13, color: `${C.chalk}d9`, lineHeight: 1.55, paddingTop: 6 }}>
-          {def.fig && <ExFigure id={def.fig} />}
-          {def.how}
+        <div style={{ fontSize: 13, color: `${C.chalk}d9`, lineHeight: 1.55, padding: "2px 14px 14px" }}>
+          <div>{def.how}</div>
+          <div style={{ color: C.dim, marginTop: 8 }}>{def.why}</div>
           <button data-search-howto onClick={() => { sfxTap(); searchHowTo(def.name); }} style={{ ...btnBase, display: "block", marginTop: 8, background: "transparent", color: C.sky, fontSize: 13, padding: 0 }}>{emo(T("searchWeb"))}</button>
         </div>
       </Expand>
@@ -10483,17 +10476,57 @@ function CoolItem({ def, done, onDone }) {
 
 function Cool({ onFinish }) {
   const [done, setDone] = useState(COOL.map(() => false));
+  const [run, setRun] = useState(null); // {i, ph: "prep" | "hold", endAt} or, paused, {i, ph, rest: ms}
+  const any = done.some(Boolean), all = done.every(Boolean), boxRef = useRef(null);
+  const at = i => { setRun({ i, ph: "prep", endAt: Date.now() + COOL_PREP * 1000 }); };
+  const go = i => { unlockAudio(); sfxTap(); at(i); };
+  const nextOf = (i, d) => { for (let k = 1; k <= COOL.length; k++) { const j = (i + k) % COOL.length; if (!d[j]) return j; } return -1; };
+  const finishOne = mark => { // on to the next one; mark = this one was held
+    const d = mark ? done.map((v, j) => v || j === run.i) : done, n = nextOf(run.i, d);
+    if (mark) setDone(d);
+    if (n < 0 || (!mark && n === run.i)) { setRun(null); if (n < 0) sfxCheck(); } else at(n);
+  };
+  const left = useCountdown(run && run.endAt,
+    () => {
+      if (!run || !run.endAt) return;
+      soundExercise();
+      if (run.ph === "prep") setRun({ i: run.i, ph: "hold", endAt: Date.now() + COOL[run.i].dur * 1000 });
+      else { vibrate([250]); finishOne(true); }
+    },
+    n => { if (run && run.ph === "prep" && n <= 3) soundPrepEnd(); });
+  useEffect(() => { if (run && boxRef.current) { const b = boxRef.current.getBoundingClientRect(); if (b.top < 0) boxRef.current.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" }); } }, [run && run.i]);
+  const pause = () => { sfxTap(); setRun(run.endAt ? { i: run.i, ph: run.ph, rest: Math.max(500, run.endAt - Date.now()) } : { i: run.i, ph: run.ph, endAt: Date.now() + run.rest }); };
+  const cur = run && COOL[run.i], secs = run ? (run.endAt ? left : Math.ceil(run.rest / 1000)) : 0, prep = run && run.ph === "prep", nx = run ? nextOf(run.i, done.map((v, j) => v || j === run.i)) : -1;
+  const round = { ...btnBase, width: 52, height: 52, borderRadius: 99, padding: 0, display: "flex", alignItems: "center", justifyContent: "center", background: SOFT(), color: C.chalk };
   return (
     <div>
-      <div style={{ fontFamily: DISPLAY, fontSize: 48, fontWeight: 900, lineHeight: 0.95, color: C.chalk }}>{T("coolTitle")}</div>
+      <div style={{ fontFamily: DISPLAY, fontSize: /[\u3040-\u30ff]/.test(T("coolTitle")) ? fitFont(T("coolTitle"), 48, 6) : 48, fontWeight: 900, lineHeight: 0.95, color: C.chalk }}>{T("coolTitle")}</div>
       <div style={{ fontSize: 14, color: C.dim, marginTop: 10, lineHeight: 1.55 }}>
         {T("coolShort")}<InfoQ id="cooldown" title={T("miniCool")} text={T("coolIntro")} />
       </div>
-      <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 10 }}>
-        {COOL.map((c, i) => <CoolItem key={c.id} def={c} done={done[i]} onDone={() => setDone(d => d.map((v, j) => (j === i ? true : v)))} />)}
+      {run ? (
+        <div ref={boxRef} data-cool-run={cur.id} data-ph={run.ph} data-paused={run.endAt ? 0 : 1} style={{ ...card, ...tileR(), marginTop: 16, padding: "14px 16px 16px", textAlign: "center", borderColor: prep ? `${C.signal}88` : `${C.sky}88`, scrollMarginTop: 16 }}>
+          <div key={cur.id} className="pop" style={{ width: "62%", maxWidth: 230, margin: "0 auto" }}><MovingFigure id={cur.fig} /></div>
+          <div style={{ fontFamily: DISPLAY, fontSize: 30, fontWeight: 900, lineHeight: 1.05, marginTop: 8 }}>{cur.name}</div>
+          <div style={{ fontSize: 13, color: `${C.chalk}d9`, lineHeight: 1.5, margin: "6px 0 12px" }}>{cur.how}</div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 20 }}>
+            <button data-cool-pause onClick={pause} aria-label={run.endAt ? T("tp_pause") : T("start")} style={round}>{run.endAt ? <span aria-hidden="true" style={{ display: "flex", gap: 5 }}>{[0, 1].map(k => <span key={k} style={{ width: 5, height: 18, borderRadius: 2, background: C.chalk }} />)}</span> : <Ico n="play" size={22} />}</button>
+            <Ring value={secs} total={prep ? COOL_PREP : cur.dur} size={124} color={prep ? C.signal : C.sky}>
+              <div data-cool-left style={{ fontFamily: DISPLAY, fontSize: 58, fontWeight: 900, lineHeight: 0.9, color: prep ? C.signal : C.chalk, fontVariantNumeric: "tabular-nums" }}>{secs}</div>
+            </Ring>
+            <button data-cool-next onClick={() => { sfxTap(); finishOne(run.ph === "hold"); }} aria-label={T("newsNext")} style={round}><Arrow size="1.9em" /></button>
+          </div>
+          <div aria-live="polite" style={{ fontSize: 14, fontWeight: 700, color: prep ? C.signal : C.sky, marginTop: 10 }}>{T(prep ? "coolPrep" : "coolHold", { n: secs })}</div>
+          {nx >= 0 && <div style={{ fontSize: 12, color: C.dim, marginTop: 4 }}>{T("next")}: {COOL[nx].name}</div>}
+        </div>
+      ) : !all && (
+        <button data-cool-go onClick={() => go(done.indexOf(false))} className="b3d" style={{ ...bigBtn(C.sky, C.ink), marginTop: 16, display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}><Ico n="play" size={18} />{T("start")}</button>
+      )}
+      <div style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 10 }}>
+        {COOL.map((c, i) => <CoolRow key={c.id} def={c} done={done[i]} on={!!run && run.i === i} onGo={() => go(i)} />)}
       </div>
-      <button data-cool-finish onClick={() => onFinish(done.some(Boolean))} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 18 }}>
-        {done.some(Boolean) ? T("saveWorkout") : T("skipSave")}
+      <button data-cool-finish onClick={() => onFinish(any)} className="b3d" style={{ ...bigBtn(any ? C.signal : C.panelHi, any ? C.signalInk : C.chalk), marginTop: 18 }}>
+        {any ? T("saveWorkout") : T("skipSave")}
       </button>
     </div>
   );

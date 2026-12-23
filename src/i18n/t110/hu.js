@@ -291,6 +291,7 @@ export default {
     ["Bolt: 29 új megjelenés", "Heti 6 megjelenés. A vihar üres volt, amíg nem villámlott.", "6 keret, 4 banner, 5 cím, 4 névhatás, 5 effekt és 5 kártyastílus, a súlytárcsás kerettől a fénysebességű bannerig. Heti 8 megjelenés. A viharban már felhők és eső is van."],
     ["Gyakorlatok: 58 új mozgó figura és 6 új gyakorlat", "134 gyakorlatból csak 27-nek volt képe.", "140-ből 85-nek van: minden saját testsúlyos, súlyzós, rudas és gumiszalagos gyakorlat megmutatja, hogyan kell csinálni. Új: hasprés, hegymászó, orosz csavarás, lábemelés négykézláb, felugrás guggolásból és burpee."],
     ["Átláthatóbb Barátok", "Bejelentkezés előtt a Barátok csak szöveg volt.", "Egy pillantásra látod, miről szól. Az edzés fejléce már nem törik két sorba."],
+    ["Vezetett nyújtás", "Négy nyújtás, mindegyikhez külön Start, kép nélkül.", "Egy koppintás végigviszi mind a négyet: helyezkedj el, 30 mp, hang, és jön a következő. A bemelegítés és a nyújtás is kapott figurákat."],
   ],
   news1_10_2: [
     "Gyorsabb: a képernyők gyorsabban nyílnak meg, főleg régebbi telefonokon (a Profil és a Bolt nagyjából kétszer olyan gyorsan nyílik meg).",

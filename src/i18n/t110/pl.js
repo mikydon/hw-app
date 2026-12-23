@@ -291,6 +291,7 @@ export default {
     ["Sklep: 29 nowych wyglądów", "6 wyglądów tygodniowo. Burza była pusta, dopóki nie uderzył piorun.", "6 ramek, 4 banery, 5 tytułów, 4 efekty imienia, 5 efektów i 5 stylów kart, od ramki z talerzy po baner z prędkością światła. 8 wyglądów tygodniowo. Burza ma chmury i deszcz."],
     ["Ćwiczenia: 58 nowych ruchomych figur i 6 nowych ćwiczeń", "Obrazek miało tylko 27 ze 134 ćwiczeń.", "Ma go 85 ze 140: każde ćwiczenie z masą ciała, z hantlami, na drążku i z gumą pokazuje, jak je robić. Nowe: spięcia brzucha, wspinaczka górska, russian twist, unoszenie nogi w klęku podpartym, przysiad z wyskokiem i burpee."],
     ["Przejrzystsi Znajomi", "Przed zalogowaniem Znajomi to był sam tekst.", "Od razu widać, o co chodzi. Nagłówek treningu już się nie zawija."],
+    ["Prowadzone rozciąganie", "Cztery pozycje, każda z osobnym Startem i bez obrazka.", "Jedno dotknięcie uruchamia wszystkie cztery: przyjmij pozycję, 30 s, dźwięk i następna. Rozgrzewka i rozciąganie mają figury."],
   ],
   news1_10_2: [
     "Szybciej: ekrany otwierają się szybciej, najbardziej na starszych telefonach (Profil i Sklep otwierają się około dwa razy szybciej).",

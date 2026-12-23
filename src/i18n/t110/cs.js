@@ -291,6 +291,7 @@ export default {
     ["Obchod: 29 nových vzhledů", "6 vzhledů týdně. Bouřka byla prázdná, dokud neudeřil blesk.", "6 rámečků, 4 bannery, 5 titulů, 4 efekty jména, 5 efektů a 5 stylů karet, od rámečku z kotoučů po banner s rychlostí světla. 8 vzhledů týdně. Bouřka má mraky i déšť."],
     ["Cviky: 58 dalších pohyblivých figur a 6 nových cviků", "Obrázek mělo jen 27 ze 134 cviků.", "Má ho 85 ze 140: každý cvik s vlastní vahou, s činkami, na hrazdě i s gumou ukáže, jak se dělá. Nové: zkracovačky, horolezec, ruský twist, zanožování v kleku, dřep s výskokem a burpee."],
     ["Přehlednější Přátelé", "Před přihlášením byli Přátelé jen text.", "Na první pohled vidíš, o co jde. Hlavička tréninku se už nezalamuje."],
+    ["Vedený strečink", "Čtyři polohy, každá měla vlastní Start a žádný obrázek.", "Jedno ťuknutí spustí všechny čtyři: zaujmi polohu, 30 s, zvuk a další. Zahřátí i strečink mají figury."],
   ],
   news1_10_2: [
     "Rychlejší: obrazovky se otevírají rychleji, nejvíc na starších mobilech (Profil a Obchod se otevřou asi dvakrát rychleji).",

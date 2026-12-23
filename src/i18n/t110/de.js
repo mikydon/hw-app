@@ -291,6 +291,7 @@ export default {
     ["Shop: 29 neue Looks", "6 Looks pro Woche. Das Gewitter war leer, bis der Blitz einschlug.", "6 Rahmen, 4 Banner, 5 Titel, 4 Namenseffekte, 5 Effekte und 5 Kartenstile, vom Hantelscheiben-Rahmen bis zum Banner mit Lichtgeschwindigkeit. 8 Looks pro Woche. Das Gewitter hat jetzt Wolken und Regen."],
     ["Übungen: 58 weitere bewegte Figuren, 6 neue Übungen", "Nur 27 von 134 Übungen hatten ein Bild.", "85 von 140: Jede Übung mit Körpergewicht, Hanteln, Stange oder Band zeigt, wie sie geht. Neu: Crunch, Bergsteiger, Russian Twist, Beinheben im Vierfüßlerstand, Sprungkniebeuge und Burpee."],
     ["Freunde, übersichtlicher", "Vor der Anmeldung war Freunde nur Text.", "Du siehst auf einen Blick, worum es geht. Die Kopfzeile im Training bricht nicht mehr um."],
+    ["Geführtes Dehnen", "Vier Dehnungen, jede mit eigenem Start und ohne Bild.", "Ein Tipp startet alle vier: Position einnehmen, 30 s, Ton, die nächste. Aufwärmen und Dehnen haben jetzt Figuren."],
   ],
   news1_10_2: [
     "Schneller: Bildschirme öffnen schneller, vor allem auf älteren Handys (Profil und Shop öffnen etwa doppelt so schnell).",

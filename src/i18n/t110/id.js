@@ -291,6 +291,7 @@ export default {
     ["Toko: 29 tampilan baru", "6 tampilan per minggu. Badai tampak kosong sampai kilat menyambar.", "6 bingkai, 4 banner, 5 gelar, 4 efek nama, 5 efek, dan 5 gaya kartu, dari bingkai piringan sampai banner kecepatan cahaya. 8 tampilan per minggu. Badai kini punya awan dan hujan."],
     ["Latihan: 58 figur bergerak lagi dan 6 latihan baru", "Hanya 27 dari 134 latihan yang punya gambar.", "85 dari 140: setiap latihan berat badan, dumbel, palang, dan karet menunjukkan cara melakukannya. Baru: crunch, mountain climber, Russian twist, donkey kick, jump squat, dan burpee."],
     ["Teman, lebih jelas", "Sebelum masuk, Teman hanya berisi teks.", "Sekilas kamu tahu gunanya. Judul latihan tidak lagi terpotong dua baris."],
+    ["Peregangan terpandu", "Empat peregangan, masing-masing dengan tombol Mulai sendiri, tanpa gambar.", "Satu ketukan menjalankan keempatnya: ambil posisi, 30 d, bunyi, lalu berikutnya. Pemanasan dan peregangan kini punya figur."],
   ],
   news1_10_2: [
     "Lebih cepat: layar terbuka lebih cepat, paling terasa di ponsel lama (Profil dan Toko terbuka sekitar dua kali lebih cepat).",
