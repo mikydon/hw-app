@@ -301,6 +301,12 @@
 "ізометричне згинання з рушником",
 "towel curl"
 ],
+"bw_crunch": ["Скручування", "crunch", "кранчі"],
+"bw_mountain_climber": ["Альпініст", "mountain climber", "скелелаз"],
+"bw_russian_twist": ["Російський твіст", "russian twist", "скручування сидячи"],
+"bw_donkey_kick": ["Відведення ноги назад навкарачки", "donkey kick", "kickback"],
+"bw_jump_squat": ["Присідання з вистрибуванням", "jump squat", "squat jump"],
+"bw_burpee": ["Берпі", "burpee", "бурпі"],
 "fw_pull_up": [
 "Підтягування прямим хватом",
 "підтягування на турніку",

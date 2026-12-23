@@ -303,6 +303,12 @@
 "毛巾等长弯举",
 "towel curl"
 ],
+"bw_crunch": ["卷腹", "crunch", "仰卧卷腹"],
+"bw_mountain_climber": ["登山跑", "mountain climber", "登山者"],
+"bw_russian_twist": ["俄罗斯转体", "russian twist", "坐姿转体"],
+"bw_donkey_kick": ["跪姿后踢腿", "donkey kick", "驴踢"],
+"bw_jump_squat": ["深蹲跳", "jump squat", "squat jump"],
+"bw_burpee": ["波比跳", "burpee", "立卧撑跳"],
 "fw_pull_up": [
 "引体向上",
 "正握引体向上",

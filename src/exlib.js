@@ -90,6 +90,13 @@ export const LIB = {
   bw_inverted_row_table: X("pull", "back", "none", "r", "", "mid", ["lats", "upback"], ["biceps", "delt_r"]),
   bw_prone_reverse_snow_angel: X("pull", "back", "none", "r", "", "easy", ["upback", "delt_r"], ["lowback"]),
   bw_towel_biceps_curl: X("pull", "arms", "none", "e", "arm", "easy", ["biceps"], ["forearm"]),
+  // 1.11.0
+  bw_crunch: X("core", "core", "none", "r", "", "easy", ["abs"], ["obl"]),
+  bw_mountain_climber: X("core", "core", "none", "r", "side", "mid", ["abs"], ["delt_f", "obl", "quads"]),
+  bw_russian_twist: X("core", "core", "none", "r", "side", "mid", ["obl"], ["abs"]),
+  bw_donkey_kick: X("legs", "glutes", "none", "r", "leg", "easy", ["glutes"], ["hams"]),
+  bw_jump_squat: X("legs", "legs", "none", "r", "", "mid", ["quads", "glutes"], ["calves"]),
+  bw_burpee: X("legs", "legs", "none", "r", "", "hard", ["quads"], ["chest", "triceps", "delt_f", "abs"]),
 
   // ── free weights, bar and bands ──
   fw_pull_up: X("pull", "back", "free", "r", "", "hard", ["lats", "upback"], ["biceps", "forearm", "abs"]),

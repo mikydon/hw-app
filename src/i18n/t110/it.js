@@ -289,6 +289,7 @@ export default {
     ["Home: oggi", "L'allenamento di oggi, «oggi non posso» e «solo 5 minuti» erano tre riquadri in tre stili. «Solo 5 minuti» avviava sempre il giorno A, B o C, anche con un tuo piano.", "L'allenamento di oggi risalta, le altre due opzioni sono piccoli pulsanti affiancati. Con un tuo piano, 5 minuti sono una serie dei suoi primi 4 esercizi."],
     ["Muscle Deck: attrezzi sulle carte", "Il mazzo restava uguale per tutto il Run; miglioravano solo jolly e mani.", "I pacchetti attrezzi mettono sulle tue carte un disco, un elastico, magnesite, una cintura o un timer. In più 9 nuovi jolly e 2 nuovi blind boss. Ranked resta uguale per tutti."],
     ["Negozio: 29 nuovi look", "6 look a settimana. Il temporale era vuoto finché non cadeva il fulmine.", "6 cornici, 4 banner, 5 titoli, 4 effetti nome, 5 effetti e 5 stili di carte, dalla cornice di dischi al banner alla velocità della luce. 8 look a settimana. Il temporale ora ha nuvole e pioggia."],
+    ["Esercizi: altre 58 figure animate e 6 esercizi nuovi", "Solo 27 esercizi su 134 avevano un'immagine.", "85 su 140: ogni esercizio a corpo libero, con manubri, alla sbarra o con elastico mostra come si fa. Nuovi: crunch, mountain climber, russian twist, slancio dietro in quadrupedia, squat con salto e burpee."],
   ],
   news1_10_2: [
     "Più veloce: le schermate si aprono più in fretta, soprattutto sui telefoni meno recenti (Profilo e Negozio si aprono circa due volte più velocemente).",

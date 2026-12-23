@@ -2035,6 +2035,7 @@ const en = {
     ["Home: today", "Today's workout, \"I can't train today\" and \"Only 5 minutes\" were three boxes in three styles. \"Only 5 minutes\" always started day A, B or C, even with your own plan.", "Today's workout stands out, the two other options are small buttons side by side. With your own plan, 5 minutes means one set of its first 4 exercises."],
     ["Muscle Deck: gear on cards", "The deck stayed the same for the whole Run; only jokers and hands got better.", "Equipment packs put gear on your cards: a weight plate, a band, chalk, a belt or a timer. Plus 9 new jokers and 2 new boss blinds. Ranked stays the same for everyone."],
     ["Shop: 29 new looks", "6 looks a week. The Storm was an empty picture until the lightning struck.", "6 frames, 4 banners, 5 titles, 4 name effects, 5 effects and 5 card styles, from a barbell-plate frame to a warp-speed banner. 8 looks a week. The Storm has clouds and rain now."],
+    ["Exercises: 58 more moving figures, 6 new ones", "Only 27 of 134 exercises had a picture.", "85 of 140: every bodyweight, dumbbell, bar and band exercise shows how it is done. New: crunch, mountain climber, Russian twist, donkey kick, jump squat and burpee."],
   ],
   news1_10_2: [
     "Faster: screens open faster, most of all on older phones (Profile and Shop open about twice as fast).",

@@ -299,6 +299,12 @@
 "izometrikus törölközős hajlítás",
 "towel curl"
 ],
+"bw_crunch": ["Hasprés", "crunch", "felülés"],
+"bw_mountain_climber": ["Hegymászó", "mountain climber", "mountain climbers"],
+"bw_russian_twist": ["Orosz csavarás", "russian twist", "ülő törzscsavarás"],
+"bw_donkey_kick": ["Lábemelés négykézláb", "donkey kick", "kickback"],
+"bw_jump_squat": ["Felugrás guggolásból", "jump squat", "squat jump"],
+"bw_burpee": ["Burpee", "burpees", "négyütemű fekvőtámasz"],
 "fw_pull_up": [
 "Húzódzkodás",
 "húzódzkodás felső fogással",

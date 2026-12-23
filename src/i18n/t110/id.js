@@ -289,6 +289,7 @@ export default {
     ["Beranda: hari ini", "Latihan hari ini, \"hari ini tidak bisa\", dan \"hanya 5 menit\" adalah tiga kotak dengan tiga gaya. \"Hanya 5 menit\" selalu memulai hari A, B, atau C, meski kamu punya rencana sendiri.", "Latihan hari ini menonjol, dua pilihan lainnya menjadi tombol kecil berdampingan. Dengan rencana sendiri, 5 menit berarti satu set dari 4 latihan pertamanya."],
     ["Muscle Deck: alat pada kartu", "Dek tetap sama sepanjang Run; hanya joker dan tangan yang membaik.", "Paket alat memasang piringan, karet, kapur, sabuk, atau timer pada kartumu. Ditambah 9 joker baru dan 2 blind bos baru. Ranked tetap sama untuk semua orang."],
     ["Toko: 29 tampilan baru", "6 tampilan per minggu. Badai tampak kosong sampai kilat menyambar.", "6 bingkai, 4 banner, 5 gelar, 4 efek nama, 5 efek, dan 5 gaya kartu, dari bingkai piringan sampai banner kecepatan cahaya. 8 tampilan per minggu. Badai kini punya awan dan hujan."],
+    ["Latihan: 58 figur bergerak lagi dan 6 latihan baru", "Hanya 27 dari 134 latihan yang punya gambar.", "85 dari 140: setiap latihan berat badan, dumbel, palang, dan karet menunjukkan cara melakukannya. Baru: crunch, mountain climber, Russian twist, donkey kick, jump squat, dan burpee."],
   ],
   news1_10_2: [
     "Lebih cepat: layar terbuka lebih cepat, paling terasa di ponsel lama (Profil dan Toko terbuka sekitar dua kali lebih cepat).",

@@ -289,6 +289,7 @@ export default {
     ["Início: hoje", "O treino de hoje, “hoje não posso” e “só 5 minutos” eram três caixas em três estilos. “Só 5 minutos” sempre começava o dia A, B ou C, mesmo com o seu próprio plano.", "O treino de hoje se destaca, e as outras duas opções são botões pequenos lado a lado. Com o seu próprio plano, 5 minutos são uma série dos primeiros 4 exercícios."],
     ["Muscle Deck: equipamento nas cartas", "O baralho ficava igual o Run inteiro; só os curingas e as mãos melhoravam.", "Os pacotes de equipamento colocam nas suas cartas uma anilha, uma faixa, magnésio, um cinto ou um cronômetro. E mais 9 curingas novos e 2 blinds de chefe novos. O Ranked continua igual para todos."],
     ["Loja: 29 visuais novos", "6 visuais por semana. A tempestade ficava vazia até o raio cair.", "6 molduras, 4 banners, 5 títulos, 4 efeitos de nome, 5 efeitos e 5 estilos de cartas, da moldura de anilhas ao banner na velocidade da luz. 8 visuais por semana. A tempestade agora tem nuvens e chuva."],
+    ["Exercícios: mais 58 figuras animadas e 6 exercícios novos", "Só 27 de 134 exercícios tinham imagem.", "85 de 140: todo exercício com peso do corpo, halteres, barra ou faixa mostra como se faz. Novos: abdominal curto, escalador, rotação russa, coice de glúteo, agachamento com salto e burpee."],
   ],
   news1_10_2: [
     "Mais rápido: as telas abrem mais rápido, principalmente em celulares antigos (Perfil e Loja abrem cerca de duas vezes mais rápido).",

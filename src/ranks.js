@@ -30,6 +30,10 @@ export const RANK_AT = {
   bw_prone_reverse_snow_angel: [8, 10, 12, 15, 18, 21, 25, 40],
   fw_pull_up: [1, 3, 6, 10, 13, 16, 20, 30], fw_chin_up: [2, 4, 7, 11, 14, 17, 21, 32],
   fw_dead_hang: [20, 30, 45, 60, 75, 90, 120, 180], fw_hanging_knee_raise: [5, 8, 12, 15, 18, 21, 25, 40],
+  // 1.11.0, the same scale (estimates; not in EX_GROUPS, so Muscle Deck's Ranked stays as it is)
+  bw_crunch: [15, 20, 30, 40, 50, 60, 75, 120], bw_mountain_climber: [12, 18, 25, 35, 45, 55, 70, 120],
+  bw_russian_twist: [10, 15, 20, 30, 35, 40, 50, 80], bw_donkey_kick: [12, 18, 25, 30, 40, 50, 60, 100],
+  bw_jump_squat: [8, 12, 16, 20, 25, 30, 40, 60], bw_burpee: [5, 8, 12, 16, 20, 25, 30, 50],
   mx_captain_s_chair_knee_raise: [5, 8, 12, 15, 18, 21, 25, 40],
 };
 // The exercises of each type: push, pull, legs, core (the card game's four suits).

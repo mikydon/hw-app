@@ -285,6 +285,36 @@
 "set": "bw"
 },
 {
+"id": "bw_crunch",
+"en": "Crunch",
+"set": "bw"
+},
+{
+"id": "bw_mountain_climber",
+"en": "Mountain climber",
+"set": "bw"
+},
+{
+"id": "bw_russian_twist",
+"en": "Russian twist",
+"set": "bw"
+},
+{
+"id": "bw_donkey_kick",
+"en": "Donkey kick",
+"set": "bw"
+},
+{
+"id": "bw_jump_squat",
+"en": "Jump squat",
+"set": "bw"
+},
+{
+"id": "bw_burpee",
+"en": "Burpee",
+"set": "bw"
+},
+{
 "id": "fw_pull_up",
 "en": "Pull-up",
 "set": "fw"

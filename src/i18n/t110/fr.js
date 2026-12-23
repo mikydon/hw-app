@@ -289,6 +289,7 @@ export default {
     ["Accueil : aujourd'hui", "La séance du jour, « je ne peux pas aujourd'hui » et « seulement 5 minutes » étaient trois blocs de trois styles. « Seulement 5 minutes » lançait toujours le jour A, B ou C, même avec ton propre plan.", "La séance du jour ressort, les deux autres options sont de petits boutons côte à côte. Avec ton propre plan, 5 minutes = une série de ses 4 premiers exercices."],
     ["Muscle Deck : matériel sur les cartes", "Le paquet restait le même pendant tout le Run ; seuls les jokers et les mains s'amélioraient.", "Les packs de matériel posent sur tes cartes un disque, un élastique, de la magnésie, une ceinture ou un minuteur. Et aussi 9 nouveaux jokers et 2 nouvelles blindes de boss. Ranked reste identique pour tous."],
     ["Boutique : 29 nouveaux looks", "6 looks par semaine. L'orage restait vide jusqu'à l'éclair.", "6 cadres, 4 bannières, 5 titres, 4 effets de nom, 5 effets et 5 styles de cartes, du cadre en disques à la bannière vitesse lumière. 8 looks par semaine. L'orage a maintenant des nuages et de la pluie."],
+    ["Exercices : 58 figures animées de plus et 6 nouveaux", "Seuls 27 exercices sur 134 avaient une image.", "85 sur 140 : chaque exercice au poids du corps, aux haltères, à la barre ou à l'élastique montre comment le faire. Nouveaux : crunch, grimpeur, rotation russe, kickback à quatre pattes, squat sauté et burpee."],
   ],
   news1_10_2: [
     "Plus rapide : les écrans s'ouvrent plus vite, surtout sur les anciens téléphones (Profil et Boutique s'ouvrent environ deux fois plus vite).",

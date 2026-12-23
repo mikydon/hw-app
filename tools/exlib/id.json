@@ -297,6 +297,12 @@
 "towel curl",
 "curl isometrik handuk"
 ],
+"bw_crunch": ["Crunch", "sit-up pendek", "crunch perut"],
+"bw_mountain_climber": ["Mountain climber", "pendaki gunung", "lari plank"],
+"bw_russian_twist": ["Russian twist", "putaran badan duduk"],
+"bw_donkey_kick": ["Donkey kick", "kickback merangkak"],
+"bw_jump_squat": ["Jump squat", "squat jump", "squat lompat"],
+"bw_burpee": ["Burpee", "burpees"],
 "fw_pull_up": [
 "Pull-up",
 "pull up",

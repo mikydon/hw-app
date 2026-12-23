@@ -37,12 +37,12 @@ export const FIGS2 = {
   bw_single_leg_calf_raise: raise(...oneLeg),
   bw_tibialis_raise: [0, 1].map(k => ({ hip: [40, 57], torso: -92, hands: both([44, 59]), armBend: B1, feet: both([54, 93]), toes: both(k ? [61, 86] : [62, G]), legBend: BN, hide: no2, props: [{ t: "wall", x: 33 }] })),
   bw_side_lying_leg_raise: [
-    { hip: [50, 87], torso: 0, head: -8, mid: true, hands: [[66, 93], [100, 92]], elbows: [[72, 76], [88, 92]], feet: [[10, 86], [10, 91.5]], legBend: B1 },
-    { hip: [50, 87], torso: 0, head: -8, mid: true, hands: [[66, 93], [100, 92]], elbows: [[72, 76], [88, 92]], feet: [[17.5, 63.7], [10, 91.5]], legBend: B1 },
+    { hip: [50, 87], torso: 0, head: -8, mid: true, hands: [[63, 92], [100, 92]], elbows: [[70, 80], [88, 92]], feet: [[10, 86], [10, 91.5]], legBend: B1 },
+    { hip: [50, 87], torso: 0, head: -8, mid: true, hands: [[63, 92], [100, 92]], elbows: [[70, 80], [88, 92]], feet: [[17.5, 63.7], [10, 91.5]], legBend: B1 },
   ],
   bw_side_lying_adductor_raise: [
-    { hip: [50, 88], torso: 0, head: -8, mid: true, hands: [[66, 93], [100, 92]], elbows: [[72, 76], [88, 92]], feet: [[10, 92], [36, 92]], legBend: B1 },
-    { hip: [50, 88], torso: 0, head: -8, mid: true, hands: [[66, 93], [100, 92]], elbows: [[72, 76], [88, 92]], feet: [[13, 75], [36, 92]], legBend: B1 },
+    { hip: [50, 88], torso: 0, head: -8, mid: true, hands: [[63, 92], [100, 92]], elbows: [[70, 80], [88, 92]], feet: [[10, 92], [36, 92]], legBend: B1 },
+    { hip: [50, 88], torso: 0, head: -8, mid: true, hands: [[63, 92], [100, 92]], elbows: [[70, 80], [88, 92]], feet: [[13, 75], [36, 92]], legBend: B1 },
   ],
   bw_side_plank: [{ ...line([14, 92], [79, 80]), mid: true, hands: [[80, 51], [91, G]], elbows: [[79.5, 65.5], [79, G]], feet: [[14, 91], [13, 93]], legBend: B1, hide: ["farLeg"] }],
   bw_knee_side_plank: [{ hip: [54.3, 86.2], torso: -14, mid: true, hands: [[80, 51], [91, G]], elbows: [[79.5, 65.5], [79, G]], feet: both([15, 92]), legBend: BN, hide: ["farLeg"] }],
@@ -53,7 +53,7 @@ export const FIGS2 = {
     { hip: [50, 76.4], torso: -26, hands: [[76, 68], [75.4, G]], armBend: [1, 1], feet: [[14, G], [16, G]], legBend: B1, hide: ["farLeg"] },
   ],
   bw_reverse_crunch: [
-    { hip: [50, 89], torso: 0, head: 0, hands: both([42, 92.5]), armBend: B1, feet: both([31, 66]), legBend: B1, supine: true, hide: no2 },
+    { hip: [50, 89], torso: 0, head: 0, hands: both([47.2, 92.4]), armBend: B1, feet: both([31, 66]), legBend: B1, supine: true, hide: no2 },
     { hip: [54, 79], torso: 22, head: 0, hands: both([48, 92.5]), armBend: B1, feet: both([52, 50]), legBend: B1, supine: true, hide: no2 },
   ],
   bw_prone_back_extension: [
@@ -96,7 +96,7 @@ export const FIGS2 = {
   ],
   bw_archer_push_up: [ // from above: the arms point down at the start, so they look short
     { ...top, noBelly: true, hands: [[34, 30], [86, 30]], elbows: [[42, 32], [78, 32]] },
-    { ...top, noBelly: true, hip: [67, 60], torso: -75, hands: [[34, 30], [86, 30]], elbows: [[50, 31], [96, 41]] },
+    { ...top, fl: { th: 17.3, sh: 17.3 }, noBelly: true, hip: [67, 60], torso: -75, hands: [[34, 30], [86, 30]], elbows: [[50, 31], [96, 41]] },
   ],
   bw_scapular_push_up: [
     { hip: [50, 78], torso: -20, fl: { ua: 12 }, hands: [[74, G], [76, G]], armBend: B1, feet: [[13, G], [15, G]], legBend: B1, hide: ["farLeg"] },
@@ -123,6 +123,32 @@ export const FIGS2 = {
     { hip: [50, 54], torso: -90, hands: both([64, 53]), elbows: both([52, 43]), feet: [[74, 74], [49, G]], legBend: BN, hide: ["farArm"], props: [{ t: "towel", from: [64, 53], to: [74, 75] }] },
     { hip: [50, 54], torso: -90, hands: both([64, 35]), elbows: both([52, 43]), feet: [[74, 62], [49, G]], legBend: BN, hide: ["farArm"], props: [{ t: "towel", from: [64, 35], to: [74, 63] }] },
   ],
+  bw_crunch: [
+    { hip: [48, 89], torso: 0, head: 0, hands: both([80, 80]), elbows: both([68, 77]), feet: both([28, G]), legBend: B1, supine: true, hide: no2 },
+    { hip: [48, 89], torso: -20, head: -38, hands: both([80, 65]), elbows: both([67, 66]), feet: both([28, G]), legBend: B1, supine: true, hide: no2 },
+  ],
+  bw_mountain_climber: [
+    { hip: [50, 74], torso: -20, hands: [[75, G], [76, G]], armBend: B1, feet: [[48, 88], [15, G]], legBend: [-1, 1], hide: ["farArm"] },
+    { hip: [50, 74], torso: -20, hands: [[75, G], [76, G]], armBend: B1, feet: [[15, G], [48, 88]], legBend: [-1, -1], hide: ["farArm"] },
+  ],
+  bw_russian_twist: [
+    { front: true, hip: [60, 82], torso: -90, hands: [[38, 69], [41.5, 64]], armBend: [1, 1], fl: { th: 13, sh: 13 }, feet: [[50, 92], [70, 92]], legBend: [1, -1] },
+    { front: true, hip: [60, 82], torso: -90, hands: [[78.5, 64], [82, 69]], armBend: [-1, -1], fl: { th: 13, sh: 13 }, feet: [[50, 92], [70, 92]], legBend: [1, -1] },
+  ],
+  bw_donkey_kick: [
+    { hip: [46, 70], torso: -2.2, fl: { th: 24, ua: 13, fa: 12 }, hands: both([72, G]), armBend: B1, feet: [[26, G], [26, G]], legBend: BN, hide: ["farArm"] },
+    { hip: [46, 70], torso: -2.2, fl: { th: 24, ua: 13, fa: 12 }, hands: both([72, G]), armBend: B1, feet: [[25, 48], [26, G]], legBend: BN, hide: ["farArm"] },
+  ],
+  bw_jump_squat: [
+    { fl: SM, hip: [50, 76], torso: -60, hands: both([48, 72]), armBend: B1, feet: both([60, 92]), toes: both([68, G]), legBend: BN, hide: no2 },
+    { fl: SM, hip: [58, 46], torso: -90, hands: both([62, 0.5]), armBend: B1, feet: both([58, 79.5]), toes: both([63, 86]), legBend: BN, hide: no2 },
+  ],
+  bw_burpee: [
+    { fl: SM, hip: [72, 50], torso: -90, hands: both([76, 4]), armBend: B1, feet: both([72, 83.5]), toes: both([77, 90]), legBend: BN, hide: no2 },
+    { fl: SM, hip: [62, 78], torso: -38, hands: both([84, 88]), armBend: B1, feet: both([72, 92]), toes: both([79, G]), legBend: BN, hide: no2 },
+    { fl: SM, hip: [62, 78.3], torso: -23.8, hands: both([82, G]), armBend: B1, feet: both([30.9, 92]), toes: both([33, G]), legBend: B1, hide: no2 },
+    { fl: SM, hip: [62, 78], torso: -38, hands: both([84, 88]), armBend: B1, feet: both([72, 92]), toes: both([79, G]), legBend: BN, hide: no2 },
+  ],
   // ── free weights, bar, band ──
   fw_pull_up: [pull, { ...pull, hip: [58, 42], torso: -90, feet: both([49, 74]) }],
   fw_chin_up: [{ ...pull, armBend: BN }, { ...pull, armBend: BN, hip: [56, 42], torso: -88, feet: both([47, 74]) }],
@@ -130,14 +156,14 @@ export const FIGS2 = {
   fw_hanging_knee_raise: [hang, { ...hang, hip: [63, 55], torso: -92, feet: both([72, 66]) }],
   fw_dumbbell_bench_press: [
     { ...lie, hands: both([76, 42]), armBend: B1 },
-    { ...lie, hands: both([75, 65]), elbows: both([68, 80]) },
+    { ...lie, hands: both([75, 65]), elbows: both([68.5, 78]) },
   ],
   fw_lying_triceps_extension: [
     { ...lie, hands: both([76, 42]), elbows: both([76, 56]) },
     { ...lie, hands: both([88, 57]), elbows: both([76, 56]) },
   ],
   fw_dumbbell_shoulder_press: [
-    { fl: SM, hip: [58, 60], torso: -90, hands: both([66, 34]), elbows: both([62, 49]), feet: both([58, G]), legBend: BN, hide: no2, hold: "db" },
+    { fl: SM, hip: [58, 60], torso: -90, hands: both([66, 37.6]), elbows: both([62, 49]), feet: both([58, G]), legBend: BN, hide: no2, hold: "db" },
     { fl: SM, hip: [58, 60], torso: -90, hands: both([61, 13]), elbows: both([62, 26]), feet: both([58, G]), legBend: BN, hide: no2, hold: "db" },
   ],
   fw_dumbbell_overhead_triceps_extension: [
@@ -192,7 +218,7 @@ export const FIGS2 = {
 // pose labels: codes for figL in the locale; everything else is [start, end]
 export const FIG_LAB = {
   dnup: ["bw_calf_raise", "bw_single_leg_calf_raise", "bw_tibialis_raise", "bw_side_lying_leg_raise", "bw_side_lying_adductor_raise", "bw_reverse_crunch", "bw_prone_back_extension", "bw_single_leg_hip_thrust", "bw_step_up", "bw_inverted_row_table",
-    "bw_towel_biceps_curl", "bw_scapular_push_up", "fw_pull_up", "fw_chin_up", "fw_hanging_knee_raise", "fw_dumbbell_shoulder_press", "fw_dumbbell_lateral_raise", "fw_one_arm_dumbbell_row", "fw_dumbbell_biceps_curl", "fw_dumbbell_hip_thrust", "fw_kettlebell_swing", "fw_single_leg_dumbbell_calf_raise", "fw_dumbbell_overhead_triceps_extension"],
+    "bw_crunch", "bw_donkey_kick", "bw_jump_squat", "bw_towel_biceps_curl", "bw_scapular_push_up", "fw_pull_up", "fw_chin_up", "fw_hanging_knee_raise", "fw_dumbbell_shoulder_press", "fw_dumbbell_lateral_raise", "fw_one_arm_dumbbell_row", "fw_dumbbell_biceps_curl", "fw_dumbbell_hip_thrust", "fw_kettlebell_swing", "fw_single_leg_dumbbell_calf_raise", "fw_dumbbell_overhead_triceps_extension"],
   updn: ["bw_single_leg_romanian_deadlift", "bw_nordic_hamstring_curl", "bw_bodyweight_squat", "bw_split_squat", "bw_lateral_lunge", "bw_pistol_squat_to_box", "bw_decline_push_up", "bw_chair_dip", "bw_bodyweight_triceps_extension",
     "fw_dumbbell_bench_press", "fw_lying_triceps_extension", "fw_goblet_squat", "fw_dumbbell_romanian_deadlift", "fw_dumbbell_bulgarian_split_squat"],
   step: ["fw_farmer_s_carry", "fw_suitcase_carry"],

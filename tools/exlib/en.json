@@ -346,6 +346,12 @@
 "self-resisted curl",
 "isometric towel curl"
 ],
+"bw_crunch": ["Crunch", "ab crunch", "curl-up"],
+"bw_mountain_climber": ["Mountain climber", "mountain climbers", "running plank"],
+"bw_russian_twist": ["Russian twist", "seated twist"],
+"bw_donkey_kick": ["Donkey kick", "glute kickback on all fours", "quadruped hip extension"],
+"bw_jump_squat": ["Jump squat", "squat jump"],
+"bw_burpee": ["Burpee", "squat thrust with jump"],
 "fw_pull_up": [
 "Pull-up",
 "overhand pull-up",

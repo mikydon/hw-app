@@ -302,6 +302,12 @@
 "수건 컬",
 "towel curl"
 ],
+"bw_crunch": ["크런치", "crunch", "윗몸 말아 올리기"],
+"bw_mountain_climber": ["마운틴 클라이머", "mountain climber", "산 타기"],
+"bw_russian_twist": ["러시안 트위스트", "russian twist", "앉아서 몸통 돌리기"],
+"bw_donkey_kick": ["덩키 킥", "donkey kick", "네발 킥백"],
+"bw_jump_squat": ["점프 스쿼트", "jump squat", "squat jump"],
+"bw_burpee": ["버피", "burpee", "버피 테스트"],
 "fw_pull_up": [
 "풀업",
 "턱걸이",

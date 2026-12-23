@@ -307,6 +307,12 @@
 "izometrický zdvih s ručníkem",
 "towel curl"
 ],
+"bw_crunch": ["Zkracovačky", "zkracovačka", "crunch", "sklapovačky"],
+"bw_mountain_climber": ["Horolezec", "mountain climber", "mountain climbers", "běh v podporu"],
+"bw_russian_twist": ["Ruský twist", "russian twist", "vytáčení v sedu"],
+"bw_donkey_kick": ["Zanožování v kleku", "donkey kick", "zanožování na čtyřech", "kickback"],
+"bw_jump_squat": ["Dřep s výskokem", "jump squat", "squat jump", "výskoky z dřepu"],
+"bw_burpee": ["Burpee", "burpees", "angličák", "angličáky"],
 "fw_pull_up": [
 "Shyb nadhmatem",
 "shyby",

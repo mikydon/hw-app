@@ -289,6 +289,7 @@ export default {
     ["Kezdőlap: a mai nap", "A mai edzés, a „ma nem tudok edzeni” és a „csak 5 perc” három különböző stílusú doboz volt. A „csak 5 perc” mindig az A, B vagy C napot indította, saját tervnél is.", "A mai edzés kiemelkedik, a másik két lehetőség kis gomb egymás mellett. Saját tervnél az 5 perc az első 4 gyakorlat egy-egy sorozata."],
     ["Muscle Deck: eszközök a lapokon", "A pakli az egész Run alatt ugyanaz maradt, csak a jokerek és a kezek fejlődtek.", "Az eszközcsomagok tárcsát, gumiszalagot, magnéziát, övet vagy időmérőt tesznek a lapjaidra. Plusz 9 új joker és 2 új boss blind. A Ranked mindenkinek ugyanaz marad."],
     ["Bolt: 29 új megjelenés", "Heti 6 megjelenés. A vihar üres volt, amíg nem villámlott.", "6 keret, 4 banner, 5 cím, 4 névhatás, 5 effekt és 5 kártyastílus, a súlytárcsás kerettől a fénysebességű bannerig. Heti 8 megjelenés. A viharban már felhők és eső is van."],
+    ["Gyakorlatok: 58 új mozgó figura és 6 új gyakorlat", "134 gyakorlatból csak 27-nek volt képe.", "140-ből 85-nek van: minden saját testsúlyos, súlyzós, rudas és gumiszalagos gyakorlat megmutatja, hogyan kell csinálni. Új: hasprés, hegymászó, orosz csavarás, lábemelés négykézláb, felugrás guggolásból és burpee."],
   ],
   news1_10_2: [
     "Gyorsabb: a képernyők gyorsabban nyílnak meg, főleg régebbi telefonokon (a Profil és a Bolt nagyjából kétszer olyan gyorsan nyílik meg).",

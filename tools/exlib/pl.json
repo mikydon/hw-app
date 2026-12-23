@@ -305,6 +305,12 @@
 "izometryczne uginanie z ręcznikiem",
 "towel curl"
 ],
+"bw_crunch": ["Spięcia brzucha", "crunch", "brzuszki"],
+"bw_mountain_climber": ["Wspinaczka górska", "mountain climber", "mountain climbers", "bieg w podporze"],
+"bw_russian_twist": ["Russian twist", "rosyjski skręt", "skręty tułowia w siadzie"],
+"bw_donkey_kick": ["Unoszenie nogi w klęku podpartym", "donkey kick", "kickback"],
+"bw_jump_squat": ["Przysiad z wyskokiem", "jump squat", "squat jump"],
+"bw_burpee": ["Burpee", "burpees", "padnij-powstań"],
 "fw_pull_up": [
 "Podciąganie nachwytem",
 "podciąganie na drążku",

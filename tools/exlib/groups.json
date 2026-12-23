@@ -227,6 +227,30 @@
 "arms",
 "none"
 ],
+"bw_crunch": [
+"core",
+"none"
+],
+"bw_mountain_climber": [
+"core",
+"none"
+],
+"bw_russian_twist": [
+"core",
+"none"
+],
+"bw_donkey_kick": [
+"glutes",
+"none"
+],
+"bw_jump_squat": [
+"legs",
+"none"
+],
+"bw_burpee": [
+"legs",
+"none"
+],
 "fw_pull_up": [
 "back",
 "free"

@@ -304,6 +304,12 @@
 "curl isométrico con toalla",
 "towel curl"
 ],
+"bw_crunch": ["Encogimiento abdominal", "crunch", "abdominales"],
+"bw_mountain_climber": ["Escalador", "mountain climber", "escaladores"],
+"bw_russian_twist": ["Giro ruso", "russian twist", "giros sentado"],
+"bw_donkey_kick": ["Patada de glúteo en cuadrupedia", "donkey kick", "patada de burro"],
+"bw_jump_squat": ["Sentadilla con salto", "jump squat", "squat jump"],
+"bw_burpee": ["Burpee", "burpees"],
 "fw_pull_up": [
 "Dominada",
 "dominadas",

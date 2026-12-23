@@ -289,6 +289,7 @@ export default {
     ["Start: heute", "Das heutige Training, „Heute kann ich nicht“ und „Nur 5 Minuten“ waren drei Kästen in drei Stilen. „Nur 5 Minuten“ startete immer Tag A, B oder C, auch mit eigenem Plan.", "Das heutige Training fällt auf, die zwei anderen Möglichkeiten sind kleine Knöpfe nebeneinander. Mit eigenem Plan heißt 5 Minuten: je ein Satz der ersten 4 Übungen."],
     ["Muscle Deck: Ausrüstung auf Karten", "Das Deck blieb den ganzen Run gleich, nur Joker und Hände wurden besser.", "Ausrüstungs-Packs geben deinen Karten eine Scheibe, ein Band, Magnesia, einen Gürtel oder einen Timer. Dazu 9 neue Joker und 2 neue Boss-Blinds. Ranked bleibt für alle gleich."],
     ["Shop: 29 neue Looks", "6 Looks pro Woche. Das Gewitter war leer, bis der Blitz einschlug.", "6 Rahmen, 4 Banner, 5 Titel, 4 Namenseffekte, 5 Effekte und 5 Kartenstile, vom Hantelscheiben-Rahmen bis zum Banner mit Lichtgeschwindigkeit. 8 Looks pro Woche. Das Gewitter hat jetzt Wolken und Regen."],
+    ["Übungen: 58 weitere bewegte Figuren, 6 neue Übungen", "Nur 27 von 134 Übungen hatten ein Bild.", "85 von 140: Jede Übung mit Körpergewicht, Hanteln, Stange oder Band zeigt, wie sie geht. Neu: Crunch, Bergsteiger, Russian Twist, Beinheben im Vierfüßlerstand, Sprungkniebeuge und Burpee."],
   ],
   news1_10_2: [
     "Schneller: Bildschirme öffnen schneller, vor allem auf älteren Handys (Profil und Shop öffnen etwa doppelt so schnell).",

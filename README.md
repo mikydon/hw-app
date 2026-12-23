@@ -35,7 +35,7 @@
 |---|---|
 | 🗓️ **Plans** | A ready plan (days A, B, C every other day: push, pull, legs, core, ~19 min), "Only 5 minutes" on a busy day, or your own workouts, set to the days of your week. |
 | 📚 **Library** | Plans from other people and from HW App: search, filter, try one before you save it, give stars to plans you trained, share your own or send one as a link. |
-| 💪 **134 exercises** | Bodyweight, dumbbells, kettlebells, bands, a pull-up bar, gym machines and cables, in body-part groups with a search that knows other names too. |
+| 💪 **140 exercises** | Bodyweight, dumbbells, kettlebells, bands, a pull-up bar, gym machines and cables, in body-part groups with a search that knows other names too. |
 | 📈 **Beat last time** | Every set starts at last time's number with a **+1 goal**. Weights log kg × reps and tell you when to go heavier. |
 | ⏱️ **Rest that waits** | +15 / +30 / +60 s, counts on after 0 and saves your real rest. In the app it runs on the lock screen and beeps with the screen off. |
 | 🏆 **Ranks and badges** | Every exercise ranks from Iron to Obsidian, 9 body parts get ranks on a drawing of your body, 50 badges (some secret 🤫), each one shareable as a picture. |

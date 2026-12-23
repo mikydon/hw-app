@@ -305,6 +305,12 @@
 "curl isometrico con asciugamano",
 "towel curl"
 ],
+"bw_crunch": ["Crunch", "addominali"],
+"bw_mountain_climber": ["Mountain climber", "scalatore", "scalata"],
+"bw_russian_twist": ["Russian twist", "torsioni da seduto"],
+"bw_donkey_kick": ["Slancio dietro in quadrupedia", "donkey kick", "kickback"],
+"bw_jump_squat": ["Squat con salto", "jump squat", "squat jump"],
+"bw_burpee": ["Burpee", "burpees"],
 "fw_pull_up": [
 "Trazione alla sbarra",
 "trazioni",

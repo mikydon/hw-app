@@ -299,6 +299,12 @@
 "isometrischer Handtuch-Curl",
 "Towel Curl"
 ],
+"bw_crunch": ["Crunch", "Crunches", "Bauchpresse"],
+"bw_mountain_climber": ["Bergsteiger", "Mountain Climber", "Mountain Climbers"],
+"bw_russian_twist": ["Russian Twist", "Rumpfdrehen im Sitzen"],
+"bw_donkey_kick": ["Beinheben im Vierfüßlerstand", "Donkey Kick", "Kickback"],
+"bw_jump_squat": ["Sprungkniebeuge", "Jump Squat", "Squat Jump"],
+"bw_burpee": ["Burpee", "Burpees", "Liegestützsprung"],
 "fw_pull_up": [
 "Klimmzug",
 "Klimmzug im Obergriff",

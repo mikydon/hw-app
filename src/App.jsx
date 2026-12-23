@@ -1420,10 +1420,10 @@ function applyLang(code) {
   });
   WARMUP.forEach(w => Object.assign(w, L.warm[w.id]));
   COOL.forEach(c => Object.assign(c, L.cool[c.id]));
-  const G2 = L.figL || {}, view = p => (p.topv ? ` (${G2.top})` : p.front ? ` (${G2.front})` : "");
+  const G2 = { ...(L.figL || {}), pl: ((L.ex || {}).b5 || {}).name || "Plank" }, view = p => (p.topv ? ` (${G2.top})` : p.front ? ` (${G2.front})` : "");
   Object.keys(FIGS).forEach(id => {
     // 1.11.0: the library's figures share a few words (up, down, start, end, hold …)
-    const k = FIG_LAB.dnup.includes(id) ? ["dn", "up"] : FIG_LAB.updn.includes(id) ? ["up", "dn"] : FIG_LAB.step.includes(id) ? ["st", "st"] : FIGS[id].length === 1 ? ["h"] : ["s", "e"];
+    const k = FIG_LAB.dnup.includes(id) ? ["dn", "up"] : FIG_LAB.updn.includes(id) ? ["up", "dn"] : FIG_LAB.step.includes(id) ? ["st", "st"] : id === "bw_burpee" ? ["up", "dn", "pl", "dn"] : FIGS[id].length === 1 ? ["h"] : ["s", "e"];
     FIGS[id].forEach((p, i) => { p.label = FIGS2[id] ? (G2[k[i]] || "") + view(p) : (L.fig[id] || [])[i] || ""; });
   });
   RANKS.forEach((r, i) => { r.name = L.ranks[i]; });

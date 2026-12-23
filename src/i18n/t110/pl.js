@@ -289,6 +289,7 @@ export default {
     ["Start: dzisiaj", "Dzisiejszy trening, „nie mogę dziś ćwiczyć” i „tylko 5 minut” były trzema polami w trzech stylach. „Tylko 5 minut” zawsze włączało dzień A, B lub C, nawet przy własnym planie.", "Dzisiejszy trening się wyróżnia, a dwie pozostałe opcje to małe przyciski obok siebie. Przy własnym planie 5 minut to jedna seria z jego pierwszych 4 ćwiczeń."],
     ["Muscle Deck: sprzęt na kartach", "Talia przez cały Run była taka sama, ulepszały się tylko jokery i układy.", "Paczki sprzętu dają twoim kartom talerz, gumę, magnezję, pas lub stoper. Do tego 9 nowych jokerów i 2 nowe blindy z bossem. Ranked pozostaje taki sam dla wszystkich."],
     ["Sklep: 29 nowych wyglądów", "6 wyglądów tygodniowo. Burza była pusta, dopóki nie uderzył piorun.", "6 ramek, 4 banery, 5 tytułów, 4 efekty imienia, 5 efektów i 5 stylów kart, od ramki z talerzy po baner z prędkością światła. 8 wyglądów tygodniowo. Burza ma chmury i deszcz."],
+    ["Ćwiczenia: 58 nowych ruchomych figur i 6 nowych ćwiczeń", "Obrazek miało tylko 27 ze 134 ćwiczeń.", "Ma go 85 ze 140: każde ćwiczenie z masą ciała, z hantlami, na drążku i z gumą pokazuje, jak je robić. Nowe: spięcia brzucha, wspinaczka górska, russian twist, unoszenie nogi w klęku podpartym, przysiad z wyskokiem i burpee."],
   ],
   news1_10_2: [
     "Szybciej: ekrany otwierają się szybciej, najbardziej na starszych telefonach (Profil i Sklep otwierają się około dwa razy szybciej).",

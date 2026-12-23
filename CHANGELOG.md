@@ -25,6 +25,7 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 | Home: today | today's workout, "I can't train today" and "Only 5 minutes" were three boxes in three styles; "Only 5 minutes" always started day A, B or C, even with an own plan | today's workout stands out, the two other options are small buttons side by side; with an own plan, 5 minutes = one set of its first 4 exercises |
 | Muscle Deck: gear on cards | the deck stayed the same for the whole Run; only jokers and hands got better | Equipment packs put gear on two of your cards for the rest of the Run: a weight plate, a band, chalk, a lifting belt or a timer; 9 new jokers and 2 new boss blinds; Ranked keeps its rules, the same for everyone |
 | Shop: 29 new looks | 6 looks a week; the Storm was an empty picture until the lightning struck; switching between two gradient names in the editor showed a coloured box | 6 frames, 4 banners, 5 titles, 4 name effects, 5 effects and 5 card styles; 8 looks a week; the Storm has clouds and rain; the gradient names switch correctly; grey words on a banner are easier to read |
+| Exercises: 58 more moving figures, 6 new ones | only 27 of the 134 exercises had a picture | 85 of 140: every bodyweight, dumbbell, bar and band exercise shows how it is done; new: crunch, mountain climber, Russian twist, donkey kick, jump squat and burpee (with ranks, not in Muscle Deck's Ranked) |
 
 ## 1.10.2 (2026-12-23)
 

@@ -311,6 +311,12 @@
 "curl isométrique serviette",
 "towel curl"
 ],
+"bw_crunch": ["Crunch", "relevé de buste", "abdos"],
+"bw_mountain_climber": ["Grimpeur", "mountain climber", "mountain climbers"],
+"bw_russian_twist": ["Rotation russe", "russian twist", "rotation du buste assis"],
+"bw_donkey_kick": ["Kickback à quatre pattes", "donkey kick", "extension de hanche au sol"],
+"bw_jump_squat": ["Squat sauté", "jump squat", "squat jump"],
+"bw_burpee": ["Burpee", "burpees"],
 "fw_pull_up": [
 "Traction",
 "tractions",

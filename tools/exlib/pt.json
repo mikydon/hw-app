@@ -307,6 +307,12 @@
 "rosca isométrica com toalha",
 "towel curl"
 ],
+"bw_crunch": ["Abdominal curto", "crunch", "abdominal"],
+"bw_mountain_climber": ["Escalador", "mountain climber", "corrida na prancha"],
+"bw_russian_twist": ["Rotação russa", "russian twist", "giro sentado"],
+"bw_donkey_kick": ["Coice de glúteo", "donkey kick", "glúteo quatro apoios"],
+"bw_jump_squat": ["Agachamento com salto", "jump squat", "squat jump"],
+"bw_burpee": ["Burpee", "burpees"],
 "fw_pull_up": [
 "Barra fixa pronada",
 "barra fixa",

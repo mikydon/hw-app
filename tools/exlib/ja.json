@@ -302,6 +302,12 @@
 "タオルカール",
 "towel curl"
 ],
+"bw_crunch": ["クランチ", "crunch", "腹筋"],
+"bw_mountain_climber": ["マウンテンクライマー", "mountain climber", "登山運動"],
+"bw_russian_twist": ["ロシアンツイスト", "russian twist", "座位ひねり"],
+"bw_donkey_kick": ["ドンキーキック", "donkey kick", "四つんばいキックバック"],
+"bw_jump_squat": ["ジャンプスクワット", "jump squat", "squat jump"],
+"bw_burpee": ["バーピー", "burpee", "バーピージャンプ"],
 "fw_pull_up": [
 "懸垂",
 "プルアップ",

@@ -289,6 +289,7 @@ export default {
     ["Domů: dnešek", "Dnešní trénink, „Dnes nemůžu cvičit“ a „Jen 5 minut“ byly tři boxy ve třech stylech. „Jen 5 minut“ vždy spustilo den A, B nebo C, i když máš vlastní plán.", "Dnešní trénink je výrazný, zbylé dvě možnosti jsou malá tlačítka vedle sebe. S vlastním plánem je 5 minut jedna série z jeho prvních 4 cviků."],
     ["Muscle Deck: vybavení na karty", "Balíček zůstal celý Run stejný, zlepšovali se jen jokeři a ruce.", "Balíčky vybavení dají na tvé karty kotouč, gumu, magnezium, opasek nebo časovač. K tomu 9 nových jokerů a 2 noví bossové. Ranked zůstává stejný pro všechny."],
     ["Obchod: 29 nových vzhledů", "6 vzhledů týdně. Bouřka byla prázdná, dokud neudeřil blesk.", "6 rámečků, 4 bannery, 5 titulů, 4 efekty jména, 5 efektů a 5 stylů karet, od rámečku z kotoučů po banner s rychlostí světla. 8 vzhledů týdně. Bouřka má mraky i déšť."],
+    ["Cviky: 58 dalších pohyblivých figur a 6 nových cviků", "Obrázek mělo jen 27 ze 134 cviků.", "Má ho 85 ze 140: každý cvik s vlastní vahou, s činkami, na hrazdě i s gumou ukáže, jak se dělá. Nové: zkracovačky, horolezec, ruský twist, zanožování v kleku, dřep s výskokem a burpee."],
   ],
   news1_10_2: [
     "Rychlejší: obrazovky se otevírají rychleji, nejvíc na starších mobilech (Profil a Obchod se otevřou asi dvakrát rychleji).",
