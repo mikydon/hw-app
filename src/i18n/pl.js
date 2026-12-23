@@ -884,6 +884,9 @@ const L = {
     diff_hard: "trudniejsze",
 
     howTo: "Jak to robić",
+    tourWorkFig: "Postać pokazuje ćwiczenie we właściwym tempie. Stuknij ją, by zobaczyć cały opis.",
+    figPlay: "Pokaż ruch",
+    figStop: "Pokaż pozycje",
     swap: "⇄ Zamień",
     tempo: "Tempo",
     lastLine: "Ostatnio ({date}): {res}",

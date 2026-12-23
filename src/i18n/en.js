@@ -1261,6 +1261,9 @@ const en = {
     diff_hard: "harder",
 
     howTo: "How to",
+    tourWorkFig: "The figure shows the exercise in its real tempo. Tap it for the full how-to.",
+    figPlay: "Show the movement",
+    figStop: "Show the positions",
     swap: "⇄ Swap",
     tempo: "Tempo",
     lastLine: "Last time ({date}): {res}",
@@ -1978,6 +1981,9 @@ const en = {
     ],
   },
   // 1.10: keys with "_" from here on (news1_10, news1_10_1), see newsKey in App.jsx
+  news1_11: [
+    ["Figures that move", "Exercises were shown as two or three still pictures, only in the how-to.", "The figure moves in the exercise's real tempo: in the how-to, right on the workout screen and during a rest for the next exercise. Tap it for the full how-to."],
+  ],
   news1_10_2: [
     "Faster: screens open faster, most of all on older phones (Profile and Shop open about twice as fast).",
     "Rest: +15 s and I'm ready are right under the timer and the next exercise, so on a small phone you don't have to scroll. The tip is below them.",

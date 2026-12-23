@@ -884,6 +884,9 @@ const L = {
     diff_hard: "náročnejšie",
 
     howTo: "Ako na to",
+    tourWorkFig: "Postavička ukazuje cvik v správnom tempe. Ťukni na ňu a uvidíš celý návod.",
+    figPlay: "Ukázať pohyb",
+    figStop: "Ukázať polohy",
     swap: "⇄ Vymeniť",
     tempo: "Tempo",
     lastLine: "Naposledy ({date}): {res}",

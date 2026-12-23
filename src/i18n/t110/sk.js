@@ -259,6 +259,9 @@ export default {
       secondwind: ["Ešte jedno opakovanie", "Raz za ante: keď ti dôjdu ruky, dostaneš ešte jednu."],
     },
   },
+  news1_11: [
+    ["Postavičky sa hýbu", "Cviky boli dva či tri nehybné obrázky, a to len v návode.", "Postavička cvičí v správnom tempe: v návode, priamo pri cvičení aj cez pauzu, kde ukáže ďalší cvik. Ťuknutím na ňu otvoríš celý návod."],
+  ],
   news1_10_2: [
     "Rýchlejšie: obrazovky sa otvárajú rýchlejšie, najviac na starších mobiloch (Profil a Obchod sa otvoria asi dvakrát rýchlejšie).",
     "Pauza: +15 s a „Som pripravený“ sú hneď pod časovačom a ďalším cvikom, takže na malom mobile nemusíš posúvať. Tip je pod nimi.",

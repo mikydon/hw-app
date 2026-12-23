@@ -884,6 +884,9 @@ const L = {
     diff_hard: "plus difficile",
 
     howTo: "Comment faire",
+    tourWorkFig: "Le personnage montre l'exercice au bon tempo. Touche-le pour voir toutes les explications.",
+    figPlay: "Voir le mouvement",
+    figStop: "Voir les positions",
     swap: "⇄ Remplacer",
     tempo: "Tempo",
     lastLine: "La dernière fois ({date}) : {res}",

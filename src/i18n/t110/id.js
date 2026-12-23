@@ -259,6 +259,9 @@ export default {
       secondwind: ["Satu repetisi lagi", "Sekali per ante: saat tanganmu habis, kamu dapat satu lagi."],
     },
   },
+  news1_11: [
+    ["Gambar yang bergerak", "Latihan hanya dua atau tiga gambar diam, dan hanya ada di panduan.", "Gambar bergerak dengan tempo yang benar: di panduan, di layar latihan, dan saat istirahat untuk latihan berikutnya. Ketuk untuk melihat panduan lengkap."],
+  ],
   news1_10_2: [
     "Lebih cepat: layar terbuka lebih cepat, paling terasa di ponsel lama (Profil dan Toko terbuka sekitar dua kali lebih cepat).",
     "Istirahat: +15 dtk dan tombol lanjut ada tepat di bawah timer dan latihan berikutnya, jadi di ponsel kecil tidak perlu menggulir. Tips ada di bawahnya.",

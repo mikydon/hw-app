@@ -259,6 +259,9 @@ export default {
       secondwind: ["Encore une répétition", "Une fois par ante : quand tu n'as plus de mains, tu en reçois une de plus."],
     },
   },
+  news1_11: [
+    ["Des figures qui bougent", "Les exercices étaient deux ou trois images fixes, seulement dans les explications.", "Le personnage bouge au bon tempo : dans les explications, pendant la série et pendant le repos pour l'exercice suivant. Touche-le pour tout voir."],
+  ],
   news1_10_2: [
     "Plus rapide : les écrans s'ouvrent plus vite, surtout sur les anciens téléphones (Profil et Boutique s'ouvrent environ deux fois plus vite).",
     "Repos : +15 s et le bouton pour continuer sont juste sous le minuteur et l'exercice suivant ; sur un petit téléphone, plus besoin de faire défiler. Le conseil est en dessous.",

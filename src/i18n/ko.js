@@ -884,6 +884,9 @@ const L = {
     diff_hard: "더 어려움",
 
     howTo: "하는 법",
+    tourWorkFig: "그림이 올바른 템포로 동작을 보여줘요. 누르면 전체 설명이 열려요.",
+    figPlay: "움직임 보기",
+    figStop: "자세 보기",
     swap: "⇄ 바꾸기",
     tempo: "템포",
     lastLine: "지난번 ({date}): {res}",

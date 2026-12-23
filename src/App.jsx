@@ -45,7 +45,7 @@ const THEMES = {
   slate:  { ink: "#15181d", panel: "#1f242b", panelHi: "#2a313a", line: "#3a434f", chalk: "#f1f4f8", dim: "#9aa6b4", edge: "#0e1115" },
   coffee: { ink: "#1c140f", panel: "#2a1f17", panelHi: "#382a20", line: "#4d3a2c", chalk: "#fbf3ec", dim: "#b8a291", edge: "#130d09" },
 };
-const APP_VERSION = "1.10.2";
+const APP_VERSION = "1.11.0";
 // Big Shoulders has no Cyrillic, so Oswald (also condensed) covers Ukrainian. The browser only
 // downloads the Oswald unicode ranges a page actually uses.
 // 1.7.0: 'HW Emoji' = the app's own emoji (Fluent 3D, fonts/hw-emoji.ttf) for the emoji the app shows; BODY_SYS
@@ -1067,7 +1067,98 @@ function TopFig({ arms }) {
   );
 }
 
+// ─── MOVING FIGURES ────────────────────────────────────────────────────────
+// The poses are joint targets, so the figure can move between them: hips, hands and feet glide and the elbows and
+// knees are solved for every frame (the limbs keep their length). It moves in the exercise's own tempo (TEMPO: 3 s
+// down, 1 s hold, 1 s up), so it also shows how fast a rep should be. Wrong poses (`bad`) stay still pictures.
+const canMove = id => { const f = FIGS[id]; return !!f && f.length > 1 && !f.some(p => p.bad || p.top); };
+const mix = (a, b, k) => a + (b - a) * k, mixP = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k)];
+function poseJoints(p) { // both elbows of a pose, solved or given
+  const fl = p.fl ? { ...FL, ...p.fl } : FL, sh = dirv(p.hip, p.torso, fl.torso);
+  return { sh, arms: [0, 1].map(i => (p.elbows ? { mid: p.elbows[i], end: p.hands[i] } : ik(sh, p.hands[i], fl.ua, fl.fa, p.armBend[i]))) };
+}
+function mixPose(a, b, k) {
+  if (k <= 0) return a; if (k >= 1) return b;
+  const o = { ...a, hip: mixP(a.hip, b.hip, k), torso: mix(a.torso, b.torso, k), head: mix(a.head ?? a.torso, b.head ?? b.torso, k),
+    hands: a.hands.map((h, i) => mixP(h, b.hands[i], k)), feet: a.feet.map((f, i) => mixP(f, b.feet[i], k)),
+    hide: (a.hide || []).filter(h => (b.hide || []).includes(h)),
+    props: (a.props || []).map(x => { const y = (b.props || []).find(z => z.t === x.t); if (!y) return x; const c = { ...x }; if (typeof x.x === "number") c.x = mix(x.x, y.x, k); if (x.from) { c.from = mixP(x.from, y.from, k); c.to = mixP(x.to, y.to, k); } return c; }) };
+  // A limb that is straight in both poses stays straight on the way (a push-up must not teach bent knees, a leg raise
+  // neither): it turns around the end that moves less. For a leg on the ground that means the hips follow the leg.
+  const fl = a.fl ? { ...FL, ...a.fl } : FL, LL = fl.th + fl.sh, AL = fl.ua + fl.fa, len = (u, v) => Math.hypot(u[0] - v[0], u[1] - v[1]);
+  const ang = (u, v) => (Math.atan2(v[1] - u[1], v[0] - u[0]) * 180) / Math.PI, turn = (x, y) => x + ((((y - x) % 360) + 540) % 360 - 180) * k;
+  const legOk = i => len(a.hip, a.feet[i]) > LL - 0.8 && len(b.hip, b.feet[i]) > LL - 0.8;
+  if (legOk(0) && len(a.hip, b.hip) > len(a.feet[0], b.feet[0])) o.hip = dirv(o.feet[0], turn(ang(a.feet[0], a.hip), ang(b.feet[0], b.hip)), LL);
+  o.feet = o.feet.map((f, i) => (legOk(i) && len(a.hip, b.hip) <= len(a.feet[i], b.feet[i]) ? dirv(o.hip, turn(ang(a.hip, a.feet[i]), ang(b.hip, b.feet[i])), LL) : f));
+  const SA = dirv(a.hip, a.torso, fl.torso), SB = dirv(b.hip, b.torso, fl.torso), SO = dirv(o.hip, o.torso, fl.torso);
+  if (!a.elbows && !b.elbows) o.hands = o.hands.map((h, i) => (len(a.hands[i], b.hands[i]) > 1 && len(SA, a.hands[i]) > AL - 0.8 && len(SB, b.hands[i]) > AL - 0.8 ? dirv(SO, turn(ang(SA, a.hands[i]), ang(SB, b.hands[i])), AL) : h));
+  // an elbow drawn by hand, or one that bends the other way at the end: the elbow glides with the shoulder
+  if (a.elbows || b.elbows || a.armBend[0] !== b.armBend[0] || a.armBend[1] !== b.armBend[1]) {
+    const A = poseJoints(a), B = poseJoints(b), sh = dirv(o.hip, o.torso, (a.fl && a.fl.torso) || FL.torso), rel = (J, i, q) => [J.arms[i][q][0] - J.sh[0], J.arms[i][q][1] - J.sh[1]];
+    const at = q => [0, 1].map(i => { const v = mixP(rel(A, i, q), rel(B, i, q), k); return [sh[0] + v[0], sh[1] + v[1]]; });
+    o.elbows = at("mid"); // the hands go straight from place to place (they often don't move at all)
+  }
+  return o;
+}
+// the rhythm: [from pose, to pose, seconds]; from = to is a pause
+function moveSteps(id) {
+  const f = FIGS[id], T0 = TEMPO[id];
+  if (T0 && f.length === 2) { const out = []; let at = id === "legraise" ? 1 : 0; T0.forEach(([dir, sec]) => { if (dir === "hold") out.push([at, at, sec]); else { out.push([at, 1 - at, sec]); at = 1 - at; } }); out.push([at, at, 0.35]); return out; }
+  return f.flatMap((_, i) => [[i, (i + 1) % f.length, f.length > 2 ? 0.9 : 0.7], [(i + 1) % f.length, (i + 1) % f.length, 0.3]]);
+}
+const easeIO = t => t * t * (3 - 2 * t);
+// at = the time in the movement (seconds), for tests and pictures; still = the first pose only
+function MovingFigure({ id, still, at, onPose, style }) {
+  const f = FIGS[id], steps = useMemo(() => (canMove(id) ? moveSteps(id) : null), [id]);
+  const ref = useRef(null), [now, setNow] = useState(at || 0), run = !!steps && !still && at === undefined && !reducedMotion();
+  useEffect(() => {
+    if (!run) return;
+    let raf = 0, t0 = performance.now(), last = 0, seen = true;
+    // ~30 pictures a second are enough for a slow movement; none while the figure is scrolled away
+    const io = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; }) : null; if (io && ref.current) io.observe(ref.current);
+    const loop = ts => { raf = requestAnimationFrame(loop); if (!seen || ts - last < 30) return; last = ts; setNow(Math.max(0, (ts - t0) / 1000)); };
+    raf = requestAnimationFrame(loop);
+    return () => { cancelAnimationFrame(raf); if (io) io.disconnect(); };
+  }, [run, id]);
+  let p = f && f[0], pose = 0;
+  if (steps && !still) {
+    const total = steps.reduce((a, x) => a + x[2], 0); let t = now % total, i = 0;
+    while (i < steps.length - 1 && t >= steps[i][2]) { t -= steps[i][2]; i++; }
+    const [a, b, sec] = steps[i], k = a === b ? 0 : easeIO(Math.min(1, t / sec));
+    p = mixPose(f[a], f[b], k); pose = k < 0.5 ? a : b;
+  }
+  useEffect(() => { if (onPose) onPose(pose); }, [pose]);
+  if (!f) return null;
+  return (
+    <svg ref={ref} data-fig-move={id} data-fig-run={run ? 1 : 0} viewBox="0 0 120 100" aria-hidden="true" style={{ width: "100%", height: "auto", display: "block", ...style }}>
+      {p.top ? <TopFig arms={p.top} /> : <>
+        <line x1="0" y1={GROUND + 3} x2="120" y2={GROUND + 3} stroke={C.line} strokeWidth="2" />
+        {(p.props || []).filter(pr => !pr.mid).map((pr, k) => <Prop key={k} pr={pr} />)}
+        <Stick p={p} />
+      </>}
+    </svg>
+  );
+}
+// The how-to sheet: the exercise moves; a tap on the picture stops it and shows the poses next to each other.
 function ExFigure({ id }) {
+  const [stills, setStills] = useState(() => reducedMotion() || !canMove(id)), [pose, setPose] = useState(0);
+  const f = FIGS[id]; if (!f) return null;
+  if (!canMove(id)) return <FigStills id={id} />;
+  return (
+    <div data-fig={stills ? "stills" : "move"}>
+      {stills ? <FigStills id={id} /> : (
+        <div style={{ margin: "4px 0 10px", background: C.ink, border: `1.5px solid ${C.line}`, borderRadius: 16, padding: "10px 10px 12px", textAlign: "center" }} role="img" aria-label={T("figureAria", { labels: f.map(p => p.label).join(", ") })}>
+          <div style={{ width: "76%", margin: "0 auto" }}><MovingFigure id={id} onPose={setPose} /></div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: C.chalk, marginTop: 6, lineHeight: 1.3, minHeight: 34, display: "flex", alignItems: "center", justifyContent: "center" }}>{f[pose].label}</div>
+        </div>
+      )}
+      <div style={{ display: "flex", justifyContent: "center", margin: "0 0 14px" }}>
+        <button type="button" data-fig-toggle onClick={() => { sfxTap(); setStills(!stills); }} aria-label={T(stills ? "figPlay" : "figStop")} title={T(stills ? "figPlay" : "figStop")} style={{ ...ghostBtn, display: "inline-flex", alignItems: "center", gap: 7, padding: "8px 14px", color: C.sky }}><Ico n={stills ? "play" : "grid4"} size={15} />{T(stills ? "figPlay" : "figStop")}</button>
+      </div>
+    </div>
+  );
+}
+function FigStills({ id }) {
   const poses = FIGS[id];
   if (!poses) return null;
   return (
@@ -9779,15 +9870,26 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
         </Sheet>
       )}
       {swap && <SwapSheet item={item} exclude={exclude || []} history={history} onClose={() => setSwap(false)} onPick={id => { setSwap(false); sfxCheck(); onSwap(item.slot, id); }} />}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
-        <div style={{ fontFamily: DISPLAY, fontSize: fitFont(ex.name, 46), fontWeight: 900, lineHeight: 0.95, color: C.chalk, flex: 1, minWidth: 0, hyphens: "auto", overflowWrap: "break-word" }}>{ex.name}<NameQ id={item.id} onOpen={() => setHow(true)} style={{ width: 19, height: 19, fontSize: 11, marginLeft: 8, verticalAlign: "0.2em" }} /></div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 6, flexShrink: 0 }}>
-          <button onClick={() => setHow(true)} style={{ ...ghostBtn, padding: "8px 12px", whiteSpace: "nowrap" }}>{T("howTo")}</button>
-          {onSwap && ph === "ready" && <button onClick={() => { sfxTap(); setSwap(true); }} style={{ ...ghostBtn, padding: "8px 12px", color: C.sky, borderColor: `${C.sky}88`, whiteSpace: "nowrap" }}>{T("swap")}</button>}
+      {/* The exercise shows itself: name, muscles and rank on the left, the moving figure on the right (a tap = how-to).
+          Exercises without a figure show their muscles there. The two pills that squeezed the name into three lines are gone. */}
+      <div data-work-head style={{ display: "flex", alignItems: "stretch", gap: 14 }}>
+        <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 9 }}>
+          <div data-work-name style={{ fontFamily: DISPLAY, fontSize: fitFont(ex.name, String(ex.name).length > 26 ? 32 : 38, 11), fontWeight: 900, lineHeight: 0.98, color: C.chalk, hyphens: "auto", overflowWrap: "break-word" }}>{ex.name}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}><RankBadge id={item.id} best={best} />{FIGS[item.id] && <MuscleIcons id={item.id} size={22} />}</div>
         </div>
+        <button type="button" data-work-fig onClick={() => { sfxTap(); setHow(true); }} aria-label={`${T("howTo")}: ${ex.name}`} style={{ ...btnBase, ...figBox(), position: "relative", width: 128, minHeight: 108, padding: "16px 6px 6px", borderRadius: 18, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: C.chalk }}>
+          {FIGS[item.id] ? <MovingFigure key={tempoOn ? "t" : "f"} id={item.id} /> : <MuscleIcons id={item.id} size={(LIB[item.id] && LIB[item.id].m.length > 1) ? 44 : 64} gap={2} />}
+          <span aria-hidden="true" style={{ position: "absolute", bottom: 5, ...(LEFT_I.has(item.id) ? { left: 6 } : { right: 6 }), color: C.sky, display: "flex", background: C.panel, borderRadius: 99 }}><Ico n="info" size={16} sw={2.1} /></span>
+        </button>
       </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: C.dim, marginTop: 8 }}><MuscleIcons id={item.id} size={24} />{ex.tempo ? <span>{T("tempo")}: {ex.tempo}</span> : null}</div>
-      <div style={{ fontSize: 13, color: C.chalk, marginTop: 6 }}>{lastLine}</div>
+      <div data-work-tools style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
+        {onSwap && ph === "ready" && <button data-work-swap onClick={() => { sfxTap(); setSwap(true); }} style={workChip(false)}><Ico n="repeat" size={16} />{T("swap").replace(/^[⇄↔]\s*/, "")}</button>}
+        {isReps && TEMPO[item.id] && <button data-tempo-btn onClick={() => { unlockAudio(); sfxTap(); setTempoOn(!tempoOn); }} aria-pressed={tempoOn} style={workChip(tempoOn)}>
+          <Ico n={tempoOn ? "x" : "play"} size={15} />{(tempoOn ? T("tempoOff") : T("tempoOn", { t: TEMPO[item.id].map(x => x[1]).join("-") })).replace(/^[▶■]\s*/, "")}
+        </button>}
+      </div>
+      {ex.tempo && !(isReps && TEMPO[item.id]) && <div style={{ fontSize: 13, color: C.dim, marginTop: 10 }}>{T("tempo")}: {ex.tempo}</div>}
+      <div style={{ fontSize: 13, color: C.chalk, marginTop: 10 }}>{lastLine}</div>
       {wt && prevVal === null && (
         <div data-kg-start style={{ display: "flex", gap: 9, alignItems: "flex-start", marginTop: 10, fontSize: 13, color: C.chalk, lineHeight: 1.45, ...SUNK(), borderRadius: 14, padding: "10px 12px" }}>
           <Ico n="bulb" size={17} color={C.signal} style={{ marginTop: 1, flexShrink: 0 }} />
@@ -9820,7 +9922,6 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
         );
       })()}
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
-        <RankBadge id={item.id} best={best} />
         {W_RANK[item.id] && !bodyKg() && <span data-rank-needs-weight style={{ fontSize: 12, color: C.dim }}>{T("rankNeedsWeight")}</span>}
         {rankAt(item.id) && (() => { const n = rankNext(item.id, best); return n ? <span style={{ fontSize: 12, color: C.dim, display: "inline-flex", alignItems: "center", gap: 4 }}><RankIcon r={RANKS.indexOf(n.rank)} size={14} />{T("rankFrom", { rank: n.rank.name, v: rankVal(item.id, n.at) })}</span> : <span style={{ fontSize: 12, color: C.dim }}>{T("topRank")}</span>; })()}
         {item.slot !== item.id && EX[item.slot] && <span style={{ fontSize: 12, color: C.sky }}>{T("replacing", { name: EX[item.slot].name })}</span>}
@@ -9837,11 +9938,6 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
       {wt && <KgField id={item.id} value={kg} onChange={setKg} />}
       {isReps && (
         <>
-          {TEMPO[item.id] && (
-            <button data-tempo-btn onClick={() => { unlockAudio(); sfxTap(); setTempoOn(!tempoOn); }} aria-pressed={tempoOn} style={{ ...ghostBtn, display: "flex", alignItems: "center", gap: 7, margin: "16px auto 0", color: tempoOn ? C.ink : C.sky, background: tempoOn ? C.sky : "transparent", borderColor: tempoOn ? C.sky : `${C.sky}88` }}>
-              <Ico n={tempoOn ? "x" : "play"} size={15} />{(tempoOn ? T("tempoOff") : T("tempoOn", { t: TEMPO[item.id].map(x => x[1]).join("-") })).replace(/^[▶■]\s*/, "")}
-            </button>
-          )}
           {tempoOn && TEMPO[item.id] && <TempoGuide seq={TEMPO[item.id]} />}
           {split && (
             <div data-side={side} style={{ display: "flex", justifyContent: "center", gap: 8, marginTop: 22 }}>
@@ -10033,6 +10129,9 @@ function RestPermCard({ perm, onPerm }) {
     </div>
   );
 }
+const figBox = () => ({ background: C.panel, border: `1px solid ${C.line}` });
+const LEFT_I = new Set(["row1", "row3", "row2", "kIncl"]); // the door or table stands on the right
+const workChip = on => ({ ...ghostBtn, display: "inline-flex", alignItems: "center", gap: 7, padding: "9px 14px", color: on ? C.ink : C.sky, background: on ? C.sky : "transparent", borderColor: on ? C.sky : `${C.sky}66` });
 function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(iv); }, []);
@@ -10066,9 +10165,13 @@ function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm }) {
           {left <= 0 && <div style={{ fontSize: 13, color: C.dim, marginTop: 6 }}>{T("restOver")}</div>}
         </Ring>
       </div>
-      <div style={{ marginTop: 14, fontSize: 13, color: C.dim }}>{T("next")}</div>
-      <div data-rest-next style={{ fontFamily: DISPLAY, fontSize: fitFont(ex.name, 36), fontWeight: 800, color: C.chalk, lineHeight: 1.05 }}>{ex.name}<NameQ id={nextItem.id} style={{ width: 17, height: 17, fontSize: 10, verticalAlign: "0.25em" }} /></div>
+      <div style={{ marginTop: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 14 }}>
+      {FIGS[nextItem.id] && <button type="button" data-rest-fig onClick={() => { sfxTap(); if (openHowToGlobal) openHowToGlobal(nextItem.id); }} aria-label={`${T("howTo")}: ${ex.name}`} style={{ ...btnBase, ...figBox(), width: 92, padding: "6px 4px 4px", borderRadius: 14, flexShrink: 0 }}><MovingFigure id={nextItem.id} /></button>}
+      <div style={{ minWidth: 0, textAlign: FIGS[nextItem.id] ? "left" : "center" }}>
+      <div style={{ fontSize: 13, color: C.dim }}>{T("next")}</div>
+      <div data-rest-next style={{ fontFamily: DISPLAY, fontSize: fitFont(ex.name, FIGS[nextItem.id] ? 30 : 36, FIGS[nextItem.id] ? 12 : 10), fontWeight: 800, color: C.chalk, lineHeight: 1.05 }}>{ex.name}<NameQ id={nextItem.id} style={{ width: 17, height: 17, fontSize: 10, verticalAlign: "0.25em" }} /></div>
       {nextItem.n && <div style={{ fontSize: 13, color: C.dim, marginTop: 4 }}>{T("setN", { r: nextItem.r + 1, n: nextItem.n })}</div>}
+      </div></div>
       <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
         {[15, 30, 60].map(n => <button key={n} data-rest-add={n} onClick={() => { sfxTap(); if (left <= 0) beeped.current = false; onAdd(n); }} style={{ ...ghostBtn, flex: 1, padding: "14px 4px", fontSize: 14 }}>+{n} s</button>)}
       </div>
@@ -12499,6 +12602,7 @@ function tourSteps(ch, x) {
     s("[data-warmup-list]", 0, { opt: true }),
     s("[data-warmup-go]", 1, { tap: true, opt: true }),
     s("[data-reps]", 2, { opt: true, wait: 4000 }),
+    s("[data-work-fig]", 2, { opt: true, t: T("tourWorkFig") }), // 1.11.0: the exercise shows itself
     s("[data-kg-field]", 2, { opt: true, t: T("tourKg") }), // 1.9.3: weights (1.9.0) had no bubble; only exercises with kg show it
     s("[data-goal]", 3, { opt: true, wait: 400 }),
     s("[data-tempo-btn]", 4, { opt: true, wait: 400 }),
@@ -14456,7 +14560,7 @@ function AppMain() {
   const [plansOpen, setPlansOpen] = useState(null); // 1.9.0: {plan: id} opens that plan in the editor
   const go = (id, opt) => { if (id !== screen) sfxTap(); setScreen(id); setMenuOpen(false); if (session) setSessionOpen(false); setHistEdit(opt && opt.edit ? opt.edit : null); setPlansOpen(opt && opt.plan ? { plan: opt.plan } : opt && opt.mine ? { mine: true, flash: opt.flash || null } : opt && opt.pub ? { pub: opt.pub } : null); setSetPage(opt && opt.page ? opt.page : null); setSetRet(opt && opt.ret ? opt.ret : null); setChatWith(null); };
   const [howId, setHowId] = useState(null);
-  openHowToGlobal = setHowId;
+  openHowToGlobal = setHowId; if (window.__hwTestHooks) window.__hwHowTo = setHowId;
   const [info, setInfo] = useState(null); // 1.8.2: the "?" explanation sheet
   openInfoGlobal = setInfo;
   // Android back with nothing open: minimize the workout, then go Home, then ask before leaving (1.4.0, Michael:
@@ -14566,15 +14670,18 @@ function AppMain() {
     const t = setTimeout(() => setTourAsk(true), 900);
     return () => clearTimeout(t);
   }, [tourAskDue, tourAsk, tourRun, newsOpen, onboard, profLoaded, session, sessionOpen]);
+  // 1.11.0: 3 = Workout (the moving figure)
+  const TOUR_111 = [3];
   // One-time marks: a chapter whose screen changed shows once more to people who already saw it (on their next visit
   // to that screen): 10 = Workout plans (1.9.3), 5 = History and 9 = Shop (1.10.0). One effect, so the marks never race.
   useEffect(() => {
     const u = uiRef.current;
-    if (!profLoaded || (u.tourPl3 && u.tour110)) return;
+    if (!profLoaded || (u.tourPl3 && u.tour110 && u.tour111)) return;
     const seen = tourSeen(), drop = [];
     if (!u.tourPl3 && seen.has(10)) drop.push(10);
     if (!u.tour110) for (const c of [4, 5, 7, 8, 9, 10]) if (seen.has(c)) drop.push(c); // 1.10.0: Profile (plans), History, Friends (Together), Muscle Deck (Ranked), Shop, Workout plans (share)
-    setUi({ ...u, tourPl3: 1, tour110: 1, ...(drop.length ? { tourAuto: [...seen].filter(c => !drop.includes(c)) } : {}) });
+    if (!u.tour111) for (const c of TOUR_111) if (seen.has(c)) drop.push(c);
+    setUi({ ...u, tourPl3: 1, tour110: 1, tour111: 1, ...(drop.length ? { tourAuto: [...seen].filter(c => !drop.includes(c)) } : {}) });
   }, [profLoaded]);
   const tourAskNo = () => { setTourAsk(false); setTourAskDue(false); setUi({ ...uiRef.current, tourAskV: APP_VERSION }); };
   // 1.6.5 (Michael, Oct 17: a friend's link opened the website): the app owns …/hw-app/add/ links (App Links,

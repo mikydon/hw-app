@@ -259,6 +259,9 @@ export default {
       secondwind: ["Una repetición más", "Una vez por ante: cuando te quedas sin manos, recibes una más."],
     },
   },
+  news1_11: [
+    ["Figuras que se mueven", "Los ejercicios eran dos o tres imágenes fijas, solo en la guía.", "La figura se mueve al ritmo real del ejercicio: en la guía, durante el entrenamiento y en el descanso, con el ejercicio siguiente. Tócala para ver la guía completa."],
+  ],
   news1_10_2: [
     "Más rápida: las pantallas se abren más rápido, sobre todo en móviles antiguos (Perfil y Tienda se abren aproximadamente el doble de rápido).",
     "Descanso: +15 s y el botón para seguir están justo debajo del temporizador y del siguiente ejercicio, así que en un móvil pequeño no hace falta desplazarse. El consejo está debajo.",

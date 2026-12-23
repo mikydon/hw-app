@@ -259,6 +259,9 @@ export default {
       secondwind: ["Még egy ismétlés", "Antenként egyszer: ha elfogynak a kezeid, kapsz még egyet."],
     },
   },
+  news1_11: [
+    ["Mozgó figurák", "A gyakorlatokat két-három állókép mutatta, csak a leírásban.", "A figura a helyes tempóban mozog: a leírásban, edzés közben és a pihenőben is, ahol a következő gyakorlatot mutatja. Koppints rá a teljes leírásért."],
+  ],
   news1_10_2: [
     "Gyorsabb: a képernyők gyorsabban nyílnak meg, főleg régebbi telefonokon (a Profil és a Bolt nagyjából kétszer olyan gyorsan nyílik meg).",
     "Pihenő: a +15 mp és a folytatás gombja közvetlenül az időzítő és a következő gyakorlat alatt van, így kis telefonon sem kell görgetni. A tipp alattuk van.",

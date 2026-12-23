@@ -884,6 +884,9 @@ const L = {
     diff_hard: "更难",
 
     howTo: "怎么做",
+    tourWorkFig: "小人会按正确的节奏演示动作。点一下可查看完整说明。",
+    figPlay: "显示动作",
+    figStop: "显示各个姿势",
     swap: "⇄ 替换",
     tempo: "节奏",
     lastLine: "上次（{date}）：{res}",

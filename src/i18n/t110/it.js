@@ -259,6 +259,9 @@ export default {
       secondwind: ["Un'altra ripetizione", "Una volta per ante: quando finisci le mani, ne ricevi un'altra."],
     },
   },
+  news1_11: [
+    ["Figure che si muovono", "Gli esercizi erano due o tre immagini ferme, solo nella guida.", "La figura si muove al ritmo giusto: nella guida, durante l'allenamento e nella pausa, con il prossimo esercizio. Toccala per la guida completa."],
+  ],
   news1_10_2: [
     "Più veloce: le schermate si aprono più in fretta, soprattutto sui telefoni meno recenti (Profilo e Negozio si aprono circa due volte più velocemente).",
     "Recupero: +15 s e il pulsante per continuare sono subito sotto il timer e l'esercizio successivo, così su un telefono piccolo non devi scorrere. Il consiglio è sotto.",

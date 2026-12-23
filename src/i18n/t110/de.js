@@ -259,6 +259,9 @@ export default {
       secondwind: ["Noch eine Wiederholung", "Einmal pro Ante: Wenn dir die Hände ausgehen, bekommst du noch eine."],
     },
   },
+  news1_11: [
+    ["Figuren, die sich bewegen", "Übungen waren zwei oder drei stehende Bilder, nur in der Anleitung.", "Die Figur bewegt sich im richtigen Tempo: in der Anleitung, direkt beim Training und in der Pause für die nächste Übung. Tippe sie an für die ganze Anleitung."],
+  ],
   news1_10_2: [
     "Schneller: Bildschirme öffnen schneller, vor allem auf älteren Handys (Profil und Shop öffnen etwa doppelt so schnell).",
     "Pause: +15 s und der Bereit-Knopf stehen direkt unter dem Timer und der nächsten Übung, auf kleinen Handys musst du nicht mehr scrollen. Der Tipp steht darunter.",

@@ -259,6 +259,9 @@ export default {
       secondwind: ["Jeszcze jedno powtórzenie", "Raz na ante: gdy skończą ci się ręce, dostajesz jeszcze jedną."],
     },
   },
+  news1_11: [
+    ["Postacie się ruszają", "Ćwiczenia były pokazane na dwóch lub trzech nieruchomych obrazkach, tylko w opisie.", "Postać ćwiczy we właściwym tempie: w opisie, na ekranie treningu i podczas przerwy, gdzie pokazuje następne ćwiczenie. Stuknij ją, by otworzyć cały opis."],
+  ],
   news1_10_2: [
     "Szybciej: ekrany otwierają się szybciej, najbardziej na starszych telefonach (Profil i Sklep otwierają się około dwa razy szybciej).",
     "Przerwa: +15 s i przycisk gotowości są tuż pod zegarem i następnym ćwiczeniem, więc na małym telefonie nie trzeba przewijać. Wskazówka jest pod nimi.",

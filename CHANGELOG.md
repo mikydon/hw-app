@@ -10,6 +10,14 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 
 <!-- New version: add a "## x.y.z (date)" section on top (web-only history uses "## Browser beta x.y.z (date)"). On a push to main, .github/workflows/build.yml builds everything and .github/scripts/releases.sh creates/updates the releases (commit = the push, or the one in a commit comment). -->
 
+## 1.11.0 (2026-12-23)
+
+**A big update: a new APK** (download it in the app and tap Install; your data stays). Compared with 1.10.1:
+
+| | Before (1.10.1) | Now (1.11.0) |
+|---|---|---|
+| Figures that move | two or three still pictures of an exercise, only in the how-to | the figure moves in the exercise's real tempo (3 s down, 1 s hold, 1 s up): in the how-to, on the workout screen and during a rest for the next exercise; a tap opens the how-to, a button there shows the still positions; it stands still when the phone is set to fewer animations |
+
 ## 1.10.2 (2026-12-23)
 
 - Faster: screens open faster, most of all on older phones. A screen with swipe pages (Profile, Shop, Calories, History, Home) now draws the page you see first and the other pages a moment later (a swipe draws them at once), and records and weekly counts are no longer recalculated for every card.

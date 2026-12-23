@@ -884,6 +884,9 @@ const L = {
     diff_hard: "nehezebb",
 
     howTo: "Így csináld",
+    tourWorkFig: "A figura a helyes tempóban mutatja a gyakorlatot. Koppints rá a teljes leírásért.",
+    figPlay: "Mutasd a mozgást",
+    figStop: "Mutasd a helyzeteket",
     swap: "⇄ Csere",
     tempo: "Tempó",
     lastLine: "Legutóbb ({date}): {res}",

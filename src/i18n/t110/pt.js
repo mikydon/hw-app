@@ -259,6 +259,9 @@ export default {
       secondwind: ["Mais uma repetição", "Uma vez por ante: quando suas mãos acabam, você ganha mais uma."],
     },
   },
+  news1_11: [
+    ["Figuras que se mexem", "Os exercícios eram duas ou três imagens paradas, só na explicação.", "A figura se move no ritmo certo: na explicação, durante o treino e no descanso, mostrando o próximo exercício. Toque nela para ver tudo."],
+  ],
   news1_10_2: [
     "Mais rápido: as telas abrem mais rápido, principalmente em celulares antigos (Perfil e Loja abrem cerca de duas vezes mais rápido).",
     "Descanso: +15 s e o botão para continuar ficam logo abaixo do cronômetro e do próximo exercício, então num celular pequeno não é preciso rolar. A dica fica embaixo.",

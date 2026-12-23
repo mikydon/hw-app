@@ -884,6 +884,9 @@ const L = {
     diff_hard: "lebih berat",
 
     howTo: "Cara melakukan",
+    tourWorkFig: "Gambar ini menunjukkan gerakan dengan tempo yang benar. Ketuk untuk melihat panduan lengkap.",
+    figPlay: "Lihat gerakan",
+    figStop: "Lihat posisi",
     swap: "⇄ Ganti",
     tempo: "Tempo",
     lastLine: "Terakhir kali ({date}): {res}",

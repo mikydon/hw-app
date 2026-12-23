@@ -884,6 +884,9 @@ const L = {
     diff_hard: "難しい",
 
     howTo: "やり方",
+    tourWorkFig: "人形が正しいテンポで動きを見せます。タップすると詳しいやり方が開きます。",
+    figPlay: "動きを見る",
+    figStop: "姿勢を見る",
     swap: "⇄ 入れ替え",
     tempo: "テンポ",
     lastLine: "前回（{date}）：{res}",

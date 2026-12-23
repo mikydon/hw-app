@@ -2,7 +2,7 @@
 // 1.10.2: only good answers are kept (an error page from the server could replace the saved app), a link with ?add= or
 // ?plan= uses the same saved copy (each one used to store the whole app again), and when the connection hangs for 4 s
 // the saved app opens instead of a white screen; the new version is still saved in the background for the next start.
-const CACHE = "hw-app-v62";
+const CACHE = "hw-app-v63";
 const WAIT = 4000;
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-192.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
