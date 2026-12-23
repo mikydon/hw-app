@@ -21,7 +21,7 @@ const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTi
   const ids = await p.$$eval("[data-store-plan]", e => e.map(x => x.getAttribute("data-store-plan")));
   T.eq(ids[0], "hwapp_core", "equal saves: HW App's plan first");
   const row = p.locator('[data-store-plan="hwapp_core"]');
-  T.ok((await row.textContent()).includes("Brucho za 10 minút"), "the name in the app's language");
+  T.ok((await row.textContent()).includes("Rýchle brucho"), "the name in the app's language");
   T.eq(await row.locator("[data-store-official]").count(), 1, "the official mark");
   T.eq(await p.locator('[data-store-plan="u3_p2"] [data-store-official]').count(), 0, "no mark on a person's plan");
   T.ok((await p.locator('[data-store-plan="hwapp_zz"]').textContent()).includes("Brand new plan"), "a plan newer than this app: the server's name");
@@ -34,7 +34,7 @@ const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTi
   T.eq(await p.locator("[data-plan-report]").count(), 0, "no Report for HW App's plans");
   await p.click("[data-plan-copy]"); await p.waitForTimeout(400);
   const cp = await p.evaluate(() => JSON.parse(localStorage.getItem("domaci-trening-v1-profile")).plans.list[0]);
-  T.ok(cp && cp.name === "Brucho za 10 minút" && cp.by === "HW App" && cp.from === "hwapp_core", "saved copy: the shown name, by HW App: " + JSON.stringify(cp && { name: cp.name, by: cp.by, from: cp.from }));
+  T.ok(cp && cp.name === "Rýchle brucho" && cp.by === "HW App" && cp.from === "hwapp_core", "saved copy: the shown name, by HW App: " + JSON.stringify(cp && { name: cp.name, by: cp.by, from: cp.from }));
   const sv = await p.evaluate(() => window.__fakeLog.find(x => x[0] === "pubSaved"));
   T.ok(sv && sv[1] === "hwapp_core", "the save is counted on the server");
   await p.waitForTimeout(1000);

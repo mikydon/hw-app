@@ -53,7 +53,7 @@ await p.locator(".sheetBox button[aria-label]").first().click(); await p.waitFor
 await p.locator("text=Start").last().click();
 await p.clock.runFor(5500); await p.clock.runFor(21000);
 // rest after the plank; then wait 11 minutes to get the long-rest question
-await p.clock.runFor(11 * 60 * 1000);
+await p.clock.fastForward(11 * 60 * 1000); await p.clock.runFor(1000);
 await p.click("[data-rest-ready]");
 T.ok(await p.locator("[data-confirm]").count() === 1, "long break asks whether to count it");
 await p.click("[data-confirm-no]");
