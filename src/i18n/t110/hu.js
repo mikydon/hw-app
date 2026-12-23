@@ -317,7 +317,7 @@ export default {
     "Elmentve: {name}. Újabb tégla a falban.",
   ],
   news1_11: [
-    ["Egy 3D alak megmutatja, hogyan kell", "A gyakorlatok két-három állóképből álltak, csak az útmutatóban.", "A 3D alak a valódi tempóban végzi a gyakorlatot: az útmutatóban, edzés közben, a következő gyakorlat előtti pihenőben, a bemelegítésben és a nyújtásban. A dolgozó izmok világítanak. Zöld vonal mutatja, hol kell a hátnak egyenesnek maradnia."],
+    ["Egy 3D alak megmutatja, hogyan kell", "A gyakorlatok két-három állóképből álltak, csak az útmutatóban.", "A 3D alak a valódi tempóban végzi a gyakorlatot: az útmutatóban, edzés közben, a következő gyakorlat előtti pihenőben, a bemelegítésben és a nyújtásban. A dolgozó izmok világítanak. Ahol a hátnak egyenesnek kell maradnia, ott a kép alatt oda is van írva."],
     ["A tested 3D-ben", "A profilban csak lapos rajz volt az izmokról.", "Két alak testépítő pózban, egy elölről és egy hátulról, a rangjaid fémeit viseli. Koppints egy testrészre, és közelebb jön."],
     ["Tablet, laptop és PC", "Nagy képernyőn az edzés egy keskeny sáv volt középen.", "Az alak nagy, a számok közvetlenül mellette vannak. Elég a billentyűzet: szóköz = fő gomb, nyilak = szám, Esc bezárja az ablakot."],
     ["A csengő", "A kezdőlap tetején hírkártyák váltották egymást, és ugrált a képernyő.", "A frissítések, befejezendő dolgok, ládák, összegzések, üzenetek és barátkérések a fenti csengőben várnak. A szám mutatja, mi új, egy üzenetre koppintva megnyílik a chat."],

@@ -317,7 +317,7 @@ export default {
     "Guardado: {name}. Otro ladrillo en el muro.",
   ],
   news1_11: [
-    ["Una persona en 3D te enseña cómo", "Los ejercicios eran dos o tres imágenes fijas, solo en la guía.", "Una persona en 3D hace el ejercicio a su ritmo real: en la guía, durante el entrenamiento, en el descanso antes del siguiente, en el calentamiento y en los estiramientos. Los músculos que trabajan se iluminan. Una línea verde muestra dónde la espalda debe seguir recta."],
+    ["Una persona en 3D te enseña cómo", "Los ejercicios eran dos o tres imágenes fijas, solo en la guía.", "Una persona en 3D hace el ejercicio a su ritmo real: en la guía, durante el entrenamiento, en el descanso antes del siguiente, en el calentamiento y en los estiramientos. Los músculos que trabajan se iluminan. Donde la espalda debe seguir recta, lo pone debajo de la imagen."],
     ["Tu cuerpo en 3D", "En el perfil había un dibujo plano de los músculos.", "Dos personas en poses de culturista, una de frente y otra de espaldas, llevan los metales de tus rangos. Toca una parte y se acerca."],
     ["Tableta, portátil y PC", "En una pantalla grande el entrenamiento era una franja estrecha en el centro.", "La persona es grande y los números están justo al lado. Basta un teclado: espacio = botón principal, flechas = número, Esc cierra una ventana."],
     ["La campana", "Las tarjetas con novedades se turnaban arriba en Inicio y la pantalla saltaba.", "Actualizaciones, cosas por terminar, cofres, resúmenes, mensajes y solicitudes de amistad esperan en la campana de arriba. El número indica lo nuevo y tocar un mensaje abre el chat."],

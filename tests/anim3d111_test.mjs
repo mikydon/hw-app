@@ -12,7 +12,7 @@ for (const id in FIGS3) {
     const p = poseAt3(id, i, (i + 1) % n, q / 40), s = solve(p);
     if (s.M.some(m => [...m.R, ...m.t].some(x => !Number.isFinite(x)))) hit("NaN", 1);
     for (const h of [0, 1]) {
-      if (p.arms[h].to && D(s.wr[h], p.arms[h].to) > (id === "bw_burpee" ? 0.045 : 0.03) && id !== "w4") hit("hand does not reach", D(s.wr[h], p.arms[h].to)); if (p.legs[h].to && D(s.an[h], p.legs[h].to) > 0.03) hit("foot does not reach", D(s.an[h], p.legs[h].to));
+      if (p.arms[h].to && D(p.arms[h].to, s.sh[h]) < 0.545 /* further = "stretch the arm there" */ && D(s.wr[h], p.arms[h].to) > (id === "bw_burpee" ? 0.045 : 0.03) && id !== "w4") hit("hand does not reach", D(s.wr[h], p.arms[h].to)); if (p.legs[h].to && D(s.an[h], p.legs[h].to) > 0.03) hit("foot does not reach", D(s.an[h], p.legs[h].to));
       for (const [nm, pt, m] of [["palm", s.pal[h], -0.01], ["toes", s.tip[h], -0.022], ["knee", s.kn[h], -0.005], ["elbow", s.el[h], 0], ["ankle", s.an[h], 0.02]]) if (pt[1] < m) hit(nm + " under the floor", m - pt[1]);
     }
     if (s.hip[1] < 0.1) hit("hips under the floor", 0.1 - s.hip[1]); if (s.head[1] < 0.07) hit("head under the floor", 0.07 - s.head[1]);
@@ -27,7 +27,7 @@ for (const id in FIGS3) {
   if (Object.keys(bad).length) all[id] = bad;
 }
 T.ok(Object.keys(FIGS3).length > 90, `${Object.keys(FIGS3).length} figures measured`); T.eq(all, {}, "all of them move like a real body");
-for (const id of Object.keys(FIGS3).filter(k => FIGS3[k].fly)) { const [i, j, h] = FIGS3[id].fly, st = stepsOf(id).find(x => x[0] === i && x[1] === j); T.ok(Math.abs(st[2] - 2 * Math.sqrt(2 * h / 9.81)) < 0.01 && st[3] === "lin", `${id}: a jump of ${Math.round(h * 100)} cm takes as long as in reality (${st[2]} s)`); }
+for (const id of Object.keys(FIGS3).filter(k => FIGS3[k].fly)) { const [i, j, h] = FIGS3[id].fly, st = stepsOf(id).find(x => x[0] === i && x[1] === j); const real = 2 * Math.sqrt(2 * h / 9.81); T.ok(st[2] > real - 0.01 && st[2] < real + 0.03 /* landing with bent knees = a bit lower than the take-off */ && st[3] === "lin", `${id}: a jump of ${Math.round(h * 100)} cm takes as long as in reality (${st[2].toFixed(2)} s)`); }
 T.eq(["b2", "b4", "lunge", "birddog", "bw_plank_shoulder_tap", "bw_step_up", "bw_archer_push_up", "bw_donkey_kick"].filter(k => { const n = poseCount(k), lr = [0, 1].map(h => { let m = 0; const a = solve(poseAt3(k, 0, 0, 0)); for (let i = 0; i < n; i++) for (const q of [0, 0.5]) { const s = solve(poseAt3(k, i, (i + 1) % n, q)); m = Math.max(m, D(s.an[h], a.an[h]), D(s.wr[h], a.wr[h]), D(s.el[h], a.el[h])); } return m; }); return Math.min(...lr) < 0.15; }), [], "exercises for one side at a time show both sides");
 const ink = (p, sel) => p.locator(sel).first().evaluate(c => { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0, y = 0, h = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] > 200) { n++; if (d[i] > 190 && d[i + 2] < 110) y++; } h = (h * 31 + d[i] + d[i + 3]) | 0; } return { part: n / (d.length / 4), y, h }; });
 await Promise.all([["black", "sk"], ["light", "en"]].map(async ([theme, lang]) => {

@@ -11,7 +11,7 @@ import { LIB, W_RANK, wSetScore, wRankAt, REP_CAP, GROUPS_ORDER, EQUIP_ORDER } f
 import { EX_NAMES } from "./exnames.js";
 import { FIGS2, FIG_LAB, FIGS_WARM } from "./figs2.js";
 import { has3d } from "./fig3d.js";
-import { drawFigure, poseCount, labelOf, picOf, stepsOf, bothSides, backOf, BACK_COL } from "./scene3d.js";
+import { drawFigure, poseCount, labelOf, picOf, stepsOf, bothSides, backOf } from "./scene3d.js";
 import { FIGS3 } from "./poses3d.js";
 import { stage as flexStage, VIEWS as FLEX_VIEWS } from "./flex3d.js";
 import * as PLN from "./plans.js";
@@ -1162,7 +1162,7 @@ function moveSteps(id) {
   if (f[0].flow) return f.map((_, i) => [i, (i + 1) % f.length, f[0].flow]); // one even movement, no stops (arm circles)
   return f.flatMap((_, i) => [[i, (i + 1) % f.length, f.length > 2 ? 0.9 : 0.7], [(i + 1) % f.length, (i + 1) % f.length, 0.3]]);
 }
-const easeIO = t => t * t * (3 - 2 * t);
+const easeIO = t => t * t * (1.5 + t * (4 + t * (-7.5 + 3 * t))); // starts and stops softly, like a hand does (half smoothstep, half minimum jerk)
 // at = the time in the movement (seconds), for tests and pictures; still = the first pose only
 function MovingFigure(q) { return is3(q.id) ? <Fig3 {...q} /> : <Fig2 {...q} />; }
 // Which moment of the movement it is after `now` seconds: from pose a to pose b, k of the way
@@ -1175,16 +1175,17 @@ function Fig3({ id, still, at, pose: only, onPose, style }) {
   const steps = useMemo(() => (canMove(id) ? moveSteps(id) : null), [id]), ref = useRef(null), cb = useRef(onPose), [, redraw] = useState(0); cb.current = onPose;
   const run = !!steps && !still && at === undefined && only === undefined && !reducedMotion(), flow = FIGS[id][0].flow, col = C.signal + C.ink + LIGHT;
   useEffect(() => {
-    const cv = ref.current; if (!cv) return; let raf = 0, t0 = performance.now(), last = 0, seen = true, gap = 30, cost = 0, n = 0, shown = -1; const look = look3(), mus = mus3(id);
-    const size = () => { const d = Math.min(2, window.devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (w && h && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } return w && h; };
+    const cv = ref.current; if (!cv) return; let raf = 0, t0 = performance.now(), last = 0, seen = true, gap = 10, res = 2, cost = 0, n = 0, shown = -1; const look = look3(), mus = mus3(id);
+    const size = () => { const d = Math.min(res, window.devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (w && h && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } return w && h; };
     const draw = now => { if (!size()) return; const [a, b, k] = only !== undefined ? [Math.floor(only), Math.ceil(only), only % 1] : steps && !still ? moment(steps, now, flow) : [0, 0, 0]; const p = labelOf(id, k < 0.5 ? a : b); if (p !== shown) { shown = p; if (cb.current) cb.current(p); } if (!drawFigure(cv, id, a, b, k, look, mus)) redraw(x => x + 1); };
     const once = () => draw(at || 0); once();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => { if (!run) once(); }) : null; if (ro) ro.observe(cv);
     if (!run) { const vis = () => { if (!document.hidden) once(); }; document.addEventListener("visibilitychange", vis); return () => { if (ro) ro.disconnect(); document.removeEventListener("visibilitychange", vis); }; }
-    // ~30 pictures a second are enough for a slow movement, fewer on a phone that needs long for one; none off the screen
+    // every picture the screen can show (60 a second), so nothing looks chopped (Michael, Dec 24); a phone that needs long for
+    // one gets first a coarser picture, then fewer of them; none off the screen
     const io = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; }) : null; if (io) io.observe(cv);
     const loop = ts => { raf = requestAnimationFrame(loop); if (!seen || ts - last < gap) return; last = ts; const c0 = performance.now(); draw(Math.max(0, (ts - t0) / 1000)); cost += performance.now() - c0;
-      if (++n === 20) { const avg = cost / n; n = 0; cost = 0; gap = avg > 26 ? 95 : avg > 13 ? 62 : 30; if (avg > 90 && !window.__hwTestHooks) { slow3 = true; redraw(x => x + 1); } } };
+      if (++n === 20) { const avg = cost / n; n = 0; cost = 0; if (avg > 11 && res > 1.4) res = 1.4; else gap = avg > 45 ? 95 : avg > 26 ? 62 : avg > 11 ? 30 : 10; if (avg > 90 && !window.__hwTestHooks) { slow3 = true; redraw(x => x + 1); } } };
     raf = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); };
   }, [run, id, still, at, only, col]);
@@ -1283,10 +1284,11 @@ const figLabel = (id, i) => { const p = FIGS[id][i] || FIGS[id][0]; return is3(i
 // what the colours on the 3D person mean: full = the muscles the exercise is for, pale = the ones that help
 function FigLegend({ id }) {
   const l = LIB[id]; if (!l || !l.m.length) return null; const dot = o => <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: 99, background: C.signal, opacity: o, display: "inline-block" }} />;
-  return <div data-fig-legend style={{ fontSize: 11, color: C.dim, marginTop: 6, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", columnGap: 14, rowGap: 4 }}>
+  // the one thing that must be right in this exercise is written, big enough to be read during the set
+  return <>{backOf(id) && <div data-fig-back style={{ width: "fit-content", maxWidth: "100%", boxSizing: "border-box", margin: "8px auto 0", padding: "6px 12px 6px 10px", borderRadius: 99, display: "flex", alignItems: "center", gap: 8, fontSize: 13, lineHeight: 1.25, fontWeight: 700, color: C.mint, background: C.mint + "1f" }}><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M3 8.5l3.2 3.2L13 4.8" /></svg>{T("figBack")}</div>}
+  <div data-fig-legend style={{ fontSize: 11, color: C.dim, marginTop: 6, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", columnGap: 14, rowGap: 4 }}>
     <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>{dot(1)}{T("figMain")}</span>{l.s.length > 0 && <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>{dot(0.45)}{T("figHelp")}</span>}
-    {backOf(id) && <span data-fig-back style={{ display: "inline-flex", alignItems: "center", gap: 6, color: BACK_COL, fontWeight: 700 }}><span aria-hidden="true" style={{ width: 18, height: 4, borderRadius: 2, background: BACK_COL, display: "inline-block" }} />{T("figBack")}</span>}
-  </div>;
+  </div></>;
 }
 
 // ─── RANKS ──────────────────────────────────────────────────────────────────
@@ -7296,9 +7298,9 @@ function FlexStage({ fam, part, onPart }) {
     const cv = ref.current, s = st.current; if (!cv) return; s.set(part);
     const look = { ...LOOK_D, ...FLEX_LOOK }, col = {}, chip = LIGHT ? "#d9dee8" : hexMix(C.panel, C.ink, 0.55);
     Object.entries(PLN.MUSCLE_FAMILY).forEach(([m, f]) => { const r = fam[f].r, c = r === null ? (f === part ? "#ffffff" : null) : FLEX_COL[r]; if (c) col[m] = part && f !== part ? mixHex(c, FLEX_LOOK.skin, 0.74) : c; });
-    let raf = 0, tm = 0, last = 0, seen = true, dead = false;
+    let raf = 0, tm = 0, last = 0, seen = true, dead = false, cost = 6, gap = 10; // 60 pictures a second; a phone that draws slowly gets 30
     const draw = () => { const d = Math.min(2, window.devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } s.size(w, h); s.draw(cv, look, col, chip); };
-    const run = ts => { raf = 0; if (dead) return; const dt = last ? Math.min(0.06, (ts - last) / 1000) : 0.016; if (last && ts - last < 28) { raf = requestAnimationFrame(run); return; } last = ts; const mv = s.step(dt); if (mv) { draw(); raf = requestAnimationFrame(run); } else rest(); };
+    const run = ts => { raf = 0; if (dead) return; const dt = last ? Math.min(0.06, (ts - last) / 1000) : 0.016; if (last && ts - last < gap) { raf = requestAnimationFrame(run); return; } last = ts; const mv = s.step(dt); if (mv) { const c0 = performance.now(); draw(); cost = cost * 0.8 + (performance.now() - c0) * 0.2; gap = cost > 13 ? 28 : 10; raf = requestAnimationFrame(run); } else rest(); };
     // between two poses nothing is drawn: a timer wakes it for the next one (only while it is on the screen)
     const rest = () => { last = 0; const n = s.next(); if (dead || !seen || document.hidden || !isFinite(n)) return; tm = setTimeout(() => { s.step(n + 0.01); go(); }, n * 1000); };
     const go = () => { clearTimeout(tm); if (!raf && !dead) raf = requestAnimationFrame(run); };

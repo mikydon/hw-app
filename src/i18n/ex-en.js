@@ -29,12 +29,12 @@ export default {
   },
   bw_short_lever_copenhagen_plank: {
     muscles: "Inner thighs, obliques",
-    how: "Lie on your side next to a chair or sofa. Put the inside of your top KNEE on the seat, forearm on the floor under your shoulder. Lift your hips until your body is straight from head to knee and hold. The bottom leg goes under the seat and hangs there or touches the floor lightly. Then the other side.",
+    how: "Lie on your side next to a chair or sofa. Put the inside of your top knee on the seat, forearm on the floor under your shoulder. Lift your hips until your body is straight from head to knee and hold. The bottom leg goes under the seat and hangs there or touches the floor lightly. Then the other side.",
     tip: "This is the easier version: the support is at the knee, not the foot. If you feel the knee, put a cushion under it.",
   },
   bw_copenhagen_plank: {
     muscles: "Inner thighs, obliques, abs",
-    how: "Like a side plank, but the inside of your top FOOT rests on a chair or bench and the bottom leg hangs under it. Forearm under your shoulder, lift your hips into a straight line and hold. Then the other side.",
+    how: "Like a side plank, but the inside of your top foot rests on a chair or bench and the bottom leg hangs under it. Forearm under your shoulder, lift your hips into a straight line and hold. Then the other side.",
     tip: "Much harder than the short-lever version. Start with short holds; if the inner knee hurts, go back to the knee version.",
   },
   bw_side_plank: {
@@ -267,7 +267,7 @@ export default {
   },
   fw_band_pallof_press: {
     muscles: "Obliques, abs",
-    how: "Tie a band to something solid at chest height. Stand SIDE-ON to it, so the band pulls you to the side, and hold it with both hands at your chest. Press your hands straight out in front of you: the further they go, the more the band wants to turn you towards it. Hold for 2 seconds without letting it turn you, then bring your hands back to your chest. Then turn around and do the other side.",
+    how: "Tie a band to something solid at chest height. Stand side-on to it, so the band pulls you to the side, and hold it with both hands at your chest. Press your hands straight out in front of you: the further they go, the more the band wants to turn you towards it. Hold for 2 seconds without letting it turn you, then bring your hands back to your chest. Then turn around and do the other side.",
     tip: "It isn't a row: your belly works by not letting the band turn you. Step further away for more tension. Your hips and shoulders face forward the whole time.",
   },
 

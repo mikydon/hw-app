@@ -317,7 +317,7 @@ export default {
     "Gespeichert: {name}. Noch ein Stein in der Mauer.",
   ],
   news1_11: [
-    ["Eine 3D-Figur zeigt dir, wie es geht", "Übungen waren zwei oder drei Standbilder, nur in der Anleitung.", "Eine 3D-Figur macht die Übung im echten Tempo: in der Anleitung, beim Training, in der Pause vor der nächsten Übung, beim Aufwärmen und beim Dehnen. Die arbeitenden Muskeln leuchten. Eine grüne Linie zeigt, wo der Rücken gerade bleiben muss."],
+    ["Eine 3D-Figur zeigt dir, wie es geht", "Übungen waren zwei oder drei Standbilder, nur in der Anleitung.", "Eine 3D-Figur macht die Übung im echten Tempo: in der Anleitung, beim Training, in der Pause vor der nächsten Übung, beim Aufwärmen und beim Dehnen. Die arbeitenden Muskeln leuchten. Wo der Rücken gerade bleiben muss, steht es unter dem Bild."],
     ["Dein Körper in 3D", "Im Profil war nur eine flache Zeichnung der Muskeln.", "Zwei Figuren in Bodybuilder-Posen, eine von vorn und eine von hinten, tragen die Metalle deiner Ränge. Tippe auf einen Bereich und er kommt näher."],
     ["Tablet, Notebook und PC", "Auf einem großen Bildschirm war das Training ein schmaler Streifen in der Mitte.", "Die Figur ist groß, die Zahlen stehen direkt daneben. Eine Tastatur genügt: Leertaste = Haupttaste, Pfeile = Zahl, Esc schließt ein Fenster."],
     ["Die Glocke", "Karten mit Neuigkeiten wechselten sich oben auf der Startseite ab, und sie sprang.", "Updates, Offenes, Truhen, Rückblicke, Nachrichten und Freundschaftsanfragen warten in der Glocke oben. Die Zahl zeigt, was neu ist, ein Tipp auf eine Nachricht öffnet den Chat."],

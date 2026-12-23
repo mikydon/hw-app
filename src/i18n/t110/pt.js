@@ -317,7 +317,7 @@ export default {
     "Salvo: {name}. Mais um tijolo no muro.",
   ],
   news1_11: [
-    ["Uma pessoa em 3D mostra como fazer", "Os exercícios tinham duas ou três imagens paradas, só no guia.", "Uma pessoa em 3D faz o exercício no ritmo real: no guia, durante o treino, no descanso antes do próximo, no aquecimento e nos alongamentos. Os músculos que trabalham ficam acesos. Uma linha verde mostra onde as costas precisam ficar retas."],
+    ["Uma pessoa em 3D mostra como fazer", "Os exercícios tinham duas ou três imagens paradas, só no guia.", "Uma pessoa em 3D faz o exercício no ritmo real: no guia, durante o treino, no descanso antes do próximo, no aquecimento e nos alongamentos. Os músculos que trabalham ficam acesos. Quando as costas precisam ficar retas, isso está escrito embaixo da imagem."],
     ["Seu corpo em 3D", "No perfil havia um desenho plano dos músculos.", "Duas pessoas em poses de fisiculturista, uma de frente e outra de costas, usam os metais dos seus ranks. Toque em uma parte e ela se aproxima."],
     ["Tablet, notebook e PC", "Em uma tela grande o treino era uma faixa estreita no meio.", "A pessoa é grande e os números ficam logo ao lado. Basta um teclado: espaço = botão principal, setas = número, Esc fecha uma janela."],
     ["O sino", "Cartões com novidades se revezavam no topo do Início e a tela pulava.", "Atualizações, coisas para terminar, baús, resumos, mensagens e pedidos de amizade esperam no sino lá em cima. O número mostra o que é novo, e tocar em uma mensagem abre o chat."],

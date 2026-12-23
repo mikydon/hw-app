@@ -317,7 +317,7 @@ export default {
     "Enregistré : {name}. Encore une brique dans le mur.",
   ],
   news1_11: [
-    ["Un personnage 3D te montre comment faire", "Les exercices avaient deux ou trois images fixes, seulement dans le guide.", "Un personnage 3D fait l'exercice à son vrai rythme : dans le guide, pendant l'entraînement, pendant le repos avant le suivant, à l'échauffement et aux étirements. Les muscles qui travaillent s'allument. Une ligne verte montre où le dos doit rester droit."],
+    ["Un personnage 3D te montre comment faire", "Les exercices avaient deux ou trois images fixes, seulement dans le guide.", "Un personnage 3D fait l'exercice à son vrai rythme : dans le guide, pendant l'entraînement, pendant le repos avant le suivant, à l'échauffement et aux étirements. Les muscles qui travaillent s'allument. Quand le dos doit rester droit, c'est écrit sous l'image."],
     ["Ton corps en 3D", "Le profil avait un dessin plat des muscles.", "Deux personnages en poses de bodybuilder, un de face et un de dos, portent les métaux de tes rangs. Touche une partie et elle se rapproche."],
     ["Tablette, portable et PC", "Sur un grand écran, l'entraînement était une bande étroite au milieu.", "Le personnage est grand et les chiffres sont juste à côté. Un clavier suffit : espace = bouton principal, flèches = nombre, Échap ferme une fenêtre."],
     ["La cloche", "Des cartes de nouveautés se relayaient en haut de l'accueil et le faisaient sauter.", "Mises à jour, choses à finir, coffres, bilans, messages et demandes d'amis attendent dans la cloche en haut. Le nombre montre ce qui est nouveau, toucher un message ouvre le chat."],

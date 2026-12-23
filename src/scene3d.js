@@ -42,7 +42,8 @@ function things(F, s, col, p) {
   for (const [k, a, b, c, d] of F.things || []) { if (k === "box") m.box(zz(a), b, col[c]); else if (k === "bar") m.bar(zz(a), zz(b), c, col[d]); else m.ball(zz(a), b, col[c]); }
   const w = col.weight, db = (c, ax, l = 0.075) => { m.bar(add(c, ax, -l), add(c, ax, l), 0.014, col.metal); for (const g of [1, -1]) m.bar(add(c, ax, g * l), add(c, ax, g * (l + 0.075)), 0.052, w, 14); };
   if (F.hold === "db") for (const i of F.holdI || [0, 1]) db(s.gr[i], s.Rh[i][2]);
-  if (F.hold === "goblet") { const up = s.Rc.slice(3, 6), c = add(add(add(s.wr[0], add(s.wr[1], s.wr[0], -1), 0.5), s.Rc.slice(0, 3), 0.078), up, 0.025); m.bar(add(c, up, -0.14), c, 0.016, col.metal); m.bar(c, add(c, up, 0.07), 0.075, w, 16); m.bar(add(c, up, -0.21), add(c, up, -0.14), 0.075, w, 16); }
+  // the dumbbell stands upright, its upper head between both hands (on the heels of the palms, the fingers up around it)
+  if (F.hold === "goblet") { const up = s.Rc.slice(3, 6), c = add(add(add(s.wr[0], add(s.wr[1], s.wr[0], -1), 0.5), s.Rc.slice(0, 3), 0.012), up, 0.030), R = 0.078, H = 0.09, B = 0.15; m.bar(add(c, up, -B), c, 0.016, col.metal); m.bar(c, add(c, up, H), R, w, 16); m.bar(add(c, up, -B - H), add(c, up, -B), R, w, 16); }
   if (F.hold === "hip") db(onBody(s, [...p.db, 0], "pelvis"), [0, 0, 1], 0.12);
   if (F.hold === "kb") { const c = add(s.gr[0], add(s.gr[1], s.gr[0], -1), 0.5), d = [0, 1, 2].map(i => (s.gr[0][i] + s.gr[1][i]) / 2 - (s.el[0][i] + s.el[1][i]) / 2), l = Math.hypot(...d), u = d.map(x => x / l), sd = [0, 0, 1]; m.bar(add(c, sd, -0.055), add(c, sd, 0.055), 0.013, w); for (const g of [1, -1]) m.bar(add(c, sd, 0.055 * g), add(add(c, sd, 0.045 * g), u, 0.09), 0.013, w); m.ball(add(c, u, 0.16), 0.098, w); }
   const T = F.tie; if (T) { const r = T.k === "band" ? 0.009 : 0.013, q = col[T.k], ln = (a, b) => m.bar(a, b, r, q, 8);
@@ -55,31 +56,27 @@ const cams = {};
 export function camera(id, look) {
   if (cams[id]) return cams[id];
   const F = FIGS3[id], cam = { yaw: F.yaw, pitch: F.pitch, floor: true }, n = poseCount(id), pts = [];
-  for (let i = 0; i < n; i++) for (const k of n > 1 ? [0, 0.5] : [0]) pts.push(...points(solve(poseAt3(id, i, (i + 1) % n, k))));
+  for (let i = 0; i < n; i++) for (const k of n < 2 ? [0] : typeof F.poses === "function" ? [0, 0.25, 0.5, 0.75] : [0, 0.5]) pts.push(...points(solve(poseAt3(id, i, (i + 1) % n, k))));
   const dz = F.shiftZ || 0; for (const [k, a, b, c, d] of F.things || []) { if (NOFIT.has(k === "box" || k === "ball" ? c : d)) continue; if (k === "box") for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) pts.push([a[0] + x * b[0] / 2, a[1] + y * b[1] / 2, a[2] + z * b[2] / 2 + dz]); }
-  const zs = pts.map(p => p[0]); cam.box = bounds(pts, cam, 0.05); return (cams[id] = cam);
+  const zs = pts.map(p => p[0]); cam.box = bounds(pts, cam, 0.05); if (F.dx) { cam.box[0] += F.dx; cam.box[1] += F.dx; } return (cams[id] = cam); // dx = the person stands further left (room for the magnifier)
 }
 export function drawFigure(cv, id, i, j, k, look, mus) {
   const F = FIGS3[id], p = poseAt3(id, i, j, k), s = solve(p), cam = camera(id), m = things(F, s, look, p), ok = draw3(cv, s, cam, look, mus, m); if (!ok) return ok;
-  if (F.back) backLine(cv, s, cam); if (F.line) bodyLine(cv, s, cam, p.bad); if (F.lens) lensOver(cv, F, look, mus); return ok;
+  if (F.line) bodyLine(cv, s, cam, p.bad); if (F.lens) lensOver(cv, id, F, look, mus); return ok;
 }
-// a straight back is what keeps this exercise safe (Michael, Dec 23: "highlight it a lot"): a green stick along the back, from the tailbone to the back of the head
-export const BACK_COL = "#5ee0a0", backOf = id => !!(FIGS3[id] || {}).back;
-export const backEnds = s => { const a = onBody(s, [-0.115, 0.93, 0], "pelvis"), b = onBody(s, [-0.115, 1.38, 0]), d = [0, 1, 2].map(i => b[i] - a[i]); return [add(a, d, -0.12), add(b, d, 0.52)]; };
-function backLine(cv, s, cam) {
-  const c = cv.getContext("2d"), w = Math.max(3, cv.width * 0.016), [a, b] = backEnds(s).map(p => onCanvas(cam, p, cv.width, cv.height)), path = () => { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); };
-  c.save(); c.lineCap = "round"; c.strokeStyle = "rgba(6,20,14,.75)"; c.lineWidth = w * 1.7; path(); c.shadowColor = BACK_COL; c.shadowBlur = w * 2.2; c.strokeStyle = BACK_COL; c.lineWidth = w; path(); c.restore();
-}
+// a straight back is what keeps these exercises safe: written under the figure (Michael, Dec 24: a line on the person looked odd)
+export const backOf = id => !!(FIGS3[id] || {}).back;
 // the line of the body from the ear over the shoulder and the hip to the ankle: straight = green, bent = red
 function bodyLine(cv, s, cam, bad) {
   const c = cv.getContext("2d"), w = Math.max(2, cv.width * 0.014), mid = (a, b) => a.map((v, i) => (v + b[i]) / 2), at = [mid(s.sh[0], s.sh[1]), s.hip, mid(s.kn[0], s.kn[1]), mid(s.an[0], s.an[1])].map(p => onCanvas(cam, p, cv.width, cv.height)), up = 0;
   c.lineCap = c.lineJoin = "round"; c.lineWidth = w; c.strokeStyle = bad ? "#ff8a80" : "#5ee0a0"; c.beginPath(); c.moveTo(at[0][0], at[0][1] - up); if (bad) c.quadraticCurveTo(at[1][0], at[1][1] - up * 0.72, at[3][0], at[3][1] - up); else c.lineTo(at[3][0], at[3][1] - up); c.stroke();
 }
-// a magnifying glass: the hands from straight above, big, in the free corner of the picture
+// a magnifying glass in the free corner: a still photo of the hands at the start (Michael, Dec 23), big and sharp (made twice
+// as large as it is shown); L = { r: how much is seen, at: from the wrists, yaw, pitch, one: only the right arm, things: with the frame, right: in the right corner, size }
 const photos = new Map();
-function lensOver(cv, F, look, mus) { // a still photo of the start: it stays the same while he moves (Michael, Dec 23)
-  const W = cv.width, H = cv.height, d = Math.round(H * 0.46), pad = Math.round(H * 0.03), c = cv.getContext("2d"), L = F.lens, key = F.poses[0].hip.join() + d + look.skin + look.hot; let glass = photos.get(key);
-  if (!glass) { if (photos.size > 5) photos.clear(); glass = document.createElement("canvas"); glass.width = glass.height = d; const s = solve(F.poses[0]), o = [0, 1, 2].map(i => (s.wr[0][i] + s.wr[1][i]) / 2 + (i ? 0 : L.at[0]));
-  const cam = { yaw: -90, pitch: 88, cut: /^(fore|hand|fin|thb)/ }, q = project(cam, o); cam.box = [q[0] - L.r, q[0] + L.r, q[1] - L.r, q[1] + L.r]; if (draw3(glass, s, cam, look, mus, null)) photos.set(key, glass); }
-  const x = pad + d / 2, y = pad + d / 2, r = d / 2 - 2; c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = look.lens || "#1c2230"; c.fill(); c.clip(); c.drawImage(glass, pad, pad); c.restore(); c.beginPath(); c.arc(x, y, r, 0, 7); c.lineWidth = Math.max(2, H * 0.012); c.strokeStyle = look.hot; c.stroke();
+function lensOver(cv, id, F, look, mus) {
+  const W = cv.width, H = cv.height, d = Math.round(H * (F.lens.size || 0.46)), pad = Math.round(H * 0.03), c = cv.getContext("2d"), L = F.lens, key = id + d + look.skin + look.hot; let glass = photos.get(key);
+  if (!glass) { if (photos.size > 5) photos.clear(); glass = document.createElement("canvas"); glass.width = glass.height = d * 2; const p = F.poses[0], s = solve(p), at = L.at, o = [0, 1, 2].map(i => (L.one ? s.wr[0][i] : (s.wr[0][i] + s.wr[1][i]) / 2) + (at[i] || 0));
+    const cam = { yaw: L.yaw ?? -90, pitch: L.pitch ?? 88, cut: L.one ? /^(arm.|elbH|fore|foreT|hand|fin.|thb)R$/ : /^(fore|hand|fin|thb)/ }, q = project(cam, o); cam.box = [q[0] - L.r, q[0] + L.r, q[1] - L.r, q[1] + L.r]; if (draw3(glass, s, cam, look, mus, L.things ? things(F, s, look, p) : null)) photos.set(key, glass); }
+  const X = L.right ? W - d - pad : pad, x = X + d / 2, y = pad + d / 2, r = d / 2 - 2; c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = look.lens || "#1c2230"; c.fill(); c.clip(); c.imageSmoothingQuality = "high"; c.drawImage(glass, X, pad, d, d); c.restore(); c.beginPath(); c.arc(x, y, r, 0, 7); c.lineWidth = Math.max(2, H * 0.012); c.strokeStyle = look.hot; c.stroke();
 }

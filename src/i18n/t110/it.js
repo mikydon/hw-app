@@ -317,7 +317,7 @@ export default {
     "Salvato: {name}. Un altro mattone nel muro.",
   ],
   news1_11: [
-    ["Una persona 3D ti mostra come si fa", "Gli esercizi avevano due o tre immagini ferme, solo nella guida.", "Una persona 3D fa l'esercizio al suo vero ritmo: nella guida, durante l'allenamento, nel recupero prima del prossimo, nel riscaldamento e nello stretching. I muscoli che lavorano si illuminano. Una linea verde mostra dove la schiena deve restare dritta."],
+    ["Una persona 3D ti mostra come si fa", "Gli esercizi avevano due o tre immagini ferme, solo nella guida.", "Una persona 3D fa l'esercizio al suo vero ritmo: nella guida, durante l'allenamento, nel recupero prima del prossimo, nel riscaldamento e nello stretching. I muscoli che lavorano si illuminano. Quando la schiena deve restare dritta, è scritto sotto l'immagine."],
     ["Il tuo corpo in 3D", "Nel profilo c'era un disegno piatto dei muscoli.", "Due persone in pose da bodybuilder, una di fronte e una di spalle, portano i metalli dei tuoi gradi. Tocca una parte e si avvicina."],
     ["Tablet, portatile e PC", "Su uno schermo grande l'allenamento era una striscia stretta al centro.", "La persona è grande e i numeri sono subito accanto. Basta la tastiera: spazio = pulsante principale, frecce = numero, Esc chiude una finestra."],
     ["La campanella", "Le schede con le novità si alternavano in cima alla Home e la facevano saltare.", "Aggiornamenti, cose da finire, forzieri, riepiloghi, messaggi e richieste di amicizia aspettano nella campanella in alto. Il numero dice cosa c'è di nuovo e un tocco su un messaggio apre la chat."],
