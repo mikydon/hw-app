@@ -1,5 +1,5 @@
 // One moment of a 3D exercise figure: the pose, the things around it and the camera (1.11.0).
-import { solve, mixPose3, mesh, bounds, points, draw3, onBody, onCanvas, project } from "./fig3d.js";
+import { solve, mixPose3, mixArm, mesh, bounds, points, draw3, onBody, onCanvas, project } from "./fig3d.js";
 import { FIGS3 } from "./poses3d.js";
 // a limb given by angles next to one given by its end: the first is turned into the second kind, so they can be mixed
 const mid3 = (a, b, m, q) => { const c = [0, 1, 2].map(i => m[i] - (a[i] + b[i]) / 2); const l = Math.hypot(...c); return l < 0.012 ? q : c.map(v => v / l); };
@@ -15,16 +15,23 @@ export const picOf = (id, n) => { const f = FIGS3[id]; return !f ? n : f.pic && 
 export const stepsOf = id => (FIGS3[id] || {}).steps, bothSides = id => !!(FIGS3[id] || {}).alt;
 export const labelOf = (id, i) => { const f = FIGS3[id]; return f && f.lab ? f.lab[i] : i; };
 const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+// a hand that goes somewhere (not one that stays on the floor or on a bar)
+const freeArm = (a, b, n) => { const x = a.arms[n].to, y = b.arms[n].to; return !x || !y || Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) > 0.03; };
+// the arms of a jump follow their own smooth curve in time; k is turned back into time (the easings of `moment` in App.jsx)
+const swingAt = (F, i, j, k) => { let t = 0, d = 0, how; for (const [a, b, sec, h] of F.steps) { if (a === i && b === j) { d = sec; how = h; break; } t += sec; } t += d * (how === "lin" ? k : how === "in" ? Math.sqrt(k) : how === "out" ? 1 - Math.sqrt(1 - k) : 0.5 - Math.sin(Math.asin(1 - 2 * k) / 3));
+  const L = F.swing, m = Math.max(0, L.findIndex((q, n) => n < L.length - 1 && t <= L[n + 1][0])), [t0, y0] = L[m], [t1, y1] = L[m + 1], u = Math.min(1, (t - t0) / (t1 - t0)), sl = n => (n <= 0 || n >= L.length - 1 ? 0 : (L[n + 1][1] - L[n - 1][1]) / (L[n + 1][0] - L[n - 1][0])), w = t1 - t0; return y0 + (y1 - y0) * u * u * (3 - 2 * u) + w * (sl(m) * (u ** 3 - 2 * u * u + u) + sl(m + 1) * (u ** 3 - u * u)); };
+const soft = x => x * x * (3 - 2 * x);
 export function poseAt3(id, i, j, k) {
   const F = FIGS3[id], fn = typeof F.poses === "function"; if (fn) return F.poses(F.n > 2 ? (F.row && j === i - 1 ? i - k : F.row ? Math.min(F.n - 1, i + (i === j ? 0 : k)) : (i + (i === j ? 0 : k)) % F.n) : i + (j - i) * k); // row = the poses are a line (there and back), not a circle
-  const a = F.poses[i], b = F.poses[j]; if (i === j || k <= 0) return a;
+  const a = F.poses[i], b = F.poses[j]; if (i === j || (k <= 0 && !F.swing)) return a;
   const p = { ...mixPose3(a, b, k) }, h = Math.sin(Math.PI * k);
-  const md = F.mid && F.mid[i < j ? i + "," + j : j + "," + i]; if (md) p.arms = p.arms.map((l, n) => (md[n] ? (k < 0.5 ? mixPose3(a.arms[n], md[n], k * 2) : mixPose3(md[n], b.arms[n], k * 2 - 1)) : l));
+  const md = F.mid && F.mid[i < j ? i + "," + j : j + "," + i]; if (md) p.arms = p.arms.map((l, n) => { if (md[n]) { const c = { ...a, arms: a.arms.map((x, i) => (i === n ? md[n] : x)) }; return k < 0.5 ? mixArm(a, c, n, k * 2) : mixArm(c, b, n, k * 2 - 1); } return l; });
+  else { const how = ((F.steps || []).find(x => x[0] === i && x[1] === j) || [])[3]; p.arms = p.arms.map((l, n) => (freeArm(a, b, n) ? mixArm(a, b, n, how === "in" ? k ** 0.65 : how === "out" ? soft(1 - Math.sqrt(1 - k)) : k) : l)); }
+  if (F.swing) { const up = swingAt(F, i, j, k); p.arms = p.arms.map((l, n) => { const x = a.arms[n], y = b.arms[n]; return { up, out: x.out + (y.out - x.out) * k, el: x.el + (y.el - x.el) * k }; }); }
   // a jump: between leaving the floor (pose fly[0]) and landing (fly[1]) everything flies h metres high, like a real jump
   if (F.fly && i === F.fly[0] && j === F.fly[1]) { const up = 4 * F.fly[2] * k * (1 - k); p.hip = add([p.hip[0], p.hip[1], p.hip[2] || 0], [0, 1, 0], up); p.legs = p.legs.map(l => (l.to ? { ...l, to: add(l.to, [0, 1, 0], up) } : l)); return p; }
   // a foot that goes somewhere else is lifted on the way (on a box: first up, then forward), the body rises a little with every step
-  if (F.lift) p.legs = p.legs.map((l, n) => { const x = a.legs[n].to, y = b.legs[n].to; if (x && y && Math.abs(x[1] - y[1]) > 0.2) { const e = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, up = y[1] > x[1], q = up ? k : 1 - k, [lo, hi] = up ? [x, y] : [y, x], kx = e((q - 0.32) / 0.68), ky = e(q / 0.62); return { ...l, to: [lo[0] + (hi[0] - lo[0]) * kx - 0.05 * Math.sin(Math.PI * Math.min(1, q / 0.6)), lo[1] + (hi[1] - lo[1]) * ky + 0.05 * Math.sin(Math.PI * q), lo[2] + (hi[2] - lo[2]) * q] }; } return x && y && Math.hypot(x[0] - y[0], x[2] - y[2]) > 0.12 ? { ...l, to: add(l.to, [0, 1, 0], h * (y[0] < x[0] && a.bob === 0.028 ? 0.012 : F.lift)) } : l; });
-  if (a.arc) p.arms = p.arms.map(l => (l.to ? { ...l, to: add(l.to, [1, 0, 0], h * a.arc) } : l)); // the hands swing past the front, not through the body
+  if (F.lift) p.legs = p.legs.map((l, n) => { const x = a.legs[n].to, y = b.legs[n].to; if (x && y && Math.abs(x[1] - y[1]) > 0.2) { const e = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, up = y[1] > x[1], q = up ? k : 1 - k, [lo, hi] = up ? [x, y] : [y, x], kx = e((q - 0.32) / 0.68), ky = e(q / 0.62); return { ...l, to: [lo[0] + (hi[0] - lo[0]) * kx - 0.05 * Math.sin(Math.PI * Math.min(1, q / 0.6)), lo[1] + (hi[1] - lo[1]) * ky + 0.05 * Math.sin(Math.PI * q), lo[2] + (hi[2] - lo[2]) * q] }; } return x && y && Math.hypot(x[0] - y[0], x[2] - y[2]) > 0.12 ? { ...l, to: add(l.to, [0, 1, 0], h * F.lift) } : l; });
   if (a.bob) { p.hip = add([p.hip[0], p.hip[1], p.hip[2] || 0], [0, 1, 0], h * a.bob); if (a.tor > 45) p.tor += h * a.bob * 115; } // (on the hands: only the hips go up)
   return p;
 }
@@ -35,11 +42,12 @@ function things(F, s, col, p) {
   for (const [k, a, b, c, d] of F.things || []) { if (k === "box") m.box(zz(a), b, col[c]); else if (k === "bar") m.bar(zz(a), zz(b), c, col[d]); else m.ball(zz(a), b, col[c]); }
   const w = col.weight, db = (c, ax, l = 0.075) => { m.bar(add(c, ax, -l), add(c, ax, l), 0.014, col.metal); for (const g of [1, -1]) m.bar(add(c, ax, g * l), add(c, ax, g * (l + 0.075)), 0.052, w, 14); };
   if (F.hold === "db") for (const i of F.holdI || [0, 1]) db(s.gr[i], s.Rh[i][2]);
-  if (F.hold === "goblet") { const c = add(s.gr[0], add(s.gr[1], s.gr[0], -1), 0.5), up = s.Rc.slice(3, 6); m.bar(add(c, up, -0.10), add(c, up, 0.06), 0.017, col.metal); m.bar(add(c, up, 0.045), add(c, up, 0.115), 0.075, w, 16); m.bar(add(c, up, -0.17), add(c, up, -0.10), 0.075, w, 16); }
-  if (F.hold === "hip") db(onBody(s, [0.125, 0.955, 0], "pelvis"), [0, 0, 1], 0.12);
+  if (F.hold === "goblet") { const up = s.Rc.slice(3, 6), c = add(add(add(s.wr[0], add(s.wr[1], s.wr[0], -1), 0.5), s.Rc.slice(0, 3), 0.078), up, 0.025); m.bar(add(c, up, -0.14), c, 0.016, col.metal); m.bar(c, add(c, up, 0.07), 0.075, w, 16); m.bar(add(c, up, -0.21), add(c, up, -0.14), 0.075, w, 16); }
+  if (F.hold === "hip") db(onBody(s, [...p.db, 0], "pelvis"), [0, 0, 1], 0.12);
   if (F.hold === "kb") { const c = add(s.gr[0], add(s.gr[1], s.gr[0], -1), 0.5), d = [0, 1, 2].map(i => (s.gr[0][i] + s.gr[1][i]) / 2 - (s.el[0][i] + s.el[1][i]) / 2), l = Math.hypot(...d), u = d.map(x => x / l), sd = [0, 0, 1]; m.bar(add(c, sd, -0.055), add(c, sd, 0.055), 0.013, w); for (const g of [1, -1]) m.bar(add(c, sd, 0.055 * g), add(add(c, sd, 0.045 * g), u, 0.09), 0.013, w); m.ball(add(c, u, 0.16), 0.098, w); }
   const T = F.tie; if (T) { const r = T.k === "band" ? 0.009 : 0.013, q = col[T.k], ln = (a, b) => m.bar(a, b, r, q, 8);
     if (T.hands) ln(s.gr[0], s.gr[1]); else if (T.pair) for (const i of [0, 1]) ln(s.gr[i], i ? [T.to[0], T.to[1], -T.to[2]] : T.to); else if (T.both) { ln(add(s.gr[0], add(s.gr[1], s.gr[0], -1), 0.5), T.to); ln(s.gr[0], s.gr[1]); } else if (T.foot !== undefined) { const f = add(add(s.toe[T.foot], s.an[T.foot], 1).map(v => v / 2), [0, -0.055, 0]); for (const i of [0, 1]) ln(s.gr[i], add(f, [0, 0, i ? -0.05 : 0.05])); ln(add(f, [0, 0, 0.05]), add(f, [0, 0, -0.05])); } else for (const i of [0, 1]) ln(s.gr[i], T.to); }
+  if (F.track) for (let i = -2; i <= 3; i++) { const x = i * F.track - (p.track % F.track), w = 1 - (x / 0.95) ** 2; if (w > 0.05) m.box([x, 0.002, 0], [0.022, 0.004, 0.62 * w], col.wood2); } // marks on the floor that go by
   if (F.underFoot) for (const i of [0, 1]) m.box([s.an[i][0] + 0.0, 0.008, s.an[i][2]], [0.2, 0.014, 0.13], col[F.underFoot]);
   return m;
 }
@@ -52,8 +60,15 @@ export function camera(id, look) {
   const zs = pts.map(p => p[0]); cam.box = bounds(pts, cam, 0.05); return (cams[id] = cam);
 }
 export function drawFigure(cv, id, i, j, k, look, mus) {
-  const F = FIGS3[id], p = poseAt3(id, i, j, k), s = solve(p), cam = camera(id), m = things(F, s, look), ok = draw3(cv, s, cam, look, mus, m); if (!ok) return ok;
-  if (F.line) bodyLine(cv, s, cam, p.bad); if (F.lens) lensOver(cv, s, F, look, mus, m); return ok;
+  const F = FIGS3[id], p = poseAt3(id, i, j, k), s = solve(p), cam = camera(id), m = things(F, s, look, p), ok = draw3(cv, s, cam, look, mus, m); if (!ok) return ok;
+  if (F.back) backLine(cv, s, cam); if (F.line) bodyLine(cv, s, cam, p.bad); if (F.lens) lensOver(cv, F, look, mus); return ok;
+}
+// a straight back is what keeps this exercise safe (Michael, Dec 23: "highlight it a lot"): a green stick along the back, from the tailbone to the back of the head
+export const BACK_COL = "#5ee0a0", backOf = id => !!(FIGS3[id] || {}).back;
+export const backEnds = s => { const a = onBody(s, [-0.115, 0.93, 0], "pelvis"), b = onBody(s, [-0.115, 1.38, 0]), d = [0, 1, 2].map(i => b[i] - a[i]); return [add(a, d, -0.12), add(b, d, 0.52)]; };
+function backLine(cv, s, cam) {
+  const c = cv.getContext("2d"), w = Math.max(3, cv.width * 0.016), [a, b] = backEnds(s).map(p => onCanvas(cam, p, cv.width, cv.height)), path = () => { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); };
+  c.save(); c.lineCap = "round"; c.strokeStyle = "rgba(6,20,14,.75)"; c.lineWidth = w * 1.7; path(); c.shadowColor = BACK_COL; c.shadowBlur = w * 2.2; c.strokeStyle = BACK_COL; c.lineWidth = w; path(); c.restore();
 }
 // the line of the body from the ear over the shoulder and the hip to the ankle: straight = green, bent = red
 function bodyLine(cv, s, cam, bad) {
@@ -61,9 +76,10 @@ function bodyLine(cv, s, cam, bad) {
   c.lineCap = c.lineJoin = "round"; c.lineWidth = w; c.strokeStyle = bad ? "#ff8a80" : "#5ee0a0"; c.beginPath(); c.moveTo(at[0][0], at[0][1] - up); if (bad) c.quadraticCurveTo(at[1][0], at[1][1] - up * 0.72, at[3][0], at[3][1] - up); else c.lineTo(at[3][0], at[3][1] - up); c.stroke();
 }
 // a magnifying glass: the hands from straight above, big, in the free corner of the picture
-let glass = null;
-function lensOver(cv, s, F, look, mus, m) {
-  const W = cv.width, H = cv.height, d = Math.round(H * 0.46), pad = Math.round(H * 0.03), c = cv.getContext("2d"), L = F.lens, o = [0, 1, 2].map(i => (s.wr[0][i] + s.wr[1][i]) / 2 + (i ? 0 : L.at[0])); glass = glass || document.createElement("canvas"); if (glass.width !== d) glass.width = glass.height = d;
-  const cam = { yaw: -90, pitch: 88, cut: /^(fore|hand|fin|thb)/ }, q = project(cam, o); cam.box = [q[0] - L.r, q[0] + L.r, q[1] - L.r, q[1] + L.r]; draw3(glass, s, cam, look, mus, null);
+const photos = new Map();
+function lensOver(cv, F, look, mus) { // a still photo of the start: it stays the same while he moves (Michael, Dec 23)
+  const W = cv.width, H = cv.height, d = Math.round(H * 0.46), pad = Math.round(H * 0.03), c = cv.getContext("2d"), L = F.lens, key = F.poses[0].hip.join() + d + look.skin + look.hot; let glass = photos.get(key);
+  if (!glass) { if (photos.size > 5) photos.clear(); glass = document.createElement("canvas"); glass.width = glass.height = d; const s = solve(F.poses[0]), o = [0, 1, 2].map(i => (s.wr[0][i] + s.wr[1][i]) / 2 + (i ? 0 : L.at[0]));
+  const cam = { yaw: -90, pitch: 88, cut: /^(fore|hand|fin|thb)/ }, q = project(cam, o); cam.box = [q[0] - L.r, q[0] + L.r, q[1] - L.r, q[1] + L.r]; if (draw3(glass, s, cam, look, mus, null)) photos.set(key, glass); }
   const x = pad + d / 2, y = pad + d / 2, r = d / 2 - 2; c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = look.lens || "#1c2230"; c.fill(); c.clip(); c.drawImage(glass, pad, pad); c.restore(); c.beginPath(); c.arc(x, y, r, 0, 7); c.lineWidth = Math.max(2, H * 0.012); c.strokeStyle = look.hot; c.stroke();
 }

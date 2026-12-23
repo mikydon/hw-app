@@ -1006,6 +1006,7 @@ const L = {
     figureAria: "Disegno: {labels}",
     figMain: "Muscoli principali",
     figHelp: "Muscoli che aiutano",
+    figBack: "Schiena dritta per tutto il tempo",
     figBelly: "Linea gialla = lato della pancia",
     figTowel: "Linea arancione = asciugamano o panno resistente",
     figTowelSlide: "Arancione = asciugamano sotto i talloni, scivola sul pavimento",

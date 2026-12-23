@@ -317,7 +317,7 @@ export default {
     "Zapsáno: {name}. Další cihla ve zdi.",
   ],
   news1_11: [
-    ["3D panáček ti ukáže, jak na to", "Cviky byly dva nebo tři nehybné obrázky, a to jen v návodu.", "3D panáček cvičí ve správném tempu: v návodu, během cvičení, o pauze před dalším cvikem, v zahřátí i ve strečinku. Svaly, které pracují, svítí."],
+    ["3D panáček ti ukáže, jak na to", "Cviky byly dva nebo tři nehybné obrázky, a to jen v návodu.", "3D panáček cvičí ve správném tempu: v návodu, během cvičení, o pauze před dalším cvikem, v zahřátí i ve strečinku. Svaly, které pracují, svítí. Zelená čára ukazuje, kde musí záda zůstat rovná."],
     ["Tvoje tělo ve 3D", "V profilu byly svaly jen nakreslené naplocho.", "Dva panáčci v kulturistických pózách, jeden zepředu a jeden zezadu, mají svaly v kovech tvých ranků. Ťukni na část těla a přiblíží se."],
     ["Tablet, notebook a PC", "Na velké obrazovce byl trénink úzký pruh uprostřed.", "Panáček je velký a čísla jsou hned vedle něj. Stačí ti klávesnice: mezerník = hlavní tlačítko, šipky = počet, Esc zavře okno."],
     ["Zvoneček", "Nahoře na Domově se střídaly karty s novinkami a obrazovka poskakovala.", "Aktualizace, věci k dokončení, truhly, přehledy, zprávy i žádosti o přátelství čekají ve zvonečku nahoře. Číslo ukazuje, co je nové, a ťuknutí na zprávu otevře chat."],

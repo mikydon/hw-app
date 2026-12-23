@@ -1006,6 +1006,7 @@ const L = {
     figureAria: "Dessin : {labels}",
     figMain: "Muscles principaux",
     figHelp: "Muscles qui aident",
+    figBack: "Dos droit tout du long",
     figBelly: "Trait jaune = côté du ventre",
     figTowel: "Trait orange = serviette ou tissu solide",
     figTowelSlide: "Orange = serviette sous les talons, glisse sur le sol",

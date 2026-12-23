@@ -1006,6 +1006,7 @@ const L = {
     figureAria: "Dibujo: {labels}",
     figMain: "Músculos principales",
     figHelp: "Músculos que ayudan",
+    figBack: "Espalda recta todo el tiempo",
     figBelly: "Línea amarilla = lado del abdomen",
     figTowel: "Línea naranja = toalla o un trapo resistente",
     figTowelSlide: "Naranja = toalla bajo los talones, se desliza por el suelo",

@@ -1006,6 +1006,7 @@ const L = {
     figureAria: "示意图：{labels}",
     figMain: "主要肌肉",
     figHelp: "辅助肌肉",
+    figBack: "背部始终挺直",
     figBelly: "黄线 = 腹部一侧",
     figTowel: "橙线 = 毛巾或结实的布",
     figTowelSlide: "橙色 = 脚跟下的毛巾，在地板上滑动",

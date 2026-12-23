@@ -1006,6 +1006,7 @@ const L = {
     figureAria: "Gambar: {labels}",
     figMain: "Otot utama",
     figHelp: "Otot pembantu",
+    figBack: "Punggung lurus terus",
     figBelly: "Garis kuning = sisi perut",
     figTowel: "Garis oranye = handuk atau kain yang kuat",
     figTowelSlide: "Oranye = handuk di bawah tumit, meluncur di lantai",

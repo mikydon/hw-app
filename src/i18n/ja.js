@@ -1006,6 +1006,7 @@ const L = {
     figureAria: "イラスト：{labels}",
     figMain: "主に使う筋肉",
     figHelp: "補助する筋肉",
+    figBack: "背中はずっとまっすぐ",
     figBelly: "黄色の線 = お腹側",
     figTowel: "オレンジの線 = タオルや丈夫な布",
     figTowelSlide: "オレンジ = かかとの下のタオル、床の上を滑る",

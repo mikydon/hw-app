@@ -1006,6 +1006,7 @@ const L = {
     figureAria: "Rajz: {labels}",
     figMain: "Fő izmok",
     figHelp: "Segítő izmok",
+    figBack: "Végig egyenes hát",
     figBelly: "Sárga vonal = a has oldala",
     figTowel: "Narancs vonal = törölköző vagy erős rongy",
     figTowelSlide: "Narancs = törölköző a sarkak alatt, csúszik a padlón",

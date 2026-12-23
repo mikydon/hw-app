@@ -1006,6 +1006,7 @@ const L = {
     figureAria: "Rysunek: {labels}",
     figMain: "Główne mięśnie",
     figHelp: "Mięśnie pomocnicze",
+    figBack: "Plecy cały czas proste",
     figBelly: "Żółta kreska = strona brzucha",
     figTowel: "Pomarańczowa linia = ręcznik lub mocna szmatka",
     figTowelSlide: "Pomarańczowy = ręcznik pod piętami, ślizga się po podłodze",

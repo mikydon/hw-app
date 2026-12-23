@@ -25,6 +25,8 @@ const turn = (a0, b0, a1, b1) => mm(frame(a1, b1), T3(frame(a0, b0)));
 
 const J = BODY.joints, mz = v => [v[0], v[1], -v[2]], JS = s => k => (s ? mz(J[k]) : J[k]);
 const UA = len(sub(J.elbow, J.sh)), FA = len(sub(J.wrist, J.elbow)), TH = len(sub(J.knee, J.hip)), SH = len(sub(J.ankle, J.knee));
+// where a bar lies in the closed hand: along the fingers, in front of the palm (the palm is 23 mm thick, a finger 14, a bar 28)
+export const GRIP = [0.066, 0.036];
 export const LEN = { UA, FA, TH, SH, hipY: J.hip[1], ank: J.ankle[1], sh: J.sh[1] - J.hip[1], palm: 0.075 };
 // joint between o and e; pole = the way the joint points
 function ik3(o, e, l1, l2, pole) {
@@ -52,8 +54,8 @@ export function solve(p) {
     const S = s ? "L" : "R", g = JS(s), sg = s ? -1 : 1, a = p.arms ? p.arms[s] : p.arm, dn = nrm(sub(g("elbow"), g("sh"))), cla = go(Rc, ch, J.chest, g("cla"));
     // free arm: up = raised forward (90 = level, 180 = overhead), out = away from the side, el = bend of the elbow, tw = turn
     // of the upper arm (+ = the forearm swings outwards); from the trunk (or from the world with `w`); fg = how far the fingers are bent (knuckles, tips) when they lie over an edge, th = thumb
-    const Rb = a.w ? RY(-(p.yaw || 0)) : Rc, W = a.to; let u, v, f, sh, Rcl = Rc;
-    const fk = () => { const o = (a.out || 0) * sg, B = mm(Rb, mm(RZ(a.up || 0), RX(-o))), t = -(a.tw || 0) * sg; u = app(B, [0, -1, 0]); f = app(mm(B, RY(t)), [1, 0, 0]); const e = (a.el || 0) * D; v = add(mul(u, Math.cos(e)), mul(f, Math.sin(e))); };
+    const Rb = a.w ? RY(-(p.yaw || 0)) : Rc, W = a.q ? null : a.to; let u, v, f, sh, Rcl = Rc;
+    const fk = () => { if (a.q) { const B = mm(Rc, qmat(a.q.U)); u = B.slice(0, 3); f = B.slice(3, 6); const e = a.q.e; v = add(mul(u, Math.cos(e)), mul(f, Math.sin(e))); return; } const o = (a.out || 0) * sg, B = mm(Rb, mm(RZ(a.up || 0), RX(-o))), t = -(a.tw || 0) * sg; u = app(B, [0, -1, 0]); f = app(mm(B, RY(t)), [1, 0, 0]); const e = (a.el || 0) * D; v = add(mul(u, Math.cos(e)), mul(f, Math.sin(e))); };
     for (let n = 0; n < 3; n++) {
       sh = add(cla, app(Rcl, sub(g("sh"), g("cla"))));
       if (W) { const q = ik3(sh, W, UA, FA, a.pole[3] ? app(Rc, a.pole) : a.pole); u = nrm(sub(q.mid, sh)); v = nrm(sub(q.end, q.mid)); f = q.p; f = nrm(sub(mul(f, -1), mul(u, -dot(f, u)))); } else fk();
@@ -64,16 +66,16 @@ export function solve(p) {
     const el = add(sh, mul(u, UA)), wr = add(el, mul(v, FA)), Ra = turn(dn, [1, 0, 0], u, f), Lu = app(T3(Rcl), u), mw = nrm([0.75, 0.05, 0.65 * sg]), Rsw = mm(Rcl, mm(swing(mw, Lu), swing(dn, mw))) /* by way of "forward and out", so there is no flip when the arm is overhead */, f2 = nrm(sub(mul(f, dot(u, v)), mul(u, dot(f, v)))), Rf0 = turn(dn, [1, 0, 0], v, f2);
     // the hand: dir = the way the fingers point, palm = the way the palm faces (world); without them it follows the forearm, rot turns it
     const n0 = [0, -AD[2], AD[1] * sg], pr = a.rot || 0, base = mm(rot(v, -pr * sg), Rf0); let Rha;
-    if (a.palm) Rha = turn(dn, n0, a.dir || v, a.palm); else { Rha = base; if (a.fl) Rha = mm(rot(nrm(cross(app(base, dn), app(base, n0))), a.fl), base); }
+    if (a.q) Rha = mm(frame(v, f2), qmat(a.q.H)); else if (a.palm) Rha = turn(dn, n0, a.dir || v, a.palm); else { Rha = base; if (a.fl) Rha = mm(rot(nrm(cross(app(base, dn), app(base, n0))), a.fl), base); }
     const qh = quat(mm(Rha, T3(Rf0))); let ph = 2 * Math.atan2(dot(qh, v), qh[3]) / D; if (ph > 180) ph -= 360; if (ph < -180) ph += 360; // how much the hand is turned around the forearm
     const Rf = mm(rot(v, ph * 0.12), Rf0), Rft = mm(rot(v, ph * 0.62), Rf0), k = -(a.grip || 0), ax = nrm(cross(dn, n0)), F1 = add(g("wrist"), mul(dn, 0.088)), F2 = add(g("wrist"), mul(dn, 0.122));
     // the arm swings from the shoulder in thirds and turns around its own axis along the way to the elbow, so nothing is pinched
-    const tw = (() => { const x = app(Rsw, [1, 0, 0]), t = Math.atan2(dot(cross(x, f), u), dot(x, f)) / D, q = Math.abs(t); return q > 115 ? Math.sign(t) * 115 * (180 - q) / 65 : t; })() /* no flip in a full circle of the arm */, ax0 = app(T3(Rsw), u), part2 = (k, q) => mm(part(Rcl, Rsw, k), rot(ax0, tw * q));
+    const tw = (() => { const x = app(Rsw, [1, 0, 0]), t = Math.atan2(dot(cross(x, f), u), dot(x, f)) / D, q = Math.abs(t); (out.tw = out.tw || []).push(t); (out.ph = out.ph || []).push(ph); return q > 115 ? Math.sign(t) * 115 * (180 - q) / 65 : t; })() /* no flip in a full circle of the arm */, ax0 = app(T3(Rsw), u), part2 = (k, q) => mm(part(Rcl, Rsw, k), rot(ax0, tw * q));
     set("armH" + S, part2(0.33, 0.12), sh, g("sh")); set("armI" + S, part2(0.68, 0.34), sh, g("sh")); set("arm" + S, part2(1, 0.62), sh, g("sh")); set("armE" + S, Ra, sh, g("sh")); set("elbH" + S, part(Ra, Rf, 0.5), el, g("elbow")); set("fore" + S, Rf, el, g("elbow")); set("foreT" + S, Rft, el, g("elbow")); set("hand" + S, Rha, wr, g("wrist"));
-    const fg = a.fg || (a.palm || a.grip ? [-k * 95, -k * 205] : [16, 36]), R1 = mm(Rha, rot(ax, fg[0])), R2 = mm(Rha, rot(ax, fg[1])), k1 = go(Rha, wr, g("wrist"), F1), k2 = go(R1, k1, F1, F2); set("fin1" + S, R1, k1, F1); set("fin2" + S, R2, k2, F2);
+    const fg = a.fg || (a.palm || a.grip || a.q ? (p.fist ? [-k * 95, -k * 205] : [-k * 78, -k * 128]) : [16, 36]) /* closed around a handle (its middle is `gr`), or a fist */, R1 = mm(Rha, rot(ax, fg[0])), R2 = mm(Rha, rot(ax, fg[1])), k1 = go(Rha, wr, g("wrist"), F1), k2 = go(R1, k1, F1, F2); set("fin1" + S, R1, k1, F1); set("fin2" + S, R2, k2, F2);
     // the thumb closes over the fingers: from lying next to the palm to across the fingers (one stiff piece, so it gets shorter instead of bending)
     { const T0 = add(g("wrist"), add(mul(dn, 0.012), [0.012, 0, 0])), d0 = nrm(add(mul(dn, 0.83), [0.55, 0, 0])), d1 = nrm(add([-0.42, 0, 0], add(mul(dn, 0.80), mul(n0, 0.36)))), cl = a.th ?? -k, sh_ = 1 - 0.32 * cl; set("thb" + S, mm(Rha, part(I3, turn(d0, [-1, 0, 0], d1, mul(n0, -1)), cl).map(v => v * sh_)), go(Rha, wr, g("wrist"), T0), T0); }
-    const h = app(Rha, dn), pl = app(Rha, n0); out.sh.push(sh); out.el.push(el); out.wr.push(wr); out.pal.push(add(wr, mul(h, 0.075))); out.gr.push(add(wr, add(mul(h, 0.088), mul(pl, 0.030)))); out.Rh.push([h, pl, cross(h, pl)]);
+    const h = app(Rha, dn), pl = app(Rha, n0); (out.q = out.q || []).push({ U: quat(mm(T3(Rc), frame(u, f))), e: Math.acos(Math.max(-1, Math.min(1, dot(u, v)))), H: quat(mm(T3(frame(v, f2)), Rha)), fg }); out.sh.push(sh); out.el.push(el); out.wr.push(wr); out.pal.push(add(wr, mul(h, 0.075))); out.gr.push(add(wr, add(mul(h, GRIP[0]), mul(pl, GRIP[1])))); out.Rh.push([h, pl, cross(h, pl)]);
     // legs
     const q = p.legs ? p.legs[s] : p.leg, hp = go(Rp, hip, HC, g("hip")), t0 = nrm(sub(g("knee"), g("hip"))), s0 = nrm(sub(g("ankle"), g("knee"))); let t, sd, kf;
     if (q.to) { const r = ik3(hp, q.to, TH, SH, q.pole[3] ? app(Rp, q.pole) : q.pole); t = nrm(sub(r.mid, hp)); sd = nrm(sub(r.end, r.mid)); kf = r.p; if (len(kf) < 0.5) kf = q.pole; }
@@ -100,6 +102,14 @@ export function mixPose3(a, b, k) {
   return m(a, b);
 }
 
+const qmat = q => { const [x, y, z, w] = q; return [1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y), 2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x), 2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)]; };
+const slerp = (a, b, k) => { let d = a.reduce((q, v, i) => q + v * b[i], 0), g = 1; if (d < 0) { d = -d; g = -1; } const t = Math.acos(Math.min(1, d)), n = Math.sin(t), x = n < 1e-4 ? 1 - k : Math.sin((1 - k) * t) / n, y = (n < 1e-4 ? k : Math.sin(k * t) / n) * g; return a.map((v, i) => v * x + b[i] * y); };
+// An arm on its way from one pose to another moves in its joints, like a real one: the shoulder turns the shortest way,
+// the elbow bends, the wrist follows (mixing the places in the room made hands and forearms spin). a, b = full poses.
+const done = new WeakMap(), jointsOf = p => { let s = done.get(p); if (!s) done.set(p, (s = solve(p))); return s; };
+export function mixArm(a, b, h, k) { const x = jointsOf(a).q[h], y = jointsOf(b).q[h], l = a.arms[h], r = b.arms[h], m = (i, j) => (i || 0) + ((j || 0) - (i || 0)) * k; return { q: { U: slerp(x.U, y.U, k), e: m(x.e, y.e), H: slerp(x.H, y.H, k) }, fg: x.fg.map((v, i) => m(v, y.fg[i])), th: m(l.th ?? l.grip, r.th ?? r.grip), grip: m(l.grip, r.grip), sg: m(l.sg, r.sg), pr: m(l.pr, r.pr) }; }
+// two whole poses mixed, the arms by their joints
+export const mixBody = (a, b, k) => (k <= 0 ? a : k >= 1 ? b : { ...mixPose3(a, b, k), arms: [0, 1].map(h => mixArm(a, b, h, k)) });
 const quat = m => { const t = m[0] + m[4] + m[8]; let q; if (t > 0) { const k = Math.sqrt(t + 1) * 2; q = [(m[5] - m[7]) / k, (m[6] - m[2]) / k, (m[1] - m[3]) / k, k / 4]; } else if (m[0] > m[4] && m[0] > m[8]) { const k = Math.sqrt(1 + m[0] - m[4] - m[8]) * 2; q = [k / 4, (m[3] + m[1]) / k, (m[6] + m[2]) / k, (m[5] - m[7]) / k]; } else if (m[4] > m[8]) { const k = Math.sqrt(1 + m[4] - m[0] - m[8]) * 2; q = [(m[3] + m[1]) / k, k / 4, (m[7] + m[5]) / k, (m[6] - m[2]) / k]; } else { const k = Math.sqrt(1 + m[8] - m[0] - m[4]) * 2; q = [(m[6] + m[2]) / k, (m[7] + m[5]) / k, k / 4, (m[1] - m[3]) / k]; } return q; };
 // ── drawing ──
 let G = null, dead = false;

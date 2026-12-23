@@ -1,12 +1,12 @@
 // The Profile's two 3D people (1.11.0, Michael, Dec 23: "a 3D man doing bodybuilder poses, one from the front, one from the
 // back; a tap on a muscle brings it closer"): poses, cameras and what is under a tap. The colours of the muscles (the
 // ranks) come from the app.
-import { solve, mixPose3, draw3, pick3, project, ball, onBody } from "./fig3d.js";
+import { solve, mixBody, draw3, pick3, project, ball, onBody } from "./fig3d.js";
 const two = f => [1, -1].map(f), foot = (x, z, o = {}) => ({ to: [x, 0.085, z], pole: [1, 0, z > 0 ? 0.22 : -0.22], fp: 0, fy: 14, toe: 0, ...o }), toe = (x, z, fp, o = {}) => ({ to: ball(x, fp, z), pole: [1, -0.1, z > 0 ? 0.1 : -0.1], fp, toe: Math.min(58, fp), fy: 6, ...o });
 // every arm ends as the same kind of numbers (place, elbow, hand), so any two poses can be mixed
 const at = (p, f) => {
   let s = solve({ ...p, arms: two(() => ({ up: 3, out: 10, el: 10 })) }), arms; for (let n = 0; n < 3; n++) { arms = two(g => f(s, g)); s = solve({ ...p, arms }); }
-  const z = { bend: 0, side: 0, twist: 0, hd: 0, hy: 0, tor: 0, v: 78, ...p, hip: p.hip.length > 2 ? p.hip : [...p.hip, 0] };
+  const z = { fist: 1, bend: 0, side: 0, twist: 0, hd: 0, hy: 0, tor: 0, v: 78, ...p, hip: p.hip.length > 2 ? p.hip : [...p.hip, 0] };
   return { ...z, arms: arms.map((a, h) => ({ to: s.wr[h], pole: s.el[h].map((v, i) => (v - (s.sh[h][i] + s.wr[h][i]) / 2) * 5), dir: a.dir || s.Rh[h][0], palm: a.palm || s.Rh[h][1], grip: a.grip || 0, sg: a.sg || 0, pr: a.pr || 0 })) };
 };
 const wide = [foot(0.02, 0.15), foot(0.02, -0.15)];
@@ -32,13 +32,11 @@ export const BACK = [
 // between two poses he stands relaxed, so the arms never go through each other or the body
 const REST = v => at({ hip: [0, 0.91], tor: 0, v, legs: [foot(0, 0.13), foot(0, -0.13)] }, (s, g) => ({ to: [0.05, 0.92, 0.36 * g], pole: [-0.6, 0, g], palm: [0, 0, -g], dir: [0.15, -1, 0.05 * g], grip: 0.35, sg: 2 }));
 export const RESTS = [REST(62), REST(-78)];
-// on the way from there: arms up to the side first, then the pose
-const up = v => at({ hip: [0, 0.907], tor: -1, v, legs: [foot(0, 0.14), foot(0, -0.14)] }, (s, g) => ({ to: [0.17, 1.30, 0.44 * g], pole: [-0.5, 0.1, g], palm: [0, -0.1, -g], dir: [1, 0.15, 0], grip: 0.6 }));
-const over = at({ hip: [0, 0.905], tor: 0, legs: [foot(0, 0.13), toe(0.10, -0.13, 8)] }, (s, g) => ({ to: [0.10, 1.70, 0.40 * g], pole: [0.1, -0.1, g], palm: [-0.4, -0.2, -g], dir: [0.1, 1, -0.3 * g], grip: 0.1 }));
+// the arms go the shortest way in their joints (mixBody), like a real person; only the side chest goes past the front of the belly
 const front = at({ hip: [0, 0.89], tor: -3, hy: 14, twist: 8, v: 45, legs: [toe(0.05, 0.13, 18), foot(-0.04, -0.13)] }, (s, g) => ({ to: [0.26, 1.09, 0.20 * g], pole: [-1, -0.2, g * 0.8], palm: g > 0 ? [0, 0.35, -1] : [0, -0.35, 1], dir: g > 0 ? [1, -0.2, -0.1] : [1, -0.1, 0.35], grip: 0.6 }));
-const VIA = new Map([[FRONT[0], [up(70)]], [BACK[0], [up(-78)]], [FRONT[4], [up(72), over]], [FRONT[2], [front]]]);
-export const path = (i, p, k) => { const L = [RESTS[i], ...(VIA.get(p) || []), p], n = L.length - 1, q = Math.min(n - 1, Math.floor(k * n)); return mixPose3(L[q], L[q + 1], k * n - q); }; // k = 0 relaxed … 1 the pose
-const PITCH = 6, HOLD = 4.4, MOVE = 2;
+const VIA = new Map([[FRONT[2], [front]]]);
+export const path = (i, p, k) => { const L = [RESTS[i], ...(VIA.get(p) || []), p], n = L.length - 1, q = Math.min(n - 1, Math.floor(k * n)); return mixBody(L[q], L[q + 1], k * n - q); }; // k = 0 relaxed … 1 the pose
+const PITCH = 6, HOLD = 4.4, MOVE = 2.6;
 const ease = k => (k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2), mid = (a, b) => a.map((v, i) => (v + b[i]) / 2);
 // where the camera goes for a part of the body: which person (0 front, 1 back), pose, place, how many metres it shows
 export const VIEWS = {

@@ -1006,6 +1006,7 @@ const L = {
     figureAria: "Obrázek: {labels}",
     figMain: "Hlavní svaly",
     figHelp: "Pomáhající svaly",
+    figBack: "Rovná záda po celou dobu",
     figBelly: "Žlutá čárka = strana břicha",
     figTowel: "Oranžová čára = ručník nebo pevný hadr",
     figTowelSlide: "Oranžová = ručník pod patami, klouže po zemi",

@@ -11,7 +11,7 @@ import { LIB, W_RANK, wSetScore, wRankAt, REP_CAP, GROUPS_ORDER, EQUIP_ORDER } f
 import { EX_NAMES } from "./exnames.js";
 import { FIGS2, FIG_LAB, FIGS_WARM } from "./figs2.js";
 import { has3d } from "./fig3d.js";
-import { drawFigure, poseCount, labelOf, picOf, stepsOf, bothSides } from "./scene3d.js";
+import { drawFigure, poseCount, labelOf, picOf, stepsOf, bothSides, backOf, BACK_COL } from "./scene3d.js";
 import { FIGS3 } from "./poses3d.js";
 import { stage as flexStage, VIEWS as FLEX_VIEWS } from "./flex3d.js";
 import * as PLN from "./plans.js";
@@ -1285,6 +1285,7 @@ function FigLegend({ id }) {
   const l = LIB[id]; if (!l || !l.m.length) return null; const dot = o => <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: 99, background: C.signal, opacity: o, display: "inline-block" }} />;
   return <div data-fig-legend style={{ fontSize: 11, color: C.dim, marginTop: 6, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", columnGap: 14, rowGap: 4 }}>
     <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>{dot(1)}{T("figMain")}</span>{l.s.length > 0 && <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>{dot(0.45)}{T("figHelp")}</span>}
+    {backOf(id) && <span data-fig-back style={{ display: "inline-flex", alignItems: "center", gap: 6, color: BACK_COL, fontWeight: 700 }}><span aria-hidden="true" style={{ width: 18, height: 4, borderRadius: 2, background: BACK_COL, display: "inline-block" }} />{T("figBack")}</span>}
   </div>;
 }
 

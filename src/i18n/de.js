@@ -1006,6 +1006,7 @@ const L = {
     figureAria: "Zeichnung: {labels}",
     figMain: "Hauptmuskeln",
     figHelp: "Helfende Muskeln",
+    figBack: "Rücken die ganze Zeit gerade",
     figBelly: "Gelbe Linie = Bauchseite",
     figTowel: "Orange Linie = Handtuch oder fester Stoff",
     figTowelSlide: "Orange = Handtuch unter den Fersen, gleitet über den Boden",
