@@ -56,4 +56,28 @@ T.ok(await p.locator("[data-looks-empty]").isVisible() && await p.locator("[data
 await p.click("[data-looks-shop]"); await p.waitForTimeout(700);
 T.ok(await p.locator("[data-shop]").count() > 0, "the Shop tile opens the Shop");
 T.eq(h.errors, [], "no page errors"); await h.close();
+{ // 1.11.0: every look for sale is drawn (nothing empty), in dark and light; gradient names switch without a coloured box
+  const E = await import("../src/economy.js"), en = (await import("../src/i18n/en.js")).default, ids = E.LOOK_IDS;
+  T.eq(ids.filter(id => !(en.ui || en).looks && !en.looks[id]), [], "every look has a name");
+  await Promise.all(["black", "light"].map(async theme => {
+    const h = await start({ viewport: { width: 360, height: 900 }, seed: { settings: { theme }, profile: { name: "Michael", shop: { buys: ids.map((w, i) => ({ i: "a" + i, w, p: 0, ts: 1 + i })) } } } }), p = h.page;
+    await p.click("[data-menu-btn]"); await p.click('[data-screen="profile"]'); await p.waitForTimeout(700); await p.click("[data-pf-looks]"); await p.waitForTimeout(500);
+    const bad = [];
+    for (const kind of E.LOOK_KINDS) {
+      await p.click(`[data-look-kind="${kind}"]`); await p.waitForTimeout(80);
+      for (const id of ids.filter(x => E.LOOKS[x].kind === kind)) {
+        await p.click(`[data-look-own="${id}"]`); await p.waitForTimeout(30);
+        const ok = await p.evaluate(([k, id]) => { const v = document.querySelector("[data-looks-preview]"), n = v.querySelector("[data-pf-name]");
+          if (k === "frame") { const f = v.querySelector(`[data-look-frame="${id}"]`); return !!f && f.innerHTML.length > 60 && !/NaN|undefined/.test(f.innerHTML); }
+          if (k === "bg") { const f = v.querySelector(`[data-pf-banner="${id}"]`); return !!f && f.children.length > 0 && !/NaN|undefined/.test(f.innerHTML); }
+          if (k === "title") return !!v.querySelector(`[data-look-title="${id}"] svg path, [data-look-title="${id}"] svg circle`);
+          if (k === "name") { const c = getComputedStyle(n); return n.dataset.nameFx === id && (c.backgroundImage === "none" || c.webkitBackgroundClip === "text"); }
+          if (k === "fx") { const f = v.querySelector(`[data-look-fx="${id}"]`); return !!f && f.children.length > 0 && !/NaN|undefined/.test(f.innerHTML); }
+          return !!document.querySelector(`[data-look-own="${id}"] [data-mini]`); }, [kind, id]);
+        if (!ok) bad.push(id);
+      }
+    }
+    T.eq(bad, [], `${theme}: all ${ids.length} looks are drawn`); T.eq(h.errors, [], theme + ": no page errors"); await h.close();
+  }));
+}
 T.done();

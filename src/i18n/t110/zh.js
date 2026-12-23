@@ -215,6 +215,7 @@ export default {
   ach: { duo: ["一起更强", "与好友 {x}"] },
   themes: { light: "浅色", auto: "自动" },
   looks: {
+    f_chain: "锁链", f_sun: "太阳", f_vine: "藤蔓", f_plate: "杠铃片", f_comet: "彗星", f_cosmos: "宇宙", b_gym: "健身房", b_snow: "雪峰", b_sakura: "樱花", b_warp: "光速", t_slow: "稳扎稳打", t_core: "核心小队", t_ninja: "忍者", t_gravity: "重力对手", t_goat: "GOAT", n_candy: "糖果", n_ocean: "海洋", n_lava: "熔岩", n_aurora: "极光", fx_plates: "杠铃片雨", fx_notes: "音乐", fx_rays: "阳光", fx_feathers: "羽毛", fx_meteors: "流星", c_wood: "木纹", c_sakura: "樱花", c_ocean: "海洋", c_lava: "熔岩", c_galaxy: "银河",
     c_night: "夜色", c_mint: "薄荷", c_carbon: "碳纤维", c_marble: "大理石", c_gold: "黄金", c_neon: "霓虹", c_holo: "全息", c_obsidian: "黑曜石",
     fx_rain: "雨", fx_bubbles: "汽水", fx_hearts: "爱心", fx_fireflies: "萤火虫", fx_stars: "流星",
     f_ring2: "双环", f_dash: "虚线环", f_gear: "齿轮", f_petal: "花朵", f_ice: "冰冠", f_orbit: "轨道", f_rainbow: "彩虹环",
@@ -287,6 +288,7 @@ export default {
     ["徽章和段位", "卡片有一半涂成下一等级的颜色，等级用小圆点表示，所有徽章排成一长列。", "简洁的卡片加等级条：每个等级一段，用自己的颜色，下一段会逐渐填满。尚未开始的徽章以小方块显示在底部。"],
     ["首页：今天", "今天的训练、“今天练不了”和“只练5分钟”是三种样式的三个方框。即使有自己的计划，“只练5分钟”也总是开始A、B或C日。", "今天的训练更醒目，另外两个选项是并排的小按钮。有自己的计划时，5分钟就是前4个动作各做一组。"],
     ["Muscle Deck：牌上的器材", "整局 Run 中牌组一直不变，只有小丑牌和牌型会变强。", "器材包可以给你的牌装上杠铃片、弹力带、镁粉、腰带或计时器。另有9张新小丑牌和2个新首领盲注。Ranked 对所有人保持不变。"],
+    ["商店：29种新外观", "每周6种外观。风暴效果在闪电出现前是空的。", "6个边框、4个横幅、5个称号、4种名字效果、5种特效和5种卡牌样式，从杠铃片边框到光速横幅。每周8种外观。风暴现在有乌云和雨。"],
   ],
   news1_10_2: [
     "更快：页面打开更快，在旧手机上最明显（个人资料和商店的打开速度约为原来的两倍）。",

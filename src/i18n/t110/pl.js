@@ -215,6 +215,7 @@ export default {
   ach: { duo: ["Razem raźniej", "{x} ze znajomym"] },
   themes: { light: "Jasny", auto: "Automatyczny" },
   looks: {
+    f_chain: "Łańcuch", f_sun: "Słońce", f_vine: "Pnącze", f_plate: "Talerze", f_comet: "Komety", f_cosmos: "Kosmos", b_gym: "Siłownia", b_snow: "Ośnieżone szczyty", b_sakura: "Kwiat wiśni", b_warp: "Prędkość światła", t_slow: "Powoli, ale pewnie", t_core: "Mocny środek", t_ninja: "Ninja", t_gravity: "Rywal grawitacji", t_goat: "GOAT", n_candy: "Cukierek", n_ocean: "Ocean", n_lava: "Lawa", n_aurora: "Zorza", fx_plates: "Deszcz talerzy", fx_notes: "Muzyka", fx_rays: "Promienie słońca", fx_feathers: "Pióra", fx_meteors: "Meteory", c_wood: "Drewno", c_sakura: "Kwiat wiśni", c_ocean: "Ocean", c_lava: "Lawa", c_galaxy: "Galaktyka",
     c_night: "Noc", c_mint: "Mięta", c_carbon: "Karbon", c_marble: "Marmur", c_gold: "Złoto", c_neon: "Neon", c_holo: "Hologram", c_obsidian: "Obsydian",
     fx_rain: "Deszcz", fx_bubbles: "Oranżada", fx_hearts: "Serduszka", fx_fireflies: "Świetliki", fx_stars: "Spadające gwiazdy",
     f_ring2: "Podwójny pierścień", f_dash: "Kreskowany pierścień", f_gear: "Zębatka", f_petal: "Kwiat", f_ice: "Lodowa korona", f_orbit: "Orbita", f_rainbow: "Tęczowy pierścień",
@@ -287,6 +288,7 @@ export default {
     ["Odznaki i rangi", "Połowa karty była w kolorze następnego poziomu, poziomy były małymi kropkami, a wszystkie odznaki jedną bardzo długą listą.", "Spokojna karta z paskiem poziomów: każdy poziom ma swój odcinek w swoim kolorze, a następny się zapełnia. Nierozpoczęte odznaki to małe kafelki na dole."],
     ["Start: dzisiaj", "Dzisiejszy trening, „nie mogę dziś ćwiczyć” i „tylko 5 minut” były trzema polami w trzech stylach. „Tylko 5 minut” zawsze włączało dzień A, B lub C, nawet przy własnym planie.", "Dzisiejszy trening się wyróżnia, a dwie pozostałe opcje to małe przyciski obok siebie. Przy własnym planie 5 minut to jedna seria z jego pierwszych 4 ćwiczeń."],
     ["Muscle Deck: sprzęt na kartach", "Talia przez cały Run była taka sama, ulepszały się tylko jokery i układy.", "Paczki sprzętu dają twoim kartom talerz, gumę, magnezję, pas lub stoper. Do tego 9 nowych jokerów i 2 nowe blindy z bossem. Ranked pozostaje taki sam dla wszystkich."],
+    ["Sklep: 29 nowych wyglądów", "6 wyglądów tygodniowo. Burza była pusta, dopóki nie uderzył piorun.", "6 ramek, 4 banery, 5 tytułów, 4 efekty imienia, 5 efektów i 5 stylów kart, od ramki z talerzy po baner z prędkością światła. 8 wyglądów tygodniowo. Burza ma chmury i deszcz."],
   ],
   news1_10_2: [
     "Szybciej: ekrany otwierają się szybciej, najbardziej na starszych telefonach (Profil i Sklep otwierają się około dwa razy szybciej).",

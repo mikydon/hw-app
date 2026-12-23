@@ -215,6 +215,7 @@ export default {
   ach: { duo: ["Plus forts à deux", "{x} avec un ami"] },
   themes: { light: "Clair", auto: "Automatique" },
   looks: {
+    f_chain: "Chaîne", f_sun: "Soleil", f_vine: "Liane", f_plate: "Disques", f_comet: "Comètes", f_cosmos: "Cosmos", b_gym: "Salle de sport", b_snow: "Sommets enneigés", b_sakura: "Fleurs de cerisier", b_warp: "Vitesse lumière", t_slow: "Lentement mais sûrement", t_core: "Gainage d'acier", t_ninja: "Ninja", t_gravity: "Rival de la gravité", t_goat: "GOAT", n_candy: "Bonbon", n_ocean: "Océan", n_lava: "Lave", n_aurora: "Aurore", fx_plates: "Pluie de disques", fx_notes: "Musique", fx_rays: "Rayons de soleil", fx_feathers: "Plumes", fx_meteors: "Météores", c_wood: "Bois", c_sakura: "Fleurs de cerisier", c_ocean: "Océan", c_lava: "Lave", c_galaxy: "Galaxie",
     c_night: "Nuit", c_mint: "Menthe", c_carbon: "Carbone", c_marble: "Marbre", c_gold: "Or", c_neon: "Néon", c_holo: "Hologramme", c_obsidian: "Obsidienne",
     fx_rain: "Pluie", fx_bubbles: "Soda", fx_hearts: "Cœurs", fx_fireflies: "Lucioles", fx_stars: "Étoiles filantes",
     f_ring2: "Double anneau", f_dash: "Anneau pointillé", f_gear: "Engrenage", f_petal: "Fleur", f_ice: "Couronne de glace", f_orbit: "Orbite", f_rainbow: "Anneau arc-en-ciel",
@@ -287,6 +288,7 @@ export default {
     ["Badges et rangs", "La moitié de la carte prenait la couleur du niveau suivant, de petits points montraient les niveaux et tous les badges formaient une très longue liste.", "Une carte sobre avec une barre de niveaux : un segment par niveau dans sa couleur, et le suivant se remplit. Les badges pas commencés sont de petites tuiles en bas."],
     ["Accueil : aujourd'hui", "La séance du jour, « je ne peux pas aujourd'hui » et « seulement 5 minutes » étaient trois blocs de trois styles. « Seulement 5 minutes » lançait toujours le jour A, B ou C, même avec ton propre plan.", "La séance du jour ressort, les deux autres options sont de petits boutons côte à côte. Avec ton propre plan, 5 minutes = une série de ses 4 premiers exercices."],
     ["Muscle Deck : matériel sur les cartes", "Le paquet restait le même pendant tout le Run ; seuls les jokers et les mains s'amélioraient.", "Les packs de matériel posent sur tes cartes un disque, un élastique, de la magnésie, une ceinture ou un minuteur. Et aussi 9 nouveaux jokers et 2 nouvelles blindes de boss. Ranked reste identique pour tous."],
+    ["Boutique : 29 nouveaux looks", "6 looks par semaine. L'orage restait vide jusqu'à l'éclair.", "6 cadres, 4 bannières, 5 titres, 4 effets de nom, 5 effets et 5 styles de cartes, du cadre en disques à la bannière vitesse lumière. 8 looks par semaine. L'orage a maintenant des nuages et de la pluie."],
   ],
   news1_10_2: [
     "Plus rapide : les écrans s'ouvrent plus vite, surtout sur les anciens téléphones (Profil et Boutique s'ouvrent environ deux fois plus vite).",

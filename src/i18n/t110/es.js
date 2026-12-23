@@ -215,6 +215,7 @@ export default {
   ach: { duo: ["Mejor juntos", "{x} con un amigo"] },
   themes: { light: "Claro", auto: "Automático" },
   looks: {
+    f_chain: "Cadena", f_sun: "Sol", f_vine: "Enredadera", f_plate: "Discos", f_comet: "Cometas", f_cosmos: "Cosmos", b_gym: "Gimnasio", b_snow: "Cumbres nevadas", b_sakura: "Flor de cerezo", b_warp: "Velocidad de la luz", t_slow: "Lento pero seguro", t_core: "Core de acero", t_ninja: "Ninja", t_gravity: "Rival de la gravedad", t_goat: "GOAT", n_candy: "Caramelo", n_ocean: "Océano", n_lava: "Lava", n_aurora: "Aurora", fx_plates: "Lluvia de discos", fx_notes: "Música", fx_rays: "Rayos de sol", fx_feathers: "Plumas", fx_meteors: "Meteoros", c_wood: "Madera", c_sakura: "Flor de cerezo", c_ocean: "Océano", c_lava: "Lava", c_galaxy: "Galaxia",
     c_night: "Noche", c_mint: "Menta", c_carbon: "Carbono", c_marble: "Mármol", c_gold: "Oro", c_neon: "Neón", c_holo: "Holograma", c_obsidian: "Obsidiana",
     fx_rain: "Lluvia", fx_bubbles: "Refresco", fx_hearts: "Corazones", fx_fireflies: "Luciérnagas", fx_stars: "Estrellas fugaces",
     f_ring2: "Anillo doble", f_dash: "Anillo discontinuo", f_gear: "Engranaje", f_petal: "Flor", f_ice: "Corona de hielo", f_orbit: "Órbita", f_rainbow: "Anillo arcoíris",
@@ -287,6 +288,7 @@ export default {
     ["Insignias y rangos", "Media tarjeta estaba pintada con el color del siguiente nivel, unos puntos mostraban los niveles y todas las insignias eran una lista muy larga.", "Una tarjeta tranquila con una barra de niveles: un tramo por nivel con su color, y el siguiente se va llenando. Las insignias sin empezar son fichas pequeñas abajo."],
     ["Inicio: hoy", "El entrenamiento de hoy, «hoy no puedo» y «solo 5 minutos» eran tres cajas con tres estilos. «Solo 5 minutos» siempre iniciaba el día A, B o C, incluso con tu propio plan.", "El entrenamiento de hoy destaca y las otras dos opciones son botones pequeños uno al lado del otro. Con tu propio plan, 5 minutos son una serie de sus primeros 4 ejercicios."],
     ["Muscle Deck: material en las cartas", "La baraja era igual durante todo el Run; solo mejoraban los comodines y las manos.", "Los paquetes de material ponen en tus cartas un disco, una banda, magnesio, un cinturón o un cronómetro. Además, 9 comodines nuevos y 2 ciegos jefe nuevos. Ranked sigue igual para todos."],
+    ["Tienda: 29 aspectos nuevos", "6 aspectos por semana. La tormenta estaba vacía hasta que caía el rayo.", "6 marcos, 4 banners, 5 títulos, 4 efectos de nombre, 5 efectos y 5 estilos de cartas, desde un marco de discos hasta un banner a la velocidad de la luz. 8 aspectos por semana. La tormenta ya tiene nubes y lluvia."],
   ],
   news1_10_2: [
     "Más rápida: las pantallas se abren más rápido, sobre todo en móviles antiguos (Perfil y Tienda se abren aproximadamente el doble de rápido).",

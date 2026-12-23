@@ -215,6 +215,7 @@ export default {
   ach: { duo: ["Meglio in due", "{x} con un amico"] },
   themes: { light: "Chiaro", auto: "Automatico" },
   looks: {
+    f_chain: "Catena", f_sun: "Sole", f_vine: "Rampicante", f_plate: "Dischi", f_comet: "Comete", f_cosmos: "Cosmo", b_gym: "Palestra", b_snow: "Cime innevate", b_sakura: "Fiori di ciliegio", b_warp: "Velocità della luce", t_slow: "Piano ma sicuro", t_core: "Core d'acciaio", t_ninja: "Ninja", t_gravity: "Rivale della gravità", t_goat: "GOAT", n_candy: "Caramella", n_ocean: "Oceano", n_lava: "Lava", n_aurora: "Aurora", fx_plates: "Pioggia di dischi", fx_notes: "Musica", fx_rays: "Raggi di sole", fx_feathers: "Piume", fx_meteors: "Meteore", c_wood: "Legno", c_sakura: "Fiori di ciliegio", c_ocean: "Oceano", c_lava: "Lava", c_galaxy: "Galassia",
     c_night: "Notte", c_mint: "Menta", c_carbon: "Carbonio", c_marble: "Marmo", c_gold: "Oro", c_neon: "Neon", c_holo: "Ologramma", c_obsidian: "Ossidiana",
     fx_rain: "Pioggia", fx_bubbles: "Bibita", fx_hearts: "Cuori", fx_fireflies: "Lucciole", fx_stars: "Stelle cadenti",
     f_ring2: "Doppio anello", f_dash: "Anello tratteggiato", f_gear: "Ingranaggio", f_petal: "Fiore", f_ice: "Corona di ghiaccio", f_orbit: "Orbita", f_rainbow: "Anello arcobaleno",
@@ -287,6 +288,7 @@ export default {
     ["Distintivi e ranghi", "Metà della scheda era del colore del livello successivo, piccoli punti mostravano i livelli e tutti i distintivi erano un elenco lunghissimo.", "Una scheda pulita con una barra dei livelli: un pezzo per ogni livello nel suo colore, e il prossimo si riempie. I distintivi non iniziati sono piccoli riquadri in basso."],
     ["Home: oggi", "L'allenamento di oggi, «oggi non posso» e «solo 5 minuti» erano tre riquadri in tre stili. «Solo 5 minuti» avviava sempre il giorno A, B o C, anche con un tuo piano.", "L'allenamento di oggi risalta, le altre due opzioni sono piccoli pulsanti affiancati. Con un tuo piano, 5 minuti sono una serie dei suoi primi 4 esercizi."],
     ["Muscle Deck: attrezzi sulle carte", "Il mazzo restava uguale per tutto il Run; miglioravano solo jolly e mani.", "I pacchetti attrezzi mettono sulle tue carte un disco, un elastico, magnesite, una cintura o un timer. In più 9 nuovi jolly e 2 nuovi blind boss. Ranked resta uguale per tutti."],
+    ["Negozio: 29 nuovi look", "6 look a settimana. Il temporale era vuoto finché non cadeva il fulmine.", "6 cornici, 4 banner, 5 titoli, 4 effetti nome, 5 effetti e 5 stili di carte, dalla cornice di dischi al banner alla velocità della luce. 8 look a settimana. Il temporale ora ha nuvole e pioggia."],
   ],
   news1_10_2: [
     "Più veloce: le schermate si aprono più in fretta, soprattutto sui telefoni meno recenti (Profilo e Negozio si aprono circa due volte più velocemente).",

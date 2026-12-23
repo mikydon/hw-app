@@ -215,6 +215,7 @@ export default {
   ach: { duo: ["Gemeinsam stärker", "{x} mit einem Freund"] },
   themes: { light: "Hell", auto: "Automatisch" },
   looks: {
+    f_chain: "Kette", f_sun: "Sonne", f_vine: "Ranke", f_plate: "Hantelscheiben", f_comet: "Kometen", f_cosmos: "Kosmos", b_gym: "Fitnessraum", b_snow: "Verschneite Gipfel", b_sakura: "Kirschblüte", b_warp: "Lichtgeschwindigkeit", t_slow: "Langsam, aber sicher", t_core: "Starke Mitte", t_ninja: "Ninja", t_gravity: "Rivale der Schwerkraft", t_goat: "GOAT", n_candy: "Bonbon", n_ocean: "Ozean", n_lava: "Lava", n_aurora: "Polarlicht", fx_plates: "Scheibenregen", fx_notes: "Musik", fx_rays: "Sonnenstrahlen", fx_feathers: "Federn", fx_meteors: "Meteore", c_wood: "Holz", c_sakura: "Kirschblüte", c_ocean: "Ozean", c_lava: "Lava", c_galaxy: "Galaxie",
     c_night: "Nacht", c_mint: "Minze", c_carbon: "Carbon", c_marble: "Marmor", c_gold: "Gold", c_neon: "Neon", c_holo: "Hologramm", c_obsidian: "Obsidian",
     fx_rain: "Regen", fx_bubbles: "Limo", fx_hearts: "Herzen", fx_fireflies: "Glühwürmchen", fx_stars: "Sternschnuppen",
     f_ring2: "Doppelring", f_dash: "Strichring", f_gear: "Zahnrad", f_petal: "Blüte", f_ice: "Eiskrone", f_orbit: "Umlaufbahn", f_rainbow: "Regenbogenring",
@@ -287,6 +288,7 @@ export default {
     ["Abzeichen und Ränge", "Die halbe Karte war in der Farbe der nächsten Stufe, kleine Punkte zeigten die Stufen, und alle Abzeichen waren eine sehr lange Liste.", "Eine ruhige Karte mit Stufenleiste: ein Stück pro Stufe in ihrer Farbe, das nächste füllt sich. Noch nicht begonnene Abzeichen sind kleine Kacheln unten."],
     ["Start: heute", "Das heutige Training, „Heute kann ich nicht“ und „Nur 5 Minuten“ waren drei Kästen in drei Stilen. „Nur 5 Minuten“ startete immer Tag A, B oder C, auch mit eigenem Plan.", "Das heutige Training fällt auf, die zwei anderen Möglichkeiten sind kleine Knöpfe nebeneinander. Mit eigenem Plan heißt 5 Minuten: je ein Satz der ersten 4 Übungen."],
     ["Muscle Deck: Ausrüstung auf Karten", "Das Deck blieb den ganzen Run gleich, nur Joker und Hände wurden besser.", "Ausrüstungs-Packs geben deinen Karten eine Scheibe, ein Band, Magnesia, einen Gürtel oder einen Timer. Dazu 9 neue Joker und 2 neue Boss-Blinds. Ranked bleibt für alle gleich."],
+    ["Shop: 29 neue Looks", "6 Looks pro Woche. Das Gewitter war leer, bis der Blitz einschlug.", "6 Rahmen, 4 Banner, 5 Titel, 4 Namenseffekte, 5 Effekte und 5 Kartenstile, vom Hantelscheiben-Rahmen bis zum Banner mit Lichtgeschwindigkeit. 8 Looks pro Woche. Das Gewitter hat jetzt Wolken und Regen."],
   ],
   news1_10_2: [
     "Schneller: Bildschirme öffnen schneller, vor allem auf älteren Handys (Profil und Shop öffnen etwa doppelt so schnell).",

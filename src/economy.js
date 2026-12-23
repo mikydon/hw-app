@@ -46,6 +46,13 @@ export const LOOKS = {
   // 1.10.0 (Michael, Nov 15): card styles for Muscle Deck (Runs and Ranked; the other player sees yours). Only looks.
   c_night: { kind: "card", r: 0 }, c_mint: { kind: "card", r: 0 }, c_carbon: { kind: "card", r: 1 }, c_marble: { kind: "card", r: 1 },
   c_gold: { kind: "card", r: 2 }, c_neon: { kind: "card", r: 2 }, c_holo: { kind: "card", r: 3 }, c_obsidian: { kind: "card", r: 3, won: "deck" },
+  // 1.11.0: 29 more (an app older than 1.11.0 doesn't draw them, but keeps the purchase)
+  f_chain: { kind: "frame", r: 0 }, f_sun: { kind: "frame", r: 1 }, f_vine: { kind: "frame", r: 1 }, f_plate: { kind: "frame", r: 2 }, f_comet: { kind: "frame", r: 2 }, f_cosmos: { kind: "frame", r: 3 },
+  b_gym: { kind: "bg", r: 1 }, b_snow: { kind: "bg", r: 1 }, b_sakura: { kind: "bg", r: 2 }, b_warp: { kind: "bg", r: 3 },
+  t_slow: { kind: "title", r: 0 }, t_core: { kind: "title", r: 0 }, t_ninja: { kind: "title", r: 1 }, t_gravity: { kind: "title", r: 2 }, t_goat: { kind: "title", r: 3 },
+  n_candy: { kind: "name", r: 1 }, n_ocean: { kind: "name", r: 1 }, n_lava: { kind: "name", r: 2 }, n_aurora: { kind: "name", r: 3 },
+  fx_plates: { kind: "fx", r: 1 }, fx_notes: { kind: "fx", r: 1 }, fx_rays: { kind: "fx", r: 2 }, fx_feathers: { kind: "fx", r: 2 }, fx_meteors: { kind: "fx", r: 3 },
+  c_wood: { kind: "card", r: 0 }, c_sakura: { kind: "card", r: 1 }, c_ocean: { kind: "card", r: 1 }, c_lava: { kind: "card", r: 2 }, c_galaxy: { kind: "card", r: 3 },
 };
 export const LOOK_IDS = Object.keys(LOOKS);
 export const LOOK_KINDS = ["frame", "bg", "title", "name", "fx", "card"];
@@ -146,7 +153,7 @@ export function buy(profile, bal, what, now = Date.now()) {
 // now, we have few", then "every Friday"): 6 of the looks for sale, fixed by the week's key (App.jsx shopDay = the
 // latest Friday), the same on every device. Bought ones stay
 // in the list (shown as owned), so a purchase never reshuffles it.
-export const DAILY_N = 6;
+export const DAILY_N = 8; // 6 before 1.11.0 (more looks to choose from)
 export function shopLooks(week) {
   const r = rng("shop", week), list = LOOK_IDS.filter(id => !LOOKS[id].won);
   const out = [];

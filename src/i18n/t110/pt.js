@@ -215,6 +215,7 @@ export default {
   ach: { duo: ["Melhor em dupla", "{x} com um amigo"] },
   themes: { light: "Claro", auto: "Automático" },
   looks: {
+    f_chain: "Corrente", f_sun: "Sol", f_vine: "Trepadeira", f_plate: "Anilhas", f_comet: "Cometas", f_cosmos: "Cosmos", b_gym: "Academia", b_snow: "Picos nevados", b_sakura: "Flor de cerejeira", b_warp: "Velocidade da luz", t_slow: "Devagar e sempre", t_core: "Core de aço", t_ninja: "Ninja", t_gravity: "Rival da gravidade", t_goat: "GOAT", n_candy: "Doce", n_ocean: "Oceano", n_lava: "Lava", n_aurora: "Aurora", fx_plates: "Chuva de anilhas", fx_notes: "Música", fx_rays: "Raios de sol", fx_feathers: "Penas", fx_meteors: "Meteoros", c_wood: "Madeira", c_sakura: "Flor de cerejeira", c_ocean: "Oceano", c_lava: "Lava", c_galaxy: "Galáxia",
     c_night: "Noite", c_mint: "Menta", c_carbon: "Carbono", c_marble: "Mármore", c_gold: "Ouro", c_neon: "Neon", c_holo: "Holograma", c_obsidian: "Obsidiana",
     fx_rain: "Chuva", fx_bubbles: "Refrigerante", fx_hearts: "Corações", fx_fireflies: "Vaga-lumes", fx_stars: "Estrelas cadentes",
     f_ring2: "Anel duplo", f_dash: "Anel tracejado", f_gear: "Engrenagem", f_petal: "Flor", f_ice: "Coroa de gelo", f_orbit: "Órbita", f_rainbow: "Anel arco-íris",
@@ -287,6 +288,7 @@ export default {
     ["Medalhas e patentes", "Metade do cartão tinha a cor do próximo nível, pontinhos mostravam os níveis e todas as medalhas eram uma lista muito longa.", "Um cartão limpo com uma barra de níveis: um pedaço para cada nível na sua cor, e o próximo vai se enchendo. As medalhas não iniciadas são blocos pequenos embaixo."],
     ["Início: hoje", "O treino de hoje, “hoje não posso” e “só 5 minutos” eram três caixas em três estilos. “Só 5 minutos” sempre começava o dia A, B ou C, mesmo com o seu próprio plano.", "O treino de hoje se destaca, e as outras duas opções são botões pequenos lado a lado. Com o seu próprio plano, 5 minutos são uma série dos primeiros 4 exercícios."],
     ["Muscle Deck: equipamento nas cartas", "O baralho ficava igual o Run inteiro; só os curingas e as mãos melhoravam.", "Os pacotes de equipamento colocam nas suas cartas uma anilha, uma faixa, magnésio, um cinto ou um cronômetro. E mais 9 curingas novos e 2 blinds de chefe novos. O Ranked continua igual para todos."],
+    ["Loja: 29 visuais novos", "6 visuais por semana. A tempestade ficava vazia até o raio cair.", "6 molduras, 4 banners, 5 títulos, 4 efeitos de nome, 5 efeitos e 5 estilos de cartas, da moldura de anilhas ao banner na velocidade da luz. 8 visuais por semana. A tempestade agora tem nuvens e chuva."],
   ],
   news1_10_2: [
     "Mais rápido: as telas abrem mais rápido, principalmente em celulares antigos (Perfil e Loja abrem cerca de duas vezes mais rápido).",

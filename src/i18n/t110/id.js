@@ -215,6 +215,7 @@ export default {
   ach: { duo: ["Lebih baik berdua", "{x} dengan teman"] },
   themes: { light: "Terang", auto: "Otomatis" },
   looks: {
+    f_chain: "Rantai", f_sun: "Matahari", f_vine: "Sulur", f_plate: "Piringan", f_comet: "Komet", f_cosmos: "Kosmos", b_gym: "Gym", b_snow: "Puncak bersalju", b_sakura: "Bunga sakura", b_warp: "Kecepatan cahaya", t_slow: "Pelan tapi pasti", t_core: "Tim inti", t_ninja: "Ninja", t_gravity: "Lawan gravitasi", t_goat: "GOAT", n_candy: "Permen", n_ocean: "Samudra", n_lava: "Lava", n_aurora: "Aurora", fx_plates: "Hujan piringan", fx_notes: "Musik", fx_rays: "Sinar matahari", fx_feathers: "Bulu", fx_meteors: "Meteor", c_wood: "Kayu", c_sakura: "Bunga sakura", c_ocean: "Samudra", c_lava: "Lava", c_galaxy: "Galaksi",
     c_night: "Malam", c_mint: "Mint", c_carbon: "Karbon", c_marble: "Marmer", c_gold: "Emas", c_neon: "Neon", c_holo: "Hologram", c_obsidian: "Obsidian",
     fx_rain: "Hujan", fx_bubbles: "Soda", fx_hearts: "Hati", fx_fireflies: "Kunang-kunang", fx_stars: "Bintang jatuh",
     f_ring2: "Cincin ganda", f_dash: "Cincin putus-putus", f_gear: "Roda gigi", f_petal: "Bunga", f_ice: "Mahkota es", f_orbit: "Orbit", f_rainbow: "Cincin pelangi",
@@ -287,6 +288,7 @@ export default {
     ["Lencana dan rank", "Separuh kartu diwarnai dengan warna level berikutnya, titik-titik kecil menunjukkan level, dan semua lencana menjadi satu daftar yang sangat panjang.", "Kartu yang tenang dengan bilah level: satu bagian untuk tiap level dengan warnanya, dan bagian berikutnya terisi perlahan. Lencana yang belum dimulai menjadi ubin kecil di bawah."],
     ["Beranda: hari ini", "Latihan hari ini, \"hari ini tidak bisa\", dan \"hanya 5 menit\" adalah tiga kotak dengan tiga gaya. \"Hanya 5 menit\" selalu memulai hari A, B, atau C, meski kamu punya rencana sendiri.", "Latihan hari ini menonjol, dua pilihan lainnya menjadi tombol kecil berdampingan. Dengan rencana sendiri, 5 menit berarti satu set dari 4 latihan pertamanya."],
     ["Muscle Deck: alat pada kartu", "Dek tetap sama sepanjang Run; hanya joker dan tangan yang membaik.", "Paket alat memasang piringan, karet, kapur, sabuk, atau timer pada kartumu. Ditambah 9 joker baru dan 2 blind bos baru. Ranked tetap sama untuk semua orang."],
+    ["Toko: 29 tampilan baru", "6 tampilan per minggu. Badai tampak kosong sampai kilat menyambar.", "6 bingkai, 4 banner, 5 gelar, 4 efek nama, 5 efek, dan 5 gaya kartu, dari bingkai piringan sampai banner kecepatan cahaya. 8 tampilan per minggu. Badai kini punya awan dan hujan."],
   ],
   news1_10_2: [
     "Lebih cepat: layar terbuka lebih cepat, paling terasa di ponsel lama (Profil dan Toko terbuka sekitar dua kali lebih cepat).",

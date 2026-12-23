@@ -215,6 +215,7 @@ export default {
   ach: { duo: ["Ve dvou se to lépe táhne", "{x} s kamarádem"] },
   themes: { light: "Světlý", auto: "Automatický" },
   looks: {
+    f_chain: "Řetěz", f_sun: "Slunce", f_vine: "Popínavka", f_plate: "Kotouče", f_comet: "Komety", f_cosmos: "Vesmír", b_gym: "Posilovna", b_snow: "Zasněžené štíty", b_sakura: "Třešňové květy", b_warp: "Rychlost světla", t_slow: "Pomalu, ale jistě", t_core: "Pevný střed", t_ninja: "Ninja", t_gravity: "Soupeř gravitace", t_goat: "GOAT", n_candy: "Bonbon", n_ocean: "Oceán", n_lava: "Láva", n_aurora: "Polární záře", fx_plates: "Déšť kotoučů", fx_notes: "Hudba", fx_rays: "Sluneční paprsky", fx_feathers: "Pírka", fx_meteors: "Meteority", c_wood: "Dřevo", c_sakura: "Třešňové květy", c_ocean: "Oceán", c_lava: "Láva", c_galaxy: "Galaxie",
     c_night: "Noc", c_mint: "Máta", c_carbon: "Karbon", c_marble: "Mramor", c_gold: "Zlato", c_neon: "Neon", c_holo: "Hologram", c_obsidian: "Obsidián",
     fx_rain: "Déšť", fx_bubbles: "Limonáda", fx_hearts: "Srdíčka", fx_fireflies: "Světlušky", fx_stars: "Padající hvězdy",
     f_ring2: "Dvojitý kruh", f_dash: "Čárkovaný kruh", f_gear: "Ozubené kolo", f_petal: "Květ", f_ice: "Ledová koruna", f_orbit: "Oběžná dráha", f_rainbow: "Duhový kruh",
@@ -287,6 +288,7 @@ export default {
     ["Odznaky a ranky", "Polovina karty byla obarvená barvou další úrovně, úrovně byly malé tečky a všechny odznaky jeden velmi dlouhý seznam.", "Klidná karta s proužkem úrovní: každá úroveň má svůj dílek ve své barvě a další se postupně plní. Nezačaté odznaky jsou malé dlaždice dole."],
     ["Domů: dnešek", "Dnešní trénink, „Dnes nemůžu cvičit“ a „Jen 5 minut“ byly tři boxy ve třech stylech. „Jen 5 minut“ vždy spustilo den A, B nebo C, i když máš vlastní plán.", "Dnešní trénink je výrazný, zbylé dvě možnosti jsou malá tlačítka vedle sebe. S vlastním plánem je 5 minut jedna série z jeho prvních 4 cviků."],
     ["Muscle Deck: vybavení na karty", "Balíček zůstal celý Run stejný, zlepšovali se jen jokeři a ruce.", "Balíčky vybavení dají na tvé karty kotouč, gumu, magnezium, opasek nebo časovač. K tomu 9 nových jokerů a 2 noví bossové. Ranked zůstává stejný pro všechny."],
+    ["Obchod: 29 nových vzhledů", "6 vzhledů týdně. Bouřka byla prázdná, dokud neudeřil blesk.", "6 rámečků, 4 bannery, 5 titulů, 4 efekty jména, 5 efektů a 5 stylů karet, od rámečku z kotoučů po banner s rychlostí světla. 8 vzhledů týdně. Bouřka má mraky i déšť."],
   ],
   news1_10_2: [
     "Rychlejší: obrazovky se otevírají rychleji, nejvíc na starších mobilech (Profil a Obchod se otevřou asi dvakrát rychleji).",

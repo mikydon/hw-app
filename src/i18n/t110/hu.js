@@ -215,6 +215,7 @@ export default {
   ach: { duo: ["Együtt jobb", "{x} egy baráttal"] },
   themes: { light: "Világos", auto: "Automatikus" },
   looks: {
+    f_chain: "Lánc", f_sun: "Nap", f_vine: "Inda", f_plate: "Súlytárcsák", f_comet: "Üstökösök", f_cosmos: "Kozmosz", b_gym: "Edzőterem", b_snow: "Havas csúcsok", b_sakura: "Cseresznyevirág", b_warp: "Fénysebesség", t_slow: "Lassan, de biztosan", t_core: "Erős törzs", t_ninja: "Nindzsa", t_gravity: "A gravitáció ellenfele", t_goat: "GOAT", n_candy: "Cukorka", n_ocean: "Óceán", n_lava: "Láva", n_aurora: "Sarki fény", fx_plates: "Tárcsaeső", fx_notes: "Zene", fx_rays: "Napsugarak", fx_feathers: "Tollak", fx_meteors: "Meteorok", c_wood: "Fa", c_sakura: "Cseresznyevirág", c_ocean: "Óceán", c_lava: "Láva", c_galaxy: "Galaxis",
     c_night: "Éjszaka", c_mint: "Menta", c_carbon: "Karbon", c_marble: "Márvány", c_gold: "Arany", c_neon: "Neon", c_holo: "Hologram", c_obsidian: "Obszidián",
     fx_rain: "Eső", fx_bubbles: "Szóda", fx_hearts: "Szívecskék", fx_fireflies: "Szentjánosbogarak", fx_stars: "Hullócsillagok",
     f_ring2: "Dupla gyűrű", f_dash: "Szaggatott gyűrű", f_gear: "Fogaskerék", f_petal: "Virág", f_ice: "Jégkorona", f_orbit: "Pálya", f_rainbow: "Szivárványgyűrű",
@@ -287,6 +288,7 @@ export default {
     ["Jelvények és rangok", "A kártya fele a következő szint színében volt, a szinteket apró pontok mutatták, és minden jelvény egyetlen hosszú listában volt.", "Letisztult kártya szintsávval: minden szintnek saját színű szakasza van, és a következő fokozatosan telik. Az el nem kezdett jelvények kis csempék alul."],
     ["Kezdőlap: a mai nap", "A mai edzés, a „ma nem tudok edzeni” és a „csak 5 perc” három különböző stílusú doboz volt. A „csak 5 perc” mindig az A, B vagy C napot indította, saját tervnél is.", "A mai edzés kiemelkedik, a másik két lehetőség kis gomb egymás mellett. Saját tervnél az 5 perc az első 4 gyakorlat egy-egy sorozata."],
     ["Muscle Deck: eszközök a lapokon", "A pakli az egész Run alatt ugyanaz maradt, csak a jokerek és a kezek fejlődtek.", "Az eszközcsomagok tárcsát, gumiszalagot, magnéziát, övet vagy időmérőt tesznek a lapjaidra. Plusz 9 új joker és 2 új boss blind. A Ranked mindenkinek ugyanaz marad."],
+    ["Bolt: 29 új megjelenés", "Heti 6 megjelenés. A vihar üres volt, amíg nem villámlott.", "6 keret, 4 banner, 5 cím, 4 névhatás, 5 effekt és 5 kártyastílus, a súlytárcsás kerettől a fénysebességű bannerig. Heti 8 megjelenés. A viharban már felhők és eső is van."],
   ],
   news1_10_2: [
     "Gyorsabb: a képernyők gyorsabban nyílnak meg, főleg régebbi telefonokon (a Profil és a Bolt nagyjából kétszer olyan gyorsan nyílik meg).",
