@@ -10797,7 +10797,7 @@ function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm }) {
       {fig && <button type="button" data-rest-fig onClick={() => { sfxTap(); if (openHowToGlobal) openHowToGlobal(nextItem.id); }} aria-label={`${T("howTo")}: ${ex.name}`} style={{ ...btnBase, ...figBox(), ...(wide ? { width: "100%", padding: "14px 10px 10px", borderRadius: 22, display: "flex", justifyContent: "center" } : { width: 104, padding: "5px 3px 4px", borderRadius: 14 }), flexShrink: 0 }}><MovingFigure id={nextItem.id} style={wide ? WK_FIG : undefined} /></button>}
       <div style={{ minWidth: 0, textAlign: fig && !wide ? "left" : "center" }}>
       <div style={{ fontSize: 13, color: C.dim }}>{T("next")}</div>
-      <div data-rest-next style={{ fontFamily: DISPLAY, fontSize: fitFont(ex.name, fig ? 30 : 36, fig ? 12 : 10), fontWeight: 800, color: C.chalk, lineHeight: 1.05 }}>{ex.name}<NameQ id={nextItem.id} style={{ width: 17, height: 17, fontSize: 11, verticalAlign: "0.25em" }} /></div>
+      <div data-rest-next style={{ fontFamily: DISPLAY, fontSize: fitFont(ex.name, fig ? 30 : 36, fig ? 12 : 10), fontWeight: 800, color: C.chalk, lineHeight: 1.05, marginTop: 5 }}>{ex.name}<NameQ id={nextItem.id} style={{ width: 17, height: 17, fontSize: 11, verticalAlign: "0.25em" }} /></div>
       {nextItem.n && <div style={{ fontSize: 13, color: C.dim, marginTop: 4 }}>{T("setN", { r: nextItem.r + 1, n: nextItem.n })}</div>}
       </div></div>
   );
