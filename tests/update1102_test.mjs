@@ -1,6 +1,6 @@
 // 1.10.2: the crash screen, damaged saved data, the Library without an account, an empty month in History, the rest
 // screen on a small phone, the flag in Light, the number tiles and the offline copy (sw.js).
-import { start, T, shot, entry } from "./harness.mjs";
+import { start, T, shot, entry, APP_VERSION } from "./harness.mjs";
 const it = (id, res) => ({ id, name: id, unit: "", res });
 const NOW = new Date(2026, 11, 23, 17, 30).getTime();
 const hist = [entry("2026-10-12", "A", [it("k1", [12, 11])]), entry("2026-11-06", "C", [it("k1", [13, 12]), it("n1", [10, 10])])];
@@ -13,7 +13,7 @@ const parts = {
     const n = () => p.evaluate(() => JSON.parse(localStorage.getItem("domaci-trening-v1")).history.length);
     await p.waitForSelector("[data-crash]");
     T.ok((await p.textContent("[data-crash]")).includes("Something went wrong"), "crash: a screen instead of a black one");
-    T.ok((await p.textContent("[data-crash-err]")).includes("HW App 1.10"), "crash: the version is on it");
+    T.ok((await p.textContent("[data-crash-err]")).includes("HW App " + APP_VERSION), "crash: the version is on it");
     T.eq(await p.evaluate(() => window.__hwCrashed), true, "crash: the updater is not told that this version works");
     T.eq(await n(), 2, "crash: the workouts are still saved");
     const [dl] = await Promise.all([p.waitForEvent("download"), p.click("[data-crash-backup]")]);

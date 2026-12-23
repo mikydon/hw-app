@@ -1276,6 +1276,7 @@ const en = {
     diff_hard: "harder",
 
     howTo: "How to",
+    coolShort: "Optional, about 2 min.",
     achFar: "Not started yet",
     mwT: "Sets per muscle",
     mwI1: "How many sets each muscle got in the last 7 days. The muscle an exercise mainly trains gets 1 set, a helping one ½. For muscle growth, sports scientists (ACSM, 2026) recommend about {n} sets a week. Fewer still helps: what matters most is to keep training.",

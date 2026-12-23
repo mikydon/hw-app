@@ -899,6 +899,7 @@ const L = {
     diff_hard: "plus difficile",
 
     howTo: "Comment faire",
+    coolShort: "Facultatif, environ 2 min.",
     achFar: "Pas encore commencés",
     mwT: "Séries par muscle",
     mwI1: "Combien de séries chaque muscle a reçues ces 7 derniers jours. Le muscle principal d'un exercice compte 1 série, un muscle qui aide ½. Pour prendre du muscle, les scientifiques du sport (ACSM, 2026) recommandent environ {n} séries par semaine. Moins, c'est déjà utile : le plus important est la régularité.",

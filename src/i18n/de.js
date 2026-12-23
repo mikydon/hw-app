@@ -899,6 +899,7 @@ const L = {
     diff_hard: "schwerer",
 
     howTo: "Anleitung",
+    coolShort: "Freiwillig, etwa 2 Min.",
     achFar: "Noch nicht begonnen",
     mwT: "Sätze pro Muskel",
     mwI1: "Wie viele Sätze jeder Muskel in den letzten 7 Tagen bekommen hat. Der Hauptmuskel einer Übung bekommt 1 Satz, ein helfender ½. Für Muskelwachstum empfiehlt die Sportwissenschaft (ACSM, 2026) etwa {n} Sätze pro Woche. Auch weniger hilft: Am wichtigsten ist es, dranzubleiben.",

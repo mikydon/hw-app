@@ -899,6 +899,7 @@ const L = {
     diff_hard: "más difícil",
 
     howTo: "Cómo se hace",
+    coolShort: "Opcional, unos 2 min.",
     achFar: "Sin empezar",
     mwT: "Series por músculo",
     mwI1: "Cuántas series recibió cada músculo en los últimos 7 días. El músculo principal del ejercicio recibe 1 serie y el que ayuda, ½. Para ganar músculo, la ciencia del deporte (ACSM, 2026) recomienda unas {n} series por semana. Menos también ayuda: lo más importante es ser constante.",

@@ -10426,7 +10426,7 @@ function Cool({ onFinish }) {
     <div>
       <div style={{ fontFamily: DISPLAY, fontSize: 48, fontWeight: 900, lineHeight: 0.95, color: C.chalk }}>{T("coolTitle")}</div>
       <div style={{ fontSize: 14, color: C.dim, marginTop: 10, lineHeight: 1.55 }}>
-        {T("coolIntro")}
+        {T("coolShort")}<InfoQ id="cooldown" title={T("miniCool")} text={T("coolIntro")} />
       </div>
       <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 10 }}>
         {COOL.map((c, i) => <CoolItem key={c.id} def={c} done={done[i]} onDone={() => setDone(d => d.map((v, j) => (j === i ? true : v)))} />)}
@@ -11595,7 +11595,7 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
           </div>
         </>
       )}
-      </div><div {...pg.pageProps(2)}><PlanStore on={tab === "store"} signedIn={signedIn} P={P} history={history} openPid={storePid} friendIds={friendIds} onSignIn={onSignIn} /></div></div></div>
+      </div><div {...pg.pageProps(2)}>{pg.show(2) && <PlanStore on={tab === "store"} signedIn={signedIn} P={P} history={history} openPid={storePid} friendIds={friendIds} onSignIn={onSignIn} />}</div></div></div>
       {newGrp !== null && (
         <Sheet title={T("plNewGroup")} onClose={() => setNewGrp(null)} short>
           <input data-plan-grp-input autoFocus value={newGrp} maxLength={40} onChange={e => setNewGrp(e.target.value)} placeholder={T("plGroupName")} aria-label={T("plGroupName")}
