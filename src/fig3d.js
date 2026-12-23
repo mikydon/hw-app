@@ -100,14 +100,9 @@ export function mixPose3(a, b, k) {
 const quat = m => { const t = m[0] + m[4] + m[8]; let q; if (t > 0) { const k = Math.sqrt(t + 1) * 2; q = [(m[5] - m[7]) / k, (m[6] - m[2]) / k, (m[1] - m[3]) / k, k / 4]; } else if (m[0] > m[4] && m[0] > m[8]) { const k = Math.sqrt(1 + m[0] - m[4] - m[8]) * 2; q = [k / 4, (m[3] + m[1]) / k, (m[6] + m[2]) / k, (m[5] - m[7]) / k]; } else if (m[4] > m[8]) { const k = Math.sqrt(1 + m[4] - m[0] - m[8]) * 2; q = [(m[3] + m[1]) / k, k / 4, (m[7] + m[5]) / k, (m[6] - m[2]) / k]; } else { const k = Math.sqrt(1 + m[8] - m[0] - m[4]) * 2; q = [(m[6] + m[2]) / k, (m[7] + m[5]) / k, k / 4, (m[1] - m[3]) / k]; } return q; };
 // ── drawing ──
 let G = null, dead = false;
-const VS = `attribute vec3 p;attribute vec3 n;attribute vec4 b;attribute vec4 w;attribute vec3 a;uniform vec4 B[${BODY.bones.length * 2}];uniform vec4 M[5];uniform vec4 C[1];uniform mat4 V;uniform vec4 S;varying vec3 N;varying vec4 K;varying vec3 P;varying vec3 Q;
-vec3 o=vec3(0.);vec3 q(vec4 r,vec3 v){return v+2.*cross(r.xyz,cross(r.xyz,v)+r.w*v);}void bn(float i,float k){if(k>0.){int j=int(i)*2;vec4 r=B[j];o+=(q(r,p)+B[j+1].xyz)*k;N+=q(r,n)*k;}}
-void main(){N=vec3(0.);bn(b.x,w.x);bn(b.y,w.y);bn(b.z,w.z);bn(b.w,w.w);
-vec4 mv=M[int(a.x/4.)];float c=mod(a.x,4.);float g=(c<.5?mv.x:c<1.5?mv.y:c<2.5?mv.z:mv.w)*a.y/255.;K=vec4(C[0].rgb,g);Q=p;
-if(S.w>.5){o.xz-=(o.y-S.z)*S.xy;o.y=S.z+.002;}P=o;gl_Position=V*vec4(o,1.);}`;
 const VP = `attribute vec3 p;attribute vec3 n;attribute vec3 c;uniform mat4 V;uniform vec4 S;varying vec3 N;varying vec3 K;varying vec3 P;void main(){vec3 o=p;N=n;K=c;if(S.w>.5){o.xz-=(o.y-S.z)*S.xy;o.y=S.z+.002;}P=o;gl_Position=V*vec4(o,1.);}`;
-const LIT = `vec3 lit(vec3 K){vec3 n=normalize(N),e=normalize(E),l=normalize(L.xyz);if(dot(n,e)<0.)n=-n;float d=dot(n,l),k=smoothstep(-.45,1.,d),h=.5+.5*n.y,r=pow(1.-max(dot(n,e),0.),3.5);
-vec3 c=K*(.30+.16*h+.60*k)+K*r*.22;c+=vec3(.06)*pow(max(dot(n,normalize(l+e)),0.),22.);return c;}`;
+const LIT = `vec3 lit(vec3 K){vec3 n=normalize(N),e=normalize(E),l=normalize(L.xyz);if(dot(n,e)<-.4)n=-n;float d=dot(n,l),k=smoothstep(-.45,1.,d),h=.5+.5*n.y;
+vec3 c=K*(.30+.16*h+.60*k);c+=vec3(.06)*pow(max(dot(n,normalize(l+e)),0.),22.);return c;}`;
 const HD = `#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
@@ -115,29 +110,16 @@ precision mediump float;
 #endif
 varying vec3 N;varying vec3 P;uniform vec4 L;uniform vec3 E;uniform vec4 H;uniform float O;`;
 const FSP = `${HD}varying vec3 K;${LIT}void main(){if(H.w>.5){gl_FragColor=vec4(0.,0.,0.,O);return;}gl_FragColor=vec4(lit(K)*O,O);}`;
-// the clothes and the hair are cut out of the model by the place in the rest pose, so their edges are smooth
-const FSH = `${HD}varying vec4 K;varying vec3 Q;uniform vec4 F[5];uniform vec3 A;${LIT}
-float st(float a,float x){float w=.0022;return smoothstep(a-w,a+w,x);}
-void main(){if(H.w>.5){gl_FragColor=vec4(0.,0.,0.,O);return;}float z=abs(Q.z),y=Q.y;vec3 c=K.rgb;float g=smoothstep(.12,.72,K.a);
-float body=1.-st(.27,z),leg=body*(1.-st(1.004,y+.012*smoothstep(.0,.1,Q.x)))*st(.668+.02*smoothstep(-.06,.06,Q.x),y),band=leg*st(.976,y+.012*smoothstep(.0,.1,Q.x));
-c=mix(c,A,g);vec3 w=mix(F[1].rgb,F[1].rgb*.55+A*.45,g);c=mix(c,w,leg);c=mix(c,F[1].rgb*1.35,band);
-float sh=1.-st(.098+.02*smoothstep(-.02,.06,-Q.x),y);c=mix(c,F[2].rgb,sh);c=mix(c,F[3].rgb,1.-st(.021,y));
-float hl=1.722-clamp(.060-Q.x,0.,.075)*1.25;float hr=st(1.58,y)*st(hl,y)*(1.-st(.081,z)*(1.-st(1.672,y)));c=mix(c,F[4].rgb,hr);
-gl_FragColor=vec4(lit(c)*O,O);}`;
 const hex = h => { const v = parseInt(h.slice(1), 16); return [(v >> 16) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255]; };
 function init() {
   if (G || dead) return G;
   try {
     const cv = document.createElement("canvas"), gl = cv.getContext("webgl", { alpha: true, antialias: true, stencil: true, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: "low-power" });
-    if (!gl || gl.getParameter(gl.MAX_VERTEX_UNIFORM_VECTORS) < 110) { dead = true; return null; }
+    if (!gl) { dead = true; return null; }
     const prog = (v, f, at) => { const q = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(([t, s]) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(q, h); }); at.forEach((x, i) => gl.bindAttribLocation(q, i, x)); gl.linkProgram(q); if (!gl.getProgramParameter(q, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(q)); const u = {}; for (let i = gl.getProgramParameter(q, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) { const nm = gl.getActiveUniform(q, i).name; u[nm.replace("[0]", "")] = gl.getUniformLocation(q, nm); } return { q, u }; };
-    const raw = Uint8Array.from(atob(BODY.data), c => c.charCodeAt(0)), n = BODY.n, t = BODY.t, i16 = new Int16Array(raw.buffer.slice(0, n * 6)), ix = new Uint16Array(raw.buffer.slice(n * 6, n * 6 + t * 6)), o1 = n * 6 + t * 6, pos = new Float32Array(n * 3), no = new Float32Array(n * 3);
+    const raw = Uint8Array.from(atob(BODY.data), c => c.charCodeAt(0)), n = BODY.n, t = BODY.t, i16 = new Int16Array(raw.buffer.slice(0, n * 6)), ix = new Uint16Array(raw.buffer.slice(n * 6, n * 6 + t * 6)), o1 = n * 6 + t * 6, pos = new Float32Array(n * 3);
     for (let i = 0; i < n * 3; i++) pos[i] = i16[i] / 10000;
-    for (let i = 0; i < t * 3; i += 3) { const [a, b, c] = [ix[i] * 3, ix[i + 1] * 3, ix[i + 2] * 3], q = cross([pos[b] - pos[a], pos[b + 1] - pos[a + 1], pos[b + 2] - pos[a + 2]], [pos[c] - pos[a], pos[c + 1] - pos[a + 1], pos[c + 2] - pos[a + 2]]); [a, b, c].forEach(k => { no[k] += q[0]; no[k + 1] += q[1]; no[k + 2] += q[2]; }); }
-    for (let i = 0; i < n * 3; i += 3) { const l = Math.hypot(no[i], no[i + 1], no[i + 2]) || 1; no[i] /= l; no[i + 1] /= l; no[i + 2] /= l; }
-    const mt = new Uint8Array(n * 4); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) mt[i * 4 + k] = raw[o1 + n * 8 + i * 3 + k];
-    const buf = (d, ty = gl.ARRAY_BUFFER) => { const q = gl.createBuffer(); gl.bindBuffer(ty, q); gl.bufferData(ty, d, gl.STATIC_DRAW); return q; };
-    G = { cv, gl, body: prog(VS, FSH, ["p", "n", "b", "w", "a"]), prop: prog(VP, FSP, ["p", "n", "c"]), p: buf(pos), n: buf(no), b: buf(raw.slice(o1, o1 + n * 4)), w: buf(raw.slice(o1 + n * 4, o1 + n * 8)), a: buf(mt), i: buf(ix, gl.ELEMENT_ARRAY_BUFFER), cnt: t * 3, dyn: gl.createBuffer() };
+    G = { cv, gl, prop: prog(VP, FSP, ["p", "n", "c"]), dyn: gl.createBuffer(), pos, ix, n, t, bi: raw.slice(o1, o1 + n * 4), bw: raw.slice(o1 + n * 4, o1 + n * 8), fa: raw.slice(o1 + n * 8, o1 + n * 8 + t * 2), P: new Float32Array(n * 3), out: new Float32Array(t * 27) };
     cv.addEventListener("webglcontextlost", e => { e.preventDefault(); G = null; });
   } catch (e) { dead = true; G = null; if (typeof console !== "undefined") console.warn("3D figures off:", e && e.message); }
   return G;
@@ -164,17 +146,22 @@ export function draw3(out, s, cam, look, mus, props) {
   let [x0, x1, y0, y1] = cam.box; const W = x1 - x0, H = y1 - y0, sc = Math.max(W / w, H / h), cx = (x0 + x1) / 2, cy = cam.floor ? y0 + (h * sc) / 2 - (h * sc - H) * 0.36 : (y0 + y1) / 2, a = 2 / (w * sc), b = 2 / (h * sc), V = view(cam), zc = -1 / 6;
   const VM = [V[0] * a, V[1] * b, V[2] * zc, 0, V[3] * a, V[4] * b, V[5] * zc, 0, V[6] * a, V[7] * b, V[8] * zc, 0, -cx * a, -cy * b, 0, 1], E = app(T3(V), [0, 0, 1]), Lw = app(T3(V), [-0.45, 0.9, 0.75]);
 
-  const BB = new Float32Array(s.M.length * 8); s.M.forEach((m, i) => { BB.set(quat(m.R), i * 8); BB.set(m.t, i * 8 + 4); });
-  const mu = new Float32Array(20); Object.entries(mus || {}).forEach(([k, v]) => { const i = BODY.mus.indexOf(k); if (i > 0) mu[i] = v; });
-  const cols = new Float32Array(20); ["skin", "wear", "shoe", "sole", "hair"].forEach((k, i) => cols.set([...hex(look[k]), 1], i * 4));
-  const pv = props && props.v.length ? new Float32Array(props.v) : null, at = (i, bf, n, ty, st = 0, of = 0, nz = false) => { gl.bindBuffer(gl.ARRAY_BUFFER, bf); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, ty, nz, st, of); };
-  if (pv) { gl.bindBuffer(gl.ARRAY_BUFFER, g.dyn); gl.bufferData(gl.ARRAY_BUFFER, pv, gl.DYNAMIC_DRAW); }
-  const uni = (pr, sh, o) => { gl.useProgram(pr.q); gl.uniformMatrix4fv(pr.u.V, false, VM); gl.uniform4f(pr.u.S, 0.22, -0.10, 0, sh ? 1 : 0); gl.uniform4f(pr.u.L, ...Lw, look.light ? 0.35 : 0.12); gl.uniform3f(pr.u.E, ...E); gl.uniform4f(pr.u.H, 0, 0, 0, sh ? 1 : 0); gl.uniform1f(pr.u.O, o); };
-  const body = (sh, o) => { const r = g.body; uni(r, sh, o); gl.uniform4fv(r.u.B, BB); gl.uniform4fv(r.u.M, mu); gl.uniform4fv(r.u.C, cols.subarray(0, 4)); gl.uniform4fv(r.u.F, cols); gl.uniform3f(r.u.A, ...hex(look.hot)); at(0, g.p, 3, gl.FLOAT); at(1, g.n, 3, gl.FLOAT); at(2, g.b, 4, gl.UNSIGNED_BYTE); at(3, g.w, 4, gl.UNSIGNED_BYTE, 0, 0, true); at(4, g.a, 3, gl.UNSIGNED_BYTE, 4); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.i); gl.drawElements(gl.TRIANGLES, g.cnt, gl.UNSIGNED_SHORT, 0); };
-  const prop = (sh, o) => { if (!pv) return; uni(g.prop, sh, o); gl.disableVertexAttribArray(3); gl.disableVertexAttribArray(4); for (let i = 0; i < 3; i++) at(i, g.dyn, 3, gl.FLOAT, 36, i * 12); gl.drawArrays(gl.TRIANGLES, 0, pv.length / 9); };
+  // the body: every point follows its bones, every face gets its own direction and one colour (low poly)
+  const { pos, ix, bi, bw, fa, P, out: o } = g, M = s.M; let q = 0, lx = 0, ly = 0, lz = 0;
+  for (let i = 0; i < g.n; i++) { const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2]; let a0 = 0, a1 = 0, a2 = 0; for (let k = i * 4; k < i * 4 + 4; k++) { const v = bw[k] / 255; if (!v) continue; const { R, t } = M[bi[k]]; a0 += v * (R[0] * x + R[3] * y + R[6] * z + t[0]); a1 += v * (R[1] * x + R[4] * y + R[7] * z + t[1]); a2 += v * (R[2] * x + R[5] * y + R[8] * z + t[2]); } P[i * 3] = a0; P[i * 3 + 1] = a1; P[i * 3 + 2] = a2; }
+  // a muscle: how much it works (1 = main, less = helps → the main colour), or its own colour (the ranks on the Profile)
+  const base = ["skin", "wear", "shoe", "sole", "hair"].map(k => hex(look[k])), hot = hex(look.hot), mixc = (a, b, k) => a.map((c, i) => c + (b[i] - c) * k), of = (k, cloth) => { const v = mus && mus[k], b = base[cloth]; if (!v) return b; if (typeof v === "string") return mixc(b, hex(v), cloth ? 0.72 : 1); return cloth ? mixc(b, hot, v < 1 ? 0.24 : 0.55) : mixc(b, hot, v < 1 ? 0.45 : 1); };
+  const mc = BODY.mus.map(k => of(k, 0)), wc = BODY.mus.map(k => of(k, 1));
+  for (let f = 0; f < g.t; f++) { const a = ix[f * 3] * 3, b = ix[f * 3 + 1] * 3, c = ix[f * 3 + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2]; const pr2 = fa[f * 2 + 1] >> 4; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; if (pr2) { const a2 = ix[f * 3 + 3] * 3, b2 = ix[f * 3 + 4] * 3, c2 = ix[f * 3 + 5] * 3, x1 = P[b2] - P[a2], y1 = P[b2 + 1] - P[a2 + 1], z1 = P[b2 + 2] - P[a2 + 2], x2 = P[c2] - P[a2], y2 = P[c2 + 1] - P[a2 + 1], z2 = P[c2 + 2] - P[a2 + 2]; nx += y1 * z2 - z1 * y2; ny += z1 * x2 - x1 * z2; nz += x1 * y2 - y1 * x2; } const l = Math.hypot(nx, ny, nz) || 1; if (f && fa[f * 2 - 1] >> 4) { nx = lx; ny = ly; nz = lz; } else { nx /= l; ny /= l; nz /= l; } lx = nx; ly = ny; lz = nz;
+    const w = fa[f * 2 + 1] & 15, K = w === 0 ? mc[fa[f * 2]] : w === 1 ? wc[fa[f * 2]] : base[w]; for (const p of [a, b, c]) { o[q++] = P[p]; o[q++] = P[p + 1]; o[q++] = P[p + 2]; o[q++] = nx; o[q++] = ny; o[q++] = nz; o[q++] = K[0]; o[q++] = K[1]; o[q++] = K[2]; } }
+  const at = (i, n, of) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 36, of); };
+  let pv = o; if (props && props.v.length) { pv = new Float32Array(o.length + props.v.length); pv.set(o); pv.set(props.v, o.length); }
+  const pr = g.prop; gl.useProgram(pr.q); gl.bindBuffer(gl.ARRAY_BUFFER, g.dyn); gl.bufferData(gl.ARRAY_BUFFER, pv, gl.DYNAMIC_DRAW); for (let i = 0; i < 3; i++) at(i, 3, i * 12);
+  gl.uniformMatrix4fv(pr.u.V, false, VM); gl.uniform4f(pr.u.L, ...Lw, look.light ? 0.35 : 0.12); gl.uniform3f(pr.u.E, ...E);
+  const all = (sh, op) => { gl.uniform4f(pr.u.S, 0.22, -0.10, 0, sh ? 1 : 0); gl.uniform4f(pr.u.H, 0, 0, 0, sh ? 1 : 0); gl.uniform1f(pr.u.O, op); gl.drawArrays(gl.TRIANGLES, 0, pv.length / 9); };
   // the shadow on the floor: every spot is darkened once (stencil), however many limbs lie over it
-  const dark = look.light ? 0.13 : 0.34; gl.disable(gl.DEPTH_TEST); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR); body(true, dark); prop(true, dark);
-  gl.disable(gl.STENCIL_TEST); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); body(false, 1); prop(false, 1);
+  const dark = look.light ? 0.13 : 0.34; gl.disable(gl.DEPTH_TEST); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR); all(true, dark);
+  gl.disable(gl.STENCIL_TEST); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); all(false, 1);
   const c2 = out.getContext("2d"); c2.clearRect(0, 0, w, h); c2.drawImage(cv, 0, cv.height - h, w, h, 0, 0, w, h);
   return true;
 }

@@ -1,10 +1,10 @@
-# The 3D person of the exercise figures (1.11.0): our own model, sculpted here from simple shapes that melt into each
-# other, no foreign files. Needs Python 3.13 with bpy (Blender as a module), numpy, scikit-image.
-#   python tools/body3d/build.py   →  src/body3d.js (positions, triangles, bone weights, muscle and colour of every point)
+# The 3D person of the exercise figures (1.11.0): our own low poly model, no foreign files. First a body is sculpted from
+# simple shapes that melt into each other (P), then rings of a few points are laid on it at the lines of the muscles and
+# joined with flat faces. Michael (Dec 23): "the models don't look quite right, what about low poly?", grey one picked.
+# Needs Python 3 with numpy.   python tools/body3d/build.py   →  src/body3d.js (points, faces, bone weights, colours)
 # Axes: x = forward, y = up, z = the person's right. Metres, 1.78 m tall, rest pose: arms 55° away from the body.
 import numpy as np, sys, os, base64, time
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "..", "..", "src", "body3d.js")
-TARGET = int(sys.argv[1]) if len(sys.argv) > 1 else 10200
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.environ.get("OUT", os.path.join(HERE, "..", "..", "src", "body3d.js"))
 MUS = ["", "chest", "delt_f", "delt_s", "delt_r", "triceps", "biceps", "forearm", "lats", "upback", "lowback", "quads", "hams", "glutes", "abduct", "adduct", "calves", "tib", "abs", "obl"]
 # joints (right side)
 J = dict(pelvis=(0, .94, 0), spine=(-.01, 1.05, 0), chest=(-.012, 1.20, 0), neck=(-.018, 1.475, 0), head=(.004, 1.57, 0), cla=(-.01, 1.44, .03), sh=(-.015, 1.42, .182), hip=(0, .92, .092), knee=(.005, .49, .10), ankle=(-.012, .085, .105), toe=(.105, .03, .112))
@@ -49,40 +49,99 @@ def dist(p, q):  # signed distance (nearly) of points q (n,3) to a shape
     if p["t"] == "e":
         l = (q - p["c"]) @ p["ax"].T; k0 = np.sqrt(((l / p["r"]) ** 2).sum(-1)); k1 = np.sqrt(((l / p["r"] ** 2) ** 2).sum(-1)) + 1e-9; return k0 * (k0 - 1) / k1
     ab = p["b"] - p["a"]; t = np.clip(((q - p["a"]) @ ab) / (ab @ ab), 0, 1); return np.sqrt((((q - p["a"]) - t[..., None] * ab) ** 2).sum(-1)) - (p["ra"] + (p["rb"] - p["ra"]) * t)
-def box(p):
-    if p["t"] == "e": h = np.sqrt(((p["ax"] * p["r"][:, None]) ** 2).sum(0)); return p["c"] - h, p["c"] + h
-    r = max(p["ra"], p["rb"]); return np.minimum(p["a"], p["b"]) - r, np.maximum(p["a"], p["b"]) + r
-t0 = time.time(); h = .0040; lo = V(-.20, -.012, -.012); hi = V(.23, 1.80, .82); n = np.ceil((hi - lo) / h).astype(int); F = np.zeros(n, np.float32)
-gx = [lo[i] + h * np.arange(n[i]) for i in range(3)]
-for p in P:
-    a, b = box(p); m = 7.5 / p["k"]; i0 = np.maximum(((a - m - lo) / h).astype(int), 0); i1 = np.minimum(((b + m - lo) / h).astype(int) + 2, n)
-    for s in ((1, -1) if a[2] < .06 else (1,)):  # near the middle: the other half's shapes count too
-        if s < 0: zlo = -(b[2] + m); k0, k1 = 0, min(int((-(a[2] - m) - lo[2]) / h) + 2, n[2])
-        else: k0, k1 = i0[2], i1[2]
-        if k1 <= k0: continue
-        if s < 0 and p["t"] == "e" and p["c"][2] == 0 or s < 0 and p["t"] == "c" and p["a"][2] == 0 and p["b"][2] == 0: continue
-        X, Y, Z = np.meshgrid(gx[0][i0[0]:i1[0]], gx[1][i0[1]:i1[1]], s * gx[2][k0:k1], indexing="ij"); d = dist(p, np.stack([X, Y, Z], -1)); F[i0[0]:i1[0], i0[1]:i1[1], k0:k1] += np.exp(-np.clip(d * p["k"], -12, 30)).astype(np.float32)
-from skimage.measure import marching_cubes
-D = np.log(F + 1e-9); D[:, gx[1] < .003, :] = np.minimum(D[:, gx[1] < .003, :], -4)  # flat soles
-z0 = int(round(-lo[2] / h)); full = np.concatenate([D[:, :, z0 + 1:][:, :, ::-1], D[:, :, z0:]], 2)
-vs, fs, _, _ = marching_cubes(np.pad(full, 1, constant_values=-9), 0.0); vs = (vs - 1) * h + np.array([lo[0], lo[1], -(full.shape[2] // 2) * h])
-import bpy
-me = bpy.data.meshes.new("b"); me.from_pydata(vs.tolist(), [], fs.tolist()); o = bpy.data.objects.new("b", me); bpy.context.scene.collection.objects.link(o)
-m = o.modifiers.new("s", "SMOOTH"); m.factor = .5; m.iterations = 3
-m = o.modifiers.new("d", "DECIMATE"); m.ratio = min(1, TARGET * 2 / len(fs)); m.use_symmetry = True; m.symmetry_axis = "Z"
-ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); me2 = bpy.data.meshes.new_from_object(ev); me2.calc_loop_triangles()
-v = np.empty(len(me2.vertices) * 3); me2.vertices.foreach_get("co", v); v = v.reshape(-1, 3); f = np.empty(len(me2.loop_triangles) * 3, int); me2.loop_triangles.foreach_get("vertices", f); f = f.reshape(-1, 3)
-c = v[f]; vol = (np.cross(c[:, 0], c[:, 1]) * c[:, 2]).sum() / 6
-if vol < 0: f = f[:, ::-1]
-print("points", len(v), "triangles", len(f), "volume", abs(round(vol * 1000)), "l", round(time.time() - t0, 1), "s")
-# ── what every point belongs to ──
+
+def sculpt(q, parts):  # > 0 inside the melted shapes of these parts
+    q = q.copy(); q[:, 2] = np.abs(q[:, 2]); s = np.zeros(len(q))
+    for p in P:
+        if p["part"] in parts: s += np.exp(-np.clip(dist(p, q), -.2, .4) * p["k"])
+    return np.log(s + 1e-12)
+def ray(o, d, parts, mx=.24):  # how far the surface is from o along d
+    r = np.arange(.002, mx, .0015); v = sculpt(o + d[None] * r[:, None], parts) > 0; k = np.argmax(~v) if (~v).any() else len(r) - 1; return r[max(0, k - 1)]
+VT, VP, FC, PAIR = [], [], [], []  # points, their piece, faces, wanted colour
+def ring(c, dirs, parts, piece, scale=1.0, mn=0, mx=.24):
+    out = []
+    for d in dirs: d = d / np.linalg.norm(d); VT.append(c + d * max(mn, ray(c, d, parts, mx)) * scale); VP.append(piece); out.append(len(VT) - 1)
+    return out
+def pts(ps, piece): b = len(VT); VT.extend(np.array(ps, float)); VP.extend([piece] * len(ps)); return list(range(b, b + len(ps)))
+def skin(rings, closed=True, flip=None, ends=(True, True)):
+    for a, b in zip(rings, rings[1:]):
+        n = len(a)
+        for i in range(n if closed else n - 1):
+            k = (i + 1) % n; q = [a[i], a[k], b[k], b[i]]; p = [VT[x] for x in q]
+            PAIR.append(len(FC))
+            if np.linalg.norm(p[0] - p[2]) <= np.linalg.norm(p[1] - p[3]): FC.extend([[q[0], q[1], q[2]], [q[0], q[2], q[3]]])
+            else: FC.extend([[q[0], q[1], q[3]], [q[1], q[2], q[3]]])
+    if closed:
+        for r, on in ((rings[0], ends[0]), (rings[-1], ends[1])):
+            if on: c = pts([np.mean([VT[x] for x in r], 0)], VP[r[0]])[0]; FC.extend([[r[i], r[(i + 1) % len(r)], c] for i in range(len(r))])
+cs = lambda a: np.cos(np.radians(a)); sn = lambda a: np.sin(np.radians(a))
+# the trunk: rings at the lines of the muscles, half of it (the other half is mirrored later)
+TA = [0, 27, 60, 92, 124, 154, 180]
+def trunk(rows, parts, piece, angs, lastpt=None):
+    rs = []
+    for y, x in rows: rs.append(ring(V(x, y, 0), [V(cs(a), 0, sn(a)) for a in angs], parts, piece))
+    return rs
+tr = trunk([(.880, -.005), (.945, -.005), (1.004, -.004), (1.100, -.002), (1.205, -.006), (1.278, -.008), (1.355, -.008), (1.415, -.012)], ("torso",), 0, TA)
+for i, a in enumerate(TA): VT[tr[0][i]] = V(-.005, .870, 0) + (VT[tr[0][i]] - V(-.005, .880, 0)) * V(.80, 1, .62)
+nk = trunk([(1.462, -.014), (1.505, -.010), (1.560, .0)], ("neck", "torso"), 1, TA)
+for rg, k, kz in ((nk[0], .96, .84), (nk[1], .92, .90), (nk[2], .90, .90), (tr[3], 1.0, .95), (tr[4], 1.02, 1.0), (tr[6], 1.05, 1.04), (tr[7], 1.0, 1.06)):  # a clear neck, the trapezius slopes down to the shoulder
+    for q_ in rg: VT[q_] = VT[q_] * V(k, 1, kz)
+for q_ in tr[1]: VT[q_] = VT[q_] * V(.97, 1, .90)
+for q_ in tr[2]: VT[q_] = VT[q_] * V(.98, 1, .95)
+# chest and belly: a line down the middle, the chest stands out over the ribs, two columns of the belly
+for i_, d0, d1, d2 in ((3, -.004, .007, 0), (4, -.005, .006, -.004), (5, -.012, -.006, -.004), (6, -.010, .014, .010), (7, -.006, .008, .004)):
+    for a_, d_x in ((0, d0), (1, d1), (2, d2)): VT[tr[i_][a_]] = VT[tr[i_][a_]] + V(d_x, 0, 0)
+for i_, d0, d1 in ((4, .006, -.004), (5, .008, -.007), (6, .010, -.010), (7, .008, -.006)):  # the spine lies in a groove between the back muscles
+    VT[tr[i_][-1]] = VT[tr[i_][-1]] + V(d0, 0, 0); VT[tr[i_][-2]] = VT[tr[i_][-2]] + V(d1, 0, 0)
+skin(tr + nk, closed=False)
+c0 = pts([V(-.005, .815, 0)], 0)[0]; FC.extend([[tr[0][i], tr[0][i + 1], c0] for i in range(len(TA) - 1)])
+HA = [0, 34, 68, 102, 140, 180]
+hd = trunk([(1.560, .036), (1.600, .028), (1.645, .014), (1.690, .008), (1.735, .002), (1.768, -.002)], ("head",), 2, HA)
+ch = pts([V(.020, 1.556, 0)], 2)[0]; FC.extend([[hd[0][i], hd[0][i + 1], ch] for i in range(len(HA) - 1)])
+for n_, rg in enumerate(hd):
+    for q_ in rg: k = 1.42 if n_ > 4 else 1.13 if n_ > 2 else 1.09; VT[q_] = V(.004, VT[q_][1], 0) + (VT[q_] - V(.004, VT[q_][1], 0)) * V(k, 1, k * 1.03)
+skin(hd, closed=False); tp = pts([V(-.006, 1.781, 0)], 2)[0]; FC.extend([[hd[-1][i], hd[-1][i + 1], tp] for i in range(len(HA) - 1)])
+MIDDLE = len(FC); MV = len(VT)
+# arm: hexagonal rings along the axis of the arm (S -> E -> W)
+AN = [0, 60, 120, 180, 240, 300]
+def arng(o, d, off=(0, 0), angs=AN, parts=("arm",), k=1.0, turn=0): return ring(o + AD * d + AF * off[0] + AO * off[1], [AF * cs(a + turn) + AO * sn(a + turn) for a in angs], parts, 3, k)
+arm_r = [arng(S, d, k=k, turn=30) for d, k in ((-.040, .74), (-.006, 1.14), (.044, 1.20), (.105, 1.08), (.175, 1.12), (.258, 1.02))] + [arng(E, d, k=k, turn=30, parts=("arm",)) for d, k in ((.006, 1.02), (.070, 1.14), (.150, 1.06), (.252, 1.12))]
+skin(arm_r)
+# a ball in the shoulder: it fills the joint when the arm goes up
+cb = len(VT); sr = [[S + AD * d + AF * cs(a) * q_ + AO * (sn(a) * q_ + .004) for a in AN] for d, q_ in ((-.040, .024), (-.014, .044), (.016, .046), (.046, .030))]; skin([pts(x_, 3) for x_ in sr]); BALL = (cb, len(VT))
+# hand: palm, two finger blocks, thumb
+def hr(d, f0, f1, t0, t1, u=0): return pts([W + AD * d + AF * f + AO * (u + t) for f, t in ((f1, t0 * .5), (f1 - .010, t0), (f0 + .010, t0), (f0, t0 * .5), (f0, t1 * .5), (f0 + .010, t1), (f1 - .010, t1), (f1, t1 * .5))], 3)
+h = [hr(-.010, -.021, .022, .016, -.016), hr(.040, -.036, .036, .019, -.018), hr(.086, -.041, .040, .016, -.014), hr(.120, -.040, .039, .012, -.012, -.002), hr(.146, -.036, .036, .010, -.011, -.006), hr(.166, -.026, .028, .006, -.009, -.010)]
+skin(h)
+def th(d, f, r, u): return pts([W + AD * (d + a * r * .4) + AF * (f + b * r) + AO * (u + c_ * r) for a, b, c_ in ((-1, .8, .2), (0, 0, 1), (1, -.8, -.2), (0, 0, -1))], 3)
+skin([th(.006, .014, .020, -.003), th(.044, .046, .020, -.009), th(.078, .062, .016, -.014), th(.094, .068, .010, -.017)])
+# leg: rings along the leg, flat-topped at the hem of the shorts and the shoe
+LA = [0, 45, 90, 135, 180, 225, 270, 315]
+def lrng(y, k=1.0, parts=("leg",), n=LA, mx=.24):
+    p = H + (K - H) * ((H[1] - y) / (H[1] - K[1])) if y >= K[1] else K + (N - K) * ((K[1] - y) / (K[1] - N[1])); return ring(p, [V(cs(a + 22.5), 0, sn(a + 22.5)) for a in n], parts, 4, k, mx=mx)
+lg = [lrng(y, k, ('leg', 'torso'), mx=.092) for y, k in ((.965, .80), (.925, 1.03), (.865, 1.06))] + [lrng(y, k) for y, k in ( (.765, 1.04), (.672, 1.03), (.668, .97), (.600, 1.0), (.530, 1.02), (.486, 1.04), (.440, 1.02), (.385, 1.12), (.270, 1.06), (.120, 1.08), (.075, 1.0))]
+skin(lg)
+def fr(x, w0, w1, h, z=.108, top=.55): return pts([V(x, 0, z - w0), V(x, .022, z - w0 - .003), V(x, h, z - w0 * top), V(x, h, z + w1 * top), V(x, .022, z + w1 + .003), V(x, 0, z + w1)], 4)
+skin([fr(-.074, .020, .020, .050), fr(-.058, .032, .032, .098), fr(.022, .036, .038, .108), fr(.055, .040, .044, .070), fr(.108, .044, .050, .048, .112), fr(.158, .036, .044, .036, .116), fr(.186, .018, .026, .022, .116)])
+# mirror the other side
+v = np.array(VT); piece = np.array(VP); f = np.array(FC); n0 = len(v); mv = v.copy(); mv[:, 2] *= -1; mp = np.arange(n0) + n0; mid = np.abs(v[:, 2]) < 1e-6; mp[mid] = np.arange(n0)[mid]
+pr = np.zeros(len(f), int); pr[PAIR] = 1; pr = np.concatenate([pr, pr]); f = np.concatenate([f, mp[f][:, ::-1]]); isb = np.zeros(2 * n0, bool); isb[BALL[0]:BALL[1]] = True; isb[n0 + BALL[0]:n0 + BALL[1]] = True; keep = np.unique(f); isb = isb[keep]; re_ = -np.ones(2 * n0, int); re_[keep] = np.arange(len(keep)); v = np.concatenate([v, mv])[keep]; piece = np.concatenate([piece, piece])[keep]; f = re_[f]
+ok = (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2]); bad = np.where(~ok)[0]; pr[bad] = 0; pr[bad[bad > 0] - 1] = 0; f = f[ok]; pr = pr[ok]
+# every closed piece faces outwards
+par = list(range(len(v)))
+def root(a):
+    while par[a] != a: par[a] = par[par[a]]; a = par[a]
+    return a
+for a, b, c_ in f: par[root(a)] = root(b); par[root(b)] = root(c_)
+comp = np.array([root(a) for a in f[:, 0]])
+for k in np.unique(comp):
+    m = comp == k; c = v[f[m]] - v[f[m]].mean((0, 1))
+    if (np.cross(c[:, 0], c[:, 1]) * c[:, 2]).sum() < 0: f[m] = f[m][:, ::-1]
 q = v.copy(); left = q[:, 2] < 0; q[left, 2] *= -1
-DD = np.stack([dist(p, q) for p in P], 1)
-parts = ["torso", "neck", "head", "arm", "hand", "leg", "foot"]
 sm = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 BONES = ["pelvis", "spine", "chest", "neck", "head"] + [b + s for s in "RL" for b in ("cla", "armH", "armI", "arm", "armE", "elbH", "fore", "foreT", "hand", "fin1", "fin2", "hipH", "thigh", "kneeH", "shin", "foot", "toe")]
 B = {b: i for i, b in enumerate(BONES)}; W8 = np.zeros((len(v), len(BONES)))
-pw = np.stack([np.exp(-np.maximum(DD[:, [i for i, p in enumerate(P) if p["part"] in g]].min(1), -.012) * 60) for g in (("torso",), ("neck",), ("head",), ("arm", "hand"), ("leg", "foot"))], 1); pw = pw ** 1.6; pw /= pw.sum(1, keepdims=True)
+pw = np.eye(5)[piece]
 def chain(cuts, x):  # cuts: [(bone, end, half width of the blend)…], the last bone has no end
     w = {}; left_ = np.ones(len(x))
     for b, e, bl in cuts[:-1]: s = sm(x, e - bl, e + bl); w[b] = left_ * (1 - s); left_ = left_ * s
@@ -96,27 +155,31 @@ for b in ("fin1", "fin2"): arm["hand"] = arm["hand"] + np.where(th, arm[b], 0); 
 hd = K - H; hl = np.linalg.norm(hd); sl = (q - H) @ (hd / hl); sd = N - K; sl2 = hl + (q - K) @ (sd / np.linalg.norm(sd)); x = np.where(sl < hl, sl, np.maximum(sl2, hl))
 leg = chain([("pelvis", -.005, .06), ("hipH", .085, .055), ("thigh", hl - .040, .038), ("kneeH", hl + .040, .038), ("shin", 9, 1)], x)
 sh = leg.pop("shin"); an = sm(y, .115, .075); bf = sm(q[:, 0], .075, .115); leg["shin"] = sh * (1 - an); leg["foot"] = sh * an * (1 - bf); leg["toe"] = sh * an * bf
-side = np.where(left, "L", "R")
+side = np.where(left, "L", "R"); cl = np.where((piece == 0) & (y > 1.33), .7 * sm(q[:, 2], .06, .14), np.where((piece == 1) & (y < 1.48), .55 * sm(q[:, 2], .03, .09), 0))
 for g, ws in enumerate(T + [arm, leg]):
     for b, w in ws.items():
         if b in B: W8[:, B[b]] += pw[:, g] * w
         else:
             for s in "RL": k = side == s; W8[k, B[b + s]] += (pw[:, g] * w)[k]
-nb = [[] for _ in v]
-for a, b, c_ in f: nb[a] += [b, c_]; nb[b] += [a, c_]; nb[c_] += [a, b]
-hand = pw[:, 3] * (sa > UA + FA - .01) > .5
-for _ in range(3): W2 = np.stack([W8[n].mean(0) for n in nb]); W8 = np.where(hand[:, None], W8, .5 * W8 + .5 * W2)
+for s_ in "RL": k = isb & (side == s_); W8[k] = 0; W8[k, B["armI" + s_]] = 1
+W8 *= (1 - cl)[:, None]
+for s_ in "RL": k = side == s_; W8[k, B["cla" + s_]] += cl[k]
 idx = np.argsort(-W8, 1)[:, :4]; w4 = np.take_along_axis(W8, idx, 1); w4 /= w4.sum(1, keepdims=True); wq = np.round(w4 * 255).astype(int); wq[:, 0] += 255 - wq.sum(1)
-# muscle: the nearest shape that has one (a little favoured); its strength fades toward the edges
-mi = np.array([MUS.index(p["mus"]) for p in P]); best = np.zeros(len(v), int); st = np.zeros(len(v)); dm = np.stack([np.min(np.where(mi == k, DD, 9), 1) for k in range(len(MUS))], 1); dm[:, 0] += .006
-o2 = np.argsort(dm, 1); best = o2[:, 0]; gap = np.take_along_axis(dm, o2[:, 1:2], 1)[:, 0] - dm.min(1); st = np.where(best > 0, .45 + .55 * sm(gap, 0, .010), 0)
-# colour: 0 body, 1 shorts, 2 shoe, 3 sole, 4 hair
-col = np.zeros(len(v), int); legish = pw[:, 4] + pw[:, 0] > .6; col[legish & (y < 1.005) & (y > .655)] = 1; col[(pw[:, 4] > .5) & (y < .098)] = 2; col[(pw[:, 4] > .5) & (y < .020)] = 3
-hx = q[:, 0]; col[(y > 1.60) & (pw[:, 2] > .4) & (y > 1.722 - np.clip((.058 - hx), 0, .075) * 1.25) & ~((q[:, 2] > .080) & (y < 1.67))] = 4
-nr = np.zeros_like(v); fn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); [np.add.at(nr, f[:, i], fn) for i in range(3)]; nr /= np.linalg.norm(nr, axis=1, keepdims=True) + 1e-9
-v = v + nr * np.select([col == 1, col == 4], [.0035, .005], 0)[:, None]
-# ── pack: int16 positions (0.1 mm), uint16 triangles, 4 bones + 4 weights, muscle + strength + colour ──
-o3 = np.concatenate([(np.round(v * 10000)).astype("<i2").tobytes() and np.frombuffer(np.round(v * 10000).astype("<i2").tobytes(), np.uint8), np.frombuffer(f.astype("<u2").tobytes(), np.uint8), idx.astype(np.uint8).ravel(), wq.astype(np.uint8).ravel(), np.stack([best, np.round(st * 255), col], 1).astype(np.uint8).ravel()])
+# every face has one colour: the muscle in its middle, or a piece of clothing (0 body, 1 shorts, 2 shoe, 3 sole, 4 hair)
+mi = np.array([MUS.index(p["mus"]) for p in P]); fq = v[f].mean(1); fq[:, 2] = np.abs(fq[:, 2]); X, Y, Z = fq.T; pc = piece[f].max(1); own = np.array([{"torso": 0, "neck": 1, "head": 2, "arm": 3, "hand": 3, "leg": 4, "foot": 4}[p["part"]] for p in P])
+d_ = np.stack([dist(p, fq) for p in P], 1); d_ = np.where((own[None] == pc[:, None]) | ((own[None] == 0) & (pc[:, None] == 1)), d_, 9)
+FD = np.stack([np.min(np.where(mi == k, d_, 9), 1) for k in range(len(MUS))], 1); FD[:, 0] += .016; fm = FD.argmin(1); fm[(pc == 2) | (pc == 1) & (Y > 1.50)] = 0
+# the trunk by its rings and directions: [low, high, from, to angle (0 = front, 180 = back), muscle]
+ang = np.degrees(np.arctan2(Z, X + .006)); 
+for lo_, hi_, a0, a1, m_ in ((1.0, 1.206, 0, 56, "abs"), (1.206, 1.279, 0, 32, "abs"), (1.0, 1.206, 56, 95, "obl"), (1.206, 1.279, 32, 80, "obl"), (1.279, 1.414, 0, 80, "chest"), (1.0, 1.206, 95, 181, "lowback"), (1.10, 1.279, 95, 156, "lats"), (1.206, 1.279, 156, 181, "lowback"), (1.279, 1.356, 80, 128, "lats"), (1.279, 1.356, 128, 181, "upback"), (1.356, 1.50, 98, 181, "upback"), (.5, 1.0, 98, 181, "glutes"), (.5, 1.0, 50, 98, "abduct"), (.5, 1.0, 0, 50, "")):
+    fm[(pc < 2) & (Y > lo_) & (Y <= hi_) & (ang >= a0) & (ang < a1)] = MUS.index(m_)
+bf_ = isb[f].all(1); fm[bf_] = MUS.index("delt_s")
+hand_ = (pc == 3) & (((fq - W) @ AD) > .0); fm[hand_] = 0; fm[(pc == 4) & (Y < .11)] = 0
+fcol = np.zeros(len(f), int); fcol[((pc == 0) & (Y < 1.004)) | ((pc == 4) & (Y > .667))] = 1; fcol[(pc == 4) & (Y < .098)] = 2; fcol[(pc == 4) & (Y < .012)] = 3
+fcol[(pc == 2) & ((Y > 1.735) | ((Y > 1.69) & (X < .062)) | ((Y > 1.645) & (X < .020)) | ((Y > 1.60) & (X < -.030)))] = 4
+k_ = np.where(pr == 1)[0]; fm[k_ + 1] = fm[k_]; fcol[k_ + 1] = fcol[k_]
+print("faces", len(f), "points", len(v), {MUS[k]: int((fm == k).sum()) for k in range(len(MUS))}, np.bincount(fcol))
+o3 = np.concatenate([np.frombuffer(np.round(v * 10000).astype("<i2").tobytes(), np.uint8), np.frombuffer(f.astype("<u2").tobytes(), np.uint8), idx.astype(np.uint8).ravel(), wq.astype(np.uint8).ravel(), np.stack([fm, fcol + 16 * pr], 1).astype(np.uint8).ravel()])
 r = lambda t: "[" + ", ".join(f"{x:.4g}" for x in t) + "]"
 open(OUT, "w").write("// Made by tools/body3d/build.py (our own model): don't edit by hand.\nexport const BODY = {\n  n: %d, t: %d,\n  bones: %s,\n  mus: %s,\n  joints: { %s },\n  data: \"%s\",\n};\n" % (len(v), len(f), str(BONES).replace("'", '"'), str(MUS).replace("'", '"'), ", ".join(f"{k}: {r(x)}" for k, x in J.items()), base64.b64encode(o3.tobytes()).decode()))
 print("body3d.js", os.path.getsize(OUT) // 1024, "KB", "feet at", round(v[:, 1].min(), 4), "top", round(v[:, 1].max(), 3))
