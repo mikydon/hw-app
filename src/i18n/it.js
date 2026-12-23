@@ -707,7 +707,7 @@ const L = {
     gmRankedSign: "Accedi (Amici) per giocare in classificata.",
     gmDeck: "Il tuo mazzo",
     gmDeckD: "Ogni carta vale il suo valore più 2 fiches per ogni livello di grado del tuo miglior esercizio del suo tipo. Allenati e sarà più forte.",
-    gmSuitNone: "non ancora allenato · +0",
+    gmSuitNone: "non ancora allenato",
     gmPerksHave: "Vantaggi sbloccati allenandoti: {n} su {max}",
     gmRulesBtn: "Come si gioca",
     gmTop: "Top 50 classificata",

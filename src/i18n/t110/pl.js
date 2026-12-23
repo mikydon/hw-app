@@ -266,6 +266,7 @@ export default {
     ["Serie na mięsień", "Serie na mięsień liczyły się tylko w twoich planach, a nie z tego, co naprawdę ćwiczysz.", "Historia → Postępy pokazuje, ile serii dostał każdy mięsień w ostatnich 7 dniach, obok 10 tygodniowo zalecanych dla wzrostu."],
     ["Postępy", "Wykres zaczynał się od 0, więc wyglądał płasko, a nazwy trzeba było przesuwać w bok.", "Linia wykorzystuje całą wysokość, a każde ćwiczenie ma swój wiersz z małą linią i zmianą od początku. Stuknij, by zobaczyć je w dużym formacie."],
     ["Odznaki i rangi", "Połowa karty była w kolorze następnego poziomu, poziomy były małymi kropkami, a wszystkie odznaki jedną bardzo długą listą.", "Spokojna karta z paskiem poziomów: każdy poziom ma swój odcinek w swoim kolorze, a następny się zapełnia. Nierozpoczęte odznaki to małe kafelki na dole."],
+    ["Start: dzisiaj", "Dzisiejszy trening, „nie mogę dziś ćwiczyć” i „tylko 5 minut” były trzema polami w trzech stylach. „Tylko 5 minut” zawsze włączało dzień A, B lub C, nawet przy własnym planie.", "Dzisiejszy trening się wyróżnia, a dwie pozostałe opcje to małe przyciski obok siebie. Przy własnym planie 5 minut to jedna seria z jego pierwszych 4 ćwiczeń."],
   ],
   news1_10_2: [
     "Szybciej: ekrany otwierają się szybciej, najbardziej na starszych telefonach (Profil i Sklep otwierają się około dwa razy szybciej).",

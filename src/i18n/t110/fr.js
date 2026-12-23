@@ -266,6 +266,7 @@ export default {
     ["Séries par muscle", "Les séries par muscle n'étaient comptées que dans tes plans, pas dans ce que tu fais vraiment.", "Historique → Progression montre combien de séries chaque muscle a reçues ces 7 derniers jours, à côté des 10 par semaine recommandées pour progresser."],
     ["Progression", "Le graphique partait de 0 et semblait plat, et il fallait faire défiler les noms.", "La courbe utilise toute la hauteur et chaque exercice a sa ligne avec une petite courbe et l'évolution depuis le début. Touche-en un pour le voir en grand."],
     ["Badges et rangs", "La moitié de la carte prenait la couleur du niveau suivant, de petits points montraient les niveaux et tous les badges formaient une très longue liste.", "Une carte sobre avec une barre de niveaux : un segment par niveau dans sa couleur, et le suivant se remplit. Les badges pas commencés sont de petites tuiles en bas."],
+    ["Accueil : aujourd'hui", "La séance du jour, « je ne peux pas aujourd'hui » et « seulement 5 minutes » étaient trois blocs de trois styles. « Seulement 5 minutes » lançait toujours le jour A, B ou C, même avec ton propre plan.", "La séance du jour ressort, les deux autres options sont de petits boutons côte à côte. Avec ton propre plan, 5 minutes = une série de ses 4 premiers exercices."],
   ],
   news1_10_2: [
     "Plus rapide : les écrans s'ouvrent plus vite, surtout sur les anciens téléphones (Profil et Boutique s'ouvrent environ deux fois plus vite).",

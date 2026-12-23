@@ -707,7 +707,7 @@ const L = {
     gmRankedSign: "A rangsorolt játékhoz jelentkezz be (Barátok).",
     gmDeck: "A paklid",
     gmDeckD: "Minden lap az értékét adja, plusz 2 zsetont a típusa legjobb gyakorlatában elért rangod minden szintjéért. Edzz, és erősebb lesz.",
-    gmSuitNone: "még nincs edzés · +0",
+    gmSuitNone: "még nincs edzés",
     gmPerksHave: "Edzéssel feloldott perkek: {n} / {max}",
     gmRulesBtn: "Hogyan kell játszani",
     gmTop: "Rangsorolt top 50",

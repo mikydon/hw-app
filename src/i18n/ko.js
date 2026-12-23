@@ -707,7 +707,7 @@ const L = {
     gmRankedSign: "랭크전을 하려면 로그인하세요(친구).",
     gmDeck: "내 덱",
     gmDeckD: "각 카드는 숫자 값에 더해, 같은 종류에서 가장 잘하는 운동의 랭크 한 단계마다 칩 2개를 더 얻어요. 운동할수록 강해져요.",
-    gmSuitNone: "아직 운동 안 함 · +0",
+    gmSuitNone: "아직 운동 안 함",
     gmPerksHave: "운동으로 연 특전: {max}개 중 {n}개",
     gmRulesBtn: "게임 방법",
     gmTop: "랭크전 톱 50",

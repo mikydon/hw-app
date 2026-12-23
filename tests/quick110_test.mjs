@@ -25,4 +25,14 @@ T.eq((await p.textContent('[data-chip="streak"]')).replace(/\D/g, ""), "1", "cou
 T.eq(await p.locator("[data-quick5]").count(), 0, "trained today: no quick offer");
 T.eq(h.errors, [], "no page errors");
 await h.close();
+// 1.11.0: with an own plan, 5 minutes is that plan: one set of its first 4 exercises
+{
+  const plans = { v: 2, list: [{ id: "pA", n: 1, name: "Mine", grp: null, ts: 1e12, mts: 1e12, items: ["k1", "r1", "n1", "row1", "b4"].map(id => ({ id, sets: 3 })), days: {}, ds: "{}" }], groups: [], seq: 1, del: {}, week: { 1: "pA", 2: "pA", 3: "pA", 4: "pA", 5: "pA", 6: "pA", 7: "pA" }, wmts: 1, sort: "date", dir: "asc" };
+  const h2 = await start({ viewport: { width: 340, height: 820 }, seed: { profile: { name: "Michael", plans } } }), q = h2.page;
+  await q.click("[data-quick5]"); await q.waitForSelector("[data-done-btn]", { timeout: 6000 });
+  const s2 = await q.evaluate(() => JSON.parse(localStorage.getItem("domaci-trening-v1")).session);
+  T.eq([s2.plan && s2.plan.id, s2.quick, s2.phase, s2.plan.items.map(x => x.id + x.sets)], ["pA", true, "work", ["k11", "r11", "n11", "row11"]], "own plan: its first 4 exercises, one set each");
+  T.eq(await q.evaluate(() => JSON.parse(localStorage.getItem("domaci-trening-v1-profile")).plans.list[0].items.map(x => x.sets)), [3, 3, 3, 3, 3], "the plan itself is not changed");
+  T.eq(h2.errors, [], "no page errors (own plan)"); await h2.close();
+}
 T.done();

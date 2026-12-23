@@ -707,7 +707,7 @@ const L = {
     gmRankedSign: "Connecte-toi (Amis) pour jouer en classé.",
     gmDeck: "Ton paquet",
     gmDeckD: "Chaque carte rapporte sa valeur plus 2 jetons par niveau de rang de ton meilleur exercice de son type. Entraîne-toi pour le renforcer.",
-    gmSuitNone: "pas encore entraîné · +0",
+    gmSuitNone: "pas encore entraîné",
     gmPerksHave: "Atouts débloqués par l'entraînement : {n} sur {max}",
     gmRulesBtn: "Comment jouer",
     gmTop: "Top 50 classé",

@@ -266,6 +266,7 @@ export default {
     ["Série na sval", "Série na sval se počítaly jen u vlastních plánů, ne z toho, co opravdu odcvičíš.", "Historie → Pokrok ukáže, kolik sérií dostal každý sval za posledních 7 dní, vedle 10 týdně, které se doporučují pro růst."],
     ["Pokrok", "Graf začínal od 0, takže vypadal ploše, a názvy cviků bylo třeba táhnout do strany.", "Čára využívá celou výšku a každý cvik má svůj řádek s malou čárou a změnou od začátku. Ťukni na něj a uvidíš ho ve velkém."],
     ["Odznaky a ranky", "Polovina karty byla obarvená barvou další úrovně, úrovně byly malé tečky a všechny odznaky jeden velmi dlouhý seznam.", "Klidná karta s proužkem úrovní: každá úroveň má svůj dílek ve své barvě a další se postupně plní. Nezačaté odznaky jsou malé dlaždice dole."],
+    ["Domů: dnešek", "Dnešní trénink, „Dnes nemůžu cvičit“ a „Jen 5 minut“ byly tři boxy ve třech stylech. „Jen 5 minut“ vždy spustilo den A, B nebo C, i když máš vlastní plán.", "Dnešní trénink je výrazný, zbylé dvě možnosti jsou malá tlačítka vedle sebe. S vlastním plánem je 5 minut jedna série z jeho prvních 4 cviků."],
   ],
   news1_10_2: [
     "Rychlejší: obrazovky se otevírají rychleji, nejvíc na starších mobilech (Profil a Obchod se otevřou asi dvakrát rychleji).",

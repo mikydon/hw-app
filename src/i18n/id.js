@@ -707,7 +707,7 @@ const L = {
     gmRankedSign: "Masuk (Teman) untuk main peringkat.",
     gmDeck: "Dek kamu",
     gmDeckD: "Setiap kartu bernilai angkanya ditambah 2 chip untuk setiap tingkat peringkat latihan terbaikmu dari jenis itu. Latihan, maka dek makin kuat.",
-    gmSuitNone: "belum dilatih · +0",
+    gmSuitNone: "belum dilatih",
     gmPerksHave: "Keistimewaan dari latihan: {n} dari {max}",
     gmRulesBtn: "Cara main",
     gmTop: "50 besar peringkat",

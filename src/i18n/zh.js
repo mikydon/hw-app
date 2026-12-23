@@ -707,7 +707,7 @@ const L = {
     gmRankedSign: "登录（好友）后即可进行排位赛。",
     gmDeck: "你的牌组",
     gmDeckD: "每张牌得分为其点数，再加上你在该类型最佳动作每个段位 2 筹码。多训练，牌组就会更强。",
-    gmSuitNone: "尚未训练 · +0",
+    gmSuitNone: "尚未训练",
     gmPerksHave: "通过训练解锁的特权：{n} / {max}",
     gmRulesBtn: "玩法",
     gmTop: "排位赛前 50",

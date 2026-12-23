@@ -707,7 +707,7 @@ const L = {
     gmRankedSign: "Zaloguj się (Znajomi), aby grać rankingowo.",
     gmDeck: "Twoja talia",
     gmDeckD: "Każda karta daje swoją wartość i 2 żetony za każdy poziom rangi twojego najlepszego ćwiczenia jej typu. Trenuj, a będzie silniejsza.",
-    gmSuitNone: "jeszcze bez treningu · +0",
+    gmSuitNone: "jeszcze bez treningu",
     gmPerksHave: "Perki odblokowane treningiem: {n} z {max}",
     gmRulesBtn: "Jak grać",
     gmTop: "Top 50 rankingowe",

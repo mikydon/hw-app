@@ -707,7 +707,7 @@ const L = {
     gmRankedSign: "Inicia sesión (Amigos) para jugar clasificatoria.",
     gmDeck: "Tu baraja",
     gmDeckD: "Cada carta puntúa su valor más 2 fichas por cada nivel de rango de tu mejor ejercicio de su tipo. Entrena y será más fuerte.",
-    gmSuitNone: "aún sin entrenar · +0",
+    gmSuitNone: "aún sin entrenar",
     gmPerksHave: "Ventajas desbloqueadas entrenando: {n} de {max}",
     gmRulesBtn: "Cómo se juega",
     gmTop: "Top 50 clasificatoria",

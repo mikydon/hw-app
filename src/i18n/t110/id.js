@@ -266,6 +266,7 @@ export default {
     ["Set per otot", "Set per otot hanya dihitung untuk rencana buatanmu, bukan dari latihan yang benar-benar kamu lakukan.", "Riwayat → Kemajuan menunjukkan berapa set yang didapat setiap otot dalam 7 hari terakhir, di samping 10 per minggu yang disarankan untuk tumbuh."],
     ["Kemajuan", "Grafiknya mulai dari 0 sehingga terlihat datar, dan nama latihan harus digeser ke samping.", "Garisnya memakai seluruh tinggi, dan setiap latihan punya baris dengan garis kecil dan perubahan sejak awal. Ketuk satu untuk melihatnya besar."],
     ["Lencana dan rank", "Separuh kartu diwarnai dengan warna level berikutnya, titik-titik kecil menunjukkan level, dan semua lencana menjadi satu daftar yang sangat panjang.", "Kartu yang tenang dengan bilah level: satu bagian untuk tiap level dengan warnanya, dan bagian berikutnya terisi perlahan. Lencana yang belum dimulai menjadi ubin kecil di bawah."],
+    ["Beranda: hari ini", "Latihan hari ini, \"hari ini tidak bisa\", dan \"hanya 5 menit\" adalah tiga kotak dengan tiga gaya. \"Hanya 5 menit\" selalu memulai hari A, B, atau C, meski kamu punya rencana sendiri.", "Latihan hari ini menonjol, dua pilihan lainnya menjadi tombol kecil berdampingan. Dengan rencana sendiri, 5 menit berarti satu set dari 4 latihan pertamanya."],
   ],
   news1_10_2: [
     "Lebih cepat: layar terbuka lebih cepat, paling terasa di ponsel lama (Profil dan Toko terbuka sekitar dua kali lebih cepat).",

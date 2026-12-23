@@ -266,6 +266,7 @@ export default {
     ["Sorozat izmonként", "Az izmonkénti sorozatokat csak a saját terveknél számolta az app, a valódi edzéseidből nem.", "Az Előzmények → Fejlődés oldal megmutatja, hány sorozatot kaptak az izmaid az elmúlt 7 napban, a növekedéshez ajánlott heti 10 mellett."],
     ["Fejlődés", "A grafikon 0-tól indult, ezért laposnak tűnt, a neveket pedig oldalra kellett húzni.", "A vonal a teljes magasságot kihasználja, és minden gyakorlatnak saját sora van kis vonallal és a kezdet óta történt változással. Koppints rá a nagy nézethez."],
     ["Jelvények és rangok", "A kártya fele a következő szint színében volt, a szinteket apró pontok mutatták, és minden jelvény egyetlen hosszú listában volt.", "Letisztult kártya szintsávval: minden szintnek saját színű szakasza van, és a következő fokozatosan telik. Az el nem kezdett jelvények kis csempék alul."],
+    ["Kezdőlap: a mai nap", "A mai edzés, a „ma nem tudok edzeni” és a „csak 5 perc” három különböző stílusú doboz volt. A „csak 5 perc” mindig az A, B vagy C napot indította, saját tervnél is.", "A mai edzés kiemelkedik, a másik két lehetőség kis gomb egymás mellett. Saját tervnél az 5 perc az első 4 gyakorlat egy-egy sorozata."],
   ],
   news1_10_2: [
     "Gyorsabb: a képernyők gyorsabban nyílnak meg, főleg régebbi telefonokon (a Profil és a Bolt nagyjából kétszer olyan gyorsan nyílik meg).",

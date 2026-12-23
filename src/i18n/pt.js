@@ -707,7 +707,7 @@ const L = {
     gmRankedSign: "Entre na conta (Amigos) para jogar ranqueado.",
     gmDeck: "Seu baralho",
     gmDeckD: "Cada carta vale seu valor mais 2 fichas por nível do seu melhor exercício do mesmo tipo. Treine e ele fica mais forte.",
-    gmSuitNone: "ainda não treinado · +0",
+    gmSuitNone: "ainda não treinado",
     gmPerksHave: "Vantagens desbloqueadas treinando: {n} de {max}",
     gmRulesBtn: "Como jogar",
     gmTop: "Top 50 ranqueado",

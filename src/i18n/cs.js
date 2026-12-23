@@ -707,7 +707,7 @@ const L = {
     gmRankedSign: "Na ranked se přihlas (Přátelé).",
     gmDeck: "Tvůj balíček",
     gmDeckD: "Každá karta dá svou hodnotu a navíc 2 žetony za každou úroveň ranku tvého nejlepšího cviku jejího typu. Trénuj a bude silnější.",
-    gmSuitNone: "zatím netrénováno · +0",
+    gmSuitNone: "zatím netrénováno",
     gmPerksHave: "Perky odemčené tréninkem: {n} z {max}",
     gmRulesBtn: "Jak se hraje",
     gmTop: "Ranked top 50",

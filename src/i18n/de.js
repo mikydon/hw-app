@@ -707,7 +707,7 @@ const L = {
     gmRankedSign: "Melde dich an (Freunde), um Ranked zu spielen.",
     gmDeck: "Dein Deck",
     gmDeckD: "Jede Karte zählt ihren Wert plus 2 Chips für jede Rangstufe deiner besten Übung ihres Typs. Trainiere, dann wird es stärker.",
-    gmSuitNone: "noch nicht trainiert · +0",
+    gmSuitNone: "noch nicht trainiert",
     gmPerksHave: "Durch Training freigeschaltete Perks: {n} von {max}",
     gmRulesBtn: "So wird gespielt",
     gmTop: "Ranked Top 50",

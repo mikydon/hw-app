@@ -266,6 +266,7 @@ export default {
     ["Series por músculo", "La app contaba las series por músculo solo en tus planes, no en lo que entrenas de verdad.", "Historial → Progreso muestra cuántas series recibió cada músculo en los últimos 7 días, junto a las 10 por semana recomendadas para crecer."],
     ["Progreso", "El gráfico empezaba en 0 y se veía plano, y los nombres había que deslizarlos.", "La línea usa toda la altura y cada ejercicio tiene su fila con una línea pequeña y el cambio desde el inicio. Toca uno para verlo en grande."],
     ["Insignias y rangos", "Media tarjeta estaba pintada con el color del siguiente nivel, unos puntos mostraban los niveles y todas las insignias eran una lista muy larga.", "Una tarjeta tranquila con una barra de niveles: un tramo por nivel con su color, y el siguiente se va llenando. Las insignias sin empezar son fichas pequeñas abajo."],
+    ["Inicio: hoy", "El entrenamiento de hoy, «hoy no puedo» y «solo 5 minutos» eran tres cajas con tres estilos. «Solo 5 minutos» siempre iniciaba el día A, B o C, incluso con tu propio plan.", "El entrenamiento de hoy destaca y las otras dos opciones son botones pequeños uno al lado del otro. Con tu propio plan, 5 minutos son una serie de sus primeros 4 ejercicios."],
   ],
   news1_10_2: [
     "Más rápida: las pantallas se abren más rápido, sobre todo en móviles antiguos (Perfil y Tienda se abren aproximadamente el doble de rápido).",

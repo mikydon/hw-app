@@ -22,6 +22,7 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 | Sets per muscle | sets per muscle were counted only for plans you make, not for what you really trained | History → Progress shows how many sets each of 9 muscle groups got in the last 7 days (main muscle 1, helping ½) next to the about 10 a week the ACSM (2026) recommends for growth |
 | Progress | the chart started at 0, so it looked flat, and the exercises were a strip of names to swipe | the line uses the whole height with round numbers on the side; every exercise is a row with a small line, the newest result and the change; a tap opens it big |
 | Badges and ranks | half of a card was painted in the next level's colour, small dots showed the levels, and the badges were one very long list | a quiet card with a level track: a piece for every level in its rank colour, the next one fills up; badges not started yet are small tiles, two in a row, under the others |
+| Home: today | today's workout, "I can't train today" and "Only 5 minutes" were three boxes in three styles; "Only 5 minutes" always started day A, B or C, even with an own plan | today's workout stands out, the two other options are small buttons side by side; with an own plan, 5 minutes = one set of its first 4 exercises |
 
 ## 1.10.2 (2026-12-23)
 

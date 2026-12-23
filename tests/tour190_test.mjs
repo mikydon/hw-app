@@ -86,7 +86,7 @@ const plans = { v: 2, list: [plan], groups: [], seq: 1, del: {}, week: { 1: "pA"
   await p.waitForTimeout(800);
   const ui = await p.evaluate(() => JSON.parse(localStorage.getItem("domaci-trening-v1-ui")));
   // (1.10.0 marks 4, 5, 7, 9 and 10 to show again too: tour110_test; 2, 6 and 8 stay seen)
-  T.ok(ui.tourPl3 === 1 && Array.isArray(ui.tourAuto) && !ui.tourAuto.includes(10) && ui.tourAuto.includes(6), "chapter 10 marked to show again, unchanged ones not");
+  T.ok(ui.tourPl3 === 1 && Array.isArray(ui.tourAuto) && !ui.tourAuto.includes(10) && ui.tourAuto.includes(2), "chapter 10 marked to show again, unchanged ones not");
   await p.click("[data-menu-btn]"); await p.click('[data-nav-box] [data-screen="plans"]');
   T.ok((await bubble(p)).includes("Tap Recommended"), "visiting Plans starts the new chapter 10");
   await p.click("[data-tour-skip], [data-tour-bubble] button >> text=Skip the guide").catch(() => {});

@@ -4436,23 +4436,21 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
   // the week strip itself is where an own plan's day is picked, and the workout (day, picker, exercises) lives on the
   // Exercises page. The weekday's name is written only in the top bar and on that page.
   const hType = weekOn ? planItems : day.ids.map(id => ({ id: effId(id) }));
+  // 1.11.0: one clear row for today; the two ways out (5 minutes, can't today) are two quiet buttons of the same shape
+  // side by side (before: a sunken row, an outlined pill and another sunken row, all different)
+  const canSkip = !doneToday && st.gap === 2 && st.n > 0 && !st.frozenToday && !(META.skips || {})[dateKey()];
+  const quietBtn = { ...btnBase, flex: "1 1 136px", minWidth: 0, minHeight: 44, padding: "9px 12px", borderRadius: 14, background: SOFT(), color: C.chalk, fontSize: 13, fontWeight: 700, lineHeight: 1.2, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, textAlign: "left" };
   const todayBits = (
     <>
-      {last && !doneToday && gap === 2 && st.n > 0 && <div data-day-status style={{ fontSize: 14, color: C.signal, marginTop: 10, lineHeight: 1.45 }}>{emo(status)}</div>}
-      {!doneToday && st.gap === 2 && st.n > 0 && !st.frozenToday && !(META.skips || {})[dateKey()] && (
-        <button data-skip-btn onClick={onFreeze} style={{ ...ghostBtn, marginTop: 10, color: C.sky, borderColor: C.sky }}><IcoI n="ice" /> {noEmo(T("skipBtn"))}</button>
-      )}
+      {last && !doneToday && gap === 2 && st.n > 0 && <div data-day-status style={{ fontSize: 13, color: C.signal, marginTop: 10, lineHeight: 1.45, padding: "0 2px" }}>{emo(status)}</div>}
       {/* 1.10.0 (idea 9, from a review Michael sent: "a 5-minute workout for lazy days"): one round of today's day, no
-          warm-up; it is a normal workout (streak, XP, history) */}
-      {!doneToday && !active && <button type="button" data-quick5 onClick={() => { unlockAudio(); sfxTap(); onStart(day.id, 1, true); }}
-        style={{ ...btnBase, marginTop: 10, display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "10px 12px", borderRadius: 14, ...SUNK(), color: C.chalk, textAlign: "left" }}>
-        <Ico n="bolt" size={18} color={C.signal} sw={2.3} />
-        <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: "block", fontSize: 14, fontWeight: 800 }}>{T("quick5")}</span>
-          <span style={{ display: "block", fontSize: 12, color: C.dim, marginTop: 1 }}>{T("quick5D", { d: day.id })}</span>
-        </span>
-        <Arrow />
-      </button>}
+          warm-up; it is a normal workout (streak, XP, history). 1.11.0: with an own plan it is that plan (one set of its
+          first 4 exercises), not day A/B/C */}
+      {!active && (!doneToday || canSkip) && <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
+        {!doneToday && <button type="button" data-quick5 title={own ? undefined : T("quick5D", { d: day.id })} onClick={() => { unlockAudio(); sfxTap(); if (weekOn && own) onStartPlan(own, wdSel, true); else onStart(day.id, 1, true); }} style={quietBtn}><Ico n="bolt" size={17} color={C.signal} sw={2.3} style={{ flexShrink: 0 }} /><span>{T("quick5")}</span></button>}
+        {canSkip && <button type="button" data-skip-btn onClick={onFreeze} style={quietBtn}><Ico n="ice" size={17} color={C.sky} sw={2.2} style={{ flexShrink: 0 }} /><span>{noEmo(T("skipBtn"))}</span></button>}
+      </div>}
+      {active && canSkip && <button type="button" data-skip-btn onClick={onFreeze} style={{ ...quietBtn, width: "100%", marginTop: 12 }}><Ico n="ice" size={17} color={C.sky} sw={2.2} /><span>{noEmo(T("skipBtn"))}</span></button>}
       {st.frozenToday && <div style={{ fontSize: 13, color: C.sky, marginTop: 8 }}><IcoI n="ice" /> {noEmo(T("frozenToday"))}</div>}
       {(META.skips || {})[dateKey()] && <div data-skip-today style={{ fontSize: 13, color: C.dim, marginTop: 4 }}>{T("skipSaved", { r: `${T("skip_" + META.skips[dateKey()].r)}${META.skips[dateKey()].note ? ` (${META.skips[dateKey()].note})` : ""}` })}</div>}
       {active && (
@@ -4498,11 +4496,11 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
     onGo && onGo("history", null);
   };
   const nextRow = (
-    <button data-home-next onClick={() => { sfxTap(); pg.goPage(homeIdx("ex")); }} style={{ ...btnBase, width: "100%", marginTop: 14, padding: "12px 12px", borderRadius: 14, ...SUNK(), color: C.chalk, display: "flex", alignItems: "center", gap: 12, textAlign: "left" }}>
-      <span style={{ width: 40, height: 40, borderRadius: 12, background: `${C.signal}22`, color: C.signal, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: DISPLAY, fontWeight: 900, fontSize: 22, flexShrink: 0 }}>{weekOn ? <Ico n={own ? "dumbbell" : "moon"} size={20} /> : day.id}</span>
+    <button data-home-next onClick={() => { sfxTap(); pg.goPage(homeIdx("ex")); }} style={{ ...btnBase, width: "100%", marginTop: 14, padding: "12px 12px", borderRadius: 16, background: `linear-gradient(100deg, ${C.signal}24, ${C.signal}0d)`, border: `1px solid ${C.signal}38`, color: C.chalk, display: "flex", alignItems: "center", gap: 12, textAlign: "left" }}>
+      <span style={{ width: 44, height: 44, borderRadius: 13, background: C.signal, color: C.signalInk, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: DISPLAY, fontWeight: 900, fontSize: 22, flexShrink: 0 }}>{weekOn ? <Ico n={own ? "dumbbell" : "moon"} size={20} /> : day.id}</span>
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: "block", fontSize: 11, fontWeight: 800, letterSpacing: 0.9, textTransform: "uppercase", color: C.dim }}>{doneToday && !weekOn ? T("nextWorkout") : weekOn && wdSel !== todayWd ? T("homePicked") : T("homeToday")}</span>
-        <span style={{ display: "block", fontSize: 15, fontWeight: 700, marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{weekOn ? (own ? `${planTitle(own)} · ${TP("exN", planItems.length)}` : T("plRestDay")) : `${T("dayN", { d: day.id })} · ${TP("exN", day.ids.length)}`}</span>
+        <span style={{ display: "block", fontSize: 11, fontWeight: 800, letterSpacing: 0.9, textTransform: "uppercase", color: C.dim }}>{doneToday && !weekOn ? T("nextWorkout") : weekOn && wdSel !== todayWd ? T("homePicked") : T("homeToday")}{(!weekOn || own) && ` · ${TP("exN", weekOn ? planItems.length : day.ids.length)}`}</span>
+        <span style={{ display: "block", fontSize: 16, fontWeight: 800, marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{weekOn ? (own ? planTitle(own) : T("plRestDay")) : T("dayN", { d: day.id })}</span>
       </span>
       <Arrow />
     </button>
@@ -14899,10 +14897,10 @@ function AppMain() {
   };
   // 1.9.0: an own plan (1.9.2: a single workout; wd = the weekday it is done on) as a copy of its exercises, name and
   // group, so editing the plan mid-workout changes nothing
-  const startPlan = (plan, wd) => {
-    const P = plansOfP(profile), items = (plan.items || []).filter(x => EX[x.id]).map(x => ({ ...x }));
+  const startPlan = (plan, wd, quick) => {
+    const P = plansOfP(profile), all = (plan.items || []).filter(x => EX[x.id]), items = quick ? all.slice(0, 4).map(x => ({ ...x, sets: 1 })) : all.map(x => ({ ...x }));
     if (!items.length) return;
-    setSession({ plan: { id: plan.id, name: planTitle(plan), gname: groupName(P, plan.grp) || "", wd, items }, phase: "warmup", pos: 0, warm: WARMUP.map(() => false), results: {}, rest: null, startTs: Date.now() });
+    setSession({ plan: { id: plan.id, name: planTitle(plan), gname: groupName(P, plan.grp) || "", wd, items }, ...(quick ? { quick: true } : {}), phase: quick ? "work" : "warmup", pos: 0, warm: WARMUP.map(() => false), results: {}, rest: null, startTs: Date.now() });
     setSessionOpen(true);
   };
   // 1.10.0 (idea 7, Michael: "Try it, like a trial; if they like it, they save it"): one workout of someone's plan
