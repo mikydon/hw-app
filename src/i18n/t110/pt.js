@@ -261,6 +261,7 @@ export default {
   },
   news1_11: [
     ["Figuras que se mexem", "Os exercícios eram duas ou três imagens paradas, só na explicação.", "A figura se move no ritmo certo: na explicação, durante o treino e no descanso, mostrando o próximo exercício. Toque nela para ver tudo."],
+    ["Peso corporal", "Dava para escolher perder, manter ou ganhar peso, mas não ver se estava funcionando.", "Registre o peso em Calorias → Dados: um gráfico com a tendência, seu ritmo das últimas 4 semanas ao lado da meta, e a meta de calorias segue o peso mais recente."],
   ],
   news1_10_2: [
     "Mais rápido: as telas abrem mais rápido, principalmente em celulares antigos (Perfil e Loja abrem cerca de duas vezes mais rápido).",

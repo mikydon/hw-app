@@ -17,6 +17,7 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 | | Before (1.10.1) | Now (1.11.0) |
 |---|---|---|
 | Figures that move | two or three still pictures of an exercise, only in the how-to | the figure moves in the exercise's real tempo (3 s down, 1 s hold, 1 s up): in the how-to, on the workout screen and during a rest for the next exercise; a tap opens the how-to, a button there shows the still positions; it stands still when the phone is set to fewer animations |
+| Body weight | you could set a goal to lose, keep or gain weight, but there was no way to see whether it works | log your weight in Calories → Details: a chart with every weigh-in and the trend line (30 days, 90 days, 1 year), your pace over the last 4 weeks next to your goal; the calorie target follows the newest weight; entries sync between your devices and are in backups; weights from Health Connect are in the chart too, but stay on the phone |
 
 ## 1.10.2 (2026-12-23)
 

@@ -333,6 +333,19 @@ const en = {
     kcMonthHit: "On target: {n}",
     kcSummary: "{sex}, {age} y, {h} cm, {w} kg",
     kcEdit: "Edit details",
+    wtT: "Weight",
+    wtLog: "Log weight",
+    wtSave: "Save weight",
+    wtSince: "since {d}",
+    wtNeed: "Log your weight on at least two days and a chart appears here.",
+    wtPace: "Last 4 weeks",
+    wtPaceNeed: "after 4 entries over 10 days",
+    wtWeek: "{kg} kg a week",
+    wtDots: "Weigh-ins",
+    wtTrend: "Trend",
+    wtI1: "Weight jumps up and down from day to day, mostly because of water and food. So follow the line (the trend), not single dots.",
+    wtI2: "Best is to weigh yourself in the morning before breakfast, every day or once a week. The calorie target recalculates from your newest weight.",
+    tourWeight: "Your weight over time: log it here and see whether you're moving toward your goal. Dots are weigh-ins, the line is the trend.",
     kcChangeGoal: "Change goal",
     kcAutoAge: "Your age updates on your birthday and the calories are recalculated. When your weight changes, update it here, or the app takes it from Health Connect.",
     kcDisclaimer: "This is an estimate using the Mifflin-St Jeor formula (the same as calculator.net). Every body is different: watch your weight for 2–3 weeks and adjust the goal.",
@@ -1983,6 +1996,7 @@ const en = {
   // 1.10: keys with "_" from here on (news1_10, news1_10_1), see newsKey in App.jsx
   news1_11: [
     ["Figures that move", "Exercises were shown as two or three still pictures, only in the how-to.", "The figure moves in the exercise's real tempo: in the how-to, right on the workout screen and during a rest for the next exercise. Tap it for the full how-to."],
+    ["Body weight", "You could set a goal to lose, keep or gain weight, but not see whether it works.", "Log your weight in Calories → Details: a chart with the trend, your pace over the last 4 weeks next to your goal, and the calorie target follows your newest weight."],
   ],
   news1_10_2: [
     "Faster: screens open faster, most of all on older phones (Profile and Shop open about twice as fast).",

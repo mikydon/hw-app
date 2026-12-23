@@ -5,6 +5,7 @@ import { cloud, NICK_RE, SHARE_BASE, cleanCode, fmtCode } from "./cloud-lazy.js"
 import { nickReserved, nickBad, textBad } from "./cloud-shared.js";
 import { QUICK as EMO_QUICK, EMOJI } from "./emoji.js";
 import { mergeAll, restoreFrom, syncKey, withIds, entryId, stable, SYNC_SETTINGS, kcalShared } from "./sync.js";
+import { weightSeries, addWeight, delWeight, weightTrend, weightPace, dayNo } from "./weight.js";
 import { RANK_AT, EX_GROUPS } from "./ranks.js";
 import { LIB, W_RANK, wSetScore, wRankAt, REP_CAP, GROUPS_ORDER, EQUIP_ORDER } from "./exlib.js";
 import { EX_NAMES } from "./exnames.js";
@@ -3673,7 +3674,7 @@ function withBody(k, body) {
   if (!body) return k;
   let n = k;
   const w = body.weight, h = body.height;
-  if (w && w.v >= 30 && w.v <= 300 && w.ts > (k.wTs || 0)) n = { ...n, weight: w.v, wTs: w.ts, wSrc: "hc" };
+  if (w && w.v >= 30 && w.v <= 300 && w.ts > (k.wTs || 0)) n = { ...addWeight(n, w.v, null, w.ts, true), weight: w.v, wTs: w.ts, wSrc: "hc" };
   if (h && h.v >= 100 && h.v <= 250 && h.ts > (k.hTs || 0)) n = { ...n, height: h.v, hTs: h.ts, hSrc: "hc" };
   return n;
 }
@@ -3827,7 +3828,7 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
       if (!month && confirmed !== true && !cl("birth")) { setAskDate(true); return; }
       setProfile({ ...profile, birth: { y, m: month || null, d: month ? Math.min(day, daysIn) : null } });
     } else if (id === "height") { const h = Number(height); if (h < 100 || h > 250) { setErr(T("kcErrHeight")); return; } if (h !== (kcal || {}).height) saveK({ height: h, hTs: Date.now(), hSrc: "me" }); }
-    else if (id === "weight") { const w = Number(weight); if (w < 30 || w > 300) { setErr(T("kcErrWeight")); return; } if (w !== (kcal || {}).weight) saveK({ weight: w, wTs: Date.now(), wSrc: "me" }); }
+    else if (id === "weight") { const w = Number(weight); if (w < 30 || w > 300) { setErr(T("kcErrWeight")); return; } if (w !== (kcal || {}).weight) saveK(addWeight(kcal || {}, w, dateKey(), Date.now())); }
     else if (id === "activity") saveK({ activity });
     sfxCheck(); goTo(step + 1);
   };
@@ -5332,7 +5333,7 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
   const ready = kcal && kcal.sex && kcal.height && kcal.weight && kcal.activity && age !== null;
   const saveSetup = (k, birth) => {
     const o = kcal || {}, n = { ...o, ...k, log: o.log || {} }, ts = Date.now();
-    if (k.weight !== o.weight) Object.assign(n, { wTs: ts, wSrc: "me" }); // typed now: newer than any older Health Connect record
+    if (k.weight !== o.weight) Object.assign(n, addWeight({ ...n, weight: o.weight }, k.weight, today, ts)); // typed now: newer than any older Health Connect record
     if (k.height !== o.height) Object.assign(n, { hTs: ts, hSrc: "me" });
     setKcal(n); setProfile({ ...profile, birth }); setEditing(false);
   };
@@ -5440,9 +5441,10 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
           })()}
         </div>
         <div {...pg.pageProps(2)}>
-          <Sect title={<>{T("kcSettings")}<InfoQ id="kc" title={T("kcSettings")} text={[T("kcAutoAge"), T("kcDisclaimer")]} /></>} data-kcsettings style={{ marginTop: 0 }}>
+          {pg.show(2) && <WeightCard kcal={kcal} setKcal={setKcal} />}
+          <Sect title={<>{T("kcSettings")}<InfoQ id="kc" title={T("kcSettings")} text={[T("kcAutoAge"), T("kcDisclaimer")]} /></>} data-kcsettings style={{ marginTop: 10 }}>
             <div style={{ fontSize: 14, color: C.chalk, lineHeight: 1.6 }}>
-              {T("kcSummary", { sex: T(kcal.sex === "f" ? "kcFemale" : "kcMale"), age, h: kcal.height, w: kcal.weight })}<br />
+              {T("kcSummary", { sex: T(kcal.sex === "f" ? "kcFemale" : "kcMale"), age, h: kcal.height, w: fmtW0(kcal.weight) })}<br />
               <span style={{ color: C.dim }}>{T("kcAct_" + kcal.activity)}</span>
               {(kcal.wSrc === "hc" || kcal.hSrc === "hc") && <span data-kc-body-hc style={{ display: "block", fontSize: 12, color: C.mint, marginTop: 4 }}><IcoI n="scale" /> {T("hcBodyOn", { w: kcal.weight, h: kcal.height })}</span>}
             </div>
@@ -5458,6 +5460,102 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
         </div>
       </div>
     </div>
+  );
+}
+// ─── BODY WEIGHT (1.11.0) ───────────────────────────────────────────────────
+// With a goal to lose, keep or gain there was no way to see whether it works. Dots = weigh-ins, the line = the trend
+// (weight swings with water and food from day to day, the trend is what counts), under it the pace next to the goal.
+const fmtW = v => Number(v).toLocaleString(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const fmtW0 = v => Number(v).toLocaleString(LANG, { maximumFractionDigits: 1 });
+const signed = (v, f) => (Math.abs(v) < 0.05 ? f(0) : `${v > 0 ? "+" : "−"}${f(Math.abs(v))}`);
+const unitTxt = (n, unit) => { try { return new Intl.NumberFormat(LANG, { style: "unit", unit, unitDisplay: "long" }).format(n); } catch (_) { return `${n}`; } };
+const WT_RANGES = [[30, () => unitTxt(30, "day")], [90, () => unitTxt(90, "day")], [365, () => unitTxt(1, "year")]];
+function WeightCard({ kcal, setKcal }) {
+  const today = dateKey(), [range, setRange] = useState(90), [log, setLog] = useState(false);
+  const all = useMemo(() => weightTrend(weightSeries(kcal)), [kcal]);
+  const pts = all.filter(p => dayNo(today) - dayNo(p.d) <= range), pace = weightPace(all, today), last = all[all.length - 1];
+  const g = kcal.goal || {}, want = g.type === "lose" ? -g.rate : g.type === "gain" ? g.rate : 0;
+  const first = pts[0], delta = pts.length > 1 ? last.kg - first.kg : null;
+  const box = (l, v, extra) => <div {...extra} style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 12, color: C.dim, fontWeight: 600 }}>{l}</div><div style={{ fontSize: 15, fontWeight: 800, color: C.chalk, marginTop: 2, fontVariantNumeric: "tabular-nums" }}>{v}</div></div>;
+  return (
+    <Sect data-weight title={<>{T("wtT")}<InfoQ id="weight" title={T("wtT")} text={[T("wtI1"), T("wtI2")]} /></>} style={{ marginTop: 0 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div data-weight-now style={{ fontFamily: DISPLAY, fontSize: 46, fontWeight: 900, lineHeight: 0.95, color: C.chalk }}>{fmtW(last ? last.kg : kcal.weight)}<span style={{ fontSize: 20, color: C.dim, marginLeft: 5 }}>kg</span></div>
+          {delta !== null && <div data-weight-delta style={{ fontSize: 13, color: C.dim, marginTop: 5 }}><b style={{ color: C.chalk }}>{signed(delta, fmtW)} kg</b> · {T("wtSince", { d: fmtShortDM(parseKey(first.d)) })}</div>}
+        </div>
+        <button type="button" data-weight-log onClick={() => { sfxTap(); setLog(true); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), width: "auto", padding: "13px 16px", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 7, flexShrink: 0 }}><Ico n="plus" size={16} sw={2.6} />{T("wtLog")}</button>
+      </div>
+      {pts.length > 1 ? <WeightChart pts={pts} /> : <div data-weight-empty style={{ fontSize: 13, color: C.dim, lineHeight: 1.5, marginTop: 12 }}>{T("wtNeed")}</div>}
+      {all.length > 1 && <Seg label={T("wtT")} value={range} onPick={v => { sfxTap(); setRange(v); }} items={WT_RANGES.map(([d, l]) => [d, l(), { "data-weight-range": d }])} style={{ marginTop: 10 }} />}
+      {all.length > 1 && <div style={{ display: "flex", gap: 12, marginTop: 12, paddingTop: 12, borderTop: `1px solid ${C.line}` }}>
+        {box(T("wtPace"), pace === null ? <span style={{ fontSize: 13, fontWeight: 600, color: C.dim }}>{T("wtPaceNeed")}</span> : T("wtWeek", { kg: signed(pace, v => fmtW0(v)) }), { "data-weight-pace": pace === null ? "" : pace })}
+        {box(T("kcGoalNow"), want ? T("wtWeek", { kg: signed(want, v => Number(v).toLocaleString(LANG)) }) : T("kcMaintainT"), { "data-weight-goal": want })}
+      </div>}
+      {log && <WeightSheet kcal={kcal} setKcal={setKcal} list={all} onClose={() => setLog(false)} />}
+    </Sect>
+  );
+}
+function WeightChart({ pts, h = 150 }) {
+  const ref = useRef(null), w = useWidth(ref) || 300, [tip, setTip] = useState(null);
+  const x0 = dayNo(pts[0].d), x1 = Math.max(x0 + 1, dayNo(pts[pts.length - 1].d)), vs = pts.flatMap(p => [p.kg, p.t]);
+  let lo = Math.min(...vs), hi = Math.max(...vs); const m = Math.max(0.6, (hi - lo) * 0.14); lo -= m; hi += m; // at least ~1 kg tall, so 200 g is no mountain
+  const L = 4, R = 40, top = 12, bot = 20, X = p => L + ((w - L - R) * (dayNo(p.d) - x0)) / (x1 - x0), Y = v => top + (h - top - bot) * (1 - (v - lo) / (hi - lo));
+  const step = [0.5, 1, 2, 5, 10, 20].find(s => (hi - lo) / s <= 4) || 50, grid = []; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) grid.push(Math.round(v * 10) / 10);
+  const cur = tip !== null && tip < pts.length ? pts[tip] : null;
+  const pick = e => { const r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left; let b = 0; pts.forEach((p, i) => { if (Math.abs(X(p) - x) < Math.abs(X(pts[b]) - x)) b = i; }); if (b !== tip) { sfxTap(); setTip(b); } };
+  const lx = cur ? Math.max(70, Math.min(w - 70, X(cur))) : 0;
+  return (
+    <div ref={ref} style={{ position: "relative", marginTop: 14 }}>
+      <svg data-weight-chart={pts.length} width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={T("wtT")} onPointerDown={pick} style={{ display: "block", overflow: "visible", touchAction: "pan-y" }}>
+        {grid.map(v => <g key={v}><line x1={0} x2={w - R + 8} y1={Y(v)} y2={Y(v)} stroke={C.line} strokeWidth="1" /><text x={w} y={Y(v) + 3.5} textAnchor="end" fontSize="10.5" fontWeight="600" fill={C.dim} style={{ fontFamily: BODY }}>{fmtW0(v)}</text></g>)}
+        {pts.map(p => <circle key={p.d} cx={X(p)} cy={Y(p.kg)} r={pts.length > 60 ? 2 : 3} fill={C.dim} opacity=".75" />)}
+        <polyline points={pts.map(p => `${X(p)},${Y(p.t)}`).join(" ")} fill="none" stroke={C.sky} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        {cur && <><line x1={X(cur)} x2={X(cur)} y1={top} y2={h - bot} stroke={C.dim} strokeWidth="1" strokeDasharray="3 3" /><circle cx={X(cur)} cy={Y(cur.kg)} r="5" fill={C.chalk} stroke={C.panel} strokeWidth="2" /></>}
+        <text x={L} y={h - 3} fontSize="10.5" fontWeight="600" fill={C.dim} style={{ fontFamily: BODY }}>{fmtShortDM(parseKey(pts[0].d))}</text>
+        <text x={w - R} y={h - 3} textAnchor="end" fontSize="10.5" fontWeight="600" fill={C.dim} style={{ fontFamily: BODY }}>{fmtShortDM(parseKey(pts[pts.length - 1].d))}</text>
+      </svg>
+      {cur && <div data-weight-tip style={{ position: "absolute", top: -12, left: lx, transform: "translateX(-50%)", padding: "4px 10px", borderRadius: 8, background: C.panelHi, border: `1px solid ${C.line}`, fontSize: 12, fontWeight: 800, color: C.chalk, whiteSpace: "nowrap", pointerEvents: "none" }}>{fmtW(cur.kg)} kg<span style={{ color: C.dim, fontWeight: 600 }}> · {fmtShortDM(parseKey(cur.d))}</span></div>}
+      <div style={{ display: "flex", justifyContent: "center", gap: 16, marginTop: 6, fontSize: 12, color: C.dim }}>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 9, background: C.dim }} />{T("wtDots")}</span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span aria-hidden="true" style={{ width: 16, height: 3, borderRadius: 2, background: C.sky }} />{T("wtTrend")}</span>
+      </div>
+    </div>
+  );
+}
+function WeightSheet({ kcal, setKcal, list, onClose }) {
+  const today = dateKey(), at = d => { const p = list.filter(x => x.d <= d); return p.length ? p[p.length - 1].kg : Number(kcal.weight) || 70; };
+  const [date, setDate] = useState(today), [v, setV] = useState(() => String(at(today))), [err, setErr] = useState("");
+  const num = () => Math.round(parseFloat(String(v).replace(",", ".")) * 10) / 10, step = n => { sfxTap(); setErr(""); setV(String(Math.round(((num() || 0) + n) * 10) / 10)); };
+  const save = () => { const n = num(); if (!(n >= 30 && n <= 300)) { setErr(T("kcErrWeight")); return; } sfxCheck(); setKcal(addWeight(kcal, n, date, Date.now())); onClose(); };
+  const sb = { ...btnBase, width: 52, height: 52, borderRadius: 99, padding: 0, background: C.panelHi, color: C.chalk, fontSize: 24, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 };
+  const field = { fontFamily: BODY, fontSize: 16, fontWeight: 700, padding: "10px 10px", borderRadius: 12, border: `1.5px solid ${C.line}`, background: C.ink, color: C.chalk, outline: "none", boxSizing: "border-box" };
+  const rows = [...list].reverse().slice(0, 60);
+  return (
+    <Sheet title={T("wtT")} onClose={onClose}>
+      <div data-weight-sheet>
+        <DateField value={date} max={today} label={T("fDate")} field={field} onChange={d => { setDate(d); setV(String(at(d))); }} />
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, margin: "20px 0 6px" }}>
+          <button type="button" data-weight-minus className="b3d" onClick={() => step(-0.1)} aria-label={`${T("less")} 0.1 kg`} style={sb}>−</button>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
+            <input data-weight-input inputMode="decimal" value={String(v).replace(".", (1.1).toLocaleString(LANG)[1])} onFocus={e => e.target.select()} onChange={e => { setErr(""); setV(e.target.value.replace(/[^0-9.,]/g, "").replace(",", ".").slice(0, 5)); }} onKeyDown={e => { if (e.key === "Enter") save(); }} aria-label={`${T("wtT")} (kg)`}
+              style={{ width: 116, fontFamily: DISPLAY, fontSize: 56, fontWeight: 900, lineHeight: 1, textAlign: "center", color: C.chalk, background: "transparent", border: "none", borderBottom: `2px dashed ${C.line}`, borderRadius: 0, padding: 0, outline: "none" }} />
+            <span style={{ fontSize: 18, fontWeight: 700, color: C.dim }}>kg</span>
+          </div>
+          <button type="button" data-weight-plus className="b3d" onClick={() => step(0.1)} aria-label={`${T("more")} 0.1 kg`} style={sb}>+</button>
+        </div>
+        {err && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", textAlign: "center", marginTop: 8 }}>{err}</div>}
+        <button type="button" data-weight-save onClick={save} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 16 }}>{T("wtSave")}</button>
+        {rows.length > 0 && <div data-weight-list style={{ marginTop: 20 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: C.dim, marginBottom: 4 }}>{T("wtDots")}</div>
+          {rows.map(p => <div key={p.d} data-weight-row={p.d} style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44, borderTop: `1px solid ${C.line}` }}>
+            <span style={{ flex: 1, fontSize: 14, color: C.chalk, minWidth: 0 }}>{capFirst(fmtDate(p.d, true))}{p.hc && <span style={{ display: "block", fontSize: 12, color: C.dim }}>Health Connect</span>}</span>
+            <span style={{ fontFamily: DISPLAY, fontSize: 20, fontWeight: 800, color: C.chalk }}>{fmtW(p.kg)}</span>
+            {!p.hc && list.length > 1 ? <button type="button" data-weight-del={p.d} onClick={() => { sfxTap(); setKcal(delWeight(kcal, p.d, Date.now())); }} aria-label={T("kcDelete")} style={{ ...btnBase, width: 40, height: 40, padding: 0, background: "transparent", color: C.dim, display: "inline-flex", alignItems: "center", justifyContent: "center" }}><Ico n="trash" size={16} /></button> : <span style={{ width: 40, flexShrink: 0 }} />}
+          </div>)}
+        </div>}
+      </div>
+    </Sheet>
   );
 }
 // The day's ring with "how is the target calculated?" under it; it keeps its own open state (1.5.6).
@@ -7682,7 +7780,7 @@ const strHash = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { 
 function cloudBackupJson(history, profile, settings, kcal) {
   let k = kcal ? { ...kcal } : null;
   if (k) {
-    ["steps", "food", "foodItems", "healthOn"].forEach(x => delete k[x]);
+    ["steps", "food", "foodItems", "healthOn", "wlogHc"].forEach(x => delete k[x]);
     if (k.wSrc === "hc") { delete k.weight; delete k.wTs; delete k.wSrc; }
     if (k.hSrc === "hc") { delete k.height; delete k.hTs; delete k.hSrc; }
   }
@@ -12647,6 +12745,7 @@ function tourSteps(ch, x) {
     s('[data-kc-tab="1"]', 6, { tap: true, opt: true, wait: 400, t: tt(6, "kcTabCal") }),
     s("[data-kc-cal]", 7, { opt: true, wait: 800 }),
     s('[data-kc-tab="2"]', 8, { tap: true, opt: true, wait: 400, t: tt(8, "kcTabMe") }),
+    s("[data-weight]", 9, { opt: true, wait: 800, t: T("tourWeight") }), // 1.11.0
     s("[data-kcsettings]", 9, { opt: true, wait: 800 }),
     { done: true, t: X[10], prep: async () => { await tourTab("kc", 0); } },
   ];
@@ -14670,8 +14769,8 @@ function AppMain() {
     const t = setTimeout(() => setTourAsk(true), 900);
     return () => clearTimeout(t);
   }, [tourAskDue, tourAsk, tourRun, newsOpen, onboard, profLoaded, session, sessionOpen]);
-  // 1.11.0: 3 = Workout (the moving figure)
-  const TOUR_111 = [3];
+  // 1.11.0: 3 = Workout (the moving figure), 6 = Calories (body weight)
+  const TOUR_111 = [3, 6];
   // One-time marks: a chapter whose screen changed shows once more to people who already saw it (on their next visit
   // to that screen): 10 = Workout plans (1.9.3), 5 = History and 9 = Shop (1.10.0). One effect, so the marks never race.
   useEffect(() => {

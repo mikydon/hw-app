@@ -1,5 +1,6 @@
 import { mergeShop } from "./economy.js";
 import { mergePlans } from "./plans.js";
+import { mergeWlog, fixNow } from "./weight.js";
 // Web ↔ phone sync (1.7.0, Michael: "merge, not only backup"). Every device signed in to the same account keeps its
 // data in the account's cloud backup (backups/{uid}); when another device changes it, this one merges it in, and the
 // result goes back up. Merging never loses a workout:
@@ -17,7 +18,7 @@ export const SYNC_SETTINGS = ["theme", "look", "accent", "exOff", "aiCopy", "men
 const PROFILE_LISTS = ["freezeDays", "bdays", "bdayGifts", "tourDone"]; // tourDone: chapters of the guide (1.7.6)
 const PROFILE_MAPS = ["skips"];
 // Calorie data that never leaves the phone (Health Connect) or is a per-device choice.
-const KCAL_DEVICE = ["steps", "food", "foodItems", "healthOn", "healthFood", "foodMode", "hcBest"];
+const KCAL_DEVICE = ["steps", "food", "foodItems", "healthOn", "healthFood", "foodMode", "hcBest", "wlogHc"];
 
 // JSON with sorted keys: the same data always gives the same text.
 export function stable(v) {
@@ -146,8 +147,9 @@ export function mergeKcal(lk, rk, ml, mr, kdel, first) {
     if (lk[v] && (lt >= rt || !rk[v])) { shared[v] = lk[v]; if (lk[ts] !== undefined) shared[ts] = lk[ts]; if (lk[src] !== undefined) shared[src] = lk[src]; }
     else if (rk[v]) { shared[v] = rk[v]; if (rk[ts] !== undefined) shared[ts] = rk[ts]; if (rk[src] !== undefined) shared[src] = rk[src]; }
   });
+  const wl = mergeWlog(lk.wlog, rk.wlog); if (wl) shared.wlog = wl; // 1.11.0: weigh-ins, day by day
   const device = pickKeys(lk, KCAL_DEVICE);
-  return { ...shared, ...device, log: mergeLog(lk.log, rk.log, kdel) };
+  return fixNow({ ...shared, ...device, log: mergeLog(lk.log, rk.log, kdel) });
 }
 
 const maxMap = (a, b) => { const o = { ...(a || {}) }; Object.entries(b || {}).forEach(([k, v]) => { if (!(o[k] >= v)) o[k] = v; }); return o; };

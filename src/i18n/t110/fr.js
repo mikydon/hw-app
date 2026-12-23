@@ -261,6 +261,7 @@ export default {
   },
   news1_11: [
     ["Des figures qui bougent", "Les exercices étaient deux ou trois images fixes, seulement dans les explications.", "Le personnage bouge au bon tempo : dans les explications, pendant la série et pendant le repos pour l'exercice suivant. Touche-le pour tout voir."],
+    ["Poids", "Tu pouvais choisir de perdre, garder ou prendre du poids, mais pas voir si ça marchait.", "Note ton poids dans Calories → Données : un graphique avec la tendance, ton rythme des 4 dernières semaines à côté de l'objectif, et l'objectif de calories suit ton dernier poids."],
   ],
   news1_10_2: [
     "Plus rapide : les écrans s'ouvrent plus vite, surtout sur les anciens téléphones (Profil et Boutique s'ouvrent environ deux fois plus vite).",

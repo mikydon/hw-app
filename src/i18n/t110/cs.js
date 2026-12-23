@@ -261,6 +261,7 @@ export default {
   },
   news1_11: [
     ["Postavičky se hýbou", "Cviky byly dva či tři nehybné obrázky, a to jen v návodu.", "Postavička cvičí ve správném tempu: v návodu, přímo při cvičení i během pauzy, kde ukáže další cvik. Ťuknutím na ni otevřeš celý návod."],
+    ["Hmotnost", "Šlo nastavit cíl zhubnout, udržet nebo přibrat, ale nebylo vidět, jestli to funguje.", "Zapisuj si hmotnost v Kalorie → Údaje: graf s trendem, tvoje tempo za poslední 4 týdny vedle cíle a cíl kalorií se řídí nejnovější hmotností."],
   ],
   news1_10_2: [
     "Rychlejší: obrazovky se otevírají rychleji, nejvíc na starších mobilech (Profil a Obchod se otevřou asi dvakrát rychleji).",
