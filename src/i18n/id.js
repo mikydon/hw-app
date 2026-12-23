@@ -899,6 +899,9 @@ const L = {
     diff_hard: "lebih berat",
 
     howTo: "Cara melakukan",
+    gmGearT: "Alat pada kartu",
+    gmGearD: "Alat dari Paket alat tetap di dua kartu dekmu sampai permainan selesai. Satu kartu hanya memuat satu alat; yang baru menggantikan yang lama.",
+    gmSafe: "Palang pengaman menyelamatkanmu",
     coolShort: "Opsional, sekitar 2 mnt.",
     achFar: "Belum dimulai",
     mwT: "Set per otot",

@@ -899,6 +899,9 @@ const L = {
     diff_hard: "nehezebb",
 
     howTo: "Így csináld",
+    gmGearT: "Eszközök a lapokon",
+    gmGearD: "Az Eszközcsomagból kapott eszköz a játék végéig a paklid két lapján marad. Egy lapon egy eszköz fér el, az új lecseréli a régit.",
+    gmSafe: "A biztonsági rudak megmentettek",
     coolShort: "Nem kötelező, kb. 2 perc.",
     achFar: "Még el sem kezdett",
     mwT: "Sorozat izmonként",

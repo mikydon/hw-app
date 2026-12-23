@@ -233,7 +233,7 @@ console.log("1.8.2: more jokers, vouchers and packs; easier targets; saved games
   const bad = [...moves.slice(0, 20), { t: "buy", i: 99 }, ...moves.slice(20)];
   const k = G.replayKeep(opts, bad);
   ok(k.n === 20 && (k.st.phase === "blind" || k.st.phase === "shop"), `replayKeep stops before a move that no longer fits (${k.n})`);
-  ok(G.VOUCHER_IDS.length === 19 && Object.keys(G.PACKS).length === 5, "19 vouchers (16 + 3 new in 1.10.0), 5 packs");
+  ok(G.VOUCHER_IDS.length === 19 && Object.keys(G.PACKS).length === 6, "19 vouchers (16 + 3 new in 1.10.0), 6 packs (1.11.0: gear)");
 }
 const weak = wr(3, { push: -1, pull: -1, legs: -1, core: -1 }), strong = wr(10, { push: 6, pull: 6, legs: 6, core: 6 });
 console.log(`   run: blinds cleared on average: weak bot, no training ${weak.toFixed(1)}; strong bot, Emerald ${strong.toFixed(1)} (of 24)`);

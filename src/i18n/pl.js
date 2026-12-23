@@ -899,6 +899,9 @@ const L = {
     diff_hard: "trudniejsze",
 
     howTo: "Jak to robić",
+    gmGearT: "Sprzęt na kartach",
+    gmGearD: "Sprzęt z Paczki sprzętu zostaje na dwóch kartach talii do końca gry. Karta mieści jedną rzecz, nowa zastępuje starą.",
+    gmSafe: "Uratowała cię asekuracja",
     coolShort: "Opcjonalnie, ok. 2 min.",
     achFar: "Jeszcze nierozpoczęte",
     mwT: "Serie na mięsień",

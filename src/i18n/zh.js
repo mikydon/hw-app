@@ -899,6 +899,9 @@ const L = {
     diff_hard: "更难",
 
     howTo: "怎么做",
+    gmGearT: "牌上的器材",
+    gmGearD: "器材包里的器材会留在牌组的两张牌上，直到本局结束。每张牌只能装一件，新的会替换旧的。",
+    gmSafe: "安全杠救了你",
     coolShort: "可选，约2分钟。",
     achFar: "尚未开始",
     mwT: "每块肌肉的组数",

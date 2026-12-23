@@ -1276,6 +1276,9 @@ const en = {
     diff_hard: "harder",
 
     howTo: "How to",
+    gmGearT: "Gear on cards",
+    gmGearD: "Gear from an Equipment pack stays on two cards of your deck for the rest of the game. A card can hold one piece; a new one replaces it.",
+    gmSafe: "Safety bars saved you",
     coolShort: "Optional, about 2 min.",
     achFar: "Not started yet",
     mwT: "Sets per muscle",
@@ -1888,7 +1891,7 @@ const en = {
     stake: [["Warm-up","Normal rules."],["Tempo","The small blind pays nothing."],["Heavy","Scores × 1.25."],["All out","One discard fewer."],["Beast mode","Scores × 1.5 and one card fewer in hand."]],
     h: ["High card","Pair","Two pair","Circuit","Three of a kind","Straight","Flush","Full house","Four of a kind","Straight flush"],
     hd: ["No hand: only your highest card scores.", "Two cards of the same value.", "Two different pairs.", "One card of each type: Push, Pull, Legs and Core, like a full-body workout. Muscle Deck's own hand.", "Three cards of the same value.", "Five values in a row (A-2-3-4-5 counts too), any types.", "Five cards of the same type.", "Three of one value and two of another.", "Four cards of the same value.", "Five in a row, all of the same type."],
-    pk: {"jpack": ["Joker pack", "Open it and choose 1 of 3 jokers (sometimes a rare or legendary one)."], "dpack": ["Drill pack", "Open it and choose 1 of 3 hands to level up."], "jmega": ["Big joker pack", "Open it and choose 1 of 5 jokers."], "dmega": ["Big drill pack", "Open it and choose 1 of 5 hands to level up."], "rpack": ["Rare joker pack", "Open it and choose 1 of 2 jokers, always rare or legendary."]},
+    pk: {"gpack": ["Equipment pack", "Open it and choose 1 of 3: gear for two cards, for the rest of the game."], "jpack": ["Joker pack", "Open it and choose 1 of 3 jokers (sometimes a rare or legendary one)."], "dpack": ["Drill pack", "Open it and choose 1 of 3 hands to level up."], "jmega": ["Big joker pack", "Open it and choose 1 of 5 jokers."], "dmega": ["Big drill pack", "Open it and choose 1 of 5 hands to level up."], "rpack": ["Rare joker pack", "Open it and choose 1 of 2 jokers, always rare or legendary."]},
     v: {"membership": ["Gym membership", "+1 joker slot."], "extraset": ["Extra set", "+1 hand in every blind."], "resttimer": ["Rest timer", "+1 discard in every blind."], "discount": ["Member discount", "Jokers, drills and packs cost 25 % less."], "bigbag": ["Bigger gym bag", "+1 card in your hand."], "savings": ["Savings plan", "Interest can go $5 higher."], "restock": ["Restock", "The shop offers 3 jokers instead of 2."], "scout": ["Scout", "Rerolls cost $2 less."], "packplus": ["Bigger packs", "Every pack shows 1 more choice."], "rarehunt": ["Talent scout", "Rare and legendary jokers show up more often."], "drillmaster": ["Drill master", "Drills and drill packs level a hand up twice."], "sponsorv": ["Sponsorship deal", "+$2 after every blind."], "shelf": ["Second shelf", "The shop offers 2 packs instead of 1."], "bossscout": ["Boss scouting", "Boss blinds need 25 % less."], "routine": ["Morning routine", "+10 multiplier on the first hand of every blind."], "deload": ["Deload week", "Every blind needs 15 % less."], "headstart": ["Head start", "Every blind starts with 10 % of its target already scored."], "pocket": ["Deep pockets", "Selling a joker pays $2 more."], "secondwind": ["One more rep", "Once per ante: when you run out of hands, you get one more."]},
     j: {
       joker: ["Joker","+4 multiplier."],
@@ -1971,6 +1974,15 @@ const en = {
       dropset: ["Drop set","× 0.5 multiplier more for every discard you used in this blind."],
       investor: ["Investor","× 0.1 multiplier more for every $5 you have (up to × 2.5)."],
       minimal: ["Minimalist","× 0.5 multiplier more for every empty joker slot."],
+      perfect10: ["Perfect ten", "Each scored 10: +30 chips and $1."],
+      rhythm: ["Same again", "+12 multiplier when you play the same hand as last time."],
+      safety: ["Safety bars", "Out of hands with at least 60 % of the target? The blind is beaten. Then this joker breaks."],
+      rack: ["Equipment rack", "+5 multiplier for each scored card with gear."],
+      confusion: ["Muscle confusion", "× 1.5 multiplier for a hand you haven't played in this blind yet."],
+      memory: ["Muscle memory", "Each scored card gains +6 chips for the rest of the game."],
+      loaded: ["Home gym", "× 0.1 multiplier more for every card with gear in your deck."],
+      mirror: ["Mirror", "Your first joker scores twice."],
+      trainer: ["Personal trainer", "Gear works twice."],
     },
     perk: {
       streak: ["Streak fire","+1 multiplier on every hand for each 7 days of your streak (up to +10).","Reach a 7-workout streak."],
@@ -1993,6 +2005,15 @@ const en = {
       small: ["Small gym","One card fewer in your hand in this blind."],
       tax: ["Entry fee","Every hand you play in this blind costs $1."],
       noface: ["No heavy plates","J, Q and K score nothing."],
+      repeat: ["Plateau", "A hand type you already played in this blind scores half."],
+      slowstart: ["Cold start", "Your first hand scores half."],
+    },
+    gear: {
+      plate: ["Weight plate", "+30 chips when the card scores."],
+      band: ["Resistance band", "+5 multiplier when the card scores."],
+      chalk: ["Chalk", "$1 when the card scores."],
+      belt: ["Lifting belt", "× 1.4 multiplier when the card scores."],
+      timer: ["Timer", "The card counts twice."],
     },
     rules: [
       "The deck has 52 cards. The four suits are the four types of exercise: ▲ push, ▼ pull, ● legs and ◆ core. Values go from 2 to 10, then J, Q, K and A; face cards show your best exercise of that type.",
@@ -2011,6 +2032,7 @@ const en = {
     ["Progress", "A chart that started at 0, so it looked flat, and names to swipe sideways.", "The line uses the whole height, and every exercise is a row with its own small line and change since the start. Tap one to see it big."],
     ["Badges and ranks", "Half of a card was painted in the next level's colour, small dots showed the levels, and all badges were one very long list.", "A quiet card with a level track: a piece for every level in its colour, and the next one fills up. Badges you haven't started are small tiles at the bottom."],
     ["Home: today", "Today's workout, \"I can't train today\" and \"Only 5 minutes\" were three boxes in three styles. \"Only 5 minutes\" always started day A, B or C, even with your own plan.", "Today's workout stands out, the two other options are small buttons side by side. With your own plan, 5 minutes means one set of its first 4 exercises."],
+    ["Muscle Deck: gear on cards", "The deck stayed the same for the whole Run; only jokers and hands got better.", "Equipment packs put gear on your cards: a weight plate, a band, chalk, a belt or a timer. Plus 9 new jokers and 2 new boss blinds. Ranked stays the same for everyone."],
   ],
   news1_10_2: [
     "Faster: screens open faster, most of all on older phones (Profile and Shop open about twice as fast).",

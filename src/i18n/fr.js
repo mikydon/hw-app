@@ -899,6 +899,9 @@ const L = {
     diff_hard: "plus difficile",
 
     howTo: "Comment faire",
+    gmGearT: "Matériel sur les cartes",
+    gmGearD: "Le matériel d'un Pack de matériel reste sur deux cartes de ton paquet jusqu'à la fin de la partie. Une carte porte un seul objet ; un nouveau remplace l'ancien.",
+    gmSafe: "Sauvetage par les barres de sécurité",
     coolShort: "Facultatif, environ 2 min.",
     achFar: "Pas encore commencés",
     mwT: "Séries par muscle",

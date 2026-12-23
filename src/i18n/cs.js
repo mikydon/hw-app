@@ -899,6 +899,9 @@ const L = {
     diff_hard: "náročnější",
 
     howTo: "Jak na to",
+    gmGearT: "Vybavení na kartách",
+    gmGearD: "Vybavení z Balíčku vybavení zůstane na dvou kartách tvého balíčku do konce hry. Karta unese jednu věc, nová nahradí starou.",
+    gmSafe: "Zachránily tě bezpečnostní tyče",
     coolShort: "Dobrovolné, asi 2 min.",
     achFar: "Ještě nezačaté",
     mwT: "Série na sval",

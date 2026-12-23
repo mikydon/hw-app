@@ -899,6 +899,9 @@ const L = {
     diff_hard: "schwerer",
 
     howTo: "Anleitung",
+    gmGearT: "Ausrüstung auf Karten",
+    gmGearD: "Ausrüstung aus einem Ausrüstungs-Pack bleibt bis zum Ende des Spiels auf zwei Karten deines Decks. Eine Karte trägt ein Teil, ein neues ersetzt das alte.",
+    gmSafe: "Die Sicherheitsablagen haben dich gerettet",
     coolShort: "Freiwillig, etwa 2 Min.",
     achFar: "Noch nicht begonnen",
     mwT: "Sätze pro Muskel",

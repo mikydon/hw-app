@@ -2788,6 +2788,11 @@ const ICONS = {
   moneybag: '<path d="M9 3.5h6l-1.5 3h-3z"/><path d="M10.5 6.5C6.5 8.5 4.5 12 4.5 15a5.5 5.5 0 0 0 5.5 5.5h4a5.5 5.5 0 0 0 5.5-5.5c0-3-2-6.5-6-8.5"/><path d="M10.6 11.2v7M10.6 14.7l3.4-3.5M10.6 14.7l3.4 3.5"/>',
   battery: '<rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M21.5 10.5v3M6 10v4M9.5 10v4M13 10v4"/>',
   metronome: '<path d="M6 21h12L14.5 3.5h-5z"/><path d="M12 15.5l5-8.5M8.2 17.5h7.6"/>',
+  disc: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.6"/><path d="M12 6.2v.01M12 17.8v.01M6.2 12h.01M17.8 12h.01"/>',
+  bandLoop: '<path d="M7 5c-5 0-5 14 0 14 4 0 6-14 10-14 5 0 5 14 0 14-4 0-6-14-10-14z"/>',
+  beltIco: '<path d="M2 9h6M2 15h6M16 9h6M16 15h6"/><rect x="8" y="7" width="8" height="10" rx="2"/><path d="M12 12h6"/>',
+  shuffle: '<path d="M3 7h3c5 0 6 10 11 10h4M3 17h3c1.7 0 2.9-1.1 4-2.6M13.6 9.2C14.600 7.9 15.700 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+  brain: '<path d="M12 5a3 3 0 0 0-5.600-1A3.200 3.200 0 0 0 4 9a3.500 3.500 0 0 0 0 6 3.200 3.200 0 0 0 3.500 4.600A2.800 2.800 0 0 0 12 18zM12 5a3 3 0 0 1 5.600-1A3.200 3.200 0 0 1 20 9a3.500 3.500 0 0 1 0 6 3.200 3.200 0 0 1-3.500 4.600A2.800 2.800 0 0 1 12 18z"/>',
   link: '<circle cx="8.5" cy="12" r="5"/><circle cx="15.5" cy="12" r="5"/>',
   barbell: '<path d="M2.5 12h19M5 8v8M8 6v12M16 6v12M19 8v8"/>',
   feather: '<path d="M19.5 4.5c-6 0-12.5 4-12.5 11.5v1.5h1.5c7.5 0 11-6.5 11-13z"/><path d="M4.5 19.5 14 10"/>',
@@ -10484,7 +10489,7 @@ const trainedToday = history => history.some(e => e.date === dateKey() && !e.man
 const STAKE_COL = ["#8fd3ff", "#3ddc84", "#ffd23f", "#ff8a3d", "#ff4d5e"];
 const stakeXp = k => 1 + 0.5 * k; // +50 % game XP per stake
 const SUIT_COL = { push: "#ff6b5b", pull: "#3d9bff", legs: "#21b36b", core: "#9a5cff" };
-const JOKER_ICON = { middle: "scale", splitday: "grid4", form: "check", recycle: "bowl", isolation: "card1", resale: "tag", tripod: "cards3", twoplates: "plate", finisher: "flag", cardio: "runner", grinder: "gear", paycheck: "moneybag", streak: "flame", superset: "link", ladder: "ladder", dropset: "trendDown", investor: "trend", minimal: "feather", joker: "jcard", pairs: "duo", threes: "cards3", straights: "ladder", flushes: "bicep", chips: "pig", circuit: "orbit", warmup: "flame", faces: "crown", aces: "star", lastround: "hourglass", even: "scale", odd: "oddone", momentum: "rocket", bank: "coins", five: "hand", fullbody: "body", ironcore: "kettle", rest: "zz", short: "scissors", spotter: "eye", coupon: "ticket", fresh: "sprout", slate: "eraser", bighand: "cardPlus", compound: "percent", solo: "card1", wind: "wind", specialist: "target", overload: "dumbbell", double: "cards2x", pr: "trophy", hof: "temple", coach: "megaphone", reps: "repeat", tempo: "metronome", buddy: "link", heavy: "barbell", light: "feather", stride: "steps", pump: "heart", station: "pin", patience: "clock", tips: "kcoin", captain: "armband", vblock: "bars", pace: "gauge", sponsor: "rosette", gold: "medal", burner: "burst", fullx: "house", quads: "grid4", twin: "gemini", team: "team", ironpush: "pushup", ironpull: "pullup", ironlegs: "squat", goat: "laurel" };
+const JOKER_ICON = { perfect10: "medal", rhythm: "repeat", safety: "shield", rack: "shelf", confusion: "shuffle", memory: "brain", loaded: "backpack", mirror: "duo", trainer: "whistle", middle: "scale", splitday: "grid4", form: "check", recycle: "bowl", isolation: "card1", resale: "tag", tripod: "cards3", twoplates: "plate", finisher: "flag", cardio: "runner", grinder: "gear", paycheck: "moneybag", streak: "flame", superset: "link", ladder: "ladder", dropset: "trendDown", investor: "trend", minimal: "feather", joker: "jcard", pairs: "duo", threes: "cards3", straights: "ladder", flushes: "bicep", chips: "pig", circuit: "orbit", warmup: "flame", faces: "crown", aces: "star", lastround: "hourglass", even: "scale", odd: "oddone", momentum: "rocket", bank: "coins", five: "hand", fullbody: "body", ironcore: "kettle", rest: "zz", short: "scissors", spotter: "eye", coupon: "ticket", fresh: "sprout", slate: "eraser", bighand: "cardPlus", compound: "percent", solo: "card1", wind: "wind", specialist: "target", overload: "dumbbell", double: "cards2x", pr: "trophy", hof: "temple", coach: "megaphone", reps: "repeat", tempo: "metronome", buddy: "link", heavy: "barbell", light: "feather", stride: "steps", pump: "heart", station: "pin", patience: "clock", tips: "kcoin", captain: "armband", vblock: "bars", pace: "gauge", sponsor: "rosette", gold: "medal", burner: "burst", fullx: "house", quads: "grid4", twin: "gemini", team: "team", ironpush: "pushup", ironpull: "pullup", ironlegs: "squat", goat: "laurel" };
 // Kapoke = Muscle Deck's money (Michael, Oct 25: "a special sign made only of K"; the name stays the same in every
 // language, like Muscle Deck). In the game texts "$" stands for it; withK() draws the sign in its place.
 const COIN = "Kapoke";
@@ -10500,7 +10505,14 @@ const withK = str => { const parts = String(str).split("$"); return parts.length
 // joker rarity colours: common, uncommon, rare, legendary (gold, with the foil shine)
 const RAR_COL = () => [C.sky, C.mint, "#ff7ad9", "#ffb02e"];
 const VOUCHER_ICON = { membership: "idcard", extraset: "plusCircle", resttimer: "timer", discount: "tag", bigbag: "backpack", savings: "jar", restock: "cart", scout: "binoc", packplus: "boxPlus", rarehunt: "searchStar", drillmaster: "whistle", sponsorv: "contract", shelf: "shelf", bossscout: "shield", routine: "sunrise", deload: "trendDown", headstart: "rocket", pocket: "coins", secondwind: "repeat" };
-const PACK_ICON = { jpack: "gift", dpack: "box", jmega: "cards", dmega: "blocks", rpack: "giftStar" };
+const PACK_ICON = { jpack: "gift", dpack: "box", jmega: "cards", dmega: "blocks", rpack: "giftStar", gpack: "backpack" };
+// 1.11.0: gear on cards (GM.GEAR): icon + colour; names and texts in gm.gear of the locale
+const GEAR_LOOK = { plate: ["disc", "#5aa9ff"], band: ["bandLoop", "#ff6b9d"], chalk: ["moneybag", "#2fbf8a"], belt: ["beltIco", "#e0912f"], timer: ["timer", "#a97bff"] };
+const gearTxt = g => ((L.gm || {}).gear || {})[g] || [g, ""];
+function GearMark({ g, size = 20 }) {
+  const [ic, col] = GEAR_LOOK[g] || ["gear", "#888"];
+  return <span aria-hidden="true" data-gear-mark={g} style={{ display: "flex", alignItems: "center", justifyContent: "center", width: size, height: size, borderRadius: 99, background: col, color: "#fff", boxShadow: "0 1px 4px rgba(0,0,0,.45), inset 0 0 0 1.5px rgba(255,255,255,.55)" }}><Ico n={ic} size={Math.round(size * 0.66)} color="#fff" sw={2.6} /></span>;
+}
 const PERK_ICON = { streak: "flame", volume: "moneybag", warmup: "runner", endurance: "battery", allround: "blocks", obsidian: "volcano", veteran: "medal", iron: "calCheck" };
 const gameLoad = () => { try { return JSON.parse(localStorage.getItem(GAME_KEY) || "null"); } catch (_) { return null; } };
 const gameSave = g => { try { if (g) localStorage.setItem(GAME_KEY, JSON.stringify(g)); else localStorage.removeItem(GAME_KEY); } catch (_) {} };
@@ -10536,7 +10548,7 @@ const CARD_SK = {
 const skinOf = sk => { const S = CARD_SK[sk === undefined ? CARD_SKIN : sk] || null; return S && LIGHT && S.lbg ? { ...S, bg: S.lbg } : S; };
 // out = selected but not part of the hand (it adds nothing); still = a small picture in a guide or a breakdown
 // sk = a card style id (undefined = the one you wear, null = the classic card)
-function PlayCard({ c, sel, onClick, w = 64, bests, dead, pop, i = 0, deal, out, still, glow, sk }) {
+function PlayCard({ c, sel, onClick, w = 64, bests, dead, pop, i = 0, deal, out, still, glow, sk, gear }) {
   const s = GM.suitOf(c), v = GM.valueOf(c), col = SUIT_COL[s], face = v >= 11 && v <= 13, S = skinOf(sk);
   const edge = S ? (S.edge === "neon" ? col : S.edge) : "rgba(0,0,0,.18)";
   const lift = S && S.edge === "neon" ? `, 0 0 10px ${col}88, inset 0 0 8px ${col}55` : S && S.glow ? `, 0 0 10px ${S.glow}55` : "";
@@ -10544,7 +10556,7 @@ function PlayCard({ c, sel, onClick, w = 64, bests, dead, pop, i = 0, deal, out,
   const Tag = still ? "span" : "button";
   return (
     <Tag type={still ? undefined : "button"} data-card={still ? undefined : c} data-mini={still ? c : undefined} data-out={out ? 1 : undefined} data-glow={glow ? 1 : undefined} data-keep-color="" data-sel={still ? undefined : sel ? 1 : 0} onClick={onClick} className={(deal ? "gmDeal " : "") + (pop ? "gmPop" : "") + (glow ? " gmGlowCard" : "")} aria-pressed={still ? undefined : !!sel}
-      aria-label={`${cardVal(c)} ${T("grp_" + s)}${ex ? " · " + EX[ex].name : ""}`} role={still ? "img" : undefined}
+      aria-label={`${cardVal(c)} ${T("grp_" + s)}${ex ? " · " + EX[ex].name : ""}${gear ? " · " + gearTxt(gear)[0] : ""}`} data-gear={gear || undefined} role={still ? "img" : undefined}
       style={{ ...btnBase, display: still ? "inline-block" : undefined, verticalAlign: "middle", position: "relative", width: w, height: Math.round(w * 1.4), flexShrink: 0, padding: 0, borderRadius: Math.round(w * 0.14), background: dead ? "#c9c3b5" : S ? S.bg : "#f7f3ea", backgroundSize: S && S.holo ? "300% 300%" : undefined, color: col, border: `2px solid ${sel ? C.signal : edge}`, boxShadow: (sel ? `0 0 0 2px ${C.signal}, 0 10px 22px rgba(0,0,0,.45)` : "0 4px 12px rgba(0,0,0,.35)") + lift, transform: sel ? "translateY(-14px)" : "none", transition: `transform ${MO.t1} ${MO.ease}, box-shadow ${MO.t1}`, overflow: "hidden", "--dl": `${i * 45}ms`, opacity: dead ? 0.7 : out ? 0.45 : 1, filter: out ? "saturate(.35)" : undefined }}>
       <span style={{ position: "absolute", left: 5, top: 3, fontFamily: DISPLAY, fontSize: Math.round(w * 0.3), fontWeight: 900, lineHeight: 1 }}>{cardVal(c)}</span>
       <span style={{ position: "absolute", left: 6, top: Math.round(w * 0.36) }}><SuitIcon s={s} size={Math.round(w * 0.17)} /></span>
@@ -10553,6 +10565,7 @@ function PlayCard({ c, sel, onClick, w = 64, bests, dead, pop, i = 0, deal, out,
           ? <span style={{ fontSize: Math.max(8, Math.round(w * 0.135)), fontWeight: 800, color: S && !dead ? S.fg : "#2a2a35", lineHeight: 1.1, textAlign: "center", display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "anywhere" }}>{EX[ex].name}</span>
           : <SuitIcon s={s} size={Math.round(w * 0.42)} />}
       </span>
+      {gear && GEAR_LOOK[gear] && <><span aria-hidden="true" style={{ position: "absolute", inset: 0, borderRadius: Math.round(w * 0.11), boxShadow: `inset 0 0 0 ${w > 45 ? 3 : 2}px ${GEAR_LOOK[gear][1]}` }} /><span style={{ position: "absolute", left: Math.round(w * 0.07), bottom: Math.round(w * 0.07) }}><GearMark g={gear} size={Math.max(12, Math.round(w * 0.3))} /></span></>}
       {S && S.shine && !dead && <span aria-hidden="true" className={"cdShine" + (S.holo ? " cdHolo" : "")} />}
       {dead && <span aria-hidden="true" style={{ position: "absolute", inset: 0, background: "repeating-linear-gradient(45deg, rgba(0,0,0,.18) 0 4px, transparent 4px 9px)" }} />}
     </Tag>
@@ -10572,7 +10585,9 @@ function ScoreWhy({ g, cards, bests, onClose }) {
     if (st.mult) mult += st.mult;
     if (st.x) mult = Math.round(mult * st.x * 100) / 100;
     const plus = [st.chips ? `+${st.chips}` : "", st.mult ? `+${st.mult} ${T("gmMultShort")}` : "", st.x ? `× ${st.x} ${T("gmMultShort")} (${fmtM(before)} → ${fmtM(mult)})` : ""].filter(Boolean).join(" ");
-    if (st.dead) rows.push({ k: "dead", c: st.c, name: `${cardVal(st.c)} ${T("grp_" + GM.suitOf(st.c))}`, d: T("gmWhyDead"), plus: "+0" });
+    if (st.g) rows.push({ k: "g", c: st.c, g: st.g, name: gearTxt(st.g)[0], d: withK(gearTxt(st.g)[1]), plus: st.d ? <>+<KSign />{st.d}</> : plus });
+    else if (st.b) rows.push({ k: "b", name: L.gm.boss[st.b][0], d: L.gm.boss[st.b][1], plus });
+    else if (st.dead) rows.push({ k: "dead", c: st.c, name: `${cardVal(st.c)} ${T("grp_" + GM.suitOf(st.c))}`, d: T("gmWhyDead"), plus: "+0" });
     else if (st.j) rows.push({ k: "j", c: st.c, j: st.j, name: jName(st.j), d: withK(jDesc(st.j)), plus });
     else if (st.p) rows.push({ k: "p", p: st.p, name: L.gm.perk[st.p][0], d: L.gm.perk[st.p][1], plus });
     else if (st.v) rows.push({ k: "v", v: st.v, name: ((L.gm.v || {})[st.v] || [st.v])[0], d: withK(((L.gm.v || {})[st.v] || ["", ""])[1]), plus });
@@ -10587,7 +10602,8 @@ function ScoreWhy({ g, cards, bests, onClose }) {
         {rows.map((r, i) => (
           <div key={i} data-why-row={r.k} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 12, background: SOFT() }}>
             <span style={{ width: 34, flexShrink: 0, display: "flex", justifyContent: "center" }}>
-              {r.c !== undefined && r.k !== "j" ? <PlayCard c={r.c} w={30} still bests={bests} dead={r.k === "dead"} />
+              {r.k === "g" ? <GearMark g={r.g} size={26} /> : r.k === "b" ? <Ico n="shield" size={22} color="#ff9a9a" />
+                : r.c !== undefined && r.k !== "j" ? <PlayCard c={r.c} w={30} still bests={bests} dead={r.k === "dead"} gear={(g.gear || {})[r.c]} />
                 : r.k === "j" ? <span aria-hidden="true" style={{ display: "flex" }}><JkIco id={r.j} size={22} /></span>
                 : r.k === "p" ? <span aria-hidden="true" style={{ display: "flex" }}><Ico n={PERK_ICON[r.p]} size={22} color={C.signal} /></span>
                 : r.k === "v" ? <span aria-hidden="true" style={{ display: "flex" }}><Ico n={VOUCHER_ICON[r.v] || "ticket"} size={22} color="#ffb02e" /></span>
@@ -10647,7 +10663,7 @@ function JokerCard({ id, w = 62, onClick, glow, sellP, still, pop, dim }) {
 }
 // your jokers in a row, with the empty slots drawn as dashed places (so "full" is plain to see)
 // what a scoring step adds, as a short floating label: +12 (chips), +4 (multiplier), ×2
-const hitTxt = h => (h.x ? `×${fmtM(h.x)}` : h.mult ? `+${fmtM(h.mult)}` : h.chips ? `+${h.chips}` : "");
+const hitTxt = h => (h.d && !h.chips ? <>+<KSign />{h.d}</> : h.x ? `×${fmtM(h.x)}` : h.mult ? `+${fmtM(h.mult)}` : h.chips ? `+${h.chips}` : "");
 function JokerRow({ g, w = 60, onTap, hit, hitTxt: ht, hitCol, hitK, sell, label = true }) {
   const slots = GM.jokerSlots(g), empty = Math.max(0, slots - g.jokers.length);
   return (
@@ -12065,7 +12081,7 @@ function GameTab({ history, profile, setProfile, acct, onPlay }) {
           } catch (e) { setErr(T("gmErrServer")); }
           return;
         }
-        const opts = { seed: GM.newSeed(), mode: pick === "duel" ? "duel" : "run", suit: lo.suit, perk, streak: lo.streak, pool: GM.poolFor(gl.lvl), stake: stake || 0 };
+        const opts = { seed: GM.newSeed(), mode: pick === "duel" ? "duel" : "run", suit: lo.suit, perk, streak: lo.streak, pool: GM.poolFor(gl.lvl, 1), stake: stake || 0, x: 1 };
         let bot = null;
         if (pick === "duel") { const bl = Math.min(10, gl.lvl), b = GM.botLoadout(gl.lvl); bot = { lvl: bl, ...GM.resultOf(GM.botGame({ ...opts, suit: b.suit, perk: b.perk, streak: 0 }, bl).st) }; }
         onPlay({ mode: pick, opts, moves: [], bot, at: Date.now() });
@@ -12213,6 +12229,10 @@ function GameRules({ onClose, lo, onTutorial }) {
           </div>
           <p style={gP()}>{withK(T("gmG4D"))}</p>
           <p style={gP()}>{withK(T("gmG4Shop"))}</p>
+          <div data-gm-guide-gear style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            <p style={gP()}><b>{T("gmGearT")}.</b> {T("gmGearD")}</p>
+            {GM.GEAR_IDS.map((k, i) => <div key={k} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13, lineHeight: 1.4 }}><PlayCard c={i * 11 + 3} w={34} still gear={k} /><span style={{ minWidth: 0 }}><b>{gearTxt(k)[0]}</b><span style={{ display: "block", color: C.dim }}>{withK(gearTxt(k)[1])}</span></span></div>)}
+          </div>
           <p style={{ ...gP(), color: C.dim, fontSize: 13 }}>{T("gmG4Run")}</p>
         </GuideSect>
         {/* 1.10.0 (Michael, Nov 15): How to play explains Ranked too, with the same lines as the Ranked sheet */}
@@ -12278,13 +12298,13 @@ function PackOpen({ g, onMove, onSell }) {
         {g.jokers.map((j, i) => <button key={j.id} type="button" data-gm-pack-sell={i} aria-label={`${jName(j.id)}: ${T("gmSell", { n: Math.max(1, Math.floor(j.cost / 2)) }).replace("$", COIN + " ")}`} onClick={() => { sfxTap(); onSell(i); }} style={{ ...btnBase, background: "transparent", padding: 0 }}><JokerCard id={j.id} w={56} still sellP={Math.max(1, Math.floor(j.cost / 2))} /></button>)}
       </div>}
       <div style={{ display: "flex", flexDirection: "column", gap: 10, width: "min(100%, 420px)" }}>
-        {pk.opts.map((o, i) => { const r = jp ? GM.JOKERS[o].r : 0, col = jp ? RAR_COL()[r] : C.signal; return (
-          <button key={o} type="button" data-gm-pick={i} disabled={full} onClick={() => onMove({ t: "pick", i })} className={"gmFlipIn" + (jp && r === 3 ? " foil" : "")}
+        {pk.opts.map((o, i) => { const gp = pk.id === "gpack", r = jp ? GM.JOKERS[o].r : 0, col = jp ? RAR_COL()[r] : gp ? GEAR_LOOK[o.g][1] : C.signal; return (
+          <button key={gp ? o.g : o} data-gm-gear={gp ? o.g : undefined} type="button" data-gm-pick={i} disabled={full} onClick={() => onMove({ t: "pick", i })} className={"gmFlipIn" + (jp && r === 3 ? " foil" : "")}
             style={{ ...btnBase, ...card, ...tileR(), position: "relative", overflow: "hidden", display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", textAlign: "left", color: C.chalk, fontWeight: 400, border: `2px solid ${col}`, animationDelay: `${0.15 + i * 0.16}s`, opacity: full ? 0.5 : 1 }}>
-            {jp ? <span aria-hidden="true" style={{ flexShrink: 0 }}><JokerCard id={o} w={46} still /></span> : <span aria-hidden="true" style={{ width: 48, height: 48, flexShrink: 0, borderRadius: 12, background: `linear-gradient(160deg, ${col}44, ${C.panelHi})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26 }}><Ico n="dumbbell" size={26} color={col} /></span>}
+            {gp ? <span aria-hidden="true" style={{ display: "flex", flexShrink: 0 }}>{o.c.map((c, k) => <span key={c} style={{ marginLeft: k ? -12 : 0, transform: `rotate(${k ? 5 : -5}deg)` }}><PlayCard c={c} w={46} still gear={o.g} /></span>)}</span> : jp ? <span aria-hidden="true" style={{ flexShrink: 0 }}><JokerCard id={o} w={46} still /></span> : <span aria-hidden="true" style={{ width: 48, height: 48, flexShrink: 0, borderRadius: 12, background: `linear-gradient(160deg, ${col}44, ${C.panelHi})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26 }}><Ico n="dumbbell" size={26} color={col} /></span>}
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", fontWeight: 800, fontSize: 16 }}>{jp ? jName(o) : T("gmDrill", { h: handName(o) })}{jp && <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.4, textTransform: "uppercase", color: col, border: `1px solid ${col}88`, borderRadius: 99, padding: "1px 8px" }}>{T("gmRar" + r)}</span>}</span>
-              <span style={{ display: "block", fontSize: 13, color: C.dim, lineHeight: 1.35, marginTop: 2 }}>{jp ? withK(jDesc(o)) : T("gmPackLv", { hand: handName(o), c: GM.HAND_UP[o][0], m: GM.HAND_UP[o][1] })}</span>
+              <span style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", fontWeight: 800, fontSize: 16 }}>{gp ? gearTxt(o.g)[0] : jp ? jName(o) : T("gmDrill", { h: handName(o) })}{jp && <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.4, textTransform: "uppercase", color: col, border: `1px solid ${col}88`, borderRadius: 99, padding: "1px 8px" }}>{T("gmRar" + r)}</span>}</span>
+              <span style={{ display: "block", fontSize: 13, color: C.dim, lineHeight: 1.35, marginTop: 2 }}>{gp ? withK(gearTxt(o.g)[1]) : jp ? withK(jDesc(o)) : T("gmPackLv", { hand: handName(o), c: GM.HAND_UP[o][0], m: GM.HAND_UP[o][1] })}</span>
             </span>
           </button>); })}
       </div>
@@ -12328,7 +12348,7 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
   const play = () => {
     if (!sel.length || anim || (tut && !(tstep.t === "play" && tutSel()))) return;
     const cards = sel.map(i => g.hand[i]), sc = GM.scoreOf(g, cards), next = doMove({ t: "play", c: sel.slice() });
-    const steps = sc.steps.filter(s => s.c !== undefined || s.j || s.p || s.v);
+    const steps = sc.steps.filter(s => s.c !== undefined || s.j || s.p || s.v || s.b);
     setAnim({ cards, sc, i: -1, chips: GM.HAND_BASE[sc.hand][0] + GM.HAND_UP[sc.hand][0] * ((g.levels || {})[sc.hand] || 0), mult: GM.HAND_BASE[sc.hand][1] + GM.HAND_UP[sc.hand][1] * ((g.levels || {})[sc.hand] || 0) });
     setSel([]);
     // one sound for the whole count (notes on the audio clock), the numbers follow on screen
@@ -12422,7 +12442,7 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
               <>
                 <div style={{ display: "flex", gap: 6, justifyContent: "center", flexWrap: "wrap", paddingTop: 22 }}>{anim.cards.map((c, k) => { const hit = anim.hit && anim.hit.c === c && !anim.hit.j ? anim.hit : null; return (
                   <span key={c} style={{ position: "relative", display: "inline-block" }}>
-                    <PlayCard c={c} w={Math.min(60, cw)} bests={bests} pop={!!hit} out={!anim.sc.scored.includes(c)} dead={anim.sc.steps.some(s => s.c === c && s.dead)} />
+                    <PlayCard c={c} w={Math.min(60, cw)} bests={bests} gear={(g.gear || {})[c]} pop={!!hit} out={!anim.sc.scored.includes(c)} dead={anim.sc.steps.some(s => s.c === c && s.dead)} />
                     {hit && <span key={anim.i} data-gm-float className="gmFloat" style={{ position: "absolute", left: "50%", top: -6, fontFamily: DISPLAY, fontSize: 20, fontWeight: 900, whiteSpace: "nowrap", color: hit.chips ? C.sky : C.signal, textShadow: "0 2px 8px rgba(0,0,0,.6)" }}>{hitTxt(hit)}</span>}
                   </span>); })}</div>
                 <div key={"h" + anim.sc.hand} data-gm-hand-name className="gmPop" style={{ fontFamily: DISPLAY, fontSize: 32, fontWeight: 900, lineHeight: 1.05 }}>{handName(anim.sc.hand)}</div>
@@ -12445,7 +12465,7 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
           <div key={dealKey} data-gm-hand style={{ position: "relative", height: Math.round(cw * 1.4) + 52, margin: "0 auto", width: cw + step * Math.max(0, g.hand.length - 1) }}>
             {!anim && order.map((hi, k) => { const mid = (g.hand.length - 1) / 2, d = k - mid; return (
               <div key={g.hand[hi]} style={{ position: "absolute", left: k * step, bottom: 32, transform: `translateY(${Math.round(d * d * 1.4)}px) rotate(${(d * 2.4).toFixed(1)}deg)`, transformOrigin: "50% 130%" /* 1.9.0: a soft fan */ }}>
-                <PlayCard c={g.hand[hi]} w={cw} bests={bests} glow={!!(tstep && tstep.cards && tstep.cards.includes(g.hand[hi]) && !sel.includes(hi))} sel={sel.includes(hi)} out={!!preview && sel.includes(hi) && !preview.scored.includes(g.hand[hi])} onClick={() => toggle(hi)} i={k} deal dead={g.blind === 2 && g.boss === "skip_" + GM.suitOf(g.hand[hi])} />
+                <PlayCard c={g.hand[hi]} w={cw} bests={bests} gear={(g.gear || {})[g.hand[hi]]} glow={!!(tstep && tstep.cards && tstep.cards.includes(g.hand[hi]) && !sel.includes(hi))} sel={sel.includes(hi)} out={!!preview && sel.includes(hi) && !preview.scored.includes(g.hand[hi])} onClick={() => toggle(hi)} i={k} deal dead={g.blind === 2 && g.boss === "skip_" + GM.suitOf(g.hand[hi])} />
               </div>); })}
           </div>
           <div style={{ display: "flex", gap: 8, marginTop: 10, alignItems: "stretch" }}>
@@ -12600,8 +12620,10 @@ function GameShop({ g, tut, W = 412, onMove, onMoves, onTap, onSell, onHands, on
         {!tut && <button type="button" data-gm-reroll disabled={g.money < sh.rerollCost} onClick={() => onMove({ t: "reroll" })} aria-label={T("gmReroll", { n: sh.rerollCost }).replace("$", COIN + " ")}
           style={{ ...btnBase, display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 12px", borderRadius: 99, ...SUNK(), color: C.chalk, fontSize: 14, fontWeight: 900, opacity: g.money < sh.rerollCost ? 0.45 : 1 }}><Ico n="repeat" size={16} color={C.chalk} /><span style={{ color: C.signal }}><KSign />{sh.rerollCost}</span></button>}
       </div>
+      {sh.safe && <div data-gm-safe style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontSize: 13, fontWeight: 800, color: C.mint }}><Ico n="shield" size={16} color={C.mint} sw={2.3} />{T("gmSafe")}</div>}
       <div data-gm-items style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-        {sh.items.filter(it => it.k !== "voucher").map(it => {
+        {sh.items.filter(it => it.k !== "voucher").map((it, n, all) => {
+          const wideIt = n === all.length - 1 && all.length % 2 === 1; // an odd last item fills the row
           const i = sh.items.indexOf(it), jk = it.k === "joker", pk = it.k === "pack", r = jk && GM.JOKERS[it.id] ? GM.JOKERS[it.id].r : 0, col = jk ? RAR_COL()[r] : pk ? "#b78cff" : C.signal;
           const sw = jk && full && !it.sold; // Swap instead of Buy
           // 1.9.0 (Michael, Nov 1: "decide what to sell before buying"): a joker pack can't be opened with every slot taken
@@ -12612,7 +12634,7 @@ function GameShop({ g, tut, W = 412, onMove, onMoves, onTap, onSell, onHands, on
           const isOpen = open === i;
           return (
             <div key={i} data-gm-item={it.k} data-gm-drill={it.k === "drill" ? it.id : undefined} data-gm-pack={pk ? it.id : undefined} data-joker-row={jk ? it.id : undefined} data-rarity={jk ? r : undefined} data-sold={it.sold ? 1 : undefined} className="cardIn"
-              style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "12px 10px 10px", borderRadius: 18, background: `linear-gradient(180deg, ${col}1c, ${C.panel} 55%)`, border: `1px solid ${col}44`, opacity: it.sold ? 0.45 : 1, minWidth: 0 }}>
+              style={{ position: "relative", gridColumn: wideIt ? "1 / -1" : undefined, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "12px 10px 10px", borderRadius: 18, background: `linear-gradient(180deg, ${col}1c, ${C.panel} 55%)`, border: `1px solid ${col}44`, opacity: it.sold ? 0.45 : 1, minWidth: 0 }}>
               <button type="button" data-gm-item-open={i} aria-expanded={isOpen} onClick={() => { sfxTap(); setOpen(isOpen ? null : i); }} className={jk && r >= 2 && !it.sold ? "gmWobble" : undefined} style={{ ...btnBase, background: "transparent", padding: 0 }}><ShopArt it={it} w={cw} g={g} /></button>
               <span style={{ position: "absolute", right: 8, top: 8, padding: "2px 8px", borderRadius: 99, background: it.sold ? "transparent" : "rgba(0,0,0,.45)", color: C.signal, fontFamily: DISPLAY, fontSize: 15, fontWeight: 900, lineHeight: 1.3 }}>{it.sold ? null : <><KSign />{it.cost}</>}</span>
               {pfull && <span data-gm-full title={T("gmFull")} style={{ position: "absolute", left: 8, top: 8, width: 24, height: 24, borderRadius: 99, display: "flex", alignItems: "center", justifyContent: "center", background: "#ff6b6b26", border: "1px solid #ff9a9a88" }}><Ico n="lock" size={13} color="#ff9a9a" sw={2.4} /></span>}
@@ -12646,6 +12668,10 @@ function GameShop({ g, tut, W = 412, onMove, onMoves, onTap, onSell, onHands, on
       {g.vouchers && g.vouchers.length > 0 && <div data-gm-vouchers style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{g.vouchers.map(v => <span key={v} title={((L.gm.v || {})[v] || [v])[0] + ": " + ((L.gm.v || {})[v] || ["", ""])[1]} style={{ display: "inline-flex", padding: 6, borderRadius: 10, border: "1px dashed #ffb02e88" }}><Ico n={VOUCHER_ICON[v] || "ticket"} size={16} color="#ffb02e" /></span>)}</div>}
       {g.pack && <PackOpen g={g} onMove={onMove} onSell={onSell} />}
       <JokerRow g={g} w={Math.min(60, Math.floor((W - 28 - 6 * 5) / 6))} sell={!tut} onTap={k => onTap(k)} />
+      {g.gear && Object.keys(g.gear).length > 0 && <div data-gm-gear-row={Object.keys(g.gear).length}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 800, letterSpacing: 0.7, textTransform: "uppercase", color: C.dim, marginBottom: 6 }}><Ico n="backpack" size={14} color={C.dim} />{T("gmGearT")}<InfoQ id="gear" title={T("gmGearT")} text={[T("gmGearD"), ...GM.GEAR_IDS.map(k => `${gearTxt(k)[0]}: ${gearTxt(k)[1]}`.replace("$", COIN + " "))]} /></div>
+        <div style={{ display: "flex", gap: 5, overflowX: "auto", scrollbarWidth: "none", paddingBottom: 4 }}>{Object.entries(g.gear).sort((a, b) => a[0] - b[0]).map(([c, k]) => <PlayCard key={c} c={+c} w={38} still gear={k} />)}</div>
+      </div>}
       <DrillRow g={g} onOpen={onHands} />
       {swap !== null && (
         <Sheet short title={T("gmSwapT")} onClose={() => setSwap(null)}>

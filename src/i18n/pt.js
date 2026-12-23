@@ -899,6 +899,9 @@ const L = {
     diff_hard: "mais difícil",
 
     howTo: "Como fazer",
+    gmGearT: "Equipamento nas cartas",
+    gmGearD: "O equipamento de um Pacote de equipamento fica em duas cartas do seu baralho até o fim do jogo. Cada carta leva uma peça; uma nova substitui a antiga.",
+    gmSafe: "As barras de segurança salvaram você",
     coolShort: "Opcional, cerca de 2 min.",
     achFar: "Ainda não iniciados",
     mwT: "Séries por músculo",

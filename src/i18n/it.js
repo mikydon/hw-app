@@ -899,6 +899,9 @@ const L = {
     diff_hard: "più difficile",
 
     howTo: "Come si fa",
+    gmGearT: "Attrezzi sulle carte",
+    gmGearD: "L'attrezzo di un Pacchetto attrezzi resta su due carte del tuo mazzo fino alla fine della partita. Ogni carta ne porta uno; uno nuovo sostituisce il vecchio.",
+    gmSafe: "Salvataggio con le barre di sicurezza",
     coolShort: "Facoltativo, circa 2 min.",
     achFar: "Non ancora iniziati",
     mwT: "Serie per muscolo",

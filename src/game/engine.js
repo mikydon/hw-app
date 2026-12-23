@@ -31,6 +31,14 @@ export const RULES = { hands: 4, discards: 3, handSize: 8, maxPlay: 5, jokers: 5
 // Boss blinds: wall = 3 × the score; skip_<suit> = that type's cards score nothing; norest = no discards; few = 3 hands.
 // 1.10.0: small = one card fewer in hand; tax = every hand you play costs $1; noface = J, Q and K score nothing.
 export const BOSSES = ["wall", "skip_push", "skip_pull", "skip_legs", "skip_core", "norest", "few", "small", "tax", "noface"];
+// 1.11.0, only in games with `x` (Runs and games against the bot, never Ranked, so the server's rules stay as they are):
+// repeat = a hand type you already played in this blind scores half; slowstart = the first hand scores half.
+export const BOSSES_X = [...BOSSES, "repeat", "slowstart"];
+// Gear (1.11.0, `x` games): an Equipment pack puts gear on two cards of your deck for the rest of the Run, so the deck
+// itself grows (before, only jokers and hands did). plate +30 chips, band +5 mult, belt × 1.4 mult, chalk pays $1,
+// timer = the card counts twice. One piece a card; a new one replaces the old one.
+export const GEAR = { plate: { w: 28, chips: 30 }, band: { w: 28, mult: 5 }, chalk: { w: 18, d: 1 }, belt: { w: 14, x: 1.4 }, timer: { w: 12 } };
+export const GEAR_IDS = Object.keys(GEAR);
 // Jokers: r = rarity (0 common, 1 uncommon, 2 rare) and price; lv = game level that adds it to the unranked pool
 // (ranked uses all of them, the same for everyone).
 export const JOKERS = {
@@ -115,6 +123,16 @@ export const JOKERS = {
   dropset: { r: 2, cost: 8, lv: 8 }, // × 0.5 mult more for every discard used in this blind
   investor: { r: 2, cost: 8, lv: 9 }, // × 0.1 mult more for every $5 you have (up to × 2.5)
   minimal: { r: 2, cost: 8, lv: 10 }, // × 0.5 mult more for every empty joker slot
+  // 1.11.0: x = only in `x` games (Runs, never Ranked): gear, playing the same hand or always another one, a safety net
+  perfect10: { r: 0, cost: 4, lv: 1, x: 1 }, // each scored 10: +30 chips and $1
+  rhythm: { r: 0, cost: 5, lv: 2, x: 1 }, // +12 mult when you play the same hand as last time
+  safety: { r: 1, cost: 6, lv: 3, x: 1 }, // out of hands with 60 % of the target: the blind is beaten, the joker breaks
+  rack: { r: 1, cost: 6, lv: 4, x: 1 }, // +5 mult for each scored card with gear
+  confusion: { r: 1, cost: 6, lv: 5, x: 1 }, // × 1.5 mult for a hand you haven't played in this blind yet
+  memory: { r: 1, cost: 7, lv: 6, x: 1 }, // each scored card gains +6 chips for the rest of the Run
+  loaded: { r: 2, cost: 8, lv: 7, x: 1 }, // × 0.1 mult more for every card of your deck with gear
+  mirror: { r: 2, cost: 9, lv: 9, x: 1 }, // your first joker scores twice
+  trainer: { r: 3, cost: 14, lv: 13, x: 1 }, // gear works twice
 };
 // 0 common, 1 uncommon, 2 rare, 3 legendary; the shop rolls them 62 / 28 / 8.5 / 1.5 %
 export const RARITIES = ["common", "uncommon", "rare", "legendary"];
@@ -126,7 +144,7 @@ export const VOUCHERS = { membership: { cost: 10 }, extraset: { cost: 10 }, rest
   headstart: { cost: 10 }, pocket: { cost: 8 }, secondwind: { cost: 12 } };
 export const VOUCHER_IDS = Object.keys(VOUCHERS);
 // Packs: open one, pick 1 of 3 (or skip). jpack = jokers, dpack = drills (level up a hand).
-export const PACKS = { jpack: { cost: 5, n: 3 }, dpack: { cost: 4, n: 3 }, jmega: { cost: 8, n: 5 }, dmega: { cost: 6, n: 5 }, rpack: { cost: 10, n: 2 } };
+export const PACKS = { jpack: { cost: 5, n: 3 }, dpack: { cost: 4, n: 3 }, jmega: { cost: 8, n: 5 }, dmega: { cost: 6, n: 5 }, rpack: { cost: 10, n: 2 }, gpack: { cost: 3, n: 3 } };
 const JPACKS = ["jpack", "jmega", "rpack"];
 export const isJokerPack = id => JPACKS.includes(id);
 // The rules' version: a game saved under other rules is replayed only as far as its moves still fit (1.8.2: 2)
@@ -134,7 +152,9 @@ export const RULES_V = 3;
 export const hasV = (st, id) => (st.vouchers || []).includes(id);
 export const jokerSlots = st => RULES.jokers + (hasV(st, "membership") ? 1 : 0) + (st.perk === "iron" ? 1 : 0);
 const price = (st, c) => (hasV(st, "discount") ? Math.max(1, Math.floor(c * 0.75)) : c);
-export const JOKER_IDS = Object.keys(JOKERS);
+// JOKER_IDS = Ranked's pool (the push server uses the same list); RUN_JOKERS = all of them
+export const JOKER_IDS = Object.keys(JOKERS).filter(j => !JOKERS[j].x);
+export const RUN_JOKERS = Object.keys(JOKERS);
 // Perks: one chosen at the start, unlocked by training (checked numbers in ranked).
 export const PERKS = {
   streak: { need: s => s.streak >= 7 }, // +1 mult per 7 days of streak (up to +10)
@@ -228,13 +248,24 @@ export function scoreOf(st, cards) {
   const boss = st.boss && st.blind === 2 ? st.boss : null;
   const dead = (s, v) => boss === "skip_" + s || (boss === "noface" && v >= 11 && v <= 13);
   const J = st.jokers.map(j => j.id);
+  if (J[0] !== "mirror" && J.includes("mirror")) J[J.indexOf("mirror")] = J[0]; // 1.11.0: the first joker again
+  const gear = st.gear || {}, grow = st.grow || {}, twice = J.includes("trainer") ? 2 : 1;
   // "double": the first scored card counts twice (its chips and every per-card joker again)
-  const seq = J.includes("double") && scored.length ? [scored[0], ...scored] : scored;
+  let seq = scored.length ? [...J.filter(j => j === "double").map(() => scored[0]), ...scored] : scored;
+  if (st.gear) seq = seq.flatMap(c => (gear[c] === "timer" && !dead(suitOf(c), valueOf(c)) ? Array(1 + twice).fill(c) : [c]));
   for (const c of seq) {
     const s = suitOf(c), v = valueOf(c);
     if (dead(s, v)) { steps.push({ c, dead: 1 }); continue; }
     const add = chipsOf(c) + 2 * Math.max(0, st.suit[s]);
     chips += add; steps.push({ c, chips: add });
+    if (grow[c]) { chips += grow[c]; steps.push({ c, j: "memory", chips: grow[c] }); }
+    const g = GEAR[gear[c]];
+    if (g && gear[c] !== "timer") for (let k = 0; k < twice; k++) {
+      if (g.chips) chips += g.chips;
+      if (g.mult) mult += g.mult;
+      if (g.x) mult *= g.x;
+      steps.push({ c, g: gear[c], ...(g.chips ? { chips: g.chips } : {}), ...(g.mult ? { mult: g.mult } : {}), ...(g.x ? { x: g.x } : {}), ...(g.d ? { d: g.d } : {}) });
+    }
     for (const j of J) {
       if (j === "fan_" + s) { mult += 3; steps.push({ c, j, mult: 3 }); }
       else if (j === "warmup" && v <= 5) { chips += 10; steps.push({ c, j, chips: 10 }); }
@@ -249,6 +280,8 @@ export function scoreOf(st, cards) {
       else if (j === "light" && v <= 5) { mult += 3; steps.push({ c, j, mult: 3 }); }
       else if (j === "captain" && v >= 11 && v <= 13) { mult += 3; steps.push({ c, j, mult: 3 }); }
       else if (j === "middle" && v >= 6 && v <= 9) { mult += 3; steps.push({ c, j, mult: 3 }); }
+      else if (j === "perfect10" && v === 10) { chips += 30; steps.push({ c, j, chips: 30, d: 1 }); }
+      else if (j === "rack" && gear[c]) { mult += 5; steps.push({ c, j, mult: 5 }); }
       else if (j === "iron" + s && s !== "core") { mult *= 1.2; steps.push({ c, j, x: 1.2 }); }
     }
   }
@@ -302,10 +335,15 @@ export function scoreOf(st, cards) {
     else if (j === "minimal" && jokerSlots(st) > J.length) { const x = 1 + 0.5 * (jokerSlots(st) - J.length); mult *= x; steps.push({ j, x }); }
     else if (j === "team" && J.length > 1) { const x = Math.round((1 + 0.2 * (J.length - 1)) * 100) / 100; mult *= x; steps.push({ j, x }); }
     else if (j === "goat") { mult *= 3; steps.push({ j, x: 3 }); }
+    else if (j === "rhythm" && st.ph === hand) { mult += 12; steps.push({ j, mult: 12 }); }
+    else if (j === "confusion" && !(st.bh || []).includes(hand)) { mult *= 1.5; steps.push({ j, x: 1.5 }); }
+    else if (j === "loaded" && Object.keys(gear).length) { const x = Math.round((1 + 0.1 * Object.keys(gear).length) * 100) / 100; mult *= x; steps.push({ j, x }); }
   }
   if (hasV(st, "routine") && !(st.bp > 0)) { mult += 10; steps.push({ v: "routine", mult: 10 }); }
   if (st.perk === "streak") { const m = Math.min(10, Math.floor((st.streak || 0) / 7)); if (m) { mult += m; steps.push({ p: "streak", mult: m }); } }
   if (st.perk === "obsidian") { mult *= 1.5; steps.push({ p: "obsidian", x: 1.5 }); }
+  if (boss === "slowstart" && !(st.bp > 0)) { mult *= 0.5; steps.push({ b: boss, x: 0.5 }); }
+  if (boss === "repeat" && (st.bh || []).includes(hand)) { mult *= 0.5; steps.push({ b: boss, x: 0.5 }); }
   mult = Math.round(mult * 100) / 100;
   return { hand, scored, chips, mult, score: Math.floor(chips * mult), steps };
 }
@@ -320,9 +358,9 @@ function startBlind(st) {
   st.deck = shuffle([...Array(52).keys()], r);
   // the tutorial's first blind: a fixed order on top (the rest of the deck stays shuffled)
   if (st.tdeck && st.ante === 0 && st.blind === 0) st.deck = [...st.tdeck, ...st.deck.filter(c => !st.tdeck.includes(c))];
-  st.bp = 0; st.bd = 0;
+  st.bp = 0; st.bd = 0; if (st.x) st.bh = []; // bh = the hand types played in this blind
   st.hand = [];
-  st.boss = st.blind === 2 ? BOSSES[Math.floor(rng(st.seed, "boss", st.ante)() * BOSSES.length)] : null;
+  st.boss = st.blind === 2 ? (st.x ? BOSSES_X : BOSSES)[Math.floor(rng(st.seed, "boss", st.ante)() * (st.x ? BOSSES_X : BOSSES).length)] : null;
   const boss = st.boss;
   st.handsLeft = RULES.hands + (st.perk === "endurance" ? 1 : 0) + (owns(st, "wind") ? 1 : 0) + (hasV(st, "extraset") ? 1 : 0) - (boss === "few" ? 1 : 0);
   st.discardsLeft = boss === "norest" ? 0 : Math.max(0, RULES.discards + (st.perk === "warmup" ? 1 : 0) + (owns(st, "slate") ? 1 : 0) + (hasV(st, "resttimer") ? 1 : 0) - (st.stake >= 3 ? 1 : 0));
@@ -338,11 +376,12 @@ export function newGame(opts) {
     v: RULES_V, seed: String(opts.seed), mode: opts.mode === "duel" ? "duel" : "run", antes: opts.mode === "duel" ? (opts.antes === 2 ? 2 : 3) : 8, // 1.10.0 Ranked: 2 antes = 6 blinds
     suit: Object.fromEntries(SUITS.map(s => [s, Math.max(-1, Math.min(8, Math.floor(((opts.suit || {})[s] ?? -1))))])),
     perk: PERK_IDS.includes(opts.perk) ? opts.perk : null, streak: Math.max(0, opts.streak | 0), stake: Math.max(0, Math.min(STAKES.length - 1, opts.stake | 0)),
-    pool: (opts.pool || JOKER_IDS).filter(j => JOKERS[j]),
+    pool: (opts.pool || JOKER_IDS).filter(j => JOKERS[j] && (opts.x || !JOKERS[j].x)),
     ante: 0, blind: 0, money: RULES.money + (opts.perk === "volume" ? 4 : 0), jokers: [], levels: opts.perk === "veteran" ? Object.fromEntries(HANDS.map(h => [h, 1])) : {}, played: 0, vouchers: [], pack: null,
     total: 0, cleared: 0, best: 0, shop: null, last: null, n: 0,
   };
   // tutorial: up to 52 different cards on top of the first blind's deck
+  if (opts.x) { st.x = 1; st.gear = {}; st.grow = {}; } // 1.11.0: gear, new jokers and bosses (Runs; never Ranked)
   if (opts.tut) st.tut = 1; // the tutorial: a fixed deck, a small target, a fixed shop
   if (Array.isArray(opts.deck)) { const d = [...new Set(opts.deck.filter(c => Number.isInteger(c) && c >= 0 && c < 52))]; if (d.length) st.tdeck = d; }
   startBlind(st);
@@ -373,6 +412,7 @@ function makeShop(st, rerolls) {
   items.push({ k: "drill", id: HANDS[Math.floor(r() * HANDS.length)], cost: price(st, RULES.drill) });
   const rollPack = () => { const x = r(); return x < 0.38 ? "jpack" : x < 0.66 ? "dpack" : x < 0.8 ? "jmega" : x < 0.92 ? "dmega" : "rpack"; };
   for (let i = 0; i < (hasV(st, "shelf") ? 2 : 1); i++) { const pk = rollPack(); items.push({ k: "pack", id: pk, cost: price(st, PACKS[pk].cost) }); }
+  if (st.x && rng(st.seed, "gearshop", st.ante, st.blind, rerolls)() < 0.6) items.push({ k: "pack", id: "gpack", cost: price(st, PACKS.gpack.cost) }); // an extra place, so gear never takes a joker's or a drill's
   const v = anteVoucher(st);
   if (v) items.push({ k: "voucher", id: v, cost: VOUCHERS[v].cost });
   const off = (st.jokers.some(j => j.id === "coupon") ? 2 : 0) + (hasV(st, "scout") ? 2 : 0);
@@ -381,6 +421,15 @@ function makeShop(st, rerolls) {
 function openPack(st, id, k) {
   const r = rng(st.seed, "pack", st.ante, st.blind, k), n = PACKS[id].n + (hasV(st, "packplus") ? 1 : 0);
   if (isJokerPack(id)) { const own = new Set(st.jokers.map(j => j.id)), opts = []; for (let i = 0; i < n; i++) { const j = rollJoker(st, r, own, id === "rpack" ? 2 : 0); if (j) opts.push(j); } return { id, opts }; }
+  if (id === "gpack") { // each option: a piece of gear and the two cards it goes on (cards without gear first)
+    const free = [...Array(52).keys()].filter(c => !st.gear[c]), from = shuffle(free.length >= 2 * n ? free : [...Array(52).keys()], r), kinds = GEAR_IDS.slice(), opts = [];
+    for (let i = 0; i < Math.min(n, GEAR_IDS.length); i++) {
+      let x = r() * kinds.reduce((a, k) => a + GEAR[k].w, 0), k = 0;
+      while (k < kinds.length - 1 && (x -= GEAR[kinds[k]].w) > 0) k++;
+      opts.push({ g: kinds.splice(k, 1)[0], c: from.slice(2 * i, 2 * i + 2) });
+    }
+    return { id, opts };
+  }
   const hands = HANDS.slice(), opts = [];
   for (let i = 0; i < Math.min(n, hands.length); i++) opts.push(hands.splice(Math.floor(r() * hands.length), 1)[0]);
   return { id, opts };
@@ -431,6 +480,11 @@ export function act(state, a) {
     if (st.handsLeft <= 0) bad("no hands");
     const sc = scoreOf(st, cards);
     st.handsLeft--; st.played++; st.bp = (st.bp || 0) + 1; st.score += sc.score;
+    if (st.x) {
+      st.ph = sc.hand; if (!st.bh.includes(sc.hand)) st.bh.push(sc.hand);
+      st.money += sc.steps.reduce((n, x) => n + (x.d || 0), 0);
+      if (owns(st, "memory")) sc.scored.forEach(c => { st.grow[c] = (st.grow[c] || 0) + 6; });
+    }
     if (st.blind === 2 && st.boss === "tax") st.money = Math.max(0, st.money - 1);
     if (hasPair(cards)) st.jokers.forEach(j => { if (j.id === "overload") j.v = (j.v || 0) + 1; });
     st.jokers.forEach(j => { if (j.id === "vblock") j.v = (j.v || 0) + 6; });
@@ -441,6 +495,8 @@ export function act(state, a) {
     else if (st.handsLeft <= 0) {
       // 1.10.0, voucher Second wind: once per ante, one more hand instead of losing
       if (hasV(st, "secondwind") && st.sw !== st.ante) { st.sw = st.ante; st.handsLeft = 1; st.last.sw = 1; draw(st); }
+      // 1.11.0, joker Safety bars: close enough counts once, then it breaks
+      else if (owns(st, "safety") && st.score >= st.target * 0.6) { st.jokers = st.jokers.filter(j => j.id !== "safety"); blindWon(st); if (st.shop) st.shop.safe = 1; }
       else st.phase = "over";
     }
     else draw(st);
@@ -455,8 +511,9 @@ export function act(state, a) {
       if (a.t !== "pick") bad("pack open");
       const o = st.pack.opts[a.i]; if (o === undefined) bad("pick");
       if (isJokerPack(st.pack.id)) { if (st.jokers.length >= jokerSlots(st)) bad("full"); st.jokers.push({ id: o, cost: JOKERS[o].cost }); }
+      else if (st.pack.id === "gpack") o.c.forEach(c => { st.gear[c] = o.g; });
       else st.levels[o] = (st.levels[o] || 0) + drillUp(st);
-      st.last = { t: "pick", id: o, pack: st.pack.id }; st.pack = null;
+      st.last = { t: "pick", id: st.pack.id === "gpack" ? o.g : o, pack: st.pack.id }; st.pack = null;
       return st;
     }
     if (a.t === "buy") {
@@ -545,7 +602,7 @@ export function bestPlay(st) {
 }
 // How good a set of jokers is for the bot: the best play's score on a few fixed sample hands of the next blind, with
 // rough weights for the ones that don't score by themselves (an extra hand, discard or card, cheaper rerolls, interest).
-const PASSIVE = { recycle: 1.03, paycheck: 1.04, resale: 1.02, cardio: 1.08, streak: 1.1, dropset: 1.12, wind: 1.25, bighand: 1.12, slate: 1.06, rest: 1.04, compound: 1.04, coupon: 1.02, bank: 1.04, tips: 1.03, sponsor: 1.04, vblock: 1.05 };
+const PASSIVE = { safety: 1.08, memory: 1.1, perfect10: 1.02, recycle: 1.03, paycheck: 1.04, resale: 1.02, cardio: 1.08, streak: 1.1, dropset: 1.12, wind: 1.25, bighand: 1.12, slate: 1.06, rest: 1.04, compound: 1.04, coupon: 1.02, bank: 1.04, tips: 1.03, sponsor: 1.04, vblock: 1.05 };
 function jokerValue(st, jokers) {
   const r = rng(st.seed, "botshop", st.ante, st.blind), deck = shuffle([...Array(52).keys()], r);
   const t = { ...st, jokers, boss: null, handsLeft: 2, discardsLeft: 1, bp: 1, played: st.played };
@@ -573,6 +630,7 @@ export function botMove(st, level = 5) {
     st.pack.opts.forEach((o, i) => {
       let v;
       if (isJokerPack(st.pack.id)) { if (st.jokers.length >= jokerSlots(st)) return; v = jokerValue(st, [...st.jokers, { id: o, cost: JOKERS[o].cost }]); }
+      else if (st.pack.id === "gpack") v = jokerValue({ ...st, gear: { ...st.gear, ...Object.fromEntries(o.c.map(c => [c, o.g])) } }, st.jokers) * (1.002 + (o.g === "chalk" ? 0.01 : 0));
       else v = jokerValue({ ...st, levels: { ...st.levels, [o]: (st.levels[o] || 0) + 1 } }, st.jokers);
       if (!best || v > best.v) best = { v, i };
     });
@@ -614,4 +672,4 @@ export function botLoadout(level) {
 }
 // Unranked game level from XP (a game gives 100 per blind cleared, +500 for a won run, +200 for a won duel).
 export function gameLevel(xp) { let lvl = 1, need = 300, rest = xp | 0; while (rest >= need) { rest -= need; lvl++; need += 150; } return { lvl, into: rest, need }; }
-export const poolFor = level => JOKER_IDS.filter(j => JOKERS[j].lv <= level);
+export const poolFor = (level, x) => (x ? RUN_JOKERS : JOKER_IDS).filter(j => JOKERS[j].lv <= level);
