@@ -13,11 +13,11 @@ const SM = { torso: 22, ua: 12.5, fa: 12, th: 17, sh: 17 }; // a smaller body, w
 // a straight body from the feet to the shoulder: hip on the line, torso angle
 const line = (foot, sh) => { const a = Math.atan2(sh[1] - foot[1], sh[0] - foot[0]); return { hip: [foot[0] + 40 * Math.cos(a), foot[1] + 40 * Math.sin(a)], torso: (a * 180) / Math.PI }; };
 const stand = { hip: [58, 51], torso: -90, hands: both([59, 54]), armBend: B1, legBend: BN, hide: no2 };
-const raise = (o1 = {}, o2 = {}) => [
-  { ...stand, feet: both([58, 91]), toes: both([66, G]), ...o1 },
-  { ...stand, hip: [59.5, 45], feet: both([59.5, 85]), toes: both([66, G]), hands: both([60.5, 48]), ...o2 },
-];
-const oneLeg = [{ feet: [[58, 91], [40, 74]], toes: [[66, G], [34, 78]], hide: ["farArm"] }, { feet: [[59.5, 85], [41.5, 68]], toes: [[66, G], [35.5, 72]], hide: ["farArm"] }];
+const raise = (o1 = {}, o2 = {}) => { // on a step: the toes stand on it, the heel hangs lower than the toes at first
+  const st = { fl: SM, torso: -90, armBend: B1, legBend: BN, hide: no2, toes: both([68, 83]), props: [{ t: "box", x: 64, w: 32, y: 86 }] };
+  return [{ ...st, hip: [60.5, 55.6], hands: both([61.5, 57]), feet: both([60.5, 89.5]), ...o1 }, { ...st, hip: [62.5, 42.2], hands: both([63.5, 43.6]), feet: both([62.5, 76.1]), ...o2 }];
+};
+const oneLeg = [{ hide: ["farArm"], feet: [[60.5, 89.5], [47, 78]], toes: [[68, 83], [42, 83]] }, { hide: ["farArm"], feet: [[62.5, 76.1], [49, 64.6]], toes: [[68, 83], [44, 69.6]] }];
 const squat = (h1, h2, o = {}) => [
   { hip: [60, 54], torso: -90, hands: both(h1), armBend: B1, feet: both([60, G]), legBend: BN, hide: no2, ...o },
   { hip: [48, 80], torso: -62, hands: both(h2), armBend: B1, feet: both([60, G]), legBend: BN, hide: no2, ...o },
@@ -40,8 +40,8 @@ export const FIGS2 = {
   bw_single_leg_calf_raise: raise(...oneLeg),
   bw_tibialis_raise: [0, 1].map(k => ({ hip: [40, 57], torso: -92, hands: both([44, 59]), armBend: B1, feet: both([54, 93]), toes: both(k ? [61, 86] : [62, G]), legBend: BN, hide: no2, props: [{ t: "wall", x: 33 }] })),
   bw_side_lying_leg_raise: [
-    { hip: [50, 87], torso: 0, head: -8, mid: true, hands: [[63, 92], [100, 92]], elbows: [[70, 80], [88, 92]], feet: [[10, 86], [10, 91.5]], legBend: B1 },
-    { hip: [50, 87], torso: 0, head: -8, mid: true, hands: [[63, 92], [100, 92]], elbows: [[70, 80], [88, 92]], feet: [[17.5, 63.7], [10, 91.5]], legBend: B1 },
+    { hip: [50, 87], torso: 0, head: -8, mid: true, hands: [[63, 92], [100, 92]], elbows: [[70, 80], [88, 92]], feet: [[10, 86], [25, 92]], knees: [null, [38, 91]], legBend: B1 },
+    { hip: [50, 87], torso: 0, head: -8, mid: true, hands: [[63, 92], [100, 92]], elbows: [[70, 80], [88, 92]], feet: [[17.5, 63.7], [25, 92]], knees: [null, [38, 91]], legBend: B1 },
   ],
   bw_side_lying_adductor_raise: [
     { hip: [50, 88], torso: 0, head: -8, mid: true, hands: [[63, 92], [100, 92]], elbows: [[70, 80], [88, 92]], feet: [[10, 92], [36, 92]], legBend: B1 },
