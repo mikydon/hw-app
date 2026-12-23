@@ -1,13 +1,13 @@
-// Google Play phone screenshots for 1.9.0+ in every language: 8 screens, 412×733 CSS px at 1080/412 → 1080×1921 (cropped to 1920 later)
-import { start, entry } from "/home/claude/hw-app/tests/harness.mjs";
-import * as G from "/home/claude/hw-app/src/game/engine.js";
-import { DEF_PLANS } from "/home/claude/hw-app/src/defplans.js";
-import { storeOf } from "/home/claude/hw-app/src/plans.js";
-import { LIB } from "/home/claude/hw-app/src/exlib.js";
+// Google Play phone screenshots (1.11.0: 02_3d how-to and the 3D body instead of the summary) in every language: 8 screens, 412×733 CSS px at 1080/412 → 1080×1921 (cropped to 1920 later)
+import { start, entry } from "../../tests/harness.mjs";
+import * as G from "../../src/game/engine.js";
+import { DEF_PLANS } from "../../src/defplans.js";
+import { storeOf } from "../../src/plans.js";
+import { LIB } from "../../src/exlib.js";
 import fs from "node:fs";
 const LANGS = (process.env.LANGS || "en,sk,cs,pl,hu,uk,de,es,fr,it,pt,zh,ja,ko,id").split(",");
 const ONLY = process.env.ONLY ? process.env.ONLY.split(",") : null;
-const ROOT = process.env.OUT || "/home/claude/hw-app/store/out/shots/";
+const ROOT = process.env.OUT || new URL("../../store/out/shots/", import.meta.url).pathname;
 const NOW = new Date(2026, 10, 7, 17, 30).getTime();
 const key = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const it = (id, res, kg) => ({ id, name: id, unit: "", res, ...(kg ? { kg } : {}) });
@@ -54,7 +54,7 @@ const friends = [{ uid: "maraUUUUU", nick: "Mara", xp: 5200, lvl: 9 }, { uid: "t
 const tdays = (a, b) => { const d = []; for (let i = a; i <= b; i += 2) d.push(dayKey(i)); return d; };
 const me = { prof: { nick: "Alex", code: "K7RQ2PXM" } };
 const CLOUD = {
-  "04_library": { ...me, pub, friends },
+  "05_library": { ...me, pub, friends },
   "06_together": {
     ...me, friends,
     fstreaks: [
@@ -71,11 +71,11 @@ const CLOUD = {
 const menu = async (p, s) => { if (await p.locator("[data-menu-btn]").isVisible().catch(() => false)) { await p.click("[data-menu-btn]"); await p.waitForTimeout(400); } await p.click(`[data-screen="${s}"]`); await p.waitForTimeout(1400); };
 const SHOTS = [
   ["01_home", async p => { for (let k = 0; k < 6; k++) { const n = await p.getAttribute("[data-notice]", "data-notice").catch(() => "none"); if (!n || n === "none") break; await p.evaluate(() => { const b = document.querySelector("[data-notice] button[aria-label]"); if (b) b.click(); }); await p.waitForTimeout(600); } await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400); }],
-  ["02_workout", async p => { await p.click("[data-fstart-go]"); await p.click("[data-warmup-go]"); await p.waitForSelector("[data-done-btn]"); await p.waitForTimeout(900); }],
-  ["03_summary", "summary"],
+  ["03_workout", async p => { await p.click("[data-fstart-go]"); await p.click("[data-warmup-go]"); await p.waitForSelector("[data-done-btn]"); await p.waitForTimeout(900); }],
+  ["02_3d", async p => { await p.evaluate(() => window.__hwHowTo("k1")); await p.waitForTimeout(1500); }],
   // 1.10.0: the Library (other people's plans + HW App's own) and Together replace My plans and Stats
-  ["04_library", async p => { await menu(p, "plans"); await p.click('[data-plans-seg="store"]', { timeout: 1500 }).catch(() => {}); await p.waitForTimeout(1600); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400); }],
-  ["05_profile", async p => { await menu(p, "profile"); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(700); }],
+  ["05_library", async p => { await menu(p, "plans"); await p.click('[data-plans-seg="store"]', { timeout: 1500 }).catch(() => {}); await p.waitForTimeout(1600); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400); }],
+  ["04_profile", async p => { await menu(p, "profile"); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(700); }],
   ["06_together", async p => { await menu(p, "friends"); await p.click('[data-seg="together"]', { timeout: 1500 }).catch(() => {}); await p.waitForTimeout(1600); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400); }],
   ["07_calories", async p => { await menu(p, "calories"); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(900); }],
   ["08_deck", async p => {
@@ -88,6 +88,8 @@ const SHOTS = [
   }],
   // README only (MORE=1): History and Shop are not among the 8 store screenshots
   ...(process.env.MORE ? [
+    ["03_summary", "summary"],
+    ["11_rest", async p => { await p.click("[data-fstart-go]"); await p.click("[data-warmup-go]"); await p.click("[data-done-btn]"); await p.waitForTimeout(900); }],
     ["04_plans", async p => { await menu(p, "plans"); await p.click('[data-plans-seg="mine"]', { timeout: 1500 }).catch(() => {}); await p.waitForTimeout(1200); }],
     ["06_stats", async p => { await menu(p, "profile"); await p.click('[data-pf-tab="3"]', { timeout: 1500 }).catch(() => {}); await p.waitForTimeout(1600); }],
     ["09_history", async p => { await menu(p, "history"); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(900); }],
@@ -121,7 +123,7 @@ for (const lang of LANGS) {
     }
     const extra = name === "08_deck" ? { extra: { "domaci-trening-v1-game": { mode: "run", opts: gopts, moves: gmoves, at: 1 } } } : {};
     const kc = CLOUD[name] ? { ...seed.kcal, log: { ...seed.kcal.log, ...Object.fromEntries(Array.from({ length: 21 }, (_, i) => [dayKey(i), [{ ts: NOW - i * 864e5, kcal: 2100, note: "" }]])) } } : seed.kcal;
-    const h = await start({ lang, dpr: DPR, viewport: VIEW, clock: NOW, ...(CLOUD[name] ? { cloud: CLOUD[name] } : {}), seed: { ...seed, kcal: kc, ...extra } });
+    const h = await start({ lang, dpr: DPR, viewport: VIEW, gl: true, init: () => { window.__hwTestHooks = 1; }, clock: NOW, ...(CLOUD[name] ? { cloud: CLOUD[name] } : {}), seed: { ...seed, kcal: kc, ...extra } });
     const p = h.page; await p.waitForTimeout(1000);
     try { if (fn) await fn(p); await p.screenshot({ path: `${ROOT}${lang}/${name}.png` }); }
     catch (e) { console.log(lang, name, "FAIL", String(e).slice(0, 200)); }

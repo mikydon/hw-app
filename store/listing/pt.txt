@@ -4,17 +4,18 @@ Treino em casa em 19 min, seus planos, ranks, sequências e amigos.
 
 📋 <b>O plano</b>
 • Recomendado: três dias de treino (A, B, C), em dias alternados. Cada um trabalha empurrar, puxar, pernas e core em ~19 min, ~13 min ou Só 5 minutos quando o tempo está curto.
-• Meus planos: monte os seus com 134 exercícios (com ou sem equipamento), coloque-os nos dias da semana e organize em grupos.
+• Meus planos: monte os seus com 140 exercícios (com ou sem equipamento), coloque-os nos dias da semana e organize em grupos.
 • Biblioteca (com conta): encontre planos de outras pessoas, experimente antes de salvar e dê estrelas aos planos que você treinou.
 • O app mostra o que você fez da última vez e uma meta de +1 em repetições e cargas, para você continuar evoluindo.
 
 ⏱️ <b>Durante o treino</b>
+• Uma pessoa em 3D mostra o exercício no ritmo real, com os músculos que trabalham acesos.
 • Um timer de descanso com +15, +30 e +60 s que continua contando na tela de bloqueio, com bipe e vibração.
 • Notas, exercícios extras, um guia de ritmo e uma explicação para cada exercício.
 • Aquecimento antes e alongamento opcional depois.
 
 🏆 <b>Progresso e motivação</b>
-• 9 ranks para cada exercício, de Ferro a Obsidiana, e um mapa do corpo com ranks para 9 partes.
+• 9 ranks para cada exercício, de Ferro a Obsidiana, e um corpo em 3D com os ranks de 9 partes.
 • 50 medalhas, XP e níveis, uma sequência com congelamentos, desafios semanais e um lembrete à noite antes que sua sequência acabe.
 • Um calendário e gráficos de progresso, além de um resumo da semana e seu ano em números como imagens para compartilhar.
 • Diamantes que você ganha treinando, para congelar a sequência, boosts de XP, visuais do perfil e estilos de cartas.
@@ -22,6 +23,7 @@ Treino em casa em 19 min, seus planos, ranks, sequências e amigos.
 
 🍎 <b>Calorias</b>
 • Uma calculadora de calorias com metas para perder, manter ou ganhar peso, e um registro diário com calendário.
+• Um gráfico de peso com sua tendência e ritmo, e as comidas frequentes com um toque.
 • Health Connect opcional: passos, comida de outros apps, peso e altura. Esses dados nunca saem do seu celular.
 
 👥 <b>Amigos (opcional, 16+)</b>
@@ -30,6 +32,7 @@ Treino em casa em 19 min, seus planos, ranks, sequências e amigos.
 • Perfis, ranking de amigos, mensagens, notificações, backup na nuvem e sincronização entre seus aparelhos.
 
 ✨ <b>E mais</b>
+• Celular ou tablet: em uma tela grande o exercício fica grande e os números logo ao lado. O teclado também funciona.
 • 15 idiomas, tema claro, escuro ou automático, 6 cores principais e um texto maior.
 • Sem anúncios e sem rastreamento. Sem conta, tudo fica no seu celular.
 

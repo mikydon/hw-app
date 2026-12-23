@@ -13,19 +13,30 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), S = path.join(ROOT, "store/out/"), F = path.join(ROOT, "fonts/");
-const SHOTS = ["01_home", "02_workout", "03_summary", "04_library", "05_profile", "06_together", "07_calories", "08_deck"];
+const SHOTS = ["01_home", "02_3d", "03_workout", "04_profile", "05_library", "06_together", "07_calories", "08_deck"];
 // [headline (<b> = the yellow part, <br> = line break), one line under it], in the order of SHOTS; last = feature graphic headline
 const CAPS = {
   en: [
     ["Train at home in<br><b>under 20 minutes</b>", "With or without equipment"],
+    ["See how it's done<br><b>in 3D</b>", "The muscles that work light up"],
     ["Beat your<br><b>last workout</b>", "The app shows what to aim for"],
-    ["Earn XP, records<br>and <b>badges</b>", "After every workout"],
-    ["Find a plan or<br><b>build your own</b>", "134 exercises for home and gym"],
-    ["Level up<br><b>every muscle</b>", "9 ranks, from Iron to Obsidian"],
+    ["Level up<br><b>every muscle</b>", "Your ranks on a 3D body, Iron to Obsidian"],
+    ["Find a plan or<br><b>build your own</b>", "140 exercises for home and gym"],
     ["Train with<br><b>a friend</b>", "Keep a streak together"],
     ["Hit your<br><b>calorie target</b>", "Your workouts are counted in"],
     ["Muscle Deck:<br><b>the card game</b>", "Your training makes your cards stronger"],
-    ["Home workouts<br>in 19 minutes", "Plans, ranks, streaks and a card game"],
+    ["Home workouts<br>in 19 minutes", "A 3D person shows you how"],
+  ],
+  sk: [
+    ["Cvič doma za<br><b>menej ako 20 minút</b>", "S náradím aj bez neho"],
+    ["Uvidíš, ako na to,<br><b>v 3D</b>", "Svaly, ktoré pracujú, svietia"],
+    ["Prekonaj svoj<br><b>minulý tréning</b>", "Apka ti ukáže, čo prekonať"],
+    ["Zlepšuj<br><b>každý sval</b>", "Ranky na 3D tele, od Železa po Obsidián"],
+    ["Nájdi si plán<br>alebo <b>zostav vlastný</b>", "140 cvikov domov aj do fitka"],
+    ["Cvič spolu<br><b>s priateľom</b>", "Držte spoločnú sériu"],
+    ["Splň svoj<br><b>cieľ kalórií</b>", "Tréningy sa započítajú samy"],
+    ["Muscle Deck:<br><b>kartová hra</b>", "Tréning robí tvoje karty silnejšími"],
+    ["Domáci tréning<br>za 19 minút", "3D panáčik ti ukáže, ako na to"],
   ],
 };
 const LANGS = (process.env.LANGS ? process.env.LANGS.split(",") : Object.keys(CAPS)).filter(l => CAPS[l]);
@@ -34,7 +45,7 @@ const fonts = ["latin", "latin-ext"].map(s => ff("BSD", `big-shoulders-display-$
   + ["latin", "latin-ext", "cyrillic"].map(s => ff("Osw", `oswald-${s}-700-normal.woff2`, 700)).join("");
 const img = p => "data:image/png;base64," + fs.readFileSync(p).toString("base64");
 const mark = fs.readFileSync(path.join(ROOT, "assets/mark.svg"), "utf8");
-const GLOW = ["#ffd23f", "#ffd23f", "#4ade80", "#ffd23f", "#74b9ff", "#4ade80", "#4ade80", "#ffd23f"]; // a soft light behind the screen
+const GLOW = ["#ffd23f", "#74b9ff", "#ffd23f", "#b78cff", "#74b9ff", "#4ade80", "#4ade80", "#ffd23f"]; // a soft light behind the screen
 const shotPage = (l, i) => `<!doctype html><html lang="${l}"><meta charset="utf-8"><style>${fonts}
 *{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#000;position:relative;font-family:Fig,'Noto Sans','Noto Sans CJK SC',sans-serif}
 .glow{position:absolute;inset:0;background:radial-gradient(900px 620px at 50% 0%,${GLOW[i]}2e,transparent 70%),radial-gradient(800px 700px at 50% 62%,${GLOW[i]}14,transparent 70%)}
@@ -45,21 +56,19 @@ p{margin-top:18px;font:600 38px/1.2 Fig,'Noto Sans','Noto Sans CJK SC',sans-seri
 .scr img{display:block;width:100%}
 </style><div class="glow"></div><div class="cap"><h1>${CAPS[l][i][0]}</h1><p>${CAPS[l][i][1]}</p></div>
 <div class="scr"><img src="${img(S + "shots/" + l + "/" + SHOTS[i] + ".png")}"></div></html>`;
-// a piece of a screenshot as a card: [file, top, height] in screenshot pixels (1080 wide)
-const crop = (l, file, top, h, w, style) => `<div class="card" style="width:${w}px;height:${Math.round(h * w / 1000)}px;${style}"><img src="${img(S + "shots/" + l + "/" + file + ".png")}" style="width:${Math.round(1080 * w / 1000)}px;margin-left:-${Math.round(40 * w / 1000)}px;margin-top:-${Math.round(top * w / 1000)}px"></div>`;
-// a whole box of a screenshot as a card (1.10.0, Michael Nov 15: no cut-off pieces): [x, y, w, h] in screenshot px, shown w px wide
-const box = (l, file, [x, y, bw, bh], w, style) => { const k = w / bw; return `<div class="card" style="width:${w}px;height:${Math.round(bh * k)}px;${style}"><img src="${img(S + "shots/" + l + "/" + file + ".png")}" style="width:${Math.round(1080 * k)}px;margin-left:-${Math.round(x * k)}px;margin-top:-${Math.round(y * k)}px"></div>`; };
+// 1.11.0: the 3D person instead of pieces of screenshots (node tools/store/persons.mjs first: store/out/persons/)
+const per = (id, k, w, style) => `<img class="per" src="${img(`${S}persons/${id}_${String(k).padStart(2, "0")}.png`)}" style="width:${w}px;${style}">`;
 const featurePage = l => `<!doctype html><html lang="${l}"><meta charset="utf-8"><style>${fonts}
 *{box-sizing:border-box;margin:0}body{width:1024px;height:500px;overflow:hidden;position:relative;background:linear-gradient(135deg,#ffdc5c 0%,#ffd23f 45%,#ffb62e 100%);font-family:Fig,sans-serif}
-.left{position:absolute;left:84px;top:0;bottom:0;width:480px;display:flex;flex-direction:column;justify-content:center}
+.left{position:absolute;left:72px;top:0;bottom:0;width:440px;display:flex;flex-direction:column;justify-content:center}
 .brand{display:flex;align-items:center;gap:14px;margin-bottom:20px}.brand svg{width:64px;height:64px;border-radius:16px;box-shadow:0 6px 18px #0003}
 .name{font:900 50px/1 BSD,Osw,sans-serif;color:#141414;letter-spacing:.5px}
-h1{font:900 82px/0.94 BSD,Osw,'Noto Sans CJK SC',sans-serif;text-transform:uppercase;color:#141414}
+h1{font:900 76px/0.94 BSD,Osw,'Noto Sans CJK SC',sans-serif;text-transform:uppercase;color:#141414}
 p{margin-top:16px;font:700 23px/1.3 Fig,'Noto Sans',sans-serif;color:#3d3212}
-.card{position:absolute;border-radius:26px;overflow:hidden;background:#000;box-shadow:0 0 0 2px #1b1b1b,0 22px 50px #5a3d0066}.card img{display:block}
-</style><div class="left"><div class="brand">${mark}<div class="name">HW APP</div></div><h1>${CAPS[l][8][0]}</h1><p>${CAPS[l][8][1]}</p></div>
-${box(l, "05_profile", [47, 249, 986, 735], 380, "left:604px;top:34px;transform:rotate(2deg)")}
-${box(l, "01_home", [47, 249, 986, 515], 400, "left:548px;top:250px;transform:rotate(-2deg)")}
+.stage{position:absolute;left:512px;top:-60px;width:640px;height:620px;border-radius:120px 0 0 120px;background:radial-gradient(420px 320px at 46% 58%,#2b3a63,#141b30 78%);box-shadow:0 0 60px #5a3d0055;transform:skewX(-6deg)}
+.per{position:absolute;display:block}
+</style><div class="stage"></div><div class="left"><div class="brand">${mark}<div class="name">HW APP</div></div><h1>${CAPS[l][8][0]}</h1><p>${CAPS[l][8][1]}</p></div>
+${per("n1", 0, 430, "left:488px;top:20px")}${per("row1", 60, 0, "display:none")}${per("k1", 4, 440, "left:560px;top:196px")}
 </html>`;
 const b = await chromium.launch();
 for (const l of LANGS) {

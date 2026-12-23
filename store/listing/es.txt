@@ -4,17 +4,18 @@ Ejercicio en casa en 19 min, tus planes, rangos, rachas y amigos.
 
 📋 <b>El plan</b>
 • Recomendado: tres días de entrenamiento (A, B, C), en días alternos. Cada uno trabaja empuje, tirón, piernas y core en ~19 min, ~13 min o Solo 5 minutos cuando vas con prisa.
-• Mis planes: crea los tuyos con 134 ejercicios (con o sin material), asígnalos a días de la semana y ordénalos en grupos.
+• Mis planes: crea los tuyos con 140 ejercicios (con o sin material), asígnalos a días de la semana y ordénalos en grupos.
 • Biblioteca (con cuenta): encuentra planes de otras personas, pruébalos antes de guardarlos y da estrellas a los planes que hayas entrenado.
 • La app muestra lo que hiciste la última vez y un objetivo de +1 en repeticiones y en pesos, para que sigas progresando.
 
 ⏱️ <b>Durante el entrenamiento</b>
+• Una persona en 3D enseña el ejercicio a su ritmo real, con los músculos que trabajan iluminados.
 • Un temporizador de descanso con +15, +30 y +60 s que sigue contando en la pantalla de bloqueo, con pitido y vibración.
 • Notas, ejercicios extra, una guía de ritmo y una explicación de cada ejercicio.
 • Un calentamiento antes y estiramientos opcionales después.
 
 🏆 <b>Progreso y motivación</b>
-• 9 rangos para cada ejercicio, de Hierro a Obsidiana, y un mapa del cuerpo con rangos para 9 zonas.
+• 9 rangos para cada ejercicio, de Hierro a Obsidiana, y un cuerpo en 3D con los rangos de 9 zonas.
 • 50 insignias, XP y niveles, una racha con protectores, retos semanales y un recordatorio por la tarde antes de que termine tu racha.
 • Un calendario y gráficos de progreso, además de un resumen semanal y tu año en cifras como imágenes para compartir.
 • Diamantes que ganas entrenando para protectores de racha, potenciadores de XP, estilos de perfil y estilos de cartas.
@@ -22,6 +23,7 @@ Ejercicio en casa en 19 min, tus planes, rangos, rachas y amigos.
 
 🍎 <b>Calorías</b>
 • Una calculadora de calorías con objetivos para bajar, mantener o subir de peso, y un registro diario con calendario.
+• Un gráfico de peso con tu tendencia y tu ritmo, y tus comidas habituales con un toque.
 • Health Connect opcional: pasos, comida de otras apps, peso y altura. Estos datos nunca salen de tu teléfono.
 
 👥 <b>Amigos (opcional, 16+)</b>
@@ -30,6 +32,7 @@ Ejercicio en casa en 19 min, tus planes, rangos, rachas y amigos.
 • Perfiles, clasificación de amigos, mensajes, notificaciones, copia de seguridad en la nube y sincronización entre tus dispositivos.
 
 ✨ <b>Además</b>
+• Teléfono o tableta: en una pantalla grande el ejercicio es grande y los números están al lado. También funciona con teclado.
 • 15 idiomas, tema claro, oscuro o automático, 6 colores principales y un tamaño de letra más grande.
 • Sin anuncios y sin rastreo. Sin cuenta, todo se queda en tu teléfono.
 

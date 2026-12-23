@@ -317,7 +317,7 @@ export default {
     "Tersimpan: {name}. Satu bata lagi di dinding.",
   ],
   news1_11: [
-    ["Orang 3D memperagakan setiap latihan", "Latihan hanya punya dua atau tiga gambar diam, dan cuma di panduan.", "Orang 3D melakukan latihan dengan tempo sebenarnya: di panduan, saat latihan, saat istirahat sebelum latihan berikutnya, di pemanasan dan peregangan. Otot yang bekerja menyala."],
+    ["Orang 3D memperagakan caranya", "Latihan hanya punya dua atau tiga gambar diam, dan cuma di panduan.", "Orang 3D melakukan latihan dengan tempo sebenarnya: di panduan, saat latihan, saat istirahat sebelum latihan berikutnya, di pemanasan dan peregangan. Otot yang bekerja menyala."],
     ["Tubuhmu dalam 3D", "Di profil hanya ada gambar otot yang datar.", "Dua orang berpose binaragawan, satu dari depan dan satu dari belakang, memakai logam peringkatmu. Ketuk satu bagian dan bagian itu mendekat."],
     ["Tablet, laptop, dan PC", "Di layar besar, latihan hanya jalur sempit di tengah.", "Orangnya besar dan angkanya tepat di sampingnya. Cukup pakai keyboard: spasi = tombol utama, panah = angka, Esc menutup jendela."],
     ["Lonceng", "Kartu berita bergantian di atas Beranda dan membuat layar melompat.", "Pembaruan, hal yang belum selesai, peti, rangkuman, pesan, dan permintaan pertemanan menunggu di lonceng di atas. Angkanya menunjukkan yang baru, dan mengetuk pesan membuka chat."],

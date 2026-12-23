@@ -4,17 +4,18 @@ Sport à la maison en 19 min, tes programmes, rangs, flammes et amis.
 
 📋 <b>Le programme</b>
 • Recommandé : trois jours d'entraînement (A, B, C), un jour sur deux. Chacun travaille la poussée, le tirage, les jambes et le gainage en ~19 min, ~13 min, ou Juste 5 minutes quand tu es pressé.
-• Mes programmes : crée les tiens parmi 134 exercices (avec ou sans matériel), place-les sur les jours de la semaine et range-les en groupes.
+• Mes programmes : crée les tiens parmi 140 exercices (avec ou sans matériel), place-les sur les jours de la semaine et range-les en groupes.
 • Bibliothèque (avec un compte) : trouve des programmes créés par d'autres, essaie-les avant de les enregistrer et donne des étoiles à ceux que tu as faits.
 • L'app montre ce que tu as fait la dernière fois et un objectif +1 pour les répétitions comme pour les charges, pour que tu progresses.
 
 ⏱️ <b>Pendant la séance</b>
+• Un personnage 3D montre l'exercice à son vrai rythme, avec les muscles qui travaillent allumés.
 • Un minuteur de repos avec +15, +30 et +60 s qui continue de compter sur l'écran de verrouillage, avec bip et vibration.
 • Des notes, des exercices en plus, un guide de tempo et une explication pour chaque exercice.
 • Un échauffement avant et des étirements facultatifs après.
 
 🏆 <b>Progrès et motivation</b>
-• 9 rangs pour chaque exercice, de Fer à Obsidienne, et une carte du corps qui classe 9 zones.
+• 9 rangs pour chaque exercice, de Fer à Obsidienne, et un corps en 3D avec les rangs de 9 zones.
 • 50 badges, XP et niveaux, une flamme avec des gels, des défis hebdomadaires et un rappel le soir avant que ta flamme ne s'éteigne.
 • Un calendrier et des graphiques de progrès, plus un bilan de la semaine et ton année en chiffres en images à partager.
 • Des diamants gagnés en t'entraînant, pour des gels de flamme, des boosts d'XP, des looks de profil et des styles de cartes.
@@ -22,6 +23,7 @@ Sport à la maison en 19 min, tes programmes, rangs, flammes et amis.
 
 🍎 <b>Calories</b>
 • Un calculateur de calories avec objectifs pour perdre, maintenir ou prendre du poids, et un journal quotidien avec calendrier.
+• Une courbe de poids avec ta tendance et ton rythme, et tes aliments fréquents en une touche.
 • Health Connect facultatif : pas, repas d'autres apps, poids et taille. Ces données ne quittent jamais ton téléphone.
 
 👥 <b>Amis (facultatif, 16 ans et +)</b>
@@ -30,6 +32,7 @@ Sport à la maison en 19 min, tes programmes, rangs, flammes et amis.
 • Profils, classement entre amis, messages, notifications, sauvegarde dans le cloud et synchronisation entre tes appareils.
 
 ✨ <b>Aussi</b>
+• Téléphone ou tablette : sur un grand écran, l'exercice est grand et les chiffres sont juste à côté. Le clavier marche aussi.
 • 15 langues, un thème clair, sombre ou automatique, 6 couleurs principales et un texte plus grand.
 • Pas de pub et pas de pistage. Sans compte, tout reste sur ton téléphone.
 

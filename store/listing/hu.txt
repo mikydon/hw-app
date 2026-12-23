@@ -4,17 +4,18 @@ Otthoni edzés 19 perc alatt, saját tervek, rangok, sorozat és barátok.
 
 📋 <b>A terv</b>
 • Ajánlott: három edzésnap (A, B, C), minden második nap. Mindegyik nyomó, húzó, láb és törzs gyakorlatokat ad ~19 vagy ~13 perc alatt, vagy Csak 5 perc, ha sietsz.
-• Saját terveim: állíts össze sajátot 134 gyakorlatból (eszközzel és anélkül), rendeld őket a hét napjaihoz és csoportosítsd.
+• Saját terveim: állíts össze sajátot 140 gyakorlatból (eszközzel és anélkül), rendeld őket a hét napjaihoz és csoportosítsd.
 • Könyvtár (fiókkal): találj mások által készített terveket, próbáld ki, mielőtt elmented, és csillagozd azokat, amelyeket végigedzettél.
 • Az app mutatja, mennyit csináltál legutóbb, és egy +1 célt ismétlésekre és súlyokra is, hogy folyamatosan fejlődj.
 
 ⏱️ <b>Edzés közben</b>
+• Egy 3D alak a valódi tempóban mutatja a gyakorlatot, és a dolgozó izmok világítanak.
 • Pihenőidőzítő +15, +30 és +60 mp-cel, amely a zárolt képernyőn is tovább számol, hangjelzéssel és rezgéssel.
 • Jegyzetek, extra gyakorlatok, tempóvezető és útmutató minden gyakorlathoz.
 • Bemelegítés előtte és opcionális nyújtás utána.
 
 🏆 <b>Fejlődés és motiváció</b>
-• 9 rang minden gyakorlathoz, Vastól Obszidiánig, és egy testtérkép, amely 9 testrészt rangsorol.
+• 9 rang minden gyakorlathoz, Vastól Obszidiánig, és egy 3D test, amely 9 testrész rangját mutatja.
 • 50 jelvény, XP és szintek, sorozat fagyasztással, heti kihívások és esti emlékeztető, mielőtt a sorozatod véget érne.
 • Naptár és fejlődési grafikonok, valamint heti összefoglaló és az éved számokban, megosztható képként.
 • Edzéssel szerzett gyémántok sorozatfagyasztásra, XP-gyorsításra, profilkinézetekre és kártyastílusokra.
@@ -22,6 +23,7 @@ Otthoni edzés 19 perc alatt, saját tervek, rangok, sorozat és barátok.
 
 🍎 <b>Kalóriák</b>
 • Kalóriakalkulátor fogyás, tartás vagy hízás céllal, és napi napló naptárral.
+• Testsúlygrafikon trenddel és ütemmel, a gyakori ételek pedig egy koppintással.
 • Opcionálisan Health Connect: lépések, étel más appokból, testsúly és magasság. Ezek az adatok soha nem hagyják el a telefonodat.
 
 👥 <b>Barátok (opcionális, 16+)</b>
@@ -30,6 +32,7 @@ Otthoni edzés 19 perc alatt, saját tervek, rangok, sorozat és barátok.
 • Profilok, baráti ranglista, üzenetek, értesítések, felhőmentés és szinkron az eszközeid között.
 
 ✨ <b>Ezenkívül</b>
+• Telefon vagy tablet: nagy képernyőn a gyakorlat nagy, a számok közvetlenül mellette. Billentyűzettel is működik.
 • 15 nyelv, világos, sötét vagy automatikus téma, 6 fő szín és nagyobb betűméret.
 • Nincs reklám és nincs követés. Fiók nélkül minden a telefonodon marad.
 

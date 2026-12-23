@@ -4,17 +4,18 @@ Latihan di rumah 19 menit, rencana sendiri, rank, runtutan, dan teman.
 
 📋 <b>Rencana</b>
 • Disarankan: tiga hari latihan (A, B, C), selang sehari. Setiap hari melatih dorong, tarik, kaki, dan inti tubuh dalam ~19 menit, ~13 menit, atau Cuma 5 menit saat sibuk.
-• Rencanaku: susun sendiri dari 134 latihan (dengan atau tanpa alat), atur ke hari dalam seminggu, dan kelompokkan.
+• Rencanaku: susun sendiri dari 140 latihan (dengan atau tanpa alat), atur ke hari dalam seminggu, dan kelompokkan.
 • Pustaka (dengan akun): temukan rencana dari orang lain, coba dulu sebelum menyimpannya, dan beri bintang untuk rencana yang sudah kamu latih.
 • Aplikasi menunjukkan hasilmu terakhir kali dan target +1, untuk repetisi dan beban, agar kamu terus berkembang.
 
 ⏱️ <b>Saat latihan</b>
+• Orang 3D memperagakan latihan dengan tempo sebenarnya, dan otot yang bekerja menyala.
 • Timer istirahat dengan +15, +30, dan +60 dtk yang tetap berjalan di layar kunci, dengan bunyi dan getar.
 • Catatan, latihan tambahan, panduan tempo, dan cara melakukan setiap latihan.
 • Pemanasan sebelum dan peregangan opsional sesudahnya.
 
 🏆 <b>Kemajuan dan motivasi</b>
-• 9 rank untuk setiap latihan, dari Besi sampai Obsidian, dan peta tubuh yang memberi rank pada 9 bagian tubuh.
+• 9 rank untuk setiap latihan, dari Besi sampai Obsidian, dan tubuh 3D yang menunjukkan rank 9 bagian tubuh.
 • 50 lencana, XP dan level, runtutan dengan pembeku, tantangan mingguan, dan pengingat sore sebelum runtutanmu putus.
 • Kalender dan grafik kemajuan, ditambah rangkuman mingguan dan tahunmu dalam angka sebagai gambar untuk dibagikan.
 • Berlian yang kamu dapat dari latihan, untuk pembeku runtutan, boost XP, tampilan profil, dan gaya kartu.
@@ -22,6 +23,7 @@ Latihan di rumah 19 menit, rencana sendiri, rank, runtutan, dan teman.
 
 🍎 <b>Kalori</b>
 • Kalkulator kalori dengan target turun, jaga, atau naik berat badan, dan catatan harian dengan kalender.
+• Grafik berat badan dengan tren dan laju, serta makanan yang sering dicatat dengan satu ketukan.
 • Health Connect opsional: langkah, makanan dari aplikasi lain, berat dan tinggi badan. Data ini tidak pernah keluar dari ponselmu.
 
 👥 <b>Teman (opsional, 16+)</b>
@@ -30,6 +32,7 @@ Latihan di rumah 19 menit, rencana sendiri, rank, runtutan, dan teman.
 • Profil, papan peringkat teman, pesan, notifikasi, cadangan di cloud, dan sinkron antar perangkatmu.
 
 ✨ <b>Lainnya</b>
+• Ponsel atau tablet: di layar besar latihannya besar dan angkanya tepat di sampingnya. Keyboard juga bisa.
 • 15 bahasa, tema terang, gelap, atau otomatis, 6 warna utama, dan ukuran teks yang lebih besar.
 • Tanpa iklan dan tanpa pelacakan. Tanpa akun, semuanya tetap di ponselmu.
 

@@ -2069,7 +2069,7 @@ const en = {
     "Saved: {name}. Another brick in the wall.",
   ],
   news1_11: [
-    ["A 3D person shows every exercise", "Exercises were two or three still pictures, only in the how-to.", "A 3D person does the exercise in its real tempo: in the how-to, during the workout, in the rest before the next one, in the warm-up and the stretches. The muscles that work are lit up."],
+    ["A 3D person shows you how", "Exercises were two or three still pictures, only in the how-to.", "A 3D person does the exercise in its real tempo: in the how-to, during the workout, in the rest before the next one, in the warm-up and the stretches. The muscles that work are lit up."],
     ["Your body in 3D", "Profile had a flat drawing of the muscles.", "Two people in bodybuilder poses, one from the front and one from the back, wear the metals of your ranks. Tap a part and it comes closer."],
     ["Tablet, notebook and PC", "On a big screen the workout was a narrow strip in the middle.", "The person is big and the numbers are right next to it. A keyboard is enough: Space = the main button, arrows = the number, Esc closes a window."],
     ["The bell", "Cards with news took turns on top of Home and made it jump.", "Updates, things to finish, chests, recaps, messages and friend requests wait behind the bell at the top. The number shows what's new, a tap on a message opens the chat."],

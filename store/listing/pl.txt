@@ -4,17 +4,18 @@ Trening w domu w 19 min, własne plany, rangi, seria i znajomi.
 
 📋 <b>Plan</b>
 • Polecany: trzy dni treningowe (A, B, C), co drugi dzień. Każdy ćwiczy pchanie, ciągnięcie, nogi i core w ~19 min, ~13 min albo Tylko 5 minut, gdy brakuje czasu.
-• Moje plany: ułóż własne ze 134 ćwiczeń (ze sprzętem i bez), przypisz je do dni tygodnia i podziel na grupy.
+• Moje plany: ułóż własne ze 140 ćwiczeń (ze sprzętem i bez), przypisz je do dni tygodnia i podziel na grupy.
 • Biblioteka (z kontem): znajdź plany innych osób, wypróbuj je przed zapisaniem i daj gwiazdki planom, które przećwiczyłeś.
 • Aplikacja pokazuje, ile zrobiłeś ostatnio, i cel +1 dla powtórzeń i ciężarów, żebyś stale robił postępy.
 
 ⏱️ <b>W trakcie treningu</b>
+• Postać 3D pokazuje ćwiczenie w prawdziwym tempie, a pracujące mięśnie świecą.
 • Minutnik przerwy z +15, +30 i +60 s, który liczy dalej także na ekranie blokady, z sygnałem i wibracją.
 • Notatki, dodatkowe ćwiczenia, przewodnik tempa i instrukcja do każdego ćwiczenia.
 • Rozgrzewka przed treningiem i rozciąganie po nim (opcjonalne).
 
 🏆 <b>Postępy i motywacja</b>
-• 9 rang dla każdego ćwiczenia, od Żelaza do Obsydianu, i mapa ciała z rangami 9 partii.
+• 9 rang dla każdego ćwiczenia, od Żelaza do Obsydianu, i ciało 3D z rangami 9 partii.
 • 50 odznak, XP i poziomy, seria z zamrożeniami, cotygodniowe wyzwania i wieczorne przypomnienie, zanim seria się skończy.
 • Kalendarz i wykresy postępów, a do tego podsumowanie tygodnia i twój rok w liczbach jako obrazki do udostępnienia.
 • Diamenty zdobywane treningiem na zamrożenia serii, boosty XP, wygląd profilu i style kart.
@@ -22,6 +23,7 @@ Trening w domu w 19 min, własne plany, rangi, seria i znajomi.
 
 🍎 <b>Kalorie</b>
 • Kalkulator kalorii z celem schudnąć, utrzymać lub przytyć oraz dzienny dziennik z kalendarzem.
+• Wykres wagi z trendem i tempem oraz częste posiłki jednym dotknięciem.
 • Opcjonalnie Health Connect: kroki, jedzenie z innych aplikacji, waga i wzrost. Te dane nigdy nie opuszczają twojego telefonu.
 
 👥 <b>Znajomi (opcjonalnie, 16+)</b>
@@ -30,6 +32,7 @@ Trening w domu w 19 min, własne plany, rangi, seria i znajomi.
 • Profile, ranking znajomych, wiadomości, powiadomienia, kopia w chmurze i synchronizacja między twoimi urządzeniami.
 
 ✨ <b>Także</b>
+• Telefon lub tablet: na dużym ekranie ćwiczenie jest duże, a liczby tuż obok. Działa też klawiatura.
 • 15 języków, jasny, ciemny lub automatyczny motyw, 6 głównych kolorów i większa czcionka.
 • Bez reklam i bez śledzenia. Bez konta wszystko zostaje na twoim telefonie.
 

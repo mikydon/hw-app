@@ -317,7 +317,7 @@ export default {
     "Zapisane: {name}. Kolejna cegła w murze.",
   ],
   news1_11: [
-    ["Każde ćwiczenie pokazuje postać 3D", "Ćwiczenia miały dwa lub trzy nieruchome obrazki, tylko w instrukcji.", "Postać 3D ćwiczy w prawdziwym tempie: w instrukcji, podczas treningu, w przerwie przed kolejnym ćwiczeniem, w rozgrzewce i rozciąganiu. Pracujące mięśnie świecą."],
+    ["Postać 3D pokazuje, jak ćwiczyć", "Ćwiczenia miały dwa lub trzy nieruchome obrazki, tylko w instrukcji.", "Postać 3D ćwiczy w prawdziwym tempie: w instrukcji, podczas treningu, w przerwie przed kolejnym ćwiczeniem, w rozgrzewce i rozciąganiu. Pracujące mięśnie świecą."],
     ["Twoje ciało w 3D", "W profilu był płaski rysunek mięśni.", "Dwie postacie w pozach kulturystycznych, jedna z przodu, druga z tyłu, noszą metale twoich rang. Dotknij partii, a się przybliży."],
     ["Tablet, laptop i PC", "Na dużym ekranie trening był wąskim paskiem pośrodku.", "Postać jest duża, a liczby są tuż obok. Wystarczy klawiatura: spacja = główny przycisk, strzałki = liczba, Esc zamyka okno."],
     ["Dzwonek", "Karty z nowościami zmieniały się na górze ekranu głównego i wszystko skakało.", "Aktualizacje, sprawy do dokończenia, skrzynie, podsumowania, wiadomości i zaproszenia czekają w dzwonku na górze. Liczba pokazuje, co nowe, a dotknięcie wiadomości otwiera czat."],

@@ -317,7 +317,7 @@ export default {
     "Zapísané: {name}. Ďalšia tehla v stene.",
   ],
   news1_11: [
-    ["Každý cvik ti ukáže 3D panáčik", "Cviky boli dva či tri nehybné obrázky, a to len v návode.", "3D panáčik cvičí v správnom tempe: v návode, počas cvičenia, cez pauzu pred ďalším cvikom, v zahriatí aj v strečingu. Svaly, ktoré pracujú, svietia."],
+    ["3D panáčik ti ukáže, ako na to", "Cviky boli dva či tri nehybné obrázky, a to len v návode.", "3D panáčik cvičí v správnom tempe: v návode, počas cvičenia, cez pauzu pred ďalším cvikom, v zahriatí aj v strečingu. Svaly, ktoré pracujú, svietia."],
     ["Tvoje telo v 3D", "V profile boli svaly len nakreslené naplocho.", "Dvaja panáčikovia v kulturistických pózach, jeden spredu a jeden zozadu, majú svaly v kovoch tvojich rankov. Ťukni na časť tela a priblíži sa."],
     ["Tablet, notebook a PC", "Na veľkej obrazovke bol tréning úzky pásik uprostred.", "Panáčik je veľký a čísla sú hneď vedľa neho. Stačí ti klávesnica: medzerník = hlavné tlačidlo, šípky = počet, Esc zavrie okno."],
     ["Zvonček", "Navrchu Domova sa striedali karty s novinkami a obrazovka poskakovala.", "Aktualizácie, veci na dokončenie, truhlice, prehľady, správy aj žiadosti o priateľstvo čakajú vo zvončeku hore. Číslo ukazuje, čo je nové, a ťuk na správu otvorí chat."],

@@ -4,17 +4,18 @@ Home workouts in 19 min, your own plans, ranks, streaks and friends.
 
 📋 <b>The plan</b>
 • Recommended: three workout days (A, B, C), every other day. Each one trains push, pull, legs and core in ~19 min, ~13 min, or Only 5 minutes on a busy day.
-• My plans: build your own from 134 exercises (with or without equipment), set them to weekdays and sort them into groups.
+• My plans: build your own from 140 exercises (with or without equipment), set them to weekdays and sort them into groups.
 • Library (with an account): find plans from other people, try one before you save it, and give stars to plans you trained.
 • The app shows what you did last time and a +1 goal, for reps and for weights, so you keep progressing.
 
 ⏱️ <b>During the workout</b>
+• A 3D person shows the exercise in its real tempo, with the working muscles lit up.
 • A rest timer with +15, +30 and +60 s that keeps counting on the lock screen, with a beep and vibration.
 • Notes, extra exercises, a tempo guide and a how-to for every exercise.
 • A warm-up before and an optional cool-down after.
 
 🏆 <b>Progress and motivation</b>
-• 9 ranks for every exercise, from Iron to Obsidian, and a body map that ranks 9 body parts.
+• 9 ranks for every exercise, from Iron to Obsidian, and a 3D body that shows the ranks of 9 body parts.
 • 50 badges, XP and levels, a streak with freeze days, weekly challenges and an evening reminder before your streak ends.
 • A calendar and progress charts, plus a weekly recap and your year in numbers as pictures to share.
 • Diamonds you earn by training, for streak freezes, XP boosts, profile looks and card styles.
@@ -22,6 +23,7 @@ Home workouts in 19 min, your own plans, ranks, streaks and friends.
 
 🍎 <b>Calories</b>
 • A calorie calculator with goals to lose, keep or gain weight, and a daily log with a calendar.
+• A weight chart with your trend and pace, and one tap for foods you log often.
 • Optional Health Connect: steps, food from other apps, weight and height. This data never leaves your phone.
 
 👥 <b>Friends (optional, 16+)</b>
@@ -30,6 +32,7 @@ Home workouts in 19 min, your own plans, ranks, streaks and friends.
 • Profiles, a friends leaderboard, messages, notifications, a cloud backup and sync between your devices.
 
 ✨ <b>Also</b>
+• Phone or tablet: on a big screen the exercise is big and the numbers are right next to it. A keyboard works too.
 • 15 languages, a light, dark or automatic theme, 6 main colours and a bigger text size.
 • No ads and no tracking. Without an account, everything stays on your phone.
 

@@ -18,6 +18,14 @@ await Promise.all([[1366, 768], [1920, 1080], [1024, 768], [820, 1180], [768, 10
   T.ok(await fits("[data-rest-ready]") && await fits("[data-rest-timer]") && await fits("[data-rest-next]"), `${n}: rest: timer, Ready and the next exercise on the screen`);
   T.eq(h.errors, [], `${n}: no page errors`); await h.close();
 }));
+const wplan = { id: "pW", n: 1, name: "", grp: null, ts: 1, mts: 1, items: [{ id: "fw_goblet_squat", sets: 3 }], days: {}, ds: "{}" }, week = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map(d => [d, "pW"]));
+await Promise.all([[960, 540], [1280, 720], [820, 1180], [844, 390]].map(async ([w, hh]) => { // an exercise with weights has one more number
+  const h = await start({ viewport: { width: w, height: hh }, seed: { history: [entry("2026-12-19", null, [{ id: "fw_goblet_squat", name: "x", unit: "", res: [12, 11, 10], kg: [24, 24, 24] }])], profile: { plans: { v: 2, list: [wplan], groups: [], seq: 2, del: {}, week, wmts: 1 } } } }), p = h.page;
+  await p.click("[data-fstart-go]"); await p.click("[data-warmup-go]"); await p.waitForTimeout(500);
+  const m = await p.evaluate(() => ["[data-kg]", "[data-reps]", "[data-done-btn]"].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; }));
+  T.ok(m[0][0] >= 0 && m[0][1] <= m[1][0] + 4 && m[1][1] <= m[2][0] + 4 && m[2][1] <= hh, `${w}x${hh}: weight, reps and Done under each other on the screen (${JSON.stringify(m)})`);
+  await h.close();
+}));
 { // the keyboard
   const h = await start({ viewport: { width: 1366, height: 768 }, seed }), p = h.page, key = async k => { await p.keyboard.press(k); await p.waitForTimeout(150); };
   await p.click("[data-fstart-go]"); await p.waitForTimeout(800); await key("Space"); await p.waitForTimeout(700);

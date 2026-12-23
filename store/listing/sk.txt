@@ -4,17 +4,18 @@ Domáci tréning za 19 minút, vlastné plány, ranky, séria a priatelia.
 
 📋 <b>Plán</b>
 • Odporúčaný: tri tréningové dni (A, B, C), každý druhý deň. Každý precvičí tlak, ťah, nohy a stred tela za ~19 min, ~13 min, alebo Len 5 minút, keď nemáš čas.
-• Moje plány: zostav si vlastné zo 134 cvikov (s náradím aj bez), priraď ich k dňom v týždni a rozdeľ do skupín.
+• Moje plány: zostav si vlastné zo 140 cvikov (s náradím aj bez), priraď ich k dňom v týždni a rozdeľ do skupín.
 • Knižnica (s účtom): nájdi plány od iných ľudí, vyskúšaj ich skôr, než si ich uložíš, a daj hviezdičky plánom, ktoré si odcvičil.
 • Apka ukáže, koľko si spravil minule, a cieľ +1 pri opakovaniach aj váhach, aby si stále napredoval.
 
 ⏱️ <b>Počas tréningu</b>
+• 3D panáčik ti cvik ukáže v správnom tempe a svaly, ktoré pracujú, svietia.
 • Časovač pauzy s +15, +30 a +60 s, ktorý ide ďalej aj na uzamknutej obrazovke, s pípnutím a vibráciou.
 • Poznámky, cviky navyše, sprievodca tempom a návod ku každému cviku.
 • Zahriatie pred tréningom a strečing po ňom (nepovinný).
 
 🏆 <b>Pokrok a motivácia</b>
-• 9 rankov pre každý cvik, od Železa po Obsidián, a telo, ktoré hodnotí 9 častí tela.
+• 9 rankov pre každý cvik, od Železa po Obsidián, a 3D telo, ktoré ukáže ranky 9 častí tela.
 • 50 odznakov, XP a levely, séria so zamrazením, týždenné výzvy a večerná pripomienka, kým ti séria neskončí.
 • Kalendár a grafy pokroku, k tomu zhrnutie týždňa a tvoj rok v číslach ako obrázky na zdieľanie.
 • Diamanty, ktoré získaš tréningom, na zamrazenia série, XP boosty, vzhľad profilu a štýly kariet.
@@ -22,6 +23,7 @@ Domáci tréning za 19 minút, vlastné plány, ranky, séria a priatelia.
 
 🍎 <b>Kalórie</b>
 • Kalkulačka kalórií s cieľom schudnúť, udržať alebo pribrať a denný záznam s kalendárom.
+• Graf hmotnosti s trendom a tempom a časté jedlá jedným ťuknutím.
 • Nepovinne Health Connect: kroky, jedlo z iných apiek, váha a výška. Tieto údaje nikdy neopustia tvoj telefón.
 
 👥 <b>Priatelia (nepovinné, 16+)</b>
@@ -30,6 +32,7 @@ Domáci tréning za 19 minút, vlastné plány, ranky, séria a priatelia.
 • Profily, rebríček priateľov, správy, upozornenia, záloha v cloude a synchronizácia medzi tvojimi zariadeniami.
 
 ✨ <b>Ďalej</b>
+• Mobil aj tablet: na veľkej obrazovke je cvik veľký a čísla sú hneď vedľa neho. Funguje aj klávesnica.
 • 15 jazykov, svetlá, tmavá alebo automatická téma, 6 hlavných farieb a väčšie písmo.
 • Žiadne reklamy a žiadne sledovanie. Bez účtu všetko ostáva v tvojom telefóne.
 

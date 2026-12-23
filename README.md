@@ -11,6 +11,8 @@
 <h3 align="center">A workout plan that grows with you</h3>
 <p align="center">Train at home with no equipment in under 20 minutes.<br>Got dumbbells or a gym? Build your own plans with them.</p>
 
+<p align="center"><img src="docs/screens/moves.webp" width="86%" alt="A 3D person does a push-up, a squat and a door frame row; the working muscles are yellow"></p>
+
 <p align="center">
   <a href="https://play.google.com/store/apps/details?id=io.github.mikydon.hwapp"><b>▶️ Google Play</b></a> &nbsp;•&nbsp;
   <a href="https://github.com/mikydon/hw-app/releases/latest"><b>⬇️ APK</b></a> &nbsp;•&nbsp;
@@ -20,11 +22,15 @@
 
 <p align="center">
   <img src="docs/screens/home.png" width="16%" alt="Home: your week and today's workout">
+  <img src="docs/screens/3d.png" width="16%" alt="A 3D person shows how to do a push-up">
   <img src="docs/screens/workout.png" width="16%" alt="A workout: last time and a +1 goal">
+  <img src="docs/screens/profile.png" width="16%" alt="Profile: the ranks of your muscles on a 3D body">
   <img src="docs/screens/library.png" width="16%" alt="Library: plans from other people and from HW App">
-  <img src="docs/screens/profile.png" width="16%" alt="Profile: body ranks">
-  <img src="docs/screens/together.png" width="16%" alt="Together: streaks you keep with a friend">
   <img src="docs/screens/deck.png" width="16%" alt="Muscle Deck: the card game">
+</p>
+<p align="center">
+  <img src="docs/screens/tablet.png" width="72%" alt="On a tablet or a PC the exercise is big and the numbers are next to it"><br>
+  <sub>Tablet, notebook, PC: the exercise is big, the numbers are next to it, and a keyboard is enough.</sub>
 </p>
 
 ---
@@ -36,16 +42,17 @@
 | 🗓️ **Plans** | A ready plan (days A, B, C every other day: push, pull, legs, core, ~19 min), "Only 5 minutes" on a busy day, or your own workouts, set to the days of your week. |
 | 📚 **Library** | Plans from other people and from HW App: search, filter, try one before you save it, give stars to plans you trained, share your own or send one as a link. |
 | 💪 **140 exercises** | Bodyweight, dumbbells, kettlebells, bands, a pull-up bar, gym machines and cables, in body-part groups with a search that knows other names too. |
+| 🧍 **In 3D** | A 3D person does the exercise in its real tempo, with the working muscles lit up: in the how-to, during the workout, in the rest before the next one, in the warm-up and the stretches. |
 | 📈 **Beat last time** | Every set starts at last time's number with a **+1 goal**. Weights log kg × reps and tell you when to go heavier. |
 | ⏱️ **Rest that waits** | +15 / +30 / +60 s, counts on after 0 and saves your real rest. In the app it runs on the lock screen and beeps with the screen off. |
-| 🏆 **Ranks and badges** | Every exercise ranks from Iron to Obsidian, 9 body parts get ranks on a drawing of your body, 50 badges (some secret 🤫), each one shareable as a picture. |
+| 🏆 **Ranks and badges** | Every exercise ranks from Iron to Obsidian, 9 body parts get ranks on two 3D people in bodybuilder poses, 50 badges (some secret 🤫), each one shareable as a picture. |
 | 🔥 **Streaks** | Train every other day to keep the streak; freezes save it when life happens, and an evening reminder comes before it would end. |
 | 📅 **History** | A month calendar of your workouts, every set you did, a progress chart for each exercise, a weekly recap and your year in numbers. |
 | 📊 **Stats** | 12 weeks day by day, weekly charts, your best weekdays, calories at a glance. |
-| 🍎 **Calories** | Daily target (Mifflin-St Jeor) with your workouts added, a food log and Health Connect (steps, weight, food). |
+| 🍎 **Calories** | Daily target (Mifflin-St Jeor) with your workouts added, a food log with one-tap favourites, a weight chart with your trend and Health Connect (steps, weight, food). |
 | 👥 **Friends** | An optional account: friends, messages, a friends leaderboard and a profile they can open. **Together**: keep a workout or calorie streak with a friend, a weekly goal and a nudge; invite a friend and you both get 100 💎. |
-| 🃏 **Muscle Deck** | A card game powered by your training: higher ranks, stronger cards. 80 jokers, bosses, vouchers, drills, a shop and a practice game. **Ranked**: the same deal and the same deck as a real player, a rating and a rank from Iron to Obsidian. |
-| 💎 **Shop** | Diamonds you earn by training: streak freezes, XP boosts, 91 profile looks (frames, banners, titles, name effects, animated effects) and 8 card styles. |
+| 🃏 **Muscle Deck** | A card game powered by your training: higher ranks, stronger cards. 89 jokers, gear for your cards, bosses, vouchers, drills, a shop and a practice game. **Ranked**: the same deal and the same deck as a real player, a rating and a rank from Iron to Obsidian. |
+| 💎 **Shop** | Diamonds you earn by training: streak freezes, XP boosts, 147 profile looks (frames, banners, titles, name effects, animated effects) and 16 card styles. |
 | 🎨 **Yours** | 8 dark themes (pure black by default), a light theme and an automatic one, 6 main colours, 15 languages and a guide that shows you around. |
 
 ## 📲 Get the app (Android 8.0+)
@@ -68,9 +75,9 @@ With the APK, small updates arrive inside the app by themselves; for a big one t
 
 Both are the same app, signed with the same key. An account (optional) keeps your data in sync between phones and the website.
 
-## 🌐 Website (any phone, also iPhone)
+## 🌐 Website (iPhone, tablet, notebook, PC)
 
-Open **[mikydon.github.io/hw-app](https://mikydon.github.io/hw-app/)** and add it to your home screen (Android Chrome: ⋮ → *Install app*; iPhone Safari: Share → *Add to Home Screen*). It works offline too. Sign in to the same account in the app and on the website and they stay in sync.
+Open **[mikydon.github.io/hw-app](https://mikydon.github.io/hw-app/)** and add it to your home screen (Android Chrome: ⋮ → *Install app*; iPhone Safari: Share → *Add to Home Screen*). It works offline too. On a computer you can train with the keyboard: **Space** = the main button, **↑ ↓** = the number, **Esc** closes a window. Sign in to the same account in the app and on the website and they stay in sync.
 
 <details>
 <summary>📱 What only the Android app can do</summary>
