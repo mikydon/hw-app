@@ -9913,7 +9913,7 @@ function SubHead({ title, backLabel, onBack }) {
   </>;
 }
 function ExercisesPage({ settings, set, history, onBack, backLabel }) {
-  const [howEx, setHowEx] = useState(null);
+  const [howEx, setHowEx] = useState(null), wide = useWide();
   const [warn, setWarn] = useState(null); // group index whose last exercise you tried to turn off
   const off = new Set(settings.exOff || []);
   const toggle = id => {
@@ -9931,7 +9931,7 @@ function ExercisesPage({ settings, set, history, onBack, backLabel }) {
       {howEx && <HowTo id={howEx} history={history} onClose={() => setHowEx(null)} />}
       <SubHead title={T("exTitle")} backLabel={backLabel} onBack={onBack} />
       <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.55 }}>{T("exIntro")}</div>
-      {ALT_GROUPS.map((g, gi) => {
+      <div className={wide ? "colsW" : undefined} data-ex-groups>{ALT_GROUPS.map((g, gi) => {
         const onN = g.filter(x => !off.has(x)).length;
         return (
           <div key={gi} style={{ marginTop: 18 }}>
@@ -9971,7 +9971,7 @@ function ExercisesPage({ settings, set, history, onBack, backLabel }) {
             </div>
           </div>
         );
-      })}
+      })}</div>
     </div>
   );
 }
@@ -10103,7 +10103,7 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
   }
   if (page === "exercises") {
     return (
-      <div className="scr" key="ex" style={{ padding: "6px 18px 124px", maxWidth: 460, margin: "0 auto" }}>
+      <div className="scr" key="ex" style={{ padding: "6px 18px 124px", maxWidth: wideSet ? 920 : 460, margin: "0 auto" }}>
         <ExercisesPage settings={settings} set={set} history={history} backLabel={ret && initPage === "exercises" ? ret.label : null} onBack={() => (ret && initPage === "exercises" ? ret.go() : openPage(null))} />
       </div>
     );
@@ -10890,7 +10890,7 @@ function Cool({ onFinish }) {
       else { vibrate([250]); finishOne(true); }
     },
     n => { if (run && run.ph === "prep" && n <= 3) soundPrepEnd(); });
-  useEffect(() => { if (run && boxRef.current) { const b = boxRef.current.getBoundingClientRect(); if (b.top < 0) boxRef.current.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" }); } }, [run && run.i]);
+  useEffect(() => { if (run && boxRef.current) { const b = boxRef.current.getBoundingClientRect(); if (b.top < 0 || b.bottom > window.innerHeight) boxRef.current.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" }); } }, [run && run.i]);
   const pause = () => { sfxTap(); setRun(run.endAt ? { i: run.i, ph: run.ph, rest: Math.max(500, run.endAt - Date.now()) } : { i: run.i, ph: run.ph, endAt: Date.now() + run.rest }); };
   const cur = run && COOL[run.i], secs = run ? (run.endAt ? left : Math.ceil(run.rest / 1000)) : 0, prep = run && run.ph === "prep", nx = run ? nextOf(run.i, done.map((v, j) => v || j === run.i)) : -1;
   const round = { ...btnBase, width: 52, height: 52, borderRadius: 99, padding: 0, display: "flex", alignItems: "center", justifyContent: "center", background: SOFT(), color: C.chalk };
@@ -10901,8 +10901,9 @@ function Cool({ onFinish }) {
         {T("coolShort")}<InfoQ id="cooldown" title={T("miniCool")} text={T("coolIntro")} />
       </div>
       {run ? (
-        <div ref={boxRef} data-cool-run={cur.id} data-ph={run.ph} data-paused={run.endAt ? 0 : 1} style={{ ...card, ...tileR(), marginTop: 16, padding: "14px 16px 16px", textAlign: "center", borderColor: prep ? `${C.signal}88` : `${C.sky}88`, scrollMarginTop: 16 }}>
-          <div key={cur.id} className="pop" style={{ width: "62%", maxWidth: wide ? 420 : 230, margin: "0 auto" }}><MovingFigure id={cur.fig} /></div>
+        <div ref={boxRef} className={wide ? "clW" : undefined} data-cool-run={cur.id} data-ph={run.ph} data-paused={run.endAt ? 0 : 1} style={{ ...card, ...tileR(), marginTop: 16, padding: "14px 16px 16px", textAlign: "center", borderColor: prep ? `${C.signal}88` : `${C.sky}88`, scrollMarginTop: 16 }}>
+          <div key={cur.id} className="pop" style={{ width: wide ? "100%" : "62%", maxWidth: wide ? "min(420px, 50dvh)" : 230, margin: "0 auto" }}><MovingFigure id={cur.fig} /></div>
+          <div>
           <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, lineHeight: 1.05, marginTop: 8 }}>{cur.name}</div>
           <div style={{ fontSize: 13, color: `${C.chalk}d9`, lineHeight: 1.5, margin: "6px 0 12px" }}>{cur.how}</div>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 20 }}>
@@ -10914,6 +10915,7 @@ function Cool({ onFinish }) {
           </div>
           <div aria-live="polite" style={{ fontSize: 15, fontWeight: 700, color: prep ? C.signal : C.sky, marginTop: 10 }}>{T(prep ? "coolPrep" : "coolHold", { n: secs })}</div>
           {nx >= 0 && <div style={{ fontSize: 13, color: C.dim, marginTop: 4 }}>{T("next")}: {COOL[nx].name}</div>}
+          </div>
         </div>
       ) : !all && (
         <button data-key-main data-cool-go onClick={() => go(done.indexOf(false))} className="b3d" style={{ ...bigBtn(C.sky, C.ink), marginTop: 16, display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}><Ico n="play" size={18} />{T("start")}</button>
@@ -15575,7 +15577,8 @@ function AppMain() {
         .wmFig{width:clamp(58px,20vw,84px)} @media (min-width: 760px){.wmFig{width:124px}[data-session-wide] .wk2{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media (min-width: 760px) and (max-height: 640px){.wkW .wkHow{display:none}}
         /* a phone on its side: everything you need for the set fits without scrolling (the goal line already says last time) */
-        @media (min-width: 760px) and (max-height: 520px){[data-session-wide]{padding-top:calc(8px + var(--sat))!important} [data-session-wide] [data-ses-bar]{margin:8px 0 12px!important} .wkW{gap:24px} .wkW .wkR [data-key-main]{position:sticky;bottom:calc(8px + var(--sab));z-index:2;margin-top:8px!important;padding:14px!important} .wkW [data-counter],.wkW [data-dur-row]{margin-top:10px!important} .wkW [data-reps],.wkW [data-dur-value]{font-size:76px!important} .wkW [data-work-name]{font-size:28px!important} .wkW [data-work-last="1"],.wkW [data-work-rank]{display:none!important} .wkW [data-rest-timer]{margin-top:8px!important} .wkW [data-rest-adds]{margin-top:10px!important} .wkW [data-rest-adds] button{padding:9px 4px!important}}
+        @media (min-width: 760px) and (max-height: 520px){[data-session-wide]{padding-top:calc(8px + var(--sat))!important} [data-session-wide] [data-ses-bar]{margin:8px 0 12px!important} .wkW{gap:24px} .wkW .wkR [data-key-main]{position:sticky;bottom:calc(8px + var(--sab));z-index:2;margin-top:8px!important;padding:14px!important} .wkW [data-counter],.wkW [data-dur-row]{margin-top:10px!important} .wkW [data-reps],.wkW [data-dur-value]{font-size:76px!important} .wkW [data-work-name]{font-size:28px!important} .wkW [data-work-last="1"],.wkW [data-work-rank]{display:none!important} .wkW [data-rest-timer]{margin-top:8px!important} .wkW [data-rest-adds]{margin-top:10px!important} .wkW [data-rest-adds] button{padding:9px 4px!important} .clW .pop{max-width:46dvh!important}}
+        .clW{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
         @media (min-width: 1600px) and (min-height: 900px){[data-session-wide]{max-width:1380px!important;--wkFig:600px}}
         /* a tablet held upright: one column, the figure on top, the numbers under it, then the words */
         @media (min-width: 760px) and (orientation: portrait){.wkW{--wkFig:min(40dvh,calc(100dvh - 690px));grid-template-columns:minmax(0,1fr);max-width:680px;margin:0 auto;gap:20px} .wkW[data-rest-wide]{--wkFig:min(32dvh,calc(100dvh - 740px))} [data-work-wide] .wkL{display:contents} [data-work-wide] .wkR{order:1} [data-work-wide] [data-work-tools]{order:2;margin-top:0!important} [data-work-wide] .wkHow{order:3;margin-top:0}}

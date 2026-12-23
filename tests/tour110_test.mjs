@@ -13,7 +13,7 @@ const skip = async p => { await p.click("[data-tour-skip], [data-tour-bubble] bu
   await p.waitForTimeout(800);
   const u = await ui(p);
   T.ok(u.tour110 === 1 && u.tourPl3 === 1, "both one-time marks set");
-  T.ok(Array.isArray(u.tourAuto) && ![4, 5, 6, 7, 8, 9, 10].some(c => u.tourAuto.includes(c)) && u.tourAuto.includes(1) && u.tourAuto.includes(2), "chapters 4 to 10 marked to show again (1.11.0 adds 3, 5 and 6), the others not");
+  T.ok(Array.isArray(u.tourAuto) && ![4, 5, 7, 8, 9, 10].some(c => u.tourAuto.includes(c)) && [1, 2, 6].every(c => u.tourAuto.includes(c)), "4, 5, 7 to 10 (changed in 1.10) marked to show again, the others not");
   await go(p, "history");
   T.ok((await bubble(p)).includes("a green day is a workout"), "visiting History starts the new chapter 5");
   await skip(p);
@@ -31,7 +31,7 @@ const skip = async p => { await p.click("[data-tour-skip], [data-tour-bubble] bu
   await p.waitForTimeout(800);
   const u = await ui(p);
   T.ok(u.tour110 === 1, "1.10 mark set");
-  T.ok([4, 5, 6, 7, 8, 9, 10].every(c => !u.tourAuto.includes(c)) && u.tourAuto.includes(1) && u.tourAuto.includes(2), "4, 5, 7, 8, 9, 10 (changed in 1.10) and 6 (1.11) dropped; 1 and 2 stay seen");
+  T.ok([4, 5, 7, 8, 9, 10].every(c => !u.tourAuto.includes(c)) && [1, 2, 6].every(c => u.tourAuto.includes(c)), "4, 5, 7, 8, 9, 10 (changed in 1.10) dropped; 1, 2 and 6 stay seen (the 1.11.0 mark: bell111 and figures111 tests)");
   await go(p, "shop");
   T.ok((await bubble(p)).includes("Diamonds: you earn them"), "visiting the Shop starts the new chapter 9");
   await skip(p);

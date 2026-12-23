@@ -33,6 +33,13 @@ await Promise.all([[1366, 768], [1920, 1080], [1024, 768], [820, 1180], [768, 10
   await p.waitForTimeout(600); await key("Enter"); await p.waitForTimeout(500); T.ok(await p.locator("[data-work-name]").count() === 1, "Enter ends the rest");
   T.eq(h.errors, [], "no page errors (keyboard)"); await h.close();
 }
+await Promise.all([[1366, 768], [820, 1180], [844, 390]].map(async ([w, hh]) => { // the whole workout with the main button only, up to the stretches
+  const h = await start({ viewport: { width: w, height: hh }, seed }), p = h.page; await p.click("[data-fstart-go]");
+  for (let i = 0; i < 220 && !await p.locator("[data-cool-go]").count(); i++) { const b = p.locator("[data-key-main]:not([data-cool-go])").first(); if (await b.count()) await b.click({ timeout: 700 }).catch(() => {}); await p.waitForTimeout(250); }
+  await p.click("[data-cool-go]"); await p.waitForTimeout(900);
+  T.ok(await p.evaluate(() => ["[data-cool-left]", "[data-cool-pause]", "[data-cool-run] svg, [data-cool-run] canvas"].every(q => { const r = document.querySelector(q).getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })), `${w}x${hh}: stretching: the figure, the countdown and pause on the screen`);
+  T.eq(h.errors, [], `${w}x${hh}: no page errors (whole workout)`); await h.close();
+}));
 { // a phone keeps the old layout
   const h = await start({ viewport: { width: 390, height: 800 }, mobile: true, seed }), p = h.page;
   await p.click("[data-fstart-go]"); await p.click("[data-warmup-go]"); await p.waitForTimeout(500);
