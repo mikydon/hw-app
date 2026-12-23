@@ -3607,7 +3607,7 @@ function UpdateCard({ onOpen, onClose }) {
       <Ico n="party" size={28} color={C.signal} />
       <div style={{ minWidth: 0 }}>
         <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk }}>{T("updTitle", { v: APP_VERSION })}</div>
-        <button onClick={() => { sfxTap(); onOpen(); }} data-update-open style={{ ...btnBase, background: "transparent", color: C.signal, fontSize: 15, padding: "4px 0 0", textAlign: "left" }}>{T("updBtn")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
+        <button onClick={() => { sfxTap(); onOpen(); }} data-update-open style={{ ...btnBase, background: "transparent", color: SYS.fg, fontSize: 15, padding: "4px 0 0", textAlign: "left" }}>{T("updBtn")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
       </div>
       <CloseX onClick={onClose} />
     </div>
@@ -3702,7 +3702,7 @@ function TipTile({ onGo }) {
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <Ico n="bulb" size={20} color={C.signal} />
         <div style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 800, color: C.dim, letterSpacing: ".02em" }}>{T("hintTitle")}</div>
-        {tip.go ? <button type="button" data-tip-go={tip.go} aria-label={T("hintGo")} onClick={() => { sfxTap(); onGo(tip.go, tip.page ? { page: tip.page } : undefined); }} style={{ ...side, color: C.signal }}><Arrow /></button> : null}
+        {tip.go ? <button type="button" data-tip-go={tip.go} aria-label={T("hintGo")} onClick={() => { sfxTap(); onGo(tip.go, tip.page ? { page: tip.page } : undefined); }} style={{ ...side, color: SYS.fg }}><Arrow /></button> : null}
         <button type="button" data-tip-next aria-label={T("hintNext")} onClick={() => { sfxTap(); setOff(o => o + 1); }} style={side}><Ico n="refresh" size={17} sw={2.2} /></button>
       </div>
       <div data-tip-text style={{ fontSize: 15, color: C.chalk, lineHeight: "1.45em", height: "5.8em", overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical", marginTop: 4, paddingRight: 4 }}>{emo(T("hint_" + tip.k))}</div>
@@ -4884,7 +4884,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
           {isNative && onGo && (
             <div data-move style={{ fontSize: 13, color: C.sky, lineHeight: 1.55, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${C.line}` }}>
               {T("welcomeMove")}
-              <button onClick={() => { sfxTap(); onGo("settings"); }} style={{ ...btnBase, display: "block", background: "transparent", color: C.signal, fontSize: 15, padding: "6px 0 0" }}>{T("welcomeMoveBtn")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
+              <button onClick={() => { sfxTap(); onGo("settings"); }} style={{ ...btnBase, display: "block", background: "transparent", color: SYS.fg, fontSize: 15, padding: "6px 0 0" }}>{T("welcomeMoveBtn")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
             </div>
           )}
         </div>
@@ -7147,7 +7147,7 @@ function HeroBadges({ list, onAll, still, own }) {
             <span style={{ fontSize: 13, color: C.dim, fontWeight: 700, marginTop: 9 }}>{P.name}</span>
             <span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 900, letterSpacing: ".04em", textTransform: "uppercase", color: col(P), lineHeight: 1.1, marginTop: 2 }}>{P.single ? rarityName(P) : RANKS[P.tier - 1].name}</span>
             <span style={{ fontSize: 13, color: C.dim, lineHeight: 1.4, marginTop: 4 }}>{P.single ? P.desc : achLevelText(P, P.v)}</span>
-            <span style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 13, fontWeight: 800, color: C.signal, marginTop: 8 }}>{T("heroBadgeMore")}<Arrow size={14} /></span>
+            <span style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 13, fontWeight: 800, color: SYS.fg, marginTop: 8 }}>{T("heroBadgeMore")}<Arrow size={14} /></span>
           </button>
         </>, document.body)}
       {sheet && <BadgeSheet a={sheet} share={!!own} onClose={() => setSheet(null)} />}
@@ -7807,7 +7807,7 @@ function FilterTags({ tags }) {
     <div data-flt-tags style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>
       {tags.map(([label, onX, attrs]) => (
         <span key={label} {...(attrs || {})} style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "5px 6px 5px 11px", borderRadius: 99, background: `${C.signal}1f`, color: C.signal, fontSize: 13, fontWeight: 700 }}>{label}
-          <button type="button" aria-label={T("close")} onClick={() => { sfxTap(); onX(); }} style={{ ...btnBase, background: "transparent", color: C.signal, padding: 2, display: "flex" }}><Ico n="x" size={14} /></button>
+          <button type="button" aria-label={T("close")} onClick={() => { sfxTap(); onX(); }} style={{ ...btnBase, background: "transparent", color: SYS.fg, padding: 2, display: "flex" }}><Ico n="x" size={14} /></button>
         </span>
       ))}
     </div>
