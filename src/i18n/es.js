@@ -899,6 +899,10 @@ const L = {
     diff_hard: "más difícil",
 
     howTo: "Cómo se hace",
+    frF1: "Nivel y racha",
+    frF2: "Duelos y racha compartida",
+    frF3: "Chat",
+    frF4: "Copia en la nube",
     gmGearT: "Material en las cartas",
     gmGearD: "El material de un Paquete de material se queda en dos cartas de tu baraja hasta el final de la partida. Cada carta lleva una pieza; una nueva sustituye a la anterior.",
     gmSafe: "Las barras de seguridad te han salvado",

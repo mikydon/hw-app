@@ -899,6 +899,10 @@ const L = {
     diff_hard: "nehezebb",
 
     howTo: "Így csináld",
+    frF1: "Szint és sorozat",
+    frF2: "Párbajok és közös sorozat",
+    frF3: "Csevegés",
+    frF4: "Mentés a felhőben",
     gmGearT: "Eszközök a lapokon",
     gmGearD: "Az Eszközcsomagból kapott eszköz a játék végéig a paklid két lapján marad. Egy lapon egy eszköz fér el, az új lecseréli a régit.",
     gmSafe: "A biztonsági rudak megmentettek",

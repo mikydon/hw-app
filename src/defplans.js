@@ -11,7 +11,7 @@ export const DEF_PLANS = [
   { k: "b", name: "Home full body B", items: [["r1", 3], ["row2", 3], ["n2", 3], ["b2", 3]] },
   { k: "c", name: "Home full body C", items: [["k3", 3], ["row3", 3], ["n7", 3], ["b4", 3]] },
   { k: "start", name: "First steps", items: [["kIncl", 3], ["row1", 3], ["bw_bodyweight_squat", 3], ["bridge", 3], ["b5", 2]] },
-  { k: "core", name: "Core in 10 minutes", items: [["b5", 2], ["birddog", 2], ["hollow", 2], ["bw_side_plank", 2], ["bw_reverse_crunch", 2]] },
+  { k: "core", name: "Quick core", items: [["b5", 2], ["birddog", 2], ["hollow", 2], ["bw_side_plank", 2], ["bw_reverse_crunch", 2]] },
   { k: "legs", name: "Legs and glutes at home", items: [["n1", 3], ["bw_split_squat", 3], ["bw_single_leg_hip_thrust", 3], ["bw_calf_raise", 3], ["wallsit", 2]] },
   { k: "db", name: "Dumbbell full body", items: [["fw_goblet_squat", 3], ["fw_dumbbell_bench_press", 3], ["fw_one_arm_dumbbell_row", 3], ["fw_dumbbell_shoulder_press", 3], ["fw_dumbbell_romanian_deadlift", 3]] },
   { k: "dbup", name: "Dumbbell upper body", items: [["fw_dumbbell_bench_press", 3], ["fw_one_arm_dumbbell_row", 3], ["fw_dumbbell_shoulder_press", 3], ["fw_dumbbell_lateral_raise", 2], ["fw_dumbbell_biceps_curl", 2], ["fw_dumbbell_overhead_triceps_extension", 2]] },

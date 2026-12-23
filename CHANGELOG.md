@@ -26,6 +26,7 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 | Muscle Deck: gear on cards | the deck stayed the same for the whole Run; only jokers and hands got better | Equipment packs put gear on two of your cards for the rest of the Run: a weight plate, a band, chalk, a lifting belt or a timer; 9 new jokers and 2 new boss blinds; Ranked keeps its rules, the same for everyone |
 | Shop: 29 new looks | 6 looks a week; the Storm was an empty picture until the lightning struck; switching between two gradient names in the editor showed a coloured box | 6 frames, 4 banners, 5 titles, 4 name effects, 5 effects and 5 card styles; 8 looks a week; the Storm has clouds and rain; the gradient names switch correctly; grey words on a banner are easier to read |
 | Exercises: 58 more moving figures, 6 new ones | only 27 of the 134 exercises had a picture | 85 of 140: every bodyweight, dumbbell, bar and band exercise shows how it is done; new: crunch, mountain climber, Russian twist, donkey kick, jump squat and burpee (with ranks, not in Muscle Deck's Ranked) |
+| Friends, clearer | before signing in, Friends was only text; the workout header broke into two lines on small phones | a picture of the leaderboard with your own row and four short points; the header stays on one line (Back is an arrow); the Library plan "Core in 10 minutes" (really about 19) is now "Quick core" |
 
 ## 1.10.2 (2026-12-23)
 

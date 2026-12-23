@@ -899,6 +899,10 @@ const L = {
     diff_hard: "più difficile",
 
     howTo: "Come si fa",
+    frF1: "Livello e serie",
+    frF2: "Duelli e serie condivisa",
+    frF3: "Chat",
+    frF4: "Backup nel cloud",
     gmGearT: "Attrezzi sulle carte",
     gmGearD: "L'attrezzo di un Pacchetto attrezzi resta su due carte del tuo mazzo fino alla fine della partita. Ogni carta ne porta uno; uno nuovo sostituisce il vecchio.",
     gmSafe: "Salvataggio con le barre di sicurezza",

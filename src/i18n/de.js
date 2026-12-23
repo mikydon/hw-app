@@ -899,6 +899,10 @@ const L = {
     diff_hard: "schwerer",
 
     howTo: "Anleitung",
+    frF1: "Level und Serie",
+    frF2: "Duelle und gemeinsame Serie",
+    frF3: "Chat",
+    frF4: "Backup in der Cloud",
     gmGearT: "Ausrüstung auf Karten",
     gmGearD: "Ausrüstung aus einem Ausrüstungs-Pack bleibt bis zum Ende des Spiels auf zwei Karten deines Decks. Eine Karte trägt ein Teil, ein neues ersetzt das alte.",
     gmSafe: "Die Sicherheitsablagen haben dich gerettet",

@@ -899,6 +899,10 @@ const L = {
     diff_hard: "mais difícil",
 
     howTo: "Como fazer",
+    frF1: "Nível e sequência",
+    frF2: "Duelos e sequência em dupla",
+    frF3: "Chat",
+    frF4: "Backup na nuvem",
     gmGearT: "Equipamento nas cartas",
     gmGearD: "O equipamento de um Pacote de equipamento fica em duas cartas do seu baralho até o fim do jogo. Cada carta leva uma peça; uma nova substitui a antiga.",
     gmSafe: "As barras de segurança salvaram você",

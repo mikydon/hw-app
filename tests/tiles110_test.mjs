@@ -8,7 +8,7 @@ const pub = [
   mk("emaUUUUUU_a", "emaUUUUUU", "Ema", "Ema push", { sv: 9, ts: 5, avg: 4.5, sn: 4, wk, ws: 3 }),
   mk("benUUUUUU_b", "benUUUUUU", "Ben", "Ben legs", { sv: 20, ts: 9, avg: 3.0, sn: 2 }),
   mk("zoeUUUUUU_c", "zoeUUUUUU", "Zoe", "Zoe core", { sv: 2, ts: 12 }),
-  mk("hwapp_core", "hwapp", "HW App", "Core in 10 minutes", { k: "core", sv: 1, ts: 0 }),
+  mk("hwapp_core", "hwapp", "HW App", "Quick core", { k: "core", sv: 1, ts: 0 }),
 ];
 const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click(`[data-nav-box] [data-screen="${s}"]`); await p.waitForTimeout(800); };
 const h = await start({ viewport: { width: 380, height: 820 }, cloud: { pub, friends: [{ uid: "emaUUUUUU", nick: "Ema", xp: 100 }] }, seed: { profile: { name: "Michael" } } });

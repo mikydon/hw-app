@@ -899,6 +899,10 @@ const L = {
     diff_hard: "náročnejšie",
 
     howTo: "Ako na to",
+    frF1: "Level a séria",
+    frF2: "Duely a spoločná séria",
+    frF3: "Chat",
+    frF4: "Záloha v cloude",
     gmGearT: "Výbava na kartách",
     gmGearD: "Výbava z Balíčka výbavy ostane na dvoch kartách tvojho balíčka do konca hry. Karta unesie jednu vec, nová nahradí starú.",
     gmSafe: "Zachránili ťa bezpečnostné tyče",

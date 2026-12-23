@@ -89,7 +89,7 @@ export default {
     plDef_b: "Total body a casa B",
     plDef_c: "Total body a casa C",
     plDef_start: "Primi passi",
-    plDef_core: "Core in 10 minuti",
+    plDef_core: "Core veloce",
     plDef_legs: "Gambe e glutei a casa",
     plDef_db: "Total body con manubri",
     plDef_dbup: "Parte alta con manubri",
@@ -290,6 +290,7 @@ export default {
     ["Muscle Deck: attrezzi sulle carte", "Il mazzo restava uguale per tutto il Run; miglioravano solo jolly e mani.", "I pacchetti attrezzi mettono sulle tue carte un disco, un elastico, magnesite, una cintura o un timer. In più 9 nuovi jolly e 2 nuovi blind boss. Ranked resta uguale per tutti."],
     ["Negozio: 29 nuovi look", "6 look a settimana. Il temporale era vuoto finché non cadeva il fulmine.", "6 cornici, 4 banner, 5 titoli, 4 effetti nome, 5 effetti e 5 stili di carte, dalla cornice di dischi al banner alla velocità della luce. 8 look a settimana. Il temporale ora ha nuvole e pioggia."],
     ["Esercizi: altre 58 figure animate e 6 esercizi nuovi", "Solo 27 esercizi su 134 avevano un'immagine.", "85 su 140: ogni esercizio a corpo libero, con manubri, alla sbarra o con elastico mostra come si fa. Nuovi: crunch, mountain climber, russian twist, slancio dietro in quadrupedia, squat con salto e burpee."],
+    ["Amici, più chiaro", "Prima dell'accesso Amici era solo testo.", "Vedi subito di cosa si tratta. L'intestazione dell'allenamento non va più a capo."],
   ],
   news1_10_2: [
     "Più veloce: le schermate si aprono più in fretta, soprattutto sui telefoni meno recenti (Profilo e Negozio si aprono circa due volte più velocemente).",

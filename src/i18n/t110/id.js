@@ -89,7 +89,7 @@ export default {
     plDef_b: "Seluruh tubuh di rumah B",
     plDef_c: "Seluruh tubuh di rumah C",
     plDef_start: "Langkah pertama",
-    plDef_core: "Core 10 menit",
+    plDef_core: "Core cepat",
     plDef_legs: "Kaki dan bokong di rumah",
     plDef_db: "Seluruh tubuh dengan dumbel",
     plDef_dbup: "Tubuh atas dengan dumbel",
@@ -290,6 +290,7 @@ export default {
     ["Muscle Deck: alat pada kartu", "Dek tetap sama sepanjang Run; hanya joker dan tangan yang membaik.", "Paket alat memasang piringan, karet, kapur, sabuk, atau timer pada kartumu. Ditambah 9 joker baru dan 2 blind bos baru. Ranked tetap sama untuk semua orang."],
     ["Toko: 29 tampilan baru", "6 tampilan per minggu. Badai tampak kosong sampai kilat menyambar.", "6 bingkai, 4 banner, 5 gelar, 4 efek nama, 5 efek, dan 5 gaya kartu, dari bingkai piringan sampai banner kecepatan cahaya. 8 tampilan per minggu. Badai kini punya awan dan hujan."],
     ["Latihan: 58 figur bergerak lagi dan 6 latihan baru", "Hanya 27 dari 134 latihan yang punya gambar.", "85 dari 140: setiap latihan berat badan, dumbel, palang, dan karet menunjukkan cara melakukannya. Baru: crunch, mountain climber, Russian twist, donkey kick, jump squat, dan burpee."],
+    ["Teman, lebih jelas", "Sebelum masuk, Teman hanya berisi teks.", "Sekilas kamu tahu gunanya. Judul latihan tidak lagi terpotong dua baris."],
   ],
   news1_10_2: [
     "Lebih cepat: layar terbuka lebih cepat, paling terasa di ponsel lama (Profil dan Toko terbuka sekitar dua kali lebih cepat).",

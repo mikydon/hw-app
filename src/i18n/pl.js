@@ -899,6 +899,10 @@ const L = {
     diff_hard: "trudniejsze",
 
     howTo: "Jak to robić",
+    frF1: "Poziom i seria",
+    frF2: "Pojedynki i wspólna seria",
+    frF3: "Czat",
+    frF4: "Kopia w chmurze",
     gmGearT: "Sprzęt na kartach",
     gmGearD: "Sprzęt z Paczki sprzętu zostaje na dwóch kartach talii do końca gry. Karta mieści jedną rzecz, nowa zastępuje starą.",
     gmSafe: "Uratowała cię asekuracja",

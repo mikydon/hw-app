@@ -899,6 +899,10 @@ const L = {
     diff_hard: "plus difficile",
 
     howTo: "Comment faire",
+    frF1: "Niveau et série",
+    frF2: "Duels et série commune",
+    frF3: "Chat",
+    frF4: "Sauvegarde dans le cloud",
     gmGearT: "Matériel sur les cartes",
     gmGearD: "Le matériel d'un Pack de matériel reste sur deux cartes de ton paquet jusqu'à la fin de la partie. Une carte porte un seul objet ; un nouveau remplace l'ancien.",
     gmSafe: "Sauvetage par les barres de sécurité",

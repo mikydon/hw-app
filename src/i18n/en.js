@@ -899,7 +899,7 @@ const en = {
     plDef_b: "Home full body B",
     plDef_c: "Home full body C",
     plDef_start: "First steps",
-    plDef_core: "Core in 10 minutes",
+    plDef_core: "Quick core",
     plDef_legs: "Legs and glutes at home",
     plDef_db: "Dumbbell full body",
     plDef_dbup: "Dumbbell upper body",
@@ -1276,6 +1276,10 @@ const en = {
     diff_hard: "harder",
 
     howTo: "How to",
+    frF1: "Level and streak",
+    frF2: "Duels and shared streak",
+    frF3: "Chat",
+    frF4: "Backup in the cloud",
     gmGearT: "Gear on cards",
     gmGearD: "Gear from an Equipment pack stays on two cards of your deck for the rest of the game. A card can hold one piece; a new one replaces it.",
     gmSafe: "Safety bars saved you",
@@ -2036,6 +2040,7 @@ const en = {
     ["Muscle Deck: gear on cards", "The deck stayed the same for the whole Run; only jokers and hands got better.", "Equipment packs put gear on your cards: a weight plate, a band, chalk, a belt or a timer. Plus 9 new jokers and 2 new boss blinds. Ranked stays the same for everyone."],
     ["Shop: 29 new looks", "6 looks a week. The Storm was an empty picture until the lightning struck.", "6 frames, 4 banners, 5 titles, 4 name effects, 5 effects and 5 card styles, from a barbell-plate frame to a warp-speed banner. 8 looks a week. The Storm has clouds and rain now."],
     ["Exercises: 58 more moving figures, 6 new ones", "Only 27 of 134 exercises had a picture.", "85 of 140: every bodyweight, dumbbell, bar and band exercise shows how it is done. New: crunch, mountain climber, Russian twist, donkey kick, jump squat and burpee."],
+    ["Friends, clearer", "Before signing in, Friends was only text.", "You see what it's about at a glance. During a workout the header stays on one line."],
   ],
   news1_10_2: [
     "Faster: screens open faster, most of all on older phones (Profile and Shop open about twice as fast).",

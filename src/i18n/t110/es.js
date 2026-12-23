@@ -89,7 +89,7 @@ export default {
     plDef_b: "Cuerpo completo en casa B",
     plDef_c: "Cuerpo completo en casa C",
     plDef_start: "Primeros pasos",
-    plDef_core: "Core en 10 minutos",
+    plDef_core: "Core rápido",
     plDef_legs: "Piernas y glúteos en casa",
     plDef_db: "Cuerpo completo con mancuernas",
     plDef_dbup: "Tren superior con mancuernas",
@@ -290,6 +290,7 @@ export default {
     ["Muscle Deck: material en las cartas", "La baraja era igual durante todo el Run; solo mejoraban los comodines y las manos.", "Los paquetes de material ponen en tus cartas un disco, una banda, magnesio, un cinturón o un cronómetro. Además, 9 comodines nuevos y 2 ciegos jefe nuevos. Ranked sigue igual para todos."],
     ["Tienda: 29 aspectos nuevos", "6 aspectos por semana. La tormenta estaba vacía hasta que caía el rayo.", "6 marcos, 4 banners, 5 títulos, 4 efectos de nombre, 5 efectos y 5 estilos de cartas, desde un marco de discos hasta un banner a la velocidad de la luz. 8 aspectos por semana. La tormenta ya tiene nubes y lluvia."],
     ["Ejercicios: 58 figuras animadas más y 6 ejercicios nuevos", "Solo 27 de 134 ejercicios tenían imagen.", "85 de 140: cada ejercicio con peso corporal, mancuernas, barra o banda muestra cómo se hace. Nuevos: encogimiento abdominal, escalador, giro ruso, patada de glúteo en cuadrupedia, sentadilla con salto y burpee."],
+    ["Amigos, más claro", "Antes de iniciar sesión, Amigos era solo texto.", "Ves de un vistazo de qué va. El encabezado del entrenamiento ya no se parte."],
   ],
   news1_10_2: [
     "Más rápida: las pantallas se abren más rápido, sobre todo en móviles antiguos (Perfil y Tienda se abren aproximadamente el doble de rápido).",

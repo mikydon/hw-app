@@ -89,7 +89,7 @@ export default {
     plDef_b: "Całe ciało w domu B",
     plDef_c: "Całe ciało w domu C",
     plDef_start: "Pierwsze kroki",
-    plDef_core: "Brzuch w 10 minut",
+    plDef_core: "Szybki brzuch",
     plDef_legs: "Nogi i pośladki w domu",
     plDef_db: "Całe ciało z hantlami",
     plDef_dbup: "Góra ciała z hantlami",
@@ -290,6 +290,7 @@ export default {
     ["Muscle Deck: sprzęt na kartach", "Talia przez cały Run była taka sama, ulepszały się tylko jokery i układy.", "Paczki sprzętu dają twoim kartom talerz, gumę, magnezję, pas lub stoper. Do tego 9 nowych jokerów i 2 nowe blindy z bossem. Ranked pozostaje taki sam dla wszystkich."],
     ["Sklep: 29 nowych wyglądów", "6 wyglądów tygodniowo. Burza była pusta, dopóki nie uderzył piorun.", "6 ramek, 4 banery, 5 tytułów, 4 efekty imienia, 5 efektów i 5 stylów kart, od ramki z talerzy po baner z prędkością światła. 8 wyglądów tygodniowo. Burza ma chmury i deszcz."],
     ["Ćwiczenia: 58 nowych ruchomych figur i 6 nowych ćwiczeń", "Obrazek miało tylko 27 ze 134 ćwiczeń.", "Ma go 85 ze 140: każde ćwiczenie z masą ciała, z hantlami, na drążku i z gumą pokazuje, jak je robić. Nowe: spięcia brzucha, wspinaczka górska, russian twist, unoszenie nogi w klęku podpartym, przysiad z wyskokiem i burpee."],
+    ["Przejrzystsi Znajomi", "Przed zalogowaniem Znajomi to był sam tekst.", "Od razu widać, o co chodzi. Nagłówek treningu już się nie zawija."],
   ],
   news1_10_2: [
     "Szybciej: ekrany otwierają się szybciej, najbardziej na starszych telefonach (Profil i Sklep otwierają się około dwa razy szybciej).",

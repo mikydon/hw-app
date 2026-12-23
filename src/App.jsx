@@ -2675,6 +2675,8 @@ function TopBar({ screen, history, menuOpen, onMenu, onGo, dlPct, badge, head, s
 // the menu icons' 24-point grid, 2-point round strokes, colour = currentColor (the theme's quiet colour, the main colour
 // when active). Rewards (badges, ranks, cards, the flame/bolt chips) keep their 3D emoji.
 const ICONS = {
+  cloud: '<path d="M7 18.5a4.3 4.3 0 0 1-.4-8.6 5.6 5.6 0 0 1 10.8 1.2 3.8 3.8 0 0 1-.4 7.4z"/>',
+  chat: '<path d="M20 11.5c0 4-3.6 7-8 7-1 0-2-.1-2.9-.4L4.5 20l1.3-3.5C4.7 15.2 4 13.4 4 11.5c0-4 3.6-7 8-7s8 3 8 7z"/>',
   cloudOff: '<path d="M7.5 18.5h9.8a3.9 3.9 0 0 0 .7-7.74A6 6 0 0 0 7.1 8.6"/><path d="M4.6 10.4A4.3 4.3 0 0 0 7.5 18.5"/><path d="M3.5 3.5l17 17"/>', // 1.10.0: offline
   camera: '<path d="M4 8.5h3.2l1.8-2.5h6l1.8 2.5H20V19H4z"/><circle cx="12" cy="13.2" r="3.4"/>',
   // 1.9.0: plans and the exercise list
@@ -8328,6 +8330,26 @@ function CountUp({ n, ms = 650 }) {
   return nf(v);
 }
 
+// 1.11.0: what Friends looks like, before signing in: your own row between two empty ones (no made-up people)
+function FrPreview({ history, profile }) {
+  const lvl = levelInfo(totalXP(history)).lvl, name = profile.name && profile.name !== "User" ? profile.name : T("duoYou");
+  const ghost = (w, k) => <div key={k} style={{ display: "flex", alignItems: "center", gap: 12, padding: "6px 12px", opacity: 0.55 }}>
+    <span style={{ width: 26, height: 26, margin: "0 4px", borderRadius: 99, background: C.line, flexShrink: 0 }} />
+    <span style={{ flex: 1 }}><span style={{ display: "block", width: w, height: 9, borderRadius: 9, background: C.line }} /><span style={{ display: "block", width: "34%", height: 7, borderRadius: 9, background: C.line, marginTop: 7, opacity: 0.6 }} /></span>
+    <span style={{ width: 34, height: 9, borderRadius: 9, background: C.line }} />
+  </div>;
+  return (
+    <div aria-hidden="true" data-fr-preview style={{ borderRadius: 16, overflow: "hidden", border: `1px solid ${C.line}` }}>
+      {ghost("52%", 0)}
+      <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 12px", background: `linear-gradient(90deg, ${C.signal}2e, ${C.signal}0d)`, borderLeft: `3px solid ${C.signal}` }}>
+        <Avatar profile={profile} size={36} />
+        <span style={{ flex: 1, minWidth: 0, fontWeight: 800, fontSize: 15, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 900, fontSize: 15, color: C.sky }}><Ico n="bolt" size={15} color={C.sky} />{lvl}</span>
+      </div>
+      {ghost("41%", 1)}
+    </div>
+  );
+}
 function FriendsTab({ acct, history, profile, social, chatWith, setChatWith, onBlocked, onSignIn, onCreate, onRename, setTopHead, fx, pvOpen, onPvUsed, onPvBack }) {
   const [age16, setAge16] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -8339,9 +8361,12 @@ function FriendsTab({ acct, history, profile, social, chatWith, setChatWith, onB
     const go = cred => { if (!age16 || busy) return; setBusy(true); setErr(""); onSignIn(cred && cred.email ? cred : undefined).catch(e => setErr(cloudErr(e))).finally(() => setBusy(false)); };
     return (
       <div className="scr" data-fr-out style={{ padding: "6px 18px 124px", maxWidth: 460, margin: "0 auto" }}>
-        <Sect title={T("frIntroTitle")}>
-          <div style={{ fontSize: 15, color: C.chalk, lineHeight: 1.55 }}>{T("frIntro")}</div>
-          <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.5, marginTop: 10 }}>{T("frShared")}</div>
+        <Sect data-fr-intro title={T("frIntroTitle")}>
+          <FrPreview history={history} profile={profile} />
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 12 }}>
+            {[["bars", C.sky, "frF1"], ["trophy", C.signal, "frF2"], ["chat", LK_PINK, "frF3"], ["cloud", C.mint, "frF4"]].map(([ic, c, k]) => <div key={k} data-fr-feat={k} style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, background: SOFT(), borderRadius: 14, padding: "8px 11px" }}><Ico n={ic} size={20} color={c} sw={2.1} /><span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.25, minWidth: 0, overflowWrap: "anywhere" }}>{T(k)}</span></div>)}
+          </div>
+          <div style={{ display: "flex", gap: 8, fontSize: 12, color: C.dim, lineHeight: 1.45, marginTop: 12 }}><Ico n="lock" size={15} color={C.dim} style={{ marginTop: 1 }} /><span>{T("frShared")}</span></div>
         </Sect>
         {tooYoung ? (
           <div data-fr-young style={{ ...card, ...tileR(), padding: "14px 16px", marginTop: 12, fontSize: 14, color: C.chalk, lineHeight: 1.5 }}>{T("frUnder16", { n: ACCOUNT_AGE })}</div>
@@ -13951,12 +13976,12 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
       {session.phase !== "summary" && (
         <>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-            <div style={{ fontSize: 14, color: C.dim, fontWeight: 600, minWidth: 0 }}>
+            <div data-ses-head style={{ fontSize: 14, color: C.dim, fontWeight: 600, minWidth: 0, lineHeight: 1.3 }}>
               {inFlow ? (session.plan || cur.extra ? `${session.plan ? session.plan.name : T("dayN", { d: session.day })} · ${T("setN", { r: cur.r + 1, n: cur.n })}` : T("dayRound", { d: session.day, r: cur.r + 1, n: session.rounds })) : sessionTitle(session)}
               {session.startTs && <Elapsed since={session.startTs} />}
             </div>
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              {inFlow && <button onClick={goBack} style={{ ...ghostBtn, padding: "8px 12px", fontSize: 12 }}>{T("back")}</button>}
+              {inFlow && <button data-ses-back onClick={goBack} aria-label={T("back")} title={T("back")} style={{ ...ghostBtn, padding: "8px 11px", fontSize: 12, display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 38, minHeight: 36 }}><Arrow dir="‹" size="1.4em" /></button>}
               <button data-quit onClick={() => { if (!confirmQuit) { setConfirmQuit(true); setTimeout(() => setConfirmQuit(false), 3000); return; } if (hasResults) finish(); else onClose(); }}
                 style={{ ...ghostBtn, padding: "8px 12px", fontSize: 12, color: confirmQuit ? "#ff8a80" : C.dim, borderColor: confirmQuit ? "#ff8a80" : C.line }}>
                 {confirmQuit ? (hasResults ? T("quitSave") : T("quitConfirm")) : T("quit")}

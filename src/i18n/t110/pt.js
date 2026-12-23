@@ -89,7 +89,7 @@ export default {
     plDef_b: "Corpo inteiro em casa B",
     plDef_c: "Corpo inteiro em casa C",
     plDef_start: "Primeiros passos",
-    plDef_core: "Core em 10 minutos",
+    plDef_core: "Core rápido",
     plDef_legs: "Pernas e glúteos em casa",
     plDef_db: "Corpo inteiro com halteres",
     plDef_dbup: "Parte superior com halteres",
@@ -290,6 +290,7 @@ export default {
     ["Muscle Deck: equipamento nas cartas", "O baralho ficava igual o Run inteiro; só os curingas e as mãos melhoravam.", "Os pacotes de equipamento colocam nas suas cartas uma anilha, uma faixa, magnésio, um cinto ou um cronômetro. E mais 9 curingas novos e 2 blinds de chefe novos. O Ranked continua igual para todos."],
     ["Loja: 29 visuais novos", "6 visuais por semana. A tempestade ficava vazia até o raio cair.", "6 molduras, 4 banners, 5 títulos, 4 efeitos de nome, 5 efeitos e 5 estilos de cartas, da moldura de anilhas ao banner na velocidade da luz. 8 visuais por semana. A tempestade agora tem nuvens e chuva."],
     ["Exercícios: mais 58 figuras animadas e 6 exercícios novos", "Só 27 de 134 exercícios tinham imagem.", "85 de 140: todo exercício com peso do corpo, halteres, barra ou faixa mostra como se faz. Novos: abdominal curto, escalador, rotação russa, coice de glúteo, agachamento com salto e burpee."],
+    ["Amigos, mais claro", "Antes de entrar, Amigos era só texto.", "Você vê de relance do que se trata. O cabeçalho do treino não quebra mais."],
   ],
   news1_10_2: [
     "Mais rápido: as telas abrem mais rápido, principalmente em celulares antigos (Perfil e Loja abrem cerca de duas vezes mais rápido).",
