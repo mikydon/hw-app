@@ -840,12 +840,12 @@ function fromFeet(foot, lean) { const a = -90 - lean; return { hip: dirv(foot, a
 
 const FIGS = {
   k1: [
-    { hip: [50, 76.4], torso: -26, hands: [[73.4, GROUND], [75.4, GROUND]], armBend: [1, 1], feet: [[14, GROUND], [16, GROUND]], legBend: [1, 1], hide: ["farLeg"] },
-    { hip: [50.3, 87.9], torso: -8.7, hands: [[73.4, GROUND], [75.4, GROUND]], armBend: [1, 1], feet: [[10.8, GROUND], [12.8, GROUND]], legBend: [1, 1], hide: ["farLeg"] },
+    { hip: [50, 76.4], torso: -26, hands: [[75, GROUND], [77, GROUND]], armBend: [1, 1], feet: [[14, GROUND], [16, GROUND]], legBend: [1, 1], hide: ["farLeg"] },
+    { hip: [53.5, 87.7], torso: -9, hands: [[75, GROUND], [77, GROUND]], armBend: [1, 1], feet: [[14, GROUND], [16, GROUND]], legBend: [1, 1], hide: ["farLeg"] },
   ],
   k3: [
-    { hip: [50, 76.4], torso: -26, hands: [[73.4, GROUND], [74.4, GROUND]], armBend: [1, 1], feet: [[14, GROUND], [16, GROUND]], legBend: [1, 1], hide: ["farLeg"], props: [{ t: "diamondTop" }] },
-    { hip: [50.3, 87.9], torso: -8.7, hands: [[73.4, GROUND], [74.4, GROUND]], armBend: [1, 1], feet: [[10.8, GROUND], [12.8, GROUND]], legBend: [1, 1], hide: ["farLeg"] },
+    { hip: [50, 76.4], torso: -26, hands: [[75, GROUND], [76, GROUND]], armBend: [1, 1], feet: [[14, GROUND], [16, GROUND]], legBend: [1, 1], hide: ["farLeg"], props: [{ t: "diamondTop" }] },
+    { hip: [53.5, 87.7], torso: -9, hands: [[75, GROUND], [76, GROUND]], armBend: [1, 1], feet: [[14, GROUND], [16, GROUND]], legBend: [1, 1], hide: ["farLeg"] },
   ],
   b5: [
     { hip: [52.8, 84.9], torso: -13.2, hands: [[93, GROUND], [93, GROUND]], elbows: [[78.1, GROUND], [78.1, GROUND]], feet: [[13.7, GROUND], [13.7, GROUND]], legBend: [1, 1], hide: ["farArm", "farLeg"] },
@@ -884,8 +884,8 @@ const FIGS = {
     { hip: [50, 80], torso: 22, head: 10, hands: [[45.2, 93], [47.2, 93]], armBend: [1, 1], feet: [[12, GROUND - 2], [12.5, GROUND - 1.5]], legBend: [1, 1], props: [{ t: "towelFloor", x: 6 }], supine: true, hide: ["farArm", "farLeg"] },
   ],
   b4: [
-    { hip: [44, 88], torso: -22, head: -40, hands: [[71.5, 75.5], [72.5, 76.5]], elbows: [[55.5, 67.5], [69.5, 61.5]], feet: [[5, 79], [33, 64]], legBend: [1, 1], supine: true },
-    { hip: [44, 88], torso: -22, head: -40, hands: [[71.5, 75.5], [72.5, 76.5]], elbows: [[69.5, 61.5], [55.5, 67.5]], feet: [[33, 64], [5, 79]], legBend: [1, 1], supine: true },
+    { hip: [44, 88], torso: -22, head: -40, hands: [[75, 71], [75.5, 72]], elbows: [[62.5, 64.5], [71, 68]], feet: [[5, 79], [33, 64]], legBend: [1, 1], supine: true },
+    { hip: [44, 88], torso: -22, head: -40, hands: [[75, 71], [75.5, 72]], elbows: [[71, 68], [62.5, 64.5]], feet: [[33, 64], [5, 79]], legBend: [1, 1], supine: true },
   ],
   kKnee: [
     { hip: [52.95, 80.26], torso: -35.94, hands: [[74, GROUND], [76, GROUND]], armBend: [1, 1], feet: [[18, 85], [20, 85]], legBend: [-1, -1], hide: ["farLeg"] },
@@ -920,7 +920,7 @@ const FIGS = {
     { hip: [46, 70], torso: -2.2, fl: { th: 24, ua: 13, fa: 12 }, hands: [[97.1, 68.3], [72, GROUND]], armBend: [1, 1], feet: [[26, GROUND], [2, 72.2]], legBend: [-1, -1] },
   ],
   hollow: [
-    { hip: [50, 89], torso: -14, head: -24, hands: [[104, 72], [104, 72]], armBend: [1, 1], feet: [[11, 80], [11, 80]], legBend: [1, 1], supine: true, hide: ["farArm", "farLeg"] },
+    { hip: [50, 89], torso: -14, head: -24, hands: [[102.4, 72.6], [102.4, 72.6]], armBend: [1, 1], feet: [[11, 80], [11, 80]], legBend: [1, 1], supine: true, hide: ["farArm", "farLeg"] },
   ],
   legraise: [
     { hip: [50, 89], torso: 0, head: 0, hands: [[47.1, 92.4], [47.1, 92.4]], armBend: [1, 1], feet: [[50, 49], [50, 49]], legBend: [1, 1], supine: true, hide: ["farArm", "farLeg"] },
@@ -933,12 +933,12 @@ const FIGS = {
     { hip: [48, 90], torso: -40, head: -32, fl: { ua: 12, fa: 11 }, hands: [[70, GROUND], [70, GROUND]], armBend: [1, 1], feet: [[8.1, 92.5], [8.1, 92.5]], legBend: [1, 1], hide: ["farArm", "farLeg"] },
   ],
   r1e: [
-    { hip: [70, 42], torso: 78, head: 85, fl: { th: 25, sh: 25, torso: 24 }, hands: [[77, GROUND], [77, GROUND]], armBend: [1, 1], feet: [[28.5, 70], [28.5, 70]], legBend: [1, 1], hide: ["farArm", "farLeg"], props: [{ t: "chair" }] },
-    { hip: [84, 57.75], torso: 68, head: 39.5, fl: { th: 25, sh: 25, torso: 24 }, hands: [[78, GROUND], [78, GROUND]], elbows: [[78, 80], [78, 80]], feet: [[33, 71], [33, 71]], legBend: [1, 1], hide: ["farArm", "farLeg"], props: [{ t: "chair" }] },
+    { hip: [71.4, 42], torso: 78, head: 85, fl: { th: 25, sh: 25, torso: 24 }, hands: [[78, GROUND], [78, GROUND]], armBend: [1, 1], feet: [[30, 70], [30, 70]], legBend: [1, 1], hide: ["farArm", "farLeg"], props: [{ t: "chair" }] },
+    { hip: [78.6, 58.3], torso: 60, head: 39.5, fl: { th: 25, sh: 25, torso: 24 }, hands: [[78, GROUND], [78, GROUND]], elbows: [[78, 80], [78, 80]], feet: [[30, 70], [30, 70]], legBend: [1, 1], hide: ["farArm", "farLeg"], props: [{ t: "chair" }] },
   ],
   k3e: [
-    { hip: [62.1, 67.2], torso: -4, hands: [[88, GROUND], [88, GROUND]], armBend: [1, 1], feet: [[22, 70], [22, 70]], legBend: [1, 1], hide: ["farArm", "farLeg"], props: [{ t: "chair" }, { t: "diamondTop" }] },
-    { hip: [61, 79.1], torso: 13.1, hands: [[88, GROUND], [88, GROUND]], armBend: [1, 1], feet: [[22, 70], [22, 70]], legBend: [1, 1], hide: ["farArm", "farLeg"], props: [{ t: "chair" }] },
+    { hip: [61.9, 67.6], torso: -3.4, hands: [[84.5, GROUND], [84.5, GROUND]], armBend: [1, 1], feet: [[22, 70], [22, 70]], legBend: [1, 1], hide: ["farArm", "farLeg"], props: [{ t: "chair" }, { t: "diamondTop" }] },
+    { hip: [61.1, 78.3], torso: 12, hands: [[84.5, GROUND], [84.5, GROUND]], armBend: [1, 1], feet: [[22, 70], [22, 70]], legBend: [1, 1], hide: ["farArm", "farLeg"], props: [{ t: "chair" }] },
   ],
   n1q: [
     { hip: [53, 83], torso: -62, hands: [[95.4, 58], [95.4, 58]], armBend: [1, 1], feet: [[62, GROUND], [62, GROUND]], legBend: [-1, -1], hide: ["farArm", "farLeg"] },
@@ -951,7 +951,7 @@ const FIGS = {
     { hip: [52.8, 84.9], torso: -13.2, hands: [[93, GROUND], [93, GROUND]], elbows: [[78.1, GROUND], [78.1, GROUND]], feet: [[13.7, GROUND], [12.8, 83.6]], legBend: [1, 1], hide: ["farArm"] },
   ],
   child: [
-    { hip: [32, 83], torso: 0, head: 18, hands: [[87, 92.5], [87, 92.5]], armBend: [1, 1], feet: [[30, GROUND], [30, GROUND]], legBend: [-1, -1], hide: ["farArm", "farLeg"] },
+    { hip: [32, 83], torso: 0, head: 18, hands: [[85.4, 92], [85.4, 92]], armBend: [1, 1], feet: [[30, GROUND], [30, GROUND]], legBend: [-1, -1], hide: ["farArm", "farLeg"] },
   ],
 };
 
@@ -978,7 +978,7 @@ function Stick({ p }) {
     let elbow, hand;
     if (p.elbows) { elbow = p.elbows[i]; hand = p.hands[i]; }
     else { const a = ik(sh, p.hands[i], fl.ua, fl.fa, p.armBend[i]); elbow = a.mid; hand = a.end; }
-    const lg = ik(hp, p.feet[i], fl.th, fl.sh, p.legBend[i]);
+    const lg = p.knees && p.knees[i] ? { mid: p.knees[i], end: p.feet[i] } : ik(hp, p.feet[i], fl.th, fl.sh, p.legBend[i]);
     // hide: ["farArm", "farLeg"] leaves out the back limb when it would only confuse (e.g. one-arm rows).
     if (!p.nolegs && !(i === 1 && (p.hide || []).includes("farLeg"))) parts.push({ i, col, pts: [hp, lg.mid, lg.end, ...(p.toes ? [p.toes[i]] : [])] });
     if (!(i === 1 && (p.hide || []).includes("farArm"))) parts.push({ i, col, arm: true, pts: [sh, elbow, hand] });
@@ -1088,9 +1088,33 @@ function TopFig({ arms }) {
 // down, 1 s hold, 1 s up), so it also shows how fast a rep should be. Wrong poses (`bad`) stay still pictures.
 const canMove = id => { const f = FIGS[id]; return !!f && f.length > 1 && !f.some(p => p.bad || p.top); };
 const mix = (a, b, k) => a + (b - a) * k, mixP = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k)];
-function poseJoints(p) { // both elbows of a pose, solved or given
-  const fl = p.fl ? { ...FL, ...p.fl } : FL, sh = dirv(p.hip, p.torso, fl.torso);
-  return { sh, arms: [0, 1].map(i => (p.elbows ? { mid: p.elbows[i], end: p.hands[i] } : ik(armAt(p, i), p.hands[i], fl.ua, fl.fa, p.armBend[i]))) };
+// A limb between two poses (1.11.0, after Michael saw broken legs and arms): it is never bent the wrong way and never
+// changes its length for no reason. Every limb is described by its two angles (upper part; how much the joint is bent)
+// and its two lengths as they are seen (shorter = it points towards you); a joint that bends to the other side in the
+// second pose turns through "straight", like a real one seen from the side.
+//  · the hand or foot stays on something (floor, bar, chair; or `ik` / `ikLeg` on the pose) → it stays there and the elbow
+//    or knee is solved for every frame;
+//  · it is free → both parts turn around their joints, an arm always swings through the front, never through the back.
+const limbOf = (o, m, e, up, side) => { // up = the direction "along the body, away from the head"; side = which way is the front
+  const v1 = [m[0] - o[0], m[1] - o[1]], v2 = [e[0] - m[0], e[1] - m[1]], A = v => (Math.atan2(v[1], v[0]) * 180) / Math.PI, nz = x => ((x % 360) + 540) % 360 - 180;
+  let a = nz((A(v1) - up) * side); if (a < -100) a += 360;
+  return { a, f: nz((A(v2) - A(v1)) * side), l1: Math.hypot(...v1), l2: Math.hypot(...v2) };
+};
+function mixLimb(o, up, side, A, B, k, fixed) {
+  const l1 = mix(A.l1, B.l1, k), l2 = mix(A.l2, B.l2, k);
+  if (!fixed) { const a = up + side * mix(A.a, B.a, k), m = dirv(o, a, l1); return { mid: m, end: dirv(m, a + side * mix(A.f, B.f, k), l2) }; }
+  const sg = f => (Math.abs(f) < 9 ? 0 : Math.sign(f)), sA = sg(A.f) || sg(B.f), sB = sg(B.f) || sg(A.f), s = mix(sA, sB, k) * side;
+  const q = ik(o, fixed, l1, l2, -1), d = [fixed[0] - o[0], fixed[1] - o[1]], n = Math.hypot(...d) || 0.001, t = ((q.mid[0] - o[0]) * d[0] + (q.mid[1] - o[1]) * d[1]) / n;
+  const foot = [o[0] + (d[0] * t) / n, o[1] + (d[1] * t) / n], h = [q.mid[0] - foot[0], q.mid[1] - foot[1]];
+  return { mid: [foot[0] + h[0] * s, foot[1] + h[1] * s], end: q.end };
+}
+function poseLimbs(p) { // the elbows, hands, knees and feet of a pose, as limbOf needs them
+  const fl = p.fl ? { ...FL, ...p.fl } : FL, up = p.torso + 180, sd = i => (p.front ? (i ? -1 : 1) : p.supine ? 1 : -1);
+  return {
+    arms: [0, 1].map(i => { const o = armAt(p, i), r = p.elbows ? { mid: p.elbows[i], end: p.hands[i] } : ik(o, p.hands[i], fl.ua, fl.fa, p.armBend[i]); return limbOf(o, r.mid, r.end, up, sd(i)); }),
+    legs: [0, 1].map(i => { const o = legAt(p, i), r = p.knees && p.knees[i] ? { mid: p.knees[i], end: p.feet[i] } : ik(o, p.feet[i], fl.th, fl.sh, p.legBend[i]); return limbOf(o, r.mid, r.end, up, sd(i)); }),
+    up, sd,
+  };
 }
 function mixPose(a, b, k) {
   if (k <= 0) return a; if (k >= 1) return b;
@@ -1107,13 +1131,13 @@ function mixPose(a, b, k) {
   if (a.pivot) o.hip = dirv(a.pivot, turn(ang(a.pivot, a.hip), ang(a.pivot, b.hip)), fl.th); // on the knees: the hips turn around them
   if (legOk(0) && len(a.hip, b.hip) > len(a.feet[0], b.feet[0])) o.hip = dirv(o.feet[0], turn(ang(a.feet[0], a.hip), ang(b.feet[0], b.hip)), LL);
   o.feet = o.feet.map((f, i) => (legOk(i) && len(a.hip, b.hip) <= len(a.feet[i], b.feet[i]) ? dirv(o.hip, turn(ang(a.hip, a.feet[i]), ang(b.hip, b.feet[i])), LL) : f));
-  if (!a.elbows && !b.elbows) o.hands = o.hands.map((h, i) => { const SA = armAt(a, i), SB = armAt(b, i); return len(a.hands[i], b.hands[i]) > 1 && len(SA, a.hands[i]) > AL - 0.8 && len(SB, b.hands[i]) > AL - 0.8 ? dirv(armAt(o, i), turn(ang(SA, a.hands[i]), ang(SB, b.hands[i])), AL) : h; });
-  // an elbow drawn by hand, or one that bends the other way at the end: the elbow glides with the shoulder
-  if (a.elbows || b.elbows || a.armBend[0] !== b.armBend[0] || a.armBend[1] !== b.armBend[1]) {
-    const A = poseJoints(a), B = poseJoints(b), sh = dirv(o.hip, o.torso, (a.fl && a.fl.torso) || FL.torso), rel = (J, i, q) => [J.arms[i][q][0] - J.sh[0], J.arms[i][q][1] - J.sh[1]];
-    const at = q => [0, 1].map(i => { const v = mixP(rel(A, i, q), rel(B, i, q), k); return [sh[0] + v[0], sh[1] + v[1]]; });
-    o.elbows = at("mid"); // the hands go straight from place to place (they often don't move at all)
-  }
+  // one foot goes back on the floor, the other one comes forward in the air (walking); the body rises a little over the leg
+  if (a.lift && k < 1) { const w = Math.sin(Math.PI * k); const fw = i => (a.liftAll ? Math.abs(b.feet[i][0] - a.feet[i][0]) : b.feet[i][0] - a.feet[i][0]) > 6; o.feet = o.feet.map((f, i) => (fw(i) ? [f[0], f[1] - a.lift * w] : f)); if (o.toes) o.toes = o.toes.map((f, i) => (fw(i) ? [f[0], f[1] - a.lift * w] : f)); o.hip = [o.hip[0], o.hip[1] - (a.bob || 0) * w]; }
+  const LA = poseLimbs(a), LB = poseLimbs(b), up = o.torso + 180, still = (u, v) => len(u, v) < 3, low = (u, v) => u[1] >= GROUND - 2.5 && v[1] >= GROUND - 2.5;
+  const arms = [0, 1].map(i => mixLimb(armAt(o, i), up, LA.sd(i), LA.arms[i], LB.arms[i], k, a.ik || b.ik || still(a.hands[i], b.hands[i]) || low(a.hands[i], b.hands[i]) ? o.hands[i] : null));
+  const legs = [0, 1].map(i => mixLimb(legAt(o, i), up, LA.sd(i), LA.legs[i], LB.legs[i], k, a.fkLeg && !still(a.feet[i], b.feet[i]) ? null : o.feet[i]));
+  o.elbows = arms.map(x => x.mid); o.hands = arms.map(x => x.end); o.knees = legs.map(x => x.mid); o.feet = legs.map(x => x.end);
+  o.props = o.props.map(x => (x.hand ? { ...x, from: o.hands[0], ...(x.t === "towel" && x.foot ? { to: o.feet[0] } : {}) } : x));
   return o;
 }
 // the rhythm: [from pose, to pose, seconds]; from = to is a pause
@@ -1156,6 +1180,7 @@ function MovingFigure({ id, still, at, onPose, style }) {
     </svg>
   );
 }
+if (typeof window !== "undefined" && window.__hwTestHooks) window.__hwAnim = { FIGS, FL, GROUND, mixPose, moveSteps, canMove, easeIO, poseLimbs, armAt, legAt, dirv, ik };
 // The how-to sheet: the exercise moves; a tap on the picture stops it and shows the poses next to each other.
 function ExFigure({ id }) {
   const [stills, setStills] = useState(() => reducedMotion() || !canMove(id)), [pose, setPose] = useState(0);
@@ -2448,7 +2473,7 @@ function StatTile({ label, value, icon, icoCol, color, sub, children, data, comp
   // 1.10.2: in the small tiles the icon took the room of the label ("Sorozato/k" in Hungarian at 360 px): there it stands
   // next to the number and the label has the whole width
   return (
-    <div data-stat={data} style={{ ...card, ...tileR(), padding: compact ? "11px 12px" : "13px 15px", display: "flex", flexDirection: "column", minWidth: 0 }}>
+    <div data-stat={data} style={{ ...card, ...tileR(), padding: compact ? "11px 9px 11px 11px" : "13px 15px", display: "flex", flexDirection: "column", minWidth: 0 }}>
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 6 }}>
         <span data-stat-label style={{ fontSize: 13, color: C.dim, fontWeight: 600, minWidth: 0, lineHeight: 1.25, overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{label}</span>
         {!compact && ico}
@@ -6549,16 +6574,16 @@ function SlotTile({ sl, m, i, onTap, own, cols = 2 }) {
 function rankRow(cur, next, p, k = 0, single = false) {
   const c = cur >= 0 ? RANKS[cur].color : C.dim, n = next !== null ? RANKS[next].color : c;
   const bg = card.background || C.panel;
-  // 1.11.0 (Michael: "keep the rank colour behind it and the way it moves, only darker"): the next rank's colour still fills
-  // the card from the left as you get closer, at about 60 % of the old strength; the exact place is on the level track
+  // 1.11.0: the layout got a level track, the background stays exactly as it was (Michael, Dec 23: "as you made it, only the
+  // background like the old one"): the next rank's colour fills the card from the left as you get closer
   const tint = next === null
-    ? `linear-gradient(90deg, ${c}36, ${c}1a)`
-    : `linear-gradient(90deg, ${n}30 0%, ${n}24 calc(var(--fill) - 8%), ${cur >= 0 ? c + "14" : "transparent"} calc(var(--fill) + 8%), ${cur >= 0 ? c + "0e" : "transparent"} 100%)`;
+    ? `linear-gradient(90deg, ${c}40, ${c}22)`
+    : `linear-gradient(90deg, ${n}4a 0%, ${n}38 calc(var(--fill) - 6%), ${cur >= 0 ? c + "1c" : "transparent"} calc(var(--fill) + 6%), ${cur >= 0 ? c + "14" : "transparent"} 100%)`;
   // 1.8.2 (Michael): a badge without levels sweeps only its own colour, not the colours of levels it never had
   const sweep = single ? (cur >= 0 ? `linear-gradient(105deg, transparent 32%, ${c}aa 50%, transparent 68%)` : null) : cur >= 1 ? `linear-gradient(105deg, transparent 32%, ${RANKS.slice(0, cur + 1).map((r, i) => `${r.color}${i === cur ? "aa" : "77"} ${Math.round(38 + (24 * i) / Math.max(1, cur))}%`).join(", ")}, transparent 68%)` : null;
   return {
     cls: "rkRow" + (k < 7 ? " rkFillIn" : "") + (sweep ? " rkSweep" : ""), // 1.10.2 (Michael: badges felt laggy): only the rows you see first fill in; the rest are drawn full at once
-    style: { ...card, ...tileR(), background: `${tint}, ${bg}`, border: `1.5px solid ${cur >= 0 ? c + (next === null ? "cc" : "80") : C.line}`, "--fill": `${Math.round(p * 100)}%`, ...(sweep ? { "--sweep": sweep, "--sd": `${(k % 10) * 0.12}s` } : {}), ...(next === null && cur >= 0 ? { boxShadow: `0 0 16px ${c}33` } : {}) },
+    style: { ...card, ...tileR(), background: `${tint}, ${bg}`, border: `1.5px solid ${cur >= 0 ? c + (next === null ? "dd" : "99") : C.line}`, "--fill": `${Math.round(p * 100)}%`, ...(sweep ? { "--sweep": sweep, "--sd": `${(k % 10) * 0.12}s` } : {}), ...(next === null && cur >= 0 ? { boxShadow: `0 0 16px ${c}33` } : {}) },
   };
 }
 // The levels of a badge or an exercise as one track (1.11.0; before: dots plus a painted card): a piece for every level in
@@ -7087,7 +7112,7 @@ function ProfileHero({ m, own, onPhoto, onEditProfile, onLooks, onStreak, extra,
             <div style={{ flex: 1, minWidth: 0 }}>
               {ed ? <label data-pf-name-edit style={{ display: "flex", alignItems: "center", gap: 6, borderBottom: `1.5px dashed ${SYS.line}`, paddingBottom: 2, cursor: "text" }}>
                   {/* 1.10.2 (Michael: "the name I can change right in the preview"): the name is the field itself, with its effect */}
-                  <input data-name-input data-pf-name value={ed.name} placeholder={T("defaultName")} maxLength={24} onChange={e => ed.onName(e.target.value.slice(0, 24))} aria-label={T("nameLabel")} className="pfNameIn" spellCheck={false}
+                  <input data-name-input data-pf-name data-name-fx={lk.name || ""} value={ed.name} placeholder={T("defaultName")} maxLength={24} onChange={e => ed.onName(e.target.value.slice(0, 24))} aria-label={T("nameLabel")} className="pfNameIn" spellCheck={false}
                     style={{ flex: 1, minWidth: 0, width: "100%", fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, lineHeight: 1.1, color: C.chalk, caretColor: C.chalk, background: "transparent", border: "none", outline: "none", padding: 0, margin: 0, ...INK, ...nameFx(lk.name) }} />
                   <Ico n="pencil" size={15} color={SYS.dim} style={{ flexShrink: 0 }} />
                 </label>
@@ -11298,11 +11323,11 @@ function nameFx(id) {
   // 1.10.2: seven more
   if (id === "n_lime") return { color: "#b6f25a" };
   if (id === "n_rose") return { color: "#ff8fb8" };
-  if (id === "n_ocean") return { background: "linear-gradient(90deg, #6ee7ff, #3d8bff 55%, #7a5cff)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" };
+  if (id === "n_ocean") return { backgroundImage: "linear-gradient(90deg, #6ee7ff, #3d8bff 55%, #7a5cff)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" };
   if (id === "n_retro") return { color: C.chalk, textShadow: "2px 2px 0 #ff5c8a, 4px 4px 0 #3df2ff" };
-  if (id === "n_lava") return { background: "linear-gradient(100deg, #ffd76a 10%, #ff6a2f 35%, #b3120f 55%, #ff6a2f 75%, #ffd76a 90%)", backgroundSize: "260% 100%", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", animation: "lkFoil 4.5s linear infinite" };
+  if (id === "n_lava") return { backgroundImage: "linear-gradient(100deg, #ffd76a 10%, #ff6a2f 35%, #b3120f 55%, #ff6a2f 75%, #ffd76a 90%)", backgroundSize: "260% 100%", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", animation: "lkFoil 4.5s linear infinite" };
   if (id === "n_toxic") return { color: "#d6ff6a", textShadow: "0 0 8px #8dff3a, 0 0 20px #4dd61a99", animation: "lkPulse 2.2s ease-in-out infinite" };
-  if (id === "n_holo") return { background: "linear-gradient(100deg, #ffd6f3, #c9f0ff 25%, #d9ffd0 45%, #fff1c2 65%, #ffd6f3 85%)", backgroundSize: "300% 100%", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", animation: "lkFoil 3.6s linear infinite" };
+  if (id === "n_holo") return { backgroundImage: "linear-gradient(100deg, #ffd6f3, #c9f0ff 25%, #d9ffd0 45%, #fff1c2 65%, #ffd6f3 85%)", backgroundSize: "300% 100%", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", animation: "lkFoil 3.6s linear infinite" };
   // 1.11.0: four more
   if (id === "n_candy") return { backgroundImage: "repeating-linear-gradient(115deg, #ff5f9e 0 9px, #ffd9e8 9px 14px)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", filter: "drop-shadow(0 1px 0 #7a1f45)" };
   if (id === "n_aurora") return { backgroundImage: "linear-gradient(100deg, #5ff2c0, #57b6ff 25%, #b07cff 50%, #ff7ad0 70%, #5ff2c0)", backgroundSize: "300% 100%", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", animation: "lkFoil 7s linear infinite", filter: "drop-shadow(0 0 8px #57b6ff88)" };

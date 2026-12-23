@@ -19,6 +19,7 @@ T.eq(await p.getAttribute('[data-pf-tab="0"]', "aria-selected"), "true", "from S
 T.eq(await p.getAttribute("[data-pf-streak]", "data-jump"), "streak", "the streak chip: the Streak tile is marked");
 T.ok(await inView("[data-pf-streak]"), "and in view");
 await shot(p, "jump_streak");
+await p.waitForTimeout(1500); // the glow of the last tap is over
 await p.click("[data-menu-btn]"); await p.click('[data-screen="profile"]'); await p.waitForTimeout(700);
 T.eq(await p.locator("[data-jump]").count(), 0, "opening the profile from the menu marks nothing");
 T.eq(h.errors, [], "no page errors"); await h.close();

@@ -37,7 +37,7 @@ const mon = new Date(2026, 10, 16, 10, 0).getTime(); // Monday: last week's reca
   await h.close();
 }
 { // a small update: the bell rings, the card opens What's new and closes the sheet
-  const h = await start({ seed: { history, settings: { seenVersion: "1.10.1" } } });
+  const h = await start({ version: "1.10.2", seed: { history, settings: { seenVersion: "1.10.1" } } });
   const p = h.page; await p.waitForTimeout(1100);
   T.ok(await p.locator("[data-bell-hot]").count() === 1, "update: the bell rings");
   await p.click("[data-bell]"); await p.waitForTimeout(500);
@@ -69,7 +69,7 @@ const mon = new Date(2026, 10, 16, 10, 0).getTime(); // Monday: last week's reca
   const h = await start({ seed: { tour: true, history, profile: { name: "M", tourDone: [1, 2, 4, 5, 6, 7, 8, 9, 10] }, ui: { tourPl3: 1, tour110: 1, tour1102: 0, tourAuto: [1, 2, 4, 5, 6, 7, 8, 9, 10] } } });
   const p = h.page; await p.waitForTimeout(900);
   const u = await p.evaluate(() => JSON.parse(localStorage.getItem("domaci-trening-v1-ui")));
-  T.ok(u.tour1102 === 1 && !u.tourAuto.includes(1) && u.tourAuto.includes(6), "Home's chapter marked to show once more, the others not");
+  T.ok(u.tour1102 === 1 && !u.tourAuto.includes(1) && u.tourAuto.includes(7), "Home's chapter marked to show once more, the others not");
   let seenBell = false;
   for (let i = 0; i < 4 && !seenBell; i++) {
     await p.waitForSelector("[data-tour-bubble]", { timeout: 8000 }); await p.waitForTimeout(500);

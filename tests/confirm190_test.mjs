@@ -44,7 +44,7 @@ if (await edit.count()) {
 } else T.ok(false, "found the Edit button");
 T.eq(h.errors, [], "no page errors (history)"); await h.close();
 // Settings → Load a backup: the restore question is a box too
-h = await start({ clock: NOW, viewport: { width: 390, height: 844 }, seed: { history: hist, profile: { name: "Michael" } } });
+h = await start({ viewport: { width: 390, height: 844 }, seed: { history: hist, profile: { name: "Michael" } } });
 p = h.page;
 await p.click("[data-menu-btn]"); await p.click('[data-screen="settings"]'); await p.waitForTimeout(600);
 const file = "/tmp/confirm190_bk.json";
@@ -60,7 +60,7 @@ await p.click("[data-restore-yes]"); await p.waitForTimeout(500);
 T.eq((await p.evaluate(() => JSON.parse(localStorage.getItem("domaci-trening-v1")).history.length)), 1, "Yes restores the backup");
 T.eq(h.errors, [], "no page errors (restore)"); await h.close();
 // Account: sign out and delete account ask in a box (here only Cancel: the fake server can't sign out)
-h = await start({ clock: NOW, viewport: { width: 390, height: 844 }, cloud: {}, seed: { history: hist, profile: { name: "Michael" } } });
+h = await start({ viewport: { width: 390, height: 844 }, cloud: {}, seed: { history: hist, profile: { name: "Michael" } } });
 p = h.page;
 await p.click("[data-menu-btn]"); await p.click('[data-screen="settings"]'); await p.waitForTimeout(900);
 await p.locator("[data-acct-signout]").scrollIntoViewIfNeeded(); await p.click("[data-acct-signout]"); await p.waitForTimeout(400);

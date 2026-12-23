@@ -59,7 +59,7 @@ T.eq(h.errors, [], "no page errors"); await h.close();
   T.eq(ids.filter(id => !(en.ui || en).looks && !en.looks[id]), [], "every look has a name");
   await Promise.all(["black", "light"].map(async theme => {
     const h = await start({ viewport: { width: 360, height: 900 }, seed: { settings: { theme }, profile: { name: "Michael", shop: { buys: ids.map((w, i) => ({ i: "a" + i, w, p: 0, ts: 1 + i })) } } } }), p = h.page;
-    await p.click("[data-menu-btn]"); await p.click('[data-screen="profile"]'); await p.waitForTimeout(700); await p.click("[data-pf-looks]"); await p.waitForTimeout(500);
+    await p.click("[data-menu-btn]"); await p.click('[data-screen="profile"]'); await p.waitForTimeout(700); await p.click("[data-pf-edit]"); await p.waitForTimeout(500);
     const bad = [];
     for (const kind of E.LOOK_KINDS) {
       await p.click(`[data-look-kind="${kind}"]`); await p.waitForTimeout(80);

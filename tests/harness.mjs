@@ -37,6 +37,7 @@ export async function start(o = {}) {
   const srv = await serve();
   const port = srv.address().port;
   const browser = await chromium.launch(o.gl ? { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } : {});
+  // o.version: the page thinks it is this version (e.g. the last small update, to test "after a small update" on a x.y.0)
   const ctx = await browser.newContext({ viewport: o.viewport || { width: 412, height: 860 }, deviceScaleFactor: o.dpr || 1, locale: o.locale || "en-US", hasTouch: !!o.touch || !!o.mobile, isMobile: !!o.mobile });
   const s = o.seed || {};
   const store = {};
@@ -61,6 +62,7 @@ export async function start(o = {}) {
   if (o.store) await ctx.addInitScript(v => { window.__hwStore = v; }, o.store); // "play" | "direct": which build the app thinks it is
   // o.cloud: signed in through tests/fakecloud.js (o.cloud = the starting server data, see that file)
   if (o.cloud) { await ctx.addInitScript(c => { window.__fake = c; }, o.cloud === true ? {} : o.cloud); await ctx.addInitScript({ path: path.join(ROOT, "tests", "fakecloud.js") }); }
+  if (o.version) await ctx.route("**/index.html*", async r => { const x = await r.fetch(), b = await x.text(), q = JSON.stringify(APP_VERSION); if (!b.includes(`=${q}`)) throw new Error("APP_VERSION not found in the build"); await r.fulfill({ response: x, body: b.split(`=${q}`).join(`=${JSON.stringify(o.version)}`) }); });
   if (o.init) await ctx.addInitScript(o.init); // o.init: a function run in the page before the app (fakes, hooks)
   const page = await ctx.newPage();
   const errors = [];
