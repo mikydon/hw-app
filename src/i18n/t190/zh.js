@@ -54,6 +54,7 @@ export default {
     bodyD: "每个身体部位的段位来自最能练到它的动作，取它两个最好动作的平均值，所以只靠一个强项不够：要用不同方式练每个部位。灰色部位还没练过。点一个部位查看它的动作。",
     bodyHow: "它两个最好动作的平均值。",
     bodyNone: "还没练过。任何练它的动作都能给 Iron。",
+    bodyBoth: "全身",
     bodyNoneShort: "还没练",
     bodyTitle: "身体",
     carryHint: "先拿起重量，再开始。你有 5 秒准备。",

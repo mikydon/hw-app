@@ -54,6 +54,7 @@ export default {
     bodyD: "Cada parte do corpo recebe uma patente dos exercícios que mais a treinam. É a média dos seus dois melhores exercícios, então um único ótimo exercício não basta: treine cada parte de mais de um jeito. As partes cinza ainda não foram treinadas. Toque numa parte para ver os exercícios dela.",
     bodyHow: "A média dos seus dois melhores exercícios.",
     bodyNone: "Ainda não treinada. Qualquer exercício para ela dá Iron.",
+    bodyBoth: "Corpo inteiro",
     bodyNoneShort: "ainda nada",
     bodyTitle: "Corpo",
     carryHint: "Pegue o peso e depois comece. Você tem 5 s para se preparar.",

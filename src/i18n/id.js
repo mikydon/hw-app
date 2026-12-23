@@ -1536,7 +1536,7 @@ const L = {
       "Latihanmu sekilas: 12 minggu hari demi hari, grafik mingguan, kalori, dan semua angkamu.",
       "Kamu juga bisa berpindah antarhalaman profil dengan menggeser ke samping, sama seperti di Beranda.",
       "Tampilanmu: bingkai, banner, gelar, dan efek. Kamu mendapatkannya dari lencana dan peti mingguan, atau membelinya di Toko, lalu memakainya di sini.",
-      "Tubuhmu: setiap bagian mendapat rank dari gerakan yang melatihnya. Ketuk satu bagian untuk melihat gerakan mana yang dihitung.",
+      "Tubuhmu: tiap bagian punya peringkat dari latihan yang melatihnya. Ketuk bagian atau ikonnya: bagian itu mendekat dan kamu melihat latihan mana yang dihitung.",
       "Latihan terakhirmu: hari, menit, set, dan repetisi. Ketuk untuk detail. Temanmu juga melihatnya.",
     ],
     c5: [

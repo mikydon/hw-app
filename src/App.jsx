@@ -13,6 +13,7 @@ import { FIGS2, FIG_LAB, FIGS_WARM } from "./figs2.js";
 import { has3d } from "./fig3d.js";
 import { drawFigure, poseCount, labelOf } from "./scene3d.js";
 import { FIGS3 } from "./poses3d.js";
+import { stage as flexStage, VIEWS as FLEX_VIEWS } from "./flex3d.js";
 import * as PLN from "./plans.js";
 import { isDefOwner, DEF_PLANS, DEF_OWNER, DEF_NICK } from "./defplans.js";
 import { drawShareCard, drawBadgeCard } from "./sharecard.js";
@@ -7256,6 +7257,34 @@ const RK_METAL = [
   ["#f0dcff", "#b77bff", "#6a35b5", "#d9b6ff"], ["#ffffff", "#9fd8ff", "#4f9fd6", "#dff2ff"], ["#ff9db8", "#3a1f2c", "#120a10", "#ff5c8a"],
 ];
 const RK_METAL_DEFS = "<defs>" + RK_METAL.map(([a, b, c, d], i) => `<linearGradient id="hwbm${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".34" stop-color="${b}"/><stop offset=".72" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient>`).join("") + "</defs>";
+// The two 3D people of the Profile (1.11.0, Michael, Dec 23): bodybuilder poses, the muscles in the colours of their ranks.
+// `part` = the part shown closely (the other person gets small in the corner), onPart(part | null) = a tap.
+const FLEX_COL = RK_METAL.map((m, i) => (i === 8 ? "#6e2f4c" : m[1])); // Obsidian: dark wine, so it still reads as a muscle
+const FLEX_LOOK = { skin: "#6d7690", wear: "#333d5c", shoe: "#c4cbdb", sole: "#7a859f", hair: "#232b42", hot: "#ffffff" }; // darker than in the exercises: Silver must not look like bare skin
+function FlexStage({ fam, part, onPart }) {
+  const ref = useRef(null), st = useRef(null), want = useRef(null), pt = useRef(part); pt.current = part;
+  if (!st.current) st.current = flexStage(reducedMotion());
+  const key = PLN.FAMILIES.map(f => fam[f].r).join() + part + C.panel + C.signal + LIGHT;
+  useEffect(() => {
+    const cv = ref.current, s = st.current; if (!cv) return; s.set(part);
+    const look = { ...LOOK_D, ...FLEX_LOOK }, col = {}, chip = LIGHT ? "#d9dee8" : hexMix(C.panel, C.ink, 0.55);
+    Object.entries(PLN.MUSCLE_FAMILY).forEach(([m, f]) => { const r = fam[f].r, c = r === null ? (f === part ? "#ffffff" : null) : FLEX_COL[r]; if (c) col[m] = part && f !== part ? mixHex(c, FLEX_LOOK.skin, 0.74) : c; });
+    let raf = 0, tm = 0, last = 0, seen = true, dead = false;
+    const draw = () => { const d = Math.min(2, window.devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } s.size(w, h); s.draw(cv, look, col, chip); };
+    const run = ts => { raf = 0; if (dead) return; const dt = last ? Math.min(0.06, (ts - last) / 1000) : 0.016; if (last && ts - last < 28) { raf = requestAnimationFrame(run); return; } last = ts; const mv = s.step(dt); if (mv) { draw(); raf = requestAnimationFrame(run); } else rest(); };
+    // between two poses nothing is drawn: a timer wakes it for the next one (only while it is on the screen)
+    const rest = () => { last = 0; const n = s.next(); if (dead || !seen || document.hidden || !isFinite(n)) return; tm = setTimeout(() => { s.step(n + 0.01); go(); }, n * 1000); };
+    const go = () => { clearTimeout(tm); if (!raf && !dead) raf = requestAnimationFrame(run); };
+    want.current = go; draw(); go();
+    const io = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(e => { const v = e[e.length - 1].isIntersecting; if (v !== seen) { seen = v; if (v) { draw(); go(); } else { clearTimeout(tm); cancelAnimationFrame(raf); raf = 0; } } }) : null; if (io) io.observe(cv);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(draw) : null; if (ro) ro.observe(cv);
+    const vis = () => { if (!document.hidden) { draw(); go(); } }; document.addEventListener("visibilitychange", vis);
+    return () => { dead = true; clearTimeout(tm); cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); document.removeEventListener("visibilitychange", vis); };
+  }, [key]);
+  const tap = e => { const b = ref.current.getBoundingClientRect(), d = ref.current.width / b.width, hit = st.current.pick((e.clientX - b.left) * d, (e.clientY - b.top) * d); if (hit.other) { sfxTap(); onPart(null); return; } const f = hit.m && PLN.MUSCLE_FAMILY[hit.m]; if (f && f !== part) { sfxTap(); onPart(f); } else if (!part && !f) onPart(undefined); };
+  if (typeof window !== "undefined" && window.__hwTestHooks) { window.__hwFlex = st.current; window.__hwMF = PLN.MUSCLE_FAMILY; }
+  return <canvas ref={ref} data-flex={part || "both"} data-keep-color="" role="img" aria-label={T("bodyTitle")} onClick={tap} style={{ width: "100%", height: "100%", display: "block", cursor: "pointer" }} />;
+}
 let BODY_OPEN = false; // the part tiles stay open until the app closes
 function BodyRanks({ m, onPick }) {
   const br = useMemo(() => bodyRanks(m), [m.rk, m.rr]);
@@ -7268,37 +7297,13 @@ function BodyRanks({ m, onPick }) {
   // is a tile under the figures (its rank right there, tap = what counts for it); a muscle on the figure opens the same
   const tap = e => { if (!more) { sfxTap(); setMore(true); return; } const el = e.target.closest && e.target.closest("[data-fam]"); if (!el) return; sfxTap(); setOpen(el.getAttribute("data-fam")); };
   const fig = side => <svg data-body-side={side} viewBox={`-2 0 ${BD.BODY_W + 4} ${BD.BODY_H}`} onClick={tap} style={{ height: "100%", width: "auto", display: "block", overflow: "visible" }} dangerouslySetInnerHTML={{ __html: RK_METAL_DEFS + BD.bodySvg(side, { base, plate, gap: C.panel, col, pop: true }) }} />;
-  const f = open && br.fam[open];
+  const f = open && br.fam[open], d3 = !slow3 && !(typeof window !== "undefined" && window.__hwNo3d) && has3d();
+  useBack(() => setOpen(null), d3 && !!open);
   // 1.10.0 (text size 130 %): the part names grow at most 12 %, so "Shoulders" never breaks inside the word in 3 columns
   const ts = useTextScale(), famFs = +(12 * Math.min(ts, 1.12) / ts).toFixed(2);
-  return (
-    <Sect data-body-ranks title={<>{T("bodyTitle")}<InfoQ title={T("bodyTitle")} text={T("bodyD")} /></>} meta={br.all >= 0 ? <RankTag r={br.all} size={15} /> : null} style={{ marginTop: 0, marginBottom: 14 }}>
-      <style>{`[data-body-ranks] [data-fam]{transition:filter ${MO.t1};cursor:pointer} [data-body-ranks] [data-fam]:hover{filter:brightness(1.18)}
-.bdFig{animation:bdFig .6s ${MO.ease} both}@keyframes bdFig{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
-.bdP{animation:bdPlate .7s ${MO.ease} backwards}@keyframes bdPlate{from{opacity:0;filter:brightness(2.4)}60%{opacity:1}to{opacity:1;filter:none}}
-.bdTile{animation:bdTile .42s ${MO.ease} both}@keyframes bdTile{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.bdFig,.bdP,.bdTile{animation:none}}`}</style>
-      <div data-body-figs data-keep-color="" className="bdFig" style={{ height: 200, display: "flex", justifyContent: "center", gap: 22 }}>{fig("front")}{fig("back")}</div>
-      <button type="button" data-body-toggle aria-expanded={more} aria-label={T("bodyTitle")} onClick={() => { sfxTap(); setMore(!more); }} style={{ ...btnBase, display: "flex", margin: "6px auto 0", padding: "6px 22px", background: "transparent", color: C.dim }}><Chevron open={more} size={18} /></button>
-      <Expand open={more}>
-      <div data-body-all style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6, paddingTop: 6 }}>
-        {PLN.FAMILIES.map((k, i) => { const r = br.fam[k].r, c = r === null ? null : RANKS[r].color; return (
-          <button key={k} type="button" className="bdTile" data-body-fam={k} data-rank={r === null ? -1 : r} onClick={() => { sfxTap(); setOpen(k); }}
-            style={{ animationDelay: `${60 + i * 45}ms`, ...btnBase, fontWeight: 400, position: "relative", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 4, padding: "8px 8px 8px", borderRadius: 12, textAlign: "left", color: C.chalk, background: c ? `linear-gradient(160deg, ${c}26, ${c}08 70%), ${SOFT()}` : SOFT(), border: `1px solid ${c ? c + "44" : "transparent"}`, minWidth: 0 }}>
-            <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
-              <BodyIco spec={BD.FAMILY_ICON[k]} size={28} hi={c || C.dim} />
-              {r === null ? <span style={{ fontSize: 13, color: C.dim, fontWeight: 800, paddingRight: 4 }}>–</span> : <RankIcon r={r} size={20} />}
-            </span>
-            <span style={{ fontSize: famFs, fontWeight: 800, lineHeight: 1.15, color: r === null ? C.dim : C.chalk, width: "100%", overflowWrap: "break-word", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{T("fam_" + k)}</span>
-            <span style={{ fontSize: 11, fontWeight: 800, color: c || C.dim, opacity: c ? 1 : 0.7 }}>{r === null ? T("bodyNoneShort") : RANKS[r].name}</span>
-          </button>
-        ); })}
-      </div>
-      </Expand>
-      {f && (
-        <Sheet title={T("fam_" + open)} onClose={() => setOpen(null)} short>
+  const famInfo = () => <>
           <div data-body-sheet={open} style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <BodyIco spec={BD.FAMILY_ICON[open]} size={64} hi={f.r === null ? C.dim : RANKS[f.r].color} />
+            {!d3 && <BodyIco spec={BD.FAMILY_ICON[open]} size={64} hi={f.r === null ? C.dim : RANKS[f.r].color} />}
             <div style={{ flex: 1, minWidth: 0 }}>
               {f.r === null ? <div style={{ fontSize: 15, color: C.dim, lineHeight: 1.5 }}>{T("bodyNone")}</div>
                 : <><RankTag r={f.r} size={20} fs={17} /><div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 6 }}>{T("bodyHow")}</div></>}
@@ -7314,6 +7319,42 @@ function BodyRanks({ m, onPick }) {
               </button>
             ))}
           </div>}
+  </>;
+  return (
+    <Sect data-body-ranks title={<>{T("bodyTitle")}<InfoQ title={T("bodyTitle")} text={T("bodyD")} /></>} meta={br.all >= 0 ? <RankTag r={br.all} size={15} /> : null} style={{ marginTop: 0, marginBottom: 14 }}>
+      <style>{`[data-body-ranks] [data-fam]{transition:filter ${MO.t1};cursor:pointer} [data-body-ranks] [data-fam]:hover{filter:brightness(1.18)}
+.bdFig{animation:bdFig .6s ${MO.ease} both}@keyframes bdFig{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.bdP{animation:bdPlate .7s ${MO.ease} backwards}@keyframes bdPlate{from{opacity:0;filter:brightness(2.4)}60%{opacity:1}to{opacity:1;filter:none}}
+.bdTile{animation:bdTile .42s ${MO.ease} both}@keyframes bdTile{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.bdFig,.bdP,.bdTile{animation:none}}`}</style>
+      {d3 ? <div data-body-figs data-body-3d={open || "both"} style={{ position: "relative", height: "clamp(230px, 62vw, 320px)", margin: "0 -6px" }}>
+        <FlexStage fam={br.fam} part={open} onPart={k => { if (k === undefined) { sfxTap(); setMore(!more); } else setOpen(k); }} />
+        {open && <BackPill data-body-both label={T("bodyBoth")} onBack={() => setOpen(null)} style={{ position: "absolute", left: 6, top: 2, background: C.panel, color: C.chalk }} />}
+      </div> : <div data-body-figs data-keep-color="" className="bdFig" style={{ height: 200, display: "flex", justifyContent: "center", gap: 22 }}>{fig("front")}{fig("back")}</div>}
+      {d3 && open && <div data-body-strip style={{ display: "grid", gridTemplateColumns: `repeat(${PLN.FAMILIES.length}, minmax(0, 1fr))`, gap: 4, marginTop: 8 }}>
+        {PLN.FAMILIES.map(k => { const r = br.fam[k].r, on = k === open; return <button key={k} type="button" data-body-part={k} aria-pressed={on} aria-label={T("fam_" + k)} title={T("fam_" + k)} onClick={() => { if (on) return; sfxTap(); setOpen(k); }}
+          style={{ ...btnBase, padding: "7px 0", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", background: on ? `${C.chalk}24` : SOFT(), border: `1px solid ${on ? `${C.chalk}66` : "transparent"}` }}><BodyIco spec={BD.FAMILY_ICON[k]} size={24} hi={r === null ? C.dim : RANKS[r].color} /></button>; })}
+      </div>}
+      {d3 && f && <div key={open} className="pop" data-body-panel={open} style={{ marginTop: 14 }}><div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.chalk, lineHeight: 1.1, marginBottom: 6 }}>{T("fam_" + open)}</div>{famInfo()}</div>}
+      {!(d3 && open) && <button type="button" data-body-toggle aria-expanded={more} aria-label={T("bodyTitle")} onClick={() => { sfxTap(); setMore(!more); }} style={{ ...btnBase, display: "flex", margin: "6px auto 0", padding: "6px 22px", background: "transparent", color: C.dim }}><Chevron open={more} size={18} /></button>}
+      <Expand open={more && !(d3 && open)}>
+      <div data-body-all style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6, paddingTop: 6 }}>
+        {PLN.FAMILIES.map((k, i) => { const r = br.fam[k].r, c = r === null ? null : RANKS[r].color; return (
+          <button key={k} type="button" className="bdTile" data-body-fam={k} data-rank={r === null ? -1 : r} onClick={() => { sfxTap(); setOpen(k); }}
+            style={{ animationDelay: `${60 + i * 45}ms`, ...btnBase, fontWeight: 400, position: "relative", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 4, padding: "8px 8px 8px", borderRadius: 12, textAlign: "left", color: C.chalk, background: c ? `linear-gradient(160deg, ${c}26, ${c}08 70%), ${SOFT()}` : SOFT(), border: `1px solid ${c ? c + "44" : "transparent"}`, minWidth: 0 }}>
+            <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
+              <BodyIco spec={BD.FAMILY_ICON[k]} size={28} hi={c || C.dim} />
+              {r === null ? <span style={{ fontSize: 13, color: C.dim, fontWeight: 800, paddingRight: 4 }}>–</span> : <RankIcon r={r} size={20} />}
+            </span>
+            <span style={{ fontSize: famFs, fontWeight: 800, lineHeight: 1.15, color: r === null ? C.dim : C.chalk, width: "100%", overflowWrap: "break-word", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{T("fam_" + k)}</span>
+            <span style={{ fontSize: 11, fontWeight: 800, color: c || C.dim, opacity: c ? 1 : 0.7 }}>{r === null ? T("bodyNoneShort") : RANKS[r].name}</span>
+          </button>
+        ); })}
+      </div>
+      </Expand>
+      {f && !d3 && (
+        <Sheet title={T("fam_" + open)} onClose={() => setOpen(null)} short>
+          {famInfo()}
         </Sheet>
       )}
     </Sect>

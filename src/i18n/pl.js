@@ -1536,7 +1536,7 @@ const L = {
       "Twój trening w skrócie: 12 tygodni dzień po dniu, wykresy tygodniowe, kalorie i wszystkie twoje liczby.",
       "Między stronami profilu możesz też przechodzić, przesuwając palcem w bok, tak jak na ekranie Start.",
       "Twoje wyglądy: ramki, banery, tytuły i efekty. Zdobywasz je odznakami i cotygodniową skrzynią albo kupujesz w Sklepie, a zakładasz tutaj.",
-      "Twoje ciało: każda partia ma rangę z ćwiczeń, które ją trenują. Dotknij partii, aby zobaczyć, które ćwiczenia się liczą.",
+      "Twoje ciało: każda partia ma rangę z ćwiczeń, które ją trenują. Stuknij partię lub jej ikonę: przybliży się i zobaczysz, które ćwiczenia się liczą.",
       "Twój ostatni trening: dzień, minuty, serie i powtórzenia. Dotknij go po szczegóły. Widzą go też znajomi.",
     ],
     c5: [

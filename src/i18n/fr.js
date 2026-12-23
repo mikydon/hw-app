@@ -1536,7 +1536,7 @@ const L = {
       "Ton entraînement d'un coup d'œil : 12 semaines jour par jour, graphiques par semaine, calories et tous tes chiffres.",
       "Tu peux aussi passer d'une page du profil à l'autre en glissant sur le côté, comme sur l'Accueil.",
       "Tes looks : cadres, bannières, titres et effets. Tu les gagnes avec les badges et le coffre hebdo, ou tu les achètes dans la Boutique, et tu les mets ici.",
-      "Ton corps : chaque partie a un rang tiré des exercices qui la travaillent. Touche une partie pour voir quels exercices comptent.",
+      "Ton corps : chaque partie a un rang selon les exercices qui l'entraînent. Touche une partie ou son icône : elle se rapproche et tu vois quels exercices comptent.",
       "Ta dernière séance : jour, minutes, séries et répétitions. Touche-la pour les détails. Tes amis la voient aussi.",
     ],
     c5: [

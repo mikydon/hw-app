@@ -54,6 +54,7 @@ export default {
     bodyD: "Každá část těla má rank podle cviků, které ji trénují nejvíc. Je to průměr jejích dvou nejlepších cviků, takže jeden skvělý cvik nestačí: trénuj každou část víc způsoby. Šedé části ještě nemáš natrénované. Klepni na část a uvidíš její cviky.",
     bodyHow: "Průměr jejích dvou nejlepších cviků.",
     bodyNone: "Zatím netrénováno. Jakýkoli cvik na ni dá Iron.",
+    bodyBoth: "Celé tělo",
     bodyNoneShort: "zatím nic",
     bodyTitle: "Tělo",
     carryHint: "Zvedni závaží a pak spusť. Máš 5 s na přípravu.",

@@ -139,16 +139,31 @@ const view = cam => mm(RX(cam.pitch), RY(-cam.yaw));
 export function bounds(list, cam, pad = 0.05) { const V = view(cam), b = [9, -9, 9, -9]; list.forEach(p => { const q = app(V, p), r = p[3] || 0; b[0] = Math.min(b[0], q[0] - r); b[1] = Math.max(b[1], q[0] + r); b[2] = Math.min(b[2], q[1] - r); b[3] = Math.max(b[3], q[1] + r); }); return [b[0] - pad, b[1] + pad, b[2] - pad, b[3] + pad]; }
 export function points(s, rad = 1) { const r = (p, k) => [p[0], p[1], p[2], k * rad]; return [r(s.head, 0.125), r(s.hip, 0.13), r(s.chest, 0.14), ...[0, 1].flatMap(i => [r(s.sh[i], 0.07), r(s.el[i], 0.045), r(s.pal[i], 0.07), r(s.kn[i], 0.06), r(s.an[i], 0.06), r(s.tip[i], 0.035)])]; }
 // look: { skin, wear, shoe, sole, hair, hot, light (theme) }, mus: { chest: 1, triceps: 0.5 }
-export function draw3(out, s, cam, look, mus, props) {
+// every point of the body follows its bones
+function skinned(g, s) {
+  const { pos, bi, bw, P } = g, M = s.M;
+  for (let i = 0; i < g.n; i++) { const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2]; let a0 = 0, a1 = 0, a2 = 0; for (let k = i * 4; k < i * 4 + 4; k++) { const v = bw[k] / 255; if (!v) continue; const { R, t } = M[bi[k]]; a0 += v * (R[0] * x + R[3] * y + R[6] * z + t[0]); a1 += v * (R[1] * x + R[4] * y + R[7] * z + t[1]); a2 += v * (R[2] * x + R[5] * y + R[8] * z + t[2]); } P[i * 3] = a0; P[i * 3 + 1] = a1; P[i * 3 + 2] = a2; }
+  return P;
+}
+const fit = (cam, w, h) => { const [x0, x1, y0, y1] = cam.box, W = x1 - x0, H = y1 - y0, sc = Math.max(W / w, H / h); return { sc, cx: (x0 + x1) / 2, cy: cam.floor ? y0 + (h * sc) / 2 - (h * sc - H) * 0.36 : (y0 + y1) / 2 }; };
+export const project = (cam, p) => app(view(cam), p); // a place in the room → [right, up, near] of the picture plane
+// what is under the finger: null = not the person, "" = a place without a muscle, else the muscle
+export function pick3(s, cam, w, h, px, py) {
+  const g = init(); if (!g) return null; const P = skinned(g, s), V = view(cam), { sc, cx, cy } = fit(cam, w, h), X = cx + (px - w / 2) * sc, Y = cy - (py - h / 2) * sc; let hit = null, top = -9, near = null, nd = 0.06;
+  for (let f = 0; f < g.t; f++) { const [a, b, c] = [0, 1, 2].map(k => { const q = g.ix[f * 3 + k] * 3; return app(V, [P[q], P[q + 1], P[q + 2]]); }), ar = (p, q, u, v) => (q[0] - p[0]) * (v - p[1]) - (q[1] - p[1]) * (u - p[0]), z = (a[2] + b[2] + c[2]) / 3, m = BODY.mus[g.fa[f * 2]], k1 = ar(a, b, X, Y), k2 = ar(b, c, X, Y), k3 = ar(c, a, X, Y);
+    if ((k1 >= 0 && k2 >= 0 && k3 >= 0) || (k1 <= 0 && k2 <= 0 && k3 <= 0)) { if (z > top) { top = z; hit = m; } } if (m && (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0) { const d = Math.hypot((a[0] + b[0] + c[0]) / 3 - X, (a[1] + b[1] + c[1]) / 3 - Y); if (d < nd) { nd = d; near = m; } } }
+  return hit || near || hit;
+}
+// keep = draw on top of what the picture already has (two people in one picture), alpha = how solid
+export function draw3(out, s, cam, look, mus, props, keep = false, alpha = 1) {
   const g = init(); if (!g) return false; const { gl, cv } = g, w = out.width, h = out.height; if (!w || !h) return true;
   if (cv.width < w || cv.height < h) { cv.width = Math.max(cv.width, w); cv.height = Math.max(cv.height, h); }
   gl.viewport(0, 0, w, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.clearStencil(0); gl.stencilMask(255); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);
-  let [x0, x1, y0, y1] = cam.box; const W = x1 - x0, H = y1 - y0, sc = Math.max(W / w, H / h), cx = (x0 + x1) / 2, cy = cam.floor ? y0 + (h * sc) / 2 - (h * sc - H) * 0.36 : (y0 + y1) / 2, a = 2 / (w * sc), b = 2 / (h * sc), V = view(cam), zc = -1 / 6;
+  const { sc, cx, cy } = fit(cam, w, h), a = 2 / (w * sc), b = 2 / (h * sc), V = view(cam), zc = -1 / 6;
   const VM = [V[0] * a, V[1] * b, V[2] * zc, 0, V[3] * a, V[4] * b, V[5] * zc, 0, V[6] * a, V[7] * b, V[8] * zc, 0, -cx * a, -cy * b, 0, 1], E = app(T3(V), [0, 0, 1]), Lw = app(T3(V), [-0.45, 0.9, 0.75]);
 
   // the body: every point follows its bones, every face gets its own direction and one colour (low poly)
-  const { pos, ix, bi, bw, fa, P, out: o } = g, M = s.M; let q = 0, lx = 0, ly = 0, lz = 0;
-  for (let i = 0; i < g.n; i++) { const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2]; let a0 = 0, a1 = 0, a2 = 0; for (let k = i * 4; k < i * 4 + 4; k++) { const v = bw[k] / 255; if (!v) continue; const { R, t } = M[bi[k]]; a0 += v * (R[0] * x + R[3] * y + R[6] * z + t[0]); a1 += v * (R[1] * x + R[4] * y + R[7] * z + t[1]); a2 += v * (R[2] * x + R[5] * y + R[8] * z + t[2]); } P[i * 3] = a0; P[i * 3 + 1] = a1; P[i * 3 + 2] = a2; }
+  const { ix, fa, out: o } = g, P = skinned(g, s); let q = 0, lx = 0, ly = 0, lz = 0;
   // a muscle: how much it works (1 = main, less = helps → the main colour), or its own colour (the ranks on the Profile)
   const base = ["skin", "wear", "shoe", "sole", "hair"].map(k => hex(look[k])), hot = hex(look.hot), mixc = (a, b, k) => a.map((c, i) => c + (b[i] - c) * k), of = (k, cloth) => { const v = mus && mus[k], b = base[cloth]; if (!v) return b; if (typeof v === "string") return mixc(b, hex(v), cloth ? 0.72 : 1); return cloth ? mixc(b, hot, v < 1 ? 0.24 : 0.55) : mixc(b, hot, v < 1 ? 0.45 : 1); };
   const mc = BODY.mus.map(k => of(k, 0)), wc = BODY.mus.map(k => of(k, 1));
@@ -162,6 +177,6 @@ export function draw3(out, s, cam, look, mus, props) {
   // the shadow on the floor: every spot is darkened once (stencil), however many limbs lie over it
   const dark = look.light ? 0.13 : 0.34; gl.disable(gl.DEPTH_TEST); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR); all(true, dark);
   gl.disable(gl.STENCIL_TEST); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); all(false, 1);
-  const c2 = out.getContext("2d"); c2.clearRect(0, 0, w, h); c2.drawImage(cv, 0, cv.height - h, w, h, 0, 0, w, h);
+  const c2 = out.getContext("2d"); if (!keep) c2.clearRect(0, 0, w, h); c2.globalAlpha = alpha; c2.drawImage(cv, 0, cv.height - h, w, h, 0, 0, w, h); c2.globalAlpha = 1;
   return true;
 }

@@ -1536,7 +1536,7 @@ const L = {
       "Az edzésed egy pillantással: 12 hét napról napra, heti grafikonok, kalóriák és minden számod.",
       "A profil oldalai között oldalra húzással is lapozhatsz, ugyanúgy, mint a Kezdőlapon.",
       "A kinézeteid: keretek, bannerek, címek és effektek. Jelvényekkel és a heti ládával szerzed meg őket, vagy megveszed a Boltban, és itt veszed fel őket.",
-      "A tested: minden testrész rangot kap az őt edző gyakorlatokból. Koppints egy részre, és látod, mely gyakorlatok számítanak.",
+      "A tested: minden testrész rangot kap azokból a gyakorlatokból, amelyek edzik. Koppints egy testrészre vagy az ikonjára: közelebb jön, és látod, mely gyakorlatok számítanak.",
       "Az utolsó edzésed: nap, perc, sorozatok és ismétlések. Koppints rá a részletekért. A barátaid is látják.",
     ],
     c5: [

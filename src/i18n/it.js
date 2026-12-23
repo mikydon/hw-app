@@ -1536,7 +1536,7 @@ const L = {
       "Il tuo allenamento a colpo d'occhio: 12 settimane giorno per giorno, grafici settimanali, calorie e tutti i tuoi numeri.",
       "Puoi passare tra le pagine del profilo anche scorrendo di lato, come nella Home.",
       "I tuoi look: cornici, banner, titoli ed effetti. Li ottieni con i badge e il forziere settimanale, o li compri nel Negozio, e li indossi qui.",
-      "Il tuo corpo: ogni parte ha un grado dagli esercizi che la allenano. Tocca una parte per vedere quali esercizi contano.",
+      "Il tuo corpo: ogni parte ha un grado in base agli esercizi che la allenano. Tocca una parte o la sua icona: si avvicina e vedi quali esercizi contano.",
       "Il tuo ultimo allenamento: giorno, minuti, serie e ripetizioni. Toccalo per i dettagli. Lo vedono anche gli amici.",
     ],
     c5: [

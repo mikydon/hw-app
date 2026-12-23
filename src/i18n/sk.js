@@ -1536,7 +1536,7 @@ const L = {
       "Tvoj tréning na prvý pohľad: 12 týždňov deň po dni, týždenné grafy, kalórie a všetky tvoje čísla.",
       "Medzi stránkami profilu môžeš prechádzať aj potiahnutím prstom do strany, rovnako ako na Domove.",
       "Tvoje vzhľady: rámiky, banery, tituly a efekty. Získaš ich odznakmi a týždennou truhlicou alebo kúpiš v Obchode a tu si ich nasadíš.",
-      "Tvoje telo: každá partia má rank podľa cvikov, ktoré ju trénujú. Ťukni na partiu a uvidíš, ktoré cviky sa rátajú.",
+      "Tvoje telo: každá partia má rank z cvikov, ktoré ju trénujú. Ťukni na partiu alebo jej ikonu: priblíži sa a uvidíš, ktoré cviky sa rátajú.",
       "Tvoj posledný tréning: deň, minúty, série a opakovania. Ťukni naň pre podrobnosti. Vidia ho aj priatelia.",
     ],
     c5: [

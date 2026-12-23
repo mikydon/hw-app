@@ -1536,7 +1536,7 @@ const L = {
       "Tu entrenamiento de un vistazo: 12 semanas día a día, gráficos semanales, calorías y todos tus números.",
       "También puedes pasar de una página del perfil a otra deslizando el dedo a los lados, igual que en Inicio.",
       "Tus estilos: marcos, banners, títulos y efectos. Los ganas con insignias y el cofre semanal, o los compras en la Tienda, y te los pones aquí.",
-      "Tu cuerpo: cada parte tiene un rango según los ejercicios que la entrenan. Toca una parte para ver qué ejercicios cuentan.",
+      "Tu cuerpo: cada parte tiene un rango según los ejercicios que la entrenan. Toca una parte o su icono: se acerca y ves qué ejercicios cuentan.",
       "Tu último entrenamiento: día, minutos, series y repeticiones. Tócalo para ver los detalles. Tus amigos también lo ven.",
     ],
     c5: [

@@ -1536,7 +1536,7 @@ const L = {
       "Dein Training auf einen Blick: 12 Wochen Tag für Tag, Wochendiagramme, Kalorien und alle deine Zahlen.",
       "Zwischen den Profilseiten kannst du auch zur Seite wischen, genau wie auf dem Startbildschirm.",
       "Deine Looks: Rahmen, Banner, Titel und Effekte. Du verdienst sie mit Abzeichen und der Wochentruhe oder kaufst sie im Shop und legst sie hier an.",
-      "Dein Körper: Jede Partie bekommt einen Rang aus den Übungen, die sie trainieren. Tippe auf eine Partie, um zu sehen, welche Übungen zählen.",
+      "Dein Körper: Jede Partie bekommt einen Rang aus den Übungen, die sie trainieren. Tippe auf eine Partie oder ihr Symbol: Sie kommt näher und du siehst, welche Übungen zählen.",
       "Dein letztes Training: Tag, Minuten, Sätze und Wiederholungen. Tippe darauf für Details. Freunde sehen es auch.",
     ],
     c5: [

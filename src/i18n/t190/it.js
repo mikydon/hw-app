@@ -54,6 +54,7 @@ export default {
     bodyD: "Ogni parte del corpo riceve un rango dagli esercizi che la allenano di più. È la media dei suoi due migliori esercizi, quindi un solo grande esercizio non basta: allena ogni parte in più modi. Le parti grigie non sono ancora allenate. Tocca una parte per vedere i suoi esercizi.",
     bodyHow: "La media dei suoi due migliori esercizi.",
     bodyNone: "Non ancora allenata. Qualsiasi esercizio per lei dà Iron.",
+    bodyBoth: "Corpo intero",
     bodyNoneShort: "ancora niente",
     bodyTitle: "Corpo",
     carryHint: "Prendi il peso, poi avvia. Hai 5 s per prepararti.",

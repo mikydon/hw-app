@@ -75,6 +75,7 @@ Object.assign(UI, {
   bodyD: "Every body part gets a rank from the exercises that train it most. It is the average of its two best exercises, so one great exercise isn't enough: train each part in more than one way. Grey parts aren't trained yet. Tap a part to see its exercises.",
   bodyHow: "The average of its two best exercises.",
   bodyNone: "Not trained yet. Any exercise for it gives Iron.",
+  bodyBoth: "Whole body",
   bodyNoneShort: "not trained yet",
   fam_chest: "Chest",
   fam_back: "Back",

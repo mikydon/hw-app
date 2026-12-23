@@ -54,6 +54,7 @@ export default {
     bodyD: "Setiap bagian tubuh mendapat rank dari latihan yang paling melatihnya. Nilainya rata-rata dari dua latihan terbaiknya, jadi satu latihan hebat saja tidak cukup: latih tiap bagian dengan lebih dari satu cara. Bagian abu-abu belum dilatih. Ketuk sebuah bagian untuk melihat latihannya.",
     bodyHow: "Rata-rata dari dua latihan terbaiknya.",
     bodyNone: "Belum dilatih. Latihan apa pun untuk bagian ini memberi Iron.",
+    bodyBoth: "Seluruh tubuh",
     bodyNoneShort: "belum ada",
     bodyTitle: "Tubuh",
     carryHint: "Angkat bebannya, lalu mulai. Kamu punya 5 detik untuk bersiap.",

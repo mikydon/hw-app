@@ -5,7 +5,7 @@ import { start, T, shot, entry } from "./harness.mjs";
 const it = (id, res) => ({ id, name: id, unit: "", res });
 const hist = [];
 for (let i = 0; i < 26; i++) { const d = new Date(2026, 7, 1 + i * 3); const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; hist.push(entry(k, "ABC"[i % 3], [it("k1", [22, 20, 18]), it("n1", [30, 28, 26]), it("row1", [12, 10, 9]), it("b5", [60, 60, 45])], { rounds: 3 })); }
-const h = await start({ viewport: { width: 360, height: 760 }, dpr: 2, clock: new Date(2026, 10, 7, 12).getTime(), seed: { history: hist, profile: { name: "Michael" } } });
+const h = await start({ init: () => { window.__hwNo3d = 1; }, /* the drawn body (no WebGL); the 3D one: flex111 */ viewport: { width: 360, height: 760 }, dpr: 2, clock: new Date(2026, 10, 7, 12).getTime(), seed: { history: hist, profile: { name: "Michael" } } });
 const p = h.page;
 await p.click("[data-menu-btn]"); await p.click('[data-screen="profile"]'); await p.waitForTimeout(800);
 T.eq(await p.locator("[data-pf-level]").count(), 0, "no level circle on the photo");

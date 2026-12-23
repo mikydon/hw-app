@@ -54,6 +54,7 @@ export default {
     bodyD: "Jeder Körperteil bekommt einen Rang aus den Übungen, die ihn am meisten trainieren. Er ist der Durchschnitt seiner zwei besten Übungen, eine starke Übung reicht also nicht: Trainiere jeden Teil auf mehr als eine Art. Graue Teile sind noch nicht trainiert. Tippe auf einen Teil, um seine Übungen zu sehen.",
     bodyHow: "Der Durchschnitt seiner zwei besten Übungen.",
     bodyNone: "Noch nicht trainiert. Jede Übung dafür gibt Iron.",
+    bodyBoth: "Ganzer Körper",
     bodyNoneShort: "noch nichts",
     bodyTitle: "Körper",
     carryHint: "Nimm das Gewicht auf, dann starte. Du hast 5 s zum Bereitmachen.",

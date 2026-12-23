@@ -46,7 +46,7 @@ const st = p => p.evaluate(() => ({ light: document.documentElement.hasAttribute
 }
 // ─── Rank emblems and the body keep their colours ───
 {
-  const h = await start({ clock: day.getTime(), viewport: { width: 380, height: 820 }, seed: { settings: { theme: "light" }, history: [entry("2026-11-13", "A", it)], profile: { name: "Michael" } } });
+  const h = await start({ init: () => { window.__hwNo3d = 1; }, clock: day.getTime(), viewport: { width: 380, height: 820 }, seed: { settings: { theme: "light" }, history: [entry("2026-11-13", "A", it)], profile: { name: "Michael" } } });
   const p = h.page; await p.waitForTimeout(800);
   await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click('[data-nav-box] [data-screen="profile"]'); await p.waitForTimeout(900);
   T.ok(await p.locator("[data-body-figs][data-keep-color]").count() === 1, "the body figure keeps its metals");

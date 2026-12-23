@@ -54,6 +54,7 @@ export default {
     bodyD: "Minden testrész rangot kap azokból a gyakorlatokból, amelyek a legjobban edzik. Ez a két legjobb gyakorlata átlaga, így egy kiváló gyakorlat nem elég: eddz minden részt többféleképpen. A szürke részeket még nem edzetted. Koppints egy részre, és látod a gyakorlatait.",
     bodyHow: "A két legjobb gyakorlata átlaga.",
     bodyNone: "Még nincs edzve. Bármelyik gyakorlat rá Iron rangot ad.",
+    bodyBoth: "Egész test",
     bodyNoneShort: "még semmi",
     bodyTitle: "Test",
     carryHint: "Vedd fel a súlyt, aztán indíts. 5 másodperced van felkészülni.",

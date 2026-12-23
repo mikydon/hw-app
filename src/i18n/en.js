@@ -1817,7 +1817,7 @@ const en = {
       "Your training at a glance: 12 weeks day by day, weekly charts, calories and your all-time numbers.",
       "You can also swipe sideways between the profile pages, just like on Home.",
       "Your looks: frames, banners, titles and effects. You earn them with badges and the weekly chest, or buy them in the Shop, and put them on here.",
-      "Your body: every part gets a rank from the exercises that train it. Tap a part to see which exercises count.",
+      "Your body: every part gets a rank from the exercises that train it. Tap a part or its icon: it comes closer and you see which exercises count.",
       "Your last workout: the day, minutes, sets and reps. Tap it for the details. Friends see it too.",
     ],
     c5: [

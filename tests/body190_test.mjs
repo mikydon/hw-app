@@ -6,7 +6,7 @@ const hist = [
   entry("2026-11-02", "A", [it("k1", [60, 50]), it("n1", [30, 28]), it("b5", [90, 80])]),
   entry("2026-11-03", null, [it("fw_dumbbell_bench_press", [10, 9], [10, 10])], { plan: { id: "pA", name: "Workout Plan 1", wd: 2 } }),
 ];
-const h = await start({ clock: new Date(2026, 10, 4, 18).getTime(), seed: { history: hist, profile: { name: "Michael" }, kcal: { sex: "m", weight: 80, height: 180, activity: "light" } } });
+const h = await start({ init: () => { window.__hwNo3d = 1; }, /* the drawn body (no WebGL); the 3D one: flex111 */ clock: new Date(2026, 10, 4, 18).getTime(), seed: { history: hist, profile: { name: "Michael" }, kcal: { sex: "m", weight: 80, height: 180, activity: "light" } } });
 const p = h.page;
 await p.click("[data-menu-btn]"); await p.click('[data-screen="profile"]');
 await p.waitForSelector("[data-body-ranks]");

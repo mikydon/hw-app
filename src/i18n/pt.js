@@ -1536,7 +1536,7 @@ const L = {
       "O teu treino num relance: 12 semanas dia a dia, gráficos semanais, calorias e todos os teus números.",
       "Também podes passar entre as páginas do perfil deslizando para o lado, tal como no Início.",
       "Seus visuais: molduras, banners, títulos e efeitos. Você os ganha com emblemas e o baú da semana, ou compra na Loja, e coloca aqui.",
-      "O teu corpo: cada parte tem um rank vindo dos exercícios que a treinam. Toca numa parte para ver que exercícios contam.",
+      "Seu corpo: cada parte tem um ranking dos exercícios que a treinam. Toque em uma parte ou no ícone dela: ela se aproxima e você vê quais exercícios contam.",
       "O teu último treino: dia, minutos, séries e repetições. Toca nele para ver os detalhes. Os teus amigos também o veem.",
     ],
     c5: [

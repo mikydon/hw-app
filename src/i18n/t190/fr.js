@@ -54,6 +54,7 @@ export default {
     bodyD: "Chaque partie du corps reçoit un rang à partir des exercices qui la travaillent le plus. C'est la moyenne de ses deux meilleurs exercices, donc un seul excellent exercice ne suffit pas : travaille chaque partie de plusieurs façons. Les parties grises ne sont pas encore travaillées. Touche une partie pour voir ses exercices.",
     bodyHow: "La moyenne de ses deux meilleurs exercices.",
     bodyNone: "Pas encore travaillée. N'importe quel exercice pour elle donne Iron.",
+    bodyBoth: "Corps entier",
     bodyNoneShort: "rien encore",
     bodyTitle: "Corps",
     carryHint: "Prends la charge, puis lance. Tu as 5 s pour te préparer.",

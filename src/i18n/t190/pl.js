@@ -54,6 +54,7 @@ export default {
     bodyD: "Każda część ciała ma rangę z ćwiczeń, które ją najbardziej trenują. To średnia jej dwóch najlepszych ćwiczeń, więc jedno świetne ćwiczenie nie wystarczy: trenuj każdą część na kilka sposobów. Szare części nie są jeszcze trenowane. Dotknij części, aby zobaczyć jej ćwiczenia.",
     bodyHow: "Średnia jej dwóch najlepszych ćwiczeń.",
     bodyNone: "Jeszcze nietrenowana. Każde ćwiczenie na nią daje Iron.",
+    bodyBoth: "Całe ciało",
     bodyNoneShort: "jeszcze nic",
     bodyTitle: "Ciało",
     carryHint: "Podnieś ciężar, potem start. Masz 5 s na przygotowanie.",
