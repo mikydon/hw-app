@@ -1,4 +1,4 @@
-// 1.10.2 (Michael, Dec 21, 23:42): system controls (edit pencil, ⓘ and its glow, camera, picked tick) keep one fixed
+// 1.11.0 (Michael, Dec 21, 23:42): system controls (edit pencil, ⓘ and its glow, camera, picked tick) keep one fixed
 // neutral grey on every theme and main colour; they never take the theme's or the accent's colour.
 import { start, T, shot, entry } from "./harness.mjs";
 const it = (id, res) => ({ id, name: id, unit: "", res });

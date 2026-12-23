@@ -1,0 +1,42 @@
+// 1.11.0 (Michael, Dec 23: "so people can train on notebooks and tablets"): during a workout a wide screen shows the figure
+// big and the numbers next to it, what you need is on the screen without scrolling, and a keyboard is enough to train.
+import { start, T, entry } from "./harness.mjs";
+const hist = [entry("2026-12-19", "C", [{ id: "k1", name: "k1", unit: "", res: [12, 11] }, { id: "row1", name: "row1", unit: "", res: [12, 11] }])];
+const seed = { history: hist };
+await Promise.all([[1366, 768], [1920, 1080], [1024, 768], [820, 1180], [768, 1024], [844, 390]].map(async ([w, hh]) => {
+  const h = await start({ viewport: { width: w, height: hh }, gl: true, seed }), p = h.page, n = `${w}x${hh}`;
+  const fits = sel => p.locator(sel).first().evaluate(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; });
+  const noSide = () => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+  await p.click("[data-fstart-go]"); await p.waitForTimeout(500); T.ok(await noSide(), `${n}: warm-up isn't wider than the screen`);
+  await p.click("[data-warmup-go]"); await p.waitForTimeout(700);
+  const f = await p.locator("[data-work-fig]").boundingBox();
+  T.ok(f.width >= Math.min(600, w * 0.36), `${n}: the figure is big (${Math.round(f.width)} px)`);
+  T.ok(await fits("[data-done-btn]") && await fits("[data-reps]") && await fits("[data-work-fig]"), `${n}: figure, number and Done on the screen without scrolling`);
+  T.ok(await p.evaluate(() => { const a = document.querySelector("[data-reps]").getBoundingClientRect(), b = document.querySelector("[data-done-btn]").getBoundingClientRect(); return b.top >= a.bottom - 2; }), `${n}: Done doesn't cover the number`);
+  T.ok(await noSide(), `${n}: the workout isn't wider than the screen`);
+  await p.click("[data-done-btn]"); await p.waitForTimeout(600);
+  T.ok(await fits("[data-rest-ready]") && await fits("[data-rest-timer]") && await fits("[data-rest-next]"), `${n}: rest: timer, Ready and the next exercise on the screen`);
+  T.eq(h.errors, [], `${n}: no page errors`); await h.close();
+}));
+{ // the keyboard
+  const h = await start({ viewport: { width: 1366, height: 768 }, seed }), p = h.page, key = async k => { await p.keyboard.press(k); await p.waitForTimeout(150); };
+  await p.click("[data-fstart-go]"); await p.waitForTimeout(800); await key("Space"); await p.waitForTimeout(700);
+  T.ok(await p.locator("[data-done-btn]").count() === 1, "Space leaves the warm-up");
+  const reps = async () => +(await p.locator("[data-reps]").getAttribute("aria-label")).split(".")[0], a = await reps();
+  await key("ArrowUp"); await key("ArrowUp"); await key("ArrowDown"); T.eq(await reps(), a + 1, "↑ ↑ ↓ = one more");
+  T.ok(await p.locator("[data-keys-hint]").count() === 1, "the hint about the keys is shown with a mouse");
+  await p.locator("[data-work-fig]").click(); await p.waitForTimeout(500); await key("ArrowUp"); await key("Space");
+  T.ok(await p.locator(".sheetWrap").count() === 1 && await reps() === a + 1, "with the how-to open the keys don't touch the workout");
+  await key("Escape"); await p.waitForTimeout(400); T.eq(await p.locator(".sheetWrap").count(), 0, "Esc closes the how-to");
+  await p.click("[data-reps]"); await p.keyboard.type("9"); await key("Enter"); T.eq(await reps(), 9, "typing a number: the keys belong to the field");
+  await p.keyboard.press("Space"); await p.keyboard.press("Space"); await p.waitForTimeout(400); T.ok(await p.locator("[data-rest-ready]").count() === 1, "Space saves the set, a double press doesn't skip the rest");
+  await p.waitForTimeout(600); await key("Enter"); await p.waitForTimeout(500); T.ok(await p.locator("[data-work-name]").count() === 1, "Enter ends the rest");
+  T.eq(h.errors, [], "no page errors (keyboard)"); await h.close();
+}
+{ // a phone keeps the old layout
+  const h = await start({ viewport: { width: 390, height: 800 }, mobile: true, seed }), p = h.page;
+  await p.click("[data-fstart-go]"); await p.click("[data-warmup-go]"); await p.waitForTimeout(500);
+  T.ok(await p.locator("[data-work-wide]").count() === 0 && (await p.locator("[data-work-fig]").boundingBox()).width < 150 && await p.locator("[data-keys-hint]").count() === 0, "phone: small figure next to the name, no hint about keys");
+  await h.close();
+}
+T.done();

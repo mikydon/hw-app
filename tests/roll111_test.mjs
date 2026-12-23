@@ -1,4 +1,4 @@
-// 1.10.2 (Michael, Dec 22, design video "rolling numbers"): numbers that change while you watch roll like an odometer:
+// 1.11.0 (Michael, Dec 22, design video "rolling numbers"): numbers that change while you watch roll like an odometer:
 // the rep counter, the streak/level chips, the Shop's diamonds. Only the changed digits move; the plain number stays
 // readable in the DOM; reduced motion = no roll.
 import { start, T, shot, entry } from "./harness.mjs";

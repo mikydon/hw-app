@@ -14,7 +14,7 @@ const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTi
   await p.waitForSelector("[data-pf-cards]");
   T.eq(await p.$$eval("[data-pf-card]", e => e.map(x => x.getAttribute("data-pf-card") + ":" + x.getAttribute("data-own")).join(" ")),
     "classic:1 c_night:0 c_mint:0 c_carbon:0 c_marble:0 c_gold:1 c_neon:1 c_holo:0 c_obsidian:0 c_paper:0 c_ocean:0 c_sakura:0 c_retro:0 c_emerald:0 c_galaxy:0 c_wood:0 c_lava:0", "the collection: classic + the two owned in colour, the rest locked");
-  T.ok((await p.textContent("[data-pf-cards]")).includes("3/17"), "3 of 17 (1.10.2: + 6, 1.11.0: + 2)");
+  T.ok((await p.textContent("[data-pf-cards]")).includes("3/17"), "3 of 17 (1.11.0: + 6, 1.11.0: + 2)");
   // wear Gold in the looks
   await p.click("[data-pf-edit]"); await p.waitForSelector("[data-looks-sheet]");
   await p.click('[data-look-kind="card"]'); await p.waitForTimeout(300);

@@ -1,6 +1,8 @@
 // German: texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    newsMore: "Außerdem in diesem großen Update",
+    keysHint: "Tastatur: Leertaste = Haupttaste, ↑ ↓ = Zahl",
     hintNext: "Anderer Tipp",
     tourTip: "Tipp des Tages: jeden Tag ein neuer. ↻ zeigt einen anderen, › bringt dich direkt hin.",
     hint_reps: "Tippe im Training auf die Wiederholungszahl und gib sie ein, statt immer wieder + zu drücken.",
@@ -308,7 +310,7 @@ export default {
       secondwind: ["Noch eine Wiederholung", "Einmal pro Ante: Wenn dir die Hände ausgehen, bekommst du noch eine."],
     },
   },
-  // 1.10.2: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
+  // 1.11.0: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
   doneSubsPlan: [
     "Erledigt: {name}. Jetzt essen und schlafen, Muskeln wachsen in der Pause.",
     "Erledigt: {name}. Gute Arbeit, jetzt ruh dich aus.",

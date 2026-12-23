@@ -41,10 +41,10 @@ await Promise.all([
     await shot(p, "fig111_rest"); T.eq(h.errors, [], "no page errors (workout)"); await h.close();
   })(),
   (async () => { // the guide
-    const h = await start({ seed: { tour: true, ui: { tour3: true, tourPl3: 1, tour110: 1, tourAuto: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }, profile: { tourDone: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] } } }); const p = h.page;
+    const h = await start({ seed: { tour: true, ui: { tour3: true, tourPl3: 1, tour110: 1, tour111: 0, tourAuto: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }, profile: { tourDone: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] } } }); const p = h.page;
     await p.waitForTimeout(800);
     const ui = await p.evaluate(() => JSON.parse(localStorage.getItem("domaci-trening-v1-ui")));
-    T.ok(ui.tour111 === 1 && !ui.tourAuto.includes(3) && ui.tourAuto.includes(1), "people who saw the Workout chapter get it once more");
+    T.ok(ui.tour111 === 1 && !ui.tourAuto.includes(3) && ui.tourAuto.includes(2), "people who saw the Workout chapter get it once more");
     await p.click("[data-fstart-go]"); let saw = false;
     for (let i = 0; i < 9 && !saw; i++) { await p.waitForSelector("[data-tour-bubble]", { timeout: 9000 }); await p.waitForTimeout(500); const t = await p.locator("[data-tour-bubble]").innerText(); if (t.includes("The figure shows the exercise")) { saw = true; await shot(p, "fig111_guide"); break; } if (t.includes("When you're warmed up, tap here")) await p.click("[data-warmup-go]", { force: true }); else await p.click("[data-tour-next]"); }
     T.ok(saw, "guide: a bubble for the moving figure"); T.eq(h.errors, [], "no page errors (guide)"); await h.close();

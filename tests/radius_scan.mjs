@@ -1,8 +1,8 @@
-// Concentric corners (1.10.2, Michael, Dec 21, 2026, from the ariakit / charles.unemployed videos): a rounded box
+// Concentric corners (1.11.0, Michael, Dec 21, 2026, from the ariakit / charles.unemployed videos): a rounded box
 // that sits in the corner of another rounded box looks right when inner radius = outer radius − the gap between them
 // (the two arcs share a centre), but never less than half the outer radius (bigger gaps). Corners further apart than
 // the outer radius read as separate boxes and are skipped. Pills/circles (radius ≥ half the size) are skipped too.
-// Run alone to print the list for every menu screen; radius1102_test.mjs uses radiusMisses().
+// Run alone to print the list for every menu screen; radius111_test.mjs uses radiusMisses().
 export async function radiusMisses(p, tol = 2) {
   return p.evaluate(tol => {
     const R = e => { const cs = getComputedStyle(e), r = e.getBoundingClientRect(); return { r, rad: parseFloat(cs.borderTopLeftRadius) || 0, cs }; };

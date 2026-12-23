@@ -31,7 +31,7 @@ const intro = async p => {
   await p.click("[data-tour-next]"); await p.waitForTimeout(700);
   { const bt = await bubble(p); T.ok(bt.includes("The Library"), "no plans: the editor steps are skipped, then the Library (1.10.0): " + bt); }
   await p.click("[data-tour-next]"); await p.waitForTimeout(700);
-  { const bt = await bubble(p); T.ok(bt.includes("Sign in"), "1.10.2: without an account the sign-in row has a bubble: " + bt); }
+  { const bt = await bubble(p); T.ok(bt.includes("Sign in"), "1.11.0: without an account the sign-in row has a bubble: " + bt); }
   await p.click("[data-tour-next]"); await p.waitForTimeout(700);
   { const bt = await bubble(p); T.ok(bt.includes("No week set"), "then the last bubble: " + bt); }
   T.eq(await p.locator("[data-plan-card]").count(), 0, "the guide made no plan");
@@ -69,7 +69,7 @@ const plans = { v: 2, list: [plan], groups: [], seq: 1, del: {}, week: { 1: "pA"
   await p.click("[data-tour-next]"); await p.waitForTimeout(800);
   T.ok((await bubble(p)).includes("The Library"), "1.10.0: the Library");
   await p.click("[data-tour-next]"); await p.waitForTimeout(700);
-  T.ok((await bubble(p)).includes("Sign in"), "1.10.2: the sign-in row");
+  T.ok((await bubble(p)).includes("Sign in"), "1.11.0: the sign-in row");
   await p.click("[data-tour-next]"); await p.waitForTimeout(700);
   T.ok((await bubble(p)).includes("No week set"), "last bubble");
   await p.click("[data-tour-next]"); await p.waitForTimeout(600);

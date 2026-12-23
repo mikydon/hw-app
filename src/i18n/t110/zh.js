@@ -1,6 +1,8 @@
 // Chinese (Simplified): texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    newsMore: "本次大更新还包括",
+    keysHint: "键盘：空格 = 主按钮，↑ ↓ = 数字",
     hintNext: "换一条",
     tourTip: "每日小贴士：每天一条新的。↻ 换一条，› 直接带你过去。",
     hint_reps: "训练时点一下次数直接输入，不用一直按 +。",
@@ -308,7 +310,7 @@ export default {
       secondwind: ["再来一次", "每个底注一次：手数用完时，再给你一手。"],
     },
   },
-  // 1.10.2: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
+  // 1.11.0: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
   doneSubsPlan: [
     "完成：{name}。现在好好吃饭睡觉，肌肉在休息时生长。",
     "完成：{name}。干得好，现在休息一下。",

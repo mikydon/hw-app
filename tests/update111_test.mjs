@@ -1,4 +1,4 @@
-// 1.10.2: the crash screen, damaged saved data, the Library without an account, an empty month in History, the rest
+// 1.11.0: the crash screen, damaged saved data, the Library without an account, an empty month in History, the rest
 // screen on a small phone, the flag in Light, the number tiles and the offline copy (sw.js).
 import { start, T, shot, entry, APP_VERSION } from "./harness.mjs";
 const it = (id, res) => ({ id, name: id, unit: "", res });
@@ -19,7 +19,7 @@ const parts = {
     const [dl] = await Promise.all([p.waitForEvent("download"), p.click("[data-crash-backup]")]);
     const fs = await import("fs"), b = JSON.parse(fs.readFileSync(await dl.path(), "utf8"));
     T.ok(b.app === "hw-app" && b.history.length === 2 && b.profile.name === "Tester", "crash: Save a backup gives a whole backup");
-    await shot(p, "crash1102");
+    await shot(p, "crash111");
     await p.click("[data-crash-reload]"); await p.waitForFunction(() => (JSON.parse(localStorage.getItem("domaci-trening-v1-crash") || "{}").n || 0) >= 2); await p.waitForSelector("[data-crash]");
     T.ok((await p.textContent("[data-crash]")).includes("put aside"), "second crash: the running workout is put aside, and it says so");
     await p.click("[data-crash-reload]"); await p.waitForSelector("[data-topbar]"); await p.waitForTimeout(500);
@@ -87,7 +87,7 @@ const parts = {
       for (let i = 0; i < 6 && !(await p.locator("[data-rest-timer]").count()); i++) { await p.locator("button.b3d:visible").last().click(); await p.waitForTimeout(500); }
       const y = await p.evaluate(() => { const r = q => { const e = document.querySelector(q); return e ? e.getBoundingClientRect().bottom : 0; }; return { ready: r("[data-rest-ready]"), next: r("[data-rest-next]"), add: r("[data-rest-add]"), line: r("[data-rest-line]"), top: scrollY, h: innerHeight }; });
       T.ok(y.ready > 0 && y.ready <= y.h && y.next < y.add && y.add < y.ready && y.ready < y.line, `rest ${w}×${hh} ${lang}: next, +15 s and ready are on screen: ${JSON.stringify(y)}`);
-      await shot(p, `rest1102_${w}x${hh}`);
+      await shot(p, `rest111_${w}x${hh}`);
       await p.click('[data-rest-add="15"]'); await p.click("[data-rest-ready]"); await p.waitForTimeout(300);
       T.eq([await p.locator("[data-rest-timer]").count(), h.errors.length], [0, 0], "ready goes on"); await h.close();
     }

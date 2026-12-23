@@ -1,4 +1,4 @@
-// 1.10.2 (Michael, Dec 21: "I tap the level, it takes me to the profile, but I don't know why"): the level / streak chip
+// 1.11.0 (Michael, Dec 21: "I tap the level, it takes me to the profile, but I don't know why"): the level / streak chip
 // opens the profile's first page with that tile in view and glowing a moment (system white, not the theme colour).
 import { start, T, shot, entry } from "./harness.mjs";
 const it = (id, res) => ({ id, name: id, unit: "", res });

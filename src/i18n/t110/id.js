@@ -1,6 +1,8 @@
 // Indonesian: texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    newsMore: "Juga di pembaruan besar ini",
+    keysHint: "Keyboard: spasi = tombol utama, ↑ ↓ = angka",
     hintNext: "Tips lain",
     tourTip: "Tips hari ini: tiap hari yang baru. ↻ menampilkan yang lain, › langsung membawamu ke sana.",
     hint_reps: "Saat latihan, ketuk angka repetisi untuk mengetiknya, jadi tidak perlu menekan + terus-menerus.",
@@ -308,7 +310,7 @@ export default {
       secondwind: ["Satu repetisi lagi", "Sekali per ante: saat tanganmu habis, kamu dapat satu lagi."],
     },
   },
-  // 1.10.2: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
+  // 1.11.0: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
   doneSubsPlan: [
     "Selesai: {name}. Sekarang makan dan tidur, otot tumbuh saat istirahat.",
     "Selesai: {name}. Kerja bagus, sekarang istirahatlah.",

@@ -1,4 +1,4 @@
-// 1.10.2 (Michael, Dec 21, 2026, after the design videos: "implement all of it"): a tap into the small gap between two
+// 1.11.0 (Michael, Dec 21, 2026, after the design videos: "implement all of it"): a tap into the small gap between two
 // rows of a list must hit a row, not nothing. Rows that sit apart get `.hitPad` (an invisible ::before that reaches
 // half the gap up and down; --hp = half the gap + the row's border, because ::before starts inside the border).
 // Scans the menu and every menu screen as a phone (gaps up to 8 px = lists; cards further apart are separate boxes).

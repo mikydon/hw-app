@@ -1,4 +1,4 @@
-// 1.10.2 (Michael, Dec 21, 22:53, with a picture of a notification panel): "I need feedback that I'm now looking at the
+// 1.11.0 (Michael, Dec 21, 22:53, with a picture of a notification panel): "I need feedback that I'm now looking at the
 // notifications" (the bell is lit while the panel is open, its badge hides) and "put messages in the notifications, so I
 // can go straight to the chat": unread chats and friend requests are rows at the top of the panel (photo, name, text,
 // time, a dot on what was new); a tap on a chat opens that chat, on a request the Friends screen.

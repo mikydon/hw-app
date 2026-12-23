@@ -1,4 +1,4 @@
-// 1.10.2 (design video "the biggest onboarding mistake is a progress bar that starts empty"): the setup's bar has a
+// 1.11.0 (design video "the biggest onboarding mistake is a progress bar that starts empty"): the setup's bar has a
 // first piece that is always full ("you got the app"), and the guide's bubbles have a thin bar already filled for the
 // step you are on. Neither starts at 0.
 import { start, T, shot } from "./harness.mjs";

@@ -3,6 +3,8 @@ import EX_NEW from "./ex-en.js";
 import { UI as UI190, PL as PL190, ACH as ACH190 } from "./ui190-en.js";
 const en = {
   ui: {
+    newsMore: "Also in this big update",
+    keysHint: "Keyboard: Space = the main button, ↑ ↓ = the number",
     searchWeb: "🔎 Search the web",
     searchOf: "Search the web: {name}",
     searchQ: "how to do {name} exercise proper form",
@@ -2060,7 +2062,7 @@ const en = {
     ],
   },
   // 1.10: keys with "_" from here on (news1_10, news1_10_1), see newsKey in App.jsx
-  // 1.10.2: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
+  // 1.11.0: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
   doneSubsPlan: [
     "Done: {name}. Now eat and sleep, your muscles grow while you rest.",
     "Done: {name}. Good work, now take it easy.",

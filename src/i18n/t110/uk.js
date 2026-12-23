@@ -1,6 +1,8 @@
 // Ukrainian: texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    newsMore: "Також у цьому великому оновленні",
+    keysHint: "Клавіатура: пробіл = головна кнопка, ↑ ↓ = число",
     hintNext: "Інша порада",
     tourTip: "Порада дня: щодня нова. ↻ показує іншу, › одразу переносить туди.",
     hint_reps: "Під час тренування торкнись числа повторень і введи його, замість натискати + раз у раз.",
@@ -308,7 +310,7 @@ export default {
       secondwind: ["Ще одне повторення", "Раз за анте: коли закінчуються руки, отримуєш ще одну."],
     },
   },
-  // 1.10.2: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
+  // 1.11.0: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
   doneSubsPlan: [
     "Готово: {name}. Тепер їж і спи, м'язи ростуть під час відпочинку.",
     "Готово: {name}. Гарна робота, тепер відпочинь.",

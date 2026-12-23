@@ -1,4 +1,4 @@
-// 1.10.2 (Michael, Dec 21, 2026: "the day showed in weird brackets, like code, I think when I finish a workout"): after a
+// 1.11.0 (Michael, Dec 21, 2026: "the day showed in weird brackets, like code, I think when I finish a workout"): after a
 // workout from an own plan (no day A/B/C) the Home done card said "Day {day} is saved" and the next day's status line
 // "You trained day {day} yesterday". Workouts without a day now get their own lines with the workout's name.
 import { start, T, entry } from "./harness.mjs";
@@ -10,7 +10,7 @@ for (const lang of LANGS) {
     const hist = [entry("2026-12-18", "A", [{ id: "k1", name: "k1", unit: "", res: [10, 9] }]), entry(date, null, [{ id: "k1", name: "k1", unit: "", res: [8, 8] }], { day: null, plan })];
     const h = await start({ lang, clock: today, seed: { history: hist, profile: { name: "M" } } });
     const p = h.page; await p.waitForTimeout(1100);
-    if (when === "today") { await p.click("[data-bell]"); await p.waitForTimeout(600); } // 1.10.2: the done card waits behind the bell
+    if (when === "today") { await p.click("[data-bell]"); await p.waitForTimeout(600); } // 1.11.0: the done card waits behind the bell
     const txt = await p.evaluate(() => document.body.innerText);
     const code = (txt.match(/[^\n]*\{[a-z]+\}[^\n]*/g) || []);
     T.eq(code, [], `${lang}, plan workout ${when}: no {placeholder} left on Home or in the bell sheet`);

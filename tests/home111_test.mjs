@@ -1,4 +1,4 @@
-// 1.10.2 (Michael, Dec 21, 2026: "the tips and the motivational lines on top make the UI jump; keep them only during or
+// 1.11.0 (Michael, Dec 21, 2026: "the tips and the motivational lines on top make the UI jump; keep them only during or
 // after the workout, and add more"): Home shows neither the helper hint nor the daily line any more; the rest screen
 // draws its line from the motivation lines + the old daily quotes, its tip from the (now 14) facts.
 import { start, T, entry } from "./harness.mjs";

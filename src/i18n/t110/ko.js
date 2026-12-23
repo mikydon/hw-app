@@ -1,6 +1,8 @@
 // Korean: texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    newsMore: "이번 대규모 업데이트의 다른 변경 사항",
+    keysHint: "키보드: 스페이스 = 주 버튼, ↑ ↓ = 숫자",
     hintNext: "다른 팁",
     tourTip: "오늘의 팁: 매일 새 팁이 나와요. ↻는 다른 팁, ›는 바로 그곳으로 데려가요.",
     hint_reps: "운동 중 반복 횟수 숫자를 탭하면 바로 입력할 수 있어요. +를 계속 누르지 않아도 돼요.",
@@ -308,7 +310,7 @@ export default {
       secondwind: ["한 번만 더", "앤티마다 한 번: 패 내기를 다 쓰면 한 번 더 받아요."],
     },
   },
-  // 1.10.2: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
+  // 1.11.0: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
   doneSubsPlan: [
     "완료: {name}. 이제 먹고 자요, 근육은 쉬는 동안 자라요.",
     "완료: {name}. 잘했어요, 이제 쉬세요.",

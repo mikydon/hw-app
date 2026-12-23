@@ -1,4 +1,4 @@
-// 1.10.2 (Michael, Dec 21: "the Obsidian cards lag the game"): measured with Chrome's trace (3 s idle at the table):
+// 1.11.0 (Michael, Dec 21: "the Obsidian cards lag the game"): measured with Chrome's trace (3 s idle at the table):
 // Obsidian 1.69 s of drawing → 0.45 s, classic cards 0.88 s → 0.04 s. Causes: the card shine was mix-blend-mode
 // soft-light (re-blended with the moving background every frame), the table's ambient light drifted forever (the
 // whole screen redrawn every frame), the hint glow animated box-shadow. This test keeps them out.

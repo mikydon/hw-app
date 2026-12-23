@@ -1,6 +1,8 @@
 // Japanese: texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    newsMore: "この大型アップデートのその他の変更",
+    keysHint: "キーボード：スペース = メインボタン、↑ ↓ = 回数",
     hintNext: "別のヒント",
     tourTip: "今日のヒント：毎日新しいものが出ます。↻ で別のヒント、› でその場所へ。",
     hint_reps: "トレーニング中は回数の数字をタップすると直接入力できます。+ を何度も押さなくてOK。",
@@ -308,7 +310,7 @@ export default {
       secondwind: ["あと1レップ", "アンティごとに1回：役を出せる回数がなくなったとき、もう1回もらえます。"],
     },
   },
-  // 1.10.2: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
+  // 1.11.0: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
   doneSubsPlan: [
     "完了：{name}。あとは食べて寝よう。筋肉は休んでいるあいだに育ちます。",
     "完了：{name}。おつかれさま、ゆっくり休もう。",

@@ -1,7 +1,7 @@
-// Dead gaps between tappable rows (1.10.2, Michael, Dec 21, 2026, from the ariakit "hit areas" video): when two rows
+// Dead gaps between tappable rows (1.11.0, Michael, Dec 21, 2026, from the ariakit "hit areas" video): when two rows
 // of a list sit on top of each other with a small gap, a tap into the gap does nothing and a hover blinks. This scan
 // opens every menu screen (and the menu itself) as a phone and lists pairs of same-width tappable rows that are
-// 1–16 px apart with nothing tappable in between. Used by gaps1102_test.mjs; run alone to print the list.
+// 1–16 px apart with nothing tappable in between. Used by gaps111_test.mjs; run alone to print the list.
 export async function deadGaps(p) {
   return p.evaluate(() => {
     const sel = "button, a[href], label, [role=button], [role=tab], [role=link], [role=menuitem], [role=radio], [role=option], [role=switch], [role=checkbox]";

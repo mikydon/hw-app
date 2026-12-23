@@ -91,7 +91,7 @@ export function fmtLong(d, withYear) {
   const wd = dtf({ weekday: "long" }).format(d);
   return parts.map(p => (p.type === "weekday" ? wd : p.value)).join("");
 }
-// Any other date/time text. 1.10.2: always through here, never `new Intl.DateTimeFormat` or toLocaleTimeString in a render:
+// Any other date/time text. 1.11.0: always through here, never `new Intl.DateTimeFormat` or toLocaleTimeString in a render:
 // making a formatter is slow (the "Your year" card made 24 of them every time Home was drawn, a chat one per message).
 export const fmtWith = (d, opts) => dtf(opts).format(d);
 export const fmtShortDM = d => dtf({ day: "numeric", month: "numeric" }).format(d);

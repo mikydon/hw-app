@@ -1,4 +1,4 @@
-// 1.10.2 (Michael, Dec 21, 2026: "the Profile tab lags terribly, it stutters, optimise it all"). Measured with a 170-workout
+// 1.11.0 (Michael, Dec 21, 2026: "the Profile tab lags terribly, it stutters, optimise it all"). Measured with a 170-workout
 // history and a 4× slower CPU: opening took one 548 ms block, sitting on Profile kept the CPU ~49 % busy (endless shine /
 // holo / sweep / pulse animations, also on hidden pages and below the screen, some on the main thread; a finished plate
 // animation left a filter on 14 SVG paths), the worst scroll frames were 60–77 ms. Now: Badges, Ranks and Stats are built

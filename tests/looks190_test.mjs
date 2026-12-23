@@ -11,7 +11,7 @@ await p.click("[data-pf-edit]"); await p.waitForTimeout(500);
 T.ok(await p.locator("[data-looks-sheet]").isVisible(), "the looks editor opens");
 T.ok(await p.locator("[data-looks-save]").isDisabled(), "Save is off while nothing changed");
 T.eq(await p.getAttribute('[data-look-own="f_neon"]', "aria-pressed"), "true", "the worn frame is picked");
-T.eq(await p.locator("[data-looks-grid] > button").count(), 3, "frames: None + 2 owned (no Shop tile since 1.10.2)");
+T.eq(await p.locator("[data-looks-grid] > button").count(), 3, "frames: None + 2 owned (no Shop tile since 1.11.0)");
 await shot(p, "looks_open");
 // try a frame and a banner, close: nothing kept
 await p.click('[data-look-own="f_crown"]'); await p.waitForTimeout(150);
@@ -49,7 +49,7 @@ const l = await look();
 T.ok(l.frame === "f_crown" && l.name === "n_fire", "Save keeps both: " + JSON.stringify(l));
 T.eq(await p.locator("[data-looks-sheet]").count(), 0, "the editor closes after Save");
 T.eq(await p.getAttribute("[data-pf-hero] [data-look-frame]", "data-look-frame"), "f_crown", "the profile wears the new frame");
-// an empty kind: only the line (1.10.2: no Shop tile in the editor, Michael)
+// an empty kind: only the line (1.11.0: no Shop tile in the editor, Michael)
 await p.click("[data-pf-edit]"); await p.waitForTimeout(500);
 await p.click('[data-look-kind="title"]'); await p.waitForTimeout(150);
 T.ok(await p.locator("[data-looks-empty]").isVisible() && !(await p.locator("[data-looks-shop]").count()), "no titles yet: a line, no Shop tile");

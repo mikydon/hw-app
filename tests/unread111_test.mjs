@@ -1,4 +1,4 @@
-// 1.10.2 (Michael, Dec 22, 11:02, with an Instagram picture: "messages are highlighted there"): in the Friends list an
+// 1.11.0 (Michael, Dec 22, 11:02, with an Instagram picture: "messages are highlighted there"): in the Friends list an
 // unread chat stands out (name and last message bold and white, the time after the message, a red dot at the far
 // right); a read chat is quiet (name not bold, message and time grey, no dot). Same in the bell: new rows bold.
 import { start, T, shot } from "./harness.mjs";

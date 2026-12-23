@@ -41,7 +41,7 @@ const C = {
   mint: "#5fe3a1",
   sky: "#7cc4ff",
 };
-// 1.10.2 (Michael, Dec 21, 23:44, design video: "everything is on top of each other, you can't see what is in front"):
+// 1.11.0 (Michael, Dec 21, 23:44, design video: "everything is on top of each other, you can't see what is in front"):
 // elevation. In dark mode what is in front is lighter AND casts a shadow: screen (C.ink) < cards (C.panel, ELEV.card)
 // < floating bars, the drawer and the inbox (ELEV.float) < sheets and pop-ups (C.over, lighter than cards, ELEV.pop).
 // Shadow colours come from CSS vars (--shc shadow, --hl top highlight) so the light mode's inversion keeps them right.
@@ -466,7 +466,7 @@ function sortHistory(h) { return h.map((e, i) => [e, i]).sort((a, b) => (a[0].da
 // Records and rank-ups are stored per workout. After an edit, delete or manual add they are
 // worked out again in date order, with the same rules as at the end of a workout.
 function recomputeFlags(h) {
-  const out = [], best = new Map(); // best = the bests of the workouts before this one (1.10.2: was searched again for every exercise)
+  const out = [], best = new Map(); // best = the bests of the workouts before this one (1.11.0: was searched again for every exercise)
   const before = id => (best.has(id) ? best.get(id) : null);
   h.forEach(e => {
     const top = itemTop;
@@ -486,7 +486,7 @@ function lastFor(history, id) {
   return null;
 }
 const numVal = v => (typeof v === "number" ? v : typeof v === "string" ? parseInt(v, 10) : NaN);
-// 1.10.2: badges, ranks, the Profile and the diamonds ask for ~400 bests at once, and each one read the whole history.
+// 1.11.0: badges, ranks, the Profile and the diamonds ask for ~400 bests at once, and each one read the whole history.
 // Now one pass finds the best of every exercise; kept with the history array (which is never changed in place: every
 // change makes a new one) and worked out again when the body weight changes (weighted sets depend on it).
 const BESTS = new WeakMap(); // history → {kg, m: exercise → best}
@@ -695,7 +695,7 @@ function pickOther(n, not) { if (n <= 1) return 0; let i = Math.floor(Math.rando
 // card (new ones for every workout). Returns the same object when nothing needs to change.
 function uiForToday(ui, history, today, profile) {
   let n = ui;
-  // 1.10.2 (Michael, Dec 21, 2026: "the tips and the motivation on top make Home jump"): no helper hints and no daily
+  // 1.11.0 (Michael, Dec 21, 2026: "the tips and the motivation on top make Home jump"): no helper hints and no daily
   // line on Home any more; the lines (quotes) show on the rest screen during a workout instead.
   const last = history[history.length - 1];
   if (last && last.date === today) {
@@ -753,7 +753,7 @@ const store = {
   },
 };
 async function saveAll(st) { await store.set(STORAGE_KEY, JSON.stringify(st)); }
-// 1.10.2: saved data that can't be read (cut off, damaged) used to count as "nothing saved" and the next save wrote over
+// 1.11.0: saved data that can't be read (cut off, damaged) used to count as "nothing saved" and the next save wrote over
 // it. Now a copy stays under "<key>-broken" (the first one is never replaced; the newest other one is "-broken2").
 async function keepBroken(key, raw) { const k = key + "-broken", v = await store.get(k); if (v !== raw) await store.set(v ? k + "2" : k, raw); }
 // signing out clears the phone, these copies too
@@ -1462,7 +1462,7 @@ function applyTheme(id, accent) {
     if (!a.mint) { C.mint = "#089c4a"; EDGE[C.mint] = "#2fc070"; }
     if (!a.kc) KC_LOG = "#844200";
   }
-  // 1.10.2: sheets/pop-ups are lighter than cards (front = lighter); in light mode (inverted) they stay the card colour
+  // 1.11.0: sheets/pop-ups are lighter than cards (front = lighter); in light mode (inverted) they stay the card colour
   C.over = LIGHT ? t.panel : mixHex(t.panel, t.panelHi, 0.6);
   EDGE[C.panelHi] = t.edge;
   EDGE[C.chalk] = "#8e9cc2";
@@ -1567,7 +1567,7 @@ function sheetGhost(wrap) {
     setTimeout(rm, 600);
   } catch (_) {}
 }
-function Sheet({ title, onClose, children, short, sysEmo }) {
+function Sheet({ title, onClose, children, short, sysEmo, wide }) { // wide = the width on a big screen (px)
   const wrap = useRef(null), done = useRef(false);
   const close = () => { if (done.current) return; done.current = true; onClose(); };
   useBack(close);
@@ -1576,7 +1576,7 @@ function Sheet({ title, onClose, children, short, sysEmo }) {
   return createPortal(
     <div ref={wrap} className="sheetWrap" onClick={close} style={{ position: "fixed", inset: 0, zIndex: 100, display: "flex", alignItems: "flex-end", justifyContent: "center", padding: "calc(12px + var(--sat)) 12px calc(12px + var(--sab))" }}>
       <div className="sheetDim" aria-hidden="true" style={{ position: "absolute", inset: 0, background: LOOK === "liquid" ? "rgba(5,10,24,0.66)" : "rgba(5,10,24,0.82)" }} />
-      <div onClick={e => e.stopPropagation()} className="sheetBox" style={{ position: "relative", ...(short ? { maxHeight: "70dvh" } : {}), background: C.over, boxShadow: ELEV.pop, borderRadius: 20, padding: "22px 20px 26px", width: "100%", maxWidth: 460, border: `1px solid ${C.line}`, overflowY: "auto", overscrollBehavior: "contain", fontFamily: BODY, ...(LOOK === "liquid" ? { background: `${C.panel}f2`, border: "1px solid rgba(255,255,255,.16)", borderRadius: 24, boxShadow: "inset 0 1px 0 rgba(255,255,255,.14), 0 20px 50px rgba(0,0,0,.4)" } : {}) }}>
+      <div onClick={e => e.stopPropagation()} className="sheetBox" style={{ position: "relative", ...(short ? { maxHeight: "70dvh" } : {}), background: C.over, boxShadow: ELEV.pop, borderRadius: 20, padding: "22px 20px 26px", width: "100%", maxWidth: wide || 460, border: `1px solid ${C.line}`, overflowY: "auto", overscrollBehavior: "contain", fontFamily: BODY, ...(LOOK === "liquid" ? { background: `${C.panel}f2`, border: "1px solid rgba(255,255,255,.16)", borderRadius: 24, boxShadow: "inset 0 1px 0 rgba(255,255,255,.14), 0 20px 50px rgba(0,0,0,.4)" } : {}) }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 14 }}>
           <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 800, lineHeight: 1, color: C.chalk }}>{title}</div>
           <button onClick={close} aria-label={T("close")} style={{ ...btnBase, background: C.panelHi, color: C.dim, padding: "8px 12px", fontSize: 15 }}>✕</button>
@@ -1609,7 +1609,7 @@ function DiffChip({ id, pad = "1px 8px" }) {
 const PRIVACY_URL = "https://mikydon.github.io/hw-app/privacy.html";
 const TRANSLATE_URL = "https://github.com/mikydon/hw-app/blob/main/TRANSLATING.md";
 let openHowToGlobal = null;
-// 1.10.2: the ⓘ right after a name in running text: a word joiner in a no-wrap span keeps it on the line of the last word
+// 1.11.0: the ⓘ right after a name in running text: a word joiner in a no-wrap span keeps it on the line of the last word
 // (it could end up alone on a new line)
 const NameQ = p => <span style={{ whiteSpace: "nowrap" }}>{"\u2060"}<ExQ {...p} /></span>;
 function ExQ({ id, onOpen, style }) {
@@ -1635,7 +1635,7 @@ function InfoQ({ title, text, id, style }) {
       style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", color: SYS.dim, marginLeft: 6, verticalAlign: "middle", position: "relative", top: "-0.08em", cursor: "pointer", flexShrink: 0, lineHeight: 1, ...style }}><Ico n="info" size={(style && style.width) || 16} sw={2.1} /></span>
   );
 }
-// 1.10.2 (Michael, Dec 21, 23:09, with a design video): a tap on ⓘ must show that it was tapped (the ⓘ glows while
+// 1.11.0 (Michael, Dec 21, 23:09, with a design video): a tap on ⓘ must show that it was tapped (the ⓘ glows while
 // its explanation is open) and the explanation pops up next to it, on the lightest surface (in dark mode what is in
 // front is lighter: screen < card < pop-up). Without an anchor (old callers) it stays the bottom sheet.
 function InfoPop({ info, onClose }) {
@@ -1684,15 +1684,19 @@ function InfoSheet({ info, onClose }) {
 function HowTo({ id, history, onClose, onSwap }) {
   const ex = EX[id];
   const best = bestFor(history, id);
+  const wide = useWide() && !!FIGS[id]; // 1.11.0: a wide screen: the figure on the left, the words on the right, no scrolling
   return (
-    <Sheet title={ex.name} onClose={onClose}>
+    <Sheet title={ex.name} onClose={onClose} wide={wide ? 900 : undefined}>
       <div style={{ color: C.dim, fontSize: 13, marginBottom: 10, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>{ex.muscles}<DiffChip id={id} /></div>
-      <ExFigure id={id} />
+      <div className={wide ? "hwW" : undefined} data-how-wide={wide || undefined}>
+      <div><ExFigure id={id} /></div>
+      <div>
       {ex.tempo && <div style={{ background: C.panelHi, borderRadius: 12, padding: "10px 14px", marginBottom: 14, fontSize: 15 }}><b style={{ color: C.signal }}>{T("tempo")}:</b> {ex.tempo}</div>}
       <div>{ex.how}</div>
       <div style={{ marginTop: 14, paddingTop: 12, borderTop: `1px solid ${C.line}`, color: C.chalk, display: "flex", gap: 8, alignItems: "flex-start" }}><Ico n="bulb" size={19} color={C.signal} style={{ marginTop: 2 }} /><span>{ex.tip}</span></div>
       {onSwap && ex.swapTip && <button onClick={onSwap} style={{ ...ghostBtn, marginTop: 10, padding: "10px 14px", color: SYS.fg, borderColor: SYS.line }}>{T("swap")}</button>}
       <button data-search-howto onClick={() => { sfxTap(); searchHowTo(ex.name); }} className="b3d" style={{ ...bigBtn(C.panelHi, C.chalk), marginTop: 16, fontSize: 15, padding: 14 }}>{emo(T("searchWeb"))}</button>
+      </div></div>
     </Sheet>
   );
 }
@@ -2151,7 +2155,7 @@ let card = { background: C.panel, border: `1px solid ${C.line}`, borderRadius: 1
 // "flat" (the old open layout). Set from settings.look in App.
 let LOOK = "cards";
 // A soft inner tile inside a box (badges, ranks): visible but quiet, on any look.
-// 1.10.2 (Michael, Dec 21, 23:42): system controls (edit pencil, ⓘ, camera, "picked" ticks, by-hand marks) never take
+// 1.11.0 (Michael, Dec 21, 23:42): system controls (edit pencil, ⓘ, camera, "picked" ticks, by-hand marks) never take
 // the theme's or the main colour: one fixed neutral grey that reads on every (dark) theme. Fixed on purpose, so a
 // module constant is fine here (unlike theme colours).
 const SYS = { alert: "#ff5a5a", fg: "#dfe1e6", dim: "#9ea2ab", bg: "rgba(255,255,255,0.08)", bgOn: "rgba(255,255,255,0.16)", line: "rgba(255,255,255,0.26)", ink: "#15171c", glow: "#ffffff" };
@@ -2279,10 +2283,10 @@ const useSide = () => useMQ(SIDE_Q);
 // font size whatever the font). Layouts that would cut text use it (`--ts` in CSS, `useTextScale` in React). The bigger
 // text stays: it's the person's own setting for readability.
 let TEXT_SCALE = 1;
-// 1.10.2 (Michael, Dec 21, 2026: "Home jumps; put the important info, like an update, in a bell in the top bar"): Home
+// 1.11.0 (Michael, Dec 21, 2026: "Home jumps; put the important info, like an update, in a bell in the top bar"): Home
 // (TrainTab) works out what it has to tell (update, setup, chest, recaps, …) and publishes it here; the top bar shows a
 // bell with the number of things not opened yet (it pulses for an update) and the bell opens them all in one sheet.
-// "5 min ago", "2 h ago", "yesterday" … in the app's language (1.10.2, the bell's messages)
+// "5 min ago", "2 h ago", "yesterday" … in the app's language (1.11.0, the bell's messages)
 const agoShort = ts => {
   const s = Math.max(0, (Date.now() - ts) / 1000);
   try {
@@ -2299,7 +2303,7 @@ function useInbox() {
   useEffect(() => { const f = () => bump(n => n + 1); INBOX.subs.add(f); return () => { INBOX.subs.delete(f); }; }, []);
   return INBOX;
 }
-// 1.10.2 (Michael: "Profile lags"): decoration that loops forever (card shine and holo, foil, rank sweep, the "almost
+// 1.11.0 (Michael: "Profile lags"): decoration that loops forever (card shine and holo, foil, rank sweep, the "almost
 // there" pulse) runs only while it is on the screen; off the screen it gets data-off (an attribute React doesn't own,
 // so a re-render never drops it) and CSS pauses it. Browsers keep ticking such animations off the screen otherwise.
 const DECO = ".cdShine, .foil, .rkSweep, .nearPulse";
@@ -2516,7 +2520,7 @@ function SectionHead({ title, meta }) {
 // One number tile (Profile): label top left, icon top right, the number below (same spot in every tile), a quiet line at the bottom.
 function StatTile({ label, value, icon, icoCol, color, sub, children, data, compact }) {
   const ico = ICONS[icon] ? <Ico n={icon} size={compact ? 17 : 20} color={icoCol || C.dim} /> : <span aria-hidden="true" style={{ fontSize: compact ? 14 : 17, lineHeight: 1, flexShrink: 0 }}>{icon}</span>;
-  // 1.10.2: in the small tiles the icon took the room of the label ("Sorozato/k" in Hungarian at 360 px): there it stands
+  // 1.11.0: in the small tiles the icon took the room of the label ("Sorozato/k" in Hungarian at 360 px): there it stands
   // next to the number and the label has the whole width
   return (
     <div data-stat={data} style={{ ...card, ...tileR(), padding: compact ? "11px 9px 11px 11px" : "13px 15px", display: "flex", flexDirection: "column", minWidth: 0 }}>
@@ -2676,7 +2680,7 @@ function useOnline() {
   }, []);
   return on;
 }
-// 1.10.2 (Michael: "in every app notifications show at the top, putting them at the bottom makes no sense"): the inbox
+// 1.11.0 (Michael: "in every app notifications show at the top, putting them at the bottom makes no sense"): the inbox
 // drops down from the top bar right under the bell, like a phone's notification shade (not a bottom sheet).
 function InboxPanel({ open, onClose, children }) {
   const [shown, setShown] = useState(open);
@@ -2709,17 +2713,17 @@ function InboxPanel({ open, onClose, children }) {
   );
 }
 
-// 1.10.2: the inbox bell (only on Home, where the inbox lives): the number of things not opened yet, a ring when one of
+// 1.11.0: the inbox bell (only on Home, where the inbox lives): the number of things not opened yet, a ring when one of
 // them is an update; opens the inbox sheet.
 function InboxBell() {
   const ib = useInbox();
   if (!ib.onHome) return null;
   const n = ib.unseen;
-  const on = ib.open; // 1.10.2 (Michael: "I need feedback that I'm looking at the notifications now"): lit while open
+  const on = ib.open; // 1.11.0 (Michael: "I need feedback that I'm looking at the notifications now"): lit while open
   return (
     <button type="button" data-bell={n} data-bell-on={on ? 1 : 0} aria-expanded={on} data-bell-hot={ib.hot ? 1 : undefined} className={ib.hot && !on ? "bellHot" : undefined} onClick={() => { sfxTap(); inboxSet({ open: !INBOX.open }); }}
       aria-label={n ? TP("inboxBellN", n) : T("inboxT")}
-      style={{ ...btnBase, position: "relative", width: 42, height: 42, padding: 0, borderRadius: 12, flexShrink: 0, background: on ? SYS.bgOn : C.panel, border: `1.5px solid ${on ? SYS.fg : C.line}`, color: on ? SYS.fg : C.chalk, /* 1.10.2 (Michael, Dec 22): lit in the system grey, not the theme colour */ /* 1.10.2: calm like ☰ (Michael: no rainbow top bar), only the badge has colour; lit while open */ display: "flex", alignItems: "center", justifyContent: "center", ...(LOOK === "liquid" ? { ...LIQUID_PILL(), background: "rgba(255,255,255,.09)" } : {}) }}>
+      style={{ ...btnBase, position: "relative", width: 42, height: 42, padding: 0, borderRadius: 12, flexShrink: 0, background: on ? SYS.bgOn : C.panel, border: `1.5px solid ${on ? SYS.fg : C.line}`, color: on ? SYS.fg : C.chalk, /* 1.11.0 (Michael, Dec 22): lit in the system grey, not the theme colour */ /* 1.11.0: calm like ☰ (Michael: no rainbow top bar), only the badge has colour; lit while open */ display: "flex", alignItems: "center", justifyContent: "center", ...(LOOK === "liquid" ? { ...LIQUID_PILL(), background: "rgba(255,255,255,.09)" } : {}) }}>
       <Ico n="bell" size={21} sw={2.2} />
       {n > 0 && !on && <span data-bell-badge={n} aria-hidden="true" style={{ position: "absolute", top: -4, right: -4, minWidth: 17, height: 17, borderRadius: 8, padding: "0 4px", boxSizing: "border-box", background: SYS.alert, color: "#fff", fontSize: 11, fontWeight: 800, lineHeight: "17px", fontFamily: BODY, border: `2px solid ${C.ink}` }}>{n > 9 ? "9+" : n}</span>}
     </button>
@@ -2886,8 +2890,8 @@ const ICONS = {
   copy: '<rect x="8.5" y="8.5" width="11" height="12" rx="2.2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6.5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/>',
   bulb: '<path d="M9 17.5h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
-  refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5v4.5h-4.5"/>', // 1.10.2: the tip tile's next button
-  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>', // 1.10.2: the inbox bell
+  refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5v4.5h-4.5"/>', // 1.11.0: the tip tile's next button
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>', // 1.11.0: the inbox bell
   compass: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
   pencil: '<path d="M4 20l1-4.2L15.6 5.2a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19z"/><path d="M13.5 7.3l3.2 3.2"/>',
@@ -3471,7 +3475,8 @@ function newsPages() {
       if (lines.length) also.push({ v, lines });
     }
   }
-  const pages = [{ v: big + ".0", big: true, items: forHere(L[newsKey(big)] || []), also }];
+  // news<big>_more (1.11.0): smaller changes of the big update itself, plain lines under the before/now cards
+  const pages = [{ v: big + ".0", big: true, items: forHere(L[newsKey(big)] || []), more: forHere(L[newsKey(big) + "_more"] || []), also }];
   const cands = [];
   for (let i = 1; i <= 9; i++) cands.push(`${big}.${i}`);
   for (let i = 1; i <= 9; i++) cands.push(`${big}.9.${i}`);
@@ -3502,7 +3507,7 @@ function WhatsNew({ onClose, at }) {
   };
   const p = pages[pg] || pages[0];
   const arrow = (dis, on, label, ch) => (
-    <button onClick={on} disabled={dis} aria-label={label} style={{ ...btnBase, width: 34, height: 34, padding: 0, borderRadius: 10, background: C.panelHi, color: dis ? C.line : C.signal, fontSize: 18, fontWeight: 700, flexShrink: 0 }}>{ch}</button>
+    <button onClick={on} disabled={dis} aria-label={label} style={{ ...btnBase, width: 34, height: 34, padding: 0, borderRadius: 10, background: C.panelHi, color: dis ? C.line : SYS.fg, fontSize: 18, fontWeight: 700, flexShrink: 0 }}>{ch}</button>
   );
   return (
     <Sheet title={T("newsTitle", { v: p.v })} onClose={onClose}>
@@ -3535,6 +3540,16 @@ function WhatsNew({ onClose, at }) {
                   </div>
                 ))}
               </div>
+              {x.more.length > 0 && (
+                <div data-news-more style={{ marginTop: 16 }}>
+                  <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk, marginBottom: 10 }}>{T("newsMore")}</div>
+                  <div style={{ ...card, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 8 }}>
+                    {x.more.map((line, j) => (
+                      <div key={j} style={{ display: "flex", gap: 8, fontSize: 13, color: C.chalk, lineHeight: 1.45 }}><span style={{ color: C.mint, fontWeight: 900 }}>•</span><span>{emo(line)}</span></div>
+                    ))}
+                  </div>
+                </div>
+              )}
               {x.also && x.also.length > 0 && (
                 <div data-news-also style={{ marginTop: 16 }}>
                   <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk }}>{x.also.length === 1 ? T("newsAlso1", { a: x.also[0].v }) : T("newsAlso", { a: x.also[0].v, b: x.also[x.also.length - 1].v })}</div>
@@ -3665,7 +3680,7 @@ function ApkUpdateCard({ info, busy, onClose, inMenu }) {
 // Helper hints: now and then (every other day) one short "did you know" card on Home, each pointing
 // to a feature, with a button that opens it. Seen hints are skipped until all were shown.
 
-// 1.10.2 (Michael, Dec 21, 22:45: "put the tips at the bottom, as a tile that doesn't change, so it doesn't jump"; "and add
+// 1.11.0 (Michael, Dec 21, 22:45: "put the tips at the bottom, as a tile that doesn't change, so it doesn't jump"; "and add
 // many more"): one tile at the end of Home's Today page, always there, always the same height (a title row + 4 lines in em, so it
 // also holds with bigger text); a tip a day in turn, ↻ shows the next one, › opens the place the tip is about.
 const TIPS = [
@@ -3788,7 +3803,7 @@ function FsSpace() { return <div data-fstart-space aria-hidden="true" style={{ h
 // Nov 7 (Michael: "much smaller, the big one looks awful"; like his Buffro picture): a small capsule, one icon per
 // page with its name tiny under it; the lit pill slides with the pages (finger or tap). Above the Start bar on Home
 // (--fsH) and the mini player (--mpH); it sets --ftH so the pages keep room for it. items: [{label, icon, badge, data}].
-// 1.10.2: a variable on <html> that follows a bar's size. Every change of it restyles the whole page, and it was removed
+// 1.11.0: a variable on <html> that follows a bar's size. Every change of it restyles the whole page, and it was removed
 // and set again on every screen change (twice the styling work before the first frame). Now it is only written when the
 // value really changes, and it goes away a moment after the last bar that uses it.
 const ROOT_VAR = {}; // name → {v: its value now, n: bars using it}
@@ -3856,7 +3871,7 @@ function FloatStart({ show, day, rounds, setRounds, onStart, plan, tabs }) {
           <div role="tablist" {...{ [`data-${tabs.name}-tabs`]: 1 }} style={{ display: "flex", padding: 4, borderRadius: 18, ...SUNK(), flexShrink: 0 }}>
             <div style={{ position: "relative", display: "flex" }}>
               {/* 1.9.0 (Michael, Nov 7: "the bar doesn't keep up"): the lit pill slides with the pages */}
-              <span ref={tabs.knob} data-ftabs-knob aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${100 / tabs.items.length}%`, borderRadius: 13, /* 1.10.2: concentric with its tab list (18 − 4 padding − 1 border) */ background: `${C.signal}26`, willChange: "transform" }} />
+              <span ref={tabs.knob} data-ftabs-knob aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${100 / tabs.items.length}%`, borderRadius: 13, /* 1.11.0: concentric with its tab list (18 − 4 padding − 1 border) */ background: `${C.signal}26`, willChange: "transform" }} />
               {tabs.items.map((it, i) => { const on = tabs.active === i; return (
                 <button key={i} type="button" role="tab" tabIndex={show ? 0 : -1} aria-selected={on} aria-label={it.label} title={it.label} {...{ [`data-${tabs.name}-tab`]: i }} {...tabs.extra.btn(i)}
                   onClick={() => { if (tabs.extra.cancel()) return; sfxTap(); tabs.onPick(i); }}
@@ -3942,9 +3957,9 @@ function DateField({ value, max, onChange, label, field }) {
       {open && (
         <Sheet title={label} onClose={() => setOpen(false)} short>
           <div data-date-sheet style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-            <button onClick={() => shift(-1)} aria-label={T("prevMonth")} style={{ ...ghostBtn, color: C.signal, padding: "6px 14px", fontSize: 18 }}>‹</button>
+            <button onClick={() => shift(-1)} aria-label={T("prevMonth")} style={{ ...ghostBtn, color: SYS.fg, padding: "6px 14px", fontSize: 18 }}>‹</button>
             <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.chalk }}>{capFirst(fmtMonthYear(first))}</div>
-            <button onClick={() => canNext && shift(1)} disabled={!canNext} aria-label={T("nextMonth")} style={{ ...ghostBtn, color: C.signal, padding: "6px 14px", fontSize: 18, opacity: canNext ? 1 : 0.3 }}>›</button>
+            <button onClick={() => canNext && shift(1)} disabled={!canNext} aria-label={T("nextMonth")} style={{ ...ghostBtn, color: SYS.fg, padding: "6px 14px", fontSize: 18, opacity: canNext ? 1 : 0.3 }}>›</button>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 5 }}>
             {weekdaysShort().map(w => <div key={w} style={{ textAlign: "center", fontSize: 11, fontWeight: 700, color: C.dim, paddingBottom: 2 }}>{w}</div>)}
@@ -4107,7 +4122,7 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
         <button data-ob-skipall onClick={() => { sfxTap(); onDone(); }} style={{ ...btnBase, background: "transparent", color: C.dim, fontSize: 13, padding: "6px 2px", flexShrink: 0 }}>{T("obSkipAll")}</button>
       </div>
       <div aria-label={T("obStep", { n: step + 1, m: steps.length })} role="img" style={{ display: "flex", gap: 5, marginBottom: 8 }}>
-        {/* 1.10.2 (design video "the biggest onboarding mistake is a progress bar that starts empty"): the first piece
+        {/* 1.11.0 (design video "the biggest onboarding mistake is a progress bar that starts empty"): the first piece
             stands for "you got the app" and is always full, so step 1 never starts at 0 */}
         <span data-ob-seg="got" style={{ flex: 1, height: 5, borderRadius: 99, background: C.signal }} />
         {steps.map((_, i) => <span key={i} data-ob-seg={i < step ? "done" : i === step ? "now" : "todo"} style={{ flex: 1, height: 5, borderRadius: 99, background: i < step ? C.signal : i === step ? `${C.signal}aa` : C.panelHi, transition: "background .3s" }} />)}
@@ -4251,7 +4266,7 @@ function usePager(name, n, lay, same, start) {
   const [page, setPage] = useState(() => { const s = PAGER_START[name] !== undefined ? PAGER_START[name] : start || 0; delete PAGER_START[name]; return Math.max(0, Math.min(n - 1, s)); });
   const [pagerEl, setPagerEl] = useState(null); // the strip may appear later (Calories shows a form first)
   const wide = useWide(); // 1.7.0: on a wide screen the pages stand side by side (no tabs, no swiping)
-  // 1.10.2: a screen opens with only the page you see; its neighbours are drawn right after the slide-in, one at a time
+  // 1.11.0: a screen opens with only the page you see; its neighbours are drawn right after the slide-in, one at a time
   // (the Profile drew ~50 badges, every rank and all the charts before its first frame: 1.7 s on a mid-range phone).
   // A tap on a tab or the first sideways move draws the rest at once, so a page is never empty when it slides in.
   // show(i) = is this page drawn yet; a page once drawn stays drawn.
@@ -4597,7 +4612,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
   let status = T("firstWorkout");
   if (last) {
     if (doneToday) status = nextIdeal <= today ? T("anytime") : T("idealOn", { date: fmtDate(nextIdeal) });
-    else if (gap === 1) status = last.day ? T("trainedYesterday", { day: last.day }) : T("trainedYesterdayPlan", { name: entryTitle(last) }); // 1.10.2: own plans have no day A/B/C
+    else if (gap === 1) status = last.day ? T("trainedYesterday", { day: last.day }) : T("trainedYesterdayPlan", { name: entryTitle(last) }); // 1.11.0: own plans have no day A/B/C
     else if (gap === 2) status = T("streakAtRisk", { n: st.n });
     else status = T("trainingDay", { date: fmtDate(last.date), ago: TP("daysAgo", gap) });
   }
@@ -4647,7 +4662,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
     history.length === 0 && !ui.welcomeHidden && "welcome", // a new user first sees what the app is, then what is missing
     profile && !(ui && ui.setupHidden) && (() => { const m = missingSetup(profile, kcal); return m.name || m.kcal.length || m.goal; })() && "setup",
   ].filter(Boolean);
-  // 1.10.2: only the welcome (first start, no workout yet) and the birthday stay on Home; everything else waits behind the bell
+  // 1.11.0: only the welcome (first start, no workout yet) and the birthday stay on Home; everything else waits behind the bell
   // the birthday stays on Home too (once a year, with its confetti when the app starts)
   const inboxKeys = [soc.length && "soc", dl && "dl", apk && "apk", ...notices.filter(k => k !== "welcome" && k !== "bday")].filter(Boolean);
   const inboxId = k => k + ":" + ({ dl: dl && dl.kind + (dl.v || ""), apk: apk && apk.info && apk.info.version, upd: APP_VERSION, done: lastTs, recap: recap && recap.wk, year: yearR && yearR.y, chest: weekKey(today), bday: today, autofz: ui.autoFz && ui.autoFz.day }[k] ?? "");
@@ -5925,12 +5940,12 @@ function KcalCalendar({ history, kcal, sel, onSel }) {
   return (
     <Sect data-kc-cal style={{ marginTop: 0 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-        <button onClick={() => shift(-1)} aria-label={T("prevMonth")} style={{ ...ghostBtn, color: C.signal, padding: "4px 12px", fontSize: 16 }}>‹</button>
+        <button onClick={() => shift(-1)} aria-label={T("prevMonth")} style={{ ...ghostBtn, color: SYS.fg, padding: "4px 12px", fontSize: 16 }}>‹</button>
         <div style={{ textAlign: "center", minWidth: 0 }}>
           <div key={`${y}-${m}`} className="titleIn" style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.chalk }}>{capFirst(fmtMonthYear(first))}</div>
           <div data-kc-cal-count style={{ fontSize: 13, color: C.dim }}>{T("kcMonthLogged", { n: logged })} · <span style={{ color: hits ? KC_HIT : C.dim }}>{T("kcMonthHit", { n: hits })}</span></div>
         </div>
-        <button onClick={() => canNext && shift(1)} disabled={!canNext} aria-label={T("nextMonth")} style={{ ...ghostBtn, color: C.signal, padding: "4px 12px", fontSize: 16, opacity: canNext ? 1 : 0.3 }}>›</button>
+        <button onClick={() => canNext && shift(1)} disabled={!canNext} aria-label={T("nextMonth")} style={{ ...ghostBtn, color: SYS.fg, padding: "4px 12px", fontSize: 16, opacity: canNext ? 1 : 0.3 }}>›</button>
       </div>
       <div key={`${y}-${m}`} className="titleIn" data-cal-swipe {...swKc} style={{ ...swKc.style, display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 5 }}>
         {weekdaysShort().map(w => <div key={w} style={{ fontSize: 11, color: C.dim, textAlign: "center", fontWeight: 600 }}>{w}</div>)}
@@ -6349,7 +6364,7 @@ function HistoryTab({ history, profile = {}, onDelete, onSaveEntry, editDate, on
   const meta = (ic, v, col, data) => <span {...(data || {})} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><Ico n={ic} size={12.5} color={col} sw={2.3} />{v}</span>;
   const workoutList = (
           <ListSect title={T("workoutsTitle")} meta={addBtn} data-workouts style={{ marginTop: pg.wide ? 0 : 10 }}>
-            {/* 1.10.2: an empty month (every new month starts like that) leads to the nearest month with a workout; adding one is the + above */}
+            {/* 1.11.0: an empty month (every new month starts like that) leads to the nearest month with a workout; adding one is the + above */}
             {month.length === 0 && <div data-hist-none>{near
               ? <EmptyAct data="hist" pad="14px 16px" text={T("hsNoMonth")} label={T(near.date < pre ? "hsLastOne" : "hsNextOne", { d: fmtDate(near.date, near.date.slice(0, 4) !== today.slice(0, 4)) })} icon="calendar" onAct={() => { const d = parseKey(near.date); setMonth([d.getFullYear(), d.getMonth()]); }} />
               : <EmptyAct data="hist" pad="14px 16px" text={T("noHistory")} label={T("addTitle")} onAct={() => { setNewDate(null); setEditing("new"); }} />}</div>}
@@ -6628,7 +6643,7 @@ function rankRow(cur, next, p, k = 0, single = false) {
   // 1.8.2 (Michael): a badge without levels sweeps only its own colour, not the colours of levels it never had
   const sweep = single ? (cur >= 0 ? `linear-gradient(105deg, transparent 32%, ${c}aa 50%, transparent 68%)` : null) : cur >= 1 ? `linear-gradient(105deg, transparent 32%, ${RANKS.slice(0, cur + 1).map((r, i) => `${r.color}${i === cur ? "aa" : "77"} ${Math.round(38 + (24 * i) / Math.max(1, cur))}%`).join(", ")}, transparent 68%)` : null;
   return {
-    cls: "rkRow" + (k < 7 ? " rkFillIn" : "") + (sweep ? " rkSweep" : ""), // 1.10.2 (Michael: badges felt laggy): only the rows you see first fill in; the rest are drawn full at once
+    cls: "rkRow" + (k < 7 ? " rkFillIn" : "") + (sweep ? " rkSweep" : ""), // 1.11.0 (Michael: badges felt laggy): only the rows you see first fill in; the rest are drawn full at once
     style: { ...card, ...tileR(), background: `${tint}, ${bg}`, border: `1.5px solid ${cur >= 0 ? c + (next === null ? "dd" : "99") : C.line}`, "--fill": `${Math.round(p * 100)}%`, ...(sweep ? { "--sweep": sweep, "--sd": `${(k % 10) * 0.12}s` } : {}), ...(next === null && cur >= 0 ? { boxShadow: `0 0 16px ${c}33` } : {}) },
   };
 }
@@ -7157,7 +7172,7 @@ function ProfileHero({ m, own, onPhoto, onEditProfile, onLooks, onStreak, extra,
             </button>
             <div style={{ flex: 1, minWidth: 0 }}>
               {ed ? <label data-pf-name-edit style={{ display: "flex", alignItems: "center", gap: 6, borderBottom: `1.5px dashed ${SYS.line}`, paddingBottom: 2, cursor: "text" }}>
-                  {/* 1.10.2 (Michael: "the name I can change right in the preview"): the name is the field itself, with its effect */}
+                  {/* 1.11.0 (Michael: "the name I can change right in the preview"): the name is the field itself, with its effect */}
                   <input data-name-input data-pf-name data-name-fx={lk.name || ""} value={ed.name} placeholder={T("defaultName")} maxLength={24} onChange={e => ed.onName(e.target.value.slice(0, 24))} aria-label={T("nameLabel")} className="pfNameIn" spellCheck={false}
                     style={{ flex: 1, minWidth: 0, width: "100%", fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, lineHeight: 1.1, color: C.chalk, caretColor: C.chalk, background: "transparent", border: "none", outline: "none", padding: 0, margin: 0, ...INK, ...nameFx(lk.name) }} />
                   <Ico n="pencil" size={15} color={SYS.dim} style={{ flexShrink: 0 }} />
@@ -7170,7 +7185,7 @@ function ProfileHero({ m, own, onPhoto, onEditProfile, onLooks, onStreak, extra,
             </div>
             {own && !preview && <span style={{ alignSelf: "flex-start", display: "flex", flexShrink: 0 }}>
               <button type="button" data-pf-edit onClick={() => { sfxTap(); onEditProfile(); }} aria-label={T("pfEdit")} style={{ ...btnBase, background: SYS.bg, color: SYS.fg, width: 38, height: 38, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="pencil" size={18} /></button>
-              {/* 1.10.2 (Michael, Dec 21, 23:04): one pencil for everything; the looks moved into the editor (the ✨ button in the accent colour said nothing) */}
+              {/* 1.11.0 (Michael, Dec 21, 23:04): one pencil for everything; the looks moved into the editor (the ✨ button in the accent colour said nothing) */}
             </span>}
           </div>
           <div style={{ position: "relative", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 14 }}>
@@ -7363,7 +7378,7 @@ function BodyRanks({ m, onPick }) {
 function ProfilePage({ jump, m, own, onEditProfile, onEditSlot, onStreak, onPhoto, onPickRank, onLooks, extra, top, claim, stats, plansEl }) {
   const pg = usePager("pf", 4, PF_LAY);
   const [focus, setFocus] = useState(null);
-  // 1.10.2 (Michael, Dec 21: "I tap the level, it takes me to the profile, but I don't know why"): the chip you tapped
+  // 1.11.0 (Michael, Dec 21: "I tap the level, it takes me to the profile, but I don't know why"): the chip you tapped
   // (level / streak) is brought into view on the first page and glows a moment, so you see what it led to.
   useEffect(() => {
     if (!jump) return;
@@ -7482,7 +7497,7 @@ function SlotSheet({ m, i, cur, onSave, onClose }) {
 // 1.9.0 (Michael, Nov 7: "make editing the profile bigger, more minimal and modern, and add a Save button: someone may
 // only be trying things and not want to keep them"): everything here is a draft (photo, name, who sees the profile,
 // automatic showcase) until Save; closing the sheet (✕, back, tap outside) keeps the profile as it was.
-// 1.10.2 (Michael, Dec 21, 23:04–23:11: "only the pencil", "open it right in there, the name I change right in the
+// 1.11.0 (Michael, Dec 21, 23:04–23:11: "only the pencil", "open it right in there, the name I change right in the
 // preview", "who sees with icons"): ONE editor for the profile. On top the live preview (the hero as others see it):
 // the photo picks a new one, the name is typed right in it; under it the looks (frame, banner, title, name effect,
 // effect, cards); then who sees the profile as three icons with ⓘ; one Save for everything (nothing is kept without it).
@@ -7521,7 +7536,7 @@ function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, hi
     flashSave(() => { setProfile({ ...profile, name: nm, pfp, ...(lookCh ? { look } : {}), ...(auto ? { show: [] } : {}) }); setBusy(false); onClose(); });
   };
   const label = { fontSize: 13, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: C.dim };
-  // 1.10.2 (Michael, Dec 21, 23:38): the tile itself has the rarity colour, only the name stays (the rarity is written
+  // 1.11.0 (Michael, Dec 21, 23:38): the tile itself has the rarity colour, only the name stays (the rarity is written
   // in the Shop); "None" has no name; no Shop tile here. Picked = a white border + tick (neutral, like every edit).
   // (23:54: only the EDGE in the rarity colour: a tinted background changed how the effect itself looks.) Picked = a
   // white ring outside the rarity edge + tick, so the rarity stays visible on the picked one too.
@@ -7548,7 +7563,7 @@ function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, hi
                 {diff(k) && <span data-look-kind-dot aria-hidden="true" style={{ position: "absolute", top: 5, right: "calc(50% - 17px)", width: 7, height: 7, borderRadius: 99, background: SYS.alert, boxShadow: `0 0 0 2px ${on ? C.chalk : C.ink}` }} />}
               </button>); })}
           </div>
-          {/* 1.10.2 (Michael: the tiles looked cut off under the preview): they fade out under it instead of a hard edge */}
+          {/* 1.11.0 (Michael: the tiles looked cut off under the preview): they fade out under it instead of a hard edge */}
           <span aria-hidden="true" data-looks-fade style={{ position: "absolute", left: 0, right: 0, bottom: -18, height: 18, pointerEvents: "none", background: `linear-gradient(${C.over}, ${C.over}00)` }} />
         </div>
         <div data-looks-grid style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, marginTop: 4 }}>
@@ -7836,7 +7851,7 @@ const weekScore = (x, now = Date.now()) => {
 };
 const pubName = x => { if (isDefOwner(x.o) && x.k) { const t = T("plDef_" + x.k); if (t !== "plDef_" + x.k) return t; } return x.name; };
 const OffBadge = () => <span data-store-official title={T("plOfficial")} aria-label={T("plOfficial")} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 14, height: 14, borderRadius: 7, background: C.signal, color: C.signalInk, flex: "none" }}><Ico n="check" size={10} /></span>;
-// 1.10.2: without an account the Library was one grey sentence. HW App's own plans are in the app anyway, so they show
+// 1.11.0: without an account the Library was one grey sentence. HW App's own plans are in the app anyway, so they show
 // here from the app itself: no cloud call at all (stars and saves are the server's numbers, so they are left out).
 const localStore = () => DEF_PLANS.map(p => ({ ...PLN.storeOf(p, LIB, p.name), pid: "hwapp_" + p.k, o: DEF_OWNER, nick: DEF_NICK, k: p.k, local: true }));
 function PlanStore({ on, signedIn, P, history, openPid, friendIds = [], onSignIn }) {
@@ -7967,7 +7982,7 @@ function PlanPeek({ plan, by, uid, onClose, store, P, history, onStore, link }) 
   const trained = !!copy && (history || []).some(e => !e.manual && e.plan && (e.plan.id === copy.id || (pid && e.plan.t === pid)) && hasRealSet(e.items));
   const [tryMsg, setTryMsg] = useState("");
   const [vote, setVote] = useState(null), [rateMsg, setRateMsg] = useState("");
-  const online = !!pid && !store.local; // 1.10.2: a plan shown without an account never talks to the server
+  const online = !!pid && !store.local; // 1.11.0: a plan shown without an account never talks to the server
   useEffect(() => { if (online && copy) cloud().pubVote(pid).then(v => setVote(v && v.r ? v.r : 0)).catch(() => {}); }, [pid]);
   const rate = r => { sfxTap(); setVote(r); setRateMsg(""); cloud().pubRate(pid, r).then(x => { if (x && x.why === "ok") { sfxCheck(); onStore && onStore({ avg: x.avg, sn: x.sn }); } else setRateMsg(T(x && x.why === "not-trained" ? "plRateAfter" : "frErr")); }).catch(() => setRateMsg(T("frErr"))); };
   const own = uid && uid === myUid, official = isDefOwner(uid);
@@ -8648,14 +8663,14 @@ function PersonSheet({ p, isFriend, onAdd, onChat, onRemove, onBlock, onReport, 
 }
 
 // A number that counts up to its value when it first shows (profile tiles, 1.7.0); instant with reduced motion.
-// 1.10.2 (Michael, Dec 21, design video "rolling numbers"): a number whose digits roll like an odometer when it changes
+// 1.11.0 (Michael, Dec 21, design video "rolling numbers"): a number whose digits roll like an odometer when it changes
 // (only the digits that changed move). The real text stays in the DOM (transparent, tabular), so screen readers,
 // copy and tests read the plain number; the rolling 0–9 column is a ::after moved with transform only (perf rule).
 // Separators come from nf (Slovak "1 284", English "1,284"). Reduced motion: no roll.
-// 1.10.2 (design video "Numbers move? Go tabular"): our display font has no tabular figures (a "1" is half as wide as
+// 1.11.0 (design video "Numbers move? Go tabular"): our display font has no tabular figures (a "1" is half as wide as
 // a "0"), so a running timer changed width every second and jumped sideways. TabNum puts every digit in a box 1ch wide
 // (the width of "0") and centres it; other characters stay as they are.
-// 1.10.2 (design video "pulse to confirm"): a Save button answers the tap: a check draws itself and the button gives a
+// 1.11.0 (design video "pulse to confirm"): a Save button answers the tap: a check draws itself and the button gives a
 // small pulse, then the sheet closes (0.32 s, under the 0.4 s that still feels instant). The data is written when the
 // sheet closes; if the sheet is closed another way first (back), the save still runs right away.
 function useSaveFlash() {
@@ -10221,7 +10236,7 @@ function Warmup({ done, setDone, onNext }) {
     <div>
       <div style={{ fontFamily: DISPLAY, fontSize: /[\u3040-\u30ff]/.test(T("warmup")) ? fitFont(T("warmup"), 48, 6) : 48, fontWeight: 900, lineHeight: 0.95, color: C.chalk }}>{T("warmup")}</div>
       <div style={{ fontSize: 15, color: C.dim, marginTop: 8, lineHeight: 1.5 }}>{T("warmupHint")}<InfoQ id="warmup" title={T("warmup")} text={T("warmupInfo")} /></div>
-      <div data-warmup-list style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 10 }}>
+      <div data-warmup-list className="wk2" style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 10 }}>
         {WARMUP.map((w, i) => (
           <div key={w.id} style={{ display: "flex", alignItems: "stretch", gap: 8 }}>
             <button onClick={() => { const n = [...done]; n[i] = !n[i]; if (n[i]) sfxCheck(); setDone(n); }} aria-pressed={!!done[i]}
@@ -10234,13 +10249,13 @@ function Warmup({ done, setDone, onNext }) {
                 <div style={{ fontSize: 13, color: C.signal, fontWeight: 600, marginTop: 1 }}>{w.dose}</div>
                 <div style={{ fontSize: 13, color: C.dim, fontWeight: 500, marginTop: 2 }}>{w.why}</div>
               </div>
-              <span data-warm-fig={w.id} style={{ width: "clamp(58px, 20vw, 84px)", flexShrink: 0, background: C.ink, borderRadius: 12, padding: "4px 3px 2px", margin: "-4px -5px -4px 0" }}><MovingFigure id={w.id} still={!!done[i]} /></span>
+              <span data-warm-fig={w.id} className="wmFig" style={{ flexShrink: 0, background: C.ink, borderRadius: 12, padding: "4px 3px 2px", margin: "-4px -5px -4px 0" }}><MovingFigure id={w.id} still={!!done[i]} /></span>
             </button>
             <button data-search-howto onClick={() => { sfxTap(); searchHowTo(w.name); }} aria-label={T("searchOf", { name: w.name })} style={{ ...btnBase, background: "transparent", border: `1.5px solid ${C.line}`, color: C.dim, padding: "0 10px", fontSize: 15 }}><Ico n="search" size={17} /></button>
           </div>
         ))}
       </div>
-      <button data-warmup-go onClick={onNext} className="b3d" style={{ ...bigBtn(count === WARMUP.length ? C.signal : C.panelHi, count === WARMUP.length ? C.signalInk : C.chalk), marginTop: 18 }}>
+      <button data-key-main data-warmup-go onClick={onNext} className="b3d" style={{ ...bigBtn(count === WARMUP.length ? C.signal : C.panelHi, count === WARMUP.length ? C.signalInk : C.chalk), marginTop: 18 }}>
         {count === WARMUP.length ? T("letsGo") : T("skipWarmup")}
       </button>
     </div>
@@ -10463,8 +10478,25 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
   const lvl = levelUpFor(history, item.id);
   const lastLine = last ? T("lastLine", { date: fmtDate(last.date), res: last.res.map((r, i) => fmtSet(item.id, r, last.kg && last.kg[i], ex.unit)).join(" / ") }) : T("newExHint");
 
+  // 1.11.0 (Michael, Dec 23: "people should be able to train on notebooks and tablets"): on a wide screen the figure is big
+  // on the left with how it is done under it, the numbers and the button are on the right (.wkW, .wkL, .wkR)
+  const wide = useWide();
+  const figBtn = (
+        <button type="button" data-work-fig onClick={() => { sfxTap(); setHow(true); }} aria-label={`${T("howTo")}: ${ex.name}`} style={{ ...btnBase, ...figBox(), position: "relative", width: wide ? "100%" : 138, minHeight: 116, padding: wide ? "14px 10px 10px" : "8px 4px 6px", borderRadius: wide ? 22 : 18, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: C.chalk }}>
+          {FIGS[item.id] ? <MovingFigure key={tempoOn ? "t" : "f"} id={item.id} style={wide ? WK_FIG : undefined} /> : <MuscleIcons id={item.id} size={wide ? 120 : (LIB[item.id] && LIB[item.id].m.length > 1) ? 44 : 64} gap={2} />}
+          <span aria-hidden="true" style={{ position: "absolute", bottom: 5, ...(LEFT_I.has(item.id) ? { left: 6 } : { right: 6 }), color: SYS.dim, display: "flex", background: C.panel, borderRadius: 99 }}><Ico n="info" size={16} sw={2.1} /></span>
+        </button>
+  );
+  const tools = (
+      <div data-work-tools style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap", justifyContent: wide ? "center" : undefined }}>
+        {onSwap && ph === "ready" && <button data-work-swap onClick={() => { sfxTap(); setSwap(true); }} style={workChip(false)}><Ico n="repeat" size={16} />{T("swap").replace(/^[⇄↔]\s*/, "")}</button>}
+        {isReps && TEMPO[item.id] && <button data-tempo-btn onClick={() => { unlockAudio(); sfxTap(); setTempoOn(!tempoOn); }} aria-pressed={tempoOn} style={workChip(tempoOn)}>
+          <Ico n={tempoOn ? "x" : "play"} size={15} />{(tempoOn ? T("tempoOff") : T("tempoOn", { t: TEMPO[item.id].map(x => x[1]).join("-") })).replace(/^[▶■]\s*/, "")}
+        </button>}
+      </div>
+  );
   return (
-    <div>
+    <div className={wide ? "wkW" : undefined} data-work-wide={wide || undefined}>
       {how && <HowTo id={item.id} history={history} onClose={() => setHow(false)} onSwap={onSwap && ph === "ready" ? () => { sfxTap(); setHow(false); setSwap(true); } : null} />}
       {fast && (
         <Sheet short title={T("fastT")} onClose={() => setFast(null)}>
@@ -10474,6 +10506,13 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
         </Sheet>
       )}
       {swap && <SwapSheet item={item} exclude={exclude || []} history={history} onClose={() => setSwap(false)} onPick={id => { setSwap(false); sfxCheck(); onSwap(item.slot, id); }} />}
+      {wide && <div className="wkL">
+        {figBtn}
+        {FIGS[item.id] && is3(item.id) && <div style={{ marginTop: 10 }}><FigLegend id={item.id} /></div>}
+        {tools}
+        {ex.how && <div data-work-how className="wkHow">{ex.how}</div>}
+      </div>}
+      <div className="wkR">
       {/* The exercise shows itself: name, muscles and rank on the left, the moving figure on the right (a tap = how-to).
           Exercises without a figure show their muscles there. The two pills that squeezed the name into three lines are gone. */}
       <div data-work-head style={{ display: "flex", alignItems: "stretch", gap: 14 }}>
@@ -10481,19 +10520,11 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
           <div data-work-name style={{ fontFamily: DISPLAY, fontSize: fitFont(ex.name, String(ex.name).length > 26 ? 32 : 38, 11), fontWeight: 900, lineHeight: 0.98, color: C.chalk, hyphens: "auto", overflowWrap: "break-word" }}>{ex.name}</div>
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}><RankBadge id={item.id} best={best} />{FIGS[item.id] && <MuscleIcons id={item.id} size={22} />}</div>
         </div>
-        <button type="button" data-work-fig onClick={() => { sfxTap(); setHow(true); }} aria-label={`${T("howTo")}: ${ex.name}`} style={{ ...btnBase, ...figBox(), position: "relative", width: 138, minHeight: 116, padding: "8px 4px 6px", borderRadius: 18, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: C.chalk }}>
-          {FIGS[item.id] ? <MovingFigure key={tempoOn ? "t" : "f"} id={item.id} /> : <MuscleIcons id={item.id} size={(LIB[item.id] && LIB[item.id].m.length > 1) ? 44 : 64} gap={2} />}
-          <span aria-hidden="true" style={{ position: "absolute", bottom: 5, ...(LEFT_I.has(item.id) ? { left: 6 } : { right: 6 }), color: SYS.dim, display: "flex", background: C.panel, borderRadius: 99 }}><Ico n="info" size={16} sw={2.1} /></span>
-        </button>
+        {!wide && figBtn}
       </div>
-      <div data-work-tools style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
-        {onSwap && ph === "ready" && <button data-work-swap onClick={() => { sfxTap(); setSwap(true); }} style={workChip(false)}><Ico n="repeat" size={16} />{T("swap").replace(/^[⇄↔]\s*/, "")}</button>}
-        {isReps && TEMPO[item.id] && <button data-tempo-btn onClick={() => { unlockAudio(); sfxTap(); setTempoOn(!tempoOn); }} aria-pressed={tempoOn} style={workChip(tempoOn)}>
-          <Ico n={tempoOn ? "x" : "play"} size={15} />{(tempoOn ? T("tempoOff") : T("tempoOn", { t: TEMPO[item.id].map(x => x[1]).join("-") })).replace(/^[▶■]\s*/, "")}
-        </button>}
-      </div>
+      {!wide && tools}
       {ex.tempo && !(isReps && TEMPO[item.id]) && <div style={{ fontSize: 13, color: C.dim, marginTop: 10 }}>{T("tempo")}: {ex.tempo}</div>}
-      <div style={{ fontSize: 13, color: C.chalk, marginTop: 10 }}>{lastLine}</div>
+      <div data-work-last={prevVal !== null ? 1 : 0} style={{ fontSize: 13, color: C.chalk, marginTop: 10 }}>{lastLine}</div>
       {wt && prevVal === null && (
         <div data-kg-start style={{ display: "flex", gap: 9, alignItems: "flex-start", marginTop: 10, fontSize: 13, color: C.chalk, lineHeight: 1.45, ...SUNK(), borderRadius: 14, padding: "10px 12px" }}>
           <Ico n="bulb" size={17} color={C.signal} style={{ marginTop: 1, flexShrink: 0 }} />
@@ -10525,7 +10556,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
           </div>
         );
       })()}
-      <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
+      <div data-work-rank style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
         {W_RANK[item.id] && !bodyKg() && <span data-rank-needs-weight style={{ fontSize: 13, color: C.dim }}>{T("rankNeedsWeight")}</span>}
         {rankAt(item.id) && (() => { const n = rankNext(item.id, best); return n ? <span style={{ fontSize: 13, color: C.dim, display: "inline-flex", alignItems: "center", gap: 4 }}><RankIcon r={RANKS.indexOf(n.rank)} size={14} />{T("rankFrom", { rank: n.rank.name, v: rankVal(item.id, n.at) })}</span> : <span style={{ fontSize: 13, color: C.dim }}>{T("topRank")}</span>; })()}
         {item.slot !== item.id && EX[item.slot] && <span style={{ fontSize: 13, color: C.sky }}>{T("replacing", { name: EX[item.slot].name })}</span>}
@@ -10554,7 +10585,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
           )}
           {/* 1.4.0 (Michael): − and + sit exactly in line with the number; the label and the record line go below */}
           <div data-counter style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 18, marginTop: split ? 14 : wt ? 12 : 26 }}>
-            <button className={LOOK === "liquid" ? "" : "b3d"} onClick={() => { sfxTap(); setReps(Math.max(0, reps - 1)); }} aria-label={T("less")} style={stepBtn()}>−</button>
+            <button className={LOOK === "liquid" ? "" : "b3d"} onClick={() => { sfxTap(); setReps(Math.max(0, reps - 1)); }} data-key-less aria-label={T("less")} style={stepBtn()}>−</button>
             <div style={{ textAlign: "center", minWidth: 120 }}>
               {typing ? (
                 <input data-reps-input type="number" inputMode="numeric" pattern="[0-9]*" min={0} max={999} autoFocus defaultValue={reps} aria-label={T("typeReps")}
@@ -10566,7 +10597,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
                 <button data-reps onClick={() => { sfxTap(); setTyping(true); }} aria-label={`${reps}. ${T("typeReps")}`} style={{ ...btnBase, background: "transparent", padding: 0, fontFamily: DISPLAY, fontSize: 132, fontWeight: 900, lineHeight: 0.85, color: best !== null && (wt ? setScore(item.id, reps, kg) > best : reps > best) ? C.signal : C.chalk, borderBottom: `2px dashed ${C.line}` }}><RollNum n={reps} fmt={String} /></button>
               )}
             </div>
-            <button className={LOOK === "liquid" ? "" : "b3d"} onClick={() => { const n = reps + 1; if (!wt && best !== null && n === best + 1) sfxRecord(); else sfxTap(); setReps(n); }} aria-label={T("more")} style={stepBtn()}>+</button>
+            <button className={LOOK === "liquid" ? "" : "b3d"} onClick={() => { const n = reps + 1; if (!wt && best !== null && n === best + 1) sfxRecord(); else sfxTap(); setReps(n); }} data-key-more aria-label={T("more")} style={stepBtn()}>+</button>
           </div>
           <div style={{ textAlign: "center" }}>
               <div style={{ fontSize: 13, color: C.dim, marginTop: 4 }}>{T("reps")}{ex.unit ? ` ${perUnit(ex.unit)}` : ""}</div>
@@ -10580,11 +10611,11 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
             </div>
           )}
           {split && side === "R" ? (
-            <button data-side-next onClick={() => { unlockAudio(); sfxSet(); setRightReps(reps); setSide("L"); setTyping(false); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 22, fontSize: 18, padding: 20 }}>
+            <button data-key-main data-side-next onClick={() => { unlockAudio(); sfxSet(); setRightReps(reps); setSide("L"); setTyping(false); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 22, fontSize: 18, padding: 20 }}>
               {T("sideNext", { side: sideName("L") })}
             </button>
           ) : (
-            <button data-done-btn onClick={() => { unlockAudio(); recordFair(split && rightReps !== null ? Math.min(rightReps, reps) : reps); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 22, fontSize: 18, padding: 20 }}>
+            <button data-key-main data-done-btn onClick={() => { unlockAudio(); recordFair(split && rightReps !== null ? Math.min(rightReps, reps) : reps); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 22, fontSize: 18, padding: 20 }}>
               {T("doneBtn", { v: wt ? fmtSet(item.id, split && rightReps !== null ? Math.min(rightReps, reps) : reps, kg, "") : `${split && rightReps !== null ? Math.min(rightReps, reps) : reps}${unitStr(ex.unit)}` })}
             </button>
           )}
@@ -10606,12 +10637,12 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
               </div>
               {/* 1.9.0 (Michael): the time can be changed during the workout too, in 5 s steps (e.g. 1:00 → 1:15) */}
               <div data-dur-row style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14, marginTop: 20 }}>
-                {dur > 0 && <button data-dur-minus className={LOOK === "liquid" ? "" : "b3d"} onClick={() => { sfxTap(); setDur(Math.max(5, dur - 5)); }} aria-label="−5 s" style={{ ...stepBtn(), width: 48, height: 48, fontSize: 18 }}>−5</button>}
+                {dur > 0 && <button data-key-less data-dur-minus className={LOOK === "liquid" ? "" : "b3d"} onClick={() => { sfxTap(); setDur(Math.max(5, dur - 5)); }} aria-label="−5 s" style={{ ...stepBtn(), width: 48, height: 48, fontSize: 18 }}>−5</button>}
                 <div data-dur-value={dur} style={{ fontFamily: DISPLAY, fontSize: dur >= 100 ? 104 : 132, fontWeight: 900, lineHeight: 0.85, color: C.chalk, textAlign: "center", minWidth: 120 }}>{dur || "∞"}</div>
-                {dur > 0 && <button data-dur-plus className={LOOK === "liquid" ? "" : "b3d"} onClick={() => { sfxTap(); setDur(Math.min(1800, dur + 5)); }} aria-label="+5 s" style={{ ...stepBtn(), width: 48, height: 48, fontSize: 18 }}>+5</button>}
+                {dur > 0 && <button data-key-more data-dur-plus className={LOOK === "liquid" ? "" : "b3d"} onClick={() => { sfxTap(); setDur(Math.min(1800, dur + 5)); }} aria-label="+5 s" style={{ ...stepBtn(), width: 48, height: 48, fontSize: 18 }}>+5</button>}
               </div>
               <div style={{ fontSize: 13, color: C.dim, textAlign: "center", marginTop: 4, lineHeight: 1.45 }}>{carry ? T("carryHint") : dur ? T("secondsHint") : T("holdMaxHint")}</div>
-              <button onClick={startHold} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 22, fontSize: 18, padding: 20 }}>{T("start")}</button>
+              <button data-key-main onClick={startHold} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 22, fontSize: 18, padding: 20 }}>{T("start")}</button>
             </>
           )}
           {ph === "prep" && (
@@ -10629,11 +10660,12 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
                 <div data-hold-up={upFrom ? upSecs : undefined} style={{ fontFamily: DISPLAY, fontSize: upFrom && upSecs >= 60 ? 84 : 110, fontWeight: 900, lineHeight: 0.85, color: C.chalk, fontVariantNumeric: "tabular-nums" }}><TabNum v={upFrom ? (upSecs >= 60 ? `${Math.floor(upSecs / 60)}:${String(upSecs % 60).padStart(2, "0")}` : upSecs) : left} /></div>
                 <div style={{ fontSize: 15, color: C.dim, marginTop: 4 }}>{T("hold")}</div>
               </Ring>
-              <button onClick={stopHold} style={{ ...ghostBtn, marginTop: 18 }}>{T("giveUp")}</button>
+              <button data-key-main onClick={stopHold} style={{ ...ghostBtn, marginTop: 18 }}>{T("giveUp")}</button>
             </div>
           )}
         </>
       )}
+      </div>
     </div>
   );
 }
@@ -10733,6 +10765,7 @@ function RestPermCard({ perm, onPerm }) {
     </div>
   );
 }
+const WK_FIG = { maxHeight: "var(--wkFig, clamp(170px, 48dvh, 500px))" }; // the big figure of a workout on a wide screen
 const figBox = () => ({ background: C.panel, border: `1px solid ${C.line}` });
 const LEFT_I = new Set(["row1", "row3", "row2", "kIncl"]); // the door or table stands on the right
 const workChip = on => ({ ...ghostBtn, display: "inline-flex", alignItems: "center", gap: 7, padding: "9px 14px", color: on ? SYS.ink : SYS.fg, background: on ? SYS.fg : "transparent", borderColor: on ? SYS.fg : SYS.line });
@@ -10753,12 +10786,30 @@ function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm }) {
   const ready = () => { unlockAudio(); if (over >= LONG_REST) { setAskLong(true); return; } onEnd(realSecs(), true); };
   const ex = EX[nextItem.id];
   const newRound = !!rest.newRound;
-  // 1.10.2: on a small phone "I'm ready" and +15 s were under the fold (you had to scroll with tired hands). What you
+  // 1.11.0: on a small phone "I'm ready" and +15 s were under the fold (you had to scroll with tired hands). What you
   // act on comes first now: the timer, what's next, the buttons; the tip and the small print are under them.
-  const size = Math.max(160, Math.min(250, Math.round(window.innerHeight * 0.27)));
+  const size = Math.max(window.innerWidth >= 760 ? 116 : 160, Math.min(250, Math.round(window.innerHeight * 0.27)));
   const mmss = v => `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`;
+  const wide = useWide(); // 1.11.0: the timer and its buttons on the left, the next exercise big on the right
+  const fig = FIGS[nextItem.id];
+  const next = (
+      <div style={{ marginTop: wide ? 0 : 14, display: "flex", flexDirection: wide ? "column" : "row", alignItems: "center", justifyContent: "center", gap: 14 }}>
+      {fig && <button type="button" data-rest-fig onClick={() => { sfxTap(); if (openHowToGlobal) openHowToGlobal(nextItem.id); }} aria-label={`${T("howTo")}: ${ex.name}`} style={{ ...btnBase, ...figBox(), ...(wide ? { width: "100%", padding: "14px 10px 10px", borderRadius: 22, display: "flex", justifyContent: "center" } : { width: 104, padding: "5px 3px 4px", borderRadius: 14 }), flexShrink: 0 }}><MovingFigure id={nextItem.id} style={wide ? WK_FIG : undefined} /></button>}
+      <div style={{ minWidth: 0, textAlign: fig && !wide ? "left" : "center" }}>
+      <div style={{ fontSize: 13, color: C.dim }}>{T("next")}</div>
+      <div data-rest-next style={{ fontFamily: DISPLAY, fontSize: fitFont(ex.name, fig ? 30 : 36, fig ? 12 : 10), fontWeight: 800, color: C.chalk, lineHeight: 1.05 }}>{ex.name}<NameQ id={nextItem.id} style={{ width: 17, height: 17, fontSize: 11, verticalAlign: "0.25em" }} /></div>
+      {nextItem.n && <div style={{ fontSize: 13, color: C.dim, marginTop: 4 }}>{T("setN", { r: nextItem.r + 1, n: nextItem.n })}</div>}
+      </div></div>
+  );
+  const tip = (rest.tip || rest.moti) ? (
+        <div style={{ marginTop: 16, background: C.panel, border: `1px solid ${C.line}`, borderRadius: 16, padding: "12px 14px", textAlign: "left" }}>
+          {rest.tip && <div style={{ fontSize: 15, color: C.chalk, fontWeight: 600, lineHeight: 1.45, display: "flex", gap: 7, alignItems: "flex-start" }}><Ico n="bulb" size={18} color={C.signal} style={{ marginTop: 2 }} /><span>{rest.tip}</span></div>}
+          {rest.moti && <div style={{ fontSize: 16, color: C.chalk, fontWeight: 800, marginTop: 6 }}>{emo(rest.moti)}</div>}
+        </div>
+  ) : null;
   return (
-    <div style={{ textAlign: "center", paddingTop: 10 }}>
+    <div className={wide ? "wkW" : undefined} data-rest-wide={wide || undefined} style={{ textAlign: "center", paddingTop: 10 }}>
+      <div className="wkR">
       {askLong && <ConfirmBox icon="timer" title={T("restLongQ", { t: mmss(realSecs()) })} text={T("restLongD")} yes={T("restLongYes")} no={T("restLongNo")} onDismiss={() => setAskLong(false)} yesData={{ "data-rest-long-yes": true }} onYes={() => { setAskLong(false); onEnd(realSecs(), true); }} onNo={() => { setAskLong(false); onEnd(realSecs(), false); }} />}
       {rest.pr && <Confetti count={55} />}
       <div className="pop" style={{ fontFamily: DISPLAY, fontSize: 34, fontWeight: 900, lineHeight: 1, color: rest.pr ? C.signal : C.chalk }}>{emo(rest.cheer || T("cheerDefault"))}</div>
@@ -10769,30 +10820,21 @@ function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm }) {
           {left <= 0 && <div style={{ fontSize: 13, color: C.dim, marginTop: 6 }}>{T("restOver")}</div>}
         </Ring>
       </div>
-      <div style={{ marginTop: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 14 }}>
-      {FIGS[nextItem.id] && <button type="button" data-rest-fig onClick={() => { sfxTap(); if (openHowToGlobal) openHowToGlobal(nextItem.id); }} aria-label={`${T("howTo")}: ${ex.name}`} style={{ ...btnBase, ...figBox(), width: 104, padding: "5px 3px 4px", borderRadius: 14, flexShrink: 0 }}><MovingFigure id={nextItem.id} /></button>}
-      <div style={{ minWidth: 0, textAlign: FIGS[nextItem.id] ? "left" : "center" }}>
-      <div style={{ fontSize: 13, color: C.dim }}>{T("next")}</div>
-      <div data-rest-next style={{ fontFamily: DISPLAY, fontSize: fitFont(ex.name, FIGS[nextItem.id] ? 30 : 36, FIGS[nextItem.id] ? 12 : 10), fontWeight: 800, color: C.chalk, lineHeight: 1.05 }}>{ex.name}<NameQ id={nextItem.id} style={{ width: 17, height: 17, fontSize: 11, verticalAlign: "0.25em" }} /></div>
-      {nextItem.n && <div style={{ fontSize: 13, color: C.dim, marginTop: 4 }}>{T("setN", { r: nextItem.r + 1, n: nextItem.n })}</div>}
-      </div></div>
-      <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
-        {[15, 30, 60].map(n => <button key={n} data-rest-add={n} onClick={() => { sfxTap(); if (left <= 0) beeped.current = false; onAdd(n); }} style={{ ...ghostBtn, flex: 1, padding: "14px 4px", fontSize: 15 }}>+{n} s</button>)}
+      {!wide && next}
+      <div data-rest-adds style={{ display: "flex", gap: 8, marginTop: 16 }}>
+        {[15, 30, 60].map(n => <button key={n} data-key-more={n === 15 || undefined} data-rest-add={n} onClick={() => { sfxTap(); if (left <= 0) beeped.current = false; onAdd(n); }} style={{ ...ghostBtn, flex: 1, padding: "14px 4px", fontSize: 15 }}>+{n} s</button>)}
       </div>
-      <button data-rest-ready onClick={ready} className="b3d" style={{ ...bigBtn(left <= 0 ? C.signal : C.panelHi, left <= 0 ? C.signalInk : C.chalk), marginTop: 10, padding: 16, fontSize: 16 }}>{T("ready")}</button>
+      <button data-key-main data-rest-ready onClick={ready} className="b3d" style={{ ...bigBtn(left <= 0 ? C.signal : C.panelHi, left <= 0 ? C.signalInk : C.chalk), marginTop: 10, padding: 16, fontSize: 16 }}>{T("ready")}</button>
       {rest.lvl && <div data-rest-level style={{ ...card, marginTop: 16, padding: "12px 14px 10px", textAlign: "left" }}>
         <div style={{ fontSize: 13, color: C.dim, fontWeight: 700 }}>{EX[rest.lvl.id].name}</div>
         <LevelBar id={rest.lvl.id} kg={rest.lvl.kg} reps={rest.lvl.to} from={rest.lvl.from} />
       </div>}
       {onPerm && <RestPermCard perm={perm} onPerm={onPerm} />}
-      {(rest.tip || rest.moti) && (
-        <div style={{ marginTop: 16, background: C.panel, border: `1px solid ${C.line}`, borderRadius: 16, padding: "12px 14px", textAlign: "left" }}>
-          {rest.tip && <div style={{ fontSize: 15, color: C.chalk, fontWeight: 600, lineHeight: 1.45, display: "flex", gap: 7, alignItems: "flex-start" }}><Ico n="bulb" size={18} color={C.signal} style={{ marginTop: 2 }} /><span>{rest.tip}</span></div>}
-          {rest.moti && <div style={{ fontSize: 16, color: C.chalk, fontWeight: 800, marginTop: 6 }}>{emo(rest.moti)}</div>}
-        </div>
-      )}
+      {!wide && tip}
       <div data-rest-line style={{ fontSize: 13, color: C.dim, marginTop: 14, lineHeight: 1.45 }}>{T("restLine")}</div>
       {!restSupported() && <div data-rest-web style={{ fontSize: 13, color: C.dim, marginTop: 4, lineHeight: 1.45 }}>{T(isNative ? "restOldApk" : "restWebOnly")}</div>}
+      </div>
+      {wide && <div className="wkL" style={{ order: 2 }}>{next}{tip}</div>}
     </div>
   );
 }
@@ -10831,7 +10873,7 @@ function CoolRow({ def, done, on, onGo }) {
 function Cool({ onFinish }) {
   const [done, setDone] = useState(COOL.map(() => false));
   const [run, setRun] = useState(null); // {i, ph: "prep" | "hold", endAt} or, paused, {i, ph, rest: ms}
-  const any = done.some(Boolean), all = done.every(Boolean), boxRef = useRef(null);
+  const any = done.some(Boolean), all = done.every(Boolean), boxRef = useRef(null), wide = useWide();
   const at = i => { setRun({ i, ph: "prep", endAt: Date.now() + COOL_PREP * 1000 }); };
   const go = i => { unlockAudio(); sfxTap(); at(i); };
   const nextOf = (i, d) => { for (let k = 1; k <= COOL.length; k++) { const j = (i + k) % COOL.length; if (!d[j]) return j; } return -1; };
@@ -10860,11 +10902,11 @@ function Cool({ onFinish }) {
       </div>
       {run ? (
         <div ref={boxRef} data-cool-run={cur.id} data-ph={run.ph} data-paused={run.endAt ? 0 : 1} style={{ ...card, ...tileR(), marginTop: 16, padding: "14px 16px 16px", textAlign: "center", borderColor: prep ? `${C.signal}88` : `${C.sky}88`, scrollMarginTop: 16 }}>
-          <div key={cur.id} className="pop" style={{ width: "62%", maxWidth: 230, margin: "0 auto" }}><MovingFigure id={cur.fig} /></div>
+          <div key={cur.id} className="pop" style={{ width: "62%", maxWidth: wide ? 420 : 230, margin: "0 auto" }}><MovingFigure id={cur.fig} /></div>
           <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, lineHeight: 1.05, marginTop: 8 }}>{cur.name}</div>
           <div style={{ fontSize: 13, color: `${C.chalk}d9`, lineHeight: 1.5, margin: "6px 0 12px" }}>{cur.how}</div>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 20 }}>
-            <button data-cool-pause onClick={pause} aria-label={run.endAt ? T("tp_pause") : T("start")} style={round}>{run.endAt ? <span aria-hidden="true" style={{ display: "flex", gap: 5 }}>{[0, 1].map(k => <span key={k} style={{ width: 5, height: 18, borderRadius: 2, background: C.chalk }} />)}</span> : <Ico n="play" size={22} />}</button>
+            <button data-key-main data-cool-pause onClick={pause} aria-label={run.endAt ? T("tp_pause") : T("start")} style={round}>{run.endAt ? <span aria-hidden="true" style={{ display: "flex", gap: 5 }}>{[0, 1].map(k => <span key={k} style={{ width: 5, height: 18, borderRadius: 2, background: C.chalk }} />)}</span> : <Ico n="play" size={22} />}</button>
             <Ring value={secs} total={prep ? COOL_PREP : cur.dur} size={124} color={prep ? C.signal : C.sky}>
               <div data-cool-left style={{ fontFamily: DISPLAY, fontSize: 58, fontWeight: 900, lineHeight: 0.9, color: prep ? C.signal : C.chalk, fontVariantNumeric: "tabular-nums" }}><TabNum v={secs} /></div>
             </Ring>
@@ -10874,9 +10916,9 @@ function Cool({ onFinish }) {
           {nx >= 0 && <div style={{ fontSize: 13, color: C.dim, marginTop: 4 }}>{T("next")}: {COOL[nx].name}</div>}
         </div>
       ) : !all && (
-        <button data-cool-go onClick={() => go(done.indexOf(false))} className="b3d" style={{ ...bigBtn(C.sky, C.ink), marginTop: 16, display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}><Ico n="play" size={18} />{T("start")}</button>
+        <button data-key-main data-cool-go onClick={() => go(done.indexOf(false))} className="b3d" style={{ ...bigBtn(C.sky, C.ink), marginTop: 16, display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}><Ico n="play" size={18} />{T("start")}</button>
       )}
-      <div style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 10 }}>
+      <div className="wk2" style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 10 }}>
         {COOL.map((c, i) => <CoolRow key={c.id} def={c} done={done[i]} on={!!run && run.i === i} onGo={() => go(i)} />)}
       </div>
       <button data-cool-finish onClick={() => onFinish(any)} className="b3d" style={{ ...bigBtn(any ? C.signal : C.panelHi, any ? C.signalInk : C.chalk), marginTop: 18 }}>
@@ -10986,7 +11028,7 @@ const CARD_SK = {
   c_neon: { bg: "radial-gradient(120% 90% at 50% 0%, #1b1430, #07070d)", fg: "#f4f2ff", edge: "neon", dark: 1 },
   c_holo: { bg: "linear-gradient(120deg, #ffd6f3, #c9f0ff, #d9ffd0, #fff1c2, #ffd6f3)", fg: "#2a2a35", edge: "rgba(120,90,200,.35)", shine: 1, holo: 1 },
   c_obsidian: { bg: "linear-gradient(160deg, #3a2030, #0e080c 70%)", fg: "#ffb3c8", edge: "rgba(255,92,138,.55)", dark: 1, shine: 1, glow: "#ff5c8a" },
-  // 1.10.2: six more
+  // 1.11.0: six more
   c_paper: { bg: "linear-gradient(160deg, #eedcbc, #cfb489)", fg: "#3a2a14", edge: "rgba(90,60,20,.32)" },
   c_ocean: { bg: "linear-gradient(160deg, #2a7fc4, #0b2f5c)", fg: "#e3f3ff", edge: "rgba(255,255,255,.2)", dark: 1 },
   c_sakura: { bg: "radial-gradient(8px 8px at 78% 18%, #ff8fb8aa, transparent), radial-gradient(6px 6px at 22% 84%, #ff8fb888, transparent), linear-gradient(160deg, #fff3f7, #ffc8dc)", fg: "#5a1a33", edge: "rgba(190,60,110,.32)" },
@@ -11020,7 +11062,7 @@ function PlayCard({ c, sel, onClick, w = 64, bests, dead, pop, i = 0, deal, out,
           : <SuitIcon s={s} size={Math.round(w * 0.42)} />}
       </span>
       {gear && GEAR_LOOK[gear] && <><span aria-hidden="true" style={{ position: "absolute", inset: 0, borderRadius: Math.round(w * 0.11), boxShadow: `inset 0 0 0 ${w > 45 ? 3 : 2}px ${GEAR_LOOK[gear][1]}` }} /><span style={{ position: "absolute", left: Math.round(w * 0.07), bottom: Math.round(w * 0.07) }}><GearMark g={gear} size={Math.max(12, Math.round(w * 0.3))} /></span></>}
-      {/* 1.10.2 (Michael: "Obsidian cards lag the game"): the shine had mix-blend-mode: soft-light, which re-blended every
+      {/* 1.11.0 (Michael: "Obsidian cards lag the game"): the shine had mix-blend-mode: soft-light, which re-blended every
           card with the moving background behind the table each frame; now a plain see-through sweep (weaker on dark cards),
           and none on the small cards in breakdowns */}
       {S && S.shine && !dead && !still && w >= 40 && <span aria-hidden="true" className={"cdShine" + (S.holo ? " cdHolo" : "")} style={{ "--sh": S.dark ? 0.13 : 0.3, "--sd": `${(i % 8) * 0.12}s` }} />}
@@ -11262,7 +11304,7 @@ Object.assign(LK_FRAME, {
   f_orbit: () => `<circle cx="58" cy="58" r="47" fill="none" stroke="${C.chalk}" stroke-opacity=".35" stroke-width="1.2"/><circle cx="58" cy="58" r="53" fill="none" stroke="${C.sky}" stroke-opacity=".3" stroke-width="1" stroke-dasharray="2 5"/><g class="lkSpin"><circle cx="58" cy="11" r="4.2" fill="${C.signal}"/><circle cx="58" cy="11" r="7" fill="${C.signal}" opacity=".25"/></g><g class="lkSpin" style="animation-duration:9s;animation-direction:reverse"><circle cx="58" cy="5" r="2.8" fill="${C.sky}"/></g><g class="lkSpin" style="animation-duration:14s"><circle cx="105" cy="58" r="2.2" fill="${LK_PINK}"/></g>`,
   f_rainbow: () => { const cols = ["#ff6b6b", "#ffa94d", "#ffd76a", "#5fe3a1", "#7cc4ff", "#b388ff", "#ff7ab6"]; let s = `<g class="lkSpin" style="animation-duration:12s">`; const n = 28; for (let i = 0; i < n; i++) { const a1 = (i / n) * Math.PI * 2, a2 = ((i + 1) / n) * Math.PI * 2 + 0.02, p = a => `${(58 + Math.cos(a) * 50).toFixed(2)} ${(58 + Math.sin(a) * 50).toFixed(2)}`; s += `<path d="M${p(a1)} A50 50 0 0 1 ${p(a2)}" fill="none" stroke="${cols[i % 7]}" stroke-width="5"/>`; } return s + `</g><circle cx="58" cy="58" r="50" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1" class="lkPulse"/>`; },
 });
-// 1.10.2 (Michael, Dec 21: "many more things in the shop"): eight more frames
+// 1.11.0 (Michael, Dec 21: "many more things in the shop"): eight more frames
 Object.assign(LK_FRAME, {
   f_target: () => `<circle cx="58" cy="58" r="52" fill="none" stroke="${C.chalk}" stroke-width="2"/><circle cx="58" cy="58" r="48.5" fill="none" stroke="${C.signal}" stroke-width="3"/><circle cx="58" cy="58" r="45" fill="none" stroke="${C.chalk}" stroke-opacity=".5" stroke-width="1.2"/>`,
   f_bubble: () => { let s = ""; for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2, r = 3 + (i * 7 % 5) * 0.8, x = 58 + Math.cos(a) * 50, y = 58 + Math.sin(a) * 50; s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${C.sky}" fill-opacity=".22" stroke="${C.sky}" stroke-width="1.2"/><circle cx="${(x - r * 0.35).toFixed(1)}" cy="${(y - r * 0.35).toFixed(1)}" r="${(r * 0.25).toFixed(1)}" fill="#fff" opacity=".8"/>`; } return s; },
@@ -11344,7 +11386,7 @@ function LookBanner({ id }) {
     let sun = `<defs><linearGradient id="gSy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset=".55" stop-color="#ff7a59"/><stop offset="1" stop-color="#ff3d9a"/></linearGradient><clipPath id="cSy"><rect x="150" y="18" width="100" height="42"/><rect x="150" y="63" width="100" height="5"/><rect x="150" y="71" width="100" height="4"/><rect x="150" y="78" width="100" height="3"/></clipPath></defs><circle cx="200" cy="62" r="34" fill="url(#gSy)" clip-path="url(#cSy)"/>`;
     return <><div style={{ ...fill, background: "linear-gradient(180deg, #14062e 0%, #3a0f5c 50%, #1a0730 57%, #0a0318 100%)" }} /><svg viewBox="0 0 400 148" preserveAspectRatio="xMidYMax slice" style={{ ...fill, width: "100%", height: "100%" }} dangerouslySetInnerHTML={{ __html: sun + g }} /></>;
   }
-  // 1.10.2: eight more banners
+  // 1.11.0: eight more banners
   if (id === "b_mesh") return <div style={{ ...fill, background: `radial-gradient(50% 80% at 10% 10%, ${C.signal}55, transparent 70%), radial-gradient(45% 70% at 90% 20%, ${LK_PINK}55, transparent 70%), radial-gradient(60% 80% at 60% 110%, ${C.sky}55, transparent 70%), ${C.panelHi}` }} />;
   if (id === "b_dots") return <div style={{ ...fill, background: `radial-gradient(${C.chalk}33 1.4px, transparent 1.6px) 0 0/16px 16px, linear-gradient(160deg, ${C.panelHi}, ${C.panel})` }} />;
   if (id === "b_desert") return <><div style={{ ...fill, background: `linear-gradient(180deg, #e98a4f 0%, #b9552f 50%, ${C.panelHi} 100%)` }} /><svg viewBox="0 0 400 148" preserveAspectRatio="none" style={{ ...fill, width: "100%", height: "100%" }}><circle cx="300" cy="46" r="18" fill="#fff1c9" opacity=".9" /><path d="M0 96 C80 70 150 72 220 92 S350 110 400 88 V148 H0Z" fill="#a8552f" opacity=".75" /><path d="M0 118 C90 98 170 104 250 120 S360 132 400 116 V148 H0Z" fill="#7a3a22" opacity=".7" /><path d="M0 138 C100 126 220 130 400 136 V148 H0Z" fill="#4a2416" opacity=".6" /></svg></>;
@@ -11406,7 +11448,7 @@ function nameFx(id) {
   if (id === "n_neon") return { color: "#ffe6f4", textShadow: `0 0 6px ${LK_PINK}, 0 0 14px ${LK_PINK}cc, 0 0 28px ${LK_PINK}88`, animation: "lkPulse 2.6s ease-in-out infinite" };
   if (id === "n_chrome") return { backgroundImage: "linear-gradient(180deg, #ffffff 0%, #c9d2e0 42%, #5c667a 50%, #aab4c6 58%, #f2f5fa 100%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", filter: "drop-shadow(0 1px 0 #0008)" };
   if (id === "n_glitch") return { color: C.chalk, animation: "lkGlitch 2.8s steps(1) infinite", textShadow: "2px 0 #ff3d6e, -2px 0 #3df2ff" };
-  // 1.10.2: seven more
+  // 1.11.0: seven more
   if (id === "n_lime") return { color: "#b6f25a" };
   if (id === "n_rose") return { color: "#ff8fb8" };
   if (id === "n_ocean") return { backgroundImage: "linear-gradient(90deg, #6ee7ff, #3d8bff 55%, #7a5cff)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" };
@@ -11444,7 +11486,7 @@ const TITLE_ST = () => ({
   t_titan: { bg: "linear-gradient(90deg, #3a2a12, #6b4a1c)", fg: "#ffe2a8", bd: "#c99a3d", rad: 6, ic: '<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>' },
   t_champion: { bg: "linear-gradient(100deg, #5c0f1f, #c2283f 40%, #ff7a8a 50%, #c2283f 60%, #5c0f1f)", fg: "#fff1f3", bd: "#ff9aa8", foil: true, ic: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8.5 20h7"/>' },
   t_unbreak: { bg: "linear-gradient(135deg, #0d1b2a, #1f3a5c 50%, #0d1b2a)", fg: "#bfe1ff", bd: "#5aa9ff", foil: true, glow: "#5aa9ff", ic: '<path d="M12 3l7.5 3v5.5c0 4.5-3 7.8-7.5 9.5-4.5-1.7-7.5-5-7.5-9.5V6z"/>' },
-  // 1.10.2: ten more
+  // 1.11.0: ten more
   t_athlete: { bg: `${C.mint}24`, fg: C.mint, bd: `${C.mint}99`, ic: '<path d="M6.5 7v10M17.5 7v10M4 9.5v5M20 9.5v5M6.5 12h11"/>' },
   t_focus: { bg: "#11151d", fg: "#9fd3ff", bd: "#3d5a9a", rad: 4, ic: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>' },
   t_daily: { bg: `${C.sky}24`, fg: C.sky, bd: `${C.sky}99`, ic: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4M9 14.5l2 2 4-4"/>' },
@@ -11562,7 +11604,7 @@ function LookFx({ id, thumb }) {
     {n(7, (i, a, b, c) => <span key={i} className="lkTwk" style={{ position: "absolute", left: lkIn(a, 4), top: lkIn(c * 0.7, 4), width: 2 + Math.round(b * 2), height: 2 + Math.round(b * 2), borderRadius: 99, background: "#fff", animationDelay: `${(b * 3).toFixed(2)}s`, animationDuration: `${(2.4 + c * 2).toFixed(1)}s` }} />)}
     {[0, 1, 2].map(k => <span key={"s" + k} className="lkShoot" onAnimationIteration={e => { e.currentTarget.style.left = lkPct(40, 96); e.currentTarget.style.top = lkPct(0, 42); }} style={{ position: "absolute", left: `${45 + rs[k] * 50}%`, top: `${rs[k + 3] * 40}%`, width: 38, height: 1.5, borderRadius: 2, transformOrigin: "left center", background: "linear-gradient(90deg, #fff, rgba(255,255,255,0))", animationDuration: `${(3.6 + k * 1.3).toFixed(1)}s`, animationDelay: `${(-k * 1.7 - rs[k + 6]).toFixed(1)}s` }} />)}
   </>;
-  // 1.10.2: five more (transform/opacity only, like the rest)
+  // 1.11.0: five more (transform/opacity only, like the rest)
   if (id === "fx_bokeh") { const cs = [C.signal, LK_PINK, C.sky, C.mint]; body = n(10, (i, a, b, c) => { const sz = 14 + Math.round(b * 22); return <span key={i} className="lkFly" onAnimationIteration={lkReXY} style={{ position: "absolute", left: lkIn(a, sz), top: lkIn(c, sz), width: sz, height: sz, borderRadius: 99, background: `radial-gradient(circle, ${cs[i % 4]}66, ${cs[i % 4]}00 70%)`, "--fx": `${Math.round((b - 0.5) * 30)}px`, "--fy": `${Math.round((c - 0.5) * 24)}px`, animationDuration: `${(5 + b * 4).toFixed(1)}s`, animationDelay: `${(-c * 6).toFixed(1)}s` }} />; }); }
   if (id === "fx_clouds") body = n(4, (i, a, b, c) => <svg key={i} viewBox="0 0 60 26" width={60 + Math.round(b * 40)} className="lkDriftX" style={{ position: "absolute", left: 0, top: `${(8 + c * 50).toFixed(0)}%`, opacity: 0.22 + b * 0.18, animationDuration: `${(26 + b * 18).toFixed(0)}s`, animationDelay: `${(-a * 40).toFixed(1)}s` }}><path d="M10 24h40a9 9 0 0 0 0-18 13 13 0 0 0-24-2 10 10 0 0 0-16 8 6 6 0 0 0 0 12z" fill="#fff" /></svg>);
   if (id === "fx_rings") body = n(4, (i, a, b, c) => <span key={i} className="lkRing" onAnimationIteration={lkReXY} style={{ position: "absolute", left: lkIn(a, 70), top: lkIn(c, 70), width: 70, height: 70, borderRadius: 99, border: `2px solid ${[C.sky, C.signal, LK_PINK, C.mint][i]}`, animationDuration: `${(3.2 + b * 1.6).toFixed(1)}s`, animationDelay: `${(-i * 1.1).toFixed(1)}s` }} />);
@@ -11666,7 +11708,7 @@ function LookCard({ id, right, onOpen, extra = {} }) {
     </button>
   );
 }
-function LookDemo({ id, h = 124, on, r = 16 }) { // r: 11 in the shop card (1.10.2: concentric, 20 − 8 padding − 1 border)
+function LookDemo({ id, h = 124, on, r = 16 }) { // r: 11 in the shop card (1.11.0: concentric, 20 − 8 padding − 1 border)
   const ref = useRef(null), own = useOnScreen(ref), seen = on === undefined ? own : on;
   const kind = EC.LOOKS[id] && EC.LOOKS[id].kind, grey = `${C.chalk}17`, av = 58, fr = Math.round(av * 116 / 84);
   const bar = (w, ht, extra) => <span style={{ display: "block", width: w, height: ht, borderRadius: 99, background: grey, ...extra }} />;
@@ -13300,8 +13342,8 @@ function tourSteps(ch, x) {
   if (ch === 1) return [ // no welcome text: straight to what's on the screen (Michael)
     // 1.9.0: Home's first page is the week; the workout (day, picker, exercises) is on the Exercises page
     s("[data-home-week]", 4, { prep: screen("train", ["home", HOME_TAB.today]) }),
-    s("[data-bell]", 4, { t: T("tourBell") }), // 1.10.2: the inbox bell (the cards that sat on top of Home)
-    s("[data-tip-tile]", 4, { t: T("tourTip") }), // 1.10.2: the tip of the day at the bottom of Today
+    s("[data-bell]", 4, { t: T("tourBell") }), // 1.11.0: the inbox bell (the cards that sat on top of Home)
+    s("[data-tip-tile]", 4, { t: T("tourTip") }), // 1.11.0: the tip of the day at the bottom of Today
     s("[data-quick5]", 10, { opt: true, t: T("tourQuick5") }), // 1.10.0: Only 5 minutes (not shown once trained today)
     s("[data-home-ch]", 10, { opt: true }), // 1.8.2: the weekly challenges as rows with icons
     s(`[data-home-tab="${HOME_TAB.ex}"]`, 5, { tap: true, opt: true }),
@@ -13337,7 +13379,7 @@ function tourSteps(ch, x) {
   if (ch === 4) return [
     s("[data-pf-hero]", 0, { prep: screen("profile", ["pf", 0]) }),
     s("[data-pf-last]", 10, { opt: true }), // 1.9.0: the last workout line
-    s("[data-pf-edit]", 1, { opt: true, t: T("tourPfEdit") }), // 1.10.2: the one pencil also opens the looks (the ✨ button is gone)
+    s("[data-pf-edit]", 1, { opt: true, t: T("tourPfEdit") }), // 1.11.0: the one pencil also opens the looks (the ✨ button is gone)
     s("[data-body-ranks]", 9, { opt: true }), // 1.9.0: body ranks
     s("[data-pf-showcase]", 2, { opt: true }),
     s("[data-pf-plans]", 2, { opt: true, t: T("tourPfPlans") }), // 1.10.0: plans shown on the profile (signed in)
@@ -13397,7 +13439,7 @@ function tourSteps(ch, x) {
     s("[data-plan-share-box]", 9, { opt: true, t: T("tourPlShare") }), // 1.10.0: show the plan on your profile / in the store
     { prep: async () => { const b = document.querySelector("[data-plan-back]"); if (b) { b.click(); await new Promise(r => setTimeout(r, 450)); } } , sel: '[data-plans-seg="store"]', tap: true, opt: true, wait: 400, t: T("tourPlStore") },
     { sel: "[data-store-tiles]", opt: true, wait: 600, t: T("tourPlTiles") }, // 1.10.0 (idea 6): the sections
-    { sel: "[data-store-signin]", opt: true, wait: 300, t: T("plStoreSignIn") }, // 1.10.2: without an account: only HW App's plans + this row
+    { sel: "[data-store-signin]", opt: true, wait: 300, t: T("plStoreSignIn") }, // 1.11.0: without an account: only HW App's plans + this row
     { done: true, t: X[4] },
   ];
   if (ch === 9) return [ // Shop
@@ -13616,7 +13658,7 @@ function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart }) {
           <span style={{ flex: 1, minWidth: 0 }}>{title}</span>
           {!step.done && <span data-tour-pos style={{ color: C.dim, flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{pos} / {nSteps}</span>}
         </div>
-        {/* 1.10.2: a thin bar under the title, already filled for the step you are on (never 0 %); scaleX, no layout */}
+        {/* 1.11.0: a thin bar under the title, already filled for the step you are on (never 0 %); scaleX, no layout */}
         {!step.done && nSteps > 1 && <div data-tour-bar aria-hidden="true" style={{ height: 3, borderRadius: 99, background: `${C.chalk}1a`, marginTop: 8, overflow: "hidden" }}><span style={{ display: "block", height: "100%", borderRadius: 99, background: C.signal, transformOrigin: "left center", transform: `scaleX(${Math.min(1, pos / nSteps)})`, transition: `transform .35s ${MO.ease}` }} /></div>}
         {step.done && doneNow && (
           <div data-tour-badge={doneNow} style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10 }}>
@@ -14355,8 +14397,28 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
   const cur = seq[Math.min(session.pos, seq.length - 1)];
   const doneCount = session.phase === "cool" || session.phase === "summary" ? seq.length : session.phase === "rest" ? session.pos + 1 : session.phase === "work" ? session.pos : 0;
 
+  // 1.11.0: a keyboard (notebook, PC): Space or Enter = the main button, ↑ ↓ (+ −) = the numbers. Not while typing, not
+  // with something open on top, and a button you moved to with Tab still gets its own Space / Enter.
+  const rootRef = useRef(null), stepAt = useRef(0);
+  useEffect(() => { stepAt.current = Date.now(); }, [session.phase, session.pos]);
+  useEffect(() => {
+    const on = e => {
+      const root = rootRef.current, a = document.activeElement;
+      if (!root || !root.offsetParent || e.ctrlKey || e.metaKey || e.altKey || overlayOpen()) return;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || "")) return; // also the Enter that has just closed the number field
+      if (a && a !== document.body && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable || a.matches("button:focus-visible, a:focus-visible"))) return;
+      const main = e.key === " " || e.key === "Enter", more = e.key === "ArrowUp" || e.key === "+", less = e.key === "ArrowDown" || e.key === "-";
+      if (!main && !more && !less) return;
+      const b = root.querySelector(main ? "[data-key-main]" : more ? "[data-key-more]" : "[data-key-less]"); if (!b) return;
+      e.preventDefault(); if (a && a.blur) a.blur();
+      if (main && (e.repeat || Date.now() - stepAt.current < 500)) return; // one press = one step
+      b.click();
+    };
+    window.addEventListener("keydown", on); return () => window.removeEventListener("keydown", on);
+  }, []);
+  const wide = useWide() && session.phase !== "summary", keysOn = useMQ("(hover: hover) and (pointer: fine) and (min-width: 760px)");
   return (
-    <div style={{ padding: "calc(16px + var(--sat)) 18px calc(40px + var(--sab))", maxWidth: 460, margin: "0 auto" }}>
+    <div ref={rootRef} data-session-wide={wide || undefined} style={{ padding: `calc(16px + var(--sat)) ${wide ? 28 : 18}px calc(40px + var(--sab))`, maxWidth: wide ? 1120 : 460, boxSizing: "border-box", margin: "0 auto" }}>
       {session.phase !== "summary" && (
         <>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
@@ -14373,7 +14435,7 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
               {onMinimize && <span data-minimize style={{ display: "inline-flex" }}><MenuButton open={false} label={T("menuMinimize")} onClick={() => { sfxTap(); onMinimize(); }} /></span>}
             </div>
           </div>
-          <div style={{ display: "flex", gap: 4, marginTop: 12, marginBottom: 22 }} aria-label={T("progressAria", { done: doneCount, total: seq.length })}>
+          <div data-ses-bar style={{ display: "flex", gap: 4, marginTop: 12, marginBottom: 22 }} aria-label={T("progressAria", { done: doneCount, total: seq.length })}>
             {seq.map((s, i) => (
               <div key={i} style={{ flex: 1, height: 6, borderRadius: 99, background: i < doneCount ? C.mint : inFlow && i === session.pos ? C.signal : C.panelHi, marginLeft: i > 0 && s.r !== seq[i - 1].r ? 6 : 0 }} />
             ))}
@@ -14414,6 +14476,7 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
       {(inFlow || session.phase === "cool") && (
         <button data-add-extra onClick={() => { sfxTap(); setAdding(true); }} style={{ ...btnBase, marginTop: 6, padding: "6px 2px", background: "transparent", color: C.dim, fontSize: 15, display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="plus" size={15} sw={2.2} />{T("addExtra")}</button>
       )}
+      {keysOn && inFlow && <div data-keys-hint style={{ fontSize: 13, color: C.dim, marginTop: 16, textAlign: "center" }}>{T("keysHint")}</div>}
       {adding && (
         <Sheet title={T("addExtra")} onClose={() => setAdding(false)}>
           <div style={{ fontSize: 13, color: C.dim, marginBottom: 10 }}>{T("addExtraD")}</div>
@@ -14427,7 +14490,7 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
 }
 
 // ─── APP ────────────────────────────────────────────────────────────────────
-// ─── CRASH GUARD (1.10.2) ───────────────────────────────────────────────────
+// ─── CRASH GUARD (1.11.0) ───────────────────────────────────────────────────
 // Before: one error while drawing = a black screen, at every start again. Now there is a screen that says so, starts
 // the app again and can save a backup straight from the phone's storage. A second crash within 10 minutes puts the
 // running workout aside (the only saved thing the app opens by itself), so the app can start; and the APK from GitHub
@@ -14474,7 +14537,9 @@ class CrashGuard extends Component {
 }
 export default function App() { return <CrashGuard><AppMain /></CrashGuard>; }
 function AppMain() {
-  useEffect(() => { startDecoWatch(); }, []); // 1.10.2: loops pause off the screen
+  // 1.11.0: Esc closes the sheet or the question on top, like Android's back button (the menu, the bell, ⓘ and the guide have their own)
+  useEffect(() => { const k = e => { if (e.key === "Escape" && !e.defaultPrevented && document.querySelector(".sheetWrap:not([data-ghost]), [data-confirm]")) backTopRun(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
+  useEffect(() => { startDecoWatch(); }, []); // 1.11.0: loops pause off the screen
   const [history, setHistory] = useState(SEED_HISTORY);
   const [session, setSession] = useState(null);
   const [loaded, setLoaded] = useState(false);
@@ -14540,7 +14605,7 @@ function AppMain() {
   setLightMode(thNow.light);
   applyTheme(thNow.id, settings.accent);
   LOOK = settings.look || "cards";
-  try { document.body.dataset.uiLook = LOOK; } catch (_) {} // 1.10.2: CSS per look (Liquid: squircle corners)
+  try { document.body.dataset.uiLook = LOOK; } catch (_) {} // 1.11.0: CSS per look (Liquid: squircle corners)
   if (LOOK === "tiles") card = { background: C.panelHi, border: `1px solid ${C.panelHi}`, borderRadius: 16 };
   if (LOOK === "glass") card = GLASS();
   if (LOOK === "accent") card = { background: C.panel, border: `1px solid ${C.line}`, borderLeft: `4px solid ${C.chalk}40`, borderRadius: 16, boxShadow: ELEV.card };
@@ -15054,7 +15119,7 @@ function AppMain() {
   const claimN = useMemo(() => (profLoaded ? unclaimedFor(history, profile, kcal).length : 0), [history, profile, kcal, profLoaded]);
   const chestN = useMemo(() => (profLoaded ? readyChests(history, profile).length : 0), [history, profile, profLoaded]); // 1.9.0
   const socialCount = (social.reqs || []).length + (social.chats || []).filter(k => k.last.from !== acct.uid && !social.blocked.includes(k.other) && k.last.ts > Math.max(social.read[k.cid] || 0, (cloudMem().clr || {})[k.cid] || 0)).length;
-  // 1.10.2 (Michael: "put messages in the notifications too, so I can go straight to the chat"): unread chats and friend
+  // 1.11.0 (Michael: "put messages in the notifications too, so I can go straight to the chat"): unread chats and friend
   // requests for the bell, newest first
   const socPeople = Object.fromEntries([...(social.friends || []), ...(social.reqs || [])].map(x => [x.uid, x]));
   const inboxSoc = [...(social.reqs || []).map(r => ({ kind: "req", uid: r.uid, p: r, ts: r.ts || 0 })),
@@ -15293,7 +15358,7 @@ function AppMain() {
   const [plansOpen, setPlansOpen] = useState(null); // 1.9.0: {plan: id} opens that plan in the editor
   const go = (id, opt) => { if (id !== screen) sfxTap(); setScreen(id); setPfJump(opt && opt.focus ? { k: opt.focus, t: Date.now() } : null); setMenuOpen(false); if (session) setSessionOpen(false); setHistEdit(opt && opt.edit ? opt.edit : null); setPlansOpen(opt && opt.plan ? { plan: opt.plan } : opt && opt.mine ? { mine: true, flash: opt.flash || null } : opt && opt.pub ? { pub: opt.pub } : null); setSetPage(opt && opt.page ? opt.page : null); setSetRet(opt && opt.ret ? opt.ret : null); setChatWith(null); };
   const [howId, setHowId] = useState(null);
-  const [pfJump, setPfJump] = useState(null); // 1.10.2: a tap on the level/streak chip shows which tile it meant
+  const [pfJump, setPfJump] = useState(null); // 1.11.0: a tap on the level/streak chip shows which tile it meant
   openHowToGlobal = setHowId; if (window.__hwTestHooks) window.__hwHowTo = setHowId;
   const [info, setInfo] = useState(null); // 1.8.2: the "?" explanation sheet
   openInfoGlobal = setInfo;
@@ -15388,7 +15453,7 @@ function AppMain() {
     if (tourRun || onboard !== null || !profLoaded || tourOff() || uiRef.current.tourOff) return;
     if (session && sessionOpen) return;
     const done = tourSeen();
-    // 1.10.2: Home's chapter itself can be marked to show again (the bell), so "has seen Home once" also counts
+    // 1.11.0: Home's chapter itself can be marked to show again (the bell), so "has seen Home once" also counts
     if (!done.has(1) && !tourDoneSet(profRef.current).has(1)) return;
     const q = (TOUR_SCREEN[screen] || []).filter(c => !done.has(c));
     if (!q.length) return;
@@ -15405,19 +15470,19 @@ function AppMain() {
     const t = setTimeout(() => setTourAsk(true), 900);
     return () => clearTimeout(t);
   }, [tourAskDue, tourAsk, tourRun, newsOpen, onboard, profLoaded, session, sessionOpen]);
-  // 1.11.0: 3 = Workout (the moving figure), 5 = History (sets per muscle, exercise list), 6 = Calories (body weight)
-  const TOUR_111 = [3, 5, 6];
+  // 1.11.0: 1 = Home (the bell, the tip), 3 = Workout (the moving figure), 4 = Profile (one pencil, the 3D people),
+  // 5 = History (sets per muscle, exercise list), 6 = Calories (body weight)
+  const TOUR_111 = [1, 3, 4, 5, 6];
   // One-time marks: a chapter whose screen changed shows once more to people who already saw it (on their next visit
-  // to that screen): 10 = Workout plans (1.9.3), 5 = History and 9 = Shop (1.10.0), 1 = Home (1.10.2: the bell). One effect, so the marks never race.
+  // to that screen): 10 = Workout plans (1.9.3), 5 = History and 9 = Shop (1.10.0). One effect, so the marks never race.
   useEffect(() => {
     const u = uiRef.current;
-    if (!profLoaded || (u.tourPl3 && u.tour110 && u.tour1102 && u.tour111)) return;
+    if (!profLoaded || (u.tourPl3 && u.tour110 && u.tour111)) return;
     const seen = tourSeen(), drop = [];
     if (!u.tourPl3 && seen.has(10)) drop.push(10);
     if (!u.tour110) for (const c of [4, 5, 7, 8, 9, 10]) if (seen.has(c)) drop.push(c); // 1.10.0: Profile (plans), History, Friends (Together), Muscle Deck (Ranked), Shop, Workout plans (share)
-    if (!u.tour1102) for (const c of [1, 4]) if (seen.has(c)) drop.push(c); // 1.10.2: Home got the bell, Profile one pencil
     if (!u.tour111) for (const c of TOUR_111) if (seen.has(c)) drop.push(c);
-    setUi({ ...u, tourPl3: 1, tour110: 1, tour1102: 1, tour111: 1, ...(drop.length ? { tourAuto: [...seen].filter(c => !drop.includes(c)) } : {}) });
+    setUi({ ...u, tourPl3: 1, tour110: 1, tour111: 1, ...(drop.length ? { tourAuto: [...seen].filter(c => !drop.includes(c)) } : {}) });
   }, [profLoaded]);
   const tourAskNo = () => { setTourAsk(false); setTourAskDue(false); setUi({ ...uiRef.current, tourAskV: APP_VERSION }); };
   // 1.6.5 (Michael, Oct 17: a friend's link opened the website): the app owns …/hw-app/add/ links (App Links,
@@ -15506,8 +15571,16 @@ function AppMain() {
         .swPager[data-pf-pager]>.swPage[aria-hidden="true"]{content-visibility:auto;contain-intrinsic-size:auto 900px}
         .bellHot svg{animation:bellRing 2.6s ease-in-out infinite;transform-origin:50% 12%} @keyframes bellRing{0%,72%,100%{transform:none}76%{transform:rotate(14deg)}81%{transform:rotate(-12deg)}86%{transform:rotate(8deg)}91%{transform:rotate(-4deg)}} @media (prefers-reduced-motion: reduce){.bellHot svg{animation:none}}
         .hitPad{position:relative} .hitPad::before{content:"";position:absolute;left:0;right:0;top:calc(var(--hp,4px) * -1);bottom:calc(var(--hp,4px) * -1)}
+        .hwW{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start} .wkW{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:34px;align-items:start}.wkW .wkL,.wkW .wkR{min-width:0} .wkHow{font-size:15px;line-height:1.6;color:${C.chalk}d9;margin-top:16px}
+        .wmFig{width:clamp(58px,20vw,84px)} @media (min-width: 760px){.wmFig{width:124px}[data-session-wide] .wk2{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media (min-width: 760px) and (max-height: 640px){.wkW .wkHow{display:none}}
+        /* a phone on its side: everything you need for the set fits without scrolling (the goal line already says last time) */
+        @media (min-width: 760px) and (max-height: 520px){[data-session-wide]{padding-top:calc(8px + var(--sat))!important} [data-session-wide] [data-ses-bar]{margin:8px 0 12px!important} .wkW{gap:24px} .wkW .wkR [data-key-main]{position:sticky;bottom:calc(8px + var(--sab));z-index:2;margin-top:8px!important;padding:14px!important} .wkW [data-counter],.wkW [data-dur-row]{margin-top:10px!important} .wkW [data-reps],.wkW [data-dur-value]{font-size:76px!important} .wkW [data-work-name]{font-size:28px!important} .wkW [data-work-last="1"],.wkW [data-work-rank]{display:none!important} .wkW [data-rest-timer]{margin-top:8px!important} .wkW [data-rest-adds]{margin-top:10px!important} .wkW [data-rest-adds] button{padding:9px 4px!important}}
+        @media (min-width: 1600px) and (min-height: 900px){[data-session-wide]{max-width:1380px!important;--wkFig:600px}}
+        /* a tablet held upright: one column, the figure on top, the numbers under it, then the words */
+        @media (min-width: 760px) and (orientation: portrait){.wkW{--wkFig:min(40dvh,calc(100dvh - 690px));grid-template-columns:minmax(0,1fr);max-width:680px;margin:0 auto;gap:20px} .wkW[data-rest-wide]{--wkFig:min(32dvh,calc(100dvh - 740px))} [data-work-wide] .wkL{display:contents} [data-work-wide] .wkR{order:1} [data-work-wide] [data-work-tools]{order:2;margin-top:0!important} [data-work-wide] .wkHow{order:3;margin-top:0}}
         .sheetBox{box-sizing:border-box;max-height:86vh;max-height:calc(100dvh - 24px - var(--sat) - var(--sab))}
-        :root{--shc:0,0,0;--hl:255,255,255} [data-light]{--shc:255,255,255;--hl:0,0,0} .ibBox [data-inbox]>*:not([data-inbox-soc]),.ibBox [data-inbox-soc]>button{background:rgba(var(--hl),.05)!important;box-shadow:none!important} .exq{position:relative} .exq::before{content:"";position:absolute;inset:-4px} .pfJump{animation:pfJump 1.8s ${MO.ease} both} @keyframes pfJump{0%{box-shadow:0 0 0 0 rgba(255,255,255,0)}18%{box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 26px rgba(255,255,255,.35)}70%{box-shadow:0 0 0 3px rgba(255,255,255,.75),0 0 18px rgba(255,255,255,.2)}100%{box-shadow:0 0 0 3px rgba(255,255,255,0)}} @media (prefers-reduced-motion: reduce){.pfJump{animation:none;box-shadow:0 0 0 3px rgba(255,255,255,.9)}} .tnum{display:inline-block;width:1ch;text-align:center} @supports (corner-shape: squircle){body[data-ui-look="liquid"] .sheetBox,body[data-ui-look="liquid"] [data-confirm],body[data-ui-look="liquid"] [data-sect],body[data-ui-look="liquid"] .b3d,body[data-ui-look="liquid"] [data-inbox-panel] .ibBox{corner-shape:squircle}} /* 1.10.2 (design video "G2 continuous, zero kink"): Apple-like continuous corners in the Liquid look; older WebViews ignore it */ .saveOk{animation:saveOk .32s ${MO.pop} both} @keyframes saveOk{0%{transform:scale(1)}45%{transform:scale(1.05)}100%{transform:scale(1)}} .saveChk{stroke-dasharray:24;stroke-dashoffset:24;animation:saveChk .26s ${MO.ease} forwards} @keyframes saveChk{to{stroke-dashoffset:0}} .rollD{position:relative;display:inline-block;width:1ch;text-align:center;clip-path:inset(0 -.4em);--L:1.3em;padding:calc((var(--L) - 1lh) / 2) 0;margin:calc((1lh - var(--L)) / 2) 0} .rollT{color:transparent} .rollD::after{line-height:var(--L);content:"0\\A 1\\A 2\\A 3\\A 4\\A 5\\A 6\\A 7\\A 8\\A 9";white-space:pre;position:absolute;left:0;right:0;top:0;text-align:center;transform:translateY(calc(var(--d) * -10%));transition:transform .6s ${MO.ease}} @media (prefers-reduced-motion: reduce){.rollD::after{transition:none}} .pfNameIn:focus{background:none!important;filter:none!important;text-shadow:none!important;-webkit-text-stroke:0!important;-webkit-text-fill-color:${C.chalk};animation:none!important} [data-pf-name-edit]:focus-within{border-bottom-color:${SYS.fg}!important} .infoQ{border-radius:99px;transition:color .18s ${MO.ease},background .18s ${MO.ease},box-shadow .18s ${MO.ease}} .infoQ:active{transform:scale(.88)} [data-info-on]{color:var(--io)!important;background:color-mix(in srgb,var(--io) 20%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--io) 20%,transparent),0 0 16px color-mix(in srgb,var(--io) 45%,transparent)}
+        :root{--shc:0,0,0;--hl:255,255,255} [data-light]{--shc:255,255,255;--hl:0,0,0} .ibBox [data-inbox]>*:not([data-inbox-soc]),.ibBox [data-inbox-soc]>button{background:rgba(var(--hl),.05)!important;box-shadow:none!important} .exq{position:relative} .exq::before{content:"";position:absolute;inset:-4px} .pfJump{animation:pfJump 1.8s ${MO.ease} both} @keyframes pfJump{0%{box-shadow:0 0 0 0 rgba(255,255,255,0)}18%{box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 26px rgba(255,255,255,.35)}70%{box-shadow:0 0 0 3px rgba(255,255,255,.75),0 0 18px rgba(255,255,255,.2)}100%{box-shadow:0 0 0 3px rgba(255,255,255,0)}} @media (prefers-reduced-motion: reduce){.pfJump{animation:none;box-shadow:0 0 0 3px rgba(255,255,255,.9)}} .tnum{display:inline-block;width:1ch;text-align:center} @supports (corner-shape: squircle){body[data-ui-look="liquid"] .sheetBox,body[data-ui-look="liquid"] [data-confirm],body[data-ui-look="liquid"] [data-sect],body[data-ui-look="liquid"] .b3d,body[data-ui-look="liquid"] [data-inbox-panel] .ibBox{corner-shape:squircle}} /* 1.11.0 (design video "G2 continuous, zero kink"): Apple-like continuous corners in the Liquid look; older WebViews ignore it */ .saveOk{animation:saveOk .32s ${MO.pop} both} @keyframes saveOk{0%{transform:scale(1)}45%{transform:scale(1.05)}100%{transform:scale(1)}} .saveChk{stroke-dasharray:24;stroke-dashoffset:24;animation:saveChk .26s ${MO.ease} forwards} @keyframes saveChk{to{stroke-dashoffset:0}} .rollD{position:relative;display:inline-block;width:1ch;text-align:center;clip-path:inset(0 -.4em);--L:1.3em;padding:calc((var(--L) - 1lh) / 2) 0;margin:calc((1lh - var(--L)) / 2) 0} .rollT{color:transparent} .rollD::after{line-height:var(--L);content:"0\\A 1\\A 2\\A 3\\A 4\\A 5\\A 6\\A 7\\A 8\\A 9";white-space:pre;position:absolute;left:0;right:0;top:0;text-align:center;transform:translateY(calc(var(--d) * -10%));transition:transform .6s ${MO.ease}} @media (prefers-reduced-motion: reduce){.rollD::after{transition:none}} .pfNameIn:focus{background:none!important;filter:none!important;text-shadow:none!important;-webkit-text-stroke:0!important;-webkit-text-fill-color:${C.chalk};animation:none!important} [data-pf-name-edit]:focus-within{border-bottom-color:${SYS.fg}!important} .infoQ{border-radius:99px;transition:color .18s ${MO.ease},background .18s ${MO.ease},box-shadow .18s ${MO.ease}} .infoQ:active{transform:scale(.88)} [data-info-on]{color:var(--io)!important;background:color-mix(in srgb,var(--io) 20%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--io) 20%,transparent),0 0 16px color-mix(in srgb,var(--io) 45%,transparent)}
         @keyframes ipIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}} @keyframes ipOut{to{opacity:0;transform:scale(.95)}} .ipIn{animation:ipIn .2s ${MO.pop} both} .ipOut{animation:ipOut .14s ${MO.exit} both}
         .swPager{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;align-items:flex-start}.swPager::-webkit-scrollbar{display:none}.swPage{flex:0 0 100%;min-width:0;box-sizing:border-box;position:relative;scroll-snap-align:start;scroll-snap-stop:always;padding:0 18px 18px}.swPager.anim{scroll-snap-type:none}
         .noBar{scrollbar-width:none}.noBar::-webkit-scrollbar{display:none}
@@ -15569,15 +15642,15 @@ function AppMain() {
         html[data-light]{filter:invert(1) hue-rotate(180deg)}
         html[data-light] img,html[data-light] video,html[data-light] canvas,html[data-light] .sysEmo,html[data-light] [data-keep-color]{filter:invert(1) hue-rotate(180deg)}
         html[data-light] [data-keep-color] :is(img,video,canvas,.sysEmo,[data-keep-color]),html[data-light] .sysEmo img{filter:none}
-        /* 1.10.2 (Michael: "Profile lags"): the shine and the holo moved their background (a repaint every frame on the main thread);
+        /* 1.11.0 (Michael: "Profile lags"): the shine and the holo moved their background (a repaint every frame on the main thread);
            now a wide strip inside slides with transform (the GPU does it), same colours, path and speed as before */
         .cdShine{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
         .cdShine::before{content:"";position:absolute;top:0;bottom:0;left:0;width:250%;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,var(--sh,.3)) 45%,transparent 60%);will-change:transform;animation:cdShine 7s ease-in-out var(--sd,0s) infinite both}
-        .cdHolo{opacity:.85} /* 1.10.2: no blend modes over moving content (perf) */
+        .cdHolo{opacity:.85} /* 1.11.0: no blend modes over moving content (perf) */
         .cdHolo::before{top:-100%;bottom:-100%;width:900%;background:linear-gradient(115deg,rgba(255,0,170,.18),rgba(0,200,255,.22),rgba(120,255,120,.18),rgba(255,220,0,.2)) 0 0/33.3334% 100% repeat-x;animation:cdHolo 7s ease-in-out var(--sd,0s) infinite both}
-        @keyframes cdShine{0%{transform:translateX(-72%)}28%,100%{transform:translateX(36%)}} /* 1.10.2: one sweep, then a rest (nothing to draw) */@keyframes cdHolo{0%{transform:translateX(0)}28%,100%{transform:translateX(-33.3333%)}} /* one tile = one seamless period, moved with the sweep, then rest */
+        @keyframes cdShine{0%{transform:translateX(-72%)}28%,100%{transform:translateX(36%)}} /* 1.11.0: one sweep, then a rest (nothing to draw) */@keyframes cdHolo{0%{transform:translateX(0)}28%,100%{transform:translateX(-33.3333%)}} /* one tile = one seamless period, moved with the sweep, then rest */
         @media (prefers-reduced-motion:reduce){.cdShine::before,.cdHolo::before{animation:none}}
-        /* 1.10.2: decoration that loops forever stops on a swipe page that is not shown (it ran on the main thread there) */
+        /* 1.11.0: decoration that loops forever stops on a swipe page that is not shown (it ran on the main thread there) */
         [data-off],[data-off]::before,[data-off]::after{animation-play-state:paused}
         .swPage[aria-hidden="true"] .nearPulse,.swPage[aria-hidden="true"] .cdShine::before,.swPage[aria-hidden="true"] .foil::after,.swPage[aria-hidden="true"] .rkSweep::after{animation-play-state:paused}
         .gmFlipIn{animation:gmFlipIn .5s ${MO.spring} both}@keyframes gmFlipIn{from{transform:perspective(600px) rotateY(90deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
@@ -15588,7 +15661,7 @@ function AppMain() {
         .gmCoinUp{animation:gmCoinUp .62s ${MO.pop} forwards}@keyframes gmCoinUp{from{opacity:0;margin-top:10px}35%{opacity:1}to{opacity:1;margin-top:-46px}}
         .gmLvUp{animation:gmLvUp 1.8s ${MO.pop} forwards}@keyframes gmLvUp{0%{opacity:0;transform:translate(-50%,14px) scale(.85)}14%{opacity:1;transform:translate(-50%,0) scale(1.06)}22%{transform:translate(-50%,0) scale(1)}80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-16px)}}
         .gmFloat{animation:gmFloat .7s ${MO.pop} forwards}@keyframes gmFloat{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}25%{opacity:1;transform:translate(-50%,-6px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-30px) scale(1)}}
-        .gmAmb{transform:translate(-4%,-3%)} /* 1.10.2: it drifted forever and made every frame of the game redraw the whole screen (most of the game's drawing work); now it stays put */
+        .gmAmb{transform:translate(-4%,-3%)} /* 1.11.0: it drifted forever and made every frame of the game redraw the whole screen (most of the game's drawing work); now it stays put */
         .gmHint{animation:gmHint 2.2s ease-in-out infinite}@keyframes gmHint{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
         .gmMeterHit{animation:gmMeterHit .5s ${MO.spring}}@keyframes gmMeterHit{40%{transform:scale(1.07)}100%{transform:none}}
         .pullSpin{animation:pullSpin .8s linear infinite}@keyframes pullSpin{to{transform:rotate(360deg)}}
@@ -15596,7 +15669,7 @@ function AppMain() {
         .gmFlash{animation:gmFlash .45s ease-out forwards;opacity:0}@keyframes gmFlash{0%{opacity:.55}100%{opacity:0}}
         .gmRise{animation:gmRise 1s ${MO.pop} forwards}@keyframes gmRise{0%{opacity:0;transform:translate(-50%,-30px) scale(.5)}35%{opacity:1;transform:translate(-50%,4px) scale(1.18)}60%{transform:translate(-50%,0) scale(1)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
         .gmBossPulse{animation:gmBossPulse 1.8s ease-in-out infinite}@keyframes gmBossPulse{50%{box-shadow:0 0 0 6px #ff6b6b22,0 0 24px #ff6b6baa}}
-        @keyframes gmGlowCard{to{opacity:1}} /* 1.10.2: opacity only (it animated box-shadow, a repaint every frame) */
+        @keyframes gmGlowCard{to{opacity:1}} /* 1.11.0: opacity only (it animated box-shadow, a repaint every frame) */
         @keyframes gmGlow{0%{transform:translateY(0)}40%{transform:translateY(-6px) scale(1.08)}100%{transform:none}}
         @media (prefers-reduced-motion: reduce){.gmDeal,.gmPop,.gmBump,.gmGlow,.gmLift,.gmBossPulse,.gmAmb,.gmHint,.gmFlash{animation:none}}
         @keyframes revDeal{from{transform:translateY(55vh) rotate(-18deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
@@ -15654,7 +15727,7 @@ function AppMain() {
         .shRcpt{animation:shRcpt .5s ${MO.spring} both}@keyframes shRcpt{from{transform:scale(.4);opacity:0}}
         @media (prefers-reduced-motion: reduce){.lkDriftX,.lkRing,.lkSweepFx,.lkPulse,.lkSpin,.lkSpinSlow,.lkNeb,.lkFlick,.lkTw,.lkAur,.lkDown,.lkUp,.lkSway,.lkTwk,.lkSpinC,.lkFlash,.lkBolt,.lkBurst,.lkRocket,.lkBob,.lkFly,.lkShoot,.lkMeteor,.lkRoll,.lkLeaf,.lkAura,.lkFlickI{animation:none}}
         .nearPulse{animation:nearPulse 3s ease-in-out infinite}
-        @keyframes nearPulse{0%,34%,100%{opacity:1}12%{opacity:.55}} /* 1.10.2 (Michael: badges felt laggy): one blink, then rest, so nothing is redrawn between blinks */
+        @keyframes nearPulse{0%,34%,100%{opacity:1}12%{opacity:.55}} /* 1.11.0 (Michael: badges felt laggy): one blink, then rest, so nothing is redrawn between blinks */
         .pop{animation:pop ${MO.t3} ${MO.spring} both}
         @keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}} .cardIn{animation:cardIn ${MO.t3} ${MO.pop} both}
         @keyframes barIn{from{transform:scaleX(0)}to{transform:none}} .pvBar{transform-origin:left;animation:barIn ${MO.fill} ${MO.ease} .15s both}

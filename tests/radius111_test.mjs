@@ -1,4 +1,4 @@
-// 1.10.2 (Michael, Dec 21, 2026, design videos): a rounded box close to the corner of another rounded box (gap up to
+// 1.11.0 (Michael, Dec 21, 2026, design videos): a rounded box close to the corner of another rounded box (gap up to
 // half the outer radius) has inner radius = outer − gap, so both arcs share a centre (fixed: the lit pill of the floating
 // start bar 16 → 13, the look preview in a shop card 16 → 11). Further apart the inner box keeps its own radius
 // (the videos: "never below half", then "its own"), so radius_scan.mjs still lists those, but they are not errors.

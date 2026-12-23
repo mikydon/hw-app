@@ -1,4 +1,4 @@
-// 1.10.2 (Michael, Dec 21, 2026: the cards on top of Home made it jump; "important info like an update should appear
+// 1.11.0 (Michael, Dec 21, 2026: the cards on top of Home made it jump; "important info like an update should appear
 // like in idea 1, the bell in the top bar"): Home keeps only the first-start welcome; everything else (update, setup,
 // chest, weekly / yearly recap, birthday, freezes, guide offer, done today) waits behind the bell. The bell shows how
 // many are new (opening the sheet marks them seen), rings for an update, and lives only on Home.
@@ -37,13 +37,13 @@ const mon = new Date(2026, 10, 16, 10, 0).getTime(); // Monday: last week's reca
   await h.close();
 }
 { // a small update: the bell rings, the card opens What's new and closes the sheet
-  const h = await start({ version: "1.10.2", seed: { history, settings: { seenVersion: "1.10.1" } } });
+  const h = await start({ version: "1.10.1", seed: { history, settings: { seenVersion: "1.10.0" } } });
   const p = h.page; await p.waitForTimeout(1100);
   T.ok(await p.locator("[data-bell-hot]").count() === 1, "update: the bell rings");
   await p.click("[data-bell]"); await p.waitForTimeout(500);
   await p.click("[data-update-open]"); await p.waitForTimeout(800);
   T.eq(await p.locator("[data-inbox]").count(), 0, "the update card closes the sheet");
-  T.ok(await p.locator('[data-news-page="1.10.2"]').count() === 1, "and opens What's new 1.10.2");
+  T.ok(await p.locator('[data-news-page="1.10.1"]').count() === 1, "and opens What's new 1.10.1");
   T.eq(h.errors, [], "no page errors (update)");
   await h.close();
 }
@@ -65,11 +65,11 @@ const mon = new Date(2026, 10, 16, 10, 0).getTime(); // Monday: last week's reca
   T.eq(await p.getAttribute("[data-notice]", "data-notice"), "welcome", "first start: the welcome is on Home");
   await h.close();
 }
-{ // the guide: people who saw Home's chapter get it once more (one-time mark tour1102), and it shows the bell
-  const h = await start({ seed: { tour: true, history, profile: { name: "M", tourDone: [1, 2, 4, 5, 6, 7, 8, 9, 10] }, ui: { tourPl3: 1, tour110: 1, tour1102: 0, tourAuto: [1, 2, 4, 5, 6, 7, 8, 9, 10] } } });
+{ // the guide: people who saw Home's chapter get it once more (one-time mark tour111), and it shows the bell
+  const h = await start({ seed: { tour: true, history, profile: { name: "M", tourDone: [1, 2, 4, 5, 6, 7, 8, 9, 10] }, ui: { tourPl3: 1, tour110: 1, tour111: 0, tourAuto: [1, 2, 4, 5, 6, 7, 8, 9, 10] } } });
   const p = h.page; await p.waitForTimeout(900);
   const u = await p.evaluate(() => JSON.parse(localStorage.getItem("domaci-trening-v1-ui")));
-  T.ok(u.tour1102 === 1 && !u.tourAuto.includes(1) && u.tourAuto.includes(7), "Home's chapter marked to show once more, the others not");
+  T.ok(u.tour111 === 1 && !u.tourAuto.includes(1) && u.tourAuto.includes(7), "Home's chapter marked to show once more, the others not");
   let seenBell = false;
   for (let i = 0; i < 4 && !seenBell; i++) {
     await p.waitForSelector("[data-tour-bubble]", { timeout: 8000 }); await p.waitForTimeout(500);

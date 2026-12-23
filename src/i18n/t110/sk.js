@@ -1,6 +1,8 @@
 // Slovak: texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    newsMore: "V tomto veľkom update ešte",
+    keysHint: "Klávesnica: medzerník = hlavné tlačidlo, ↑ ↓ = počet",
     hintNext: "Ďalší tip",
     tourTip: "Tip dňa: každý deň nový. ↻ ukáže ďalší, › ťa tam rovno prenesie.",
     hint_reps: "Počas tréningu ťukni na číslo opakovaní a napíš ho, namiesto toho, aby si stále stláčal +.",
@@ -308,7 +310,7 @@ export default {
       secondwind: ["Ešte jedno opakovanie", "Raz za ante: keď ti dôjdu ruky, dostaneš ešte jednu."],
     },
   },
-  // 1.10.2: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
+  // 1.11.0: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
   doneSubsPlan: [
     "Hotovo: {name}. Teraz jedz a spi, svaly rastú pri oddychu.",
     "Hotovo: {name}. Dobrá práca, teraz si oddýchni.",

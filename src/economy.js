@@ -46,7 +46,7 @@ export const LOOKS = {
   // 1.10.0 (Michael, Nov 15): card styles for Muscle Deck (Runs and Ranked; the other player sees yours). Only looks.
   c_night: { kind: "card", r: 0 }, c_mint: { kind: "card", r: 0 }, c_carbon: { kind: "card", r: 1 }, c_marble: { kind: "card", r: 1 },
   c_gold: { kind: "card", r: 2 }, c_neon: { kind: "card", r: 2 }, c_holo: { kind: "card", r: 3 }, c_obsidian: { kind: "card", r: 3, won: "deck" },
-  // 1.10.2 (Michael, Dec 21: "many more things in the shop"): 44 more, all sold
+  // 1.11.0 (Michael, Dec 21: "many more things in the shop"): 44 more, all sold
   f_target: { kind: "frame", r: 0 }, f_bubble: { kind: "frame", r: 0 }, f_sun: { kind: "frame", r: 1 }, f_chain: { kind: "frame", r: 1 },
   f_stars: { kind: "frame", r: 1 }, f_thorn: { kind: "frame", r: 2 }, f_dna: { kind: "frame", r: 2 }, f_halo: { kind: "frame", r: 3 },
   b_mesh: { kind: "bg", r: 0 }, b_dots: { kind: "bg", r: 0 }, b_desert: { kind: "bg", r: 1 }, b_peaks: { kind: "bg", r: 1 },
@@ -166,7 +166,7 @@ export function buy(profile, bal, what, now = Date.now()) {
 // now, we have few", then "every Friday"): 6 of the looks for sale, fixed by the week's key (App.jsx shopDay = the
 // latest Friday), the same on every device. Bought ones stay
 // in the list (shown as owned), so a purchase never reshuffles it.
-export const DAILY_N = 9; // 1.10.2: 9 a week (was 6; 120 looks for sale now)
+export const DAILY_N = 9; // 1.11.0: 9 a week (was 6; 120 looks for sale now)
 export function shopLooks(week) {
   const r = rng("shop", week), list = LOOK_IDS.filter(id => !LOOKS[id].won);
   const out = [];

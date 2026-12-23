@@ -9,7 +9,7 @@ const history = [entry("2026-11-04", "A", it, { dur: 900 }), entry("2026-11-09",
   const h = await start({ clock: mon.getTime(), viewport: { width: 380, height: 820 }, seed: { history, profile: { name: "Michael" } } });
   const p = h.page;
   await p.waitForTimeout(1000);
-  await p.click("[data-bell]"); await p.waitForTimeout(600); T.ok((await p.getAttribute("[data-inbox]", "data-inbox")).split(" ").includes("recap"), "Monday: last week's card (1.10.2: behind the bell)");
+  await p.click("[data-bell]"); await p.waitForTimeout(600); T.ok((await p.getAttribute("[data-inbox]", "data-inbox")).split(" ").includes("recap"), "Monday: last week's card (1.11.0: behind the bell)");
   T.eq(await p.getAttribute("[data-recap]", "data-recap"), "2026-11-09", "the week of Nov 9");
   const stats = await p.textContent("[data-recap-stats]");
   T.eq(stats, "31255 min", "3 workouts, 12 sets, 55 min");

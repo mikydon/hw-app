@@ -1,4 +1,4 @@
-// 1.10.2 (Michael, Dec 21, 22:45: "tips at the bottom as a tile that doesn't change, so it doesn't jump; and add many more"):
+// 1.11.0 (Michael, Dec 21, 22:45: "tips at the bottom as a tile that doesn't change, so it doesn't jump; and add many more"):
 // one tip tile at the end of Home's Today page, 32 tips. In every language on a 360 px phone: the tile keeps the same
 // height for every tip and no tip is cut (it fits its 4 lines); › opens the screen the tip is about.
 import { start, T } from "./harness.mjs";

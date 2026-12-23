@@ -125,7 +125,7 @@ await h.close();
   const hist = [entry("2026-11-02", "A", [{ id: "k1", name: "k1", unit: "", res: [10, 10] }]), entry("2026-11-03", null, [{ id: "k1", name: "k1", unit: "", res: [12, 12] }], { plan: { id: "pX", name: "Arms", wd: 2 } })];
   const g = await start({ clock: new Date(2026, 10, 4, 10, 0).getTime(), seed: { history: hist, profile: { plans: { v: 2, list: [plan], groups: [], seq: 1, del: {}, week: {}, wmts: 0, sort: "date", dir: "desc" } } } });
   const q = g.page;
-  await q.waitForSelector("[data-day-picker='hero']", { state: "attached", timeout: 5000 }).catch(() => {}); // 1.10.2: Home's second page is drawn a moment later
+  await q.waitForSelector("[data-day-picker='hero']", { state: "attached", timeout: 5000 }).catch(() => {}); // 1.11.0: Home's second page is drawn a moment later
   T.ok(await q.locator("[data-day-picker='hero']").count() === 1, "no week: Home shows the recommended A/B/C");
   await q.click("[data-fstart-go]");
   T.ok(await q.locator("[data-start-picker]").isVisible(), "plans but no week: Start opens the picker");

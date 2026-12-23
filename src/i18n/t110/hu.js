@@ -1,6 +1,8 @@
 // Hungarian: texts of 1.10.0 (merged by merge.js)
 export default {
   ui: {
+    newsMore: "Ebben a nagy frissítésben még",
+    keysHint: "Billentyűzet: szóköz = fő gomb, ↑ ↓ = szám",
     hintNext: "Másik tipp",
     tourTip: "A nap tippje: minden nap új. A ↻ másikat mutat, a › egyből odavisz.",
     hint_reps: "Edzés közben koppints az ismétlésszámra és írd be, ahelyett hogy folyton a + gombot nyomnád.",
@@ -308,7 +310,7 @@ export default {
       secondwind: ["Még egy ismétlés", "Antenként egyszer: ha elfogynak a kezeid, kapsz még egyet."],
     },
   },
-  // 1.10.2: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
+  // 1.11.0: the done card after a workout without a day A/B/C (own plan, free workout); "Day {day}" stayed as code
   doneSubsPlan: [
     "Kész: {name}. Most egyél és aludj, az izmok pihenés közben nőnek.",
     "Kész: {name}. Szép munka, most pihenj.",

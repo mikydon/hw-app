@@ -1,4 +1,4 @@
-// 1.10.2 (Michael, Dec 21, 23:04–23:11): one pencil, one editor: the name is typed right in the live preview, the
+// 1.11.0 (Michael, Dec 21, 23:04–23:11): one pencil, one editor: the name is typed right in the live preview, the
 // photo in the preview picks a new one, looks under it, who sees as three icons with ⓘ, one Save for everything.
 // ⓘ (everywhere): the ⓘ glows while its explanation pops up next to it; a tap elsewhere closes it.
 import { start, T, shot, entry } from "./harness.mjs";

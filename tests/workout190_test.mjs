@@ -8,7 +8,7 @@ const plan = { id: "pA", n: 3, name: "", grp: "gG", ts: 1, mts: 1, days: { 3: [{
 const hist = [entry("2026-11-02", null, [{ id: "fw_dumbbell_bench_press", name: "Dumbbell bench press", unit: "", res: [8, 8], kg: [20, 20] }], { plan: { id: "pA", name: "Workout Plan 3", grp: "Gym", wd: 1 }, day: null })];
 const h = await start({ clock: now, seed: { history: hist, profile: { plans: { list: [plan], groups: [{ id: "gG", name: "Gym", ts: 1, mts: 1 }], seq: 3, del: {}, active: "pA", sort: "date", dir: "desc" } }, kcal: { sex: "m", weight: 80, height: 180, activity: "light" } } });
 const p = h.page;
-await p.waitForSelector("[data-home-plan]", { state: "attached", timeout: 4000 }); // 1.10.2: the second page is drawn a moment later
+await p.waitForSelector("[data-home-plan]", { state: "attached", timeout: 4000 }); // 1.11.0: the second page is drawn a moment later
 T.ok(await p.locator("[data-home-plan]").count() === 1, "Home shows the plan in use");
 T.eq(await p.getAttribute(`[data-home-wd][aria-checked="true"]`, "data-home-wd"), "3", "offers today (Wednesday)");
 T.ok((await p.locator("[data-home-plan-name]").innerText()).toLowerCase().includes("workout plan 3 · wed · gym"), "plan name (split by its days) + group");
