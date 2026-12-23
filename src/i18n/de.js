@@ -899,6 +899,11 @@ const L = {
     diff_hard: "schwerer",
 
     howTo: "Anleitung",
+    mwT: "Sätze pro Muskel",
+    mwI1: "Wie viele Sätze jeder Muskel in den letzten 7 Tagen bekommen hat. Der Hauptmuskel einer Übung bekommt 1 Satz, ein helfender ½. Für Muskelwachstum empfiehlt die Sportwissenschaft (ACSM, 2026) etwa {n} Sätze pro Woche. Auch weniger hilft: Am wichtigsten ist es, dranzubleiben.",
+    pcAll: "Alle Übungen ({n})",
+    pcLess: "Weniger zeigen",
+    tourMuscles: "Wie viele Sätze jeder Muskel in den letzten 7 Tagen bekommen hat. Voller grüner Balken = genug für Wachstum, ein leerer zeigt, was du auslässt.",
     tourWorkFig: "Die Figur zeigt die Übung im richtigen Tempo. Tippe sie an für die ganze Anleitung.",
     figPlay: "Bewegung zeigen",
     figStop: "Positionen zeigen",

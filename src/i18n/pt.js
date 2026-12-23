@@ -899,6 +899,11 @@ const L = {
     diff_hard: "mais difícil",
 
     howTo: "Como fazer",
+    mwT: "Séries por músculo",
+    mwI1: "Quantas séries cada músculo recebeu nos últimos 7 dias. O músculo principal do exercício recebe 1 série e o que ajuda, ½. Para ganhar massa, a ciência do esporte (ACSM, 2026) recomenda cerca de {n} séries por semana. Menos também ajuda: o mais importante é a regularidade.",
+    pcAll: "Todos os exercícios ({n})",
+    pcLess: "Mostrar menos",
+    tourMuscles: "Quantas séries cada músculo recebeu nos últimos 7 dias. Barra verde cheia = suficiente para crescer; uma vazia mostra o que ficou de fora.",
     tourWorkFig: "A figura mostra o exercício no ritmo certo. Toque nela para ver a explicação completa.",
     figPlay: "Ver o movimento",
     figStop: "Ver as posições",

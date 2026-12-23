@@ -899,6 +899,11 @@ const L = {
     diff_hard: "trudniejsze",
 
     howTo: "Jak to robić",
+    mwT: "Serie na mięsień",
+    mwI1: "Ile serii dostał każdy mięsień w ciągu ostatnich 7 dni. Główny mięsień ćwiczenia dostaje 1 serię, pomocniczy ½. Dla wzrostu mięśni naukowcy sportowi (ACSM, 2026) zalecają około {n} serii tygodniowo. Mniej też pomaga: najważniejsza jest regularność.",
+    pcAll: "Wszystkie ćwiczenia ({n})",
+    pcLess: "Pokaż mniej",
+    tourMuscles: "Ile serii dostał każdy mięsień w ostatnich 7 dniach. Pełny zielony pasek = dość na wzrost, pusty pokazuje, co pomijasz.",
     tourWorkFig: "Postać pokazuje ćwiczenie we właściwym tempie. Stuknij ją, by zobaczyć cały opis.",
     figPlay: "Pokaż ruch",
     figStop: "Pokaż pozycje",

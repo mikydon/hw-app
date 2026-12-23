@@ -263,6 +263,8 @@ export default {
     ["Figuras que se mexem", "Os exercícios eram duas ou três imagens paradas, só na explicação.", "A figura se move no ritmo certo: na explicação, durante o treino e no descanso, mostrando o próximo exercício. Toque nela para ver tudo."],
     ["Peso corporal", "Dava para escolher perder, manter ou ganhar peso, mas não ver se estava funcionando.", "Registre o peso em Calorias → Dados: um gráfico com a tendência, seu ritmo das últimas 4 semanas ao lado da meta, e a meta de calorias segue o peso mais recente."],
     ["Comida com um toque", "Era preciso digitar cada refeição de novo, até o mesmo café da manhã de todo dia.", "O que você registra com frequência fica acima do botão: um toque e está registrado de novo. Primeiro vem o que você come neste horário, e digitar reduz a lista."],
+    ["Séries por músculo", "O app contava as séries por músculo só nos seus planos, não no que você treina de verdade.", "Histórico → Progresso mostra quantas séries cada músculo recebeu nos últimos 7 dias, ao lado das 10 por semana recomendadas para crescer."],
+    ["Progresso", "O gráfico começava em 0 e parecia plano, e era preciso deslizar os nomes.", "A linha usa toda a altura e cada exercício tem sua linha com um gráfico pequeno e a mudança desde o início. Toque em um para vê-lo grande."],
   ],
   news1_10_2: [
     "Mais rápido: as telas abrem mais rápido, principalmente em celulares antigos (Perfil e Loja abrem cerca de duas vezes mais rápido).",

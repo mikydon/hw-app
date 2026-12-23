@@ -899,6 +899,11 @@ const L = {
     diff_hard: "náročnější",
 
     howTo: "Jak na to",
+    mwT: "Série na sval",
+    mwI1: "Kolik sérií dostal každý sval za posledních 7 dní. Hlavní sval cviku dostane 1 sérii, pomocný ½. Pro růst svalů doporučují sportovní vědci (ACSM, 2026) asi {n} sérií týdně. I méně pomáhá: nejdůležitější je cvičit pravidelně.",
+    pcAll: "Všechny cviky ({n})",
+    pcLess: "Zobrazit méně",
+    tourMuscles: "Kolik sérií dostal každý sval za posledních 7 dní. Plný zelený proužek = dost na růst, prázdný ukáže, co vynecháváš.",
     tourWorkFig: "Postavička ukazuje cvik ve správném tempu. Ťukni na ni a uvidíš celý návod.",
     figPlay: "Ukázat pohyb",
     figStop: "Ukázat polohy",

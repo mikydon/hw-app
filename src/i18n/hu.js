@@ -899,6 +899,11 @@ const L = {
     diff_hard: "nehezebb",
 
     howTo: "Így csináld",
+    mwT: "Sorozat izmonként",
+    mwI1: "Hány sorozatot kapott az egyes izmok az elmúlt 7 napban. A gyakorlat fő izma 1, a segítő izom ½ sorozatot kap. Izomnövekedéshez a sporttudósok (ACSM, 2026) heti kb. {n} sorozatot ajánlanak. A kevesebb is segít: a rendszeresség a legfontosabb.",
+    pcAll: "Minden gyakorlat ({n})",
+    pcLess: "Kevesebb",
+    tourMuscles: "Hány sorozatot kaptak az izmaid az elmúlt 7 napban. A tele zöld csík = elég a növekedéshez, az üres megmutatja, mi maradt ki.",
     tourWorkFig: "A figura a helyes tempóban mutatja a gyakorlatot. Koppints rá a teljes leírásért.",
     figPlay: "Mutasd a mozgást",
     figStop: "Mutasd a helyzeteket",

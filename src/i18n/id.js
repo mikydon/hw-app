@@ -899,6 +899,11 @@ const L = {
     diff_hard: "lebih berat",
 
     howTo: "Cara melakukan",
+    mwT: "Set per otot",
+    mwI1: "Berapa set yang didapat setiap otot dalam 7 hari terakhir. Otot utama latihan mendapat 1 set, otot pembantu ½. Untuk pertumbuhan otot, ilmuwan olahraga (ACSM, 2026) menyarankan sekitar {n} set per minggu. Lebih sedikit pun membantu: yang terpenting adalah rutin berlatih.",
+    pcAll: "Semua latihan ({n})",
+    pcLess: "Tampilkan lebih sedikit",
+    tourMuscles: "Berapa set yang didapat setiap otot dalam 7 hari terakhir. Bar hijau penuh = cukup untuk tumbuh, yang kosong menunjukkan apa yang terlewat.",
     tourWorkFig: "Gambar ini menunjukkan gerakan dengan tempo yang benar. Ketuk untuk melihat panduan lengkap.",
     figPlay: "Lihat gerakan",
     figStop: "Lihat posisi",

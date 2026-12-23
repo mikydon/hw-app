@@ -899,6 +899,11 @@ const L = {
     diff_hard: "più difficile",
 
     howTo: "Come si fa",
+    mwT: "Serie per muscolo",
+    mwI1: "Quante serie ha ricevuto ogni muscolo negli ultimi 7 giorni. Il muscolo principale di un esercizio riceve 1 serie, uno che aiuta ½. Per la crescita muscolare gli scienziati dello sport (ACSM, 2026) consigliano circa {n} serie a settimana. Anche meno aiuta: la cosa più importante è la costanza.",
+    pcAll: "Tutti gli esercizi ({n})",
+    pcLess: "Mostra meno",
+    tourMuscles: "Quante serie ha ricevuto ogni muscolo negli ultimi 7 giorni. Barra verde piena = abbastanza per crescere, una vuota mostra cosa trascuri.",
     tourWorkFig: "La figura mostra l'esercizio al ritmo giusto. Toccala per la guida completa.",
     figPlay: "Mostra il movimento",
     figStop: "Mostra le posizioni",

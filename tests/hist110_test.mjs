@@ -86,6 +86,7 @@ const openHist = async p => { await p.click("[data-menu-btn]"); await p.click('[
   await p.click("[data-tour-next]");
   T.ok((await bubble()).includes("Tap Progress"), "guide: tap Progress (the tab's real name)");
   await p.click('[data-hist-tab="1"]', { force: true });
+  T.ok((await bubble()).includes("How many sets each muscle"), "1.11.0 guide: sets per muscle"); await p.click("[data-tour-next]");
   T.ok((await bubble()).includes("your best set in every workout"), "guide: the chart");
   await shot(p, "hist110_tour");
   await p.click("[data-tour-next]");

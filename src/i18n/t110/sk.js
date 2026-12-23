@@ -263,6 +263,8 @@ export default {
     ["Postavičky sa hýbu", "Cviky boli dva či tri nehybné obrázky, a to len v návode.", "Postavička cvičí v správnom tempe: v návode, priamo pri cvičení aj cez pauzu, kde ukáže ďalší cvik. Ťuknutím na ňu otvoríš celý návod."],
     ["Hmotnosť", "Dal sa nastaviť cieľ schudnúť, udržať či pribrať, ale nebolo vidno, či to funguje.", "Zapisuj si hmotnosť v Kalórie → Údaje: graf s trendom, tvoje tempo za posledné 4 týždne vedľa cieľa a cieľ kalórií sa riadi najnovšou hmotnosťou."],
     ["Jedlo jedným ťuknutím", "Každé jedlo bolo treba vypísať znova, aj tie isté raňajky každý deň.", "Jedlá, ktoré zapisuješ často, sú nad tlačidlom: ťukneš a je to zapísané znova. Prvé sú tie, čo jedávaš okolo tejto hodiny, a písaním zoznam zúžiš."],
+    ["Série na sval", "Série na sval sa počítali len pri vlastných plánoch, nie z toho, čo naozaj odcvičíš.", "História → Progres ukáže, koľko sérií dostal každý sval za posledných 7 dní, vedľa 10 za týždeň, ktoré sa odporúčajú na rast."],
+    ["Progres", "Graf začínal od 0, takže vyzeral plocho, a názvy cvikov bolo treba ťahať do strany.", "Čiara využíva celú výšku a každý cvik má svoj riadok s malou čiarou a zmenou od začiatku. Ťukni naň a uvidíš ho vo veľkom."],
   ],
   news1_10_2: [
     "Rýchlejšie: obrazovky sa otvárajú rýchlejšie, najviac na starších mobiloch (Profil a Obchod sa otvoria asi dvakrát rýchlejšie).",

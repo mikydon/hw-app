@@ -5785,51 +5785,61 @@ const MonthCalendarM = memo(MonthCalendar);
 const ProgressChartM = memo(props => <ProgressChart {...props} />);
 // Best set per workout of one exercise, the newest 30: a smooth line that draws itself, a tap picks a workout.
 const PC_MAX = 30;
+// 1.11.0: the line uses the whole height (it started at 0, so a year of progress looked flat); instead of a strip of
+// names to swipe, every exercise is a row with its own small line and change, and a tap opens it in the chart above.
+const PC_ROWS = 5;
+function pcData(history, max) {
+  const used = {}, pts = {};
+  history.forEach((e, i) => e.items.forEach(it => {
+    if (!EX[it.id]) return; used[it.id] = (used[it.id] || 0) + 1 + i / 1e4;
+    const v = itemTop(it); if (isFinite(v)) (pts[it.id] = pts[it.id] || []).push({ date: e.date, v: Math.round(v * 10) / 10 });
+  }));
+  return Object.keys(used).filter(id => pts[id]).sort((a, b) => used[b] - used[a]).map(id => ({ id, pts: pts[id].slice(-max) }));
+}
+// first → last point; weights are scores (kg × reps as one number), shown back as kg at 10 reps like the labels
+function pcDelta(id, pts) {
+  const raw = pts.length > 1 ? pts[pts.length - 1].v - pts[0].v : 0, wKg = isW(id) && EX[id].type !== "carry";
+  const d = Math.round((wKg ? raw / (1 + 10 / 30) : raw) * 10) / 10;
+  return { d, txt: d ? `${d > 0 ? "+" : "−"}${isW(id) ? `${fmtKg(Math.abs(d))} kg` : `${nf(Math.abs(d))}${EX[id].type === "time" ? " s" : ""}`}` : "" };
+}
+const pcVal = (id, v) => (isW(id) || rankAt(id) ? rankVal(id, v) : `${nf(v)}${EX[id].type === "time" ? " s" : ""}`);
+function Spark({ pts, on, w = 62, h = 24 }) {
+  const p = pts.slice(-12), vs = p.map(x => x.v), lo = Math.min(...vs), hi = Math.max(...vs), X = i => 3 + (i * (w - 6)) / Math.max(1, p.length - 1), Y = v => (hi === lo ? h / 2 : 3 + (h - 6) * (1 - (v - lo) / (hi - lo)));
+  return <svg width={w} height={h} aria-hidden="true" style={{ flexShrink: 0, display: "block" }}>{p.length > 1 && <polyline points={p.map((x, i) => `${X(i)},${Y(x.v)}`).join(" ")} fill="none" stroke={on ? C.sky : C.dim} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}<circle cx={X(p.length - 1)} cy={Y(vs[vs.length - 1])} r="2.8" fill={on ? C.sky : C.dim} /></svg>;
+}
 function ProgressChart({ history, h0, max = PC_MAX }) {
-  const used = {};
-  history.forEach((e, i) => e.items.forEach(it => { if (EX[it.id]) used[it.id] = (used[it.id] || 0) + 1 + i / 1e4; }));
-  const withData = Object.keys(used).sort((a, b) => used[b] - used[a]);
-  const [selId, setSelId] = useState(null);
-  const sel = selId && used[selId] ? selId : withData[0];
-  const [tip, setTip] = useState(null);
-  const ref = useRef(null), w = useWidth(ref) || 300, h = h0 || 168, padT = 34, padB = 22, padL = 6, padR = 10;
-  if (!withData.length) return null;
-  const pts = history.map(e => {
-    const it = e.items.find(x => x.id === sel);
-    if (!it) return null;
-    const v = itemTop(it);
-    return isFinite(v) ? { date: e.date, v: Math.round(v * 10) / 10 } : null;
-  }).filter(Boolean).slice(-max);
-  const vals = pts.map(p => p.v), at = rankAt(sel) || [];
-  const best = Math.max(...vals, 0), nextAt = at.find(v => v > best), ri = nextAt ? at.indexOf(nextAt) + 1 : -1;
-  const top = Math.max(5, best * 1.12, nextAt && nextAt <= best * 1.6 ? nextAt * 1.06 : 0);
+  const data = useMemo(() => pcData(history, max), [history, max, LANG]);
+  const [selId, setSelId] = useState(null), [tip, setTip] = useState(null), [all, setAll] = useState(false);
+  const ref = useRef(null), w = useWidth(ref) || 300, h = h0 || 176, padT = 34, padB = 22, padL = 6, padR = 34;
+  if (!data.length) return null;
+  const cs = data.find(x => x.id === selId) || data[0], sel = cs.id, pts = cs.pts;
+  const vals = pts.map(p => p.v), at = rankAt(sel) || [], best = Math.max(...vals), low = Math.min(...vals);
+  const nextAt = at.find(v => v > best), ri = nextAt ? at.indexOf(nextAt) + 1 : -1;
+  const showNext = ri > 0 && nextAt - low <= Math.max((best - low) * 2.2, best * 0.4), top0 = showNext ? nextAt : best;
+  const m = Math.max((top0 - low) * 0.12, best * 0.04, 0.5), hi = top0 + m, lo = Math.max(0, low - m);
   const step = pts.length > 1 ? (w - padL - padR) / (pts.length - 1) : 0;
-  const X = i => (pts.length === 1 ? w / 2 : padL + i * step), Y = v => padT + (h - padT - padB) * (1 - v / top);
+  const X = i => (pts.length === 1 ? (w - padR) / 2 : padL + i * step), Y = v => padT + (h - padT - padB) * (1 - (v - lo) / (hi - lo));
   const xy = pts.map((p, i) => [X(i), Y(p.v)]);
   const line = xy.reduce((d, [x, y], i) => (i ? `${d} C${xy[i - 1][0] + step / 2},${xy[i - 1][1]} ${x - step / 2},${y} ${x},${y}` : `M${x},${y}`), "");
   const area = pts.length > 1 ? `${line} L${X(pts.length - 1)},${h - padB} L${X(0)},${h - padB} Z` : "";
-  const unit = EX[sel].type === "time" ? " s" : "";
   const cur = tip !== null && tip < pts.length ? tip : pts.length - 1, cp = pts[cur];
   const lx = Math.max(54, Math.min(w - 54, X(cur)));
   const labels = pts.length < 3 ? pts.map((_, i) => i) : [0, Math.floor((pts.length - 1) / 2), pts.length - 1];
-  // first → last point; weights are scores (kg × reps as one number), shown back as kg at 10 reps like the labels
-  const dRaw = pts.length > 1 ? pts[pts.length - 1].v - pts[0].v : 0, wKg = isW(sel) && EX[sel].type !== "carry";
-  const delta = Math.round((wKg ? dRaw / (1 + 10 / 30) : dRaw) * 10) / 10, dTxt = isW(sel) ? `${fmtKg(Math.abs(delta))} kg` : `${nf(Math.abs(delta))}${unit}`;
+  // round numbers on the side (weights are scores: shown as kg at 10 reps)
+  const f = isW(sel) && EX[sel].type !== "carry" ? 1 + 10 / 30 : 1, gs = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500].find(x => (hi - lo) / f / x <= 4) || 1000, grid = [];
+  for (let v = Math.ceil(lo / f / gs) * gs; v * f <= hi; v += gs) grid.push(v);
+  const dl = pcDelta(sel, pts), rows = all ? data : data.slice(0, PC_ROWS);
   return (
-    <StatCard data="progress" title={<>{T("progress")}{isW(sel) && <InfoQ id="strength" title={T("wScoreT")} text={T("wScoreD")} />}</>} meta={delta ? <span data-pc-delta style={{ color: delta > 0 ? C.mint : C.dim, fontWeight: 800 }}>{delta > 0 ? "+" : "−"}{dTxt}</span> : null}>
-      <div data-progress style={{ display: "flex", gap: 6, overflowX: "auto", margin: "0 -15px 10px", padding: "0 16px 2px", scrollbarWidth: "none" }}>
-        {withData.map(id => (
-          <button key={id} data-pc-ex={id} aria-pressed={sel === id} onClick={() => { sfxTap(); setSelId(id); setTip(null); }} style={{ ...btnBase, flexShrink: 0, padding: "8px 12px", fontSize: 13, borderRadius: 999, whiteSpace: "nowrap", ...(sel === id ? { background: C.chalk, color: C.ink } : { ...SUNK(), color: C.dim }), transition: `background ${MO.t1}, color ${MO.t1}` }}>{EX[id].name}</button>
-        ))}
-      </div>
+    <StatCard data="progress" title={<>{T("progress")}{isW(sel) && <InfoQ id="strength" title={T("wScoreT")} text={T("wScoreD")} />}</>} meta={dl.d ? <span data-pc-delta style={{ color: dl.d > 0 ? C.mint : C.dim, fontWeight: 800 }}>{dl.txt}</span> : null}>
+      <div data-pc-name style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, lineHeight: 1.05, color: C.chalk, marginBottom: 8 }}>{EX[sel].name}</div>
       <div ref={ref} style={{ position: "relative" }}>
         <svg data-pc-chart={sel} width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={T("chartTitle", { name: EX[sel].name })} style={{ display: "block", overflow: "visible", touchAction: "pan-y" }}
           onPointerDown={e => { if (pts.length < 2) return; const r = e.currentTarget.getBoundingClientRect(); const i = Math.max(0, Math.min(pts.length - 1, Math.round((e.clientX - r.left - padL) / step))); if (i !== cur) { sfxTap(); setTip(i); } }}>
           <defs><linearGradient id="pcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={C.sky} stopOpacity=".24" /><stop offset=".9" stopColor={C.sky} stopOpacity="0" /></linearGradient></defs>
-          <line x1={0} x2={w} y1={h - padB} y2={h - padB} stroke={C.line} strokeWidth="1" />
-          {ri > 0 && nextAt <= top && <g data-pc-next>
-            <line x1={0} x2={w} y1={Y(nextAt)} y2={Y(nextAt)} stroke={RANKS[ri].color} strokeWidth="1.25" strokeDasharray="3 5" opacity=".9" />
-            <text x={w} y={Y(nextAt) - 5} textAnchor="end" fontSize="10.5" fontWeight="700" fill={RANKS[ri].color} style={{ fontFamily: BODY }}>{RANKS[ri].name} {rankVal(sel, nextAt)}</text>
+          {grid.map(v => <g key={v}><line x1={0} x2={w - padR + 6} y1={Y(v * f)} y2={Y(v * f)} stroke={C.line} strokeWidth="1" opacity=".8" /><text x={w} y={Y(v * f) + 3.5} textAnchor="end" fontSize="10.5" fontWeight="600" fill={C.dim} style={{ fontFamily: BODY }}>{nf(v)}</text></g>)}
+          {showNext && <g data-pc-next>
+            <line x1={0} x2={w - padR + 6} y1={Y(nextAt)} y2={Y(nextAt)} stroke={RANKS[ri].color} strokeWidth="1.25" strokeDasharray="3 5" opacity=".9" />
+            <text x={2} y={Y(nextAt) - 5} fontSize="10.5" fontWeight="700" fill={RANKS[ri].color} stroke={C.panel} strokeWidth="3" paintOrder="stroke" style={{ fontFamily: BODY }}>{RANKS[ri].name} {rankVal(sel, nextAt)}</text>
           </g>}
           {area && <path key={"a" + sel} className="stFade" d={area} fill="url(#pcg)" />}
           {pts.length > 1 && <path key={"l" + sel} className="stDraw" d={line} pathLength="1" fill="none" stroke={C.sky} strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" />}
@@ -5838,11 +5848,48 @@ function ProgressChart({ history, h0, max = PC_MAX }) {
           <circle cx={X(cur)} cy={Y(cp.v)} r="5" fill={C.sky} stroke={C.panel} strokeWidth="2.5" />
           {labels.map((i, n) => <text key={i} x={X(i)} y={h - 5} textAnchor={pts.length === 1 ? "middle" : n === 0 ? "start" : n === labels.length - 1 ? "end" : "middle"} fontSize="10" fontWeight="600" fill={C.dim} style={{ fontFamily: BODY }}>{fmtShortDM(parseKey(pts[i].date))}</text>)}
         </svg>
-        <div data-pc-val aria-live="polite" style={{ position: "absolute", top: 0, left: lx, transform: "translateX(-50%)", padding: "4px 10px", borderRadius: 8, background: C.panelHi, border: `1px solid ${C.line}`, fontSize: 12, fontWeight: 800, color: C.chalk, whiteSpace: "nowrap", pointerEvents: "none", transition: `left ${MO.t1} ${MO.ease}` }}>{isW(sel) || rankAt(sel) ? rankVal(sel, cp.v) : `${nf(cp.v)}${unit}`}<span style={{ color: C.dim, fontWeight: 600 }}> · {fmtShortDM(parseKey(cp.date))}</span></div>
+        <div data-pc-val aria-live="polite" style={{ position: "absolute", top: 0, left: lx, transform: "translateX(-50%)", padding: "4px 10px", borderRadius: 8, background: C.panelHi, border: `1px solid ${C.line}`, fontSize: 12, fontWeight: 800, color: C.chalk, whiteSpace: "nowrap", pointerEvents: "none", transition: `left ${MO.t1} ${MO.ease}` }}>{pcVal(sel, cp.v)}<span style={{ color: C.dim, fontWeight: 600 }}> · {fmtShortDM(parseKey(cp.date))}</span></div>
+      </div>
+      {data.length > 1 && <div data-progress role="radiogroup" aria-label={T("progress")} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 260px), 1fr))", gap: 4, margin: "12px -8px 0" }}>
+        {rows.map(x => { const on = x.id === sel, d = pcDelta(x.id, x.pts); return (
+          <button key={x.id} type="button" role="radio" aria-checked={on} aria-pressed={on} data-pc-ex={x.id} onClick={() => { sfxTap(); setSelId(x.id); setTip(null); }}
+            style={{ ...btnBase, display: "flex", alignItems: "center", gap: 10, minHeight: 50, padding: "6px 8px", borderRadius: 12, textAlign: "left", background: on ? `${C.sky}1c` : "transparent", color: C.chalk, transition: `background ${MO.t1}` }}>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: "block", fontSize: 14, fontWeight: on ? 800 : 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{EX[x.id].name}</span>
+              <span style={{ display: "block", fontSize: 12, fontWeight: 600, color: C.dim, marginTop: 1 }}>{pcVal(x.id, x.pts[x.pts.length - 1].v)}</span>
+            </span>
+            <Spark pts={x.pts} on={on} />
+            <span style={{ width: 52, textAlign: "right", fontSize: 13, fontWeight: 800, fontVariantNumeric: "tabular-nums", color: d.d > 0 ? C.mint : C.dim, whiteSpace: "nowrap" }}>{d.txt || "="}</span>
+          </button>); })}
+      </div>}
+      {data.length > PC_ROWS && <button type="button" data-pc-all aria-expanded={all} onClick={() => { sfxTap(); setAll(!all); }} style={{ ...btnBase, width: "100%", marginTop: 4, padding: "11px 8px 7px", background: "transparent", color: C.sky, fontSize: 14, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}>{all ? T("pcLess") : T("pcAll", { n: data.length })}<Chevron open={all} size={16} /></button>}
+    </StatCard>
+  );
+}
+// Sets per muscle in the last 7 days (1.11.0): the same count as the tips for own plans (main muscle 1 set, helping ½),
+// but from workouts that really happened. The bar is full at 10 sets, the week's volume ACSM (2026) names for growth.
+function MuscleWeek({ history }) {
+  const today = dateKey(), from = dateKey(new Date(parseKey(today).getTime() - 6 * 86400000 + 43200000));
+  const cov = useMemo(() => PLN.coverage(history.filter(e => e.date >= from && e.date <= today).map(e => e.items.map(it => ({ id: it.id, sets: (it.res || []).filter(v => numVal(v) > 0).length })).filter(x => x.sets)), LIB), [history, from]);
+  if (!history.length) return null;
+  const G = PLN.WEEK_SETS, half = v => `${Math.floor(v) || (v ? "" : 0)}${v % 1 ? "½" : ""}`;
+  return (
+    <StatCard data="muscles" title={<>{T("mwT")}<InfoQ id="musclesets" title={T("mwT")} text={[T("mwI1", { n: G })]} /></>} meta={T("sec7d")}>
+      <div data-muscle-week style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
+        {PLN.FAMILIES.map(k => { const n = cov[k].sets, full = n >= G, col = full ? C.mint : n ? C.signal : C.dim; return (
+          <div key={k} data-mw={k} data-sets={n} aria-label={`${T("fam_" + k)}: ${half(n)} / ${G}`} style={{ borderRadius: 12, padding: "9px 10px 10px", background: SOFT(), minWidth: 0, display: "flex", flexDirection: "column" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 4 }}>
+              <BodyIco spec={BD.FAMILY_ICON[k]} size={28} hi={col} />
+              <span style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 900, lineHeight: 1, color: n ? C.chalk : C.dim }}>{half(n)}</span>
+            </div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: n ? C.chalk : C.dim, margin: "6px 0 auto", lineHeight: 1.2, overflowWrap: "anywhere", hyphens: "auto" }}>{T("fam_" + k)}</div>
+            <div aria-hidden="true" style={{ height: 5, borderRadius: 9, background: `${C.chalk}1c`, marginTop: 6, overflow: "hidden" }}><div style={{ height: "100%", width: `${Math.min(100, (n / G) * 100)}%`, borderRadius: 9, background: col, transition: `width ${MO.fill} ${MO.ease}` }} /></div>
+          </div>); })}
       </div>
     </StatCard>
   );
 }
+const MuscleWeekM = memo(MuscleWeek);
 
 // ─── HISTORY: EDIT / ADD A WORKOUT ──────────────────────────────────────────
 // Values are edited as text so a box can be empty ("didn't do that round").
@@ -6139,14 +6186,14 @@ function HistoryTab({ history, profile = {}, onDelete, onSaveEntry, editDate, on
           <div ref={statsRef} data-stat-grid style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginBottom: 10 }}>
             {tiles.map(([l, v, ic, ico]) => <StatTile key={l} label={l} icon={ic} icoCol={ico} value={<CountUp n={v} />} compact />)}
           </div>
-          {pg.wide ? <div data-hist-list-box style={{ maxHeight: listH || undefined, overflowY: "auto", borderRadius: 20, scrollbarWidth: "thin" }}>{workoutList}</div> : pg.show(1) && <ProgressChartM history={history} />}
+          {pg.wide ? <div data-hist-list-box style={{ maxHeight: listH || undefined, overflowY: "auto", borderRadius: 20, scrollbarWidth: "thin" }}>{workoutList}</div> : pg.show(1) && <><MuscleWeekM history={history} /><ProgressChartM history={history} /></>}
           {history.length === 0 && <div style={{ ...card, ...tileR(), padding: "14px 16px", color: C.dim, fontSize: 14, lineHeight: 1.45 }}>{T("noHistory")}</div>}
         </div>
       </div>
       {/* 1.10.0 (Michael, Nov 14: "make the chart longer, it has an advantage"): on a wide screen the month's workouts
           sit next to the calendar and the progress chart runs across the whole width under both, taller and with twice
           as many points */}
-      {pg.wide && <div data-hist-wide-chart style={{ padding: "0 18px" }}><ProgressChartM history={history} h0={260} max={PC_MAX * 2} /></div>}
+      {pg.wide && <div data-hist-wide-chart style={{ padding: "0 18px" }}><MuscleWeekM history={history} /><ProgressChartM history={history} h0={260} max={PC_MAX * 2} /></div>}
     </div>
   );
 }
@@ -12761,6 +12808,7 @@ function tourSteps(ch, x) {
     s("[data-workout-row]", 2, { opt: true }),
     // 1.10.0: the Progress page (chart per exercise, all-time numbers)
     s('[data-hist-tab="1"]', 3, { tap: true, opt: true, wait: 400, t: fmt(L.tour.c6[6] || "", { t: T("progress") }) }),
+    s('[data-st-card="muscles"]', 3, { opt: true, wait: 800, t: T("tourMuscles") }), // 1.11.0
     s('[data-st-card="progress"]', 3, { opt: true, wait: 800, t: T("tourHsProg") }),
     { done: true, t: X[3], prep: async () => { await tourTab("hist", 0); } },
   ];
@@ -14799,8 +14847,8 @@ function AppMain() {
     const t = setTimeout(() => setTourAsk(true), 900);
     return () => clearTimeout(t);
   }, [tourAskDue, tourAsk, tourRun, newsOpen, onboard, profLoaded, session, sessionOpen]);
-  // 1.11.0: 3 = Workout (the moving figure), 6 = Calories (body weight)
-  const TOUR_111 = [3, 6];
+  // 1.11.0: 3 = Workout (the moving figure), 5 = History (sets per muscle, exercise list), 6 = Calories (body weight)
+  const TOUR_111 = [3, 5, 6];
   // One-time marks: a chapter whose screen changed shows once more to people who already saw it (on their next visit
   // to that screen): 10 = Workout plans (1.9.3), 5 = History and 9 = Shop (1.10.0). One effect, so the marks never race.
   useEffect(() => {

@@ -19,6 +19,8 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 | Figures that move | two or three still pictures of an exercise, only in the how-to | the figure moves in the exercise's real tempo (3 s down, 1 s hold, 1 s up): in the how-to, on the workout screen and during a rest for the next exercise; a tap opens the how-to, a button there shows the still positions; it stands still when the phone is set to fewer animations |
 | Body weight | you could set a goal to lose, keep or gain weight, but there was no way to see whether it works | log your weight in Calories → Details: a chart with every weigh-in and the trend line (30 days, 90 days, 1 year), your pace over the last 4 weeks next to your goal; the calorie target follows the newest weight; entries sync between your devices and are in backups; weights from Health Connect are in the chart too, but stay on the phone |
 | Food in one tap | every meal had to be typed again, even the same breakfast every day | the food you log often stands above the Add button, one tap logs it again with the same calories; what you eat around this time of day comes first; typing a name narrows the list |
+| Sets per muscle | sets per muscle were counted only for plans you make, not for what you really trained | History → Progress shows how many sets each of 9 muscle groups got in the last 7 days (main muscle 1, helping ½) next to the about 10 a week the ACSM (2026) recommends for growth |
+| Progress | the chart started at 0, so it looked flat, and the exercises were a strip of names to swipe | the line uses the whole height with round numbers on the side; every exercise is a row with a small line, the newest result and the change; a tap opens it big |
 
 ## 1.10.2 (2026-12-23)
 

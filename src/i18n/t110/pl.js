@@ -263,6 +263,8 @@ export default {
     ["Postacie się ruszają", "Ćwiczenia były pokazane na dwóch lub trzech nieruchomych obrazkach, tylko w opisie.", "Postać ćwiczy we właściwym tempie: w opisie, na ekranie treningu i podczas przerwy, gdzie pokazuje następne ćwiczenie. Stuknij ją, by otworzyć cały opis."],
     ["Waga", "Można było ustawić cel: schudnąć, utrzymać lub przytyć, ale nie było widać, czy to działa.", "Zapisuj wagę w Kalorie → Dane: wykres z trendem, tempo z ostatnich 4 tygodni obok celu, a cel kalorii podąża za najnowszą wagą."],
     ["Jedzenie jednym stuknięciem", "Każdy posiłek trzeba było wpisywać od nowa, nawet to samo śniadanie co dzień.", "Często zapisywane jedzenie jest nad przyciskiem: jedno stuknięcie i gotowe. Najpierw to, co jesz o tej porze, a pisanie zawęża listę."],
+    ["Serie na mięsień", "Serie na mięsień liczyły się tylko w twoich planach, a nie z tego, co naprawdę ćwiczysz.", "Historia → Postępy pokazuje, ile serii dostał każdy mięsień w ostatnich 7 dniach, obok 10 tygodniowo zalecanych dla wzrostu."],
+    ["Postępy", "Wykres zaczynał się od 0, więc wyglądał płasko, a nazwy trzeba było przesuwać w bok.", "Linia wykorzystuje całą wysokość, a każde ćwiczenie ma swój wiersz z małą linią i zmianą od początku. Stuknij, by zobaczyć je w dużym formacie."],
   ],
   news1_10_2: [
     "Szybciej: ekrany otwierają się szybciej, najbardziej na starszych telefonach (Profil i Sklep otwierają się około dwa razy szybciej).",

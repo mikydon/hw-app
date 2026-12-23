@@ -1276,6 +1276,11 @@ const en = {
     diff_hard: "harder",
 
     howTo: "How to",
+    mwT: "Sets per muscle",
+    mwI1: "How many sets each muscle got in the last 7 days. The muscle an exercise mainly trains gets 1 set, a helping one ½. For muscle growth, sports scientists (ACSM, 2026) recommend about {n} sets a week. Fewer still helps: what matters most is to keep training.",
+    pcAll: "All exercises ({n})",
+    pcLess: "Show fewer",
+    tourMuscles: "How many sets each muscle got in the last 7 days. A full green bar = enough for growth, an empty one shows what you left out.",
     tourWorkFig: "The figure shows the exercise in its real tempo. Tap it for the full how-to.",
     figPlay: "Show the movement",
     figStop: "Show the positions",
@@ -2000,6 +2005,8 @@ const en = {
     ["Figures that move", "Exercises were shown as two or three still pictures, only in the how-to.", "The figure moves in the exercise's real tempo: in the how-to, right on the workout screen and during a rest for the next exercise. Tap it for the full how-to."],
     ["Body weight", "You could set a goal to lose, keep or gain weight, but not see whether it works.", "Log your weight in Calories → Details: a chart with the trend, your pace over the last 4 weeks next to your goal, and the calorie target follows your newest weight."],
     ["Food in one tap", "Every meal had to be typed again, even the same breakfast every day.", "The food you log often is above the button: one tap logs it again. What you eat around this time of day comes first, and typing narrows the list."],
+    ["Sets per muscle", "The app counted sets per muscle only for plans you make, not for what you really trained.", "History → Progress shows how many sets each muscle got in the last 7 days, next to the 10 a week recommended for growth."],
+    ["Progress", "A chart that started at 0, so it looked flat, and names to swipe sideways.", "The line uses the whole height, and every exercise is a row with its own small line and change since the start. Tap one to see it big."],
   ],
   news1_10_2: [
     "Faster: screens open faster, most of all on older phones (Profile and Shop open about twice as fast).",
