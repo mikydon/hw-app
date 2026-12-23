@@ -9,7 +9,7 @@ const history = days.map((d, i) => entry(d, "ABC"[i % 3], it, { dur: 1200 }));
   const h = await start({ clock: new Date(2026, 11, 20, 10).getTime(), viewport: { width: 380, height: 820 }, seed: { history, profile: { name: "Michael" } } });
   const p = h.page;
   await p.waitForTimeout(1000);
-  T.eq(await p.getAttribute("[data-notice]", "data-notice"), "year", "Dec 20: the year card");
+  await p.click("[data-bell]"); await p.waitForTimeout(600); T.ok((await p.getAttribute("[data-inbox]", "data-inbox")).split(" ").includes("year"), "Dec 20: the year card (1.10.2: behind the bell)");
   T.eq(await p.getAttribute("[data-year]", "data-year"), "2026", "for 2026");
   const st = await p.textContent("[data-year-stats]");
   T.ok(st.startsWith("7") && st.endsWith("4") && st.includes("2"), "7 workouts (not last year's), 2 h, longest streak 4: " + st);
@@ -30,7 +30,7 @@ const history = days.map((d, i) => entry(d, "ABC"[i % 3], it, { dur: 1200 }));
 }
 {
   const h = await start({ clock: new Date(2027, 0, 5, 10).getTime(), viewport: { width: 380, height: 820 }, seed: { history, profile: { name: "Michael" } } });
-  await h.page.waitForTimeout(1000);
+  await h.page.waitForTimeout(1000); await h.page.click("[data-bell]"); await h.page.waitForTimeout(600);
   T.eq(await h.page.getAttribute("[data-year]", "data-year"), "2026", "Jan 5: still last year's card");
   await h.close();
 }

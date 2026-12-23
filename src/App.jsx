@@ -18,7 +18,7 @@ import * as GM from "./game/engine.js";
 import { fairStats } from "./fair.js";
 import EN from "./i18n/en.js";
 import * as EC from "./economy.js";
-import { L, LANG, t as T, tp as TP, fmt, setLang, detectLang, LANGS, fmtLong, fmtShortDM, fmtMonthYear, fmtWith, weekdaysShort, capFirst } from "./i18n/index.js";
+import { L, LANG, t as T, tp as TP, fmt, setLang, detectLang, LANGS, fmtLong, fmtShortDM, fmtMonthYear, fmtWith, weekdaysShort, capFirst, locale } from "./i18n/index.js";
 
 // ─── DESIGN TOKENS ──────────────────────────────────────────────────────────
 // Scoreboard look: deep navy, chalk-white type, one signal yellow for "do this
@@ -28,6 +28,7 @@ const C = {
   ink: "#0e1b36",
   panel: "#16284d",
   panelHi: "#1f3765",
+  over: "#1b315d",
   line: "#2c4679",
   chalk: "#eef2ff",
   dim: "#93a3c9",
@@ -36,6 +37,16 @@ const C = {
   mint: "#5fe3a1",
   sky: "#7cc4ff",
 };
+// 1.10.2 (Michael, Dec 21, 23:44, design video: "everything is on top of each other, you can't see what is in front"):
+// elevation. In dark mode what is in front is lighter AND casts a shadow: screen (C.ink) < cards (C.panel, ELEV.card)
+// < floating bars, the drawer and the inbox (ELEV.float) < sheets and pop-ups (C.over, lighter than cards, ELEV.pop).
+// Shadow colours come from CSS vars (--shc shadow, --hl top highlight) so the light mode's inversion keeps them right.
+const ELEV = {
+  card: "inset 0 1px 0 rgba(var(--hl),.045), 0 1px 2px rgba(var(--shc),.28), 0 8px 22px -10px rgba(var(--shc),.5)",
+  float: "inset 0 1px 0 rgba(var(--hl),.07), 0 4px 12px rgba(var(--shc),.35), 0 22px 50px -12px rgba(var(--shc),.65)",
+  pop: "inset 0 1px 0 rgba(var(--hl),.09), 0 -2px 10px rgba(var(--shc),.25), 0 -18px 50px rgba(var(--shc),.5)",
+};
+const RAISE = "rgba(255,255,255,.05)"; // a box on a lighter (front) surface: lighter still, on every theme
 // Dark themes share the accent colours; only the surfaces change, so contrast stays the same.
 const THEMES = {
   navy:   {   ink: "#0e1b36", panel: "#16284d", panelHi: "#1f3765", line: "#2c4679", chalk: "#eef2ff", dim: "#93a3c9", edge: "#0f2147" },
@@ -676,35 +687,12 @@ const myDays = (history, profile) => [...new Set([...history.map(e => e.date), .
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 // Random index 0..n-1 that differs from `not` (when there is a choice).
 function pickOther(n, not) { if (n <= 1) return 0; let i = Math.floor(Math.random() * n); if (i === not) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n; return i; }
-// Daily line on the Train tab. Right after a workout (today or yesterday) it is a rest day, so the
-// line comes from `restDay` and never says "go train". Otherwise it comes from `quotes`.
-function dayKind(history, today) {
-  const last = history[history.length - 1];
-  return last && daysBetween(last.date, today) <= 1 ? "rest" : "train";
-}
-const dailyPool = kind => (kind === "rest" ? L.restDay : L.quotes);
-// Picks today's line (random, but none shown in the last 3 days) and the texts of the "done today"
+// Picks the texts of the "done today"
 // card (new ones for every workout). Returns the same object when nothing needs to change.
 function uiForToday(ui, history, today, profile) {
   let n = ui;
-  // Helper hint (every other day): picked once per day and marked as seen right away.
-  const dayNo = Math.round(parseKey(today).getTime() / 86400000);
-  if (dayNo % 2 === 0 && history.length > 0 && !(ui.hint && ui.hint.date === today)) {
-    const avail = HINTS.filter(h => !(h.k === "birthday" && profile && profile.birth && profile.birth.m));
-    const seen0 = ui.hintsSeen || [];
-    const seen = avail.every(h => seen0.includes(h.k)) ? [] : seen0;
-    const h = avail.find(x => !seen.includes(x.k)) || avail[0];
-    if (h) n = { ...n, hint: { date: today, k: h.k }, hintsSeen: [...seen, h.k] };
-  }
-  const kind = dayKind(history, today);
-  if (!(ui.daily && ui.daily.date === today && ui.daily.kind === kind)) {
-    const recent = (ui.recent || []).filter(r => { const d = daysBetween(r.date, today); return d >= 0 && d <= 3; });
-    const blocked = new Set(recent.filter(r => r.kind === kind).map(r => r.i));
-    const all = dailyPool(kind).map((_, i) => i);
-    const free = all.filter(i => !blocked.has(i));
-    const i = pick(free.length ? free : all);
-    n = { ...n, daily: { date: today, kind, i }, recent: [...recent, { date: today, kind, i }] };
-  }
+  // 1.10.2 (Michael, Dec 21, 2026: "the tips and the motivation on top make Home jump"): no helper hints and no daily
+  // line on Home any more; the lines (quotes) show on the rest screen during a workout instead.
   const last = history[history.length - 1];
   if (last && last.date === today) {
     const ts = entryTs(last);
@@ -1204,7 +1192,7 @@ function FigStills({ id }) {
               </>
             )}
           </svg>
-          <div style={{ fontSize: 12, fontWeight: 600, color: p.bad ? "#ff8a80" : C.dim, marginTop: 4, lineHeight: 1.3 }}>{poses.length > 1 ? `${i + 1}. ` : ""}{p.label}</div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: p.bad ? "#ff8a80" : C.dim, marginTop: 4, lineHeight: 1.3 }}>{poses.length > 1 ? `${i + 1}. ` : ""}{p.label}</div>
         </div>
       ))}
       </div>
@@ -1383,6 +1371,11 @@ function setLightMode(on) {
     if (m && on) m.setAttribute("content", "#ffffff");
   } catch (_) {}
 }
+function mixHex(a, b, k) {
+  const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
+  const A = h(a), B = h(b);
+  return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, "0")).join("");
+}
 function applyTheme(id, accent) {
   const t = THEMES[id] || THEMES.black;
   Object.keys(t).forEach(k => { if (k !== "edge") C[k] = t[k]; });
@@ -1398,6 +1391,8 @@ function applyTheme(id, accent) {
     if (!a.mint) { C.mint = "#089c4a"; EDGE[C.mint] = "#2fc070"; }
     if (!a.kc) KC_LOG = "#844200";
   }
+  // 1.10.2: sheets/pop-ups are lighter than cards (front = lighter); in light mode (inverted) they stay the card colour
+  C.over = LIGHT ? t.panel : mixHex(t.panel, t.panelHi, 0.6);
   EDGE[C.panelHi] = t.edge;
   EDGE[C.chalk] = "#8e9cc2";
   try {
@@ -1409,7 +1404,7 @@ function applyTheme(id, accent) {
   ghostBtn = { ...btnBase, background: "transparent", color: C.dim, border: `1.5px solid ${C.line}`, padding: "10px 14px", fontSize: 13 };
   // 1.4.0: section labels look the same everywhere (small capitals, like the titles inside the Home boxes).
   sectionTitle = { fontFamily: BODY, fontSize: 11, fontWeight: 800, letterSpacing: 0.9, textTransform: "uppercase", color: C.dim, margin: "22px 4px 8px" };
-  card = { background: C.panel, border: `1px solid ${C.line}`, borderRadius: 18 };
+  card = { background: C.panel, border: `1px solid ${C.line}`, borderRadius: 18, boxShadow: ELEV.card };
 }
 // Copies the current language's texts into the data objects (like applyTheme does for colours).
 function applyLang(code) {
@@ -1510,10 +1505,10 @@ function Sheet({ title, onClose, children, short, sysEmo }) {
   return createPortal(
     <div ref={wrap} className="sheetWrap" onClick={close} style={{ position: "fixed", inset: 0, zIndex: 100, display: "flex", alignItems: "flex-end", justifyContent: "center", padding: "calc(12px + var(--sat)) 12px calc(12px + var(--sab))" }}>
       <div className="sheetDim" aria-hidden="true" style={{ position: "absolute", inset: 0, background: LOOK === "liquid" ? "rgba(5,10,24,0.66)" : "rgba(5,10,24,0.82)" }} />
-      <div onClick={e => e.stopPropagation()} className="sheetBox" style={{ position: "relative", ...(short ? { maxHeight: "70dvh" } : {}), background: C.panel, borderRadius: 20, padding: "22px 20px 26px", width: "100%", maxWidth: 460, border: `1px solid ${C.line}`, overflowY: "auto", overscrollBehavior: "contain", fontFamily: BODY, ...(LOOK === "liquid" ? { background: `${C.panel}f2`, border: "1px solid rgba(255,255,255,.16)", borderRadius: 24, boxShadow: "inset 0 1px 0 rgba(255,255,255,.14), 0 20px 50px rgba(0,0,0,.4)" } : {}) }}>
+      <div onClick={e => e.stopPropagation()} className="sheetBox" style={{ position: "relative", ...(short ? { maxHeight: "70dvh" } : {}), background: C.over, boxShadow: ELEV.pop, borderRadius: 20, padding: "22px 20px 26px", width: "100%", maxWidth: 460, border: `1px solid ${C.line}`, overflowY: "auto", overscrollBehavior: "contain", fontFamily: BODY, ...(LOOK === "liquid" ? { background: `${C.panel}f2`, border: "1px solid rgba(255,255,255,.16)", borderRadius: 24, boxShadow: "inset 0 1px 0 rgba(255,255,255,.14), 0 20px 50px rgba(0,0,0,.4)" } : {}) }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 14 }}>
-          <div style={{ fontFamily: DISPLAY, fontSize: 30, fontWeight: 800, lineHeight: 1, color: C.chalk }}>{title}</div>
-          <button onClick={close} aria-label={T("close")} style={{ ...btnBase, background: C.panelHi, color: C.dim, padding: "8px 12px", fontSize: 14 }}>✕</button>
+          <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 800, lineHeight: 1, color: C.chalk }}>{title}</div>
+          <button onClick={close} aria-label={T("close")} style={{ ...btnBase, background: C.panelHi, color: C.dim, padding: "8px 12px", fontSize: 15 }}>✕</button>
         </div>
         <div className={sysEmo ? "sysEmo" : undefined} style={{ fontSize: 15, color: `${C.chalk}d9`, lineHeight: 1.65 }}>{children}</div>
       </div>
@@ -1563,11 +1558,47 @@ let tryPlanGlobal = null;
 let openProfileGlobal = null; // 1.10.0 (idea 5): someone's profile from the Library (Friends screen page)
 let openPlanGlobal = null; // 1.10.0: History → the plan a workout came from // 1.10.0 (idea 7): a trial workout of someone's plan, nothing saved to My plans // 1.10.0: open My plans and flash one plan (after saving a copy)
 function InfoQ({ title, text, id, style }) {
-  const go = e => { e.stopPropagation(); e.preventDefault(); sfxTap(); if (openInfoGlobal) openInfoGlobal({ title, text }); };
+  const go = e => { e.stopPropagation(); e.preventDefault(); sfxTap(); if (openInfoGlobal) openInfoGlobal({ title, text, at: e.currentTarget }); };
   return (
-    <span role="button" tabIndex={0} data-info={id || ""} className="exq" aria-label={`${T("infoMore")}: ${title}`} onClick={go} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") go(e); }}
-      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", color: C.dim, marginLeft: 6, verticalAlign: "middle", position: "relative", top: "-0.08em", cursor: "pointer", flexShrink: 0, lineHeight: 1, ...style }}><Ico n="info" size={(style && style.width) || 16} sw={2.1} /></span>
+    <span role="button" tabIndex={0} data-info={id || ""} className="exq infoQ" aria-label={`${T("infoMore")}: ${title}`} onClick={go} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") go(e); }}
+      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", color: SYS.dim, marginLeft: 6, verticalAlign: "middle", position: "relative", top: "-0.08em", cursor: "pointer", flexShrink: 0, lineHeight: 1, ...style }}><Ico n="info" size={(style && style.width) || 16} sw={2.1} /></span>
   );
+}
+// 1.10.2 (Michael, Dec 21, 23:09, with a design video): a tap on ⓘ must show that it was tapped (the ⓘ glows while
+// its explanation is open) and the explanation pops up next to it, on the lightest surface (in dark mode what is in
+// front is lighter: screen < card < pop-up). Without an anchor (old callers) it stays the bottom sheet.
+function InfoPop({ info, onClose }) {
+  const box = useRef(null);
+  const [pos, setPos] = useState(null), [out, setOut] = useState(false);
+  const close = () => { if (out) return; setOut(true); setTimeout(onClose, 140); };
+  useBack(close);
+  useEffect(() => {
+    const a = info.at; if (!a) return;
+    a.setAttribute("data-info-on", "1"); a.setAttribute("aria-expanded", "true"); a.style.setProperty("--io", SYS.glow);
+    const place = () => {
+      const r = a.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, w = Math.min(320, vw - 24);
+      const h = box.current ? box.current.offsetHeight : 120, below = r.bottom + 10 + h < vh - 12 || r.top < vh / 2;
+      const cx = r.left + r.width / 2, left = Math.max(12, Math.min(vw - 12 - w, cx - w / 2));
+      setPos({ left, w, top: below ? r.bottom + 10 : r.top - 10 - h, below, ax: cx - left });
+    };
+    place(); const t = requestAnimationFrame(place);
+    const k = e => { if (e.key === "Escape") close(); };
+    window.addEventListener("resize", place); window.addEventListener("keydown", k);
+    return () => { cancelAnimationFrame(t); window.removeEventListener("resize", place); window.removeEventListener("keydown", k); a.removeAttribute("data-info-on"); a.removeAttribute("aria-expanded"); };
+  }, [info]);
+  const paras = (Array.isArray(info.text) ? info.text : [info.text]).filter(Boolean);
+  return createPortal(
+    <div data-info-pop-wrap onPointerDown={e => { if (!box.current || !box.current.contains(e.target)) { e.preventDefault(); close(); } }} style={{ position: "fixed", inset: 0, zIndex: 120 }}>
+      <div ref={box} role="dialog" aria-label={info.title} data-info-sheet data-info-pop className={out ? "ipOut" : "ipIn"}
+        style={{ position: "absolute", left: pos ? pos.left : -9999, top: pos ? pos.top : 0, width: pos ? pos.w : 300, boxSizing: "border-box", borderRadius: 16, fontFamily: BODY, userSelect: "none",
+          background: C.panelHi, border: `1px solid ${C.chalk}1f`, boxShadow: "0 14px 40px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.35)", color: C.chalk, transformOrigin: pos ? `${pos.ax}px ${pos.below ? 0 : "100%"}` : "50% 0" }}>
+        {pos && <span aria-hidden="true" style={{ position: "absolute", left: pos.ax - 7, [pos.below ? "top" : "bottom"]: -7, width: 14, height: 14, background: C.panelHi, transform: "rotate(45deg)", borderRadius: 3, [pos.below ? "borderTop" : "borderBottom"]: `1px solid ${C.chalk}1f`, [pos.below ? "borderLeft" : "borderRight"]: `1px solid ${C.chalk}1f` }} />}
+        <div style={{ position: "relative", maxHeight: "60dvh", overflowY: "auto", padding: "13px 16px 14px", borderRadius: 16 }}>
+          <div style={{ fontSize: 15, fontWeight: 800, marginBottom: 4 }}>{info.title}</div>
+          <div style={{ fontSize: 15, lineHeight: 1.5, color: `${C.chalk}d9` }}>{paras.map((t, i) => <p key={i} style={{ margin: i ? "8px 0 0" : 0 }}>{emo(t)}</p>)}</div>
+        </div>
+      </div>
+    </div>, document.body);
 }
 function InfoSheet({ info, onClose }) {
   const paras = Array.isArray(info.text) ? info.text : [info.text];
@@ -1586,11 +1617,11 @@ function HowTo({ id, history, onClose, onSwap }) {
     <Sheet title={ex.name} onClose={onClose}>
       <div style={{ color: C.dim, fontSize: 13, marginBottom: 10, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>{ex.muscles}<DiffChip id={id} /></div>
       <ExFigure id={id} />
-      {ex.tempo && <div style={{ background: C.panelHi, borderRadius: 12, padding: "10px 14px", marginBottom: 14, fontSize: 14 }}><b style={{ color: C.signal }}>{T("tempo")}:</b> {ex.tempo}</div>}
+      {ex.tempo && <div style={{ background: C.panelHi, borderRadius: 12, padding: "10px 14px", marginBottom: 14, fontSize: 15 }}><b style={{ color: C.signal }}>{T("tempo")}:</b> {ex.tempo}</div>}
       <div>{ex.how}</div>
       <div style={{ marginTop: 14, paddingTop: 12, borderTop: `1px solid ${C.line}`, color: C.chalk, display: "flex", gap: 8, alignItems: "flex-start" }}><Ico n="bulb" size={19} color={C.signal} style={{ marginTop: 2 }} /><span>{ex.tip}</span></div>
       {onSwap && ex.swapTip && <button onClick={onSwap} style={{ ...ghostBtn, marginTop: 10, padding: "10px 14px", color: C.sky, borderColor: `${C.sky}88` }}>{T("swap")}</button>}
-      <button data-search-howto onClick={() => { sfxTap(); searchHowTo(ex.name); }} className="b3d" style={{ ...bigBtn(C.panelHi, C.chalk), marginTop: 16, fontSize: 14, padding: 14 }}>{emo(T("searchWeb"))}</button>
+      <button data-search-howto onClick={() => { sfxTap(); searchHowTo(ex.name); }} className="b3d" style={{ ...bigBtn(C.panelHi, C.chalk), marginTop: 16, fontSize: 15, padding: 14 }}>{emo(T("searchWeb"))}</button>
     </Sheet>
   );
 }
@@ -1642,7 +1673,7 @@ function ExLibrary({ onPick, picked = [], exclude = [], autoFocus }) {
       <div key={id} data-lib-row={id} onClick={() => { sfxTap(); if (openHowToGlobal) openHowToGlobal(id); }} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 12, background: C.panelHi, cursor: "pointer" }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 15, fontWeight: 700, color: C.chalk, lineHeight: 1.25 }}>{EX[id].name}</div>
-          {m.aka && <div data-lib-aka style={{ fontSize: 12, color: C.dim, marginTop: 2 }}>{T("exAka", { name: m.aka })}</div>}
+          {m.aka && <div data-lib-aka style={{ fontSize: 13, color: C.dim, marginTop: 2 }}>{T("exAka", { name: m.aka })}</div>}
           <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 5, flexWrap: "wrap" }}><DiffChip id={id} pad="0 7px" />{LIB[id].eq !== "none" && <span style={{ fontSize: 11, color: C.dim }}>{T("eq_" + LIB[id].eq)}</span>}</div>
         </div>
         {onPick && <button data-lib-pick={id} aria-pressed={on} onClick={e => { e.stopPropagation(); sfxTap(); onPick(id); }} style={{ ...btnBase, flexShrink: 0, padding: "8px 12px", fontSize: 13, borderRadius: 12, display: "inline-flex", alignItems: "center", gap: 5, ...(on ? { background: `${C.mint}22`, color: C.mint, border: `1px solid ${C.mint}66` } : { background: C.signal, color: C.signalInk || C.ink }) }}><Ico n={on ? "check" : "plus"} size={15} sw={2.4} />{T(on ? "exAdded" : "exAdd")}</button>}
@@ -1732,7 +1763,7 @@ function Confetti({ count = 70 }) {
   return createPortal(<canvas ref={ref} data-confetti={count} aria-hidden="true" style={{ position: "fixed", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 90 }} />, document.body);
 }
 
-const chip = color => ({ display: "flex", alignItems: "center", gap: 4, fontFamily: DISPLAY, fontWeight: 800, fontSize: 20, color, padding: "2px 10px", border: `1.5px solid ${C.line}`, borderRadius: 99 });
+const chip = color => ({ display: "flex", alignItems: "center", gap: 4, fontFamily: DISPLAY, fontWeight: 800, fontSize: 18, color, padding: "2px 10px", border: `1.5px solid ${C.line}`, borderRadius: 99 });
 
 // ─── PROFILE / STATS HELPERS ────────────────────────────────────────────────
 const PROFILE_KEY = "domaci-trening-v1-profile";
@@ -2044,11 +2075,15 @@ function Avatar({ profile, size = 38 }) {
 }
 
 let sectionTitle = { fontFamily: BODY, fontSize: 11, fontWeight: 800, letterSpacing: 0.9, textTransform: "uppercase", color: C.dim, margin: "22px 4px 8px" };
-let card = { background: C.panel, border: `1px solid ${C.line}`, borderRadius: 18 };
+let card = { background: C.panel, border: `1px solid ${C.line}`, borderRadius: 18, boxShadow: ELEV.card };
 // Look of the main screen (Michael, Oct 10: try a few and compare): "cards" (boxes, default), "tiles" (lighter, tighter boxes),
 // "flat" (the old open layout). Set from settings.look in App.
 let LOOK = "cards";
 // A soft inner tile inside a box (badges, ranks): visible but quiet, on any look.
+// 1.10.2 (Michael, Dec 21, 23:42): system controls (edit pencil, ⓘ, camera, "picked" ticks, by-hand marks) never take
+// the theme's or the main colour: one fixed neutral grey that reads on every (dark) theme. Fixed on purpose, so a
+// module constant is fine here (unlike theme colours).
+const SYS = { alert: "#ff5a5a", fg: "#dfe1e6", dim: "#9ea2ab", bg: "rgba(255,255,255,0.08)", bgOn: "rgba(255,255,255,0.16)", line: "rgba(255,255,255,0.26)", ink: "#15171c", glow: "#ffffff" };
 const SOFT = () => (LOOK === "tiles" ? `${C.ink}55` : LOOK === "liquid" ? "rgba(255,255,255,.06)" : `${C.chalk}0d`);
 // "Pressed in" (1.5.3, Michael liked the unselected 13-min square on the floating bar: "like a hole"): a choice that isn't
 // picked sits a little below the surface (darker than the card, shadow from the top edge, a faint light rim below),
@@ -2092,7 +2127,7 @@ const glassGrad = () => `radial-gradient(70% 45% at 0% 0%, ${C.sky}40, transpare
 const stepBtn = () => ({ ...btnBase, width: 64, height: 64, borderRadius: 99, background: C.panelHi, color: C.chalk, fontSize: 32, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, "--e": EDGE[C.panelHi], ...(LOOK === "liquid" ? LIQUID_PILL() : {}) });
 // Section title row: the title on the left, an optional quiet count/chip on the right (same on every screen).
 const SECT_HEAD = { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 };
-const sectMeta = meta => meta ? <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: 0, textTransform: "none", color: C.dim, opacity: 1, whiteSpace: "nowrap" }}>{meta}</span> : null;
+const sectMeta = meta => meta ? <span style={{ fontSize: 13, fontWeight: 600, letterSpacing: 0, textTransform: "none", color: C.dim, opacity: 1, whiteSpace: "nowrap" }}>{meta}</span> : null;
 // 1.7.0 (Michael, Oct 18: "the arrows should be the same in the whole app, I like the ones on Profile"): one arrow for
 // everything that opens something: the main colour, 20 px in rows, 1.25 em after a text link.
 function Arrow({ size = 20, style, dir = "›", ...rest }) {
@@ -2129,8 +2164,8 @@ function Sect({ title, meta, children, style, titlePad, accent, flatTitle, onHea
   if (LOOK === "accent") {
     const a = accent || C.signal;
     return (
-      <section {...rest} data-sect style={{ background: C.panel, borderRadius: 16, borderLeft: `4px solid ${a}`, padding: "14px 16px", marginTop: 12, ...style }}>
-        {head({ fontSize: 12, fontWeight: 900, letterSpacing: 0.6, textTransform: "uppercase", color: a, marginBottom: 10, padding: titlePad || 0 })}
+      <section {...rest} data-sect style={{ background: C.panel, borderRadius: 16, borderLeft: `4px solid ${a}`, padding: "14px 16px", marginTop: 12, boxShadow: ELEV.card, ...style }}>
+        {head({ fontSize: 13, fontWeight: 900, letterSpacing: 0.6, textTransform: "uppercase", color: a, marginBottom: 10, padding: titlePad || 0 })}
         {children}
       </section>
     );
@@ -2173,6 +2208,40 @@ const useSide = () => useMQ(SIDE_Q);
 // font size whatever the font). Layouts that would cut text use it (`--ts` in CSS, `useTextScale` in React). The bigger
 // text stays: it's the person's own setting for readability.
 let TEXT_SCALE = 1;
+// 1.10.2 (Michael, Dec 21, 2026: "Home jumps; put the important info, like an update, in a bell in the top bar"): Home
+// (TrainTab) works out what it has to tell (update, setup, chest, recaps, …) and publishes it here; the top bar shows a
+// bell with the number of things not opened yet (it pulses for an update) and the bell opens them all in one sheet.
+// "5 min ago", "2 h ago", "yesterday" … in the app's language (1.10.2, the bell's messages)
+const agoShort = ts => {
+  const s = Math.max(0, (Date.now() - ts) / 1000);
+  try {
+    const rtf = new Intl.RelativeTimeFormat(LANG, { numeric: "auto", style: "short" });
+    return s < 3600 ? rtf.format(-Math.max(1, Math.round(s / 60)), "minute") : s < 86400 ? rtf.format(-Math.round(s / 3600), "hour") : rtf.format(-Math.round(s / 86400), "day");
+  } catch (_) { return ""; }
+};
+const INBOX = { ids: [], unseen: 0, hot: false, open: false, onHome: false, subs: new Set() };
+// buttons in the inbox that go somewhere else or open another sheet close the inbox first (sharing, ✕, downloads don't)
+const INBOX_GO = "[data-inbox-msg], [data-setup-fix], [data-update-open], [data-chest-go], [data-tour-offer-go], [data-apk-install], [data-play-update], [data-dl-now]";
+const inboxSet = o => { Object.assign(INBOX, o); INBOX.subs.forEach(f => f()); };
+function useInbox() {
+  const [, bump] = useState(0);
+  useEffect(() => { const f = () => bump(n => n + 1); INBOX.subs.add(f); return () => { INBOX.subs.delete(f); }; }, []);
+  return INBOX;
+}
+// 1.10.2 (Michael: "Profile lags"): decoration that loops forever (card shine and holo, foil, rank sweep, the "almost
+// there" pulse) runs only while it is on the screen; off the screen it gets data-off (an attribute React doesn't own,
+// so a re-render never drops it) and CSS pauses it. Browsers keep ticking such animations off the screen otherwise.
+const DECO = ".cdShine, .foil, .rkSweep, .nearPulse";
+let decoOn = false;
+function startDecoWatch() {
+  if (decoOn || typeof IntersectionObserver === "undefined" || typeof MutationObserver === "undefined") return;
+  decoOn = true;
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.removeAttribute("data-off"); else e.target.setAttribute("data-off", ""); }), { rootMargin: "120px" });
+  const each = (n, f) => { if (n.nodeType !== 1) return; if (n.matches(DECO)) f(n); n.querySelectorAll(DECO).forEach(f); };
+  each(document.body, x => io.observe(x));
+  new MutationObserver(ms => ms.forEach(m => { m.addedNodes.forEach(n => each(n, x => io.observe(x))); m.removedNodes.forEach(n => each(n, x => io.unobserve(x))); }))
+    .observe(document.body, { childList: true, subtree: true });
+}
 const tsSubs = new Set();
 let tsProbe = null;
 function readTextScale() {
@@ -2312,7 +2381,7 @@ function FoldSect({ title, meta, defOpen = true, onToggle, children, style, ...r
       <button onClick={() => { sfxTap(); const v = !open; setOpen(v); onToggle && onToggle(v); }} aria-expanded={!!open} data-fold-head
         style={{ ...btnBase, width: "100%", display: "flex", alignItems: "center", gap: 10, padding: tiles ? "12px 13px" : "14px 15px", background: "transparent", color: C.chalk, textAlign: "left", borderRadius: "inherit" }}>
         <span style={{ flex: 1, minWidth: 0, fontSize: 11, fontWeight: 800, letterSpacing: 0.9, textTransform: "uppercase", color: tiles ? C.chalk : C.dim, opacity: tiles ? 0.8 : 1 }}>{title}</span>
-        {meta && <span style={{ fontSize: 12, fontWeight: 800, color: C.dim, whiteSpace: "nowrap" }}>{meta}</span>}
+        {meta && <span style={{ fontSize: 13, fontWeight: 800, color: C.dim, whiteSpace: "nowrap" }}>{meta}</span>}
         <Chevron open={open} />
       </button>
       <Expand open={open}><div style={{ padding: tiles ? "0 13px 12px" : "0 15px 15px" }}>{children}</div></Expand>
@@ -2339,7 +2408,7 @@ function ExitPrompt({ onStay, onLeave, history, session }) {
   const [on, setOn] = useState(false);
   useEffect(() => { const r = requestAnimationFrame(() => setOn(true)); return () => cancelAnimationFrame(r); }, []);
   // the same box as the day card on Home (opaque in every look, so nothing shows through)
-  const box = LOOK === "glass" ? GLASS() : LOOK === "liquid" ? { ...LIQUID_FLOAT(), borderRadius: 24 } : LOOK === "tiles" ? { ...card, borderRadius: 20, boxShadow: "0 22px 50px rgba(0,0,0,.5)" } : { background: C.panel, border: `1px solid ${C.line}`, borderRadius: 20, boxShadow: "0 22px 50px rgba(0,0,0,.5)" };
+  const box = LOOK === "glass" ? GLASS() : LOOK === "liquid" ? { ...LIQUID_FLOAT(), borderRadius: 24 } : LOOK === "tiles" ? { ...card, borderRadius: 20, boxShadow: "0 22px 50px rgba(0,0,0,.5)" } : { background: C.over, border: `1px solid ${C.line}`, borderRadius: 20, boxShadow: ELEV.float };
   const title = T("exitAskTitle");
   return createPortal(
     <div data-exit-back onClick={onStay} style={{ position: "fixed", inset: 0, zIndex: 90, display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + var(--sat)) 16px calc(16px + var(--sab))", background: on ? "rgba(0,0,0,.55)" : "rgba(0,0,0,0)", transition: "background .25s", fontFamily: BODY }}>
@@ -2347,7 +2416,7 @@ function ExitPrompt({ onStay, onLeave, history, session }) {
         style={{ ...box, width: "min(100%, 380px)", boxSizing: "border-box", padding: "20px 18px 18px", opacity: on ? 1 : 0, transform: on ? "scale(1)" : "scale(.92)", transition: `opacity ${MO.t1}, transform ${MO.t3} ${MO.pop}` }}>
         <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.9, textTransform: "uppercase", color: C.dim }}>HW App</div>
         <div data-exit-title style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: CJK.test(title) ? 30 : 40, lineHeight: 0.95, letterSpacing: -0.5, color: C.chalk, marginTop: 8, overflowWrap: "anywhere" }}>{title}</div>
-        <div data-exit-line style={{ fontSize: 14, color: C.dim, marginTop: 10, lineHeight: 1.5 }}>{exitLine(history || [], session)}</div>
+        <div data-exit-line style={{ fontSize: 15, color: C.dim, marginTop: 10, lineHeight: 1.5 }}>{exitLine(history || [], session)}</div>
         <div style={{ display: "flex", gap: 8, alignItems: "stretch", marginTop: 18 }}>
           <button data-exit-stay onClick={onStay} aria-label={T("exitStay")}
             style={{ ...btnBase, width: 76, flexShrink: 0, padding: "8px 2px", borderRadius: 14, ...SUNK(), color: C.chalk, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3 }}>
@@ -2369,7 +2438,7 @@ function SectionHead({ title, meta }) {
   return (
     <div data-section-head style={{ ...sectionTitle, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
       <span>{title}</span>
-      {meta && <span style={{ fontSize: 12, color: C.dim, fontWeight: 600, letterSpacing: 0, textTransform: "none", textAlign: "right" }}>{meta}</span>}
+      {meta && <span style={{ fontSize: 13, color: C.dim, fontWeight: 600, letterSpacing: 0, textTransform: "none", textAlign: "right" }}>{meta}</span>}
     </div>
   );
 }
@@ -2381,12 +2450,12 @@ function StatTile({ label, value, icon, icoCol, color, sub, children, data, comp
   return (
     <div data-stat={data} style={{ ...card, ...tileR(), padding: compact ? "11px 12px" : "13px 15px", display: "flex", flexDirection: "column", minWidth: 0 }}>
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 6 }}>
-        <span data-stat-label style={{ fontSize: 12, color: C.dim, fontWeight: 600, minWidth: 0, lineHeight: 1.25, overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{label}</span>
+        <span data-stat-label style={{ fontSize: 13, color: C.dim, fontWeight: 600, minWidth: 0, lineHeight: 1.25, overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{label}</span>
         {!compact && ico}
       </div>
       <div style={{ fontFamily: DISPLAY, fontSize: compact ? 30 : 36, fontWeight: 900, color: color || C.chalk, lineHeight: 1, marginTop: sub || children ? 8 : "auto", paddingTop: sub || children ? 0 : 8, fontVariantNumeric: "tabular-nums", ...(compact ? { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 4 } : {}) }}>{compact ? <><span style={{ minWidth: 0 }}>{value}</span>{ico}</> : value}</div>
       {children}
-      {sub && <div style={{ fontSize: 12, color: C.dim, marginTop: "auto", paddingTop: 8, lineHeight: 1.35 }}>{sub}</div>}
+      {sub && <div style={{ fontSize: 13, color: C.dim, marginTop: "auto", paddingTop: 8, lineHeight: 1.35 }}>{sub}</div>}
     </div>
   );
 }
@@ -2405,7 +2474,7 @@ function MenuButton({ open, onClick, btnRef, label, badge }) {
       <span style={bar(13, 45)} />
       <span style={{ ...bar(20, 0), opacity: open ? 0 : 1 }} />
       <span style={bar(27, -45)} />
-      {badge > 0 && !open && <span data-menu-badge={badge} aria-hidden="true" style={{ position: "absolute", top: -4, right: -4, minWidth: 17, height: 17, borderRadius: 8, padding: "0 4px", boxSizing: "border-box", background: "#ff5a5a", color: "#fff", fontSize: 11, fontWeight: 800, lineHeight: "17px", fontFamily: BODY, border: `2px solid ${C.ink}` }}>{badge > 9 ? "9+" : badge}</span>}
+      {badge > 0 && !open && <span data-menu-badge={badge} aria-hidden="true" style={{ position: "absolute", top: -4, right: -4, minWidth: 17, height: 17, borderRadius: 8, padding: "0 4px", boxSizing: "border-box", background: SYS.alert, color: "#fff", fontSize: 11, fontWeight: 800, lineHeight: "17px", fontFamily: BODY, border: `2px solid ${C.ink}` }}>{badge > 9 ? "9+" : badge}</span>}
     </button>
   );
 }
@@ -2425,33 +2494,33 @@ function AboutBox({ gh: gh0, dl, onNews, apk, busy }) {
   const newer = gh && verCmp(gh, APP_VERSION) > 0;
   const row = { ...btnBase, width: "100%", display: "flex", alignItems: "center", gap: 8, background: "transparent", padding: "12px 0", textAlign: "left", borderRadius: 0, borderTop: `1px solid ${C.line}` };
   let status = null;
-  if (isNative && dl && dl.kind === "downloading") status = <div data-upd-status="downloading" style={{ fontSize: 12, color: C.sky }}>{T("updDownloading", { v: dl.v })} {Math.round(dl.pct || 0)} %</div>;
+  if (isNative && dl && dl.kind === "downloading") status = <div data-upd-status="downloading" style={{ fontSize: 13, color: C.sky }}>{T("updDownloading", { v: dl.v })} {Math.round(dl.pct || 0)} %</div>;
   else if (u && u.kind) {
     const time = fmtWith(new Date(u.ts), HM);
     status = (
-      <div data-upd-status={u.kind} style={{ fontSize: 12, lineHeight: 1.45, color: u.kind === "error" || u.kind === "net" ? C.signal : C.dim }}>
+      <div data-upd-status={u.kind} style={{ fontSize: 13, lineHeight: 1.45, color: u.kind === "error" || u.kind === "net" ? C.signal : C.dim }}>
         {T("upd_" + u.kind, { v: u.v || "", e: u.err || "", time })}
         {u.failed ? <span style={{ display: "block", color: C.signal }}>{T("updFailedV", { v: u.failed })}</span> : null}
       </div>
     );
   }
   return (
-    <div data-about style={{ margin: "auto 14px 14px", background: C.panel, border: `1px solid ${C.line}`, borderRadius: 18, padding: "4px 14px", ...(LOOK === "liquid" ? { ...LIQUID_PILL(), borderRadius: 20 } : {}) }}>
+    <div data-about style={{ margin: "auto 14px 14px", background: RAISE, border: `1px solid ${C.line}`, borderRadius: 18, padding: "4px 14px", ...(LOOK === "liquid" ? { ...LIQUID_PILL(), borderRadius: 20 } : {}) }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "10px 0" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}><Logo size={30} /><span style={{ fontSize: 14, fontWeight: 800, color: C.chalk }}>HW App {APP_VERSION}</span></div>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}><Logo size={30} /><span style={{ fontSize: 15, fontWeight: 800, color: C.chalk }}>HW App {APP_VERSION}</span></div>
         {onNews && <button onClick={onNews} data-news-btn style={{ ...btnBase, background: "transparent", color: C.sky, fontSize: 13, padding: "4px 0" }}>{T("newsLink")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>}
       </div>
       {apk && <div data-menu-apk style={{ borderTop: `1px solid ${C.line}`, padding: "10px 0 4px" }}><ApkUpdateCard info={apk} busy={busy} inMenu /></div>}
       {!apk && isNative && dl && dl.kind === "ready" && !busy && (
         <button data-menu-dl-now onClick={() => { sfxTap(); applyUpdateNow(dl.id); }} style={{ ...row, color: C.mint, fontSize: 13, fontWeight: 800 }}>
           <span style={{ flex: 1, minWidth: 0 }}>✓ {T("updReady", { v: dl.v })}</span>
-          <span style={{ fontSize: 12, padding: "6px 10px", borderRadius: 99, background: C.mint, color: C.ink }}>{T("updReadyNow")}</span>
+          <span style={{ fontSize: 13, padding: "6px 10px", borderRadius: 99, background: C.mint, color: C.ink }}>{T("updReadyNow")}</span>
         </button>
       )}
       {gh && (
         <button data-gh={gh} onClick={() => { sfxTap(); openExternal("https://github.com/mikydon/hw-app/releases/latest"); }} style={{ ...row, color: newer ? C.mint : C.dim, fontSize: 13, fontWeight: 700 }}>
           <span style={{ flex: 1, minWidth: 0 }}>{T("ghLatest", { v: gh })}</span>
-          {newer && <span style={{ fontSize: 10, fontWeight: 900, padding: "2px 8px", borderRadius: 99, background: C.mint, color: C.ink, letterSpacing: 0.3 }}>{T("ghNew")}</span>}
+          {newer && <span style={{ fontSize: 11, fontWeight: 900, padding: "2px 8px", borderRadius: 99, background: C.mint, color: C.ink, letterSpacing: 0.3 }}>{T("ghNew")}</span>}
           <Arrow />
         </button>
       )}
@@ -2535,6 +2604,55 @@ function useOnline() {
     return () => { window.removeEventListener("online", f); window.removeEventListener("offline", f); document.removeEventListener("visibilitychange", f); };
   }, []);
   return on;
+}
+// 1.10.2 (Michael: "in every app notifications show at the top, putting them at the bottom makes no sense"): the inbox
+// drops down from the top bar right under the bell, like a phone's notification shade (not a bottom sheet).
+function InboxPanel({ open, onClose, children }) {
+  const [shown, setShown] = useState(open);
+  const [top, setTop] = useState(70);
+  useEffect(() => { if (open) { setShown(true); return; } if (!shown) return; const t = setTimeout(() => setShown(false), 240); return () => clearTimeout(t); }, [open]);
+  useBack(onClose, open);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const b = [...document.querySelectorAll("[data-bell]")].find(e => e.offsetParent);
+    if (b) setTop(Math.round(b.getBoundingClientRect().bottom + 10));
+    const k = e => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", k);
+    const prev = document.body.style.overflow; document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", k); document.body.style.overflow = prev; };
+  }, [open]);
+  if (!shown) return null;
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label={T("inboxT")} data-inbox-panel className={open ? "ibOn" : "ibOff"} style={{ position: "fixed", inset: 0, zIndex: 58, fontFamily: BODY, pointerEvents: "none" }}>
+      {/* the dimming starts under the top bar, so the lit bell stays bright and a tap on it closes the panel */}
+      <div className="ibBg" onClick={onClose} style={{ position: "absolute", left: 0, right: 0, bottom: 0, top: Math.max(0, top - 10), background: "rgba(3,8,20,.55)", pointerEvents: open ? "auto" : "none" }} />
+      <div className="ibBox" style={{ pointerEvents: open ? "auto" : "none", position: "absolute", top, right: 10, left: 10, marginLeft: "auto", maxWidth: 440, maxHeight: `calc(100dvh - ${top}px - 14px)`, overflowY: "auto", overscrollBehavior: "contain", boxSizing: "border-box", background: C.over, border: `1px solid ${C.line}`, borderRadius: 22, padding: "12px 12px 0", boxShadow: ELEV.float, transformOrigin: "calc(100% - 70px) 0", ...(LOOK === "liquid" ? { background: liquidGrad(), border: "1px solid rgba(255,255,255,.14)" } : {}) }}>
+        <div style={{ position: "relative", display: "flex", alignItems: "center", minHeight: 34, padding: "0 40px 8px 6px" }}>
+          <div data-inbox-title style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, color: C.chalk }}>{T("inboxT")}</div>
+          <CloseX onClick={onClose} />
+        </div>
+        {children}
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+// 1.10.2: the inbox bell (only on Home, where the inbox lives): the number of things not opened yet, a ring when one of
+// them is an update; opens the inbox sheet.
+function InboxBell() {
+  const ib = useInbox();
+  if (!ib.onHome) return null;
+  const n = ib.unseen;
+  const on = ib.open; // 1.10.2 (Michael: "I need feedback that I'm looking at the notifications now"): lit while open
+  return (
+    <button type="button" data-bell={n} data-bell-on={on ? 1 : 0} aria-expanded={on} data-bell-hot={ib.hot ? 1 : undefined} className={ib.hot && !on ? "bellHot" : undefined} onClick={() => { sfxTap(); inboxSet({ open: !INBOX.open }); }}
+      aria-label={n ? TP("inboxBellN", n) : T("inboxT")}
+      style={{ ...btnBase, position: "relative", width: 42, height: 42, padding: 0, borderRadius: 12, flexShrink: 0, background: on ? SYS.bgOn : C.panel, border: `1.5px solid ${on ? SYS.fg : C.line}`, color: on ? SYS.fg : C.chalk, /* 1.10.2 (Michael, Dec 22): lit in the system grey, not the theme colour */ /* 1.10.2: calm like ☰ (Michael: no rainbow top bar), only the badge has colour; lit while open */ display: "flex", alignItems: "center", justifyContent: "center", ...(LOOK === "liquid" ? { ...LIQUID_PILL(), background: "rgba(255,255,255,.09)" } : {}) }}>
+      <Ico n="bell" size={21} sw={2.2} />
+      {n > 0 && !on && <span data-bell-badge={n} aria-hidden="true" style={{ position: "absolute", top: -4, right: -4, minWidth: 17, height: 17, borderRadius: 8, padding: "0 4px", boxSizing: "border-box", background: SYS.alert, color: "#fff", fontSize: 11, fontWeight: 800, lineHeight: "17px", fontFamily: BODY, border: `2px solid ${C.ink}` }}>{n > 9 ? "9+" : n}</span>}
+    </button>
+  );
 }
 function TopBar({ screen, history, menuOpen, onMenu, onGo, dlPct, badge, head, side }) {
   const now = useClock();
@@ -2662,8 +2780,9 @@ function TopBar({ screen, history, menuOpen, onMenu, onGo, dlPct, badge, head, s
             <Ico n="cloudOff" size={17} sw={2.2} />
           </button>
         )}
-        <button onClick={() => onGo && onGo("profile")} data-chip="streak" style={{ ...btnBase, ...chip(st.n ? "#ffa94d" : C.dim), ...pill, fontSize: "calc(20px / var(--ts, 1))" }} aria-label={T("streakAria", { n: st.n })}><span className={st.n ? "wiggle" : ""}><IcoI n="flame" /></span>{st.n}</button>
-        <button onClick={() => onGo && onGo("profile")} data-chip="level" style={{ ...btnBase, ...chip(C.sky), ...pill, position: "relative", fontSize: "calc(20px / var(--ts, 1))" }} aria-label={T("levelAria", { n: lv.lvl })}><IcoI n="bolt" />{lv.lvl}{EC.boostUntil(META.boosts) > Date.now() && <span data-chip-boost aria-hidden="true" style={{ position: "absolute", top: -6, right: -6, fontFamily: BODY, fontSize: 10, fontWeight: 900, lineHeight: 1, color: C.signalInk, background: C.signal, borderRadius: 99, padding: "2px 4px" }}>2×</span>}</button>
+        <button onClick={() => onGo && onGo("profile", { focus: "streak" })} data-chip="streak" style={{ ...btnBase, ...chip(st.n ? "#ffa94d" : C.dim), ...pill, fontSize: "calc(20px / var(--ts, 1))" }} aria-label={T("streakAria", { n: st.n })}><span className={st.n ? "wiggle" : ""}><IcoI n="flame" /></span><RollNum n={st.n} /></button>
+        <button onClick={() => onGo && onGo("profile", { focus: "level" })} data-chip="level" style={{ ...btnBase, ...chip(C.sky), ...pill, position: "relative", fontSize: "calc(20px / var(--ts, 1))" }} aria-label={T("levelAria", { n: lv.lvl })}><IcoI n="bolt" /><RollNum n={lv.lvl} />{EC.boostUntil(META.boosts) > Date.now() && <span data-chip-boost aria-hidden="true" style={{ position: "absolute", top: -6, right: -6, fontFamily: BODY, fontSize: 11, fontWeight: 900, lineHeight: 1, color: C.signalInk, background: C.signal, borderRadius: 99, padding: "2px 4px" }}>2×</span>}</button>
+        <InboxBell />
         {!side && <MenuButton open={menuOpen} onClick={onMenu} badge={badge} />}
         </>}
         {typeof prog === "number" && <div data-top-prog={Math.round(prog)} role="progressbar" aria-valuenow={Math.round(prog)} aria-valuemin={0} aria-valuemax={100} style={{ position: "absolute", left: 18, bottom: 4, height: 3, width: `calc((100% - 36px) * ${Math.max(2, Math.min(100, prog)) / 100})`, background: C.sky, borderRadius: 3, transition: "width .3s", boxShadow: `0 0 8px ${C.sky}` }} />}
@@ -2696,6 +2815,8 @@ const ICONS = {
   copy: '<rect x="8.5" y="8.5" width="11" height="12" rx="2.2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6.5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/>',
   bulb: '<path d="M9 17.5h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+  refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5v4.5h-4.5"/>', // 1.10.2: the tip tile's next button
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>', // 1.10.2: the inbox bell
   compass: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
   pencil: '<path d="M4 20l1-4.2L15.6 5.2a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19z"/><path d="M13.5 7.3l3.2 3.2"/>',
@@ -2924,7 +3045,7 @@ function MenuDrawer({ open, screen, history, profile, session, onGo, onResume, o
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={T("mainMenu")} className={open ? "drawerOn" : "drawerOff"} style={{ position: "fixed", inset: 0, zIndex: 60 }}>
       <div onClick={onClose} className="drawerBg" style={{ position: "absolute", inset: 0, background: "rgba(3,8,20,.6)" }} />
-      <nav aria-label={T("mainMenu")} className="drawerPanel" style={{ fontFamily: BODY, position: "absolute", top: 0, right: 0, bottom: 0, width: "min(86vw, 340px)", background: C.ink, borderLeft: `1px solid ${C.line}`, boxShadow: "-20px 0 50px rgba(0,0,0,.35)", ...(LOOK === "liquid" ? { background: liquidGrad(), borderLeft: "1px solid rgba(255,255,255,.16)" } : LOOK === "glass" ? { background: glassGrad() } : {}), display: "flex", flexDirection: "column", paddingTop: "var(--sat)", paddingBottom: "var(--sab)", overflowY: "auto" }}>
+      <nav aria-label={T("mainMenu")} className="drawerPanel" style={{ fontFamily: BODY, position: "absolute", top: 0, right: 0, bottom: 0, width: "min(86vw, 340px)", background: C.over, borderLeft: `1px solid ${C.line}`, boxShadow: "inset 1px 0 0 rgba(var(--hl),.06), -24px 0 60px rgba(var(--shc),.55)", ...(LOOK === "liquid" ? { background: liquidGrad(), borderLeft: "1px solid rgba(255,255,255,.16)" } : LOOK === "glass" ? { background: glassGrad() } : {}), display: "flex", flexDirection: "column", paddingTop: "var(--sat)", paddingBottom: "var(--sab)", overflowY: "auto" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 14px 4px 18px" }}>
           <div style={{ fontFamily: DISPLAY, fontSize: 15, fontWeight: 800, color: C.dim, letterSpacing: 1 }}>HW APP</div>
           <MenuButton open={true} onClick={onClose} btnRef={closeRef} />
@@ -2980,22 +3101,22 @@ function NavRows({ items, screen, onGo }) {
     return 0;
   };
   return (
-    <div data-nav-box data-nav-edit={edit ? 1 : 0} style={{ position: "relative", margin: "6px 14px 12px", padding: "4px", background: C.panel, border: `1px solid ${C.line}`, borderRadius: 18, ...(LOOK === "liquid" ? { ...LIQUID_PILL(), borderRadius: 20 } : {}) }}>
+    <div data-nav-box data-nav-edit={edit ? 1 : 0} style={{ position: "relative", margin: "6px 14px 12px", padding: "4px", background: RAISE, border: `1px solid ${C.line}`, borderRadius: 18, ...(LOOK === "liquid" ? { ...LIQUID_PILL(), borderRadius: 20 } : {}) }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 6px 2px 10px" }}>
         <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.9, textTransform: "uppercase", color: C.dim }}>{edit ? T("menuOrderT") : ""}</span>
-        <button data-nav-pencil aria-pressed={edit} aria-label={T(edit ? "noteDone" : "menuOrderT")} onClick={() => { sfxTap(); setEdit(!edit); }} style={{ ...btnBase, padding: "6px 8px", borderRadius: 10, background: edit ? `${C.signal}22` : "transparent", color: edit ? C.signal : C.dim, display: "inline-flex", alignItems: "center", gap: 5, fontSize: 13 }}>{edit ? <><Ico n="check" size={16} />{T("noteDone")}</> : <Ico n="pencil" size={16} />}</button>
+        <button data-nav-pencil aria-pressed={edit} aria-label={T(edit ? "noteDone" : "menuOrderT")} onClick={() => { sfxTap(); setEdit(!edit); }} style={{ ...btnBase, padding: "6px 8px", borderRadius: 10, background: edit ? SYS.bgOn : "transparent", color: edit ? SYS.fg : SYS.dim, display: "inline-flex", alignItems: "center", gap: 5, fontSize: 13 }}>{edit ? <><Ico n="check" size={16} />{T("noteDone")}</> : <Ico n="pencil" size={16} />}</button>
       </div>
-      {edit && <div data-nav-start-hint style={{ fontSize: 12, color: C.dim, padding: "0 10px 6px", lineHeight: 1.4 }}>{T("menuOrderD")}</div>}
+      {edit && <div data-nav-start-hint style={{ fontSize: 13, color: C.dim, padding: "0 10px 6px", lineHeight: 1.4 }}>{T("menuOrderD")}</div>}
       {items.map((it, i) => {
         const on = it.id === screen, dragging = drag && drag.from === i;
         return (
           <div key={it.id} ref={el => { rowRefs.current[it.id] = el; }} data-nav-row={it.id} style={{ position: "relative", transform: `translateY(${shift(i)}px)`, transition: dragging || drop ? "none" : `transform ${MO.t1} ${MO.ease}`, zIndex: dragging || (drop && drop.id === it.id) ? 2 : 1 }}>
-            <button onClick={() => !edit && onGo(it.id)} aria-current={on ? "page" : undefined} className="drawerItem" data-screen={it.id} tabIndex={edit ? -1 : 0}
-              style={{ ...btnBase, "--i": i + 2, width: "100%", display: "flex", alignItems: "center", gap: 14, padding: "10px 10px", margin: "2px 0", borderRadius: 14, background: dragging ? C.panelHi : on && !edit ? `${C.signal}1a` : "transparent", color: on && !edit ? C.signal : C.chalk, textAlign: "left", boxShadow: dragging ? "0 10px 26px rgba(0,0,0,.45)" : "none" }}>
+            <button onClick={() => !edit && onGo(it.id)} aria-current={on ? "page" : undefined} className="drawerItem hitPad" data-screen={it.id} tabIndex={edit ? -1 : 0}
+              style={{ ...btnBase, "--i": i + 2, "--hp": "1px", width: "100%", display: "flex", alignItems: "center", gap: 14, padding: "10px 10px", margin: "2px 0", borderRadius: 14, background: dragging ? C.panelHi : on && !edit ? `${C.signal}1a` : "transparent", color: on && !edit ? C.signal : C.chalk, textAlign: "left", boxShadow: dragging ? "0 10px 26px rgba(0,0,0,.45)" : "none" }}>
               <span style={{ width: 40, height: 40, borderRadius: 12, background: on && !edit ? `${C.signal}26` : LOOK === "liquid" ? "rgba(255,255,255,.08)" : C.panelHi, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><TabIcon name={it.id} active={on && !edit} /></span>
               <span style={{ minWidth: 0, fontSize: 16, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{it.label}</span>
               {edit && i === 0 && <span data-nav-start style={{ fontSize: 11, fontWeight: 800, color: C.mint, border: `1px solid ${C.mint}66`, borderRadius: 99, padding: "1px 8px", flexShrink: 0 }}>{T("menuStart")}</span>}
-              {!edit && it.badge > 0 && <span style={{ marginLeft: "auto", minWidth: 20, height: 20, borderRadius: 10, padding: "0 6px", boxSizing: "border-box", background: "#ff5a5a", color: "#fff", fontSize: 12, fontWeight: 800, lineHeight: "20px", textAlign: "center" }}>{it.badge}</span>}
+              {!edit && it.badge > 0 && <span style={{ marginLeft: "auto", minWidth: 20, height: 20, borderRadius: 10, padding: "0 6px", boxSizing: "border-box", background: SYS.alert, color: "#fff", fontSize: 13, fontWeight: 800, lineHeight: "20px", textAlign: "center" }}>{it.badge}</span>}
             </button>
             {edit && <span data-nav-handle={it.id} role="button" aria-label={T("plMove")} onPointerDown={e => startDrag(e, i)}
               style={{ position: "absolute", right: 4, top: "50%", transform: "translateY(-50%)", width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center", color: C.dim, touchAction: "none", cursor: "grab" }}>
@@ -3097,7 +3218,7 @@ function MiniPlayer({ session, live, onOpen }) {
         <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: DISPLAY, fontWeight: 900, fontSize: typeof big === "string" ? 13 : big !== null ? 20 : 18, color }}>{big !== null ? big : "▶"}</span>
       </span>
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: "block", fontSize: 12, color: C.dim, fontWeight: 600 }}>{session.plan || cur.extra ? `${sessionTitle(session)} · ${T("setN", { r: cur.r + 1, n: cur.n })}` : T("dayRound", { d: session.day, r: cur.r + 1, n: session.rounds })}</span>
+        <span style={{ display: "block", fontSize: 13, color: C.dim, fontWeight: 600 }}>{session.plan || cur.extra ? `${sessionTitle(session)} · ${T("setN", { r: cur.r + 1, n: cur.n })}` : T("dayRound", { d: session.day, r: cur.r + 1, n: session.rounds })}</span>
         <span style={{ display: "block", fontSize: 15, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{label}</span>
       </span>
       <span aria-hidden="true" style={{ fontSize: 13, fontWeight: 800, color: C.signal, flexShrink: 0 }}>{T("miniBack")}</span>
@@ -3196,8 +3317,8 @@ function ChallengeRows({ history }) {
             <div className={c.done ? "pop" : ""} style={{ width: 36, height: 36, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: c.done ? C.mint : `${C.sky}1f`, color: c.done ? C.ink : C.sky }}><Ico n={c.done ? "check" : c.icon} size={20} sw={c.done ? 2.4 : 2} /></div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-                <span style={{ fontSize: 14, fontWeight: 600, color: c.done ? C.mint : C.chalk }}>{L.ch[c.id]}</span>
-                <span style={{ fontSize: 12, fontWeight: 700, color: c.done ? C.mint : C.sky, whiteSpace: "nowrap" }}>+{c.xp} XP</span>
+                <span style={{ fontSize: 15, fontWeight: 600, color: c.done ? C.mint : C.chalk }}>{L.ch[c.id]}</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: c.done ? C.mint : C.sky, whiteSpace: "nowrap" }}>+{c.xp} XP</span>
               </div>
               <div style={{ height: 5, background: `${C.chalk}14`, borderRadius: 99, marginTop: 6, overflow: "hidden" }}>
                 <div style={{ height: "100%", width: `${(c.v / c.goal) * 100}%`, background: c.done ? C.mint : C.sky, borderRadius: 99, transition: `width ${MO.fill} ${MO.ease}` }} />
@@ -3207,7 +3328,7 @@ function ChallengeRows({ history }) {
           </div>
         ))}
       </div>
-      <div style={{ fontSize: 12, color: C.dim, marginTop: 12 }}>{emo(T("chFooter"))}</div>
+      <div style={{ fontSize: 13, color: C.dim, marginTop: 12 }}>{emo(T("chFooter"))}</div>
     </>
   );
 }
@@ -3225,8 +3346,8 @@ function ChallengesCard({ history }) {
             <div className={c.done ? "pop" : ""} style={{ width: 36, height: 36, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: c.done ? C.mint : `${C.sky}1f`, color: c.done ? C.ink : C.sky }}><Ico n={c.done ? "check" : c.icon} size={20} sw={c.done ? 2.4 : 2} /></div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-                <span style={{ fontSize: 14, fontWeight: 600, color: c.done ? C.mint : C.chalk }}>{L.ch[c.id]}</span>
-                <span style={{ fontSize: 12, fontWeight: 700, color: c.done ? C.mint : C.sky, whiteSpace: "nowrap" }}>+{c.xp} XP</span>
+                <span style={{ fontSize: 15, fontWeight: 600, color: c.done ? C.mint : C.chalk }}>{L.ch[c.id]}</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: c.done ? C.mint : C.sky, whiteSpace: "nowrap" }}>+{c.xp} XP</span>
               </div>
               <div style={{ height: 5, background: `${C.chalk}14`, borderRadius: 99, marginTop: 6, overflow: "hidden" }}>
                 <div style={{ height: "100%", width: `${(c.v / c.goal) * 100}%`, background: c.done ? C.mint : C.sky, borderRadius: 99, transition: `width ${MO.fill} ${MO.ease}` }} />
@@ -3236,7 +3357,7 @@ function ChallengesCard({ history }) {
           </div>
         ))}
       </div>
-      <div style={{ fontSize: 12, color: C.dim, marginTop: 12 }}>{emo(T("chFooter"))}</div>
+      <div style={{ fontSize: 13, color: C.dim, marginTop: 12 }}>{emo(T("chFooter"))}</div>
     </Sect>
   );
 }
@@ -3310,7 +3431,7 @@ function WhatsNew({ onClose, at }) {
   };
   const p = pages[pg] || pages[0];
   const arrow = (dis, on, label, ch) => (
-    <button onClick={on} disabled={dis} aria-label={label} style={{ ...btnBase, width: 34, height: 34, padding: 0, borderRadius: 10, background: C.panelHi, color: dis ? C.line : C.signal, fontSize: 20, fontWeight: 700, flexShrink: 0 }}>{ch}</button>
+    <button onClick={on} disabled={dis} aria-label={label} style={{ ...btnBase, width: 34, height: 34, padding: 0, borderRadius: 10, background: C.panelHi, color: dis ? C.line : C.signal, fontSize: 18, fontWeight: 700, flexShrink: 0 }}>{ch}</button>
   );
   return (
     <Sheet title={T("newsTitle", { v: p.v })} onClose={onClose}>
@@ -3320,7 +3441,7 @@ function WhatsNew({ onClose, at }) {
           <div style={{ flex: 1, display: "flex", flexWrap: "wrap", gap: 6, justifyContent: "center" }}>
             {pages.map((x, i) => (
               <button key={x.v} onClick={() => goTo(i)} aria-current={i === pg ? "page" : undefined} data-news-pill={x.v}
-                style={{ ...btnBase, padding: "4px 10px", borderRadius: 99, fontSize: 12, background: i === pg ? C.chalk : "transparent", color: i === pg ? C.ink : C.dim, border: `1.5px solid ${i === pg ? C.chalk : C.line}` }}>{x.v}</button>
+                style={{ ...btnBase, padding: "4px 10px", borderRadius: 99, fontSize: 13, background: i === pg ? C.chalk : "transparent", color: i === pg ? C.ink : C.dim, border: `1.5px solid ${i === pg ? C.chalk : C.line}` }}>{x.v}</button>
             ))}
           </div>
           {arrow(pg === pages.length - 1, () => goTo(pg + 1), T("newsNext"), "›")}
@@ -3332,7 +3453,7 @@ function WhatsNew({ onClose, at }) {
           <section key={x.v} ref={el => (refs.current[i] = el)} data-news-page={x.v} aria-hidden={i !== pg}
             style={{ flex: "0 0 100%", minWidth: 0, scrollSnapAlign: "start", scrollSnapStop: "always", boxSizing: "border-box", padding: "0 1px" }}>
             {x.big ? (<>
-              <div data-whatsnew style={{ fontSize: 14, color: C.dim, lineHeight: 1.5, marginBottom: 12 }}>{T("newsIntro")}</div>
+              <div data-whatsnew style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, marginBottom: 12 }}>{T("newsIntro")}</div>
               {pages.length > 1 && <button onClick={() => goTo(1)} data-news-swipe style={{ ...btnBase, background: "transparent", color: C.sky, fontSize: 13, padding: "0 0 12px", textAlign: "left" }}>{T("newsSwipe")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>}
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 {x.items.map(([title, before, now], j) => (
@@ -3350,7 +3471,7 @@ function WhatsNew({ onClose, at }) {
                   <div style={{ ...card, padding: "4px 14px" }}>
                     {x.also.map((g, gi) => (
                       <div key={g.v} data-news-also-v={g.v} style={{ padding: "10px 0", borderTop: gi ? `1px solid ${C.line}` : "none" }}>
-                        <div style={{ fontSize: 12, fontWeight: 900, color: C.sky, marginBottom: 6 }}>{g.v}</div>
+                        <div style={{ fontSize: 13, fontWeight: 900, color: C.sky, marginBottom: 6 }}>{g.v}</div>
                         {g.lines.map((line, j) => (
                           <div key={j} style={{ display: "flex", gap: 8, fontSize: 13, color: C.chalk, lineHeight: 1.45, marginTop: j ? 5 : 0 }}><span style={{ color: C.mint, fontWeight: 900 }}>•</span><span>{emo(line)}</span></div>
                         ))}
@@ -3360,10 +3481,10 @@ function WhatsNew({ onClose, at }) {
                 </div>
               )}
             </>) : (<>
-              <div style={{ fontSize: 14, color: C.dim, lineHeight: 1.5, marginBottom: 12 }}>{T("newsSmall")}</div>
+              <div style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, marginBottom: 12 }}>{T("newsSmall")}</div>
               <div style={{ ...card, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 8 }}>
                 {x.items.map((line, j) => (
-                  <div key={j} style={{ display: "flex", gap: 8, fontSize: 14, color: C.chalk, lineHeight: 1.45 }}><span style={{ color: C.mint, fontWeight: 900 }}>•</span><span>{emo(line)}</span></div>
+                  <div key={j} style={{ display: "flex", gap: 8, fontSize: 15, color: C.chalk, lineHeight: 1.45 }}><span style={{ color: C.mint, fontWeight: 900 }}>•</span><span>{emo(line)}</span></div>
                 ))}
               </div>
             </>)}
@@ -3371,7 +3492,7 @@ function WhatsNew({ onClose, at }) {
         ))}
       </div>
       {/* dots + button stay pinned to the bottom of the sheet, also while page 1 is scrolled */}
-      <div data-news-foot style={{ position: "sticky", bottom: -26, margin: "0 -20px -26px", padding: "2px 20px 22px", background: `linear-gradient(${C.panel}00, ${C.panel} 14px)`, zIndex: 1 }}>
+      <div data-news-foot style={{ position: "sticky", bottom: -26, margin: "0 -20px -26px", padding: "2px 20px 22px", background: `linear-gradient(${C.over}00, ${C.over} 14px)`, zIndex: 1 }}>
         {pages.length > 1 && <PageDots n={pages.length} prog={prog} />}
         <button onClick={onClose} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 12 }}>{T("newsOk")}</button>
       </div>
@@ -3400,7 +3521,7 @@ function UpdateCard({ onOpen, onClose }) {
       <Ico n="party" size={28} color={C.signal} />
       <div style={{ minWidth: 0 }}>
         <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk }}>{T("updTitle", { v: APP_VERSION })}</div>
-        <button onClick={() => { sfxTap(); onOpen(); }} data-update-open style={{ ...btnBase, background: "transparent", color: C.signal, fontSize: 14, padding: "4px 0 0", textAlign: "left" }}>{T("updBtn")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
+        <button onClick={() => { sfxTap(); onOpen(); }} data-update-open style={{ ...btnBase, background: "transparent", color: C.signal, fontSize: 15, padding: "4px 0 0", textAlign: "left" }}>{T("updBtn")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
       </div>
       <CloseX onClick={onClose} />
     </div>
@@ -3424,8 +3545,8 @@ function ApkUpdateCard({ info, busy, onClose, inMenu }) {
   const install = async () => { sfxTap(); if (!(await apkCanInstall())) { setPerm(true); return; } setPerm(false); apkInstall(); };
   const pct = Math.max(0, Math.min(100, Math.round(s.pct || 0)));
   const col = s.kind === "error" ? "#ff8a80" : s.kind === "ready" ? C.mint : s.kind === "downloading" ? C.sky : C.mint;
-  const link = { ...btnBase, background: "transparent", color: col, fontSize: 14, padding: "6px 0 0", textAlign: "left" };
-  const solid = { ...btnBase, background: col, color: C.ink, padding: "10px 14px", fontSize: 14, marginTop: 10 };
+  const link = { ...btnBase, background: "transparent", color: col, fontSize: 15, padding: "6px 0 0", textAlign: "left" };
+  const solid = { ...btnBase, background: col, color: C.ink, padding: "10px 14px", fontSize: 15, marginTop: 10 };
   return (
     <div data-apk-update={s.kind} className="titleIn" style={inMenu ? { position: "relative" } : { ...card, position: "relative", padding: "14px 40px 14px 16px", marginBottom: 14, borderColor: `${col}99` }}>
       <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
@@ -3433,11 +3554,11 @@ function ApkUpdateCard({ info, busy, onClose, inMenu }) {
         <div style={{ minWidth: 0, flex: 1 }}>
           <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk }}>
             {s.kind === "downloading" ? T("apkDl", { v: info.version }) : s.kind === "ready" ? T("apkReady", { v: info.version }) : s.kind === "error" ? T("apkErr") : T("apkUpdTitle", { v: info.version })}
-            {info.test && <span data-apk-test style={{ marginLeft: 6, fontSize: 10, fontWeight: 900, padding: "2px 6px", borderRadius: 6, background: C.signal, color: C.signalInk, verticalAlign: "middle" }}>{T("apkTestTag")}</span>}
+            {info.test && <span data-apk-test style={{ marginLeft: 6, fontSize: 11, fontWeight: 900, padding: "2px 6px", borderRadius: 6, background: C.signal, color: C.signalInk, verticalAlign: "middle" }}>{T("apkTestTag")}</span>}
           </div>
           {s.kind === "idle" && <>
-            <div style={{ fontSize: 12, color: C.dim, lineHeight: 1.45, marginTop: 2 }}>{T(play ? "playUpdBody" : inApp ? "apkUpdBody" : "apkUpdBodyWeb")}</div>
-            {play && PLAY_STORE_LINK ? (busy ? <div data-apk-busy style={{ fontSize: 12, color: C.signal, lineHeight: 1.45, marginTop: 4 }}>{T("apkBusy")}</div>
+            <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 2 }}>{T(play ? "playUpdBody" : inApp ? "apkUpdBody" : "apkUpdBodyWeb")}</div>
+            {play && PLAY_STORE_LINK ? (busy ? <div data-apk-busy style={{ fontSize: 13, color: C.signal, lineHeight: 1.45, marginTop: 4 }}>{T("apkBusy")}</div>
               : <button onClick={download} data-apk-download data-play-update style={solid}>{T("playUpdNow")}</button>)
               : !play && <button onClick={download} data-apk-download style={link}>{T("apkUpdBtn")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>}
           </>}
@@ -3446,12 +3567,12 @@ function ApkUpdateCard({ info, busy, onClose, inMenu }) {
               <div style={{ flex: 1, height: 8, borderRadius: 99, background: C.panelHi, overflow: "hidden" }}><div data-apk-pct={pct} style={{ width: `${Math.max(3, pct)}%`, height: "100%", background: C.sky, borderRadius: 99, transition: "width .3s" }} /></div>
               <span style={{ fontSize: 13, fontWeight: 800, color: C.sky, fontVariantNumeric: "tabular-nums", minWidth: 38, textAlign: "right" }}>{pct} %</span>
             </div>
-            <div style={{ fontSize: 12, color: C.dim, lineHeight: 1.45, marginTop: 6 }}>{T("apkDlD")}</div>
+            <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 6 }}>{T("apkDlD")}</div>
           </>}
-          {s.kind === "ready" && (busy ? <div data-apk-busy style={{ fontSize: 12, color: C.signal, lineHeight: 1.45, marginTop: 4 }}>{T("apkBusy")}</div> : <>
-            <div style={{ fontSize: 12, color: C.dim, lineHeight: 1.45, marginTop: 2 }}>{T("apkReadyD")}</div>
+          {s.kind === "ready" && (busy ? <div data-apk-busy style={{ fontSize: 13, color: C.signal, lineHeight: 1.45, marginTop: 4 }}>{T("apkBusy")}</div> : <>
+            <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 2 }}>{T("apkReadyD")}</div>
             {perm ? <>
-              <div data-apk-perm style={{ fontSize: 12, color: C.chalk, lineHeight: 1.5, marginTop: 8, background: C.panelHi, borderRadius: 12, padding: "10px 12px" }}>{T("apkPermD")}</div>
+              <div data-apk-perm style={{ fontSize: 13, color: C.chalk, lineHeight: 1.5, marginTop: 8, background: C.panelHi, borderRadius: 12, padding: "10px 12px" }}>{T("apkPermD")}</div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <button data-apk-allow onClick={() => { sfxTap(); apkAllow(); }} style={solid}>{T("apkPermBtn")}</button>
                 <button data-apk-install onClick={install} style={{ ...solid, background: "transparent", color: C.mint, border: `1.5px solid ${C.line}` }}>{T("apkInstall")}</button>
@@ -3460,7 +3581,7 @@ function ApkUpdateCard({ info, busy, onClose, inMenu }) {
             {s.err && <div style={{ fontSize: 11, color: "#ff8a80", marginTop: 6 }}>{s.err}</div>}
           </>)}
           {s.kind === "error" && <>
-            <div style={{ fontSize: 12, color: C.dim, lineHeight: 1.45, marginTop: 2 }}>{T("apkErrD")}</div>
+            <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 2 }}>{T("apkErrD")}</div>
             <button data-apk-retry onClick={download} style={link}>{T("apkRetry")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
           </>}
         </div>
@@ -3472,25 +3593,33 @@ function ApkUpdateCard({ info, busy, onClose, inMenu }) {
 
 // Helper hints: now and then (every other day) one short "did you know" card on Home, each pointing
 // to a feature, with a button that opens it. Seen hints are skipped until all were shown.
-const HINTS = [
-  { k: "themes", go: "settings", page: "look" }, { k: "exercises", go: "settings", page: "exercises" }, { k: "calories", go: "calories" },
-  { k: "minimize", go: null }, { k: "backup", go: "settings" }, { k: "history", go: "history" },
-  { k: "howto", go: null }, { k: "freeze", go: "profile" }, { k: "profile", go: "profile" }, { k: "language", go: "settings" }, { k: "birthday", go: "calories" },
+
+// 1.10.2 (Michael, Dec 21, 22:45: "put the tips at the bottom, as a tile that doesn't change, so it doesn't jump"; "and add
+// many more"): one tile at the end of Home's Today page, always there, always the same height (a title row + 4 lines in em, so it
+// also holds with bigger text); a tip a day in turn, ↻ shows the next one, › opens the place the tip is about.
+const TIPS = [
+  { k: "reps" }, { k: "bell" }, { k: "themes", go: "settings", page: "look" }, { k: "quick5" }, { k: "plans", go: "plans" },
+  { k: "lastRound" }, { k: "exercises", go: "settings", page: "exercises" }, { k: "badges", go: "profile" }, { k: "minimize" },
+  { k: "calories", go: "calories" }, { k: "goal" }, { k: "deck", go: "game" }, { k: "backup", go: "settings" }, { k: "sides" },
+  { k: "friends", go: "friends" }, { k: "history", go: "history" }, { k: "swap" }, { k: "ranks", go: "profile" }, { k: "recap" },
+  { k: "howto" }, { k: "shop", go: "shop" }, { k: "freeze", go: "profile" }, { k: "keepAwake", go: "settings" }, { k: "rest" },
+  { k: "stats", go: "profile" }, { k: "profile", go: "profile" }, { k: "kcalWorkout", go: "calories" }, { k: "tour" },
+  { k: "language", go: "settings" }, { k: "sounds", go: "settings" }, { k: "news" }, { k: "birthday", go: "calories" },
 ];
-function HintCard({ ui, setUi, onGo }) {
-  const today = dateKey();
-  if (!ui.hint || ui.hint.date !== today || ui.hintHidden === today) return null;
-  const h = HINTS.find(x => x.k === ui.hint.k);
-  if (!h) return null;
+function TipTile({ onGo }) {
+  const day = Math.floor(new Date(dateKey() + "T12:00:00").getTime() / 864e5);
+  const [off, setOff] = useState(0);
+  const tip = TIPS[(((day + off) % TIPS.length) + TIPS.length) % TIPS.length];
+  const side = { ...btnBase, width: 36, height: 36, padding: 0, borderRadius: 12, background: "transparent", border: `1.5px solid ${C.line}`, color: C.chalk, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 };
   return (
-    <div data-hint={h.k} style={{ ...card, position: "relative", padding: "12px 40px 12px 14px", marginTop: 14, display: "flex", gap: 10, alignItems: "flex-start", borderColor: `${C.sky}66` }}>
-      <CloseX onClick={() => setUi({ ...ui, hintHidden: today })} />
-      <Ico n="bulb" size={22} color={C.signal} />
-      <div style={{ minWidth: 0 }}>
-        <div style={{ fontSize: 12, fontWeight: 800, color: C.sky }}>{T("hintTitle")}</div>
-        <div style={{ fontSize: 14, color: C.chalk, lineHeight: 1.45, marginTop: 2 }}>{emo(T("hint_" + h.k))}</div>
-        {h.go && <button onClick={() => { setUi({ ...ui, hintHidden: today }); onGo(h.go, h.page ? { page: h.page } : undefined); }} style={{ ...btnBase, background: "transparent", color: C.sky, padding: "6px 0 0", fontSize: 13 }}>{T("hintGo")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>}
+    <div data-tip-tile={tip.k} style={{ ...card, marginTop: 14, padding: "10px 10px 14px 14px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <Ico n="bulb" size={20} color={C.signal} />
+        <div style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 800, color: C.dim, letterSpacing: ".02em" }}>{T("hintTitle")}</div>
+        {tip.go ? <button type="button" data-tip-go={tip.go} aria-label={T("hintGo")} onClick={() => { sfxTap(); onGo(tip.go, tip.page ? { page: tip.page } : undefined); }} style={{ ...side, color: C.signal }}><Arrow /></button> : null}
+        <button type="button" data-tip-next aria-label={T("hintNext")} onClick={() => { sfxTap(); setOff(o => o + 1); }} style={side}><Ico n="refresh" size={17} sw={2.2} /></button>
       </div>
+      <div data-tip-text style={{ fontSize: 15, color: C.chalk, lineHeight: "1.45em", height: "5.8em", overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical", marginTop: 4, paddingRight: 4 }}>{emo(T("hint_" + tip.k))}</div>
     </div>
   );
 }
@@ -3511,7 +3640,7 @@ function BirthdayCard({ profile, ui, setUi }) {
       <div aria-hidden="true" style={{ display: "flex", gap: 8, color: C.signal }}><Ico n="cake" size={36} /><Ico n="party" size={36} /></div>
       <div style={{ fontFamily: DISPLAY, fontSize: 34, fontWeight: 900, lineHeight: 0.95, color: C.signal, marginTop: 6 }}>{T("bdayTitle", { name: profile.name || T("defaultName") })}</div>
       {age !== null && <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk, marginTop: 6 }}>{emo(T("bdayAge", { n: age }))}</div>}
-      <div style={{ fontSize: 14, color: C.chalk, lineHeight: 1.5, marginTop: 6 }}>{emo(T("bdayBody"))}</div>
+      <div style={{ fontSize: 15, color: C.chalk, lineHeight: 1.5, marginTop: 6 }}>{emo(T("bdayBody"))}</div>
     </div>
   );
 }
@@ -3526,11 +3655,11 @@ function SkipSheet({ freezes, onSave, onClose }) {
   return (
     <Sheet title={T("skipTitle")} onClose={onClose}>
       <div data-skip-sheet>
-        <div style={{ fontSize: 14, color: C.dim, marginBottom: 10 }}>{T("skipWhy")}</div>
+        <div style={{ fontSize: 15, color: C.dim, marginBottom: 10 }}>{T("skipWhy")}</div>
         <div role="radiogroup" aria-label={T("skipWhy")} style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           {SKIP_REASONS.map(([k, ic]) => (
             <button key={k} role="radio" aria-checked={r === k} data-skip-r={k} onClick={() => { sfxTap(); setR(k); }}
-              style={{ ...btnBase, padding: "10px 14px", fontSize: 14, background: r === k ? C.sky : "transparent", color: r === k ? C.ink : C.chalk, border: `1.5px solid ${r === k ? C.sky : C.line}`, display: "inline-flex", alignItems: "center", gap: 7 }}><Ico n={ic} size={17} />{T("skip_" + k)}</button>
+              style={{ ...btnBase, padding: "10px 14px", fontSize: 15, background: r === k ? C.sky : "transparent", color: r === k ? C.ink : C.chalk, border: `1.5px solid ${r === k ? C.sky : C.line}`, display: "inline-flex", alignItems: "center", gap: 7 }}><Ico n={ic} size={17} />{T("skip_" + k)}</button>
           ))}
         </div>
         <label style={{ display: "block", fontSize: 13, color: C.dim, marginTop: 14 }}>{T("skipNote")}
@@ -3546,7 +3675,7 @@ function SkipSheet({ freezes, onSave, onClose }) {
             <button data-skip-save disabled={!r} onClick={() => onSave({ r, note: note.trim() }, false)} className="b3d" style={{ ...bigBtn(C.panelHi, C.chalk), marginTop: 12, opacity: r ? 1 : 0.5 }}>{T("skipReasonSave")}</button>
           </>
         )}
-        {!r && <div style={{ fontSize: 12, color: C.dim, marginTop: 8, textAlign: "center" }}>{T("skipPick")}</div>}
+        {!r && <div style={{ fontSize: 13, color: C.dim, marginTop: 8, textAlign: "center" }}>{T("skipPick")}</div>}
       </div>
     </Sheet>
   );
@@ -3568,7 +3697,7 @@ function UpdateBanner({ dl, busy, onClose }) {
     <div data-dl="ready" role="status" style={{ ...card, padding: "12px 14px", marginBottom: 12, borderColor: `${C.mint}88`, display: "flex", alignItems: "center", gap: 10 }}>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 13, fontWeight: 800, color: C.mint }}>✓ {T("updReady", { v: dl.v })}</div>
-        <div style={{ fontSize: 12, color: C.dim, marginTop: 2 }}>{T("updReadyLater")}</div>
+        <div style={{ fontSize: 13, color: C.dim, marginTop: 2 }}>{T("updReadyLater")}</div>
       </div>
       {!busy && <button data-dl-now onClick={() => { sfxTap(); applyUpdateNow(dl.id); }} style={{ ...btnBase, background: C.mint, color: C.ink, padding: "8px 12px", fontSize: 13, flexShrink: 0 }}>{T("updReadyNow")}</button>}
       <button onClick={onClose} aria-label={T("close")} style={{ ...btnBase, background: "transparent", color: C.dim, padding: "4px 6px", fontSize: 16, flexShrink: 0 }}>✕</button>
@@ -3620,9 +3749,9 @@ function FloatTabs({ name, items, active, onPick, knob, extra = {} }) {
               onClick={e => { if (extra.cancel && extra.cancel()) return; sfxTap(); onPick(i, e); }}
               style={{ ...btnBase, position: "relative", minWidth: 0, width: "100%", boxSizing: "border-box", height: 46, padding: "0 2px", borderRadius: 16, background: "transparent", color: on ? C.signal : C.dim, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, transition: `color ${MO.t2}` }}>
               <span style={{ position: "relative", display: "flex" }}><Ico n={it.icon} size={20} sw={on ? 2.3 : 2} />
-                {it.badge > 0 && <span data-badge={it.badge} aria-hidden="true" style={{ position: "absolute", top: -5, right: -8, minWidth: 15, height: 15, borderRadius: 8, padding: "0 4px", boxSizing: "border-box", background: "#ff5a5a", color: "#fff", fontSize: 10, fontWeight: 800, lineHeight: "15px", textAlign: "center", border: `2px solid ${C.ink}` }}>{it.badge > 9 ? "9+" : it.badge}</span>}
+                {it.badge > 0 && <span data-badge={it.badge} aria-hidden="true" style={{ position: "absolute", top: -5, right: -8, minWidth: 15, height: 15, borderRadius: 8, padding: "0 4px", boxSizing: "border-box", background: SYS.alert, color: "#fff", fontSize: 11, fontWeight: 800, lineHeight: "15px", textAlign: "center", border: `2px solid ${C.ink}` }}>{it.badge > 9 ? "9+" : it.badge}</span>}
               </span>
-              <span aria-hidden="true" data-ftabs-label style={{ display: "block", maxWidth: "100%", minWidth: n > 3 ? 60 : 66, padding: "0 4px", boxSizing: "border-box", textAlign: "center", fontSize: 10, fontWeight: 800, lineHeight: 1.1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{it.label}</span>
+              <span aria-hidden="true" data-ftabs-label style={{ display: "block", maxWidth: "100%", minWidth: n > 3 ? 60 : 66, padding: "0 4px", boxSizing: "border-box", textAlign: "center", fontSize: 11, fontWeight: 800, lineHeight: 1.1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{it.label}</span>
             </button>
           ); })}
         </div>
@@ -3656,7 +3785,7 @@ function FloatStart({ show, day, rounds, setRounds, onStart, plan, tabs }) {
           <div role="tablist" {...{ [`data-${tabs.name}-tabs`]: 1 }} style={{ display: "flex", padding: 4, borderRadius: 18, ...SUNK(), flexShrink: 0 }}>
             <div style={{ position: "relative", display: "flex" }}>
               {/* 1.9.0 (Michael, Nov 7: "the bar doesn't keep up"): the lit pill slides with the pages */}
-              <span ref={tabs.knob} data-ftabs-knob aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${100 / tabs.items.length}%`, borderRadius: 16, background: `${C.signal}26`, willChange: "transform" }} />
+              <span ref={tabs.knob} data-ftabs-knob aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${100 / tabs.items.length}%`, borderRadius: 13, /* 1.10.2: concentric with its tab list (18 − 4 padding − 1 border) */ background: `${C.signal}26`, willChange: "transform" }} />
               {tabs.items.map((it, i) => { const on = tabs.active === i; return (
                 <button key={i} type="button" role="tab" tabIndex={show ? 0 : -1} aria-selected={on} aria-label={it.label} title={it.label} {...{ [`data-${tabs.name}-tab`]: i }} {...tabs.extra.btn(i)}
                   onClick={() => { if (tabs.extra.cancel()) return; sfxTap(); tabs.onPick(i); }}
@@ -3669,20 +3798,20 @@ function FloatStart({ show, day, rounds, setRounds, onStart, plan, tabs }) {
         )}
         {plan && (
           <div data-fstart-mins={plan.mins} className="fsq" style={{ fontFamily: BODY, width: 54, flexShrink: 0, borderRadius: 16, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", ...SUNK(), color: C.chalk }}>
-            <span style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 900, lineHeight: 1 }}>{plan.mins}</span>
-            <span style={{ fontSize: 10, fontWeight: 800, marginTop: 2, color: C.dim }}>min</span>
+            <span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, lineHeight: 1 }}>{plan.mins}</span>
+            <span style={{ fontSize: 11, fontWeight: 800, marginTop: 2, color: C.dim }}>min</span>
           </div>
         )}
         {!plan && [3, 2].map((n, i) => (
           <button key={n} tabIndex={show ? 0 : -1} data-fround={n} data-rounds={n} aria-pressed={rounds === n} aria-label={T("roundsBtn", { n, m: n === 2 ? 13 : 19 })} onClick={() => { sfxTap(); setRounds(n); }} className="fsq" style={{ ...btnBase, position: "relative", "--d": `${60 + i * 50}ms`, width: 52, flexShrink: 0, borderRadius: 16, padding: "10px 0", ...(rounds === n ? { background: C.chalk, border: `1px solid ${C.chalk}` } : SUNK()), color: rounds === n ? C.ink : C.dim, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", lineHeight: 1 }}>
             {n === 3 && <span data-rec title={T("roundsRec")} aria-label={T("roundsRec")} style={{ position: "absolute", top: 4, right: 4, width: 7, height: 7, borderRadius: 99, background: C.mint }} />}
-            <span style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 900 }}>{n === 2 ? 13 : 19}</span>
-            <span style={{ fontSize: 10, fontWeight: 800, marginTop: 2 }}>min</span>
+            <span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900 }}>{n === 2 ? 13 : 19}</span>
+            <span style={{ fontSize: 11, fontWeight: 800, marginTop: 2 }}>min</span>
           </button>
         ))}
         <button tabIndex={show ? 0 : -1} data-fstart-go data-start onClick={onStart} className="b3d fsq" style={{ ...bigBtn(C.signal, C.signalInk), "--d": "160ms", flex: 1, minWidth: 0, padding: "8px 10px", fontSize: plan ? 18 : 17, lineHeight: 1.1, borderRadius: 16, textWrap: "balance", overflow: "hidden", textOverflow: "ellipsis", ...(plan ? { whiteSpace: "nowrap" } : {}) }}>
           {plan ? plan.label : T("startDay", { d: day })}
-          {plan ? <span data-fstart-plan style={{ display: "block", fontSize: 12, fontWeight: 700, opacity: 0.75, marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{plan.sub}</span> : <span data-fstart-rounds data-start-rounds style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{T("roundsBtn", { n: rounds, m: rounds === 2 ? 13 : 19 })}</span>}
+          {plan ? <span data-fstart-plan style={{ display: "block", fontSize: 13, fontWeight: 700, opacity: 0.75, marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{plan.sub}</span> : <span data-fstart-rounds data-start-rounds style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{T("roundsBtn", { n: rounds, m: rounds === 2 ? 13 : 19 })}</span>}
         </button>
       </div>
     </div>,
@@ -3720,7 +3849,7 @@ function withBody(k, body) {
 }
 // Month and day pickers in the app's colours (Michael, Oct 10: the phone's grey dropdowns looked ugly).
 const monthNames = style => Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleString(LANG, { month: style }));
-const pickBtn = on => ({ ...btnBase, padding: "12px 0", fontSize: 14, minWidth: 0, ...(on ? { background: C.signal, border: `1px solid ${C.signal}` } : SUNK()), color: on ? C.signalInk : C.chalk, "--e": on ? EDGE[C.signal] || "transparent" : "transparent" });
+const pickBtn = on => ({ ...btnBase, padding: "12px 0", fontSize: 15, minWidth: 0, ...(on ? { background: C.signal, border: `1px solid ${C.signal}` } : SUNK()), color: on ? C.signalInk : C.chalk, "--e": on ? EDGE[C.signal] || "transparent" : "transparent" });
 // The app's own date picker (1.5.0, Michael: the phone's grey date dialog didn't belong to the app). A field that
 // opens a sheet with a month calendar in the theme; days after `max` can't be picked.
 function DateField({ value, max, onChange, label, field }) {
@@ -3743,7 +3872,7 @@ function DateField({ value, max, onChange, label, field }) {
         <Sheet title={label} onClose={() => setOpen(false)} short>
           <div data-date-sheet style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
             <button onClick={() => shift(-1)} aria-label={T("prevMonth")} style={{ ...ghostBtn, color: C.signal, padding: "6px 14px", fontSize: 18 }}>‹</button>
-            <div style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 900, color: C.chalk }}>{capFirst(fmtMonthYear(first))}</div>
+            <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.chalk }}>{capFirst(fmtMonthYear(first))}</div>
             <button onClick={() => canNext && shift(1)} disabled={!canNext} aria-label={T("nextMonth")} style={{ ...ghostBtn, color: C.signal, padding: "6px 14px", fontSize: 18, opacity: canNext ? 1 : 0.3 }}>›</button>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 5 }}>
@@ -3876,8 +4005,8 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
   const miss = missingSetup(profile, kcal).kcal;
   const wrapS = { padding: "calc(14px + var(--sat)) 18px calc(30px + var(--sab))", maxWidth: 460, margin: "0 auto" };
   const title = txt => <div style={{ fontFamily: DISPLAY, fontSize: 36, fontWeight: 900, lineHeight: 1, color: C.chalk }}>{txt}</div>;
-  const desc = txt => <div style={{ fontSize: 14, color: C.dim, lineHeight: 1.5, margin: "8px 0 18px" }}>{txt}</div>;
-  const bigField = { display: "block", width: "100%", boxSizing: "border-box", fontFamily: BODY, fontSize: 22, fontWeight: 800, padding: "14px 16px", borderRadius: 16, border: `1.5px solid ${C.line}`, background: C.panel, color: C.chalk, outline: "none" };
+  const desc = txt => <div style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, margin: "8px 0 18px" }}>{txt}</div>;
+  const bigField = { display: "block", width: "100%", boxSizing: "border-box", fontFamily: BODY, fontSize: 24, fontWeight: 800, padding: "14px 16px", borderRadius: 16, border: `1.5px solid ${C.line}`, background: C.panel, color: C.chalk, outline: "none" };
   const numField = (val, set, max, ph, unit, label) => (
     <div style={{ position: "relative" }}>
       <input className="obf" data-ob-input={id} value={val} autoFocus inputMode="numeric" placeholder={ph} aria-label={label}
@@ -3886,7 +4015,7 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
       {unit && <span aria-hidden="true" style={{ position: "absolute", right: 18, top: "50%", transform: "translateY(-50%)", fontSize: 18, fontWeight: 800, color: C.dim }}>{unit}</span>}
     </div>
   );
-  const sub = { fontSize: 12, color: C.dim, fontWeight: 800, margin: "16px 0 7px", textTransform: "uppercase", letterSpacing: ".04em" };
+  const sub = { fontSize: 13, color: C.dim, fontWeight: 800, margin: "16px 0 7px", textTransform: "uppercase", letterSpacing: ".04em" };
   const chipS = { display: "inline-flex", alignItems: "center", gap: 6, margin: "10px 0 18px", padding: "6px 12px", borderRadius: 99, background: `${C.mint}1f`, border: `1px solid ${C.mint}66`, color: C.mint, fontSize: 13, fontWeight: 700 };
   const hcChip = <div data-ob-fromhc style={chipS}>✓ {T("obFromHc")}</div>;
   // filled in from the account: the chip takes the place of the step's explanation, like Health Connect's
@@ -3902,14 +4031,17 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
         </Sheet>
       )}
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6, minHeight: 34 }}>
-        {step > 0 ? <button data-ob-back onClick={() => { sfxTap(); goTo(step - 1); }} aria-label={T("back")} style={{ ...btnBase, background: "transparent", color: C.chalk, fontSize: 14, padding: "6px 2px", flexShrink: 0 }}>‹ {T("back")}</button> : <span />}
+        {step > 0 ? <button data-ob-back onClick={() => { sfxTap(); goTo(step - 1); }} aria-label={T("back")} style={{ ...btnBase, background: "transparent", color: C.chalk, fontSize: 15, padding: "6px 2px", flexShrink: 0 }}>‹ {T("back")}</button> : <span />}
         <span style={{ flex: 1 }} />
         <button data-ob-skipall onClick={() => { sfxTap(); onDone(); }} style={{ ...btnBase, background: "transparent", color: C.dim, fontSize: 13, padding: "6px 2px", flexShrink: 0 }}>{T("obSkipAll")}</button>
       </div>
       <div aria-label={T("obStep", { n: step + 1, m: steps.length })} role="img" style={{ display: "flex", gap: 5, marginBottom: 8 }}>
-        {steps.map((_, i) => <span key={i} style={{ flex: 1, height: 5, borderRadius: 99, background: i < step ? C.signal : i === step ? `${C.signal}aa` : C.panelHi, transition: "background .3s" }} />)}
+        {/* 1.10.2 (design video "the biggest onboarding mistake is a progress bar that starts empty"): the first piece
+            stands for "you got the app" and is always full, so step 1 never starts at 0 */}
+        <span data-ob-seg="got" style={{ flex: 1, height: 5, borderRadius: 99, background: C.signal }} />
+        {steps.map((_, i) => <span key={i} data-ob-seg={i < step ? "done" : i === step ? "now" : "todo"} style={{ flex: 1, height: 5, borderRadius: 99, background: i < step ? C.signal : i === step ? `${C.signal}aa` : C.panelHi, transition: "background .3s" }} />)}
       </div>
-      <div style={{ fontSize: 12, color: C.dim, fontWeight: 700, marginBottom: 18 }}>{T("obStep", { n: step + 1, m: steps.length })}</div>
+      <div style={{ fontSize: 13, color: C.dim, fontWeight: 700, marginBottom: 18 }}>{T("obStep", { n: step + 1, m: steps.length })}</div>
       <div key={id} className={dir > 0 ? "obIn" : "obBack"}>
         {id === "acct" && <>
           <Logo size={56} />
@@ -3921,8 +4053,8 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
             </div>
           ) : <>
             <button data-ob-age role="checkbox" aria-checked={age16} onClick={() => { sfxTap(); setAge16(v => !v); }}
-              style={{ ...btnBase, width: "100%", display: "flex", alignItems: "flex-start", gap: 12, padding: "6px 4px", background: "transparent", color: C.chalk, textAlign: "left", fontSize: 14, fontWeight: 600, lineHeight: 1.45 }}>
-              <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: 8, flexShrink: 0, border: `2px solid ${age16 ? C.mint : C.line}`, background: age16 ? C.mint : "transparent", color: C.ink, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 900 }}>{age16 ? "✓" : ""}</span>
+              style={{ ...btnBase, width: "100%", display: "flex", alignItems: "flex-start", gap: 12, padding: "6px 4px", background: "transparent", color: C.chalk, textAlign: "left", fontSize: 15, fontWeight: 600, lineHeight: 1.45 }}>
+              <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: 8, flexShrink: 0, border: `2px solid ${age16 ? C.mint : C.line}`, background: age16 ? C.mint : "transparent", color: C.ink, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, fontWeight: 900 }}>{age16 ? "✓" : ""}</span>
               <span>{T("frAge", { n: ACCOUNT_AGE })}</span>
             </button>
             <button onClick={() => { sfxTap(); openExternal(PRIVACY_URL); }} style={{ ...btnBase, background: "transparent", color: C.sky, fontSize: 13, padding: "4px 4px 0 38px" }}>{T("privacyLink")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
@@ -3944,7 +4076,7 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
             <div data-ob-hc="ok" style={{ ...card, padding: "14px 16px", borderColor: `${C.mint}99` }}>
               <div style={{ fontSize: 15, fontWeight: 800, color: C.mint }}>✓ {T("obHcOk")}</div>
               <div style={{ fontSize: 13, color: C.chalk, lineHeight: 1.5, marginTop: 4 }}>{hcRes.h || hcRes.w ? T("obHcGot", { what: [hcRes.h ? `${T("setup_height")} ${hcRes.h} cm` : "", hcRes.w ? `${T("setup_weight")} ${hcRes.w} kg` : ""].filter(Boolean).join(", ") }) : T("obHcNone")}</div>
-              <div style={{ fontSize: 12, color: C.dim, lineHeight: 1.45, marginTop: 6 }}>{T("obHcFood")}</div>
+              <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 6 }}>{T("obHcFood")}</div>
             </div>
           ) : <>
             {hcRes === "denied" && <div data-ob-hc="denied" style={{ fontSize: 13, color: C.signal, lineHeight: 1.5, marginBottom: 12 }}>{T("hcDenied")}</div>}
@@ -3984,10 +4116,10 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
           {about("activity", T("kcActivityHint"))}
           <div role="radiogroup" aria-label={T("kcActivity")} style={{ display: "flex", flexDirection: "column", gap: 7 }}>
             {ACTIVITY.map(([a]) => (
-              <button key={a} role="radio" aria-checked={activity === a} data-ob-act={a} onClick={() => { sfxTap(); setActivity(a); }}
-                style={{ ...btnBase, textAlign: "left", padding: "12px 14px", background: activity === a ? `${C.signal}1f` : C.panel, border: `1.5px solid ${activity === a ? C.signal : C.line}`, color: C.chalk }}>
+              <button key={a} className="hitPad" role="radio" aria-checked={activity === a} data-ob-act={a} onClick={() => { sfxTap(); setActivity(a); }}
+                style={{ ...btnBase, "--hp": "5px", textAlign: "left", padding: "12px 14px", background: activity === a ? `${C.signal}1f` : C.panel, border: `1.5px solid ${activity === a ? C.signal : C.line}`, color: C.chalk }}>
                 <span style={{ display: "block", fontSize: 15, fontWeight: 800, color: activity === a ? C.signal : C.chalk }}>{T("kcAct_" + a)}</span>
-                <span style={{ display: "block", fontSize: 12, fontWeight: 500, color: C.dim, marginTop: 1 }}>{T("kcActD_" + a)}</span>
+                <span style={{ display: "block", fontSize: 13, fontWeight: 500, color: C.dim, marginTop: 1 }}>{T("kcActD_" + a)}</span>
               </button>
             ))}
           </div>
@@ -3997,9 +4129,9 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
           {about("goal", T("kcPickBody"))}
           {!miss.length && age !== null
             ? <KcalGoals kcal={kcal} age={age} onPick={goal => { sfxCheck(); setKcal({ ...kcal, goal }); onDone(); }} />
-            : <div data-ob-nodata style={{ fontSize: 14, color: C.signal, lineHeight: 1.5 }}>{T("setupNoKcal", { what: miss.map(f => T("setup_" + f)).join(", ") })}</div>}
+            : <div data-ob-nodata style={{ fontSize: 15, color: C.signal, lineHeight: 1.5 }}>{T("setupNoKcal", { what: miss.map(f => T("setup_" + f)).join(", ") })}</div>}
         </>}
-        {err && <div role="alert" style={{ fontSize: 14, color: "#ff8a80", fontWeight: 700, marginTop: 12 }}>{err}</div>}
+        {err && <div role="alert" style={{ fontSize: 15, color: "#ff8a80", fontWeight: 700, marginTop: 12 }}>{err}</div>}
         {(id !== "goal" || (cl("goal") && kcal && kcal.goal)) && (id !== "hc" || filled) && (id !== "acct" || filled) && <button data-ob-next disabled={!filled || busy} onClick={() => next()} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 22, opacity: filled && !busy ? 1 : 0.45 }}>{busy ? "…" : T("obNext")}</button>}
         {id !== "hc" && (id !== "acct" || !filled) && <button data-ob-skip onClick={() => {
             sfxTap();
@@ -4023,8 +4155,8 @@ function SetupCard({ profile, kcal, onFix, onClose }) {
   return (
     <div data-setup-card style={{ ...card, padding: "12px 14px", marginBottom: 12, borderColor: `${C.signal}88`, display: "flex", alignItems: "center", gap: 10 }}>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 14, fontWeight: 800, color: C.signal, display: "flex", gap: 6, alignItems: "center" }}><Ico n="gear" size={17} />{T("setupTitle")}</div>
-        {lines.map((l, i) => <div key={i} style={{ fontSize: 12, color: C.chalk, lineHeight: 1.45, marginTop: 3 }}>{l}</div>)}
+        <div style={{ fontSize: 15, fontWeight: 800, color: C.signal, display: "flex", gap: 6, alignItems: "center" }}><Ico n="gear" size={17} />{T("setupTitle")}</div>
+        {lines.map((l, i) => <div key={i} style={{ fontSize: 13, color: C.chalk, lineHeight: 1.45, marginTop: 3 }}>{l}</div>)}
       </div>
       <button data-setup-fix onClick={() => { sfxTap(); onFix(step); }} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "8px 12px", fontSize: 13, flexShrink: 0 }}>{T("setupFix")}</button>
       <button onClick={onClose} aria-label={T("close")} style={{ ...btnBase, background: "transparent", color: C.dim, padding: "4px 6px", fontSize: 16, flexShrink: 0 }}>✕</button>
@@ -4286,7 +4418,7 @@ function YearCard({ y: r, history, onClose }) {
   return (
     <div data-year={r.y} className="cardIn" style={{ ...card, position: "relative", padding: "14px 16px", marginBottom: 12, borderColor: `${C.signal}66` }}>
       <CloseX onClick={onClose} />
-      <div style={{ fontFamily: DISPLAY, fontSize: 26, fontWeight: 900, color: C.chalk, lineHeight: 1, paddingRight: 30 }}>{T("yearT", { y: r.y })}</div>
+      <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, color: C.chalk, lineHeight: 1, paddingRight: 30 }}>{T("yearT", { y: r.y })}</div>
       <div data-year-stats style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 10, fontSize: 16, fontWeight: 800, color: C.chalk }}>
         {stat("dumbbell", r.n, C.signal)}{hours >= 1 && stat("timer", fmtMins(hours), "#ffa94d")}{stat("flame", r.best, "#ffa94d")}
       </div>
@@ -4295,11 +4427,11 @@ function YearCard({ y: r, history, onClose }) {
           <div data-year-months style={{ display: "grid", gridTemplateColumns: "repeat(12, 1fr)", gap: 4, alignItems: "end", height: 70 }}>
             {r.months.map((v, i) => <div key={i} title={`${monLong(i)}: ${TP("workouts", v)}`} style={{ height: v ? Math.max(6, (v / mx) * 56) : 3, borderRadius: 4, background: v ? (i === r.top ? C.signal : C.mint) : `${C.chalk}14` }} />)}
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(12, 1fr)", gap: 4, marginTop: 4 }}>{r.months.map((_, i) => <div key={i} style={{ fontSize: 10, color: C.dim, textAlign: "center", fontWeight: 600 }}>{mon(i)}</div>)}</div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(12, 1fr)", gap: 4, marginTop: 4 }}>{r.months.map((_, i) => <div key={i} style={{ fontSize: 11, color: C.dim, textAlign: "center", fontWeight: 600 }}>{mon(i)}</div>)}</div>
           <div style={{ fontSize: 13, color: C.chalk, fontWeight: 700, marginTop: 10 }}>{T("yearBest", { m: capFirst(monLong(r.top)) })}</div>
           <div style={{ fontSize: 13, color: C.dim, marginTop: 4, lineHeight: 1.5 }}>{T("yearMore", { d: TP("days", r.days), s: TP("sets", r.sets) })}</div>
           {r.ex.slice(0, 3).map(o => (
-            <div key={o.it.id} data-year-ex={o.it.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 14, marginTop: 8, color: C.chalk, fontWeight: 700 }}>
+            <div key={o.it.id} data-year-ex={o.it.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 15, marginTop: 8, color: C.chalk, fontWeight: 700 }}>
               <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{exName(o.it)}</span>
               <span style={{ color: C.signal, flexShrink: 0 }}>{TP("sets", o.sets)}</span>
             </div>
@@ -4307,12 +4439,12 @@ function YearCard({ y: r, history, onClose }) {
         </div>
       </Expand>
       <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
-        <button type="button" data-year-open aria-expanded={open} onClick={() => { sfxTap(); setOpen(o => !o); }} style={{ ...btnBase, background: C.panelHi, color: C.chalk, padding: "10px 14px", fontSize: 14, display: "inline-flex", alignItems: "center", gap: 6 }}>{T(open ? "yearLess" : "yearOpen")}<Chevron open={open} /></button>
-        <button type="button" data-year-share data-state={st || "idle"} onClick={share} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 14, display: "inline-flex", alignItems: "center", gap: 7 }}>
+        <button type="button" data-year-open aria-expanded={open} onClick={() => { sfxTap(); setOpen(o => !o); }} style={{ ...btnBase, background: C.panelHi, color: C.chalk, padding: "10px 14px", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 6 }}>{T(open ? "yearLess" : "yearOpen")}<Chevron open={open} /></button>
+        <button type="button" data-year-share data-state={st || "idle"} onClick={share} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 7 }}>
           <Ico n="upload" size={16} color={C.signalInk} sw={2.3} />{st === "busy" ? "…" : T("sumShare")}
         </button>
       </div>
-      {(st === "saved" || st === "err") && <div role="status" data-year-share-msg style={{ fontSize: 12, color: st === "err" ? "#ff8a80" : C.mint, marginTop: 6 }}>{T(st === "err" ? "frErr" : "shareSaved")}</div>}
+      {(st === "saved" || st === "err") && <div role="status" data-year-share-msg style={{ fontSize: 13, color: st === "err" ? "#ff8a80" : C.mint, marginTop: 6 }}>{T(st === "err" ? "frErr" : "shareSaved")}</div>}
     </div>
   );
 }
@@ -4342,8 +4474,8 @@ function RecapCard({ recap: r, history, onClose }) {
     <div data-recap={r.wk} className="cardIn" style={{ ...card, position: "relative", padding: "14px 16px", marginBottom: 12, borderColor: `${C.signal}66` }}>
       <CloseX onClick={onClose} />
       <div style={{ display: "flex", alignItems: "baseline", gap: 8, paddingRight: 30 }}>
-        <span style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 900, color: C.chalk, lineHeight: 1 }}>{T("recapT")}</span>
-        <span style={{ fontSize: 12, color: C.dim, fontWeight: 600 }}>{recapRange(r.wk)}</span>
+        <span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.chalk, lineHeight: 1 }}>{T("recapT")}</span>
+        <span style={{ fontSize: 13, color: C.dim, fontWeight: 600 }}>{recapRange(r.wk)}</span>
       </div>
       <div data-recap-stats aria-label={`${TP("workouts", r.cur.n)}, ${TP("sets", r.cur.sets)}`} style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 10, fontSize: 16, fontWeight: 800, color: C.chalk }}>
         {stat("dumbbell", r.cur.n, C.signal)}{stat("layers", r.cur.sets, C.sky)}{r.cur.secs >= 60 && stat("timer", fmtMins(Math.floor(r.cur.secs / 60)), "#ffa94d")}
@@ -4357,14 +4489,14 @@ function RecapCard({ recap: r, history, onClose }) {
           </div>
         ))}
       </div>
-      <button type="button" data-recap-share data-state={st || "idle"} onClick={share} style={{ ...btnBase, marginTop: 12, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 14, display: "inline-flex", alignItems: "center", gap: 7 }}>
+      <button type="button" data-recap-share data-state={st || "idle"} onClick={share} style={{ ...btnBase, marginTop: 12, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 7 }}>
         <Ico n="upload" size={16} color={C.signalInk} sw={2.3} />{st === "busy" ? "…" : T("sumShare")}
       </button>
-      {(st === "saved" || st === "err") && <div role="status" data-recap-share-msg style={{ fontSize: 12, color: st === "err" ? "#ff8a80" : C.mint, marginTop: 6 }}>{T(st === "err" ? "frErr" : "shareSaved")}</div>}
+      {(st === "saved" || st === "err") && <div role="status" data-recap-share-msg style={{ fontSize: 13, color: st === "err" ? "#ff8a80" : C.mint, marginTop: 6 }}>{T(st === "err" ? "frErr" : "shareSaved")}</div>}
     </div>
   );
 }
-function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, setUi, active, onResume, profile, onGo, upd, apk, kcal, setKcal, dl, onDlClose, onSetup, settings, setSettings, tourOffer }) {
+function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, setUi, active, onResume, profile, onGo, upd, apk, kcal, setKcal, dl, onDlClose, onSetup, settings, setSettings, tourOffer, soc = [], people = {}, onSoc }) {
   const today = dateKey();
   // Make sure today's daily line and the "done" card texts are picked (and saved) before painting.
   useLayoutEffect(() => { const n = uiForToday(ui, history, today, profile); if (n !== ui) setUi(n); });
@@ -4390,12 +4522,11 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
   const lastTs = last ? entryTs(last) : 0;
   const showDone = doneToday && ui.doneHiddenTs !== lastTs;
   const dv = ui.doneVar && ui.doneVar.ts === lastTs ? ui.doneVar : { t: 0, s: 0 };
-  const dailyText = ui.daily && ui.daily.date === today && ui.dailyHidden !== today ? (bdayToday() ? T("bdayDaily") : (() => { const pool = dailyPool(ui.daily.kind); return pool[ui.daily.i % pool.length]; })()) : null;
   const nextIdeal = last ? addDays(last.date, 2) : today;
   let status = T("firstWorkout");
   if (last) {
     if (doneToday) status = nextIdeal <= today ? T("anytime") : T("idealOn", { date: fmtDate(nextIdeal) });
-    else if (gap === 1) status = T("trainedYesterday", { day: last.day });
+    else if (gap === 1) status = last.day ? T("trainedYesterday", { day: last.day }) : T("trainedYesterdayPlan", { name: entryTitle(last) }); // 1.10.2: own plans have no day A/B/C
     else if (gap === 2) status = T("streakAtRisk", { n: st.n });
     else status = T("trainingDay", { date: fmtDate(last.date), ago: TP("daysAgo", gap) });
   }
@@ -4429,7 +4560,6 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
 
   // One notice at a time (Michael marked it in design A), the most important first. A download in progress and a new
   // APK always show (rare and important).
-  const hint = ui.hint && ui.hint.date === today && ui.hintHidden !== today ? HINTS.find(x => x.k === ui.hint.k) : null;
   const recapWk = addDays(weekKey(today), -7);
   const yr = yearOfRecap(today);
   const yearR = useMemo(() => (yr && ui.yearHidden !== yr ? yearRecap(history, yr) : null), [history, yr, ui.yearHidden]);
@@ -4445,10 +4575,24 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
     tourOffer && "tour",
     history.length === 0 && !ui.welcomeHidden && "welcome", // a new user first sees what the app is, then what is missing
     profile && !(ui && ui.setupHidden) && (() => { const m = missingSetup(profile, kcal); return m.name || m.kcal.length || m.goal; })() && "setup",
-    hint && onGo && "hint",
-    dailyText && "daily",
   ].filter(Boolean);
-  const notice = notices[0];
+  // 1.10.2: only the welcome (first start, no workout yet) and the birthday stay on Home; everything else waits behind the bell
+  // the birthday stays on Home too (once a year, with its confetti when the app starts)
+  const inboxKeys = [soc.length && "soc", dl && "dl", apk && "apk", ...notices.filter(k => k !== "welcome" && k !== "bday")].filter(Boolean);
+  const inboxId = k => k + ":" + ({ dl: dl && dl.kind + (dl.v || ""), apk: apk && apk.info && apk.info.version, upd: APP_VERSION, done: lastTs, recap: recap && recap.wk, year: yearR && yearR.y, chest: weekKey(today), bday: today, autofz: ui.autoFz && ui.autoFz.day }[k] ?? "");
+  const socId = n => n.kind === "msg" ? `msg:${n.cid}:${n.ts}` : `req:${n.uid}`; // every new message counts again
+  const inboxIds = inboxKeys.flatMap(k => (k === "soc" ? soc.map(socId) : [inboxId(k)])), inboxSeen = ui.inboxSeen || [];
+  const inboxUnseen = inboxIds.filter(i => !inboxSeen.includes(i)).length;
+  const inboxHot = inboxIds.some(i => /^(upd|apk|dl):/.test(i) && !inboxSeen.includes(i));
+  const ib = useInbox();
+  useEffect(() => { inboxSet({ ids: inboxIds, unseen: inboxUnseen, hot: inboxHot, onHome: true }); }, [inboxIds.join("|"), inboxUnseen, inboxHot]);
+  useEffect(() => () => inboxSet({ onHome: false, open: false, ids: [], unseen: 0, hot: false }), []);
+  // what was new when the panel opened keeps its dot while it stays open (opening marks everything seen)
+  const [inboxFresh, setInboxFresh] = useState([]);
+  useEffect(() => { if (!ib.open) return; setInboxFresh(inboxIds.filter(i => !inboxSeen.includes(i))); }, [ib.open]);
+  useEffect(() => { if (ib.open && inboxUnseen) setUi({ ...ui, inboxSeen: inboxIds }); }, [ib.open, inboxUnseen]);
+  const has = k => inboxKeys.includes(k);
+  const notice = notices.includes("bday") ? "bday" : notices.includes("welcome") ? "welcome" : null;
   const ntBox = (key, color, kids, onClose, extra = {}) => (
     <div {...extra} className="cardIn" style={{ ...card, position: "relative", padding: "12px 40px 12px 14px", marginBottom: 12, display: "flex", alignItems: "center", gap: 11, borderColor: `${color}66`, ...(extra.style || {}) }}>
       <CloseX onClick={onClose} />
@@ -4461,7 +4605,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
     <div role="radiogroup" aria-label={T("pickDay")} data-day-picker={tag || "hero"} style={{ display: "flex", gap: 8, ...style }}>
       {DAYS.map((d, i) => (
         <button key={d.id} role="radio" aria-checked={i === dayIdx} onClick={() => { sfxTap(); setDayIdx(i); }}
-          style={{ ...btnBase, flex: 1, padding: "10px 0", fontFamily: DISPLAY, fontSize: 22, fontWeight: 800,
+          style={{ ...btnBase, flex: 1, padding: "10px 0", fontFamily: DISPLAY, fontSize: 24, fontWeight: 800,
             ...(i === dayIdx ? { background: C.chalk, border: `1px solid ${C.chalk}` } : SUNK()), color: i === dayIdx ? C.ink : C.dim, transition: `background ${MO.t1}, box-shadow ${MO.t1}` }}>
           {d.id}
         </button>
@@ -4511,20 +4655,20 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
       ) : <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.9, textTransform: "uppercase", color: C.dim }}>{T("plRecTitle")}</div>}
       {!weekOn && <div data-day-title style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: fitFont(dayTitle, 52, 10), lineHeight: 0.92, paddingBottom: "0.08em", letterSpacing: -0.5, color: C.chalk, marginTop: 6 }}>{dayTitle}</div>}
       {hType.length > 0 && <div style={{ marginTop: weekOn ? 10 : 8 }}><TypeChips items={hType} /></div>}
-      {weekOn && !own && <div data-plan-rest-home style={{ fontSize: 14, color: C.dim, marginTop: 10, lineHeight: 1.45, display: "flex", gap: 8, alignItems: "flex-start" }}><Ico n="moon" size={18} color={C.sky} style={{ flexShrink: 0, marginTop: 1 }} /><span><b style={{ color: C.chalk }}>{T("plRestDay")}</b> · {T("plRestInfo2")}</span></div>}
+      {weekOn && !own && <div data-plan-rest-home style={{ fontSize: 15, color: C.dim, marginTop: 10, lineHeight: 1.45, display: "flex", gap: 8, alignItems: "flex-start" }}><Ico n="moon" size={18} color={C.sky} style={{ flexShrink: 0, marginTop: 1 }} /><span><b style={{ color: C.chalk }}>{T("plRestDay")}</b> · {T("plRestInfo2")}</span></div>}
       {weekOn ? (
         <div role="radiogroup" aria-label={T("pickDay")} data-day-picker="plan" style={{ display: "flex", gap: 4, marginTop: 14 }}>
           {PLN.WEEKDAYS.map(d => {
             const on = d === wdSel, tr = !PLN.isRest(P, d), dn = week[d - 1].on;
             return <button key={d} role="radio" aria-checked={on} data-home-wd={d} data-done={dn ? 1 : 0} data-train={tr ? 1 : 0} onClick={() => { sfxTap(); setWdSel(d); }} aria-label={`${wdLong(d)}${dn ? " ✓" : ""}`}
-              style={{ ...btnBase, flex: 1, minWidth: 0, padding: "10px 0 6px", borderRadius: 12, fontSize: 12, display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
+              style={{ ...btnBase, flex: 1, minWidth: 0, padding: "10px 0 6px", borderRadius: 12, fontSize: 13, display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
                 ...(on ? { background: C.chalk, color: C.ink, border: `1px solid ${C.chalk}` } : dn ? { background: C.mint, color: C.ink, border: `1px solid ${C.mint}` } : { ...SUNK(), color: tr ? C.chalk : C.dim }) }}>
               {wdNames[d - 1]}<span style={{ width: 5, height: 5, borderRadius: 99, background: d === todayWd ? (on || dn ? C.ink : C.signal) : "transparent" }} />
             </button>;
           })}
         </div>
       ) : dayPicker({ marginTop: 14 })}
-      {(weekOn || hasOwn) && !active && <button data-home-other onClick={() => { sfxTap(); setPicker(true); }} style={{ ...btnBase, background: "transparent", color: C.sky, padding: "12px 0 0", fontSize: 14, display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="repeat" size={16} />{T("plOther")}</button>}
+      {(weekOn || hasOwn) && !active && <button data-home-other onClick={() => { sfxTap(); setPicker(true); }} style={{ ...btnBase, background: "transparent", color: C.sky, padding: "12px 0 0", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="repeat" size={16} />{T("plOther")}</button>}
     </Sect>
   );
 
@@ -4537,7 +4681,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
   };
   const nextRow = (
     <button data-home-next onClick={() => { sfxTap(); pg.goPage(homeIdx("ex")); }} style={{ ...btnBase, width: "100%", marginTop: 14, padding: "12px 12px", borderRadius: 16, background: `linear-gradient(100deg, ${C.signal}24, ${C.signal}0d)`, border: `1px solid ${C.signal}38`, color: C.chalk, display: "flex", alignItems: "center", gap: 12, textAlign: "left" }}>
-      <span style={{ width: 44, height: 44, borderRadius: 13, background: C.signal, color: C.signalInk, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: DISPLAY, fontWeight: 900, fontSize: 22, flexShrink: 0 }}>{weekOn ? <Ico n={own ? "dumbbell" : "moon"} size={20} /> : day.id}</span>
+      <span style={{ width: 44, height: 44, borderRadius: 13, background: C.signal, color: C.signalInk, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: DISPLAY, fontWeight: 900, fontSize: 24, flexShrink: 0 }}>{weekOn ? <Ico n={own ? "dumbbell" : "moon"} size={20} /> : day.id}</span>
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: "block", fontSize: 11, fontWeight: 800, letterSpacing: 0.9, textTransform: "uppercase", color: C.dim }}>{doneToday && !weekOn ? T("nextWorkout") : weekOn && wdSel !== todayWd ? T("homePicked") : T("homeToday")}{(!weekOn || own) && ` · ${TP("exN", weekOn ? planItems.length : day.ids.length)}`}</span>
         <span style={{ display: "block", fontSize: 16, fontWeight: 800, marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{weekOn ? (own ? planTitle(own) : T("plRestDay")) : T("dayN", { d: day.id })}</span>
@@ -4581,75 +4725,84 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
       {howEx && <HowTo id={howEx} history={history} onClose={() => setHowEx(null)} />}
 
       <div style={{ padding: "0 18px" }}>
-      <UpdateBanner dl={dl} busy={!!active} onClose={onDlClose} />
-      {apk && <ApkUpdateCard info={apk.info} busy={!!active} onClose={apk.close} />}
+      {<InboxPanel open={ib.open} onClose={() => inboxSet({ open: false })}>
+        <div data-inbox={inboxKeys.join(" ") || "none"} onClickCapture={e => { if (e.target.closest(INBOX_GO)) setTimeout(() => inboxSet({ open: false }), 0); }}>
+        {/* Michael, Dec 21, 23:04: every message / request is its own notification, not rows joined in one box */}
+        {has("soc") && <div data-inbox-soc>{soc.map(n => { const p = n.p || people[n.uid] || { nick: "…" }, fresh = inboxFresh.includes(socId(n)); return (
+          <button type="button" key={socId(n)} data-inbox-msg={n.kind} data-fresh={fresh ? 1 : 0} onClick={() => { sfxTap(); onSoc && onSoc(n); }} className="cardIn hitPad"
+            style={{ ...btnBase, ...card, "--hp": "7px", fontWeight: 400, width: "100%", display: "flex", alignItems: "center", gap: 11, padding: "12px 14px", marginBottom: 12, textAlign: "left", color: C.chalk }}>
+            <PersonAvatar p={p} size={38} />
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: "block", fontSize: 15, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n.kind === "req" ? T("ntReq", { nick: p.nick }) : p.nick}</span>
+              <span className={n.kind === "req" ? undefined : "sysEmo"} style={{ display: "block", fontSize: 13, color: C.dim, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginTop: 1 }}>{n.kind === "req" ? T("ntReqD") : n.text}</span>
+            </span>
+            <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6, flexShrink: 0 }}>
+              {n.ts > 0 && <span style={{ fontSize: 13, color: C.dim }}>{agoShort(n.ts)}</span>}
+              {fresh && <span data-fresh-dot aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 99, background: SYS.alert }} />}
+            </span>
+          </button>); })}</div>}
+        {!inboxKeys.length && <div data-inbox-none style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, padding: "6px 2px 10px" }}>{T("inboxNone")}</div>}
+        <UpdateBanner dl={dl} busy={!!active} onClose={onDlClose} />
+        {apk && <ApkUpdateCard info={apk.info} busy={!!active} onClose={apk.close} />}
+        {has("setup") && <SetupCard profile={profile} kcal={kcal} onFix={onSetup} onClose={() => setUi({ ...ui, setupHidden: true })} />}
+        {has("upd") && <UpdateCard onOpen={upd.open} onClose={upd.close} />}
+        {has("done") && ntBox("done", C.mint, <>
+          <div className="pop" style={{ width: 38, height: 38, borderRadius: 99, background: C.mint, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 900, flexShrink: 0 }}>✓</div>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, lineHeight: 1, color: C.mint }}>{L.doneTitles[dv.t % L.doneTitles.length]}</div>
+            <div style={{ fontSize: 13, color: C.chalk, marginTop: 3, fontWeight: 600 }}>{last.day ? fmt(L.doneSubs[dv.s % L.doneSubs.length], { day: last.day }) : fmt(L.doneSubsPlan[dv.s % L.doneSubsPlan.length], { name: entryTitle(last) })}</div>
+            <div style={{ fontSize: 13, color: C.dim, marginTop: 3, lineHeight: 1.45, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{last.items.map(it => `${exName(it)} ${it.res.map(r => fmtRes(r, "")).join("/")}`).join(", ")}</div>
+          </div>
+        </>, () => setUi({ ...ui, doneHiddenTs: lastTs }), { "data-done-card": 1 })}
+        {has("autofz") && ntBox("autofz", C.sky, <>
+          <IcoBox n="snow" color={C.sky} />
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk }}>{TP("autoFzT", ui.autoFz.used)}</div>
+            <div data-autofz-left={ui.autoFz.left} style={{ fontSize: 13, color: ui.autoFz.left ? C.dim : C.signal, fontWeight: ui.autoFz.left ? 400 : 700, lineHeight: 1.45, marginTop: 2 }}>{ui.autoFz.left ? TP("autoFzLeft", ui.autoFz.left) : T("autoFzNone")}</div>
+          </div>
+        </>, () => setUi({ ...ui, autoFzHidden: ui.autoFz.day }), { "data-autofz": ui.autoFz.used })}
+        {has("year") && <YearCard y={yearR} history={history} onClose={() => setUi({ ...ui, yearHidden: yearR.y })} />}
+        {has("recap") && <RecapCard recap={recap} history={history} onClose={() => setUi({ ...ui, recapHidden: recap.wk })} />}
+        {has("chest") && ntBox("chest", C.signal, <>
+          <span className="chBob" style={{ flexShrink: 0 }}><ChestArt size={44} /></span>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk }}>{T("shChestReady")}</div>
+            <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 2 }}>{T("shChestD")}</div>
+            <button type="button" data-chest-go onClick={() => { sfxTap(); onGo("shop"); }} style={{ ...btnBase, marginTop: 9, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 15 }}>{T("shChestGo")}</button>
+          </div>
+        </>, () => setUi({ ...ui, chestHidden: weekKey(today) }), { "data-chest-notice": 1 })}
+        {has("tour") && ntBox("tour", C.signal, <>
+          <IcoBox n="compass" />
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk }}>{T("tourOfferT")}</div>
+            <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 2 }}>{T("tourOfferD")}</div>
+            <button type="button" data-tour-offer-go onClick={() => { sfxTap(); tourOffer.start(); }} style={{ ...btnBase, marginTop: 9, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 15 }}>{T("tourStart")}</button>
+          </div>
+        </>, () => tourOffer.close(), { "data-tour-offer": 1 })}
+        </div>
+      </InboxPanel>}
       <div data-notice={notice || "none"}>
       {notice === "bday" && <BirthdayCard profile={profile} ui={ui} setUi={setUi} />}
-      {notice === "setup" && <SetupCard profile={profile} kcal={kcal} onFix={onSetup} onClose={() => setUi({ ...ui, setupHidden: true })} />}
-      {notice === "upd" && <UpdateCard onOpen={upd.open} onClose={upd.close} />}
-      {notice === "done" && ntBox("done", C.mint, <>
-        <div className="pop" style={{ width: 38, height: 38, borderRadius: 99, background: C.mint, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, fontWeight: 900, flexShrink: 0 }}>✓</div>
-        <div style={{ minWidth: 0 }}>
-          <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, lineHeight: 1, color: C.mint }}>{L.doneTitles[dv.t % L.doneTitles.length]}</div>
-          <div style={{ fontSize: 13, color: C.chalk, marginTop: 3, fontWeight: 600 }}>{fmt(L.doneSubs[dv.s % L.doneSubs.length], { day: last.day })}</div>
-          <div style={{ fontSize: 12, color: C.dim, marginTop: 3, lineHeight: 1.45, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{last.items.map(it => `${exName(it)} ${it.res.map(r => fmtRes(r, "")).join("/")}`).join(", ")}</div>
-        </div>
-      </>, () => setUi({ ...ui, doneHiddenTs: lastTs }), { "data-done-card": 1 })}
-      {notice === "autofz" && ntBox("autofz", C.sky, <>
-        <IcoBox n="snow" color={C.sky} />
-        <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk }}>{TP("autoFzT", ui.autoFz.used)}</div>
-          <div data-autofz-left={ui.autoFz.left} style={{ fontSize: 13, color: ui.autoFz.left ? C.dim : C.signal, fontWeight: ui.autoFz.left ? 400 : 700, lineHeight: 1.45, marginTop: 2 }}>{ui.autoFz.left ? TP("autoFzLeft", ui.autoFz.left) : T("autoFzNone")}</div>
-        </div>
-      </>, () => setUi({ ...ui, autoFzHidden: ui.autoFz.day }), { "data-autofz": ui.autoFz.used })}
-      {notice === "year" && <YearCard y={yearR} history={history} onClose={() => setUi({ ...ui, yearHidden: yearR.y })} />}
-      {notice === "recap" && <RecapCard recap={recap} history={history} onClose={() => setUi({ ...ui, recapHidden: recap.wk })} />}
-      {notice === "chest" && ntBox("chest", C.signal, <>
-        <span className="chBob" style={{ flexShrink: 0 }}><ChestArt size={44} /></span>
-        <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk }}>{T("shChestReady")}</div>
-          <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 2 }}>{T("shChestD")}</div>
-          <button type="button" data-chest-go onClick={() => { sfxTap(); onGo("shop"); }} style={{ ...btnBase, marginTop: 9, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 14 }}>{T("shChestGo")}</button>
-        </div>
-      </>, () => setUi({ ...ui, chestHidden: weekKey(today) }), { "data-chest-notice": 1 })}
-      {notice === "tour" && ntBox("tour", C.signal, <>
-        <IcoBox n="compass" />
-        <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk }}>{T("tourOfferT")}</div>
-          <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 2 }}>{T("tourOfferD")}</div>
-          <button type="button" data-tour-offer-go onClick={() => { sfxTap(); tourOffer.start(); }} style={{ ...btnBase, marginTop: 9, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 14 }}>{T("tourStart")}</button>
-        </div>
-      </>, () => tourOffer.close(), { "data-tour-offer": 1 })}
       {notice === "welcome" && (
         <div style={{ ...card, position: "relative", padding: "16px 16px", marginBottom: 12, borderColor: C.signal }}>
           <CloseX onClick={() => setUi({ ...ui, welcomeHidden: true })} />
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <Logo size={46} />
             <div>
-              <div style={{ fontFamily: DISPLAY, fontSize: 30, fontWeight: 900, color: C.signal, lineHeight: 1 }}>{emo(T("welcomeTitle"))}</div>
+              <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, color: C.signal, lineHeight: 1 }}>{emo(T("welcomeTitle"))}</div>
               <div style={{ fontFamily: DISPLAY, fontSize: 15, fontWeight: 800, color: C.dim, letterSpacing: 1, marginTop: 2 }}>HW APP</div>
             </div>
           </div>
-          <div style={{ fontSize: 14, color: C.chalk, lineHeight: 1.55, marginTop: 8 }}>{T("welcome1")}</div>
+          <div style={{ fontSize: 15, color: C.chalk, lineHeight: 1.55, marginTop: 8 }}>{T("welcome1")}</div>
           <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.55, marginTop: 8 }}>{T("welcome2")}</div>
           {isNative && onGo && (
             <div data-move style={{ fontSize: 13, color: C.sky, lineHeight: 1.55, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${C.line}` }}>
               {T("welcomeMove")}
-              <button onClick={() => { sfxTap(); onGo("settings"); }} style={{ ...btnBase, display: "block", background: "transparent", color: C.signal, fontSize: 14, padding: "6px 0 0" }}>{T("welcomeMoveBtn")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
+              <button onClick={() => { sfxTap(); onGo("settings"); }} style={{ ...btnBase, display: "block", background: "transparent", color: C.signal, fontSize: 15, padding: "6px 0 0" }}>{T("welcomeMoveBtn")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
             </div>
           )}
         </div>
       )}
-      {notice === "hint" && ntBox("hint", C.sky, <>
-        <IcoBox n="bulb" size={34} />
-        <div style={{ minWidth: 0, fontSize: 14, color: C.chalk, lineHeight: 1.4 }}>
-          {emo(T("hint_" + hint.k))}
-          {hint.go && <button onClick={() => { setUi({ ...ui, hintHidden: today }); onGo(hint.go); }} style={{ ...btnBase, display: "inline", background: "transparent", color: C.sky, padding: "0 0 0 6px", fontSize: 13, whiteSpace: "nowrap" }}>{T("hintGo")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>}
-        </div>
-      </>, () => setUi({ ...ui, hintHidden: today }), { "data-hint": hint.k })}
-      {notice === "daily" && ntBox("daily", C.signal, (
-        <div style={{ borderLeft: `3px solid ${C.signal}`, paddingLeft: 12, fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, lineHeight: 1.15, color: C.chalk }}>{emo(dailyText)}</div>
-      ), () => setUi({ ...ui, dailyHidden: today }), { "data-daily": 1 })}
       </div>
 
       {active && pg.tabs(homeTabL, swapHome)}
@@ -4660,6 +4813,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
         <div key="today" {...pg.pageProps(homeIdx("today"))} data-home-pagename="today">
           {weekCard}
           <HomeTiles history={history} onCalories={() => onGo("calories")} onHistory={() => onGo("history")} />
+          <TipTile onGo={onGo} />
           {!active && <FsSpace />}
         </div>
         ) : (
@@ -4669,7 +4823,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
           {weekOn && (
             <Sect title={T("secExercises")} data-home-plan-ex accent={C.sky} titlePad="0 15px" style={LOOK === "flat" ? {} : { padding: "12px 0 4px" }}>
               <div style={LOOK === "flat" ? { ...card } : { borderTop: `1px solid ${C.line}` }}>
-                {!planItems.length && <div style={{ padding: "14px 16px", color: C.dim, fontSize: 14 }}>{T("plRestInfo2")}</div>}
+                {!planItems.length && <div style={{ padding: "14px 16px", color: C.dim, fontSize: 15 }}>{T("plRestInfo2")}</div>}
                 {planItems.map((x, i) => {
                   const ex = EX[x.id]; if (!ex) return null;
                   const l = lastFor(history, x.id), b = bestFor(history, x.id);
@@ -4708,11 +4862,11 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
                       <RankBadge id={id} best={b} small />
                       {n && <span style={{ fontSize: 11, color: C.dim, fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 3 }}><RankIcon r={RANKS.indexOf(n.rank)} size={12} />{T("toNext", { n: n.need })}</span>}
                     </div>
-                    {levelUpFor(history, id) && <div style={{ fontSize: 12, color: C.signal, fontWeight: 700, marginTop: 3 }}>{emo(T("harderShort"))}</div>}
-                    {id !== slot && <div style={{ fontSize: 12, color: C.sky, fontWeight: 600, marginTop: 3 }}>{T("replacing", { name: EX[slot].name })}</div>}
+                    {levelUpFor(history, id) && <div style={{ fontSize: 13, color: C.signal, fontWeight: 700, marginTop: 3 }}>{emo(T("harderShort"))}</div>}
+                    {id !== slot && <div style={{ fontSize: 13, color: C.sky, fontWeight: 600, marginTop: 3 }}>{T("replacing", { name: EX[slot].name })}</div>}
                   </div>
                   <div style={{ textAlign: "right", flexShrink: 0 }}>
-                    <div style={{ fontFamily: DISPLAY, fontSize: 20, fontWeight: 800, color: l ? C.chalk : C.dim }}>
+                    <div style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, color: l ? C.chalk : C.dim }}>
                       {l ? l.res.map(r => fmtRes(r, "")).join(" / ") : T("newEx")}
                     </div>
                     <div style={{ fontSize: 11, color: C.dim, fontWeight: 500 }}>{l ? `${T("lastTime")}${ex.unit ? ` (${perUnit(ex.unit)})` : ""}` : T("tapInfo")}</div>
@@ -4749,7 +4903,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
       {freePick && (
         <Sheet title={T("freeWorkout")} onClose={() => setFreePick(null)}>
           <ExLibrary picked={freePick} onPick={id => setFreePick(f => (f.includes(id) ? f.filter(x => x !== id) : [...f, id]))} />
-          <div style={{ position: "sticky", bottom: -26, padding: "12px 0 4px", background: C.panel, marginTop: 10 }}>
+          <div style={{ position: "sticky", bottom: -26, padding: "12px 0 4px", background: C.over, marginTop: 10 }}>
             <button data-free-start disabled={!freePick.length} onClick={() => { unlockAudio(); const ids = freePick; setFreePick(null); onStartFree(ids); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), padding: 16, fontSize: 16, opacity: freePick.length ? 1 : 0.5 }}>{T("startN", { n: freePick.length })}</button>
           </div>
         </Sheet>
@@ -4835,7 +4989,7 @@ function KcalSetup({ kcal, profile, onSave, onCancel }) {
   const [pick, setPick] = useState(null); // "m" | "d": themed month / day sheet instead of the phone's dropdown
   const field = { fontFamily: BODY, fontSize: 16, fontWeight: 700, padding: "10px 12px", borderRadius: 12, border: `1.5px solid ${C.line}`, background: C.ink, color: C.chalk, outline: "none", boxSizing: "border-box", width: "100%" };
   const label = { fontSize: 13, color: C.chalk, fontWeight: 800, marginBottom: 6 };
-  const hint = { fontSize: 12, color: C.dim, lineHeight: 1.45, marginTop: 5 };
+  const hint = { fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 5 };
   const star = <span aria-hidden="true" data-req style={{ color: "#ff8a80", marginLeft: 3 }}>*</span>;
   const sub = { fontSize: 11, color: C.dim, fontWeight: 700, marginBottom: 4 };
   const pill = on => ({ ...btnBase, flex: 1, padding: "12px 0", fontSize: 15, background: on ? C.chalk : "transparent", color: on ? C.ink : C.dim, border: `1.5px solid ${on ? C.chalk : C.line}` });
@@ -4880,7 +5034,7 @@ function KcalSetup({ kcal, profile, onSave, onCancel }) {
         </Sheet>
       )}
       <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-        <div data-req-note style={{ fontSize: 12, color: C.dim, lineHeight: 1.45, marginBottom: -6 }}><span style={{ color: "#ff8a80", fontWeight: 800 }}>*</span>{T("kcReq").replace(/^\*/, "")}</div>
+        <div data-req-note style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginBottom: -6 }}><span style={{ color: "#ff8a80", fontWeight: 800 }}>*</span>{T("kcReq").replace(/^\*/, "")}</div>
         <div>
           <div style={label}>{T("kcSex")}{star}</div>
           <div style={{ display: "flex", gap: 8 }}>
@@ -4898,13 +5052,13 @@ function KcalSetup({ kcal, profile, onSave, onCancel }) {
             <div style={{ flex: 1.5, minWidth: 0 }}>
               <div style={sub}>{T("kcMonth")}</div>
               <button data-pick-month={month} onClick={() => { sfxTap(); setPick("m"); }} aria-label={T("kcMonth")} style={{ ...btnBase, ...field, ...pickField }}>
-                <span style={{ overflow: "hidden", textOverflow: "ellipsis", textTransform: "capitalize" }}>{month ? months[month - 1] : "–"}</span><span aria-hidden="true" style={{ color: C.dim, fontSize: 12 }}>▾</span>
+                <span style={{ overflow: "hidden", textOverflow: "ellipsis", textTransform: "capitalize" }}>{month ? months[month - 1] : "–"}</span><span aria-hidden="true" style={{ color: C.dim, fontSize: 13 }}>▾</span>
               </button>
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={sub}>{T("kcDay")}</div>
               <button data-pick-day={day} onClick={() => { sfxTap(); setPick(month ? "d" : "m"); }} aria-label={T("kcDay")} style={{ ...btnBase, ...field, ...pickField }}>
-                <span>{day ? day + "." : "–"}</span><span aria-hidden="true" style={{ color: C.dim, fontSize: 12 }}>▾</span>
+                <span>{day ? day + "." : "–"}</span><span aria-hidden="true" style={{ color: C.dim, fontSize: 13 }}>▾</span>
               </button>
             </div>
           </div>
@@ -4925,15 +5079,15 @@ function KcalSetup({ kcal, profile, onSave, onCancel }) {
           <div style={{ ...hint, marginTop: 0, marginBottom: 8, color: C.sky }}>{T("kcActivityHint")}</div>
           <div role="radiogroup" aria-label={T("kcActivity")} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {ACTIVITY.map(([id]) => (
-              <button key={id} role="radio" aria-checked={activity === id} onClick={() => { sfxTap(); setActivity(id); setErr(""); }}
-                style={{ ...btnBase, textAlign: "left", padding: "10px 12px", background: activity === id ? `${C.signal}1f` : "transparent", border: `1.5px solid ${activity === id ? C.signal : C.line}`, color: C.chalk }}>
-                <span style={{ display: "block", fontSize: 14, fontWeight: 800, color: activity === id ? C.signal : C.chalk }}>{T("kcAct_" + id)}</span>
-                <span style={{ display: "block", fontSize: 12, fontWeight: 500, color: C.dim, marginTop: 1 }}>{T("kcActD_" + id)}</span>
+              <button key={id} className="hitPad" role="radio" aria-checked={activity === id} onClick={() => { sfxTap(); setActivity(id); setErr(""); }}
+                style={{ ...btnBase, "--hp": "4.5px", textAlign: "left", padding: "10px 12px", background: activity === id ? `${C.signal}1f` : "transparent", border: `1.5px solid ${activity === id ? C.signal : C.line}`, color: C.chalk }}>
+                <span style={{ display: "block", fontSize: 15, fontWeight: 800, color: activity === id ? C.signal : C.chalk }}>{T("kcAct_" + id)}</span>
+                <span style={{ display: "block", fontSize: 13, fontWeight: 500, color: C.dim, marginTop: 1 }}>{T("kcActD_" + id)}</span>
               </button>
             ))}
           </div>
         </div>
-        {err && <div role="alert" style={{ fontSize: 14, color: "#ff8a80", fontWeight: 700 }}>{err}</div>}
+        {err && <div role="alert" style={{ fontSize: 15, color: "#ff8a80", fontWeight: 700 }}>{err}</div>}
         <button onClick={() => save(false)} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk) }}>{T("kcCalc")}</button>
         {onCancel && <button onClick={onCancel} style={{ ...bigBtn("transparent", C.dim), marginTop: -8, border: `1.5px solid ${C.line}` }}>{T("cancel")}</button>}
       </div>
@@ -5003,7 +5157,7 @@ function KcalWeekDots({ history, full }) {
                 <circle cx="14" cy="14" r={R} fill={hit ? KC_HIT : "none"} stroke={hit ? KC_HIT : isT && !w.kind ? `${C.chalk}55` : C.line} strokeWidth="2.5" />
                 {!hit && fill > 0 && <circle cx="14" cy="14" r={R} fill="none" stroke={w.pct > 1 ? "#ff8a80" : KC_LOG} strokeWidth="2.5" strokeLinecap="round" strokeDasharray={`${Math.max(2, fill * CIRC)} ${CIRC}`} />}
               </svg>
-              {hit && <span style={{ position: "relative", fontSize: 12, fontWeight: 900, color: C.ink }}>✓</span>}
+              {hit && <span style={{ position: "relative", fontSize: 13, fontWeight: 900, color: C.ink }}>✓</span>}
             </div>
           </div>
         );
@@ -5016,9 +5170,9 @@ function KcalWeekDots({ history, full }) {
         const d = parseKey(w.k), isT = w.k === today;
         return (
           <span key={w.k} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, minWidth: 18 }}>
-            <span data-kc-day={w.kind || "none"} title={fmtDate(w.k)} style={{ width: 14, height: 14, borderRadius: 99, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 900, color: C.ink, background: w.kind === "hit" ? KC_HIT : w.kind === "log" ? KC_LOG : "transparent", border: `1.5px solid ${w.kind ? KC_HIT : isT ? C.chalk : C.line}` }}>{w.kind === "hit" ? "✓" : ""}</span>
-            <span style={{ fontSize: 10, lineHeight: 1, fontWeight: isT ? 900 : 600, color: isT ? C.chalk : C.dim }}>{wd[(d.getDay() + 6) % 7]}</span>
-            {isT && <span data-kc-today style={{ fontSize: 10, lineHeight: 1, fontWeight: 700, color: C.chalk, whiteSpace: "nowrap" }}>{fmtShortDM(d)}</span>}
+            <span data-kc-day={w.kind || "none"} title={fmtDate(w.k)} style={{ width: 14, height: 14, borderRadius: 99, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 900, color: C.ink, background: w.kind === "hit" ? KC_HIT : w.kind === "log" ? KC_LOG : "transparent", border: `1.5px solid ${w.kind ? KC_HIT : isT ? C.chalk : C.line}` }}>{w.kind === "hit" ? "✓" : ""}</span>
+            <span style={{ fontSize: 11, lineHeight: 1, fontWeight: isT ? 900 : 600, color: isT ? C.chalk : C.dim }}>{wd[(d.getDay() + 6) % 7]}</span>
+            {isT && <span data-kc-today style={{ fontSize: 11, lineHeight: 1, fontWeight: 700, color: C.chalk, whiteSpace: "nowrap" }}>{fmtShortDM(d)}</span>}
           </span>
         );
       })}
@@ -5034,7 +5188,7 @@ function HomeKcal({ history, kcal, setKcal, onOpen }) {
   if (!s) {
     return (
       <button data-home-kcal="setup" onClick={() => { sfxTap(); onOpen(); }} style={{ ...btnBase, ...card, width: "100%", marginTop: mt, padding: "14px 16px", display: "flex", alignItems: "center", gap: 12, color: C.chalk, textAlign: "left" }}>
-        <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontSize: 15, fontWeight: 800 }}>{T("kcHomeSetup")}</span><span style={{ display: "block", fontSize: 12, color: C.dim, marginTop: 3 }}>{T("kcHomeSetupD")}</span></span>
+        <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontSize: 15, fontWeight: 800 }}>{T("kcHomeSetup")}</span><span style={{ display: "block", fontSize: 13, color: C.dim, marginTop: 3 }}>{T("kcHomeSetupD")}</span></span>
         <Arrow />
       </button>
     );
@@ -5071,8 +5225,8 @@ function KcalGoals({ kcal, age, onPick }) {
       <button key={goal.type + (goal.rate || "")} onClick={() => onPick(goal)} aria-pressed={!!on} data-goal-opt={goal.type + (goal.rate || "")}
         style={{ ...btnBase, width: "100%", display: "flex", alignItems: "center", gap: 10, textAlign: "left", padding: "12px 14px", marginTop: 6, background: on ? `${C.signal}1f` : C.ink, border: `1.5px solid ${on ? C.signal : C.line}`, color: C.chalk }}>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: "block", fontSize: 14, fontWeight: 800 }}>{title}</span>
-          <span style={{ display: "block", fontSize: 12, fontWeight: 500, color: v < min ? "#ff8a80" : C.dim }}>{v < min ? T("kcTooLow", { n: nf(min) }) : sub}</span>
+          <span style={{ display: "block", fontSize: 15, fontWeight: 800 }}>{title}</span>
+          <span style={{ display: "block", fontSize: 13, fontWeight: 500, color: v < min ? "#ff8a80" : C.dim }}>{v < min ? T("kcTooLow", { n: nf(min) }) : sub}</span>
         </span>
         <span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: on ? C.signal : C.chalk, whiteSpace: "nowrap" }}>{nf(v)}<span style={{ fontFamily: BODY, fontSize: 11, color: C.dim, marginLeft: 3 }}>kcal</span></span>
       </button>
@@ -5088,7 +5242,7 @@ function KcalGoals({ kcal, age, onPick }) {
       {row({ type: "maintain" }, T("kcMaintainT"), T("kcMaintainD"))}
       <div style={{ fontSize: 13, fontWeight: 800, color: C.chalk, marginTop: 14 }}>{T("kcGain")}</div>
       {RATES.map(r => row({ type: "gain", rate: r }, T("kcRateGain", { kg: kg(r) }), T("kcPerDayMore", { n: nf((r * KCAL_PER_KG) / 7) })))}
-      <div style={{ fontSize: 12, color: C.dim, lineHeight: 1.5, marginTop: 10 }}>{T("kcWorkoutNote")}</div>
+      <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.5, marginTop: 10 }}>{T("kcWorkoutNote")}</div>
       {age < 18 && <div style={{ fontSize: 13, color: C.signal, lineHeight: 1.5, marginTop: 8, fontWeight: 700 }}>{T("kcUnder18")}</div>}
     </div>
   );
@@ -5111,14 +5265,14 @@ function HcGuide({ st, onClose, onCheck, onConnect }) {
   const chk = useAct();
   const step = (n, done, title, kids) => (
     <div data-hc-step={n} data-done={done ? 1 : 0} style={{ display: "flex", gap: 12, alignItems: "flex-start", marginTop: n > 1 ? 18 : 0 }}>
-      <span style={{ width: 28, height: 28, borderRadius: 99, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, fontSize: 14, background: done ? C.mint : C.panelHi, color: done ? C.ink : C.chalk }}>{done ? <Ico n="check" size={16} sw={2.6} /> : n}</span>
+      <span style={{ width: 28, height: 28, borderRadius: 99, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, fontSize: 15, background: done ? C.mint : C.panelHi, color: done ? C.ink : C.chalk }}>{done ? <Ico n="check" size={16} sw={2.6} /> : n}</span>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk, lineHeight: 1.3 }}>{title}</div>
-        <div style={{ fontSize: 14, color: C.dim, lineHeight: 1.5, marginTop: 4 }}>{kids}</div>
+        <div style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, marginTop: 4 }}>{kids}</div>
       </div>
     </div>
   );
-  const link = (url, label) => <button onClick={() => { sfxTap(); openExternal(url); }} style={{ ...btnBase, background: "transparent", color: C.sky, padding: "4px 0", fontSize: 14, display: "inline-flex", alignItems: "center", gap: 4 }}>{label}<Arrow size={14} /></button>;
+  const link = (url, label) => <button onClick={() => { sfxTap(); openExternal(url); }} style={{ ...btnBase, background: "transparent", color: C.sky, padding: "4px 0", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 4 }}>{label}<Arrow size={14} /></button>;
   const has = !!(st && st.available), upd = st && /update/i.test(st.reason || "");
   return (
     <Sheet title={T("hcGuideT")} onClose={onClose}>
@@ -5126,8 +5280,8 @@ function HcGuide({ st, onClose, onCheck, onConnect }) {
         {step(1, has, T("hcG1"), <>
           {has ? T("hcG1ok") : upd ? T("hcG1upd") : T("hcG1no")}
           {!has && <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
-            <button data-hc-install onClick={() => { sfxTap(); openExternal(HC_PLAY); }} className="b3d" style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 14px", fontSize: 14 }}>{T(upd ? "hcUpdateBtn" : "hcInstallBtn")}</button>
-            <button data-hc-recheck onClick={() => chk.run(onCheck)} style={{ ...btnBase, ...SUNK(), color: C.chalk, padding: "10px 14px", fontSize: 14, display: "inline-flex", alignItems: "center" }}>{chk.icon}{T("hcRecheck")}</button>
+            <button data-hc-install onClick={() => { sfxTap(); openExternal(HC_PLAY); }} className="b3d" style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 14px", fontSize: 15 }}>{T(upd ? "hcUpdateBtn" : "hcInstallBtn")}</button>
+            <button data-hc-recheck onClick={() => chk.run(onCheck)} style={{ ...btnBase, ...SUNK(), color: C.chalk, padding: "10px 14px", fontSize: 15, display: "inline-flex", alignItems: "center" }}>{chk.icon}{T("hcRecheck")}</button>
           </div>}
         </>)}
         {step(2, false, T("hcG2"), <>
@@ -5135,7 +5289,7 @@ function HcGuide({ st, onClose, onCheck, onConnect }) {
           <div style={{ display: "flex", flexDirection: "column", marginTop: 6 }}>
             {HC_SOURCES.map(([name, url, key]) => (
               <div key={name} data-hc-src={name} style={{ padding: "6px 0", borderTop: `1px solid ${C.line}` }}>
-                <div style={{ fontSize: 14, fontWeight: 700, color: C.chalk }}>{name}</div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: C.chalk }}>{name}</div>
                 {key ? <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45 }}>{T(key)}</div> : link(url, T("hcHowLink"))}
               </div>
             ))}
@@ -5144,7 +5298,7 @@ function HcGuide({ st, onClose, onCheck, onConnect }) {
         </>)}
         {step(3, !!(st && st.granted), T("hcG3"), <>
           {T("hcG3d")}
-          {has && !(st && st.granted) && <button data-hc-guide-connect onClick={() => { sfxTap(); onClose(); onConnect(); }} className="b3d" style={{ ...btnBase, display: "block", marginTop: 8, background: C.signal, color: C.signalInk, padding: "10px 14px", fontSize: 14 }}>{T("hcConnect")}</button>}
+          {has && !(st && st.granted) && <button data-hc-guide-connect onClick={() => { sfxTap(); onClose(); onConnect(); }} className="b3d" style={{ ...btnBase, display: "block", marginTop: 8, background: C.signal, color: C.signalInk, padding: "10px 14px", fontSize: 15 }}>{T("hcConnect")}</button>}
         </>)}
       </div>
     </Sheet>
@@ -5199,7 +5353,7 @@ function HealthCard({ kcal, setKcal, defOpen, onToggle }) {
     <>
       <div data-hc="unavailable" style={{ fontSize: 13, color: C.chalk, lineHeight: 1.5 }}>{T("hcNotInstalled")}</div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
-        <button data-hc-guide-open onClick={() => { sfxTap(); setGuide(true); }} className="b3d" style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 14px", fontSize: 14 }}>{T("hcGuideBtn")}</button>
+        <button data-hc-guide-open onClick={() => { sfxTap(); setGuide(true); }} className="b3d" style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 14px", fontSize: 15 }}>{T("hcGuideBtn")}</button>
         <button data-hc-retry onClick={() => syncAct.run(refresh)} style={{ ...ghostBtn, display: "inline-flex", alignItems: "center" }}>{syncAct.icon}{T("hcRetry")}</button>
       </div>
     </>
@@ -5207,12 +5361,12 @@ function HealthCard({ kcal, setKcal, defOpen, onToggle }) {
   else if (kcal.healthOn && st.granted) body = (
     <>
       <div data-hc="on" style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
-        <span data-hc-steps style={{ fontFamily: DISPLAY, fontSize: 30, fontWeight: 900, color: C.chalk, lineHeight: 1 }}>{nf(steps || 0)}</span>
+        <span data-hc-steps style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, color: C.chalk, lineHeight: 1 }}>{nf(steps || 0)}</span>
         <span style={{ fontSize: 13, color: C.dim }}>{T("hcStepsToday")}</span>
       </div>
-      <div style={{ fontSize: 12, color: C.dim, lineHeight: 1.5, marginTop: 6 }}>{T("hcHow", { n: nf(assumed) })}</div>
+      <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.5, marginTop: 6 }}>{T("hcHow", { n: nf(assumed) })}</div>
       {st.body ? (
-        <div data-hc-body style={{ fontSize: 12, color: C.chalk, lineHeight: 1.5, marginTop: 8 }}><IcoI n="scale" color={C.mint} /> {kcal.wSrc === "hc" || kcal.hSrc === "hc" ? T("hcBodyOn", { w: kcal.weight, h: kcal.height }) : T("hcBodyNone")}</div>
+        <div data-hc-body style={{ fontSize: 13, color: C.chalk, lineHeight: 1.5, marginTop: 8 }}><IcoI n="scale" color={C.mint} /> {kcal.wSrc === "hc" || kcal.hSrc === "hc" ? T("hcBodyOn", { w: kcal.weight, h: kcal.height }) : T("hcBodyNone")}</div>
       ) : (
         <button data-hc-body-connect onClick={async () => { sfxTap(); setBusy(true); const ok = await healthConnect(false); if (ok.body) { sfxCheck(); await sync(); } await refresh(); setBusy(false); }} disabled={busy}
           style={{ ...btnBase, marginTop: 10, padding: "10px 14px", fontSize: 13, background: "transparent", color: C.mint, border: `1.5px solid ${C.mint}88` }}><IcoI n="scale" /> {T("hcBodyConnect")}</button>
@@ -5220,27 +5374,27 @@ function HealthCard({ kcal, setKcal, defOpen, onToggle }) {
       <div data-hc-food-box={kcal.healthFood === true && st.food ? "on" : "off"} style={{ marginTop: 12, paddingTop: 10, borderTop: `1px solid ${C.line}` }}>
         <div style={{ fontSize: 13, fontWeight: 800, color: C.chalk }}><IcoI n="plate" color={KC_LOG} /> {T("hcFood")}{kcal.healthFood === true && food ? ` · ${nf(food)} kcal` : ""}</div>
         {kcal.healthFood === true && st.food ? <>
-          <div data-hc-mode={kcal.foodMode || "both"} style={{ fontSize: 12, color: C.dim, lineHeight: 1.45, marginTop: 3 }}>{T(kcal.foodMode === "hc" ? "hcFoodOnHc" : "hcFoodOnBoth")}</div>
+          <div data-hc-mode={kcal.foodMode || "both"} style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 3 }}>{T(kcal.foodMode === "hc" ? "hcFoodOnHc" : "hcFoodOnBoth")}</div>
           <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
             <button data-hc-food-mode onClick={() => { sfxTap(); setMode(kcal.foodMode || "both"); setModeSheet(true); }} style={{ ...btn, background: C.panelHi, color: C.chalk }}>{T("hcFoodChange")}</button>
             <button data-hc-food-off onClick={() => { sfxTap(); setKcal({ ...kcal, healthFood: false }); }} style={{ ...btn, background: "transparent", color: C.dim, border: `1.5px solid ${C.line}` }}>{T("hcFoodDisconnect")}</button>
           </div>
         </> : <>
-          <div style={{ fontSize: 12, color: C.dim, lineHeight: 1.45, marginTop: 3 }}>{T("hcFoodOffD")}</div>
-          {foodDenied && <div data-hc-food-denied style={{ fontSize: 12, color: C.signal, lineHeight: 1.5, marginTop: 6 }}>{T("hcFoodOff")}</div>}
+          <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 3 }}>{T("hcFoodOffD")}</div>
+          {foodDenied && <div data-hc-food-denied style={{ fontSize: 13, color: C.signal, lineHeight: 1.5, marginTop: 6 }}>{T("hcFoodOff")}</div>}
           <button data-hc-food-connect onClick={connectFood} disabled={busy} style={{ ...btn, marginTop: 8, background: "transparent", color: KC_HIT, border: `1.5px solid ${KC_HIT}88` }}>{T("hcFoodConnect")}</button>
         </>}
       </div>
       {modeSheet && (
         <Sheet short title={T("hcFoodModeT")} onClose={() => setModeSheet(false)}>
           <div data-hc-mode-sheet>
-            <div style={{ fontSize: 14, color: C.chalk, lineHeight: 1.5 }}>{T("hcFoodModeD")}</div>
+            <div style={{ fontSize: 15, color: C.chalk, lineHeight: 1.5 }}>{T("hcFoodModeD")}</div>
             <div role="radiogroup" aria-label={T("hcFoodModeT")} style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12 }}>
               {[["hc", "hcModeHc"], ["both", "hcModeBoth"]].map(([m, k]) => (
                 <button key={m} role="radio" aria-checked={mode === m} data-hc-mode-opt={m} onClick={() => { sfxTap(); setMode(m); }}
                   style={{ ...btnBase, textAlign: "left", padding: "12px 14px", background: mode === m ? `${C.signal}1f` : C.ink, border: `1.5px solid ${mode === m ? C.signal : C.line}`, color: C.chalk }}>
-                  <span style={{ display: "block", fontSize: 14, fontWeight: 800, color: mode === m ? C.signal : C.chalk }}>{T(k)}</span>
-                  <span style={{ display: "block", fontSize: 12, fontWeight: 500, color: C.dim, marginTop: 2, lineHeight: 1.45 }}>{T(k + "D")}</span>
+                  <span style={{ display: "block", fontSize: 15, fontWeight: 800, color: mode === m ? C.signal : C.chalk }}>{T(k)}</span>
+                  <span style={{ display: "block", fontSize: 13, fontWeight: 500, color: C.dim, marginTop: 2, lineHeight: 1.45 }}>{T(k + "D")}</span>
                 </button>
               ))}
             </div>
@@ -5258,7 +5412,7 @@ function HealthCard({ kcal, setKcal, defOpen, onToggle }) {
   else body = (
     <>
       <div data-hc="off" style={{ fontSize: 13, color: C.chalk, lineHeight: 1.5 }}>{T("hcIntro", { n: nf(assumed) })}</div>
-      {denied && <div data-hc-denied style={{ fontSize: 12, color: C.signal, lineHeight: 1.5, marginTop: 8 }}>{T("hcDenied")}</div>}
+      {denied && <div data-hc-denied style={{ fontSize: 13, color: C.signal, lineHeight: 1.5, marginTop: 8 }}>{T("hcDenied")}</div>}
       <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
         <button data-hc-connect onClick={connect} disabled={busy} className="b3d" style={{ ...btn, background: C.mint, color: C.ink, "--e": "#2c8a5c" }}>{T("hcConnect")}</button>
         {denied && <button onClick={() => { sfxTap(); healthSettings(); }} style={{ ...btn, background: "transparent", color: C.sky, border: `1.5px solid ${C.sky}88` }}>{T("hcSettings")}</button>}
@@ -5304,20 +5458,20 @@ function DayEntries({ kcal, day, onRemove, pad = "8px 0" }) {
   const time = ts => fmtWith(new Date(ts), HM);
   return (
     <div data-day-entries={day}>
-      {ign && own.length > 0 && <div data-own-ignored style={{ fontSize: 12, color: KC_HIT, lineHeight: 1.45, padding: "4px 0 2px" }}>{T("kcOwnIgnored")}</div>}
+      {ign && own.length > 0 && <div data-own-ignored style={{ fontSize: 13, color: KC_HIT, lineHeight: 1.45, padding: "4px 0 2px" }}>{T("kcOwnIgnored")}</div>}
       {rows.map((x, i) => (
         <div key={(x.hc ? "h" : "o") + x.ts + "-" + i} data-entry={x.hc ? "hc" : "own"} style={{ display: "flex", alignItems: "center", gap: 8, padding: pad, borderTop: `1px solid ${C.line}`, opacity: x.own && ign ? 0.5 : 1 }}>
-          <span data-entry-time style={{ fontSize: 12, color: C.dim, minWidth: 44, flexShrink: 0, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{time(x.ts)}</span>
-          <span style={{ flex: 1, fontSize: 14, color: C.chalk, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{x.hc ? <><span aria-hidden="true"><IcoI n="plate" color={KC_LOG} /> </span><span data-entry-app style={{ color: C.dim }}>{hcAppName(x)}</span></> : x.note}</span>
-          <span style={{ fontFamily: DISPLAY, fontSize: 20, fontWeight: 800, color: x.hc ? KC_HIT : C.chalk, textDecoration: x.own && ign ? "line-through" : "none" }}>{nf(x.kcal)}</span>
+          <span data-entry-time style={{ fontSize: 13, color: C.dim, minWidth: 44, flexShrink: 0, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{time(x.ts)}</span>
+          <span style={{ flex: 1, fontSize: 15, color: C.chalk, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{x.hc ? <><span aria-hidden="true"><IcoI n="plate" color={KC_LOG} /> </span><span data-entry-app style={{ color: C.dim }}>{hcAppName(x)}</span></> : x.note}</span>
+          <span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, color: x.hc ? KC_HIT : C.chalk, textDecoration: x.own && ign ? "line-through" : "none" }}>{nf(x.kcal)}</span>
           {x.own ? <button onClick={() => onRemove(day, x.ts)} aria-label={T("kcDelete")} style={{ ...btnBase, background: "transparent", color: C.dim, padding: "4px 8px", fontSize: 15 }}>✕</button> : <span style={{ width: 31, flexShrink: 0 }} />}
         </div>
       ))}
       {hc > 0 && !items.length && (
         <div data-hc-food-row style={{ display: "flex", alignItems: "center", gap: 8, padding: pad, borderTop: `1px solid ${C.line}` }}>
           <span style={{ width: 44, display: "flex", color: KC_LOG }} aria-hidden="true"><Ico n="plate" size={18} /></span>
-          <span style={{ flex: 1, fontSize: 14, color: C.chalk, minWidth: 0 }}>{T("hcFoodRow")}</span>
-          <span style={{ fontFamily: DISPLAY, fontSize: 20, fontWeight: 800, color: KC_HIT }}>{nf(hc)}</span>
+          <span style={{ flex: 1, fontSize: 15, color: C.chalk, minWidth: 0 }}>{T("hcFoodRow")}</span>
+          <span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, color: KC_HIT }}>{nf(hc)}</span>
           <span style={{ width: 31, flexShrink: 0 }} />
         </div>
       )}
@@ -5351,7 +5505,7 @@ function TargetBreakdown({ kcal, age, history, day, target }) {
       ))}
       <div data-kc-b="total" style={{ display: "flex", alignItems: "baseline", gap: 10, paddingTop: 8 }}>
         <span style={{ flex: 1, fontSize: 13, fontWeight: 800, color: C.chalk }}>{T("kcB_total")}</span>
-        <span style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 900, color: C.mint }}>{nf(target)} kcal</span>
+        <span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.mint }}>{nf(target)} kcal</span>
       </div>
     </div>
   );
@@ -5385,7 +5539,7 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
         {!ready && (
           <div style={{ ...card, padding: "16px 16px", marginBottom: 18, borderColor: C.signal }}>
             <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, color: C.signal, lineHeight: 1 }}>{T("kcIntroTitle")}</div>
-            <div style={{ fontSize: 14, color: C.chalk, lineHeight: 1.55, marginTop: 8 }}>{T("kcIntro")}</div>
+            <div style={{ fontSize: 15, color: C.chalk, lineHeight: 1.55, marginTop: 8 }}>{T("kcIntro")}</div>
           </div>
         )}
         <KcalSetup kcal={kcal || {}} profile={profile} onSave={saveSetup} onCancel={ready ? () => setEditing(false) : null} />
@@ -5397,8 +5551,8 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
   if (!kcal.goal || changingGoal) {
     return wrap(
       <>
-        <div style={{ fontFamily: DISPLAY, fontSize: 30, fontWeight: 900, color: C.chalk, lineHeight: 1 }}>{T("kcPickTitle")}</div>
-        <div style={{ fontSize: 14, color: C.dim, lineHeight: 1.5, margin: "6px 0 12px" }}>{T("kcPickBody")}</div>
+        <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, color: C.chalk, lineHeight: 1 }}>{T("kcPickTitle")}</div>
+        <div style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, margin: "6px 0 12px" }}>{T("kcPickBody")}</div>
         <KcalGoals kcal={kcal} age={age} onPick={pickGoal} />
         {kcal.goal && <button onClick={() => setChangingGoal(false)} style={{ ...bigBtn("transparent", C.dim), marginTop: 14, border: `1.5px solid ${C.line}` }}>{T("cancel")}</button>}
       </>
@@ -5444,7 +5598,7 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
     <div className="scr" style={{ padding: "16px 0 124px", maxWidth: "var(--colMax)", margin: "0 auto" }}>
       <div style={{ padding: "0 18px" }}>
         {/* 1.8.2 (less text): the colour legend moved behind the "?" (the calendar keeps its own legend) */}
-        <Sect data-kc-streak-card title={<>{T("sec7d")}<InfoQ id="kcweek" title={T("sec7d")} text={<div data-kc-legend style={{ display: "flex", flexWrap: "wrap", gap: "10px 16px", fontSize: 14, color: C.chalk }}>   {[[KC_LOG, T("calLegLog"), 0.6], ["#ff8a80", T("calLegOver"), 1], [KC_HIT, `${T("calLegHit")} (±10 %)`, 2]].map(([col, l, f]) => <span key={l} data-kc-leg={f} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+        <Sect data-kc-streak-card title={<>{T("sec7d")}<InfoQ id="kcweek" title={T("sec7d")} text={<div data-kc-legend style={{ display: "flex", flexWrap: "wrap", gap: "10px 16px", fontSize: 15, color: C.chalk }}>   {[[KC_LOG, T("calLegLog"), 0.6], ["#ff8a80", T("calLegOver"), 1], [KC_HIT, `${T("calLegHit")} (±10 %)`, 2]].map(([col, l, f]) => <span key={l} data-kc-leg={f} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={{ transform: "rotate(-90deg)", flexShrink: 0 }}><circle cx="8" cy="8" r="6" fill={f === 2 ? col : "none"} stroke={f === 2 ? col : C.line} strokeWidth="2" />{f < 2 && <circle cx="8" cy="8" r="6" fill="none" stroke={col} strokeWidth="2" strokeLinecap="round" strokeDasharray={`${f * 37.7} 37.7`} />}</svg>{l}</span>)} </div>} /></>} meta={<KcalStreakChip history={history} small />} style={{ marginTop: 0, marginBottom: 12 }}>
           <KcalWeekDots history={history} full />
         </Sect>
@@ -5485,13 +5639,13 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
         <div {...pg.pageProps(2)}>
           {pg.show(2) && <WeightCard kcal={kcal} setKcal={setKcal} />}
           <Sect title={<>{T("kcSettings")}<InfoQ id="kc" title={T("kcSettings")} text={[T("kcAutoAge"), T("kcDisclaimer")]} /></>} data-kcsettings style={{ marginTop: 10 }}>
-            <div style={{ fontSize: 14, color: C.chalk, lineHeight: 1.6 }}>
+            <div style={{ fontSize: 15, color: C.chalk, lineHeight: 1.6 }}>
               {T("kcSummary", { sex: T(kcal.sex === "f" ? "kcFemale" : "kcMale"), age, h: kcal.height, w: fmtW0(kcal.weight) })}<br />
               <span style={{ color: C.dim }}>{T("kcAct_" + kcal.activity)}</span>
-              {(kcal.wSrc === "hc" || kcal.hSrc === "hc") && <span data-kc-body-hc style={{ display: "block", fontSize: 12, color: C.mint, marginTop: 4 }}><IcoI n="scale" /> {T("hcBodyOn", { w: kcal.weight, h: kcal.height })}</span>}
+              {(kcal.wSrc === "hc" || kcal.hSrc === "hc") && <span data-kc-body-hc style={{ display: "block", fontSize: 13, color: C.mint, marginTop: 4 }}><IcoI n="scale" /> {T("hcBodyOn", { w: kcal.weight, h: kcal.height })}</span>}
             </div>
-            <div style={{ fontSize: 14, color: C.chalk, lineHeight: 1.5, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${C.line}` }}>
-              <span style={{ display: "block", fontSize: 12, color: C.dim }}>{T("kcGoalNow")}</span>
+            <div style={{ fontSize: 15, color: C.chalk, lineHeight: 1.5, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${C.line}` }}>
+              <span style={{ display: "block", fontSize: 13, color: C.dim }}>{T("kcGoalNow")}</span>
               <span data-kc-goal-name style={{ fontWeight: 800 }}>{goalName}</span>
             </div>
             <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
@@ -5543,12 +5697,12 @@ function WeightCard({ kcal, setKcal }) {
   const pts = all.filter(p => dayNo(today) - dayNo(p.d) <= range), pace = weightPace(all, today), last = all[all.length - 1];
   const g = kcal.goal || {}, want = g.type === "lose" ? -g.rate : g.type === "gain" ? g.rate : 0;
   const first = pts[0], delta = pts.length > 1 ? last.kg - first.kg : null;
-  const box = (l, v, extra) => <div {...extra} style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 12, color: C.dim, fontWeight: 600 }}>{l}</div><div style={{ fontSize: 15, fontWeight: 800, color: C.chalk, marginTop: 2, fontVariantNumeric: "tabular-nums" }}>{v}</div></div>;
+  const box = (l, v, extra) => <div {...extra} style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 13, color: C.dim, fontWeight: 600 }}>{l}</div><div style={{ fontSize: 15, fontWeight: 800, color: C.chalk, marginTop: 2, fontVariantNumeric: "tabular-nums" }}>{v}</div></div>;
   return (
     <Sect data-weight title={<>{T("wtT")}<InfoQ id="weight" title={T("wtT")} text={[T("wtI1"), T("wtI2")]} /></>} style={{ marginTop: 0 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div data-weight-now style={{ fontFamily: DISPLAY, fontSize: 46, fontWeight: 900, lineHeight: 0.95, color: C.chalk }}>{fmtW(last ? last.kg : kcal.weight)}<span style={{ fontSize: 20, color: C.dim, marginLeft: 5 }}>kg</span></div>
+          <div data-weight-now style={{ fontFamily: DISPLAY, fontSize: 46, fontWeight: 900, lineHeight: 0.95, color: C.chalk }}>{fmtW(last ? last.kg : kcal.weight)}<span style={{ fontSize: 18, color: C.dim, marginLeft: 5 }}>kg</span></div>
           {delta !== null && <div data-weight-delta style={{ fontSize: 13, color: C.dim, marginTop: 5 }}><b style={{ color: C.chalk }}>{signed(delta, fmtW)} kg</b> · {T("wtSince", { d: fmtShortDM(parseKey(first.d)) })}</div>}
         </div>
         <button type="button" data-weight-log onClick={() => { sfxTap(); setLog(true); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), width: "auto", padding: "13px 16px", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 7, flexShrink: 0 }}><Ico n="plus" size={16} sw={2.6} />{T("wtLog")}</button>
@@ -5582,8 +5736,8 @@ function WeightChart({ pts, h = 150 }) {
         <text x={L} y={h - 3} fontSize="10.5" fontWeight="600" fill={C.dim} style={{ fontFamily: BODY }}>{fmtShortDM(parseKey(pts[0].d))}</text>
         <text x={w - R} y={h - 3} textAnchor="end" fontSize="10.5" fontWeight="600" fill={C.dim} style={{ fontFamily: BODY }}>{fmtShortDM(parseKey(pts[pts.length - 1].d))}</text>
       </svg>
-      {cur && <div data-weight-tip style={{ position: "absolute", top: -12, left: lx, transform: "translateX(-50%)", padding: "4px 10px", borderRadius: 8, background: C.panelHi, border: `1px solid ${C.line}`, fontSize: 12, fontWeight: 800, color: C.chalk, whiteSpace: "nowrap", pointerEvents: "none" }}>{fmtW(cur.kg)} kg<span style={{ color: C.dim, fontWeight: 600 }}> · {fmtShortDM(parseKey(cur.d))}</span></div>}
-      <div style={{ display: "flex", justifyContent: "center", gap: 16, marginTop: 6, fontSize: 12, color: C.dim }}>
+      {cur && <div data-weight-tip style={{ position: "absolute", top: -12, left: lx, transform: "translateX(-50%)", padding: "4px 10px", borderRadius: 8, background: C.panelHi, border: `1px solid ${C.line}`, fontSize: 13, fontWeight: 800, color: C.chalk, whiteSpace: "nowrap", pointerEvents: "none" }}>{fmtW(cur.kg)} kg<span style={{ color: C.dim, fontWeight: 600 }}> · {fmtShortDM(parseKey(cur.d))}</span></div>}
+      <div style={{ display: "flex", justifyContent: "center", gap: 16, marginTop: 6, fontSize: 13, color: C.dim }}>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 9, background: C.dim }} />{T("wtDots")}</span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span aria-hidden="true" style={{ width: 16, height: 3, borderRadius: 2, background: C.sky }} />{T("wtTrend")}</span>
       </div>
@@ -5616,8 +5770,8 @@ function WeightSheet({ kcal, setKcal, list, onClose }) {
         {rows.length > 0 && <div data-weight-list style={{ marginTop: 20 }}>
           <div style={{ fontSize: 13, fontWeight: 700, color: C.dim, marginBottom: 4 }}>{T("wtDots")}</div>
           {rows.map(p => <div key={p.d} data-weight-row={p.d} style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44, borderTop: `1px solid ${C.line}` }}>
-            <span style={{ flex: 1, fontSize: 14, color: C.chalk, minWidth: 0 }}>{capFirst(fmtDate(p.d, true))}{p.hc && <span style={{ display: "block", fontSize: 12, color: C.dim }}>Health Connect</span>}</span>
-            <span style={{ fontFamily: DISPLAY, fontSize: 20, fontWeight: 800, color: C.chalk }}>{fmtW(p.kg)}</span>
+            <span style={{ flex: 1, fontSize: 15, color: C.chalk, minWidth: 0 }}>{capFirst(fmtDate(p.d, true))}{p.hc && <span style={{ display: "block", fontSize: 13, color: C.dim }}>Health Connect</span>}</span>
+            <span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, color: C.chalk }}>{fmtW(p.kg)}</span>
             {!p.hc && list.length > 1 ? <button type="button" data-weight-del={p.d} onClick={() => { sfxTap(); setKcal(delWeight(kcal, p.d, Date.now())); }} aria-label={T("kcDelete")} style={{ ...btnBase, width: 40, height: 40, padding: 0, background: "transparent", color: C.dim, display: "inline-flex", alignItems: "center", justifyContent: "center" }}><Ico n="trash" size={16} /></button> : <span style={{ width: 40, flexShrink: 0 }} />}
           </div>)}
         </div>}
@@ -5639,16 +5793,16 @@ function KcTodayRing({ kcal, age, history, today, target, eaten, left, pct, over
                 </svg>
                 <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
                   <div key={eaten} className="bump" style={{ fontFamily: DISPLAY, fontSize: 38, fontWeight: 900, lineHeight: 0.9, color: C.chalk }}>{nf(eaten)}</div>
-                  <div style={{ fontSize: 12, color: C.dim }}>{T("kcOf", { n: nf(target) })}</div>
+                  <div style={{ fontSize: 13, color: C.dim }}>{T("kcOf", { n: nf(target) })}</div>
                 </div>
               </div>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 12, color: C.dim }}>{T("kcToday")}</div>
-                <div style={{ fontFamily: DISPLAY, fontSize: 30, fontWeight: 900, lineHeight: 1, color: over ? "#ff8a80" : C.mint, marginTop: 2 }}>{over ? T("kcOver", { n: nf(-left) }) : T("kcLeft", { n: nf(left) })}</div>
-                <div style={{ fontSize: 12, color: C.dim, marginTop: 6, lineHeight: 1.45 }}>{goalName}</div>
-                {wk > 0 && <div style={{ fontSize: 12, color: C.sky, marginTop: 3, fontWeight: 700 }}>{T("kcWorkoutToday", { n: nf(wk) })}</div>}
-                {stepsKcal(kcal, today) > 0 && <div data-steps-kcal style={{ fontSize: 12, color: C.sky, marginTop: 3, fontWeight: 700 }}>{T("hcStepsKcal", { n: nf(stepsKcal(kcal, today)) })}</div>}
-                <button data-kc-how onClick={() => { sfxTap(); setHow(h => !h); }} aria-expanded={how} style={{ ...btnBase, display: "inline-flex", alignItems: "center", gap: 5, background: "transparent", color: C.sky, fontSize: 12, padding: "6px 0 0", textAlign: "left", textWrap: "wrap" }}><span style={{ minWidth: 0 }}>{T("kcHowTitle")}</span><Chevron open={how} color={C.sky} size={12} /></button>
+                <div style={{ fontSize: 13, color: C.dim }}>{T("kcToday")}</div>
+                <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, lineHeight: 1, color: over ? "#ff8a80" : C.mint, marginTop: 2 }}>{over ? T("kcOver", { n: nf(-left) }) : T("kcLeft", { n: nf(left) })}</div>
+                <div style={{ fontSize: 13, color: C.dim, marginTop: 6, lineHeight: 1.45 }}>{goalName}</div>
+                {wk > 0 && <div style={{ fontSize: 13, color: C.sky, marginTop: 3, fontWeight: 700 }}>{T("kcWorkoutToday", { n: nf(wk) })}</div>}
+                {stepsKcal(kcal, today) > 0 && <div data-steps-kcal style={{ fontSize: 13, color: C.sky, marginTop: 3, fontWeight: 700 }}>{T("hcStepsKcal", { n: nf(stepsKcal(kcal, today)) })}</div>}
+                <button data-kc-how onClick={() => { sfxTap(); setHow(h => !h); }} aria-expanded={how} style={{ ...btnBase, display: "inline-flex", alignItems: "center", gap: 5, background: "transparent", color: C.sky, fontSize: 13, padding: "6px 0 0", textAlign: "left", textWrap: "wrap" }}><span style={{ minWidth: 0 }}>{T("kcHowTitle")}</span><Chevron open={how} color={C.sky} size={12} /></button>
               </div>
             </div>
             <Expand open={how}><div style={{ paddingTop: 10 }}><TargetBreakdown kcal={kcal} age={age} history={history} day={today} target={target} /></div></Expand>
@@ -5702,8 +5856,8 @@ function KcalCalendar({ history, kcal, sel, onSel }) {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
         <button onClick={() => shift(-1)} aria-label={T("prevMonth")} style={{ ...ghostBtn, color: C.signal, padding: "4px 12px", fontSize: 16 }}>‹</button>
         <div style={{ textAlign: "center", minWidth: 0 }}>
-          <div key={`${y}-${m}`} className="titleIn" style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 900, color: C.chalk }}>{capFirst(fmtMonthYear(first))}</div>
-          <div data-kc-cal-count style={{ fontSize: 12, color: C.dim }}>{T("kcMonthLogged", { n: logged })} · <span style={{ color: hits ? KC_HIT : C.dim }}>{T("kcMonthHit", { n: hits })}</span></div>
+          <div key={`${y}-${m}`} className="titleIn" style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.chalk }}>{capFirst(fmtMonthYear(first))}</div>
+          <div data-kc-cal-count style={{ fontSize: 13, color: C.dim }}>{T("kcMonthLogged", { n: logged })} · <span style={{ color: hits ? KC_HIT : C.dim }}>{T("kcMonthHit", { n: hits })}</span></div>
         </div>
         <button onClick={() => canNext && shift(1)} disabled={!canNext} aria-label={T("nextMonth")} style={{ ...ghostBtn, color: C.signal, padding: "4px 12px", fontSize: 16, opacity: canNext ? 1 : 0.3 }}>›</button>
       </div>
@@ -5718,7 +5872,7 @@ function KcalCalendar({ history, kcal, sel, onSel }) {
               style={{ ...btnBase, position: "relative", aspectRatio: "1", minWidth: 0, padding: 0, borderRadius: 10, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, background: bg, color: x ? C.ink : fut ? `${C.dim}66` : C.chalk,
                 border: `1.5px solid ${on ? C.chalk : x ? bg : isT ? C.dim : "transparent"}`, boxShadow: on ? `0 0 0 2px ${C.chalk}` : "none", transition: `box-shadow ${MO.t1}, border-color ${MO.t1}`, cursor: fut ? "default" : "pointer" }}>
               <span style={{ fontSize: 13, fontWeight: x || isT ? 800 : 500, lineHeight: 1 }}>{d}</span>
-              {x && <span style={{ fontSize: 10, fontWeight: 800, lineHeight: 1, opacity: 0.8 }}>{x.kind === "hit" ? "✓" : short(x.tot)}</span>}
+              {x && <span style={{ fontSize: 11, fontWeight: 800, lineHeight: 1, opacity: 0.8 }}>{x.kind === "hit" ? "✓" : short(x.tot)}</span>}
             </button>
           );
         })}
@@ -5738,9 +5892,9 @@ function KcalCalendar({ history, kcal, sel, onSel }) {
 function Seg({ label, items, value, onPick, big, disabled, style }) {
   return (
     <div role="radiogroup" aria-label={label} data-segm style={{ display: "flex", gap: 4, padding: 4, borderRadius: 14, ...SUNK(), ...style }}>
-      {items.map(([id, text, extra]) => { const on = value === id; return (
-        <button key={id} type="button" role="radio" aria-checked={on} disabled={disabled} {...(extra || {})} onClick={() => onPick(id, on)}
-          style={{ ...btnBase, flex: 1, minWidth: 0, padding: big ? "11px 4px" : "8px 4px", fontSize: big ? 14 : 13, borderRadius: 10, background: on ? C.chalk : "transparent", color: on ? C.ink : C.dim, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", opacity: disabled ? 0.5 : 1, transition: `background ${MO.t1}, color ${MO.t1}` }}>{text}</button>
+      {items.map(([id, text, extra]) => { const on = value === id, { style: xs, ...ex } = extra || {}; return (
+        <button key={id} type="button" role="radio" aria-checked={on} disabled={disabled} {...ex} onClick={() => onPick(id, on)}
+          style={{ ...btnBase, display: "flex", alignItems: "center", justifyContent: "center", flex: 1, minWidth: 0, padding: big ? "11px 4px" : "8px 4px", fontSize: big ? 14 : 13, borderRadius: 10, background: on ? C.chalk : "transparent", color: on ? C.ink : C.dim, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", opacity: disabled ? 0.5 : 1, transition: `background ${MO.t1}, color ${MO.t1}`, ...(xs || {}) }}>{text}</button>
       ); })}
     </div>
   );
@@ -5752,7 +5906,7 @@ function CalLegend() {
   const sw = (el, label) => <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>{el}{label}</span>;
   const dot = c => <span style={{ width: 7, height: 7, borderRadius: 4, background: c }} />;
   return (
-    <div data-cal-legend style={{ display: "flex", flexWrap: "wrap", gap: "10px 16px", fontSize: 14, color: C.chalk }}>
+    <div data-cal-legend style={{ display: "flex", flexWrap: "wrap", gap: "10px 16px", fontSize: 15, color: C.chalk }}>
       {sw(<span style={{ width: 16, height: 16, borderRadius: 6, background: C.mint }} />, T("calLegTrain"))}
       {sw(dot(KC_LOG), T("calLegLog"))}
       {sw(dot(KC_HIT), T("calLegHit"))}
@@ -5784,7 +5938,7 @@ function MonthCalendar({ history, ym, setYm, sel, onPick }) {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 12 }}>
         {nav(-1, T("prevMonth"))}
         <div style={{ textAlign: "center", minWidth: 0 }}>
-          <div data-cal-title style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 900, color: C.chalk, lineHeight: 1.1, display: "inline-flex", alignItems: "center", gap: 2 }}>{capFirst(fmtMonthYear(first))}<InfoQ id="histcal" title={T("kcTabCal")} text={<CalLegend />} /></div>
+          <div data-cal-title style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.chalk, lineHeight: 1.1, display: "inline-flex", alignItems: "center", gap: 2 }}>{capFirst(fmtMonthYear(first))}<InfoQ id="histcal" title={T("kcTabCal")} text={<CalLegend />} /></div>
           <div data-cal-month-sum aria-label={`${TP("workouts", n)}, ${TP("sets", sets)}`} style={{ display: "flex", justifyContent: "center", gap: 12, marginTop: 5, fontSize: 13, fontWeight: 700, color: n ? C.chalk : C.dim, fontVariantNumeric: "tabular-nums" }}>
             {stat("dumbbell", n, C.signal)}{n > 0 && stat("layers", sets, C.sky)}{secs >= 60 && stat("timer", fmtMins(Math.floor(secs / 60)), "#ffa94d")}
           </div>
@@ -5804,7 +5958,7 @@ function MonthCalendar({ history, ym, setYm, sel, onPick }) {
           const kind = kc && kc.hit ? "hit" : kc && kc.logged ? "log" : null;
           const label = [capFirst(fmtDate(k, true)), on ? T("calLegTrain") : null, sk ? T("skip_" + sk.r) : fz ? T("shFreeze") : null, kind ? T(kind === "hit" ? "calKcalHit" : "calKcalLog") : null].filter(Boolean).join(", ");
           const ring = picked ? `0 0 0 2px ${C.ink}, 0 0 0 4px ${C.signal}` : isToday ? `inset 0 0 0 1.5px ${on ? C.ink : C.chalk}` : "none";
-          const st = { ...btnBase, position: "relative", aspectRatio: "1", minWidth: 0, padding: 0, borderRadius: 12, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, fontFamily: BODY, fontSize: 14, lineHeight: 1, fontVariantNumeric: "tabular-nums", boxShadow: ring, transition: `box-shadow ${MO.t1} ${MO.ease}, transform ${MO.t1} ${MO.ease}`, transform: picked ? "scale(.94)" : "none",
+          const st = { ...btnBase, position: "relative", aspectRatio: "1", minWidth: 0, padding: 0, borderRadius: 12, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, fontFamily: BODY, fontSize: 15, lineHeight: 1, fontVariantNumeric: "tabular-nums", boxShadow: ring, transition: `box-shadow ${MO.t1} ${MO.ease}, transform ${MO.t1} ${MO.ease}`, transform: picked ? "scale(.94)" : "none",
             background: on ? C.mint : sk || fz ? `${C.sky}2e` : "transparent", color: on ? C.ink : sk || fz ? C.sky : future ? `${C.dim}77` : C.chalk, fontWeight: on || sk || fz || isToday ? 800 : 500, cursor: future ? "default" : "pointer" };
           const attrs = sk || fz ? { "data-cal-skip": k } : { "data-cal-day": k, "data-cal-train": on ? 1 : 0, "data-cal-kcal": kind || "none" };
           return (
@@ -5886,21 +6040,21 @@ function ProgressChart({ history, h0, max = PC_MAX }) {
           <circle cx={X(cur)} cy={Y(cp.v)} r="5" fill={C.sky} stroke={C.panel} strokeWidth="2.5" />
           {labels.map((i, n) => <text key={i} x={X(i)} y={h - 5} textAnchor={pts.length === 1 ? "middle" : n === 0 ? "start" : n === labels.length - 1 ? "end" : "middle"} fontSize="10" fontWeight="600" fill={C.dim} style={{ fontFamily: BODY }}>{fmtShortDM(parseKey(pts[i].date))}</text>)}
         </svg>
-        <div data-pc-val aria-live="polite" style={{ position: "absolute", top: 0, left: lx, transform: "translateX(-50%)", padding: "4px 10px", borderRadius: 8, background: C.panelHi, border: `1px solid ${C.line}`, fontSize: 12, fontWeight: 800, color: C.chalk, whiteSpace: "nowrap", pointerEvents: "none", transition: `left ${MO.t1} ${MO.ease}` }}>{pcVal(sel, cp.v)}<span style={{ color: C.dim, fontWeight: 600 }}> · {fmtShortDM(parseKey(cp.date))}</span></div>
+        <div data-pc-val aria-live="polite" style={{ position: "absolute", top: 0, left: lx, transform: "translateX(-50%)", padding: "4px 10px", borderRadius: 8, background: C.panelHi, border: `1px solid ${C.line}`, fontSize: 13, fontWeight: 800, color: C.chalk, whiteSpace: "nowrap", pointerEvents: "none", transition: `left ${MO.t1} ${MO.ease}` }}>{pcVal(sel, cp.v)}<span style={{ color: C.dim, fontWeight: 600 }}> · {fmtShortDM(parseKey(cp.date))}</span></div>
       </div>
       {data.length > 1 && <div data-progress role="radiogroup" aria-label={T("progress")} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 260px), 1fr))", gap: 4, margin: "12px -8px 0" }}>
         {rows.map(x => { const on = x.id === sel, d = pcDelta(x.id, x.pts); return (
           <button key={x.id} type="button" role="radio" aria-checked={on} aria-pressed={on} data-pc-ex={x.id} onClick={() => { sfxTap(); setSelId(x.id); setTip(null); }}
             style={{ ...btnBase, display: "flex", alignItems: "center", gap: 10, minHeight: 50, padding: "6px 8px", borderRadius: 12, textAlign: "left", background: on ? `${C.sky}1c` : "transparent", color: C.chalk, transition: `background ${MO.t1}` }}>
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: "block", fontSize: 14, fontWeight: on ? 800 : 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{EX[x.id].name}</span>
-              <span style={{ display: "block", fontSize: 12, fontWeight: 600, color: C.dim, marginTop: 1 }}>{pcVal(x.id, x.pts[x.pts.length - 1].v)}</span>
+              <span style={{ display: "block", fontSize: 15, fontWeight: on ? 800 : 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{EX[x.id].name}</span>
+              <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: C.dim, marginTop: 1 }}>{pcVal(x.id, x.pts[x.pts.length - 1].v)}</span>
             </span>
             <Spark pts={x.pts} on={on} />
             <span style={{ width: 52, textAlign: "right", fontSize: 13, fontWeight: 800, fontVariantNumeric: "tabular-nums", color: d.d > 0 ? C.mint : C.dim, whiteSpace: "nowrap" }}>{d.txt || "="}</span>
           </button>); })}
       </div>}
-      {data.length > PC_ROWS && <button type="button" data-pc-all aria-expanded={all} onClick={() => { sfxTap(); setAll(!all); }} style={{ ...btnBase, width: "100%", marginTop: 4, padding: "11px 8px 7px", background: "transparent", color: C.sky, fontSize: 14, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}>{all ? T("pcLess") : T("pcAll", { n: data.length })}<Chevron open={all} size={16} /></button>}
+      {data.length > PC_ROWS && <button type="button" data-pc-all aria-expanded={all} onClick={() => { sfxTap(); setAll(!all); }} style={{ ...btnBase, width: "100%", marginTop: 4, padding: "11px 8px 7px", background: "transparent", color: C.sky, fontSize: 15, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}>{all ? T("pcLess") : T("pcAll", { n: data.length })}<Chevron open={all} size={16} /></button>}
     </StatCard>
   );
 }
@@ -5918,9 +6072,9 @@ function MuscleWeek({ history }) {
           <div key={k} data-mw={k} data-sets={n} aria-label={`${T("fam_" + k)}: ${half(n)} / ${G}`} style={{ borderRadius: 12, padding: "9px 10px 10px", background: SOFT(), minWidth: 0, display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 4 }}>
               <BodyIco spec={BD.FAMILY_ICON[k]} size={28} hi={col} />
-              <span style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 900, lineHeight: 1, color: n ? C.chalk : C.dim }}>{half(n)}</span>
+              <span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, lineHeight: 1, color: n ? C.chalk : C.dim }}>{half(n)}</span>
             </div>
-            <div style={{ fontSize: 12, fontWeight: 700, color: n ? C.chalk : C.dim, margin: "6px 0 auto", lineHeight: 1.2, overflowWrap: "anywhere", hyphens: "auto" }}>{T("fam_" + k)}</div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: n ? C.chalk : C.dim, margin: "6px 0 auto", lineHeight: 1.2, overflowWrap: "anywhere", hyphens: "auto" }}>{T("fam_" + k)}</div>
             <div aria-hidden="true" style={{ height: 5, borderRadius: 9, background: `${C.chalk}1c`, marginTop: 6, overflow: "hidden" }}><div style={{ height: "100%", width: `${Math.min(100, (n / G) * 100)}%`, borderRadius: 9, background: col, transition: `width ${MO.fill} ${MO.ease}` }} /></div>
           </div>); })}
       </div>
@@ -5943,6 +6097,7 @@ const exType = id => (EX[id] ? EX[id].type : "reps");
 const toKg = v => (typeof v === "number" ? String(v) : "");
 function kgFromField(sv) { const n = parseFloat(String(sv).replace(",", ".")); return isNaN(n) || n < 0 ? null : Math.min(999, Math.round(n * 4) / 4); }
 function EntryEditor({ entry, nextDay, onSave, onDelete, onClose, date: date0 }) {
+  const [savedOk, flashSave] = useSaveFlash();
   const today = dateKey();
   const isNew = !entry;
   const free = !!entry && !entry.day; // a plan or free workout: sets per exercise
@@ -5985,11 +6140,12 @@ function EntryEditor({ entry, nextDay, onSave, onDelete, onClose, date: date0 })
     const ts = entry && entry.date === date ? entryTs(entry) : isNew && date === today ? Date.now() : parseKey(date).getTime() + tod;
     const base = entry || { warm: false, cool: false, manual: true };
     sfxCheck();
-    onSave({ ...base, date, ts, ...(free ? {} : { day, rounds }), items, mts: Date.now() }); // mts: when it was last changed (sync, 1.7.0)
+    const out = { ...base, date, ts, ...(free ? {} : { day, rounds }), items, mts: Date.now() }; // mts: when it was last changed (sync, 1.7.0)
+    flashSave(() => onSave(out));
   };
 
   const field = { fontFamily: BODY, fontSize: 16, fontWeight: 700, padding: "10px 10px", borderRadius: 12, border: `1.5px solid ${C.line}`, background: C.ink, color: C.chalk, outline: "none", boxSizing: "border-box" };
-  const label = { fontSize: 12, color: C.dim, fontWeight: 600, marginBottom: 6 };
+  const label = { fontSize: 13, color: C.dim, fontWeight: 600, marginBottom: 6 };
   const pill = on => ({ ...btnBase, flex: 1, padding: "10px 0", fontSize: 15, background: on ? C.chalk : "transparent", color: on ? C.ink : C.dim, border: `1.5px solid ${on ? C.chalk : C.line}` });
   const mini = { ...btnBase, width: 28, height: 28, padding: 0, borderRadius: 8, ...SUNK(), color: C.chalk, fontSize: 16, display: "inline-flex", alignItems: "center", justifyContent: "center" };
 
@@ -6001,12 +6157,12 @@ function EntryEditor({ entry, nextDay, onSave, onDelete, onClose, date: date0 })
           <DateField value={date} max={today} label={T("fDate")} field={field} onChange={v => { setDate(v); setErr(""); }} />
         </div>
         {free ? (
-          <div data-edit-plan style={{ fontSize: 14, color: C.chalk, fontWeight: 700 }}>{entryTitle(entry)}</div>
+          <div data-edit-plan style={{ fontSize: 15, color: C.chalk, fontWeight: 700 }}>{entryTitle(entry)}</div>
         ) : (
           <div style={{ display: "flex", gap: 12 }}>
             <div style={{ flex: 3 }}>
               <div style={label}>{T("fDay")}</div>
-              <div style={{ display: "flex", gap: 6 }}>{DAYS.map(d => <button key={d.id} onClick={() => setDayId(d.id)} aria-pressed={day === d.id} style={{ ...pill(day === d.id), fontFamily: DISPLAY, fontSize: 20 }}>{d.id}</button>)}</div>
+              <div style={{ display: "flex", gap: 6 }}>{DAYS.map(d => <button key={d.id} onClick={() => setDayId(d.id)} aria-pressed={day === d.id} style={{ ...pill(day === d.id), fontFamily: DISPLAY, fontSize: 18 }}>{d.id}</button>)}</div>
             </div>
             <div style={{ flex: 2 }}>
               <div style={label}>{T("fRounds")}</div>
@@ -6024,7 +6180,7 @@ function EntryEditor({ entry, nextDay, onSave, onDelete, onClose, date: date0 })
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <div style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 700, color: C.chalk }}>
                     {ex ? ex.name : r.name}
-                    <span style={{ fontSize: 12, color: C.dim, fontWeight: 500 }}>{time ? ` (${T("secondsUnit")})` : ex && ex.unit ? ` (${perUnit(ex.unit)})` : ""}</span>
+                    <span style={{ fontSize: 13, color: C.dim, fontWeight: 500 }}>{time ? ` (${T("secondsUnit")})` : ex && ex.unit ? ` (${perUnit(ex.unit)})` : ""}</span>
                     {ex && <ExQ id={r.id} />}
                   </div>
                   {free && <span style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><button data-edit-sets-minus onClick={() => setSets(ri, r.vals.length - 1)} aria-label={`${T("plSets")} −`} style={mini}>−</button><button data-edit-sets-plus onClick={() => setSets(ri, r.vals.length + 1)} aria-label={`${T("plSets")} +`} style={mini}>+</button></span>}
@@ -6037,7 +6193,7 @@ function EntryEditor({ entry, nextDay, onSave, onDelete, onClose, date: date0 })
                       <input inputMode="numeric" pattern="[0-9]*" data-edit-val={k} value={v} placeholder="–" onChange={e => { setVal(ri, k, e.target.value); setErr(""); }}
                         aria-label={`${ex ? ex.name : r.name}, ${T("roundN", { r: k + 1 })}`} style={{ ...field, width: "100%", textAlign: "center" }} />
                       {w && <input inputMode="decimal" data-edit-kg={k} value={r.kgs[k]} placeholder="kg" onChange={e => { setKgV(ri, k, e.target.value); setErr(""); }}
-                        aria-label={`${ex ? ex.name : r.name}, ${T("roundN", { r: k + 1 })}, kg`} style={{ ...field, width: "100%", textAlign: "center", marginTop: 4, fontSize: 14, padding: "6px 6px" }} />}
+                        aria-label={`${ex ? ex.name : r.name}, ${T("roundN", { r: k + 1 })}, kg`} style={{ ...field, width: "100%", textAlign: "center", marginTop: 4, fontSize: 15, padding: "6px 6px" }} />}
                     </label>
                   ))}
                 </div>
@@ -6052,7 +6208,7 @@ function EntryEditor({ entry, nextDay, onSave, onDelete, onClose, date: date0 })
           </Sheet>
         )}
         {err && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", fontWeight: 600 }}>{err}</div>}
-        <button onClick={save} data-edit-save className="b3d" style={{ ...bigBtn(C.signal, C.signalInk) }}>{T("save")}</button>
+        <button onClick={save} data-edit-save data-saved={savedOk ? 1 : undefined} aria-label={T("save")} className={"b3d" + (savedOk ? " saveOk" : "")} style={{ ...bigBtn(C.signal, C.signalInk) }}>{savedOk ? <SaveCheck /> : T("save")}</button>
         {!isNew && (
           <button data-edit-delete onClick={() => { sfxTap(); setConfirmDel(true); }}
             style={{ ...ghostBtn, width: "100%", padding: 12, color: "#ff8a80", borderColor: C.line, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
@@ -6134,8 +6290,8 @@ function HistoryTab({ history, profile = {}, onDelete, onSaveEntry, editDate, on
                   <button data-workout-head onClick={() => { sfxTap(); setOpen(isOpen ? null : idx); }} aria-expanded={isOpen}
                     style={{ ...btnBase, width: "100%", background: "transparent", color: C.chalk, padding: 0, textAlign: "left", display: "flex", alignItems: "center", gap: 11, borderRadius: 0 }}>
                     <div aria-hidden="true" style={{ width: 44, height: 46, borderRadius: 12, background: s.date === today ? C.mint : SOFT(), color: s.date === today ? C.ink : C.chalk, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, flexShrink: 0 }}>
-                      <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".06em", textTransform: "uppercase", opacity: 0.72, lineHeight: 1 }}>{wds[(d.getDay() + 6) % 7]}</span>
-                      <span style={{ fontFamily: DISPLAY, fontSize: 20, fontWeight: 900, lineHeight: 0.95 }}>{d.getDate()}</span>
+                      <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".06em", textTransform: "uppercase", opacity: 0.72, lineHeight: 1 }}>{wds[(d.getDay() + 6) % 7]}</span>
+                      <span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 900, lineHeight: 0.95 }}>{d.getDate()}</span>
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div {...(s.day ? {} : { "data-hist-plan": true })} data-hist-title aria-label={entryTitle(s, true)} style={{ fontSize: 15, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{entryTitle(s)}</div>
@@ -6143,7 +6299,7 @@ function HistoryTab({ history, profile = {}, onDelete, onSaveEntry, editDate, on
                         {mins > 0 && meta("timer", fmtMins(mins), "#ffa94d")}
                         {meta("layers", setsIn(s), C.sky, { "aria-label": TP("sets", setsIn(s)) })}
                         {nPr > 0 && meta("trophy", nPr, C.signal, { "aria-label": `${T("tilePRs")}: ${nPr}` })}
-                        {s.manual && meta("pencil", "", C.dim, { "aria-label": T("hsByHand"), title: T("hsByHand") })}
+                        {s.manual && meta("hand", "", SYS.dim, { "aria-label": T("hsByHand"), title: T("hsByHand") })}
                       </div>
                     </div>
                     <div data-hist-xp style={{ fontFamily: DISPLAY, fontSize: 16, fontWeight: 800, color: C.sky, flexShrink: 0, whiteSpace: "nowrap" }}>+{xps[idx]} XP</div>
@@ -6159,7 +6315,7 @@ function HistoryTab({ history, profile = {}, onDelete, onSaveEntry, editDate, on
                         return (
                           <div key={it.id} style={{ padding: "10px 0", borderTop: `1px solid ${C.line}` }}>
                             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                              <div data-hist-ex={it.id} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 7, fontSize: 14, fontWeight: 600, color: C.chalk }}>
+                              <div data-hist-ex={it.id} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 7, fontSize: 15, fontWeight: 600, color: C.chalk }}>
                                 {rankAt(it.id) && <span title={T("rankThen", { rank: r.name })} style={{ display: "inline-flex" }}><RankIcon r={RANKS.indexOf(r)} size={16} /></span>}
                                 {pr && <Ico n="trophy" size={14} color={C.signal} sw={2.4} />}
                                 <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{exName(it)}</span>{EX[it.id] && <ExQ id={it.id} />}
@@ -6175,8 +6331,8 @@ function HistoryTab({ history, profile = {}, onDelete, onSaveEntry, editDate, on
                       })}
                       <div style={{ display: "flex", gap: 8, marginTop: 4, paddingTop: 10, borderTop: `1px solid ${C.line}` }}>
                         {s.plan && (plansOfP(profile).list.some(x => x.id === s.plan.id) || (typeof s.plan.t === "string" && s.plan.t)) && <button data-hist-open-plan={s.plan.t ? "pub" : "own"} onClick={() => { sfxTap(); openPlanGlobal && openPlanGlobal(s.plan); }} aria-label={T("histOpenPlan")} title={T("histOpenPlan")}
-                          style={{ ...btnBase, padding: "0 14px", ...SUNK(), color: C.chalk, fontSize: 14, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, flexShrink: 0 }}><Ico n={s.plan.t ? "globe" : "checklist"} size={16} color={C.signal} />{T("histOpenPlan")}</button>}
-                        <button data-hist-edit onClick={() => { sfxTap(); setConfirmDel(null); setEditing(idx); }} style={{ ...btnBase, flex: 1, background: `${C.sky}1f`, color: C.sky, fontSize: 14, padding: "10px 12px", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7 }}><Ico n="pencil" size={15} />{noEmo(T("editWorkout"))}</button>
+                          style={{ ...btnBase, padding: "0 14px", ...SUNK(), color: C.chalk, fontSize: 15, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, flexShrink: 0 }}><Ico n={s.plan.t ? "globe" : "checklist"} size={16} color={C.signal} />{T("histOpenPlan")}</button>}
+                        <button data-hist-edit onClick={() => { sfxTap(); setConfirmDel(null); setEditing(idx); }} style={{ ...btnBase, flex: 1, background: SYS.bg, color: SYS.fg, fontSize: 15, padding: "10px 12px", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7 }}><Ico n="pencil" size={15} />{noEmo(T("editWorkout"))}</button>
                         <button data-hist-delete onClick={() => { sfxTap(); setConfirmDel(idx); }} aria-label={T("deleteWorkout")} title={T("deleteWorkout")}
                           style={{ ...btnBase, width: 44, padding: 0, ...SUNK(), color: C.dim, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ico n="trash" size={16} /></button>
                       </div>
@@ -6214,7 +6370,7 @@ function HistoryTab({ history, profile = {}, onDelete, onSaveEntry, editDate, on
                   {selSkip ? <><Ico n={skipIcon(selSkip.r)} size={13} sw={2.3} />{T("skip_" + selSkip.r)}{selSkip.note ? `: ${selSkip.note}` : ""}</> : selFz ? <><Ico n="ice" size={13} sw={2.3} />{T("shFreeze")}</> : T("hsNoWorkout")}
                 </div>
               </div>
-              <button data-day-add onClick={() => { sfxTap(); setNewDate(sel); setEditing("new"); }} style={{ ...btnBase, padding: "10px 14px", fontSize: 14, background: `${C.sky}22`, color: C.sky, display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}><Ico n="plus" size={15} sw={2.6} />{T("hsAdd")}</button>
+              <button data-day-add onClick={() => { sfxTap(); setNewDate(sel); setEditing("new"); }} style={{ ...btnBase, padding: "10px 14px", fontSize: 15, background: `${C.sky}22`, color: C.sky, display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}><Ico n="plus" size={15} sw={2.6} />{T("hsAdd")}</button>
             </div>
           )}
           </div>
@@ -6225,7 +6381,7 @@ function HistoryTab({ history, profile = {}, onDelete, onSaveEntry, editDate, on
             {tiles.map(([l, v, ic, ico]) => <StatTile key={l} label={l} icon={ic} icoCol={ico} value={<CountUp n={v} />} compact />)}
           </div>
           {pg.wide ? <div data-hist-list-box style={{ maxHeight: listH || undefined, overflowY: "auto", borderRadius: 20, scrollbarWidth: "thin" }}>{workoutList}</div> : pg.show(1) && <><MuscleWeekM history={history} /><ProgressChartM history={history} /></>}
-          {history.length === 0 && <div style={{ ...card, ...tileR(), padding: "14px 16px", color: C.dim, fontSize: 14, lineHeight: 1.45 }}>{T("noHistory")}</div>}
+          {history.length === 0 && <div style={{ ...card, ...tileR(), padding: "14px 16px", color: C.dim, fontSize: 15, lineHeight: 1.45 }}>{T("noHistory")}</div>}
         </div>
       </div>
       {/* 1.10.0 (Michael, Nov 14: "make the chart longer, it has an advantage"): on a wide screen the month's workouts
@@ -6328,11 +6484,11 @@ function SlotTile({ sl, m, i, onTap, own, cols = 2 }) {
   const base = { ...btnBase, fontWeight: 400, textAlign: "left", color: C.chalk, borderRadius: 16, padding: "12px 14px", minHeight: 76, position: "relative", overflow: "hidden", gridColumn: wide && cols > 1 ? "span 2" : undefined, overflowWrap: "break-word", animationDelay: `${120 + i * 60}ms`, display: "flex", flexDirection: "column" };
   if (!sl) return <div className="cardIn" style={{ ...base, background: SOFT(), border: `1px dashed ${C.line}`, justifyContent: "center", alignItems: "center", color: C.dim, fontSize: 13 }}>{T("pfSlotEmpty")}</div>;
   const glow = col => ({ background: `radial-gradient(120% 90% at 100% 0%, ${col}33, transparent 60%), ${SOFT()}`, border: `1px solid ${col}40` });
-  const pen = own && <span aria-hidden="true" style={{ position: "absolute", right: 9, top: 8, opacity: 0.55, color: C.dim }}><Ico n="pencil" size={13} /></span>;
+  const pen = own && <span aria-hidden="true" style={{ position: "absolute", right: 9, top: 8, opacity: 0.7, color: SYS.dim }}><Ico n="pencil" size={13} /></span>;
   const mini = (icon, name, sub, col, k) => (
     <div key={k} style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 4 }}>
       {typeof icon === "number" ? <RankIcon r={icon} size={30} /> : <BadgeIco n={icon} col={col} size={34} />}
-      <span style={{ fontSize: 12, fontWeight: 800, lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{name}</span>
+      <span style={{ fontSize: 13, fontWeight: 800, lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{name}</span>
       <span style={{ fontSize: 11, fontWeight: 800, color: col }}>{sub}</span>
     </div>
   );
@@ -6393,14 +6549,16 @@ function SlotTile({ sl, m, i, onTap, own, cols = 2 }) {
 function rankRow(cur, next, p, k = 0, single = false) {
   const c = cur >= 0 ? RANKS[cur].color : C.dim, n = next !== null ? RANKS[next].color : c;
   const bg = card.background || C.panel;
-  // 1.11.0: a quiet card with a glow of the level you have; how far you are is on the level track under it (before, half
-  // of the card was painted in the next level's colour and the mixed colours looked muddy)
-  const tint = cur < 0 ? "linear-gradient(transparent, transparent)" : next === null ? `linear-gradient(90deg, ${c}40, ${c}1c)` : `radial-gradient(130% 170% at 0% 0%, ${c}2e 0%, ${c}0d 46%, transparent 72%)`;
+  // 1.11.0 (Michael: "keep the rank colour behind it and the way it moves, only darker"): the next rank's colour still fills
+  // the card from the left as you get closer, at about 60 % of the old strength; the exact place is on the level track
+  const tint = next === null
+    ? `linear-gradient(90deg, ${c}36, ${c}1a)`
+    : `linear-gradient(90deg, ${n}30 0%, ${n}24 calc(var(--fill) - 8%), ${cur >= 0 ? c + "14" : "transparent"} calc(var(--fill) + 8%), ${cur >= 0 ? c + "0e" : "transparent"} 100%)`;
   // 1.8.2 (Michael): a badge without levels sweeps only its own colour, not the colours of levels it never had
   const sweep = single ? (cur >= 0 ? `linear-gradient(105deg, transparent 32%, ${c}aa 50%, transparent 68%)` : null) : cur >= 1 ? `linear-gradient(105deg, transparent 32%, ${RANKS.slice(0, cur + 1).map((r, i) => `${r.color}${i === cur ? "aa" : "77"} ${Math.round(38 + (24 * i) / Math.max(1, cur))}%`).join(", ")}, transparent 68%)` : null;
   return {
-    cls: "rkRow" + (sweep ? " rkSweep" : ""),
-    style: { ...card, ...tileR(), background: `${tint}, ${bg}`, border: `1px solid ${cur >= 0 ? c + (next === null ? "cc" : "5c") : C.line}`, "--fill": `${Math.round(p * 100)}%`, ...(sweep ? { "--sweep": sweep, "--sd": `${(k * 0.9) % 7}s` } : {}), ...(next === null && cur >= 0 ? { boxShadow: `0 0 16px ${c}33` } : {}) },
+    cls: "rkRow" + (k < 7 ? " rkFillIn" : "") + (sweep ? " rkSweep" : ""), // 1.10.2 (Michael: badges felt laggy): only the rows you see first fill in; the rest are drawn full at once
+    style: { ...card, ...tileR(), background: `${tint}, ${bg}`, border: `1.5px solid ${cur >= 0 ? c + (next === null ? "cc" : "80") : C.line}`, "--fill": `${Math.round(p * 100)}%`, ...(sweep ? { "--sweep": sweep, "--sd": `${(k % 10) * 0.12}s` } : {}), ...(next === null && cur >= 0 ? { boxShadow: `0 0 16px ${c}33` } : {}) },
   };
 }
 // The levels of a badge or an exercise as one track (1.11.0; before: dots plus a painted card): a piece for every level in
@@ -6447,7 +6605,7 @@ function BadgesList({ m, focus, claim }) {
           const r = a.tier ? RANKS[a.tier - 1] : null, nr = a.next === null ? null : RANKS[a.nextRank];
           const rr = rankRow(a.tier - 1, a.next === null ? null : a.nextRank, inTier(a), k, a.single);
           // 1.8.2: the level as the same emblem + coloured name everywhere; locked = a lock in grey
-          const lock = txt => <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 800, color: a.single ? RANKS[a.rk[0]].color + "bb" : C.dim }}><Ico n="lock" size={12} sw={2.4} />{txt}</span>;
+          const lock = txt => <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 13, fontWeight: 800, color: a.single ? RANKS[a.rk[0]].color + "bb" : C.dim }}><Ico n="lock" size={12} sw={2.4} />{txt}</span>;
           const label = a.single ? (a.step ? <RankTag r={a.rk[0]} size={15} text={`${rarityName(a)}${a.secret ? ` · ${T("achSecret")}` : ""}`} /> : lock(rarityName(a))) : r ? <RankTag r={a.tier - 1} size={15} /> : lock(T("achLocked"));
           return (
             <button type="button" key={a.k} data-ach-row={a.k} data-ach={a.k} data-tier={a.tier} data-single={a.single ? 1 : undefined} data-pct={Math.round(inTier(a) * 100)} className={[rr.cls, focus && focus.k === a.k && "achFlash"].filter(Boolean).join(" ")}
@@ -6456,18 +6614,18 @@ function BadgesList({ m, focus, claim }) {
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <BadgeIco n={a.icon} col={r ? RANKS[a.tier - 1].color : null} size={38} well />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14, fontWeight: 800, color: C.chalk, lineHeight: 1.2 }}>{a.name}{m.own && CARD_HIDE.includes(a.k) && <span data-only-you style={{ fontSize: 11, fontWeight: 700, color: C.dim, marginLeft: 6, whiteSpace: "nowrap" }}>· {T("pfOnlyYou")}</span>}</div>
+                  <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk, lineHeight: 1.2 }}>{a.name}{m.own && CARD_HIDE.includes(a.k) && <span data-only-you style={{ fontSize: 11, fontWeight: 700, color: C.dim, marginLeft: 6, whiteSpace: "nowrap" }}>· {T("pfOnlyYou")}</span>}</div>
                   <div style={{ marginTop: 3 }}>{label}</div>
                 </div>
                 {!a.single && (
                   <div data-ach-num style={{ textAlign: "right", flexShrink: 0 }}>
                     <div style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 900, color: C.chalk, lineHeight: 1, whiteSpace: "nowrap" }}>{a.next === null ? "✓" : `${val(a, a.v)} / ${val(a, a.next)}`}</div>
                     {a.next !== null && (inTier(a) >= 0.8
-                      ? <div data-near className="nearPulse" style={{ fontSize: 12, fontWeight: 900, color: nr.color, marginTop: 3, whiteSpace: "nowrap" }}>{T("achLeft", { n: val(a, a.next - a.v) })}!</div>
+                      ? <div data-near className="nearPulse" style={{ fontSize: 13, fontWeight: 900, color: nr.color, marginTop: 3, whiteSpace: "nowrap" }}>{T("achLeft", { n: val(a, a.next - a.v) })}!</div>
                       : <div style={{ fontSize: 11, color: C.dim, marginTop: 3, whiteSpace: "nowrap" }}>{T("achLeft", { n: val(a, a.next - a.v) })}</div>)}
                   </div>
                 )}
-                {a.single && a.step > 0 && <div style={{ fontFamily: DISPLAY, fontSize: 20, fontWeight: 900, color: r.color, flexShrink: 0 }}>✓</div>}
+                {a.single && a.step > 0 && <div style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 900, color: r.color, flexShrink: 0 }}>✓</div>}
               </div>
               {!a.single && <RankPips ranks={a.at.map((_, i) => (a.rk ? a.rk[i] : i))} reached={a.step} part={inTier(a)} />}
               {/* 1.8.2 (Michael): the "Next: …" line moved into the badge's own sheet (tap the row) */}
@@ -6481,7 +6639,7 @@ function BadgesList({ m, focus, claim }) {
             <BadgeIco n={a.icon} col={null} size={34} well />
             <span style={{ minWidth: 0 }}>
               <span style={{ display: "block", fontSize: 13, fontWeight: 800, lineHeight: 1.2, overflowWrap: "anywhere", hyphens: "auto" }}>{a.name}</span>
-              <span style={{ display: "block", fontSize: 12, fontWeight: 700, marginTop: 3, color: a.single ? RANKS[a.rk[0]].color : C.dim }}>{a.single ? rarityName(a) : a.next !== null ? `0 / ${val(a, a.next)}` : ""}{m.own && CARD_HIDE.includes(a.k) && <span data-only-you style={{ color: C.dim }}> · {T("pfOnlyYou")}</span>}</span>
+              <span style={{ display: "block", fontSize: 13, fontWeight: 700, marginTop: 3, color: a.single ? RANKS[a.rk[0]].color : C.dim }}>{a.single ? rarityName(a) : a.next !== null ? `0 / ${val(a, a.next)}` : ""}{m.own && CARD_HIDE.includes(a.k) && <span data-only-you style={{ color: C.dim }}> · {T("pfOnlyYou")}</span>}</span>
             </span>
           </button>)}
         </div>}
@@ -6529,15 +6687,15 @@ function BadgeSheet({ a, onClose, share }) {
     <Sheet title={a.name} onClose={onClose} short>
       <div data-badge-sheet={a.k}>
         <SheetHero col={col} icon={<BadgeIco n={a.icon} col={a.step ? col : null} size={84} glow={!!a.step} />}>
-          <div style={{ marginTop: 10 }}>{a.single ? <RankTag r={a.rk[0]} size={20} fs={15} text={rarityName(a)} style={{ opacity: a.step ? 1 : 0.6 }} /> : cur >= 0 ? <RankTag r={cur} size={20} fs={15} /> : <span style={{ fontSize: 14, fontWeight: 800, color: C.dim }}>{T("achLocked")}</span>}</div>
-          {!a.single && <div style={{ fontFamily: DISPLAY, fontSize: 30, fontWeight: 900, color: C.chalk, marginTop: 6, lineHeight: 1 }}>{a.next === null ? val(a.v) : `${val(a.v)} / ${val(a.next)}`}</div>}
+          <div style={{ marginTop: 10 }}>{a.single ? <RankTag r={a.rk[0]} size={20} fs={15} text={rarityName(a)} style={{ opacity: a.step ? 1 : 0.6 }} /> : cur >= 0 ? <RankTag r={cur} size={20} fs={15} /> : <span style={{ fontSize: 15, fontWeight: 800, color: C.dim }}>{T("achLocked")}</span>}</div>
+          {!a.single && <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, color: C.chalk, marginTop: 6, lineHeight: 1 }}>{a.next === null ? val(a.v) : `${val(a.v)} / ${val(a.next)}`}</div>}
           {!a.single && a.next === null && <div style={{ fontSize: 13, color: col, fontWeight: 800, marginTop: 6 }}>{emo(T("achMax"))}</div>}
-          {a.single && <div style={{ fontSize: 14, color: C.chalk, lineHeight: 1.45, marginTop: 8, maxWidth: 300 }}>{a.desc}</div>}
+          {a.single && <div style={{ fontSize: 15, color: C.chalk, lineHeight: 1.45, marginTop: 8, maxWidth: 300 }}>{a.desc}</div>}
           {a.single && a.step > 0 && <div style={{ marginTop: 8, color: C.mint, display: "flex" }}><Ico n="check" size={22} sw={2.8} /></div>}
-          {share && a.step > 0 && <button type="button" data-badge-share data-state={shSt || "idle"} onClick={doShare} style={{ ...btnBase, marginTop: 12, padding: "9px 16px", borderRadius: 99, fontSize: 14, display: "inline-flex", alignItems: "center", gap: 7, background: `${col}22`, color: col, border: `1px solid ${col}66` }}>
+          {share && a.step > 0 && <button type="button" data-badge-share data-state={shSt || "idle"} onClick={doShare} style={{ ...btnBase, marginTop: 12, padding: "9px 16px", borderRadius: 99, fontSize: 15, display: "inline-flex", alignItems: "center", gap: 7, background: `${col}22`, color: col, border: `1px solid ${col}66` }}>
             <Ico n="upload" size={16} sw={2.3} />{shSt === "busy" ? "…" : T("sumShare")}
           </button>}
-          {(shSt === "saved" || shSt === "err") && <div role="status" data-badge-share-msg style={{ fontSize: 12, color: shSt === "err" ? "#ff8a80" : C.mint, marginTop: 6 }}>{T(shSt === "err" ? "frErr" : "shareSaved")}</div>}
+          {(shSt === "saved" || shSt === "err") && <div role="status" data-badge-share-msg style={{ fontSize: 13, color: shSt === "err" ? "#ff8a80" : C.mint, marginTop: 6 }}>{T(shSt === "err" ? "frErr" : "shareSaved")}</div>}
         </SheetHero>
         {!a.single && (
           <div data-badge-levels style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -6548,12 +6706,12 @@ function BadgeSheet({ a, onClose, share }) {
                 <div key={i} data-badge-level={i} data-done={done ? 1 : 0} style={{ display: "flex", alignItems: "center", gap: 11, padding: "10px 12px", borderRadius: 14, background: now ? `${rk.color}18` : SOFT(), border: `1.5px solid ${now ? rk.color + "88" : done ? rk.color + "44" : "transparent"}`, opacity: done || now ? 1 : 0.55 }}>
                   <RankIcon r={ri} size={30} style={{ filter: done || now ? "none" : "grayscale(.8)" }} />
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 14, fontWeight: 900, color: rk.color }}>{rk.name}</div>
+                    <div style={{ fontSize: 15, fontWeight: 900, color: rk.color }}>{rk.name}</div>
                     <div style={{ fontSize: 13, color: C.chalk, lineHeight: 1.35, marginTop: 1 }}>{achLevelText(a, goal)}</div>
                     {now && <div style={{ height: 5, borderRadius: 3, background: C.line, marginTop: 6, overflow: "hidden" }}><div style={{ width: `${Math.round(p * 100)}%`, height: "100%", background: rk.color }} /></div>}
                   </div>
                   {done ? <span style={{ color: C.mint, flexShrink: 0 }}><Ico n="check" size={18} sw={2.8} /></span>
-                    : now ? <span style={{ fontSize: 12, fontWeight: 800, color: rk.color, flexShrink: 0, whiteSpace: "nowrap" }}>{T("achLeft", { n: val(goal - a.v) })}</span> : null}
+                    : now ? <span style={{ fontSize: 13, fontWeight: 800, color: rk.color, flexShrink: 0, whiteSpace: "nowrap" }}>{T("achLeft", { n: val(goal - a.v) })}</span> : null}
                 </div>
               );
             })}
@@ -6572,11 +6730,11 @@ function RankSheet({ id, best, onClose, onHowTo }) {
     <Sheet title={EX[id].name} onClose={onClose} short>
       <div data-rank-sheet={id}>
         <SheetHero col={rk.color} icon={<RankIcon r={ri} size={80} />}>
-          <div style={{ fontFamily: DISPLAY, fontSize: 30, fontWeight: 900, color: rk.color, marginTop: 10, lineHeight: 1, letterSpacing: 0.5 }}>{rk.name}</div>
-          <div style={{ fontSize: 14, color: C.dim, marginTop: 6 }}>{best != null ? T("bestSet", { v: rankVal(id, best) }) : T("bestSetNone")}</div>
+          <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, color: rk.color, marginTop: 10, lineHeight: 1, letterSpacing: 0.5 }}>{rk.name}</div>
+          <div style={{ fontSize: 15, color: C.dim, marginTop: 6 }}>{best != null ? T("bestSet", { v: rankVal(id, best) }) : T("bestSetNone")}</div>
           {next !== null && <div style={{ width: "min(260px, 80%)", marginTop: 10 }}>
             <div style={{ height: 6, borderRadius: 3, background: C.line, overflow: "hidden" }}><div style={{ width: `${Math.round(p * 100)}%`, height: "100%", background: `linear-gradient(90deg, ${rk.color}, ${RANKS[ri + 1].color})` }} /></div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, fontWeight: 800, marginTop: 5 }}><span style={{ color: C.dim }}>{T("achLeft", { n: rankGap(id, best, next) })}</span><RankTag r={ri + 1} size={13} fs={11.5} /></div>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, fontWeight: 800, marginTop: 5 }}><span style={{ color: C.dim }}>{T("achLeft", { n: rankGap(id, best, next) })}</span><RankTag r={ri + 1} size={13} fs={11.5} /></div>
           </div>}
           {next === null && <div style={{ fontSize: 13, color: rk.color, fontWeight: 800, marginTop: 6 }}>{T("topRank")}</div>}
         </SheetHero>
@@ -6586,7 +6744,7 @@ function RankSheet({ id, best, onClose, onHowTo }) {
             return (
               <div key={i} data-rank-level={i} data-done={done ? 1 : 0} style={{ display: "flex", alignItems: "center", gap: 11, padding: "8px 12px", borderRadius: 14, background: i === ri ? `${r.color}1c` : SOFT(), border: `1.5px solid ${i === ri ? r.color + "99" : now ? r.color + "55" : "transparent"}`, opacity: done || now ? 1 : 0.55 }}>
                 <RankIcon r={i} size={28} style={{ filter: done || now ? "none" : "grayscale(.8)" }} />
-                <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 900, color: r.color }}>{r.name}{i === R_OBSIDIAN && <span style={{ fontSize: 11, fontWeight: 800, color: C.dim, marginLeft: 6 }}>{T("rankChallenge")}</span>}</span>
+                <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 900, color: r.color }}>{r.name}{i === R_OBSIDIAN && <span style={{ fontSize: 11, fontWeight: 800, color: C.dim, marginLeft: 6 }}>{T("rankChallenge")}</span>}</span>
                 <span style={{ fontFamily: DISPLAY, fontSize: 16, fontWeight: 900, color: C.chalk, whiteSpace: "nowrap" }}>{i === 0 ? T("rankStart") : `${rankVal(id, at[i - 1])}+`}</span>
                 {done && <span style={{ color: C.mint, flexShrink: 0, display: "flex" }}><Ico n="check" size={16} sw={2.8} /></span>}
               </div>
@@ -6624,13 +6782,13 @@ function RanksList({ m, onPick, focus, claim }) {
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <span aria-hidden="true" title={g ? T("grp_" + g) : undefined} style={{ width: 30, height: 30, borderRadius: 8, background: SOFT(), display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{g ? <SuitIcon s={g} size={15} /> : (() => { const m0 = LIB[id] && (LIB[id].m || []).find(mm => BD.MUSCLE_ICON[mm]); return m0 ? <BodyIco spec={BD.MUSCLE_ICON[m0]} size={24} hi={RANKS[ri].color} /> : null; })()}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14, fontWeight: 800, lineHeight: 1.2 }}>{EX[id].name}</div>
+                  <div style={{ fontSize: 15, fontWeight: 800, lineHeight: 1.2 }}>{EX[id].name}</div>
                   <div style={{ marginTop: 3 }}><RankTag r={ri} size={15} /></div>
                 </div>
                 <div style={{ textAlign: "right", flexShrink: 0 }}>
                   <div style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 900, lineHeight: 1, whiteSpace: "nowrap" }}>{next === null ? `${rankVal(id, b)} ✓` : `${rankNow(id, b)} / ${rankVal(id, next)}`}</div>
                   {next !== null && (inR >= 0.8
-                    ? <div data-near className="nearPulse" style={{ fontSize: 12, fontWeight: 900, color: RANKS[ri + 1].color, marginTop: 3, whiteSpace: "nowrap" }}>{T("achLeft", { n: rankGap(id, b, next) })}!</div>
+                    ? <div data-near className="nearPulse" style={{ fontSize: 13, fontWeight: 900, color: RANKS[ri + 1].color, marginTop: 3, whiteSpace: "nowrap" }}>{T("achLeft", { n: rankGap(id, b, next) })}!</div>
                     : <div style={{ fontSize: 11, color: C.dim, marginTop: 3, whiteSpace: "nowrap" }}>{T("achLeft", { n: rankGap(id, b, next) })}</div>)}
                 </div>
               </div>
@@ -6677,8 +6835,8 @@ function StatCard({ title, meta, children, data }) {
   return (
     <div data-st-card={data} style={{ ...card, ...tileR(), borderRadius: 20, padding: "16px 16px 14px", marginBottom: 10, minWidth: 0 }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginBottom: 12 }}>
-        <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: C.dim }}>{title}</span>
-        {meta && <span style={{ fontSize: 12, color: C.dim, fontWeight: 600, textAlign: "right" }}>{meta}</span>}
+        <span style={{ fontSize: 13, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: C.dim }}>{title}</span>
+        {meta && <span style={{ fontSize: 13, color: C.dim, fontWeight: 600, textAlign: "right" }}>{meta}</span>}
       </div>
       {children}
     </div>
@@ -6699,7 +6857,7 @@ function StHeat({ days, today }) {
   return (
     <StatCard data="heat" title={T("stActivity")} meta={TP("stInWeeks", n, { w: ST_WEEKS })}>
       <div style={{ display: "flex", gap: 6 }}>
-        <div aria-hidden="true" style={{ display: "grid", gridTemplateRows: "repeat(7, 1fr)", gap: 3, fontSize: 10, fontWeight: 700, color: C.dim, lineHeight: 1 }}>
+        <div aria-hidden="true" style={{ display: "grid", gridTemplateRows: "repeat(7, 1fr)", gap: 3, fontSize: 11, fontWeight: 700, color: C.dim, lineHeight: 1 }}>
           {wd.map((w, i) => <span key={i} style={{ display: "flex", alignItems: "center", opacity: i % 2 ? 0 : 1 }}>{w.slice(0, 2)}</span>)}
         </div>
         <div data-st-heat style={{ flex: 1, display: "grid", gridTemplateColumns: `repeat(${ST_WEEKS}, 1fr)`, gap: 3 }}>
@@ -6716,7 +6874,7 @@ function StHeat({ days, today }) {
         <span data-st-heat-sel style={{ fontSize: 13, color: s ? C.chalk : C.dim, fontWeight: s ? 700 : 500, minWidth: 0 }}>
           {sel ? `${capFirst(fmtDate(sel))} · ${s ? `${TP("stRepsN", s.reps)}${s.min ? " · " + fmtMins(s.min) : ""}` : T("stRest")}` : T("stTapDay")}
         </span>
-        <span aria-hidden="true" style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 10, color: C.dim, flexShrink: 0 }}>
+        <span aria-hidden="true" style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 11, color: C.dim, flexShrink: 0 }}>
           {T("stLess")}{[1, 2, 3, 4].map(l => <span key={l} style={{ width: 10, height: 10, borderRadius: 2.5, background: `${C.chalk}10`, display: "flex", alignItems: "center", justifyContent: "center" }}><span style={{ width: `${HEAT_SZ[l]}%`, height: `${HEAT_SZ[l]}%`, borderRadius: 2, background: C.signal }} /></span>)}{T("stMore")}
         </span>
       </div>
@@ -6758,7 +6916,7 @@ function StWeeks({ days, today }) {
           <circle cx={X(sel)} cy={Y(cur.v)} r="5" fill={C.signal} stroke={C.panel} strokeWidth="2.5" />
           {[0, Math.floor((ST_WEEKS - 1) / 2), ST_WEEKS - 1].map(i => <text key={i} x={X(i)} y={h - 4} textAnchor={i ? (i === ST_WEEKS - 1 ? "end" : "middle") : "start"} fontSize="10" fontWeight="600" fill={C.dim} style={{ fontFamily: BODY }}>{i === ST_WEEKS - 1 ? T("stThisWeek") : fmtShortDM(parseKey(wk[i].a))}</text>)}
         </svg>
-        <div data-st-week-val aria-live="polite" style={{ position: "absolute", top: 0, left: lx, transform: "translateX(-50%)", padding: "4px 8px", borderRadius: 8, background: C.panelHi, border: `1px solid ${C.line}`, fontSize: 12, fontWeight: 800, color: C.chalk, whiteSpace: "nowrap", pointerEvents: "none", transition: `left ${MO.t1} ${MO.ease}` }}>{fmtV(cur.v)}</div>
+        <div data-st-week-val aria-live="polite" style={{ position: "absolute", top: 0, left: lx, transform: "translateX(-50%)", padding: "4px 8px", borderRadius: 8, background: C.panelHi, border: `1px solid ${C.line}`, fontSize: 13, fontWeight: 800, color: C.chalk, whiteSpace: "nowrap", pointerEvents: "none", transition: `left ${MO.t1} ${MO.ease}` }}>{fmtV(cur.v)}</div>
       </div>
     </StatCard>
   );
@@ -6789,8 +6947,8 @@ function StKcal({ history, onKcal }) {
     <StatCard data="kcal" title={T("stKcal")}>
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <span aria-hidden="true" style={{ width: 44, height: 44, borderRadius: 14, background: `${KC_HIT}22`, color: KC_HIT, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ico n="plate" size={22} /></span>
-        <span style={{ flex: 1, fontSize: 14, color: C.dim, lineHeight: 1.45 }}>{T("stKcalSetup")}</span>
-        {onKcal && <button type="button" data-st-kcal-go onClick={() => { sfxTap(); onKcal(); }} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 14px", fontSize: 14, borderRadius: 12, flexShrink: 0 }}>{T("stKcalGo")}</button>}
+        <span style={{ flex: 1, fontSize: 15, color: C.dim, lineHeight: 1.45 }}>{T("stKcalSetup")}</span>
+        {onKcal && <button type="button" data-st-kcal-go onClick={() => { sfxTap(); onKcal(); }} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 14px", fontSize: 15, borderRadius: 12, flexShrink: 0 }}>{T("stKcalGo")}</button>}
       </div>
     </StatCard>
   );
@@ -6810,8 +6968,8 @@ function StKcal({ history, onKcal }) {
             <circle className="stRing" cx="42" cy="42" r={R} fill="none" stroke={KC_HIT} strokeWidth="8" strokeLinecap="round" strokeDasharray={`${L * frac} ${L}`} style={{ "--len": L * frac }} />
           </svg>
           <span style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", lineHeight: 1 }}>
-            <span style={{ fontFamily: DISPLAY, fontSize: 26, fontWeight: 900, color: C.chalk }}><CountUp n={hits} /></span>
-            <span style={{ fontSize: 10, fontWeight: 800, color: C.dim, marginTop: 3 }}>/ 30</span>
+            <span style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, color: C.chalk }}><CountUp n={hits} /></span>
+            <span style={{ fontSize: 11, fontWeight: 800, color: C.dim, marginTop: 3 }}>/ 30</span>
           </span>
         </div>
         <div style={{ flex: 1, minWidth: 0, display: "grid", gap: 7 }}>
@@ -6830,7 +6988,7 @@ function StKcal({ history, onKcal }) {
             <span className="stGrow" style={{ width: "100%", maxWidth: 16, height: e ? `${Math.max(6, (e / max) * 100)}%` : 4, borderRadius: "5px 5px 2px 2px", background: !e ? `${C.chalk}12` : s.hit ? KC_HIT : `${KC_LOG}8c`, boxShadow: k === sel ? `0 0 0 2px ${C.chalk}` : "none", animationDelay: `${i * 25}ms` }} />
           </button>); })}
       </div>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 8, fontSize: 12, minHeight: 18 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 8, fontSize: 13, minHeight: 18 }}>
         <span data-st-kcal-sel style={{ color: cur ? C.chalk : C.dim, fontWeight: cur ? 700 : 500, minWidth: 0 }}>
           {cur ? `${capFirst(fmtDate(cur.k))} · ${cur.s && cur.s.eaten ? `${nf(cur.s.eaten)} / ${nf(cur.s.target)} kcal` : T("stKcalNone")}` : T("stLast14")}
         </span>
@@ -6900,10 +7058,10 @@ function HeroBadges({ list, onAll, still, own }) {
           <button type="button" data-hero-pop={P.k} onClick={() => { sfxTap(); setSheet(P); setPop(null); }} className="heroPop"
             style={{ ...btnBase, fontWeight: 400, position: "fixed", zIndex: 89, width: 214, left: Math.max(10, Math.min(window.innerWidth - 224, pop.x - 107)), ...(pop.up ? { bottom: window.innerHeight - pop.y + 10 } : { top: pop.b + 10 }), padding: "14px 14px 12px", borderRadius: 18, background: C.panel, border: `1px solid ${C.line}`, boxShadow: "0 14px 40px rgba(0,0,0,.55)", color: C.chalk, display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", fontFamily: BODY }}>
             <BadgeIco n={P.icon} col={col(P)} size={58} well />
-            <span style={{ fontSize: 12, color: C.dim, fontWeight: 700, marginTop: 9 }}>{P.name}</span>
-            <span style={{ fontFamily: DISPLAY, fontSize: 20, fontWeight: 900, letterSpacing: ".04em", textTransform: "uppercase", color: col(P), lineHeight: 1.1, marginTop: 2 }}>{P.single ? rarityName(P) : RANKS[P.tier - 1].name}</span>
-            <span style={{ fontSize: 12, color: C.dim, lineHeight: 1.4, marginTop: 4 }}>{P.single ? P.desc : achLevelText(P, P.v)}</span>
-            <span style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 12, fontWeight: 800, color: C.signal, marginTop: 8 }}>{T("heroBadgeMore")}<Arrow size={14} /></span>
+            <span style={{ fontSize: 13, color: C.dim, fontWeight: 700, marginTop: 9 }}>{P.name}</span>
+            <span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 900, letterSpacing: ".04em", textTransform: "uppercase", color: col(P), lineHeight: 1.1, marginTop: 2 }}>{P.single ? rarityName(P) : RANKS[P.tier - 1].name}</span>
+            <span style={{ fontSize: 13, color: C.dim, lineHeight: 1.4, marginTop: 4 }}>{P.single ? P.desc : achLevelText(P, P.v)}</span>
+            <span style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 13, fontWeight: 800, color: C.signal, marginTop: 8 }}>{T("heroBadgeMore")}<Arrow size={14} /></span>
           </button>
         </>, document.body)}
       {sheet && <BadgeSheet a={sheet} share={!!own} onClose={() => setSheet(null)} />}
@@ -6912,7 +7070,7 @@ function HeroBadges({ list, onAll, still, own }) {
 }
 // The top of a profile: photo, frame, banner, effect, name, title, level and streak. The Profile page and the Shop's
 // preview (Michael: "show it on my profile") draw the very same box; preview = nothing to tap, no edit buttons.
-function ProfileHero({ m, own, onPhoto, onEditProfile, onLooks, onStreak, extra, preview, badges, onAllBadges }) {
+function ProfileHero({ m, own, onPhoto, onEditProfile, onLooks, onStreak, extra, preview, badges, onAllBadges, ed }) {
   const lv = levelInfo(m.xp), lr = RANKS[lvRank(m.lvl)], lk = m.look || {};
   return (
         <Sect {...(preview ? { "data-look-preview": true } : { "data-pf-hero": true })} style={{ marginTop: 0, padding: LOOK === "flat" ? 0 : "16px 16px 14px", position: "relative", overflow: "hidden" }}>
@@ -6920,32 +7078,39 @@ function ProfileHero({ m, own, onPhoto, onEditProfile, onLooks, onStreak, extra,
           {lk.bg ? <div data-pf-banner={lk.bg} aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 190, pointerEvents: "none", WebkitMaskImage: "linear-gradient(180deg, #000 45%, transparent 100%)", maskImage: "linear-gradient(180deg, #000 45%, transparent 100%)" }}><LookBanner id={lk.bg} /></div>
             : <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: `radial-gradient(80% 70% at 0% 0%, ${lr.color}26, transparent 60%)`, pointerEvents: "none" }} />}
           <div style={{ position: "relative", display: "flex", alignItems: "center", gap: lk.frame ? 18 : 14 }}>
-            <button type="button" onClick={own && !preview ? onPhoto : undefined} disabled={!own || preview} aria-label={own ? T("changePhoto") : undefined} className="cardIn" style={{ ...btnBase, background: "transparent", padding: 0, borderRadius: 99, position: "relative", flexShrink: 0, cursor: own && !preview ? "pointer" : "default", margin: lk.frame ? "12px 0 12px 12px" : 0 }}>
+            <button type="button" {...(ed ? { "data-pf-photo": true } : {})} onClick={ed ? ed.onPhoto : own && !preview ? onPhoto : undefined} disabled={!ed && (!own || preview)} aria-label={own ? T("changePhoto") : undefined} className="cardIn" style={{ ...btnBase, background: "transparent", padding: 0, borderRadius: 99, position: "relative", flexShrink: 0, cursor: ed || (own && !preview) ? "pointer" : "default", margin: lk.frame ? "12px 0 12px 12px" : 0 }}>
               {own ? <BdayHalo size={80}><Avatar profile={{ name: m.nick, pfp: m.pfp }} size={80} /></BdayHalo> : <Avatar profile={{ name: m.nick, pfp: m.pfp }} size={80} />}
               {lk.frame && <LookFrame id={lk.frame} size={110} style={{ left: -15, top: -15 }} />}
+              {ed && <span aria-hidden="true" style={{ position: "absolute", right: -4, bottom: -2, zIndex: 2, width: 30, height: 30, borderRadius: 99, background: SYS.fg, color: SYS.ink, display: "flex", alignItems: "center", justifyContent: "center", border: `3px solid ${C.over}` }}><Ico n="camera" size={15} sw={2.4} /></span>}
               {/* 1.9.0 (Michael, Nov 7): no level circle on the photo any more, the Level tile below shows it once */}
             </button>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div data-pf-name data-name-fx={lk.name || ""} style={{ fontFamily: DISPLAY, fontSize: 30, fontWeight: 900, lineHeight: 1, color: C.chalk, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" , ...INK, ...nameFx(lk.name), ...(lk.name ? FX_ROOM : {}) }}>{m.nick}</div>
+              {ed ? <label data-pf-name-edit style={{ display: "flex", alignItems: "center", gap: 6, borderBottom: `1.5px dashed ${SYS.line}`, paddingBottom: 2, cursor: "text" }}>
+                  {/* 1.10.2 (Michael: "the name I can change right in the preview"): the name is the field itself, with its effect */}
+                  <input data-name-input data-pf-name value={ed.name} placeholder={T("defaultName")} maxLength={24} onChange={e => ed.onName(e.target.value.slice(0, 24))} aria-label={T("nameLabel")} className="pfNameIn" spellCheck={false}
+                    style={{ flex: 1, minWidth: 0, width: "100%", fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, lineHeight: 1.1, color: C.chalk, caretColor: C.chalk, background: "transparent", border: "none", outline: "none", padding: 0, margin: 0, ...INK, ...nameFx(lk.name) }} />
+                  <Ico n="pencil" size={15} color={SYS.dim} style={{ flexShrink: 0 }} />
+                </label>
+                : <div data-pf-name data-name-fx={lk.name || ""} style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, lineHeight: 1, color: C.chalk, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" , ...INK, ...nameFx(lk.name), ...(lk.name ? FX_ROOM : {}) }}>{m.nick}</div>}
               {lk.title && <div style={{ marginTop: 6 }}><LookTitle id={lk.title} /></div>}
               {own && bdayToday() ? <div style={{ fontSize: 13, color: C.signal, fontWeight: 800, marginTop: 4 }}>{emo(T("bdayHero"))}</div>
                 : badges && badges.length ? <HeroBadges list={badges} onAll={onAllBadges} still={preview} own={own} />
                 : !m.since ? <div style={{ fontSize: 13, color: lk.bg ? C.chalk : C.dim, marginTop: 4 }}>{T("newMember")}</div> : null /* 1.9.0 (Michael, Nov 7): no "Training since" line any more, the badges say it */}
             </div>
-            {own && !preview && <span style={{ alignSelf: "flex-start", display: "flex", flexDirection: "column", gap: 6, flexShrink: 0 }}>
-              <button type="button" data-pf-edit onClick={() => { sfxTap(); onEditProfile(); }} aria-label={T("pfEdit")} style={{ ...btnBase, background: SOFT(), color: C.chalk, width: 38, height: 38, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="pencil" size={18} /></button>
-              {onLooks && <button type="button" data-pf-looks onClick={() => { sfxTap(); onLooks(); }} aria-label={T("pfLooks")} title={T("pfLooks")} style={{ ...btnBase, background: SOFT(), color: C.signal, width: 38, height: 38, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="sparkle" size={19} /></button>}
+            {own && !preview && <span style={{ alignSelf: "flex-start", display: "flex", flexShrink: 0 }}>
+              <button type="button" data-pf-edit onClick={() => { sfxTap(); onEditProfile(); }} aria-label={T("pfEdit")} style={{ ...btnBase, background: SYS.bg, color: SYS.fg, width: 38, height: 38, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="pencil" size={18} /></button>
+              {/* 1.10.2 (Michael, Dec 21, 23:04): one pencil for everything; the looks moved into the editor (the ✨ button in the accent colour said nothing) */}
             </span>}
           </div>
           <div style={{ position: "relative", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 14 }}>
             <div data-pf-lv style={{ background: lk.bg ? `${C.panel}c4` : SOFT(), borderRadius: 14, padding: "10px 12px" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: C.dim, fontWeight: 600 }}><span>{T("level")}</span><span aria-hidden="true"><IcoI n="bolt" /></span></div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: C.dim, fontWeight: 600 }}><span>{T("level")}</span><span aria-hidden="true"><IcoI n="bolt" /></span></div>
               <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, color: C.sky, lineHeight: 1, marginTop: 4 }}><CountUp n={m.lvl} /></div>
               <div style={{ height: 5, background: `${C.chalk}14`, borderRadius: 99, marginTop: 7, overflow: "hidden" }}><div className="pvBar" style={{ height: "100%", width: `${(lv.into / lv.need) * 100}%`, background: C.sky, borderRadius: 99 }} /></div>
               <div style={{ fontSize: 11, color: C.dim, marginTop: 5 }}>{nf(lv.into)} / {nf(lv.need)} XP</div>
             </div>
             <button type="button" data-pf-streak onClick={own && !preview ? () => { sfxTap(); onStreak(); } : undefined} disabled={!own || preview} style={{ ...btnBase, fontWeight: 400, textAlign: "left", color: C.chalk, background: lk.bg ? `${C.panel}c4` : SOFT(), borderRadius: 14, padding: "10px 12px", cursor: own && !preview ? "pointer" : "default" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: C.dim, fontWeight: 600 }}><span>{T("streak")}</span><span aria-hidden="true" className={m.streak ? "wiggle" : ""}><IcoI n="flame" /></span></div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: C.dim, fontWeight: 600 }}><span>{T("streak")}</span><span aria-hidden="true" className={m.streak ? "wiggle" : ""}><IcoI n="flame" /></span></div>
               <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, color: "#ffa94d", lineHeight: 1, marginTop: 4 }}><CountUp n={m.streak} /></div>
               <div style={{ fontSize: 11, color: C.dim, marginTop: 17 }}>{T("pfBestStreak", { n: m.best })}{own && extra && extra.fz !== undefined ? <span data-pf-freezes> · <IcoI n="snow" color={C.sky} /> {extra.fz}</span> : null}</div>
             </button>
@@ -6965,7 +7130,7 @@ function LastWorkLine({ lw }) {
   const tile = (ico, v, label, key) => (
     <div key={key} data-lw-tile={key} style={{ background: SOFT(), borderRadius: 12, padding: "8px 10px", minWidth: 0 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11, color: C.dim, fontWeight: 600, gap: 4 }}><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</span><Ico n={ico} size={13} color={C.dim} /></div>
-      <div style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 900, lineHeight: 1.1, marginTop: 3, color: C.chalk }}>{v}</div>
+      <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, lineHeight: 1.1, marginTop: 3, color: C.chalk }}>{v}</div>
     </div>
   );
   return (
@@ -6978,19 +7143,19 @@ function LastWorkLine({ lw }) {
           {lw.m ? bit("timer", lw.m + "′", "min") : null}
           {bit("layers", lw.s, "sets")}
           {lw.r ? bit("repeat", lw.r, "reps") : null}
-          {lw.h ? <span data-lw="hand" title={T("pfLastHand")} style={{ display: "inline-flex" }}><Ico n="pencil" size={14} color="#ffb02e" /></span> : null}
+          {lw.h ? <span data-lw="hand" title={T("pfLastHand")} style={{ display: "inline-flex" }}><Ico n="hand" size={14} color={SYS.dim} /></span> : null}
         </span>
         <Chevron open={open} color={C.dim} />
       </button>
       <Expand open={open}>
         <div data-pf-last-detail style={{ paddingTop: 8 }}>
-          <div style={{ fontSize: 12, color: C.dim, fontWeight: 700, marginBottom: 6 }}>{T("pfLast")} · {capFirst(fmtDate(k))}</div>
+          <div style={{ fontSize: 13, color: C.dim, fontWeight: 700, marginBottom: 6 }}>{T("pfLast")} · {capFirst(fmtDate(k))}</div>
           <div style={{ display: "grid", gridTemplateColumns: lw.m ? "1fr 1fr 1fr" : "1fr 1fr", gap: 6 }}>
             {lw.m ? tile("timer", T("pvMin", { n: lw.m }), T("stM_min"), "min") : null}
             {tile("layers", lw.s, T("sumSets"), "sets")}
             {tile("repeat", lw.r, T("stM_reps"), "reps")}
           </div>
-          {lw.h ? <div data-lw-hand style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "#ffb02e", fontWeight: 700, marginTop: 7 }}><Ico n="pencil" size={13} color="#ffb02e" />{capFirst(T("pfLastHand"))}</div> : null}
+          {lw.h ? <div data-lw-hand style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: SYS.dim, fontWeight: 700, marginTop: 7 }}><Ico n="hand" size={13} color={SYS.dim} />{capFirst(T("pfLastHand"))}</div> : null}
         </div>
       </Expand>
     </div>
@@ -7040,7 +7205,7 @@ function BodyRanks({ m, onPick }) {
     <Sect data-body-ranks title={<>{T("bodyTitle")}<InfoQ title={T("bodyTitle")} text={T("bodyD")} /></>} meta={br.all >= 0 ? <RankTag r={br.all} size={15} /> : null} style={{ marginTop: 0, marginBottom: 14 }}>
       <style>{`[data-body-ranks] [data-fam]{transition:filter ${MO.t1};cursor:pointer} [data-body-ranks] [data-fam]:hover{filter:brightness(1.18)}
 .bdFig{animation:bdFig .6s ${MO.ease} both}@keyframes bdFig{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
-.bdP{animation:bdPlate .7s ${MO.ease} both}@keyframes bdPlate{from{opacity:0;filter:brightness(2.4)}60%{opacity:1}to{opacity:1;filter:none}}
+.bdP{animation:bdPlate .7s ${MO.ease} backwards}@keyframes bdPlate{from{opacity:0;filter:brightness(2.4)}60%{opacity:1}to{opacity:1;filter:none}}
 .bdTile{animation:bdTile .42s ${MO.ease} both}@keyframes bdTile{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.bdFig,.bdP,.bdTile{animation:none}}`}</style>
       <div data-body-figs data-keep-color="" className="bdFig" style={{ height: 200, display: "flex", justifyContent: "center", gap: 22 }}>{fig("front")}{fig("back")}</div>
@@ -7065,7 +7230,7 @@ function BodyRanks({ m, onPick }) {
           <div data-body-sheet={open} style={{ display: "flex", alignItems: "center", gap: 14 }}>
             <BodyIco spec={BD.FAMILY_ICON[open]} size={64} hi={f.r === null ? C.dim : RANKS[f.r].color} />
             <div style={{ flex: 1, minWidth: 0 }}>
-              {f.r === null ? <div style={{ fontSize: 14, color: C.dim, lineHeight: 1.5 }}>{T("bodyNone")}</div>
+              {f.r === null ? <div style={{ fontSize: 15, color: C.dim, lineHeight: 1.5 }}>{T("bodyNone")}</div>
                 : <><RankTag r={f.r} size={20} fs={17} /><div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 6 }}>{T("bodyHow")}</div></>}
             </div>
           </div>
@@ -7074,7 +7239,7 @@ function BodyRanks({ m, onPick }) {
               <button key={id} type="button" data-body-ex={id} data-rank={ri} onClick={() => { if (!onPick) return; sfxTap(); setOpen(null); onPick(id); }}
                 style={{ ...btnBase, fontWeight: 400, display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 12, textAlign: "left", color: C.chalk, background: SOFT(), opacity: k < 2 ? 1 : 0.7 }}>
                 <MuscleIcons id={id} size={22} />
-                <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 800 }}>{EX[id] ? EX[id].name : id}</span>
+                <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 800 }}>{EX[id] ? EX[id].name : id}</span>
                 <RankTag r={ri} size={15} fs={12} />
               </button>
             ))}
@@ -7084,9 +7249,23 @@ function BodyRanks({ m, onPick }) {
     </Sect>
   );
 }
-function ProfilePage({ m, own, onEditProfile, onEditSlot, onStreak, onPhoto, onPickRank, onLooks, extra, top, claim, stats, plansEl }) {
+function ProfilePage({ jump, m, own, onEditProfile, onEditSlot, onStreak, onPhoto, onPickRank, onLooks, extra, top, claim, stats, plansEl }) {
   const pg = usePager("pf", 4, PF_LAY);
   const [focus, setFocus] = useState(null);
+  // 1.10.2 (Michael, Dec 21: "I tap the level, it takes me to the profile, but I don't know why"): the chip you tapped
+  // (level / streak) is brought into view on the first page and glows a moment, so you see what it led to.
+  useEffect(() => {
+    if (!jump) return;
+    pg.goPage(0);
+    const sel = jump.k === "streak" ? "[data-pf-streak]" : "[data-pf-lv]";
+    const t1 = setTimeout(() => {
+      const el = document.querySelector(sel); if (!el) return;
+      el.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+      el.classList.remove("pfJump"); void el.offsetWidth; el.classList.add("pfJump"); el.setAttribute("data-jump", jump.k);
+      setTimeout(() => { el.classList.remove("pfJump"); el.removeAttribute("data-jump"); }, 1900);
+    }, 260);
+    return () => clearTimeout(t1);
+  }, [jump && jump.t]);
   const lv = levelInfo(m.xp), lr = RANKS[lvRank(m.lvl)], lk = m.look || {};
   const sm = claim ? hideUnclaimed(m, claim.hid) : m; // the showcase never shows a card that is still face down
   const slots = showcase(sm), n = slots.length, nextLv = SLOT_LV[n];
@@ -7113,10 +7292,10 @@ function ProfilePage({ m, own, onEditProfile, onEditSlot, onStreak, onPhoto, onP
             style={{ ...btnBase, width: "100%", display: "flex", alignItems: "center", gap: 12, textAlign: "left", padding: "14px 14px", marginBottom: 12, borderRadius: 18, color: C.chalk, background: `radial-gradient(120% 140% at 0% 0%, ${claim.top}55, transparent 60%), ${C.panel}`, border: `1.5px solid ${claim.top}`, boxShadow: `0 0 18px ${claim.top}55` }}>
             <span aria-hidden="true" className="claimGift" style={{ display: "flex", flexShrink: 0, color: C.signal }}><Ico n="gift" size={30} /></span>
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: "block", fontFamily: DISPLAY, fontSize: 20, fontWeight: 900, lineHeight: 1.05 }}>{TP("claimN", claim.items.size)}</span>
-              <span style={{ display: "block", fontSize: 12, color: C.dim, marginTop: 3, lineHeight: 1.35 }}>{T("claimD")}</span>
+              <span style={{ display: "block", fontFamily: DISPLAY, fontSize: 18, fontWeight: 900, lineHeight: 1.05 }}>{TP("claimN", claim.items.size)}</span>
+              <span style={{ display: "block", fontSize: 13, color: C.dim, marginTop: 3, lineHeight: 1.35 }}>{T("claimD")}</span>
             </span>
-            <span style={{ flexShrink: 0, fontSize: 14, fontWeight: 900, color: C.signalInk, background: C.signal, borderRadius: 12, padding: "10px 14px" }}>{T("claimOpen")}</span>
+            <span style={{ flexShrink: 0, fontSize: 15, fontWeight: 900, color: C.signalInk, background: C.signal, borderRadius: 12, padding: "10px 14px" }}>{T("claimOpen")}</span>
           </button>
         )}
         {/* 1.9.0: the body ranks first, as the page's header (Michael) */}
@@ -7129,7 +7308,7 @@ function ProfilePage({ m, own, onEditProfile, onEditSlot, onStreak, onPhoto, onP
             {slots.map((sl, i) => <SlotTile key={i + (sl ? slotStr(sl) : "")} sl={sl} m={sm} i={i} own={own} onTap={open} cols={slotCols} />)}
             {own && nextLv && <div data-slot-next={nextLv} className="cardIn" style={{ animationDelay: `${120 + n * 60}ms`, borderRadius: 16, border: `1.5px dashed ${C.line}`, minHeight: 58, padding: "12px 14px", boxSizing: "border-box", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, color: C.dim, textAlign: "center" }}>
               <Ico n="lock" size={20} color={C.dim} />
-              <span style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.35 }}>{T("pfSlotNext", { lv: nextLv })}</span>
+              <span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.35 }}>{T("pfSlotNext", { lv: nextLv })}</span>
             </div>}
           </div>
         </Sect>
@@ -7139,7 +7318,7 @@ function ProfilePage({ m, own, onEditProfile, onEditSlot, onStreak, onPhoto, onP
         {/* on a wide screen there are no tabs: each column gets its title */}
         <div {...pg.pageProps(1)}>{pg.wide && <div data-pf-col-title style={{ ...sectionTitle, marginTop: 0 }}>{T("badgesTitle")}</div>}{pg.show(1) && <BadgesList m={m} focus={focus} claim={claim} />}</div>
         <div {...pg.pageProps(2)}>{pg.wide && <div data-pf-col-title style={{ ...sectionTitle, marginTop: 0 }}>{T("ranksTitle")}</div>}{pg.show(2) && <RanksList m={m} focus={focus} onPick={onPickRank} claim={claim} />}</div>
-        <div {...pg.pageProps(3)}>{pg.wide && <div data-pf-col-title style={{ ...sectionTitle, marginTop: 14 }}>{T("pfStats")}</div>}{pg.show(3) && <>{stats}{stats && <div data-st-all style={{ fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: C.dim, margin: "16px 2px 9px" }}>{T("stAllTime")}</div>}<StatsGrid m={m} /></>}</div>
+        <div {...pg.pageProps(3)}>{pg.wide && <div data-pf-col-title style={{ ...sectionTitle, marginTop: 14 }}>{T("pfStats")}</div>}{pg.show(3) && <>{stats}{stats && <div data-st-all style={{ fontSize: 13, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: C.dim, margin: "16px 2px 9px" }}>{T("stAllTime")}</div>}<StatsGrid m={m} /></>}</div>
       </div>
     </>
   );
@@ -7165,19 +7344,19 @@ function SlotSheet({ m, i, cur, onSave, onClose }) {
       </div>
       {kind === "auto" ? (
         <div style={{ marginTop: 14 }}>
-          <div style={{ fontSize: 14, color: C.dim, lineHeight: 1.5 }}>{T("pfAutoD")}</div>
+          <div style={{ fontSize: 15, color: C.dim, lineHeight: 1.5 }}>{T("pfAutoD")}</div>
           <button type="button" data-slot-save onClick={() => onSave("")} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 14, fontSize: 15, padding: 14 }}>{T("save")}</button>
         </div>
       ) : (
         <div style={{ marginTop: 12 }}>
           {multi && <div style={{ fontSize: 13, color: C.dim, marginBottom: 8 }}>{T("pfPick3", { n: sel.length })}</div>}
-          {!opts.length && <div style={{ fontSize: 14, color: C.dim, lineHeight: 1.5 }}>{T("pfNothingYet")}</div>}
+          {!opts.length && <div style={{ fontSize: 15, color: C.dim, lineHeight: 1.5 }}>{T("pfNothingYet")}</div>}
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {opts.map(([id, icon, name, sub]) => { const on = sel.includes(id); return (
               <button key={id} type="button" data-slot-opt={id} aria-pressed={on} onClick={() => pickOne(id)}
                 style={{ ...btnBase, fontWeight: 400, display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", borderRadius: 12, textAlign: "left", color: C.chalk, background: on ? `${C.signal}22` : SOFT(), border: `1.5px solid ${on ? C.signal : "transparent"}` }}>
-                <span aria-hidden="true" style={{ fontSize: 22, lineHeight: 1, width: 30, display: "flex", justifyContent: "center", flexShrink: 0 }}>{typeof icon === "string" && ICONS[icon] ? <Ico n={icon} size={22} color={STAT_COL()[id]} /> : icon}</span>
-                <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontSize: 14, fontWeight: 800 }}>{name}</span><span style={{ display: "block", fontSize: 12, color: C.dim, marginTop: 2 }}>{sub}</span></span>
+                <span aria-hidden="true" style={{ fontSize: 24, lineHeight: 1, width: 30, display: "flex", justifyContent: "center", flexShrink: 0 }}>{typeof icon === "string" && ICONS[icon] ? <Ico n={icon} size={22} color={STAT_COL()[id]} /> : icon}</span>
+                <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontSize: 15, fontWeight: 800 }}>{name}</span><span style={{ display: "block", fontSize: 13, color: C.dim, marginTop: 2 }}>{sub}</span></span>
                 {multi ? <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: 8, border: `2px solid ${on ? C.signal : C.line}`, background: on ? C.signal : "transparent", color: C.signalInk, fontSize: 13, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{on ? sel.indexOf(id) + 1 : ""}</span> : <Arrow />}
               </button>
             ); })}
@@ -7192,81 +7371,119 @@ function SlotSheet({ m, i, cur, onSave, onClose }) {
 // 1.9.0 (Michael, Nov 7: "make editing the profile bigger, more minimal and modern, and add a Save button: someone may
 // only be trying things and not want to keep them"): everything here is a draft (photo, name, who sees the profile,
 // automatic showcase) until Save; closing the sheet (✕, back, tap outside) keeps the profile as it was.
-function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, onClose }) {
+// 1.10.2 (Michael, Dec 21, 23:04–23:11: "only the pencil", "open it right in there, the name I change right in the
+// preview", "who sees with icons"): ONE editor for the profile. On top the live preview (the hero as others see it):
+// the photo picks a new one, the name is typed right in it; under it the looks (frame, banner, title, name effect,
+// effect, cards); then who sees the profile as three icons with ⓘ; one Save for everything (nothing is kept without it).
+const VIS_ICO = { friends: "team", all: "globe", none: "lock" };
+function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, history, own, onShop, onClose }) {
   const fileRef = useRef(null);
   const [name, setName] = useState(profile.name && profile.name !== T("defaultName") ? profile.name : "");
   const [pfp, setPfp] = useState(profile.pfp || null);
   const [v, setV] = useState(vis);
   const [auto, setAuto] = useState(false);
   const [err, setErr] = useState(""), [busy, setBusy] = useState(false);
+  const [kind, setKind] = useState("frame");
+  const [savedOk, flashSave] = useSaveFlash();
+  const saved = lookOn(profile, own);
+  const [draft, setDraft] = useState(() => ({ ...saved }));
   useEffect(() => { if (v === undefined && vis !== undefined) setV(vis); }, [vis]);
   const signed = acct && acct.st === "in" && acct.prof;
   const nm = name.trim() || T("defaultName");
-  const changed = nm !== (profile.name || T("defaultName")) || pfp !== (profile.pfp || null) || (signed && v !== undefined && v !== vis) || auto;
+  const cur = k => draft[k] || null, diff = k => cur(k) !== (saved[k] || null);
+  const lookCh = EC.LOOK_KINDS.some(diff);
+  const changed = nm !== (profile.name || T("defaultName")) || pfp !== (profile.pfp || null) || (signed && v !== undefined && v !== vis) || auto || lookCh;
+  const mine = EC.LOOK_IDS.filter(id => EC.LOOKS[id].kind === kind && own.includes(id));
+  const pickLook = id => { sfxTap(); setDraft(d => ({ ...d, [kind]: id || null })); };
   const pick = async e => {
     const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
     try { setPfp(await fileToAvatar(f)); setErr(""); sfxTap(); } catch (_) { setErr(T("photoErr")); }
   };
+  const undo = () => { sfxTap(); setName(profile.name && profile.name !== T("defaultName") ? profile.name : ""); setPfp(profile.pfp || null); setV(vis); setAuto(false); setDraft({ ...saved }); setErr(""); };
   const save = async () => {
     if (!changed || busy) return;
     setBusy(true); setErr("");
     try { if (signed && v !== undefined && v !== vis) await onVis(v); }
     catch (e) { setErr(cloudErr(e) || T("frOffline")); setBusy(false); return; }
-    setProfile({ ...profile, name: nm, pfp, ...(auto ? { show: [] } : {}) }); sfxCheck(); vibrate([15]);
-    setBusy(false); onClose();
+    const look = { ...(profile.look || {}) }; EC.LOOK_KINDS.forEach(k => { look[k] = cur(k); });
+    sfxCheck(); vibrate([15]);
+    flashSave(() => { setProfile({ ...profile, name: nm, pfp, ...(lookCh ? { look } : {}), ...(auto ? { show: [] } : {}) }); setBusy(false); onClose(); });
   };
-  const label = { fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: C.dim, margin: "0 2px 8px" };
+  const label = { fontSize: 13, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: C.dim };
+  // 1.10.2 (Michael, Dec 21, 23:38): the tile itself has the rarity colour, only the name stays (the rarity is written
+  // in the Shop); "None" has no name; no Shop tile here. Picked = a white border + tick (neutral, like every edit).
+  // (23:54: only the EDGE in the rarity colour: a tinted background changed how the effect itself looks.) Picked = a
+  // white ring outside the rarity edge + tick, so the rarity stays visible on the picked one too.
+  const tile = (on, col) => ({ ...btnBase, fontWeight: 400, position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 7, padding: "12px 6px 10px", borderRadius: 16, background: RAISE, color: C.chalk, textAlign: "center", border: `2px solid ${col || "transparent"}`, outline: on ? `2px solid ${SYS.fg}` : "2px solid transparent", outlineOffset: 2, minWidth: 0, transition: `outline-color ${MO.t1}` });
+  const tick = <span aria-hidden="true" style={{ position: "absolute", top: 6, right: 6, width: 20, height: 20, borderRadius: 99, background: SYS.fg, color: SYS.ink, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="check" size={13} sw={3} /></span>;
+  const nameS = { fontSize: 13, fontWeight: 800, lineHeight: 1.2, width: "100%", overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" };
+  const vv = v || "friends";
   return (
     <Sheet title={T("pfEdit")} onClose={onClose}>
-      <div data-pf-edit-sheet data-changed={changed ? 1 : 0}>
+      <div data-pf-edit-sheet data-looks-sheet data-changed={changed ? 1 : 0}>
         <input ref={fileRef} type="file" accept="image/*" onChange={pick} style={{ display: "none" }} />
-        {/* the photo, big and in the middle; a tap picks a new one */}
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "4px 0 20px" }}>
-          <button type="button" data-pf-photo onClick={() => { sfxTap(); fileRef.current && fileRef.current.click(); }} aria-label={T("changePhoto")}
-            style={{ ...btnBase, position: "relative", padding: 0, borderRadius: 99, background: "transparent" }}>
-            <Avatar profile={{ name: nm, pfp }} size={112} />
-            <span aria-hidden="true" style={{ position: "absolute", right: 0, bottom: 2, width: 36, height: 36, borderRadius: 99, background: C.signal, color: C.signalInk, display: "flex", alignItems: "center", justifyContent: "center", border: `3px solid ${C.panel}` }}><Ico n="camera" size={18} sw={2.3} /></span>
+        <style>{`@media (max-height: 679px){[data-looks-preview]{position:static!important}}`}</style>
+        <div data-looks-preview style={{ position: "sticky", top: -22, zIndex: 2, margin: "-6px -20px 0", padding: "6px 20px 12px", background: C.over }}>
+          {kind === "card"
+            ? <div data-looks-cards style={{ height: 150, borderRadius: 20, display: "flex", alignItems: "center", justifyContent: "center", background: "radial-gradient(80% 90% at 50% 100%, #1f6b46, #0f3a26)" }}><CardFan sk={cur("card")} w={58} /></div>
+            : <div style={{ borderRadius: 20, overflow: "hidden", isolation: "isolate" }}><LookPreview profile={profile} look={draft} history={history} ed={{ name, nick: nm, pfp, onName: setName, onPhoto: () => { sfxTap(); fileRef.current && fileRef.current.click(); } }} /></div>}
+          {/* kinds as one segmented strip: icon + a small name; a dot = changed and not saved yet */}
+          <div role="tablist" style={{ display: "flex", gap: 3, padding: 4, marginTop: 12, borderRadius: 16, ...SUNK() }}>
+            {EC.LOOK_KINDS.map(k => { const on = kind === k; return (
+              <button key={k} type="button" role="tab" aria-selected={on} data-look-kind={k} aria-pressed={on} onClick={() => { if (on) return; sfxTap(); setKind(k); }}
+                style={{ ...btnBase, position: "relative", flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", gap: 3, padding: "8px 2px 6px", borderRadius: 12, background: on ? C.chalk : "transparent", color: on ? C.ink : C.dim, transition: `background ${MO.t1}, color ${MO.t1}` }}>
+                <Ico n={LOOK_KIND_ICO[k]} size={19} sw={2.2} />
+                <span style={{ fontSize: 11, fontWeight: 800, lineHeight: 1.1, maxWidth: "100%", textAlign: "center", overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{T("lookKind_" + k)}</span>
+                {diff(k) && <span data-look-kind-dot aria-hidden="true" style={{ position: "absolute", top: 5, right: "calc(50% - 17px)", width: 7, height: 7, borderRadius: 99, background: SYS.alert, boxShadow: `0 0 0 2px ${on ? C.chalk : C.ink}` }} />}
+              </button>); })}
+          </div>
+          {/* 1.10.2 (Michael: the tiles looked cut off under the preview): they fade out under it instead of a hard edge */}
+          <span aria-hidden="true" data-looks-fade style={{ position: "absolute", left: 0, right: 0, bottom: -18, height: 18, pointerEvents: "none", background: `linear-gradient(${C.over}, ${C.over}00)` }} />
+        </div>
+        <div data-looks-grid style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, marginTop: 4 }}>
+          <button type="button" data-look-none={kind} onClick={() => pickLook(null)} aria-pressed={!cur(kind)} aria-label={T("shNone")} title={T("shNone")} style={{ ...tile(!cur(kind)), minHeight: 96 }}>
+            <Ico n="ban" size={24} color={C.dim} />
+            {!cur(kind) && tick}
           </button>
-          <button type="button" data-pf-photo-text onClick={() => { sfxTap(); fileRef.current && fileRef.current.click(); }} style={{ ...btnBase, background: "transparent", color: C.signal, fontSize: 14, fontWeight: 800, marginTop: 10, padding: "4px 8px" }}>{T("changePhoto")}</button>
+          {mine.map(id => { const on = cur(kind) === id, r = EC.LOOKS[id].r; return (
+            <button key={id} type="button" data-look-own={id} data-rar={r} onClick={() => pickLook(on ? null : id)} aria-pressed={on} aria-label={`${lookName(id)} · ${T("gmRar" + r)}`} style={tile(on, RAR_COL()[r])}>
+              <LookThumb id={id} size={56} />
+              <span style={nameS}>{lookName(id)}</span>
+              {on && tick}
+            </button>); })}
         </div>
-        {/* name */}
-        <div style={label}>{T("nameLabel")}</div>
-        <div style={{ position: "relative" }}>
-          <input data-name-input value={name} placeholder={T("defaultName")} onChange={e => setName(e.target.value.slice(0, 24))} aria-label={T("nameLabel")} className="obf"
-            style={{ fontFamily: BODY, fontSize: 18, fontWeight: 700, padding: "16px 58px 16px 16px", borderRadius: 16, border: `1.5px solid ${C.line}`, background: C.ink, color: C.chalk, width: "100%", boxSizing: "border-box", outline: "none" }} />
-          <span aria-hidden="true" style={{ position: "absolute", right: 16, top: "50%", transform: "translateY(-50%)", fontSize: 12, fontWeight: 700, color: C.dim }}>{name.length}/24</span>
+        {!mine.length && <div data-looks-empty style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, margin: "12px 2px 0" }}>{T("pfLooksNone")}</div>}
+        {/* who sees it: one row, three icons; ⓘ explains the chosen one */}
+        <div data-pv-who style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 22, padding: "12px 10px 12px 16px", borderRadius: 18, background: SOFT() }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ ...label, letterSpacing: ".04em", lineHeight: 1.35 }}>{T("pvWho")}<InfoQ id="pvWho" title={T("pvWho")} text={signed ? [v === undefined ? T("frLoading") : T("pvVisD_" + vv), T("pvPrivate")] : [T("pvSignIn"), T("pvPrivate")]} /></div>
+            <div data-pv-vis-desc style={{ fontSize: 15, fontWeight: 800, color: C.chalk, marginTop: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{signed ? (v === undefined ? T("frLoading") : T("pvVis_" + vv)) : T("pvVis_none")}</div>
+          </div>
+          {signed
+            ? <Seg label={T("pvWho")} value={vv} disabled={v === undefined} style={{ flexShrink: 0, flex: "none" }}
+                items={CARD_VIS.map(x => [x, <Ico n={VIS_ICO[x]} size={19} sw={2.2} />, { "data-vis": x, "data-on": vv === x ? 1 : 0, "aria-label": T("pvVis_" + x), title: T("pvVis_" + x), style: { width: 40, flex: "none", padding: "8px 0" } }])}
+                onPick={(x, on) => { if (on) return; sfxTap(); setErr(""); setV(x); }} />
+            : <button type="button" data-pv-signin onClick={() => { sfxTap(); onClose(); onFriends && onFriends(); }} style={{ ...btnBase, background: C.chalk, color: C.ink, padding: "10px 14px", fontSize: 15, borderRadius: 12, flexShrink: 0 }}>{T("pvSignInBtn")}</button>}
         </div>
-        {/* who sees it */}
-        <div style={{ ...label, marginTop: 24 }}>{T("pvWho")}</div>
-        {signed ? (
-          <div data-pv-who>
-            <Seg big label={T("pvWho")} value={v || "friends"} disabled={v === undefined} items={CARD_VIS.map(x => [x, T("pvVis_" + x), { "data-vis": x, "data-on": (v || "friends") === x ? 1 : 0 }])} onPick={(x, on) => { if (on) return; sfxTap(); setErr(""); setV(x); }} />
-            <div data-pv-vis-desc style={{ fontSize: 13, color: C.dim, lineHeight: 1.5, margin: "10px 2px 0" }}>{v === undefined ? T("frLoading") : T("pvVisD_" + v)} {T("pvPrivate")}</div>
-          </div>
-        ) : (
-          <div data-pv-who style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", borderRadius: 16, background: SOFT() }}>
-            <div style={{ flex: 1, fontSize: 14, color: C.dim, lineHeight: 1.5 }}>{T("pvSignIn")}</div>
-            <button type="button" data-pv-signin onClick={() => { sfxTap(); onClose(); onFriends && onFriends(); }} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 14px", fontSize: 14, borderRadius: 12, flexShrink: 0 }}>{T("pvSignInBtn")}</button>
-          </div>
-        )}
         {(profile.show || []).some(Boolean) && (
           <button type="button" data-pf-auto-all aria-pressed={auto} onClick={() => { sfxTap(); setAuto(a => !a); }}
-            style={{ ...btnBase, fontWeight: 400, width: "100%", marginTop: 24, padding: "14px 16px", borderRadius: 16, background: auto ? `${C.signal}1c` : SOFT(), border: `1px solid ${auto ? C.signal + "66" : "transparent"}`, color: C.chalk, fontSize: 15, display: "flex", alignItems: "center", gap: 12, textAlign: "left" }}>
+            style={{ ...btnBase, fontWeight: 400, width: "100%", marginTop: 10, padding: "14px 16px", borderRadius: 18, background: auto ? `${C.signal}1c` : SOFT(), border: `1px solid ${auto ? C.signal + "66" : "transparent"}`, color: C.chalk, fontSize: 15, display: "flex", alignItems: "center", gap: 12, textAlign: "left" }}>
             <Ico n="undo" size={19} color={auto ? C.signal : C.dim} />
             <span style={{ flex: 1, minWidth: 0, fontWeight: 700 }}>{T("pfAutoAll")}</span>
             {auto && <Ico n="check" size={18} sw={2.6} color={C.signal} />}
           </button>
         )}
         {err && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", marginTop: 14, textAlign: "center" }}>{err}</div>}
-        {/* Save stays at the bottom of the sheet; nothing is kept without it */}
-        <div style={{ position: "sticky", bottom: 0, margin: "22px 0 0", padding: "0 0 4px" }}>
-          <button type="button" data-pf-save disabled={!changed || busy} onClick={save} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), opacity: changed && !busy ? 1 : 0.45 }}>{busy ? "…" : T("save")}</button>
+        {/* Save at the bottom; the arrow puts back what is saved */}
+        <div style={{ position: "sticky", bottom: -26, zIndex: 2, display: "flex", gap: 8, margin: "18px -20px -26px", padding: "12px 20px 18px", borderRadius: "0 0 22px 22px", background: `linear-gradient(${C.over}00, ${C.over} 14px)` }}>
+          {changed && <button type="button" data-looks-undo aria-label={T("pfLooksUndo")} title={T("pfLooksUndo")} onClick={undo} style={{ ...btnBase, width: 54, flexShrink: 0, borderRadius: 16, ...SUNK(), color: C.chalk, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="undo" size={20} /></button>}
+          <button type="button" data-pf-save data-looks-save data-saved={savedOk ? 1 : undefined} aria-label={T("save")} disabled={!changed || (busy && !savedOk)} onClick={save} className={"b3d" + (savedOk ? " saveOk" : "")} style={{ ...bigBtn(C.signal, C.signalInk), flex: 1, opacity: changed && (!busy || savedOk) ? 1 : 0.45 }}>{savedOk ? <SaveCheck /> : busy ? "…" : T("save")}</button>
         </div>
       </div>
     </Sheet>
   );
 }
-function ProfileTab({ history, profile, setProfile, onFreeze, kcal, acct, vis, onVis, onFriends, onShop, onKcal, plans, onPlans }) {
+function ProfileTab({ jump, history, profile, setProfile, onFreeze, kcal, acct, vis, onVis, onFriends, onShop, onKcal, plans, onPlans }) {
   const fz = freezesAvailable(history);
   const [howEx, setHowEx] = useState(null);
   const [err, setErr] = useState("");
@@ -7292,11 +7509,11 @@ function ProfileTab({ history, profile, setProfile, onFreeze, kcal, acct, vis, o
       {howEx && <HowTo id={howEx} history={history} onClose={() => setHowEx(null)} />}
       {rev && <RewardReveal items={rev} onDone={() => { setProfile({ ...profile, claim2: withClaims(claimOf(profile), rev) }); setRev(null); setParty(Date.now()); }} />}
       {party > 0 && <Confetti key={party} />}
-      <ProfilePage m={m} own claim={claim} plansEl={acct && acct.st === "in" ? <ProfilePlans own plans={plans || []} onOpen={x => onPlans(x.id)} onMore={() => onPlans(null)} /> : null} extra={{ fz }} stats={<OwnStats history={history} onKcal={onKcal} />} onPhoto={() => { sfxTap(); setSheet("edit"); }} onEditProfile={() => setSheet("edit")}
+      <ProfilePage jump={jump} m={m} own claim={claim} plansEl={acct && acct.st === "in" ? <ProfilePlans own plans={plans || []} onOpen={x => onPlans(x.id)} onMore={() => onPlans(null)} /> : null} extra={{ fz }} stats={<OwnStats history={history} onKcal={onKcal} />} onPhoto={() => { sfxTap(); setSheet("edit"); }} onEditProfile={() => setSheet("edit")}
         onStreak={() => setSheet("freeze")} onEditSlot={i => setSheet({ slot: i })} onPickRank={setHowEx} onLooks={() => setSheet("looks")}
         top={err ? <div role="alert" style={{ fontSize: 13, color: "#ff8a80", marginBottom: 10 }}>{err}</div> : null} />
       {sheet && sheet.slot !== undefined && <SlotSheet m={sm} i={sheet.slot} cur={(showcase(sm)[sheet.slot] || {}).set ? slotStr(showcase(sm)[sheet.slot]) : ""} onSave={v => saveSlot(sheet.slot, v)} onClose={() => setSheet(null)} />}
-      {sheet === "looks" && <LooksSheet profile={profile} setProfile={setProfile} history={history} own={econState(history, profile).own} onShop={onShop || (() => {})} onClose={() => setSheet(null)} />}
+      {sheet === "looks" && <ProfileEditSheet profile={profile} setProfile={setProfile} acct={acct} vis={vis} onVis={onVis} onFriends={onFriends} history={history} own={econState(history, profile).own} onShop={onShop} onClose={() => setSheet(null)} />}
       {sheet === "freeze" && (
         <Sheet title={T("streak")} onClose={() => setSheet(null)} short>
           <div data-freeze-card style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -7312,7 +7529,7 @@ function ProfileTab({ history, profile, setProfile, onFreeze, kcal, acct, vis, o
           <div style={{ fontSize: 13, color: st.gap === 2 ? C.signal : C.dim, marginTop: 12 }}>{st.gap === 2 ? T("streakRisk") : T("streakHold")}</div>
         </Sheet>
       )}
-      {sheet === "edit" && <ProfileEditSheet profile={profile} setProfile={setProfile} acct={acct} vis={vis} onVis={onVis} onFriends={onFriends} onClose={() => setSheet(null)} />}
+      {sheet === "edit" && <ProfileEditSheet profile={profile} setProfile={setProfile} acct={acct} vis={vis} onVis={onVis} onFriends={onFriends} history={history} own={econState(history, profile).own} onShop={onShop} onClose={() => setSheet(null)} />}
     </div>
   );
 }
@@ -7333,7 +7550,7 @@ function ProfilePlans({ plans, own, onOpen, onMore }) {
           <RowIco n="checklist" />
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: "block", fontSize: 15, fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", ...INK }}>{x.name || T("planDefault", { n: x.n })}</span>
-            <span style={{ display: "block", fontSize: 12, color: C.dim, marginTop: 2, fontWeight: 500 }}>{TP("sets", x.items.reduce((a, i) => a + i.sets, 0))}</span>
+            <span style={{ display: "block", fontSize: 13, color: C.dim, marginTop: 2, fontWeight: 500 }}>{TP("sets", x.items.reduce((a, i) => a + i.sets, 0))}</span>
           </span>
           <TypeMarks items={x.items} size={16} />
           <Arrow />
@@ -7354,7 +7571,7 @@ function ProfilePlans({ plans, own, onOpen, onMore }) {
 // 1.10.0 (idea 10, PC): keys. "/" jumps into the search field of the list on screen; ← → change the month of the
 // calendar on screen. Never while typing, while a sheet / box / guide is open, or for a list on a hidden page.
 const typing = e => { const t = e.target; return !!(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))); };
-const overlayOpen = () => !!document.querySelector(".sheetWrap, [data-confirm], [data-tour], [data-reveal], .drawerOn");
+const overlayOpen = () => !!document.querySelector(".sheetWrap, [data-confirm], [data-tour], [data-reveal], .drawerOn, .ibOn");
 const onScreen = el => { if (!el || !el.offsetParent) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight; };
 let KEYS_ON = false;
 function startKeys() {
@@ -7381,7 +7598,7 @@ function FilterBar({ q, setQ, placeholder, n, onOpen, data, autoFocus, noSearch,
       )}
       <button type="button" {...{ [`data-${data}-filter`]: n }} aria-label={T("plStoreFilter")} onClick={() => { sfxTap(); onOpen(); }} style={{ ...pwField(), ...btnBase, position: "relative", width: 50, minHeight: 46, padding: 0, flexShrink: 0, color: n ? C.signal : C.chalk, display: "flex", alignItems: "center", justifyContent: "center" }}>
         <Ico n="sliders" size={20} />
-        {n > 0 && <span style={{ position: "absolute", top: 6, right: 6, minWidth: 16, height: 16, borderRadius: 99, background: C.signal, color: C.signalInk, fontSize: 10, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center" }}>{n}</span>}
+        {n > 0 && <span style={{ position: "absolute", top: 6, right: 6, minWidth: 16, height: 16, borderRadius: 99, background: C.signal, color: C.signalInk, fontSize: 11, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center" }}>{n}</span>}
       </button>
     </div>
   );
@@ -7453,8 +7670,8 @@ function SkelRows({ n = 3, avatar = false, lines = 2, pad = "12px 16px", gap = 0
 function EmptyAct({ text, label, icon = "plus", onAct, data, pad = "12px 16px" }) {
   return (
     <div data-empty={data} style={{ padding: pad, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 10 }}>
-      {text && <div style={{ color: C.dim, fontSize: 14, lineHeight: 1.5 }}>{text}</div>}
-      {onAct && <button type="button" data-empty-act={data} onClick={() => { sfxTap(); onAct(); }} style={{ ...btnBase, padding: "8px 14px", borderRadius: 99, fontSize: 14, ...SUNK(), color: C.chalk, display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n={icon} size={15} color={C.signal} />{label}</button>}
+      {text && <div style={{ color: C.dim, fontSize: 15, lineHeight: 1.5 }}>{text}</div>}
+      {onAct && <button type="button" data-empty-act={data} onClick={() => { sfxTap(); onAct(); }} style={{ ...btnBase, padding: "8px 14px", borderRadius: 99, fontSize: 15, ...SUNK(), color: C.chalk, display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n={icon} size={15} color={C.signal} />{label}</button>}
     </div>
   );
 }
@@ -7472,7 +7689,7 @@ function FilterTags({ tags }) {
 }
 // sections: [[title, [[label, on, onClick, attrs]], extra?]]
 function FilterSheet({ title, sections, onReset, resetOff, show, onClose, data }) {
-  const pill = ([label, on, onClick, attrs], i) => <button key={i} type="button" {...(attrs || {})} aria-pressed={on} onClick={() => { sfxTap(); onClick(); }} style={{ ...btnBase, padding: "9px 14px", fontSize: 14, borderRadius: 12, ...(on ? { background: C.chalk, color: C.ink } : { ...SUNK(), color: C.chalk, fontWeight: 600 }) }}>{label}</button>;
+  const pill = ([label, on, onClick, attrs], i) => <button key={i} type="button" {...(attrs || {})} aria-pressed={on} onClick={() => { sfxTap(); onClick(); }} style={{ ...btnBase, padding: "9px 14px", fontSize: 15, borderRadius: 12, ...(on ? { background: C.chalk, color: C.ink } : { ...SUNK(), color: C.chalk, fontWeight: 600 }) }}>{label}</button>;
   return (
     <Sheet title={title || T("plStoreFilter")} onClose={onClose}>
       <div {...{ [`data-${data}-sheet`]: true }}>
@@ -7570,8 +7787,8 @@ function PlanStore({ on, signedIn, P, history, openPid, friendIds = [], onSignIn
           </button>
           {rows.slice(0, 3).map(x => (
             <button key={x.pid} type="button" data-store-tile-plan={x.pid} onClick={() => { sfxTap(); setPeek({ ...x, name: pubName(x) }); }} style={{ ...btnBase, width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "9px 16px", background: "transparent", color: C.chalk, textAlign: "left", borderTop: `1px solid ${C.line}`, borderRadius: 0 }}>
-              <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", ...INK }}>{pubName(x)}</span>
-              <span style={{ fontSize: 12, fontWeight: 700, color: C.dim, display: "inline-flex", alignItems: "center", gap: 3, flexShrink: 0, maxWidth: 110, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{meta(x)}</span>
+              <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", ...INK }}>{pubName(x)}</span>
+              <span style={{ fontSize: 13, fontWeight: 700, color: C.dim, display: "inline-flex", alignItems: "center", gap: 3, flexShrink: 0, maxWidth: 110, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{meta(x)}</span>
             </button>
           ))}
         </Sect>
@@ -7602,7 +7819,7 @@ function PlanStore({ on, signedIn, P, history, openPid, friendIds = [], onSignIn
         ]} />}
       {err && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", marginTop: 10 }}>{err}</div>}
       <PullRefresh on={on && !local} onRefresh={() => load(true)} />
-      {goneMsg && <div role="status" data-store-gone style={{ ...card, marginTop: 12, padding: "12px 14px", fontSize: 14, color: C.dim, display: "flex", alignItems: "center", gap: 10 }}><Ico n="info" size={17} color={C.dim} /><span style={{ flex: 1 }}>{T("plStoreGone")}</span><button type="button" aria-label={T("close")} onClick={() => setGoneMsg(false)} style={{ ...btnBase, background: "transparent", color: C.dim, padding: 4 }}><Ico n="x" size={16} /></button></div>}
+      {goneMsg && <div role="status" data-store-gone style={{ ...card, marginTop: 12, padding: "12px 14px", fontSize: 15, color: C.dim, display: "flex", alignItems: "center", gap: 10 }}><Ico n="info" size={17} color={C.dim} /><span style={{ flex: 1 }}>{T("plStoreGone")}</span><button type="button" aria-label={T("close")} onClick={() => setGoneMsg(false)} style={{ ...btnBase, background: "transparent", color: C.dim, padding: 4 }}><Ico n="x" size={16} /></button></div>}
       {!tilesOn && <Sect data-store-list style={{ padding: "6px 0", marginTop: 12 }}>
         {list === null && !err ? <SkelRows n={4} pad={ROW_I} />
           : !shown.length ? <div data-store-none><EmptyAct data="store" text={T(list && list.length ? "plStoreNone" : "plStoreEmpty")} label={T("emClear")} icon="eraser" onAct={list && list.length && (q || nActive) ? () => { setQ(""); setGrp(null); setEq(ALL_EQ); } : null} /></div>
@@ -7610,7 +7827,7 @@ function PlanStore({ on, signedIn, P, history, openPid, friendIds = [], onSignIn
             <button key={x.pid} type="button" data-store-plan={x.pid} onClick={() => { sfxTap(); setPeek({ ...x, name: pubName(x) }); }} style={{ ...btnBase, width: "100%", display: "flex", alignItems: "center", gap: 12, padding: ROW_I, background: "transparent", color: C.chalk, textAlign: "left", borderRadius: 0, borderTop: i ? `1px solid ${C.line}` : "none" }}>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: "block", fontSize: 15, fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", ...INK }}>{pubName(x)}</span>
-                <span style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 12, color: C.dim, marginTop: 3, fontWeight: 600, flexWrap: "wrap" }}>
+                <span style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13, color: C.dim, marginTop: 3, fontWeight: 600, flexWrap: "wrap" }}>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 4, minWidth: 0, maxWidth: 140 }}><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{x.nick}</span>{isDefOwner(x.o) && <OffBadge />}</span>
                   {local ? <span>{TP("exN", x.items.length)} · {T("eq_" + (x.eq || "none"))}</span> : <><span data-store-avg={x.avg || 0} style={{ display: "inline-flex", alignItems: "center", gap: 3, color: x.sn ? C.signal : C.dim }}><IcoI n="star" />{x.sn ? `${(x.avg || 0).toLocaleString(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} (${nf(x.sn)})` : "–"}</span>
                   <span data-store-sv={x.sv || 0} style={{ display: "inline-flex", alignItems: "center", gap: 3 }}><IcoI n="download" />{nf(x.sv || 0)}</span></>}
@@ -7623,7 +7840,7 @@ function PlanStore({ on, signedIn, P, history, openPid, friendIds = [], onSignIn
           ))}
       </Sect>}
       {local && <button type="button" data-store-signin onClick={() => { sfxTap(); onSignIn && onSignIn(); }} style={{ ...btnBase, ...card, width: "100%", display: "flex", alignItems: "center", gap: 12, padding: ROW_I, marginTop: 12, color: C.chalk, textAlign: "left", fontWeight: 600 }}>
-        <RowIco n="globe" /><span style={{ flex: 1, minWidth: 0, fontSize: 14, lineHeight: 1.45 }}>{T("plStoreSignIn")}</span><Arrow />
+        <RowIco n="globe" /><span style={{ flex: 1, minWidth: 0, fontSize: 15, lineHeight: 1.45 }}>{T("plStoreSignIn")}</span><Arrow />
       </button>}
       {peek && <PlanPeek plan={peek} by={peek.nick} uid={peek.o} store={peek} P={P} history={history} onClose={() => { setPeek(null); }} onStore={v => { setList(l => (l || []).map(x => (x.pid === peek.pid ? { ...x, ...v } : x))); if (STORE_CACHE) STORE_CACHE.list = STORE_CACHE.list.map(x => (x.pid === peek.pid ? { ...x, ...v } : x)); setPeek(p => ({ ...p, ...v })); }} />}
     </div>
@@ -7660,8 +7877,8 @@ function PlanPeek({ plan, by, uid, onClose, store, P, history, onStore, link }) 
         </div>
         {online && (
           <div data-plan-peek-stats style={{ display: "flex", gap: 8, marginTop: 12 }}>
-            <div style={{ flex: 1, padding: "10px 12px", borderRadius: 12, ...SUNK(), display: "flex", alignItems: "center", gap: 8 }}><Ico n="star" size={18} color={store.sn ? C.signal : C.dim} /><b style={{ fontSize: 16 }}>{store.sn ? (store.avg || 0).toLocaleString(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "–"}</b><span style={{ fontSize: 12, color: C.dim }}>({nf(store.sn || 0)})</span></div>
-            <div style={{ flex: 1, padding: "10px 12px", borderRadius: 12, ...SUNK(), display: "flex", alignItems: "center", gap: 8 }}><Ico n="download" size={18} color={C.dim} /><b data-plan-peek-sv style={{ fontSize: 16 }}>{nf(store.sv || 0)}</b><span style={{ fontSize: 12, color: C.dim }}>{T("plStoreSaves")}</span></div>
+            <div style={{ flex: 1, padding: "10px 12px", borderRadius: 12, ...SUNK(), display: "flex", alignItems: "center", gap: 8 }}><Ico n="star" size={18} color={store.sn ? C.signal : C.dim} /><b style={{ fontSize: 16 }}>{store.sn ? (store.avg || 0).toLocaleString(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "–"}</b><span style={{ fontSize: 13, color: C.dim }}>({nf(store.sn || 0)})</span></div>
+            <div style={{ flex: 1, padding: "10px 12px", borderRadius: 12, ...SUNK(), display: "flex", alignItems: "center", gap: 8 }}><Ico n="download" size={18} color={C.dim} /><b data-plan-peek-sv style={{ fontSize: 16 }}>{nf(store.sv || 0)}</b><span style={{ fontSize: 13, color: C.dim }}>{T("plStoreSaves")}</span></div>
           </div>
         )}
         {online && copy && !own && (
@@ -7670,20 +7887,20 @@ function PlanPeek({ plan, by, uid, onClose, store, P, history, onStore, link }) 
             {trained && <div role="radiogroup" aria-label={T("plRateT")} style={{ display: "flex", gap: 6 }}>
               {[1, 2, 3, 4, 5].map(r => <button key={r} type="button" role="radio" aria-checked={vote === r} data-plan-star={r} onClick={() => rate(r)} style={{ ...btnBase, flex: 1, padding: "8px 0", borderRadius: 10, background: "transparent", color: vote >= r ? C.signal : C.line, display: "flex", justifyContent: "center" }}><Ico n="star" size={26} /></button>)}
             </div>}
-            {rateMsg && <div role="status" style={{ fontSize: 12, color: "#ff8a80", marginTop: 6 }}>{rateMsg}</div>}
+            {rateMsg && <div role="status" style={{ fontSize: 13, color: "#ff8a80", marginTop: 6 }}>{rateMsg}</div>}
           </div>
         )}
         {(uid || link) && !own && (saved || copy ? (
-          <div data-plan-saved role="status" style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14, padding: "12px 14px", borderRadius: 14, background: `${C.mint}1f`, color: C.mint, fontSize: 14, fontWeight: 700 }}><Ico n="tick" size={18} />{T("plSavedCopy")}</div>
+          <div data-plan-saved role="status" style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14, padding: "12px 14px", borderRadius: 14, background: `${C.mint}1f`, color: C.mint, fontSize: 15, fontWeight: 700 }}><Ico n="tick" size={18} />{T("plSavedCopy")}</div>
         ) : (
 <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
             {tryPlanGlobal && <button type="button" data-plan-try onClick={() => { sfxTap(); if (tryPlanGlobal(plan, by, pid)) onClose(); else setTryMsg(T("plTryBusy")); }} style={{ ...btnBase, flex: "0 0 auto", padding: "14px 16px", borderRadius: 14, ...SUNK(), color: C.chalk, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Ico n="play" size={17} color={C.signal} />{T("plTry")}</button>}
                       <button type="button" data-plan-copy onClick={() => { const pl = copyPlanGlobal && copyPlanGlobal(plan, by, pid); if (!pl) return; setSaved(pl.id); if (goPlanGlobal) setTimeout(() => { onClose(); goPlanGlobal(pl.id); }, 650); if (online) cloud().pubSaved(pid, pl.id).then(x => { if (x && x.why === "ok" && onStore) onStore({ sv: x.sv }); }).catch(() => {}); }} style={{ ...btnBase, flex: 1, minWidth: 0, padding: "14px", borderRadius: 14, background: C.signal, color: C.signalInk, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Ico n="plus" size={18} />{T("plCopy")}</button>
           </div>
         ))}
-        {(uid || link) && !own && !copy && <div data-plan-try-d style={{ fontSize: 12, color: tryMsg ? "#ff8a80" : C.dim, textAlign: "center", lineHeight: 1.45, marginTop: 8 }}>{tryMsg || (tryPlanGlobal ? T("plTryD") : T("plCopyD"))}</div>}
-        {uid && !own && !official && (repDone ? <div role="status" style={{ fontSize: 12, color: C.dim, textAlign: "center", marginTop: 12 }}>{T("frReported")}</div>
-          : <button type="button" data-plan-report onClick={() => { sfxTap(); setRep(true); }} style={{ ...btnBase, display: "flex", alignItems: "center", gap: 6, margin: "12px auto 0", background: "transparent", color: C.dim, fontSize: 12, padding: "6px 10px" }}><Ico n="flag" size={14} />{T("plReport")}</button>)}
+        {(uid || link) && !own && !copy && <div data-plan-try-d style={{ fontSize: 13, color: tryMsg ? "#ff8a80" : C.dim, textAlign: "center", lineHeight: 1.45, marginTop: 8 }}>{tryMsg || (tryPlanGlobal ? T("plTryD") : T("plCopyD"))}</div>}
+        {uid && !own && !official && (repDone ? <div role="status" style={{ fontSize: 13, color: C.dim, textAlign: "center", marginTop: 12 }}>{T("frReported")}</div>
+          : <button type="button" data-plan-report onClick={() => { sfxTap(); setRep(true); }} style={{ ...btnBase, display: "flex", alignItems: "center", gap: 6, margin: "12px auto 0", background: "transparent", color: C.dim, fontSize: 13, padding: "6px 10px" }}><Ico n="flag" size={14} />{T("plReport")}</button>)}
         {rep && <ConfirmBox icon="flag" danger title={T("plReport")} text={T("plReportD")} yes={T("frReport")} yesData={{ "data-plan-report-yes": true }} onNo={() => setRep(false)}
           onYes={() => { setRep(false); cloud().report(uid, "plan: " + (plan.name || "")).then(() => setRepDone(true)).catch(() => setRepDone(true)); }} />}
       </div>
@@ -7715,7 +7932,7 @@ function OtherProfile({ p, isFriend, onBack, setTopHead, me, onAdd, reqIn }) {
         <button data-pv-back onClick={() => { sfxTap(); onBack(); }} aria-label={T("back")} style={{ ...btnBase, background: SOFT(), color: C.chalk, width: 38, height: 38, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
-        <span style={{ flex: 1, minWidth: 0, fontFamily: DISPLAY, fontSize: 22, fontWeight: 900, color: C.chalk, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" , ...INK }}>{p.nick}</span>
+        <span style={{ flex: 1, minWidth: 0, fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.chalk, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" , ...INK }}>{p.nick}</span>
         {canAdd && (
           // 1.10.0 (Michael, Nov 15: the big yellow button "looks terrible, make it minimal"): a small pill beside the name
           <button type="button" data-pv-add data-state={addSt || "idle"} disabled={addSt === "sent" || addSt === "busy"} onClick={sendAdd}
@@ -7739,7 +7956,7 @@ function OtherProfile({ p, isFriend, onBack, setTopHead, me, onAdd, reqIn }) {
           <Sect style={{ marginTop: 0, display: "flex", alignItems: "center", gap: 14 }}>
             <Avatar profile={{ name: p.nick || "?", pfp: isFriend ? p.pfp || null : null }} size={64} />
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontFamily: DISPLAY, fontSize: 26, fontWeight: 900, color: C.chalk }}>{p.nick}</div>
+              <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, color: C.chalk }}>{p.nick}</div>
               <div style={{ fontSize: 13, color: C.dim, marginTop: 3 }}><IcoI n="bolt" />{p.lvl || 1} · <IcoI n="flame" /> {p.streak || 0}</div>
             </div>
           </Sect>
@@ -7753,7 +7970,7 @@ function OtherProfile({ p, isFriend, onBack, setTopHead, me, onAdd, reqIn }) {
           {st.err && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", marginTop: 14 }}>{st.err}</div>}
         </div>
       )}
-      {m && st.card && cardNum(st.card.ts) > 0 && <div style={{ fontSize: 12, color: C.dim, marginTop: 6, textAlign: "center" }}>{T("pvUpdated", { when: fmtWhen(cardNum(st.card.ts)) })}</div>}
+      {m && st.card && cardNum(st.card.ts) > 0 && <div style={{ fontSize: 13, color: C.dim, marginTop: 6, textAlign: "center" }}>{T("pvUpdated", { when: fmtWhen(cardNum(st.card.ts)) })}</div>}
     </div>
   );
 }
@@ -7785,15 +8002,15 @@ function BackupsSheet({ onClose, onRestore, autoOn, myId }) {
     <Sheet title={noEmo(T("bkFolder"))} onClose={onClose}>
       <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.5 }}>{T("bkSheetD", { dir: `Documents/${BK_DIR}` })}</div>
       {sure && <ConfirmBox icon="trash" danger title={T("cfDelBackupT")} text={T("cfDelBackupD")} yes={T("bkDelete")} yesData={{ "data-bk-delete-yes": true }} onNo={() => setSure(null)} onYes={() => { const n = sure; setSure(null); bkDelete(n).then(() => { sfxTap(); load(); }).catch(() => setErr(T("msgBackupFail"))); }} />}
-      {files === null ? null : !files.length ? <div data-bk-empty style={{ marginTop: 14, fontSize: 14, color: C.dim }}>{T("bkEmpty")}</div> : (
+      {files === null ? null : !files.length ? <div data-bk-empty style={{ marginTop: 14, fontSize: 15, color: C.dim }}>{T("bkEmpty")}</div> : (
         <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 8 }}>
           {files.map(f => (
             <div key={f.name} data-bk-file={f.name} data-bk-auto={f.auto ? 1 : 0} style={{ background: SOFT(), borderRadius: 14, padding: "12px 12px" }}>
               <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
                 <span style={{ fontSize: 15, fontWeight: 800, color: C.chalk, flex: 1, minWidth: 0 }}><IcoI n={f.auto ? "repeat" : "download"} color={C.dim} /> {f.auto ? `${T("bkAutoName")}${f.acct ? ` · ${f.acct === myId ? T("bkThisAcct") : T("bkOtherAcct")}` : ""}` : `${f.mtime ? fmtWhen(f.mtime) : f.name}`}</span>
-                <span style={{ fontSize: 12, color: C.dim, flexShrink: 0 }}>{Math.max(1, Math.round(f.size / 1024))} kB</span>
+                <span style={{ fontSize: 13, color: C.dim, flexShrink: 0 }}>{Math.max(1, Math.round(f.size / 1024))} kB</span>
               </div>
-              <div style={{ fontSize: 12, color: C.dim, marginTop: 2, overflowWrap: "anywhere" }}>{f.auto ? (f.mtime ? `${T("bkUpdated")} ${fmtWhen(f.mtime)}` : f.name) + (autoOn ? "" : ` · ${T("bkAutoOff")}`) : f.name}</div>
+              <div style={{ fontSize: 13, color: C.dim, marginTop: 2, overflowWrap: "anywhere" }}>{f.auto ? (f.mtime ? `${T("bkUpdated")} ${fmtWhen(f.mtime)}` : f.name) + (autoOn ? "" : ` · ${T("bkAutoOff")}`) : f.name}</div>
               <div style={{ display: "flex", gap: 6, marginTop: 9, flexWrap: "wrap" }}>
                 <button data-bk-restore onClick={() => { sfxTap(); bkRead(f.name).then(onRestore).catch(() => setErr(T("msgNotBackup"))); }} style={{ ...small, background: C.signal, color: C.signalInk }}>{T("bkRestore")}</button>
                 <button data-bk-share onClick={() => { sfxTap(); bkShare(f.name).catch(() => setErr(T("msgBackupFail"))); }} style={small}>{T("bkShare")}</button>
@@ -7804,7 +8021,7 @@ function BackupsSheet({ onClose, onRestore, autoOn, myId }) {
         </div>
       )}
       {err && <div role="status" style={{ fontSize: 13, color: "#ff8a80", marginTop: 10 }}>{err}</div>}
-      <div style={{ fontSize: 12, color: C.dim, marginTop: 14, lineHeight: 1.5 }}>{T("bkOld")}</div>
+      <div style={{ fontSize: 13, color: C.dim, marginTop: 14, lineHeight: 1.5 }}>{T("bkOld")}</div>
     </Sheet>
   );
 }
@@ -7823,7 +8040,7 @@ function SettingRow({ title, desc, info, on, onClick, first, icon }) {
       {icon && <RowIco n={icon} />}
       <span style={{ flex: 1 }}>
         <span style={{ display: "block", fontSize: 15, fontWeight: 700 }}>{title}{info && <InfoQ title={title} text={info} />}</span>
-        {desc && <span style={{ display: "block", fontSize: 12, color: C.dim, fontWeight: 500, marginTop: 2, lineHeight: 1.4 }}>{desc}</span>}
+        {desc && <span style={{ display: "block", fontSize: 13, color: C.dim, fontWeight: 500, marginTop: 2, lineHeight: 1.4 }}>{desc}</span>}
       </span>
       <Toggle on={on} />
     </button>
@@ -7872,8 +8089,8 @@ function OpenInApp() {
       <div style={{ ...card, position: "relative", padding: "14px 40px 14px 16px", display: "flex", gap: 12, alignItems: "center" }}>
         <IcoBox n="phone" color={C.mint} />
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 14, fontWeight: 700, color: C.chalk, lineHeight: 1.45 }}>{T("frOpenApp")}</div>
-          <a href={href} data-open-app-btn onClick={() => sfxTap()} style={{ display: "inline-block", paddingTop: 4, color: C.signal, fontSize: 14, fontWeight: 800, textDecoration: "none" }}>{T("frOpenAppBtn")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></a>
+          <div style={{ fontSize: 15, fontWeight: 700, color: C.chalk, lineHeight: 1.45 }}>{T("frOpenApp")}</div>
+          <a href={href} data-open-app-btn onClick={() => sfxTap()} style={{ display: "inline-block", paddingTop: 4, color: C.signal, fontSize: 15, fontWeight: 800, textDecoration: "none" }}>{T("frOpenAppBtn")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></a>
         </div>
         <CloseX onClick={() => { try { sessionStorage.removeItem("hw-link-add"); } catch (_) {} setHide(true); }} />
       </div>
@@ -8060,7 +8277,7 @@ function EmailSignIn({ ok, busy, onGo, google }) {
   const link = { ...btnBase, background: "transparent", color: C.dim, fontSize: 13, fontWeight: 700, padding: "8px 4px", textDecoration: "underline", textUnderlineOffset: 3 };
   return (
     <div data-email-box={mode} style={{ marginTop: 6 }}>
-      {isNew && <div style={{ fontSize: 12, color: C.dim, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".04em", marginTop: 8 }}>{T("acNewTitle")}</div>}
+      {isNew && <div style={{ fontSize: 13, color: C.dim, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".04em", marginTop: 8 }}>{T("acNewTitle")}</div>}
       <input data-email-input type="email" inputMode="email" autoComplete={isNew ? "email" : "username"} autoCapitalize="off" spellCheck={false} value={email} onChange={e => setEmail(e.target.value)} placeholder={T("acEmailPh")} aria-label={T("acEmailPh")} style={pwField()} />
       <PwInput data-pw-input autoComplete={isNew ? "new-password" : "current-password"} value={pw} onChange={e => setPw(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !isNew) go(); }} placeholder={isNew ? T("acPwNewPh", { n: PW_MIN }) : T("acPwPh")} aria-label={T("acPwPh")} style={pwField()} />
       {isNew && <PwInput data-pw2-input autoComplete="new-password" value={pw2} onChange={e => setPw2(e.target.value)} onKeyDown={e => { if (e.key === "Enter") go(); }} placeholder={T("acPwAgainPh")} aria-label={T("acPwAgainPh")} style={pwField()} />}
@@ -8069,8 +8286,8 @@ function EmailSignIn({ ok, busy, onGo, google }) {
       <button type="button" data-email-signin onClick={go} disabled={!can} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 12, opacity: can ? 1 : 0.45 }}>{busy ? T("frSigning") : isNew ? T("acNewGo") : T("acEmailGo")}</button>
       {note && <div role="status" data-email-note={note.ok ? "ok" : "err"} style={{ fontSize: 13, lineHeight: 1.45, color: note.ok ? C.mint : "#ff8a80", marginTop: 8 }}>{note.t}</div>}
       <div style={{ textAlign: "center", marginTop: 6 }}>
-        <span style={{ fontSize: 14, color: C.dim }}>{isNew ? T("acHaveAcctQ") : T("acNoAcctQ")} </span>
-        <button type="button" data-email-mode onClick={() => { sfxTap(); setMode(isNew ? "in" : "new"); setNote(null); setPw2(""); }} style={{ ...link, color: C.signal, textDecoration: "none", padding: "8px 2px", fontSize: 14 }}>{isNew ? T("acEmailGo") : T("acNewGo")}</button>
+        <span style={{ fontSize: 15, color: C.dim }}>{isNew ? T("acHaveAcctQ") : T("acNoAcctQ")} </span>
+        <button type="button" data-email-mode onClick={() => { sfxTap(); setMode(isNew ? "in" : "new"); setNote(null); setPw2(""); }} style={{ ...link, color: C.signal, textDecoration: "none", padding: "8px 2px", fontSize: 15 }}>{isNew ? T("acEmailGo") : T("acNewGo")}</button>
       </div>
       {google && <>
         <div aria-hidden="true" style={{ display: "flex", alignItems: "center", gap: 12, margin: "10px 0 12px", color: C.dim, fontSize: 13, fontWeight: 700 }}>
@@ -8098,11 +8315,11 @@ function PwSheet({ onClose }) {
       .catch(e => setNote({ ok: false, t: cloudErr(e) })).finally(() => setBusy(""));
   };
   const mail = (k, fn, okText) => { sfxTap(); setBusy(k); setNote(null); fn().then(() => setNote({ ok: true, t: okText })).catch(e => setNote({ ok: false, t: cloudErr(e) })).finally(() => setBusy("")); };
-  const link = { ...btnBase, background: "transparent", color: C.sky, fontSize: 14, fontWeight: 700, padding: "8px 0" };
+  const link = { ...btnBase, background: "transparent", color: C.sky, fontSize: 15, fontWeight: 700, padding: "8px 0" };
   return (
     <Sheet title={has ? T("acPwChange") : T("acPwAdd")} onClose={onClose}>
       <div data-pw-sheet={has ? "change" : "add"}>
-        <div style={{ fontSize: 14, color: C.dim, lineHeight: 1.5 }}>{has ? T("acPwChangeD", { email: info.email }) : T("acPwAddD", { email: info.email })}</div>
+        <div style={{ fontSize: 15, color: C.dim, lineHeight: 1.5 }}>{has ? T("acPwChangeD", { email: info.email }) : T("acPwAddD", { email: info.email })}</div>
         {has && <PwInput data-pw-old autoComplete="current-password" value={old} onChange={e => setOld(e.target.value)} placeholder={T("acPwOldPh")} aria-label={T("acPwOldPh")} style={pwField()} />}
         <PwInput data-pw-new autoComplete="new-password" value={pw} onChange={e => setPw(e.target.value)} placeholder={T("acPwNewPh", { n: PW_MIN })} aria-label={T("acPwNewPh", { n: PW_MIN })} style={pwField()} />
         <PwInput data-pw-new2 autoComplete="new-password" value={pw2} onChange={e => setPw2(e.target.value)} onKeyDown={e => { if (e.key === "Enter") save(); }} placeholder={T("acPwAgainPh")} aria-label={T("acPwAgainPh")} style={pwField()} />
@@ -8154,24 +8371,24 @@ function DuoCard({ f, p, st, me, first, nudged, onOpen, onNudge, msg }) {
         {st.runs.map(r => (
           <div key={r.kind} data-tg-run={r.kind} data-tg-run-n={r.n} data-tg-fz={r.fz} style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
             <DuoKind k={r.kind} />
-            <span style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: C.dim }}>
+            <span style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: C.dim }}>
               {[[r.meToday, r.meLast, T("fsYou")], [r.theyToday, r.theyLast, p.nick]].map(([td, last, who], i) => <span key={i} style={{ display: "inline-flex", alignItems: "center", gap: 3, minWidth: 0 }}>{td ? <IcoI n="tick" color={C.mint} /> : last >= 2 && r.n > 0 ? <IcoI n="alert" color="#ff9a9a" /> : <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 99, background: C.line, margin: "0 3px" }} />}<span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 100 }}>{who}</span></span>)}
             </span>
             {r.fz > 0 && <span data-tg-fz-chip aria-label={T("tgFz", { n: r.fz })} title={T("tgFz", { n: r.fz })} style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 13, fontWeight: 800, color: "#8fd3ff", flexShrink: 0 }}><IcoI n="snow" />{r.fz}</span>}
             <span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: r.n ? "#ffa94d" : C.dim, whiteSpace: "nowrap", flexShrink: 0, minWidth: 44, textAlign: "right" }}><IcoI n="flame" />{r.n}</span>
           </div>
         ))}
-        {st.runs.some(r => r.used.includes(addDays(dateKey(), -1))) && <div data-tg-fz-used style={{ fontSize: 12, color: "#8fd3ff", display: "flex", alignItems: "center", gap: 5 }}><IcoI n="snow" />{T("tgFzUsed")}</div>}
+        {st.runs.some(r => r.used.includes(addDays(dateKey(), -1))) && <div data-tg-fz-used style={{ fontSize: 13, color: "#8fd3ff", display: "flex", alignItems: "center", gap: 5 }}><IcoI n="snow" />{T("tgFzUsed")}</div>}
       </div>
       <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
         <div data-tg-week={tot} data-tg-goal={w.goal} style={{ flex: 1, minWidth: 0, padding: "8px 10px", borderRadius: 12, ...SUNK() }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, fontSize: 12, color: C.dim }}><span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><Ico n="target" size={13} />{T("tgWeek")}</span><b style={{ color: w.goal && tot >= w.goal ? C.mint : C.chalk, fontSize: 13 }}>{w.goal ? `${tot}/${w.goal}` : tot}</b></div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, fontSize: 13, color: C.dim }}><span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><Ico n="target" size={13} />{T("tgWeek")}</span><b style={{ color: w.goal && tot >= w.goal ? C.mint : C.chalk, fontSize: 13 }}>{w.goal ? `${tot}/${w.goal}` : tot}</b></div>
           {w.goal > 0 && <div style={{ height: 6, borderRadius: 99, background: C.line, marginTop: 6, overflow: "hidden", display: "flex" }}>
             <span style={{ width: `${Math.min(100, (w.me / w.goal) * 100)}%`, background: C.signal }} /><span style={{ width: `${Math.max(0, Math.min(100 - (w.me / w.goal) * 100, (w.they / w.goal) * 100))}%`, background: C.sky, marginLeft: w.me ? 2 : 0 }} />
           </div>}
         </div>
         <div data-tg-duel={`${d.me}:${d.they}`} style={{ flex: 1, minWidth: 0, padding: "8px 10px", borderRadius: 12, ...SUNK() }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12, color: C.dim }}><Ico n="layers" size={13} />{T("tgDuel")}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 13, color: C.dim }}><Ico n="layers" size={13} />{T("tgDuel")}</div>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 4, marginTop: 2, fontFamily: DISPLAY, fontWeight: 900, fontSize: 18 }}>
             <span style={{ color: lead > 0 ? C.signal : C.chalk }}>{d.me}</span><span style={{ fontSize: 11, color: C.dim, fontFamily: BODY }}>{T("tgVs")}</span><span style={{ color: lead < 0 ? C.sky : C.chalk }}>{d.old ? "–" : d.they}</span>
           </div>
@@ -8180,7 +8397,7 @@ function DuoCard({ f, p, st, me, first, nudged, onOpen, onNudge, msg }) {
       {(canNudge || nudged || msg) && st.runs.some(r => r.kind === "w") && (
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
           {canNudge ? <button type="button" data-tg-nudge={f.other} disabled={busy} onClick={() => { setBusy(true); sfxTap(); Promise.resolve(onNudge()).finally(() => setBusy(false)); }} style={{ ...btnBase, padding: "8px 12px", borderRadius: 10, background: `${C.sky}22`, color: C.sky, fontSize: 13, display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="hand" size={15} />{busy ? "…" : T("tgNudge")}</button>
-            : <span data-tg-nudged={msg || "ok"} role="status" style={{ fontSize: 12, color: msg === "trained" ? C.mint : msg === "err" ? "#ff9a9a" : C.dim, display: "inline-flex", alignItems: "center", gap: 5 }}><IcoI n={msg === "err" ? "alert" : "tick"} />{msg === "trained" ? T("tgNudgeTrained", { nick: p.nick }) : msg === "err" ? T("frErr") : T("tgNudged")}</span>}
+            : <span data-tg-nudged={msg || "ok"} role="status" style={{ fontSize: 13, color: msg === "trained" ? C.mint : msg === "err" ? "#ff9a9a" : C.dim, display: "inline-flex", alignItems: "center", gap: 5 }}><IcoI n={msg === "err" ? "alert" : "tick"} />{msg === "trained" ? T("tgNudgeTrained", { nick: p.nick }) : msg === "err" ? T("frErr") : T("tgNudged")}</span>}
         </div>
       )}
     </div>
@@ -8209,21 +8426,21 @@ function DuoSheet({ nick, friends, init, cur, onClose, onSave, onEnd }) {
         {/* 1.10.0 (Michael): one or both at once; at least one stays on */}
         <div role="group" aria-label={T("tgKeep")} style={{ display: "flex", gap: 8 }}>
           {[["w", "tgKindW", "dumbbell", C.mint], ["k", "tgKindK", "plate", KC_HIT]].map(([k, label, ico, col]) => { const on = has(k); return (
-            <button key={k} type="button" data-tg-kind={k} aria-pressed={on} onClick={() => { sfxTap(); flip(k); }} style={{ ...btnBase, flex: 1, minWidth: 0, padding: "12px 8px", borderRadius: 14, fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, ...(on ? { background: `${col}22`, color: col, boxShadow: `inset 0 0 0 1.5px ${col}88` } : { ...SUNK(), color: C.dim }) }}>
+            <button key={k} type="button" data-tg-kind={k} aria-pressed={on} onClick={() => { sfxTap(); flip(k); }} style={{ ...btnBase, flex: 1, minWidth: 0, padding: "12px 8px", borderRadius: 14, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, ...(on ? { background: `${col}22`, color: col, boxShadow: `inset 0 0 0 1.5px ${col}88` } : { ...SUNK(), color: C.dim }) }}>
               <Ico n={on ? "tick" : ico} size={16} />{T(label)}
             </button>); })}
         </div>
-        <div data-tg-kind-d style={{ fontSize: 12, color: kindChanged ? "#ffa94d" : C.dim, lineHeight: 1.45, margin: "6px 2px 0" }}>{kindChanged ? T("tgKindChange") : [has("w") && T("tgKindWD"), has("k") && T("tgKindKD")].filter(Boolean).join(" ")}</div>
+        <div data-tg-kind-d style={{ fontSize: 13, color: kindChanged ? "#ffa94d" : C.dim, lineHeight: 1.45, margin: "6px 2px 0" }}>{kindChanged ? T("tgKindChange") : [has("w") && T("tgKindWD"), has("k") && T("tgKindKD")].filter(Boolean).join(" ")}</div>
         <div style={{ ...sectionTitle, margin: "16px 2px 8px" }}>{T("tgGoalT")}</div>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <button type="button" data-tg-goal-minus aria-label="−" disabled={!v.g} onClick={() => { sfxTap(); step(-1); }} style={{ ...btnBase, width: 44, height: 44, borderRadius: 12, ...SUNK(), color: C.chalk, fontSize: 22, opacity: v.g ? 1 : 0.5 }}>−</button>
-          <div data-tg-goal-v={v.g || 0} style={{ flex: 1, textAlign: "center", fontFamily: DISPLAY, fontSize: 22, fontWeight: 900, color: v.g ? C.chalk : C.dim }}>{v.g ? T("tgGoalV", { n: v.g }) : T("tgGoalOff")}</div>
-          <button type="button" data-tg-goal-plus aria-label="+" disabled={v.g >= 14} onClick={() => { sfxTap(); step(1); }} style={{ ...btnBase, width: 44, height: 44, borderRadius: 12, ...SUNK(), color: C.chalk, fontSize: 22 }}>+</button>
+          <button type="button" data-tg-goal-minus aria-label="−" disabled={!v.g} onClick={() => { sfxTap(); step(-1); }} style={{ ...btnBase, width: 44, height: 44, borderRadius: 12, ...SUNK(), color: C.chalk, fontSize: 24, opacity: v.g ? 1 : 0.5 }}>−</button>
+          <div data-tg-goal-v={v.g || 0} style={{ flex: 1, textAlign: "center", fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: v.g ? C.chalk : C.dim }}>{v.g ? T("tgGoalV", { n: v.g }) : T("tgGoalOff")}</div>
+          <button type="button" data-tg-goal-plus aria-label="+" disabled={v.g >= 14} onClick={() => { sfxTap(); step(1); }} style={{ ...btnBase, width: 44, height: 44, borderRadius: 12, ...SUNK(), color: C.chalk, fontSize: 24 }}>+</button>
         </div>
-        <div style={{ fontSize: 12, color: C.dim, lineHeight: 1.45, margin: "6px 2px 0" }}>{T("tgGoalD")}</div>
+        <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, margin: "6px 2px 0" }}>{T("tgGoalD")}</div>
         {err && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", marginTop: 10 }}>{err}</div>}
         <button type="button" data-tg-save disabled={!v.uid || busy} onClick={save} style={{ ...btnBase, width: "100%", marginTop: 16, padding: "14px", borderRadius: 14, background: C.signal, color: C.signalInk, fontSize: 15, opacity: v.uid ? 1 : 0.5 }}>{busy ? "…" : T(cur ? "tgSave" : "tgSend")}</button>
-        {onEnd && <button type="button" data-tg-end onClick={() => { sfxTap(); onEnd(); }} style={{ ...btnBase, width: "100%", marginTop: 8, padding: "12px", borderRadius: 14, background: "transparent", color: "#ff9a9a", fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Ico n="flameOff" size={16} />{T("fsEnd")}</button>}
+        {onEnd && <button type="button" data-tg-end onClick={() => { sfxTap(); onEnd(); }} style={{ ...btnBase, width: "100%", marginTop: 8, padding: "12px", borderRadius: 14, background: "transparent", color: "#ff9a9a", fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Ico n="flameOff" size={16} />{T("fsEnd")}</button>}
       </div>
     </Sheet>
   );
@@ -8236,9 +8453,9 @@ function PersonRow({ p, rank, me, onClick, right, first }) {
       <PersonAvatar p={p} size={38} />
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: "block", fontSize: 15, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.nick}{me ? <span style={{ color: C.dim, fontWeight: 600 }}> · {T("frYou")}</span> : null}</span>
-        <span style={{ display: "block", fontSize: 12, color: C.dim, marginTop: 1 }}><IcoI n="flame" /> {p.streak || 0} · {TP("workouts", p.n || 0)}</span>
+        <span style={{ display: "block", fontSize: 13, color: C.dim, marginTop: 1 }}><IcoI n="flame" /> {p.streak || 0} · {TP("workouts", p.n || 0)}</span>
       </span>
-      {right !== undefined ? right : <span style={{ fontFamily: DISPLAY, fontSize: 20, fontWeight: 900, color: C.sky, flexShrink: 0 }}><IcoI n="bolt" />{p.lvl || 1}</span>}
+      {right !== undefined ? right : <span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 900, color: C.sky, flexShrink: 0 }}><IcoI n="bolt" />{p.lvl || 1}</span>}
     </button>
   );
 }
@@ -8248,7 +8465,7 @@ function PersonSheet({ p, isFriend, onAdd, onChat, onRemove, onBlock, onReport, 
   const [ask, setAsk] = useState(null); // the action waiting for its confirmation
   const [msg, setMsg] = useState("");
   const [reported, setReported] = useState(false);
-  const small = { ...btnBase, background: C.panelHi, color: C.chalk, padding: "10px 12px", fontSize: 14, borderRadius: 12, flex: 1 };
+  const small = { ...btnBase, background: C.panelHi, color: C.chalk, padding: "10px 12px", fontSize: 15, borderRadius: 12, flex: 1 };
   const nick = { nick: p.nick };
   // 1.8.2 (Michael: the text buttons looked bad): one row of icons; each asks in a centred box what it will do
   const acts = [
@@ -8276,7 +8493,7 @@ function PersonSheet({ p, isFriend, onAdd, onChat, onRemove, onBlock, onReport, 
               {st.map(([ic, v, col, lab]) => (
                 <span key={ic} data-ps-stat={ic} title={lab} aria-label={`${lab}: ${v}`} style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 5, padding: "10px 2px", borderRadius: 14, background: `${col}14`, boxShadow: `inset 0 0 0 1.5px ${col}40` }}>
                   <Ico n={ic} size={19} color={col} sw={2.2} />
-                  <span style={{ fontFamily: DISPLAY, fontSize: 26, fontWeight: 900, lineHeight: 1, color: col }}>{nf(v)}</span>
+                  <span style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, lineHeight: 1, color: col }}>{nf(v)}</span>
                 </span>
               ))}
             </span>
@@ -8320,6 +8537,32 @@ function PersonSheet({ p, isFriend, onAdd, onChat, onRemove, onBlock, onReport, 
 }
 
 // A number that counts up to its value when it first shows (profile tiles, 1.7.0); instant with reduced motion.
+// 1.10.2 (Michael, Dec 21, design video "rolling numbers"): a number whose digits roll like an odometer when it changes
+// (only the digits that changed move). The real text stays in the DOM (transparent, tabular), so screen readers,
+// copy and tests read the plain number; the rolling 0–9 column is a ::after moved with transform only (perf rule).
+// Separators come from nf (Slovak "1 284", English "1,284"). Reduced motion: no roll.
+// 1.10.2 (design video "Numbers move? Go tabular"): our display font has no tabular figures (a "1" is half as wide as
+// a "0"), so a running timer changed width every second and jumped sideways. TabNum puts every digit in a box 1ch wide
+// (the width of "0") and centres it; other characters stay as they are.
+// 1.10.2 (design video "pulse to confirm"): a Save button answers the tap: a check draws itself and the button gives a
+// small pulse, then the sheet closes (0.32 s, under the 0.4 s that still feels instant). The data is written when the
+// sheet closes; if the sheet is closed another way first (back), the save still runs right away.
+function useSaveFlash() {
+  const [ok, setOk] = useState(false), pend = useRef(null), tm = useRef(null);
+  useEffect(() => () => { clearTimeout(tm.current); const f = pend.current; pend.current = null; if (f) f(); }, []);
+  const flash = fn => { if (pend.current) return; if (reducedMotion()) return fn(); setOk(true); pend.current = fn; tm.current = setTimeout(() => { const f = pend.current; pend.current = null; if (f) f(); }, 320); };
+  return [ok, flash];
+}
+const SaveCheck = () => <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style={{ display: "block", margin: "0 auto" }}><path className="saveChk" d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+function TabNum({ v }) {
+  return <>{[...String(v)].map((c, i) => /[0-9]/.test(c) ? <span key={i} className="tnum">{c}</span> : <Fragment key={i}>{c}</Fragment>)}</>;
+}
+function RollNum({ n, fmt = nf }) {
+  const s = String(fmt(n)), ch = [...s];
+  return <span data-roll={n} style={{ display: "inline-flex", fontVariantNumeric: "tabular-nums", whiteSpace: "pre" }}>
+    {ch.map((c, i) => { const k = ch.length - i; return /[0-9]/.test(c) ? <span key={"d" + k} className="rollD" style={{ "--d": c }}><span className="rollT">{c}</span></span> : <span key={"s" + k}>{c}</span>; })}
+  </span>;
+}
 function CountUp({ n, ms = 650 }) {
   const [v, setV] = useState(() => (reducedMotion() ? n : 0));
   useEffect(() => {
@@ -8368,15 +8611,15 @@ function FriendsTab({ acct, history, profile, social, chatWith, setChatWith, onB
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 12 }}>
             {[["bars", C.sky, "frF1"], ["trophy", C.signal, "frF2"], ["chat", LK_PINK, "frF3"], ["cloud", C.mint, "frF4"]].map(([ic, c, k]) => <div key={k} data-fr-feat={k} style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, background: SOFT(), borderRadius: 14, padding: "8px 11px" }}><Ico n={ic} size={20} color={c} sw={2.1} /><span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.25, minWidth: 0, overflowWrap: "anywhere" }}>{T(k)}</span></div>)}
           </div>
-          <div style={{ display: "flex", gap: 8, fontSize: 12, color: C.dim, lineHeight: 1.45, marginTop: 12 }}><Ico n="lock" size={15} color={C.dim} style={{ marginTop: 1 }} /><span>{T("frShared")}</span></div>
+          <div style={{ display: "flex", gap: 8, fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 12 }}><Ico n="lock" size={15} color={C.dim} style={{ marginTop: 1 }} /><span>{T("frShared")}</span></div>
         </Sect>
         {tooYoung ? (
-          <div data-fr-young style={{ ...card, ...tileR(), padding: "14px 16px", marginTop: 12, fontSize: 14, color: C.chalk, lineHeight: 1.5 }}>{T("frUnder16", { n: ACCOUNT_AGE })}</div>
+          <div data-fr-young style={{ ...card, ...tileR(), padding: "14px 16px", marginTop: 12, fontSize: 15, color: C.chalk, lineHeight: 1.5 }}>{T("frUnder16", { n: ACCOUNT_AGE })}</div>
         ) : (
           <>
             <button data-fr-age role="checkbox" aria-checked={age16} onClick={() => { sfxTap(); setAge16(v => !v); }}
-              style={{ ...btnBase, width: "100%", display: "flex", alignItems: "flex-start", gap: 12, marginTop: 14, padding: "6px 4px", background: "transparent", color: C.chalk, textAlign: "left", fontSize: 14, fontWeight: 600, lineHeight: 1.45 }}>
-              <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: 8, flexShrink: 0, border: `2px solid ${age16 ? C.mint : C.line}`, background: age16 ? C.mint : "transparent", color: C.ink, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 900 }}>{age16 ? "✓" : ""}</span>
+              style={{ ...btnBase, width: "100%", display: "flex", alignItems: "flex-start", gap: 12, marginTop: 14, padding: "6px 4px", background: "transparent", color: C.chalk, textAlign: "left", fontSize: 15, fontWeight: 600, lineHeight: 1.45 }}>
+              <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: 8, flexShrink: 0, border: `2px solid ${age16 ? C.mint : C.line}`, background: age16 ? C.mint : "transparent", color: C.ink, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, fontWeight: 900 }}>{age16 ? "✓" : ""}</span>
               <span>{T("frAge", { n: ACCOUNT_AGE })}</span>
             </button>
             <button data-privacy onClick={() => { sfxTap(); openExternal(PRIVACY_URL); }} style={{ ...btnBase, background: "transparent", color: C.sky, fontSize: 13, padding: "4px 4px 0 38px" }}>{T("privacyLink")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
@@ -8389,7 +8632,7 @@ function FriendsTab({ acct, history, profile, social, chatWith, setChatWith, onB
           </>
         )}
         {err && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", marginTop: 10 }}>{err}</div>}
-        <div style={{ fontSize: 12, color: C.dim, marginTop: 14, lineHeight: 1.5 }}>{T("frNoAccount")}</div>
+        <div style={{ fontSize: 13, color: C.dim, marginTop: 14, lineHeight: 1.5 }}>{T("frNoAccount")}</div>
       </div>
     );
   }
@@ -8414,7 +8657,7 @@ function NickSetup({ initial, onSave, onCancel, title }) {
   const field = { fontFamily: BODY, fontSize: 18, fontWeight: 800, padding: "12px 14px", borderRadius: 14, border: `1.5px solid ${err ? "#ff8a80" : C.line}`, background: C.ink, color: C.chalk, outline: "none", boxSizing: "border-box", width: "100%" };
   const body = (
     <>
-      <div style={{ fontSize: 14, color: C.dim, lineHeight: 1.5, marginBottom: 10 }}>{T("frNickD")}</div>
+      <div style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, marginBottom: 10 }}>{T("frNickD")}</div>
       <input data-fr-nick value={nick} maxLength={20} autoFocus onChange={e => { setNick(e.target.value.replace(/\s/g, "_")); setErr(""); }} onKeyDown={e => { if (e.key === "Enter") save(); }} aria-label={T("frNickTitle")} style={field} />
       {err && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", marginTop: 8 }}>{err}</div>}
       <button data-fr-nick-save onClick={save} disabled={busy} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 14, opacity: ok ? 1 : 0.5 }}>{busy ? "…" : T("frSave")}</button>
@@ -8499,9 +8742,9 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
   const copy = () => { sfxTap(); copyText(fmtCode(me.code)).then(() => { setShareMsg(T("copied")); setTimeout(() => setShareMsg(""), 2500); }); };
   const seg = (on, onClick, label, data, badge) => (
     <button data-seg={data} aria-pressed={on} onClick={() => { sfxTap(); onClick(); }}
-      style={{ ...btnBase, flex: 1, minWidth: 0, padding: "10px 4px", fontSize: 14, borderRadius: 12, background: on ? C.chalk : "transparent", color: on ? C.ink : C.dim, display: "flex", alignItems: "center", justifyContent: "center", gap: 5, whiteSpace: "nowrap" }}>
+      style={{ ...btnBase, flex: 1, minWidth: 0, padding: "10px 4px", fontSize: 15, borderRadius: 12, background: on ? C.chalk : "transparent", color: on ? C.ink : C.dim, display: "flex", alignItems: "center", justifyContent: "center", gap: 5, whiteSpace: "nowrap" }}>
       <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{label}</span>
-      {badge > 0 && <span data-badge={badge} style={{ minWidth: 18, height: 18, borderRadius: 8, padding: "0 6px", background: "#ff5a5a", color: "#fff", fontSize: 11, fontWeight: 800, lineHeight: "18px", boxSizing: "border-box", flexShrink: 0 }}>{badge}</span>}
+      {badge > 0 && <span data-badge={badge} style={{ minWidth: 18, height: 18, borderRadius: 8, padding: "0 6px", background: SYS.alert, color: "#fff", fontSize: 11, fontWeight: 800, lineHeight: "18px", boxSizing: "border-box", flexShrink: 0 }}>{badge}</span>}
     </button>
   );
   const segBox = { display: "flex", gap: 4, padding: 4, borderRadius: 14, ...SUNK(), marginTop: 14 };
@@ -8555,15 +8798,15 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
           <div style={{ flex: 1, minWidth: 0 }}>
             <button data-fr-rename onClick={() => { sfxTap(); setRename(true); }} style={{ ...btnBase, background: "transparent", color: C.chalk, padding: 0, display: "flex", alignItems: "center", gap: 6, maxWidth: "100%" }}>
               <span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" , ...INK }}>{me.nick}</span>
-              <span aria-hidden="true" style={{ opacity: 0.6, color: C.dim }}><Ico n="pencil" size={14} /></span>
+              <span aria-hidden="true" style={{ color: SYS.dim }}><Ico n="pencil" size={14} /></span>
             </button>
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 12 }}>
-          <button data-fr-code onClick={copy} aria-label={T("frCopy")} style={{ ...btnBase, flex: 1, minWidth: 0, padding: "10px 12px", borderRadius: 12, background: SOFT(), color: C.chalk, fontFamily: DISPLAY, fontSize: 22, fontWeight: 900, letterSpacing: 1.5, display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>{fmtCode(me.code)}<Ico n="copy" size={18} color={C.dim} /></button>
-          <button data-fr-share onClick={share} style={{ ...btnBase, padding: "12px 14px", borderRadius: 12, background: C.signal, color: C.signalInk, fontSize: 14, flexShrink: 0 }}>{T("frShare")}</button>
+          <button data-fr-code onClick={copy} aria-label={T("frCopy")} style={{ ...btnBase, flex: 1, minWidth: 0, padding: "10px 12px", borderRadius: 12, background: SOFT(), color: C.chalk, fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, letterSpacing: 1.5, display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>{fmtCode(me.code)}<Ico n="copy" size={18} color={C.dim} /></button>
+          <button data-fr-share onClick={share} style={{ ...btnBase, padding: "12px 14px", borderRadius: 12, background: C.signal, color: C.signalInk, fontSize: 15, flexShrink: 0 }}>{T("frShare")}</button>
         </div>
-        {shareMsg && <div role="status" style={{ fontSize: 12, color: C.mint, marginTop: 6 }}>{shareMsg}</div>}
+        {shareMsg && <div role="status" style={{ fontSize: 13, color: C.mint, marginTop: 6 }}>{shareMsg}</div>}
       </Sect>
         );
         const boardView = (
@@ -8588,12 +8831,12 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
               <RowIco n="gift" color={C.signal} />
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: "block", fontSize: 15, fontWeight: 800 }}>{T("tgInvT")}</span>
-                <span style={{ display: "block", fontSize: 12, color: C.dim, lineHeight: 1.45, marginTop: 2, fontWeight: 500 }}>{emo(T("tgInvD", { n: EC.EARN.inv }))}</span>
+                <span style={{ display: "block", fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 2, fontWeight: 500 }}>{emo(T("tgInvD", { n: EC.EARN.inv }))}</span>
               </span>
               {invN > 0 && <span data-tg-invite-n={invN} aria-label={T("tgInvPaid", { n: invN })} style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "5px 9px", borderRadius: 99, ...SUNK(), fontSize: 13, fontWeight: 800, color: C.chalk, whiteSpace: "nowrap", flexShrink: 0 }}><Ico n="duo" size={14} color={C.dim} />{invN}</span>}
               <Ico n="upload" size={20} color={C.signal} />
             </button>
-            {shareMsg && <div role="status" style={{ fontSize: 12, color: C.mint, padding: "0 16px 10px" }}>{shareMsg}</div>}
+            {shareMsg && <div role="status" style={{ fontSize: 13, color: C.mint, padding: "0 16px 10px" }}>{shareMsg}</div>}
           </Sect>
           {/* 1.8.2 (Michael): a running friend streak shows on the friend's row and in the chat; this box only lists invitations */}
           {fsPending.length > 0 && (
@@ -8609,7 +8852,7 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
                     </span>
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <span style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 800, color: C.chalk, minWidth: 0 }}><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", ...INK }}>{p.nick}</span>{duoKinds(f).map(k => <DuoKind key={k} k={k} />)}</span>
-                      <span style={{ display: "block", fontSize: 12, color: C.dim, lineHeight: 1.4 }}>
+                      <span style={{ display: "block", fontSize: 13, color: C.dim, lineHeight: 1.4 }}>
                         {!f.ok ? (f.by === acct.uid ? T("fsWaiting") : T("fsAsks"))
                           : st.n === 0 ? T("fsBroken")
                           : [[st.meToday, st.meLast, T("fsYou")], [st.theyToday, st.theyLast, p.nick]].map(([td, last, who], i) => <span key={i}>{i ? " · " : ""}{td ? <IcoI n="tick" color={C.mint} /> : last >= 2 ? <IcoI n="alert" color="#ff9a9a" /> : null}{td || last >= 2 ? " " : ""}{who}</span>)}
@@ -8629,8 +8872,8 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
               onOpen={() => { sfxTap(); setDuoSet(f.other); }} onNudge={() => fs.nudge(f.other).then(r => { sfxCheck(); setNudgeMsg({ u: f.other, why: (r && r.why) || "err" }); }).catch(() => setNudgeMsg({ u: f.other, why: "err" }))} msg={nudgeMsg && nudgeMsg.u === f.other ? nudgeMsg.why : null} />)}
             <div style={{ padding: "8px 16px 6px" }}>
               <button data-tg-new disabled={!free.length} onClick={() => { sfxTap(); setDuoNew({ uid: free.length === 1 ? free[0].uid : null, k: "w", g: 0 }); }}
-                style={{ ...btnBase, width: "100%", padding: "11px 12px", borderRadius: 12, ...SUNK(), color: free.length ? C.chalk : C.dim, fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, opacity: free.length ? 1 : 0.6 }}><Ico n="plus" size={16} />{T("tgNew")}</button>
-              {!free.length && friends && <div style={{ fontSize: 12, color: C.dim, textAlign: "center", marginTop: 6 }}>{T(friends.length ? "tgAllPaired" : "frNoFriends")}</div>}
+                style={{ ...btnBase, width: "100%", padding: "11px 12px", borderRadius: 12, ...SUNK(), color: free.length ? C.chalk : C.dim, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, opacity: free.length ? 1 : 0.6 }}><Ico n="plus" size={16} />{T("tgNew")}</button>
+              {!free.length && friends && <div style={{ fontSize: 13, color: C.dim, textAlign: "center", marginTop: 6 }}>{T(friends.length ? "tgAllPaired" : "frNoFriends")}</div>}
             </div>
           </Sect>
           {boardView}
@@ -8649,7 +8892,7 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
             <div style={{ display: "flex", gap: 8 }}>
               <input data-fr-add value={add} onChange={e => { setAdd(e.target.value); setAddMsg(""); }} onKeyDown={e => { if (e.key === "Enter") addFriend(); }} placeholder={T("frAddPh")} aria-label={T("frAddPh")}
                 style={{ fontFamily: BODY, fontSize: 16, fontWeight: 700, padding: "12px 12px", borderRadius: 12, border: `1.5px solid ${C.line}`, background: C.ink, color: C.chalk, outline: "none", boxSizing: "border-box", minWidth: 0, flex: 1 }} />
-              <button data-fr-add-go onClick={addFriend} disabled={busy || !add.trim()} style={{ ...btnBase, padding: "0 14px", borderRadius: 12, background: C.signal, color: C.signalInk, fontSize: 14, opacity: add.trim() ? 1 : 0.5, flexShrink: 0 }}>{busy ? "…" : T("frAddGo")}</button>
+              <button data-fr-add-go onClick={addFriend} disabled={busy || !add.trim()} style={{ ...btnBase, padding: "0 14px", borderRadius: 12, background: C.signal, color: C.signalInk, fontSize: 15, opacity: add.trim() ? 1 : 0.5, flexShrink: 0 }}>{busy ? "…" : T("frAddGo")}</button>
             </div>
             {addMsg && <div role="status" data-fr-add-msg style={{ fontSize: 13, color: addMsg.startsWith("✓") ? C.mint : C.dim, marginTop: 8 }}>{emo(addMsg)}</div>}
           </Sect>
@@ -8684,19 +8927,19 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
                       onPointerDown={() => { holdRef.current.fired = false; clearTimeout(holdRef.current.t); holdRef.current.t = setTimeout(menuOpen, 480); }} onPointerUp={holdEnd} onPointerLeave={holdEnd} onPointerCancel={holdEnd}
                       onContextMenu={e => { e.preventDefault(); holdEnd(); menuOpen(); }}
                       style={{ ...btnBase, flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10, padding: "10px 14px 10px 12px", background: "transparent", color: C.chalk, textAlign: "left", borderRadius: 0, WebkitTouchCallout: "none", userSelect: "none" }}>
-                      <span style={{ flex: "0 1 62%", minWidth: 0 }}>
-                        <span style={{ display: "flex", alignItems: "baseline", gap: 7 }}>
-                          <span style={{ minWidth: 0, fontSize: 15, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...INK }}>{p.nick}</span>
-                          {c && <span style={{ fontSize: 11, color: u ? C.signal : C.dim, flexShrink: 0 }}>{chTime(c.last.ts)}</span>}
-                        </span>
-                        {c && <span style={{ display: "flex", alignItems: "center", gap: 7, marginTop: 2 }}>
-                          <span className="sysEmo" style={{ minWidth: 0, fontSize: 13, color: u ? C.chalk : C.dim, fontWeight: u ? 700 : 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.last.from === acct.uid ? `${T("chYou")}: ` : ""}{c.last.text}</span>
-                          {u && <span aria-label={T("chNew")} style={{ width: 9, height: 9, borderRadius: 5, background: C.signal, flexShrink: 0 }} />}
+                      {/* Michael, Dec 22, 11:02 (Instagram picture): an unread chat stands out (name and text bold and
+                          white, the time after the text, a dot at the far right); a read one is quiet (name not bold, text grey) */}
+                      <span style={{ flex: "0 1 66%", minWidth: 0 }}>
+                        <span style={{ display: "block", fontSize: 15, fontWeight: u ? 800 : 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...INK }}>{p.nick}</span>
+                        {c && <span data-chat-last style={{ display: "flex", alignItems: "baseline", marginTop: 2, fontSize: 13, color: u ? C.chalk : C.dim, fontWeight: u ? 700 : 400 }}>
+                          <span className="sysEmo" style={{ minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.last.from === acct.uid ? `${T("chYou")}: ` : ""}{c.last.text}</span>
+                          <span data-chat-time style={{ flexShrink: 0, whiteSpace: "nowrap", fontWeight: 400, color: u ? C.chalk : C.dim }}>{"\u00a0· "}{chTime(c.last.ts)}</span>
                         </span>}
                       </span>
                       <span style={{ flex: 1 }} />
                       {fsn && <FsChip st={fsn} uid={p.uid} />}
-                      <span data-fr-lvl style={{ fontFamily: DISPLAY, fontSize: 20, fontWeight: 900, color: C.sky, flexShrink: 0 }}><IcoI n="bolt" />{p.lvl || 1}</span>
+                      <span data-fr-lvl style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 900, color: C.sky, flexShrink: 0 }}><IcoI n="bolt" />{p.lvl || 1}</span>
+                      <span data-chat-dot={u ? 1 : 0} aria-label={u ? T("chNew") : undefined} aria-hidden={u ? undefined : "true"} style={{ width: 10, height: 10, borderRadius: 99, background: u ? SYS.alert : "transparent", flexShrink: 0, marginLeft: -2 }} />
                     </button>
                   </div>
                 );
@@ -8782,7 +9025,7 @@ function EmojiSheet({ onPick, onClose }) {
       <div data-emoji-tabs style={{ display: "flex", gap: 2, overflowX: "auto", scrollbarWidth: "none", margin: "-4px -4px 8px", paddingBottom: 6, borderBottom: `1px solid ${C.line}` }}>
         {cats.map(([k, ic], i) => (
           <button key={k} onClick={() => { sfxTap(); jump(i); }} aria-label={names[k]} aria-pressed={cat === i}
-            style={{ ...btnBase, flex: "0 0 auto", width: 40, height: 38, borderRadius: 12, fontSize: 20, background: cat === i ? `${C.chalk}1a` : "transparent", transition: "background .2s" }}>{ic}</button>
+            style={{ ...btnBase, flex: "0 0 auto", width: 40, height: 38, borderRadius: 12, fontSize: 18, background: cat === i ? `${C.chalk}1a` : "transparent", transition: "background .2s" }}>{ic}</button>
         ))}
       </div>
       <div ref={box} onScroll={onScroll} data-emoji-grid style={{ maxHeight: "46dvh", overflowY: "auto", margin: "0 -6px", padding: "0 6px" }}>
@@ -8807,7 +9050,7 @@ function ReactSheet({ m, me, other, onRemove, onClose }) {
         <div key={u} data-react-row={u === me ? "me" : "them"} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 0", borderTop: `1px solid ${C.line}` }}>
           {u === me ? <span style={{ width: 38, height: 38, borderRadius: 99, background: C.panelHi, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, color: C.chalk }}>{T("chYou").slice(0, 1)}</span> : <PersonAvatar p={other} size={38} />}
           <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 800, color: C.chalk }}>{u === me ? T("chYou") : other.nick}
-            {u === me && <button data-react-remove onClick={() => { sfxTap(); onRemove(); }} style={{ ...btnBase, display: "block", background: "transparent", color: C.dim, fontSize: 12, padding: "2px 0 0", fontWeight: 600 }}>{T("chRemoveReact")}</button>}
+            {u === me && <button data-react-remove onClick={() => { sfxTap(); onRemove(); }} style={{ ...btnBase, display: "block", background: "transparent", color: C.dim, fontSize: 13, padding: "2px 0 0", fontWeight: 600 }}>{T("chRemoveReact")}</button>}
           </span>
           <span style={{ fontSize: 28, lineHeight: 1 }}>{e}</span>
         </div>
@@ -8892,7 +9135,7 @@ function MsgBubble({ m, mine, me, other, onQuote, lifted, th, burst }) {
         <button data-msg-quote onClick={e => { e.stopPropagation(); onQuote && onQuote(m.re.id); }} style={{ ...btnBase, display: "flex", alignItems: "stretch", gap: 8, width: "100%", textAlign: "left", margin: "0 0 6px", padding: "6px 10px 6px 8px", borderRadius: 12, background: mine ? "rgba(0,0,0,.1)" : "rgba(255,255,255,.07)", color: "inherit", fontSize: 13, lineHeight: 1.35, fontWeight: 500 }}>
           <span aria-hidden="true" style={{ width: 3, borderRadius: 3, flexShrink: 0, background: mine ? "currentColor" : C.signal, opacity: mine ? 0.45 : 1 }} />
           <span style={{ minWidth: 0 }}>
-            <span style={{ display: "block", fontWeight: 800, fontSize: 12, opacity: 0.8 }}>{who(m.re)}</span>
+            <span style={{ display: "block", fontWeight: 800, fontSize: 13, opacity: 0.8 }}>{who(m.re)}</span>
             <span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", opacity: 0.85 }}>{m.re.text}</span>
           </span>
         </button>
@@ -8909,7 +9152,7 @@ function MsgReacts({ m, me, mine, onOpen }) {
   const emo = [...new Set(rx.map(([, e]) => e))].slice(0, 3), minePick = (m.rx || {})[me];
   return (
     <button data-msg-rx={rx.length} onClick={e => { e.stopPropagation(); sfxTap(); onOpen(); }} aria-label={T("chReacts")}
-      className="rxIn" style={{ ...btnBase, position: "relative", zIndex: 1, marginTop: -7, [mine ? "marginRight" : "marginLeft"]: 10, display: "inline-flex", alignItems: "center", gap: 2, padding: "2px 8px", borderRadius: 99, background: minePick ? C.panelHi : C.panel, border: `2px solid ${C.ink}`, fontSize: 14, lineHeight: 1.2, color: C.chalk }}>
+      className="rxIn" style={{ ...btnBase, position: "relative", zIndex: 1, marginTop: -7, [mine ? "marginRight" : "marginLeft"]: 10, display: "inline-flex", alignItems: "center", gap: 2, padding: "2px 8px", borderRadius: 99, background: minePick ? C.panelHi : C.panel, border: `2px solid ${C.ink}`, fontSize: 15, lineHeight: 1.2, color: C.chalk }}>
       {emo.map(e => <span key={e}>{e}</span>)}{rx.length > 1 && <span style={{ fontSize: 11, fontWeight: 800, marginLeft: 3 }}>{rx.length}</span>}
     </button>
   );
@@ -9042,7 +9285,7 @@ function ChatView({ me, other, canWrite, onBack, onOpen, onMenu, onReport, onBlo
   const pickTheme = id => { setThLocal(id); cloud().setChatTheme(other.uid, id).catch(er => { setThLocal(null); setErr(cloudErr(er)); }); };
   const head = (
     <div data-chat-head style={{ display: "flex", alignItems: "center", gap: 10, flex: 1, minWidth: 0, pointerEvents: "auto" }}>
-      <button data-chat-back onClick={() => { sfxTap(); onBack(); }} aria-label={T("back")} style={{ ...btnBase, background: SOFT(), color: C.chalk, width: 38, height: 38, borderRadius: 12, fontSize: 22, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <button data-chat-back onClick={() => { sfxTap(); onBack(); }} aria-label={T("back")} style={{ ...btnBase, background: SOFT(), color: C.chalk, width: 38, height: 38, borderRadius: 12, fontSize: 24, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
       {/* 1.8.2 (Michael): a tap on the name opens the friend's card (profile tile, streak, remove/block/report/delete chat) */}
@@ -9052,7 +9295,7 @@ function ChatView({ me, other, canWrite, onBack, onOpen, onMenu, onReport, onBlo
         <PersonAvatar p={other} size={38} />
         <span style={{ minWidth: 0 }}>
           <span style={{ display: "block", fontSize: 16, fontWeight: 900, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{other.nick}</span>
-          <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: C.dim }}><span style={{ color: C.sky, fontWeight: 800 }}><IcoI n="bolt" />{other.lvl || 1}</span>{fs && <FsChip st={fs} uid={other.uid} size={12} />}{fs && <InfoQ title={T("fsTitle")} text={T("fsHow")} style={{ marginLeft: 0 }} />}</span>
+          <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: C.dim }}><span style={{ color: C.sky, fontWeight: 800 }}><IcoI n="bolt" />{other.lvl || 1}</span>{fs && <FsChip st={fs} uid={other.uid} size={12} />}{fs && <InfoQ title={T("fsTitle")} text={T("fsHow")} style={{ marginLeft: 0 }} />}</span>
         </span>
       </button>
       {canWrite && <button data-chat-theme-open onClick={() => { sfxTap(); setThemeOpen(true); }} aria-label={T("chTheme")} style={{ ...btnBase, width: 38, height: 38, borderRadius: 12, background: SOFT(), flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -9094,7 +9337,7 @@ function ChatView({ me, other, canWrite, onBack, onOpen, onMenu, onReport, onBlo
             );
           })}
       </div>
-      {msg && <div role="status" style={{ fontSize: 12, color: msg.startsWith("✓") ? C.mint : "#ff8a80", marginTop: 8, textAlign: "center" }}>{msg}</div>}
+      {msg && <div role="status" style={{ fontSize: 13, color: msg.startsWith("✓") ? C.mint : "#ff8a80", marginTop: 8, textAlign: "center" }}>{msg}</div>}
       {repOffer && onBlock && <button data-chat-block-too onClick={() => { sfxTap(); onBlock(other); }} style={{ ...btnBase, display: "block", margin: "8px auto 0", background: C.panelHi, color: "#ff8a80", padding: "10px 14px", fontSize: 13, borderRadius: 12 }}>{T("frBlockToo", { nick: other.nick })}</button>}
       {err && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", marginTop: 8 }}>{err}</div>}
       {canWrite ? (
@@ -9110,7 +9353,7 @@ function ChatView({ me, other, canWrite, onBack, onOpen, onMenu, onReport, onBlo
               <div data-chat-bar={editing ? "edit" : "reply"} style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 6px 8px 10px", margin: "0 0 4px", borderBottom: `1px solid ${C.line}` }}>
                 <MsgIcon d={editing ? ICON_EDIT : ICON_REPLY} c={C.signal} />
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: "block", fontSize: 12, fontWeight: 800, color: C.signal }}>{editing ? T("chEditing") : reply.from === me ? T("chReplySelf") : T("chReplyTo", { nick: other.nick })}</span>
+                  <span style={{ display: "block", fontSize: 13, fontWeight: 800, color: C.signal }}>{editing ? T("chEditing") : reply.from === me ? T("chReplySelf") : T("chReplyTo", { nick: other.nick })}</span>
                   <span style={{ display: "block", fontSize: 13, color: C.dim, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{(editing || reply).text}</span>
                 </span>
                 <button data-chat-bar-x onClick={() => { sfxTap(); cancelBar(); }} aria-label={T("close")} style={{ ...btnBase, width: 30, height: 30, borderRadius: 99, background: "transparent", color: C.dim, fontSize: 18, flexShrink: 0 }}>✕</button>
@@ -9151,7 +9394,7 @@ function LiveNotice({ n, people, onOpen, onClose }) {
       <button onClick={() => { setShown(false); onOpen(n); }} style={{ ...btnBase, pointerEvents: "auto", width: "100%", maxWidth: 440, display: "flex", alignItems: "center", gap: 11, padding: "10px 12px", borderRadius: 20, background: C.panelHi, border: `1px solid ${C.line}`, boxShadow: "0 12px 30px rgba(0,0,0,.45)", color: C.chalk, textAlign: "left", fontFamily: BODY, ...(LOOK === "liquid" ? LIQUID_FLOAT() : LOOK === "glass" ? { ...GLASS(), borderRadius: 20 } : {}) }}>
         <PersonAvatar p={p} size={38} />
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: "block", fontSize: 14, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n.kind === "req" ? T("ntReq", { nick: p.nick }) : p.nick}</span>
+          <span style={{ display: "block", fontSize: 15, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n.kind === "req" ? T("ntReq", { nick: p.nick }) : p.nick}</span>
           <span className={n.kind === "req" ? undefined : "sysEmo"} style={{ display: "block", fontSize: 13, color: C.dim, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginTop: 1 }}>{n.kind === "req" ? T("ntReqD") : n.text}</span>
         </span>
       </button>
@@ -9171,7 +9414,7 @@ function AccountBox({ acct, cloudBk, onOpen, onRestore, onRestorePoint, onBackup
   const [busy, setBusy] = useState("");
   const [msg, setMsg] = useState("");
   const rowBtn = first => ({ ...btnBase, width: "100%", background: "transparent", color: C.chalk, padding: ROW_I, textAlign: "left", borderRadius: 0, borderTop: first ? "none" : `1px solid ${C.line}`, fontSize: 15, display: "flex", alignItems: "center", gap: 12 });
-  const sub = t => <span style={{ display: "block", fontSize: 12, color: C.dim, fontWeight: 500, marginTop: 2 }}>{t}</span>;
+  const sub = t => <span style={{ display: "block", fontSize: 13, color: C.dim, fontWeight: 500, marginTop: 2 }}>{t}</span>;
   const run = (k, fn) => { setBusy(k); setMsg(""); fn().then(m => m && setMsg(m)).catch(e => { if (e && e.code === "need-pw") setAskPw(true); setMsg(cloudErr(e)); }).finally(() => setBusy("")); };
   if (acct.st !== "in") return (
     <ListSect title={T("acTitle")}>
@@ -9194,7 +9437,7 @@ function AccountBox({ acct, cloudBk, onOpen, onRestore, onRestorePoint, onBackup
           <RowIco n="upload" />
           <div style={{ flex: 1, minWidth: 0, paddingTop: 6 }}>
           {T("acBackup")}<InfoQ title={T("acBackup")} text={T("acBackupD")} />
-          <span data-cloud-bk={cloudBk ? (cloudBk.ok ? "ok" : "err") : "none"} style={{ display: "block", fontSize: 12, marginTop: 4, color: cloudBk && !cloudBk.ok ? "#ff8a80" : cloudBk ? C.mint : C.dim }}>{!cloudBk ? T("acBkNone") : cloudBk.ok ? T("acBkLast", { time: fmtWhen(cloudBk.ts) }) : T("acBkErr", { e: cloudBk.err || "?" })}</span>
+          <span data-cloud-bk={cloudBk ? (cloudBk.ok ? "ok" : "err") : "none"} style={{ display: "block", fontSize: 13, marginTop: 4, color: cloudBk && !cloudBk.ok ? "#ff8a80" : cloudBk ? C.mint : C.dim }}>{!cloudBk ? T("acBkNone") : cloudBk.ok ? T("acBkLast", { time: fmtWhen(cloudBk.ts) }) : T("acBkErr", { e: cloudBk.err || "?" })}</span>
           {onBackupNow && <button data-cloud-bk-now onClick={() => { sfxTap(); run("bk", onBackupNow); }} disabled={busy === "bk"}
             style={{ ...btnBase, marginTop: 10, padding: "8px 14px", borderRadius: 99, fontSize: 13, background: C.panelHi, color: C.chalk, border: `1px solid ${C.line}` }}>{busy === "bk" ? T("acBkNowBusy") : T("acBkNow")}</button>}
           </div>
@@ -9243,10 +9486,10 @@ function PointsSheet({ onRestore, onClose }) {
   const go = pt => { setAsk(null); setBusy(true); setMsg(""); onRestore(pt).then(m => { setMsg(m || ""); sfxCheck(); }).catch(e => setMsg(cloudErr(e))).finally(() => setBusy(false)); };
   return (
     <Sheet title={T("rpTitle")} onClose={onClose} short>
-      <div data-rp-sheet style={{ fontSize: 14, color: C.dim, lineHeight: 1.5, marginBottom: 12 }}>{T("rpD")}</div>
+      <div data-rp-sheet style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, marginBottom: 12 }}>{T("rpD")}</div>
       {list === null ? <div style={{ color: C.dim, padding: "10px 0" }}>…</div>
         : list === "err" ? <div data-rp-err style={{ color: "#ff8a80", padding: "10px 0" }}>{T("rpErr")}</div>
-        : !list.length ? <div data-rp-none style={{ background: SOFT(), borderRadius: 14, padding: "14px 16px", color: C.dim, fontSize: 14, lineHeight: 1.45 }}>{T("rpNone")}</div>
+        : !list.length ? <div data-rp-none style={{ background: SOFT(), borderRadius: 14, padding: "14px 16px", color: C.dim, fontSize: 15, lineHeight: 1.45 }}>{T("rpNone")}</div>
         : <div style={{ display: "grid", gap: 8 }}>
           {list.map(pt => (
             <div key={pt.day} data-rp={pt.day} style={{ background: SOFT(), borderRadius: 14, display: "flex", alignItems: "center", gap: 12, padding: "12px 14px" }}>
@@ -9315,7 +9558,7 @@ function NotifRow({ settings, set, acct, onAcctOpen }) {
         <RowIco n="megaphone" />
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: "block", fontSize: 15, fontWeight: 700 }}>{T("notifTitle")}</span>
-          <span data-notif-sum style={{ display: "block", fontSize: 12, color: on ? C.dim : perm === "denied" ? C.signal : C.dim, fontWeight: 500, marginTop: 2, lineHeight: 1.4 }}>{sum}</span>
+          <span data-notif-sum style={{ display: "block", fontSize: 13, color: on ? C.dim : perm === "denied" ? C.signal : C.dim, fontWeight: 500, marginTop: 2, lineHeight: 1.4 }}>{sum}</span>
         </span>
         <Arrow />
       </button>
@@ -9344,7 +9587,7 @@ function NotifSheet({ settings, set, perm, setPerm, signed, onSignIn, onClose })
           : <button type="button" data-notif-signin onClick={() => { sfxTap(); onSignIn(); }} style={{ ...btnBase, width: "100%", background: "transparent", color: C.chalk, padding: "14px 16px", display: "flex", alignItems: "center", gap: 12, textAlign: "left", borderRadius: 0, borderTop: `1px solid ${C.line}`, fontWeight: 400 }}>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: "block", fontSize: 15, fontWeight: 700 }}>{T("pushTitle")}</span>
-                <span style={{ display: "block", fontSize: 12, color: C.dim, fontWeight: 500, marginTop: 2, lineHeight: 1.4 }}>{T("notifSignIn")}</span>
+                <span style={{ display: "block", fontSize: 13, color: C.dim, fontWeight: 500, marginTop: 2, lineHeight: 1.4 }}>{T("notifSignIn")}</span>
               </span>
               <Arrow />
             </button>}
@@ -9410,7 +9653,7 @@ function RestPermRow() {
       <RowIco n="clock" />
       <span style={{ flex: 1 }}>
         <span style={{ display: "block", fontSize: 15, fontWeight: 700 }}>{T("restRow")}<InfoQ title={T("restRow")} text={T("restRowD")} /></span>
-        {perm === "denied" && <span data-rest-row-blocked style={{ display: "block", fontSize: 12, color: C.signal, fontWeight: 600, marginTop: 3, lineHeight: 1.4 }}>{failed ? T("restRowBlocked") : <>{T("restRowOpen")} <Arrow /></>}</span>}
+        {perm === "denied" && <span data-rest-row-blocked style={{ display: "block", fontSize: 13, color: C.signal, fontWeight: 600, marginTop: 3, lineHeight: 1.4 }}>{failed ? T("restRowBlocked") : <>{T("restRowOpen")} <Arrow /></>}</span>}
       </span>
       <Toggle on={on} />
     </button>
@@ -9473,7 +9716,7 @@ function PushRow({ settings, set, perm, setPerm }) {
       <SettingRow first title={T("pushTitle")} desc={T("pushD")} on={on} onClick={flipPush} />
       {on && <div style={{ padding: "0 16px 14px" }}>
         <button data-push-test onClick={runTest} disabled={!!test && (test.st === "busy" || test.st === "wait")} style={{ ...ghostBtn, padding: "10px 14px", opacity: test && (test.st === "busy" || test.st === "wait") ? 0.6 : 1 }}>{test && test.st === "busy" ? "…" : T("pushTest")}</button>
-        {line && <div data-push-test-st={test.st} role="status" style={{ fontSize: 12, color: line[1], lineHeight: 1.45, marginTop: 8 }}>{line[0]}</div>}
+        {line && <div data-push-test-st={test.st} role="status" style={{ fontSize: 13, color: line[1], lineHeight: 1.45, marginTop: 8 }}>{line[0]}</div>}
       </div>}
     </div>
   );
@@ -9488,8 +9731,8 @@ function TextSizeRow({ settings, set, first }) {
     <div data-text-size={v} style={{ padding: "14px 16px", borderTop: first ? "none" : `1px solid ${C.line}` }}>
       <div style={{ fontSize: 15, fontWeight: 700, color: C.chalk }}>{T("textSizeT")}</div>
       <Seg label={T("textSizeT")} value={v} style={{ marginTop: 8 }} onPick={z => { if (z === v) return; sfxTap(); set("textSize", z); setTextZoom(z).then(() => { setTimeout(readTextScale, 60); setTimeout(readTextScale, 400); }); }}
-        items={[[100, <span style={{ fontSize: 13 }}>A</span>, { "data-text-opt": "100", "aria-label": "100 %", "aria-pressed": v === 100 }], [115, <span style={{ fontSize: 16 }}>A</span>, { "data-text-opt": "115", "aria-label": "115 %", "aria-pressed": v === 115 }], [130, <span style={{ fontSize: 19 }}>A</span>, { "data-text-opt": "130", "aria-label": "130 %", "aria-pressed": v === 130 }]]} />
-      <div style={{ fontSize: 12, color: C.dim, marginTop: 6, lineHeight: 1.45 }}>{T("textSizeD")}</div>
+        items={[[100, <span style={{ fontSize: 13 }}>A</span>, { "data-text-opt": "100", "aria-label": "100 %", "aria-pressed": v === 100 }], [115, <span style={{ fontSize: 16 }}>A</span>, { "data-text-opt": "115", "aria-label": "115 %", "aria-pressed": v === 115 }], [130, <span style={{ fontSize: 18 }}>A</span>, { "data-text-opt": "130", "aria-label": "130 %", "aria-pressed": v === 130 }]]} />
+      <div style={{ fontSize: 13, color: C.dim, marginTop: 6, lineHeight: 1.45 }}>{T("textSizeD")}</div>
     </div>
   );
 }
@@ -9504,7 +9747,7 @@ function HzRow({ settings, set, first }) {
       <div style={{ fontSize: 15, fontWeight: 700, color: C.chalk }}>{T("hzTitle")}</div>
       <Seg label={T("hzTitle")} value={mode} style={{ marginTop: 8 }} onPick={id => { if (id !== mode) pick(id); }}
         items={[["60", "60 Hz", { "data-hz-opt": "60", "aria-pressed": mode === "60" }], ["max", info && info.max > 60 ? T("hzMax", { n: info.max }) : T("hzMaxNoN"), { "data-hz-opt": "max", "aria-pressed": mode === "max" }]]} />
-      <div style={{ fontSize: 12, color: C.dim, marginTop: 6, lineHeight: 1.45 }}>{T("hzD")}</div>
+      <div style={{ fontSize: 13, color: C.dim, marginTop: 6, lineHeight: 1.45 }}>{T("hzD")}</div>
     </div>
   );
 }
@@ -9521,10 +9764,10 @@ function SwitchAccountSheet({ fresh, onFresh, onKeep, onCancel }) {
     <Sheet title={T(fresh ? "swNewTitle" : "swTitle")} onClose={onCancel} short>
       <div data-sw-kind={fresh ? "new" : "other"} style={{ lineHeight: 1.5 }}>{T(fresh ? "swNewBody" : "swBody")}</div>
       <button data-sw-fresh onClick={onFresh} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 16, fontSize: 15, padding: 14 }}>{T(fresh ? "swNewFresh" : "swFresh")}</button>
-      <div style={{ fontSize: 12, color: C.dim, margin: "6px 4px 0", lineHeight: 1.45 }}>{T(fresh ? "swNewFreshD" : "swFreshD")}</div>
-      <button data-sw-keep onClick={onKeep} style={{ ...ghostBtn, width: "100%", marginTop: 12, padding: 12, fontSize: 14 }}>{T(fresh ? "swNewKeep" : "swKeep")}</button>
-      <div style={{ fontSize: 12, color: C.dim, margin: "6px 4px 0", lineHeight: 1.45 }}>{T(fresh ? "swNewKeepD" : "swKeepD")}</div>
-      <button data-sw-cancel onClick={onCancel} style={{ ...btnBase, display: "block", margin: "12px auto 0", background: "transparent", color: C.dim, fontSize: 14, padding: "8px 14px" }}>{T("cancel")}</button>
+      <div style={{ fontSize: 13, color: C.dim, margin: "6px 4px 0", lineHeight: 1.45 }}>{T(fresh ? "swNewFreshD" : "swFreshD")}</div>
+      <button data-sw-keep onClick={onKeep} style={{ ...ghostBtn, width: "100%", marginTop: 12, padding: 12, fontSize: 15 }}>{T(fresh ? "swNewKeep" : "swKeep")}</button>
+      <div style={{ fontSize: 13, color: C.dim, margin: "6px 4px 0", lineHeight: 1.45 }}>{T(fresh ? "swNewKeepD" : "swKeepD")}</div>
+      <button data-sw-cancel onClick={onCancel} style={{ ...btnBase, display: "block", margin: "12px auto 0", background: "transparent", color: C.dim, fontSize: 15, padding: "8px 14px" }}>{T("cancel")}</button>
     </Sheet>
   );
 }
@@ -9567,11 +9810,11 @@ function ExercisesPage({ settings, set, history, onBack, backLabel }) {
         return (
           <div key={gi} style={{ marginTop: 18 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, marginBottom: 8 }}>
-              <div style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 900, color: C.chalk }}>{T("grp_" + GROUP_KEYS[gi])}</div>
-              <div style={{ fontSize: 12, fontWeight: 700, color: onN >= 2 ? C.mint : C.signal, whiteSpace: "nowrap" }}>{T("grpOn", { on: onN, n: g.length })}</div>
+              <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.chalk }}>{T("grp_" + GROUP_KEYS[gi])}</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: onN >= 2 ? C.mint : C.signal, whiteSpace: "nowrap" }}>{T("grpOn", { on: onN, n: g.length })}</div>
             </div>
             {warn === gi && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", fontWeight: 600, marginBottom: 8, lineHeight: 1.45 }}>{T("grpLastLock")}</div>}
-            {warn !== gi && onN === 1 && <div style={{ fontSize: 12, color: C.signal, marginBottom: 8, lineHeight: 1.45 }}>{T("grpLast")}</div>}
+            {warn !== gi && onN === 1 && <div style={{ fontSize: 13, color: C.signal, marginBottom: 8, lineHeight: 1.45 }}>{T("grpLast")}</div>}
             <div style={card}>
               {g.map((id, i) => {
                 const ex = EX[id];
@@ -9590,7 +9833,7 @@ function ExercisesPage({ settings, set, history, onBack, backLabel }) {
                         {ex.tag && <span style={{ fontSize: 11, fontWeight: 700, color: C.sky, border: `1.5px solid ${C.sky}55`, borderRadius: 99, padding: "1px 8px" }}>{T("tag_" + ex.tag)}</span>}
                         <span style={{ fontSize: 11, color: C.dim, padding: "2px 0" }}>{T("exInfo")}</span>
                       </div>
-                      {sub && sub !== id && <div style={{ fontSize: 12, color: C.sky, fontWeight: 600, marginTop: 5 }}>{T("exReplacedBy", { d, name: EX[sub].name })}</div>}
+                      {sub && sub !== id && <div style={{ fontSize: 13, color: C.sky, fontWeight: 600, marginTop: 5 }}>{T("exReplacedBy", { d, name: EX[sub].name })}</div>}
                     </button>
                     <button role="switch" aria-checked={on} aria-label={T("exCanDo", { name: ex.name })} onClick={() => toggle(id)}
                       style={{ ...btnBase, background: "transparent", padding: "12px 16px 12px 8px", borderRadius: 0, alignSelf: "stretch", display: "flex", alignItems: "center" }}>
@@ -9681,7 +9924,7 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
               {!LIGHT && <span style={{ width: 22, height: 22, borderRadius: 8, background: C.sky }} />}
               {LIGHT && <span style={{ width: 22, height: 22, borderRadius: 8, background: t.panelHi, border: `1px solid ${t.line}` }} />}
             </div>
-            <div style={{ fontSize: 14, fontWeight: 700 }}>{L.themes[id]}{settings.theme === id ? " ✓" : ""}</div>
+            <div style={{ fontSize: 15, fontWeight: 700 }}>{L.themes[id]}{settings.theme === id ? " ✓" : ""}</div>
           </button>
         ))}
         {/* 1.10.0: Light, and Automatic (light by day, your dark theme at night) */}
@@ -9693,10 +9936,10 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
               <span style={{ width: 22, height: 22, borderRadius: 8, background: id === "auto" ? dk.panel : "#1d2027" }} />
               {id === "auto" && <span style={{ display: "flex", alignItems: "center", color: "#15181d" }}><Ico n="sun" size={18} /></span>}
             </div>
-            <div style={{ fontSize: 14, fontWeight: 700 }}><span style={id === "auto" ? { background: "#ffffff", borderRadius: 6, padding: "0 4px", marginLeft: -4 } : undefined}>{L.themes[id] || id}{on ? " ✓" : ""}</span></div>
+            <div style={{ fontSize: 15, fontWeight: 700 }}><span style={id === "auto" ? { background: "#ffffff", borderRadius: 6, padding: "0 4px", marginLeft: -4 } : undefined}>{L.themes[id] || id}{on ? " ✓" : ""}</span></div>
           </button>); })}
       </div>
-      {settings.theme === "auto" && <div data-theme-auto-d style={{ fontSize: 12, color: C.dim, marginTop: 8, lineHeight: 1.45 }}>{T("themeAutoD", { a: `${LIGHT_FROM}:00`, b: `${LIGHT_TO}:00`, t: L.themes[THEMES[settings.darkTheme] ? settings.darkTheme : "black"] })}</div>}
+      {settings.theme === "auto" && <div data-theme-auto-d style={{ fontSize: 13, color: C.dim, marginTop: 8, lineHeight: 1.45 }}>{T("themeAutoD", { a: `${LIGHT_FROM}:00`, b: `${LIGHT_TO}:00`, t: L.themes[THEMES[settings.darkTheme] ? settings.darkTheme : "black"] })}</div>}
       <div style={{ fontSize: 13, color: C.chalk, fontWeight: 800, margin: "14px 0 8px" }}>{T("accentTitle")}</div>
       <div role="radiogroup" aria-label={T("accentTitle")} data-accents style={{ display: "flex", justifyContent: "space-between", gap: 6 }}>
         {Object.entries(ACCENTS).map(([id, { c: [col, ink] }]) => { const on = (settings.accent || "yellow") === id; return (
@@ -9706,7 +9949,7 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
           </button>
         ); })}
       </div>
-      <div style={{ fontSize: 12, color: C.dim, marginTop: 6 }}>{T("accent_" + (ACCENTS[settings.accent] ? settings.accent : "yellow"))}</div>
+      <div style={{ fontSize: 13, color: C.dim, marginTop: 6 }}>{T("accent_" + (ACCENTS[settings.accent] ? settings.accent : "yellow"))}</div>
       <div style={{ fontSize: 13, color: C.chalk, fontWeight: 800, margin: "14px 0 8px" }}>{T("lookTitle")}<InfoQ id="look" title={T("lookTitle")} text={T("lookHint")} /></div>
       <div role="radiogroup" aria-label={T("lookTitle")} style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
         {["liquid", "cards", "tiles", "glass", "accent", "flat"].map(id => {
@@ -9783,7 +10026,7 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
         <ListSect title={T("language")} data-set-lang>
           <button onClick={() => { sfxTap(); setLangOpen(true); }} aria-haspopup="dialog" aria-label={`${T("language")}: ${cur.name}`}
             style={{ ...btnBase, width: "100%", display: "flex", alignItems: "center", gap: 12, padding: ROW_I, textAlign: "left", fontSize: 15, color: C.chalk, background: "transparent", borderRadius: 0 }}>
-            <RowIco n="lang"><span data-keep-color="" style={{ fontSize: 19, lineHeight: 1 }}>{cur.flag}</span></RowIco>
+            <RowIco n="lang"><span data-keep-color="" style={{ fontSize: 18, lineHeight: 1 }}>{cur.flag}</span></RowIco>
             <span style={{ flex: 1, fontWeight: 700 }}>{cur.name}</span>
             <Arrow />
           </button>
@@ -9797,7 +10040,7 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
               return (
                 <button key={l.code} lang={l.code} role="option" aria-selected={on} onClick={() => { sfxTap(); set("lang", l.code); setLangOpen(false); }}
                   style={{ ...btnBase, display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", textAlign: "left", fontSize: 16, background: on ? C.panelHi : "transparent", color: on ? C.chalk : "#cdd6f0", border: `1.5px solid ${on ? C.signal : C.line}` }}>
-                  <span aria-hidden="true" style={{ fontSize: 22 }}>{l.flag}</span>
+                  <span aria-hidden="true" style={{ fontSize: 24 }}>{l.flag}</span>
                   <span style={{ flex: 1 }}>{l.name}</span>
                   {on && <span style={{ color: C.signal }}>✓</span>}
                 </button>
@@ -9818,7 +10061,7 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
           </span>
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: "block", fontSize: 15, fontWeight: 700 }}>{L.themes[settings.theme] || ""}</span>
-            <span style={{ display: "block", fontSize: 12, color: C.dim, marginTop: 2 }}>{T("accent_" + (ACCENTS[settings.accent] ? settings.accent : "yellow"))} · {T("look_" + (settings.look || "cards"))}</span>
+            <span style={{ display: "block", fontSize: 13, color: C.dim, marginTop: 2 }}>{T("accent_" + (ACCENTS[settings.accent] ? settings.accent : "yellow"))} · {T("look_" + (settings.look || "cards"))}</span>
           </span>
           <Arrow />
         </button>
@@ -9851,10 +10094,10 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
 
       {!wideSet && acctData}
       </>} />
-      <div style={{ fontSize: 12, color: C.dim, textAlign: "center", marginTop: 26, lineHeight: 1.6, display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+      <div style={{ fontSize: 13, color: C.dim, textAlign: "center", marginTop: 26, lineHeight: 1.6, display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
         <Logo size={44} />
         <div data-about style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>{T("about", { v: APP_VERSION })}<InfoQ id="privacy" title={T("privacyLink")} text={T("privacy")} /></div>
-        <button data-privacy onClick={() => { sfxTap(); openExternal(PRIVACY_URL); }} style={{ ...btnBase, background: "transparent", color: C.sky, fontSize: 12, padding: "2px 0" }}>{T("privacyLink")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
+        <button data-privacy onClick={() => { sfxTap(); openExternal(PRIVACY_URL); }} style={{ ...btnBase, background: "transparent", color: C.sky, fontSize: 13, padding: "2px 0" }}>{T("privacyLink")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
       </div>
     </div>
   );
@@ -9866,7 +10109,7 @@ function Warmup({ done, setDone, onNext }) {
   return (
     <div>
       <div style={{ fontFamily: DISPLAY, fontSize: /[\u3040-\u30ff]/.test(T("warmup")) ? fitFont(T("warmup"), 48, 6) : 48, fontWeight: 900, lineHeight: 0.95, color: C.chalk }}>{T("warmup")}</div>
-      <div style={{ fontSize: 14, color: C.dim, marginTop: 8, lineHeight: 1.5 }}>{T("warmupHint")}<InfoQ id="warmup" title={T("warmup")} text={T("warmupInfo")} /></div>
+      <div style={{ fontSize: 15, color: C.dim, marginTop: 8, lineHeight: 1.5 }}>{T("warmupHint")}<InfoQ id="warmup" title={T("warmup")} text={T("warmupInfo")} /></div>
       <div data-warmup-list style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 10 }}>
         {WARMUP.map((w, i) => (
           <div key={w.id} style={{ display: "flex", alignItems: "stretch", gap: 8 }}>
@@ -9878,11 +10121,11 @@ function Warmup({ done, setDone, onNext }) {
               <div style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere", hyphens: "auto" }}>
                 <div style={{ fontSize: 16, fontWeight: 700 }}>{w.name}</div>
                 <div style={{ fontSize: 13, color: C.signal, fontWeight: 600, marginTop: 1 }}>{w.dose}</div>
-                <div style={{ fontSize: 12, color: C.dim, fontWeight: 500, marginTop: 2 }}>{w.why}</div>
+                <div style={{ fontSize: 13, color: C.dim, fontWeight: 500, marginTop: 2 }}>{w.why}</div>
               </div>
               <span data-warm-fig={w.id} style={{ width: "clamp(58px, 20vw, 84px)", flexShrink: 0, background: C.ink, borderRadius: 12, padding: "4px 3px 2px", margin: "-4px -5px -4px 0" }}><MovingFigure id={w.id} still={!!done[i]} /></span>
             </button>
-            <button data-search-howto onClick={() => { sfxTap(); searchHowTo(w.name); }} aria-label={T("searchOf", { name: w.name })} style={{ ...btnBase, background: "transparent", border: `1.5px solid ${C.line}`, color: C.dim, padding: "0 10px", fontSize: 14 }}><Ico n="search" size={17} /></button>
+            <button data-search-howto onClick={() => { sfxTap(); searchHowTo(w.name); }} aria-label={T("searchOf", { name: w.name })} style={{ ...btnBase, background: "transparent", border: `1.5px solid ${C.line}`, color: C.dim, padding: "0 10px", fontSize: 15 }}><Ico n="search" size={17} /></button>
           </div>
         ))}
       </div>
@@ -9898,7 +10141,7 @@ function SwapSheet({ item, exclude, history, onPick, onClose }) {
   const opts = altsFor(item.slot, exclude).filter(id => id !== item.base);
   return (
     <Sheet title={T("swapTitle")} onClose={onClose}>
-      <div style={{ fontSize: 14, color: C.dim, marginBottom: 12 }}>{T("swapHint", { name: EX[item.id].name })}</div>
+      <div style={{ fontSize: 15, color: C.dim, marginBottom: 12 }}>{T("swapHint", { name: EX[item.id].name })}</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {item.base !== item.id && (
           <button onClick={() => onPick(item.base)} style={{ ...btnBase, textAlign: "left", background: C.panelHi, color: C.chalk, padding: "12px 14px", border: `1.5px solid ${C.line}` }}>
@@ -9911,7 +10154,7 @@ function SwapSheet({ item, exclude, history, onPick, onClose }) {
             <button key={id} onClick={() => onPick(id)} style={{ ...btnBase, textAlign: "left", background: C.panelHi, color: C.chalk, padding: "12px 14px", border: `1.5px solid ${C.line}`, display: "flex", alignItems: "center", gap: 10 }}>
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 15, fontWeight: 700 }}>{ex.name}<NameQ id={id} /></div>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: C.dim, marginTop: 4 }}><MuscleIcons id={id} size={20} />{l ? <span>{T("lastShort", { v: l.res.map(r => fmtRes(r, "")).join("/") }).replace(/^[\s.·,]+/, "")}</span> : null}</div>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: C.dim, marginTop: 4 }}><MuscleIcons id={id} size={20} />{l ? <span>{T("lastShort", { v: l.res.map(r => fmtRes(r, "")).join("/") }).replace(/^[\s.·,]+/, "")}</span> : null}</div>
               </div>
               <DiffChip id={id} pad="2px 8px" />
               {ex.tag && <span style={{ fontSize: 11, fontWeight: 700, color: C.sky, border: `1.5px solid ${C.sky}55`, borderRadius: 99, padding: "2px 8px", whiteSpace: "nowrap" }}>{T("tag_" + ex.tag)}</span>}
@@ -9971,7 +10214,7 @@ function LevelBar({ id, kg, reps, from }) {
   const col = st === "up" ? C.mint : st === "low" ? "#ffa94d" : C.signal;
   return (
     <div data-level-bar data-level={st} style={{ marginTop: 12 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: C.dim, fontWeight: 700, marginBottom: 5 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: C.dim, fontWeight: 700, marginBottom: 5 }}>
         <span>{T("lvlKg", { kg: fmtKg(kg) })}{typeof from === "number" && from > 0 && reps > from && <span data-level-gain className="pop" style={{ display: "inline-block", marginLeft: 8, color: C.mint, fontWeight: 900 }}>+{reps - from}</span>}</span><span>{T("lvlRange", { a: lo, b: hi })}</span>
       </div>
       <div style={{ position: "relative", height: 10, borderRadius: 99, ...SUNK(), overflow: "hidden" }}>
@@ -10153,7 +10396,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
         return (
           <div data-goal data-goal-kg style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, background: hit ? `${C.mint}1f` : LOOK === "liquid" ? "rgba(255,255,255,.07)" : C.panel, border: `1.5px solid ${hit ? C.mint : C.signal}66`, borderRadius: 14, padding: "10px 12px" }}>
             {up ? <span style={{ width: 30, height: 30, borderRadius: 99, background: C.mint, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ico n="trophy" size={17} /></span>
-              : <span className={hit ? "pop" : ""} key={hit ? "hit" : "aim"} style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 20, lineHeight: 1, color: hit ? C.mint : C.signal, border: `2px solid ${hit ? C.mint : C.signal}`, borderRadius: 10, padding: "4px 8px", flexShrink: 0 }}>{hit ? "✓" : "+1"}</span>}
+              : <span className={hit ? "pop" : ""} key={hit ? "hit" : "aim"} style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 18, lineHeight: 1, color: hit ? C.mint : C.signal, border: `2px solid ${hit ? C.mint : C.signal}`, borderRadius: 10, padding: "4px 8px", flexShrink: 0 }}>{hit ? "✓" : "+1"}</span>}
             <div style={{ fontSize: 13, color: C.chalk, lineHeight: 1.4 }}>{hit ? T("goalHit", { v: fmtSet(item.id, reps, kg, "") }) : up ? T("goalKgNew", { v, kg: fmtKg(heavierKg(item.id, pk) === kg ? kg : kg), a: (repRange(item.id) || [8])[0], b: (repRange(item.id) || [8, 12])[1] }) : T(LIB[item.id].k === "a" ? "goalHelp" : "goalKg", { v, g })}</div>
           </div>
         );
@@ -10164,7 +10407,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
         const unit = ex.type === "time" || carry ? " s" : unitStr(ex.unit);
         return (
           <div data-goal style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, background: hit ? `${C.mint}1f` : LOOK === "liquid" ? "rgba(255,255,255,.07)" : C.panel, border: `1.5px solid ${hit ? C.mint : C.signal}66`, borderRadius: 14, padding: "10px 12px" }}>
-            <span className={hit ? "pop" : ""} key={hit ? "hit" : "aim"} style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 20, lineHeight: 1, color: hit ? C.mint : C.signal, border: `2px solid ${hit ? C.mint : C.signal}`, borderRadius: 10, padding: "4px 8px", flexShrink: 0 }}>{hit ? "✓" : ex.type === "time" ? "↑" : "+1"}</span>
+            <span className={hit ? "pop" : ""} key={hit ? "hit" : "aim"} style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 18, lineHeight: 1, color: hit ? C.mint : C.signal, border: `2px solid ${hit ? C.mint : C.signal}`, borderRadius: 10, padding: "4px 8px", flexShrink: 0 }}>{hit ? "✓" : ex.type === "time" ? "↑" : "+1"}</span>
             <div style={{ fontSize: 13, color: C.chalk, lineHeight: 1.4 }}>
               {goal === null ? T(ex.type === "time" || carry ? "goalMax" : "goalTop", { v: `${prevVal}${unit}` }) : hit ? T("goalHit", { v: `${goal}${unit}` }) : T("goalLine", { v: `${prevVal}${unit}`, g: `${goal}${unit}` })}
             </div>
@@ -10172,9 +10415,9 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
         );
       })()}
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
-        {W_RANK[item.id] && !bodyKg() && <span data-rank-needs-weight style={{ fontSize: 12, color: C.dim }}>{T("rankNeedsWeight")}</span>}
-        {rankAt(item.id) && (() => { const n = rankNext(item.id, best); return n ? <span style={{ fontSize: 12, color: C.dim, display: "inline-flex", alignItems: "center", gap: 4 }}><RankIcon r={RANKS.indexOf(n.rank)} size={14} />{T("rankFrom", { rank: n.rank.name, v: rankVal(item.id, n.at) })}</span> : <span style={{ fontSize: 12, color: C.dim }}>{T("topRank")}</span>; })()}
-        {item.slot !== item.id && EX[item.slot] && <span style={{ fontSize: 12, color: C.sky }}>{T("replacing", { name: EX[item.slot].name })}</span>}
+        {W_RANK[item.id] && !bodyKg() && <span data-rank-needs-weight style={{ fontSize: 13, color: C.dim }}>{T("rankNeedsWeight")}</span>}
+        {rankAt(item.id) && (() => { const n = rankNext(item.id, best); return n ? <span style={{ fontSize: 13, color: C.dim, display: "inline-flex", alignItems: "center", gap: 4 }}><RankIcon r={RANKS.indexOf(n.rank)} size={14} />{T("rankFrom", { rank: n.rank.name, v: rankVal(item.id, n.at) })}</span> : <span style={{ fontSize: 13, color: C.dim }}>{T("topRank")}</span>; })()}
+        {item.slot !== item.id && EX[item.slot] && <span style={{ fontSize: 13, color: C.sky }}>{T("replacing", { name: EX[item.slot].name })}</span>}
       </div>
       {lvl && item.r === 0 && (
         <div style={{ marginTop: 12, border: `1.5px solid ${C.signal}`, borderRadius: 14, padding: "10px 14px", fontSize: 13, color: C.chalk, lineHeight: 1.5 }}>
@@ -10209,17 +10452,17 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
                   onKeyDown={e => { if (e.key === "Enter") e.target.blur(); }}
                   style={{ width: 150, fontFamily: DISPLAY, fontSize: 104, fontWeight: 900, lineHeight: 1, textAlign: "center", color: C.chalk, background: C.panel, border: `2px solid ${C.signal}`, borderRadius: 18, padding: "4px 0", outline: "none", MozAppearance: "textfield" }} />
               ) : (
-                <button data-reps onClick={() => { sfxTap(); setTyping(true); }} aria-label={`${reps}. ${T("typeReps")}`} key={reps} className="bump" style={{ ...btnBase, background: "transparent", padding: 0, fontFamily: DISPLAY, fontSize: 132, fontWeight: 900, lineHeight: 0.85, color: best !== null && (wt ? setScore(item.id, reps, kg) > best : reps > best) ? C.signal : C.chalk, borderBottom: `2px dashed ${C.line}` }}>{reps}</button>
+                <button data-reps onClick={() => { sfxTap(); setTyping(true); }} aria-label={`${reps}. ${T("typeReps")}`} style={{ ...btnBase, background: "transparent", padding: 0, fontFamily: DISPLAY, fontSize: 132, fontWeight: 900, lineHeight: 0.85, color: best !== null && (wt ? setScore(item.id, reps, kg) > best : reps > best) ? C.signal : C.chalk, borderBottom: `2px dashed ${C.line}` }}><RollNum n={reps} fmt={String} /></button>
               )}
             </div>
             <button className={LOOK === "liquid" ? "" : "b3d"} onClick={() => { const n = reps + 1; if (!wt && best !== null && n === best + 1) sfxRecord(); else sfxTap(); setReps(n); }} aria-label={T("more")} style={stepBtn()}>+</button>
           </div>
           <div style={{ textAlign: "center" }}>
               <div style={{ fontSize: 13, color: C.dim, marginTop: 4 }}>{T("reps")}{ex.unit ? ` ${perUnit(ex.unit)}` : ""}</div>
-            <div style={{ height: 22, marginTop: 4, fontSize: 14, fontWeight: 800, color: C.signal }}>{wt ? (best !== null && setScore(item.id, reps, kg) > best ? <span className="pop" style={{ display: "inline-block" }}>{emo(T("pr"))}</span> : null) : best !== null && reps > best ? <span className="pop" style={{ display: "inline-block" }}>{rankIdx(item.id, reps) > rankIdx(item.id, best) ? `${T("newRank", { rank: RANKS[rankIdx(item.id, reps)].name })}` : emo(T("pr"))}</span> : ""}</div>
+            <div style={{ height: 22, marginTop: 4, fontSize: 15, fontWeight: 800, color: C.signal }}>{wt ? (best !== null && setScore(item.id, reps, kg) > best ? <span className="pop" style={{ display: "inline-block" }}>{emo(T("pr"))}</span> : null) : best !== null && reps > best ? <span className="pop" style={{ display: "inline-block" }}>{rankIdx(item.id, reps) > rankIdx(item.id, best) ? `${T("newRank", { rank: RANKS[rankIdx(item.id, reps)].name })}` : emo(T("pr"))}</span> : ""}</div>
           </div>
           {/* 1.8.2: the how-to-count line only for the first workouts (then it's known) */}
-          {history.length < 3 && <div data-count-hint style={{ fontSize: 12, color: C.dim, textAlign: "center", marginTop: 10 }}>{T(prevVal !== null ? "countHint" : "countHint0")}</div>}
+          {history.length < 3 && <div data-count-hint style={{ fontSize: 13, color: C.dim, textAlign: "center", marginTop: 10 }}>{T(prevVal !== null ? "countHint" : "countHint0")}</div>}
           {split && side === "L" && rightReps !== null && rightReps !== reps && (
             <div data-side-diff style={{ marginTop: 14, border: `1.5px solid ${C.sky}88`, background: `${C.sky}14`, borderRadius: 14, padding: "10px 14px", fontSize: 13, lineHeight: 1.5, color: C.chalk }}>
               <b style={{ color: C.sky }}>{T("sideDiffTitle")}</b> {T("sideDiff", { a: sideName("R"), r: rightReps, b: sideName("L"), l: reps, v: Math.min(rightReps, reps) })}
@@ -10263,8 +10506,8 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
           {ph === "prep" && (
             <div style={{ marginTop: 22, textAlign: "center" }}>
               <Ring value={left} total={5} size={230} color={C.signal}>
-                <div style={{ fontFamily: DISPLAY, fontSize: 110, fontWeight: 900, lineHeight: 0.85, color: C.signal }}>{left}</div>
-                <div style={{ fontSize: 14, color: C.dim, marginTop: 4 }}>{T("getReady")}</div>
+                <div style={{ fontFamily: DISPLAY, fontSize: 110, fontWeight: 900, lineHeight: 0.85, color: C.signal }}><TabNum v={left} /></div>
+                <div style={{ fontSize: 15, color: C.dim, marginTop: 4 }}>{T("getReady")}</div>
               </Ring>
               <button onClick={stopHold} style={{ ...ghostBtn, marginTop: 18 }}>{T("cancel")}</button>
             </div>
@@ -10272,8 +10515,8 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
           {ph === "hold" && (
             <div style={{ marginTop: 22, textAlign: "center" }}>
               <Ring value={upFrom ? (upSecs % 60 || (upSecs ? 60 : 0)) : left} total={upFrom ? 60 : dur} size={230} color={upFrom ? C.signal : C.chalk}>
-                <div data-hold-up={upFrom ? upSecs : undefined} style={{ fontFamily: DISPLAY, fontSize: upFrom && upSecs >= 60 ? 84 : 110, fontWeight: 900, lineHeight: 0.85, color: C.chalk, fontVariantNumeric: "tabular-nums" }}>{upFrom ? (upSecs >= 60 ? `${Math.floor(upSecs / 60)}:${String(upSecs % 60).padStart(2, "0")}` : upSecs) : left}</div>
-                <div style={{ fontSize: 14, color: C.dim, marginTop: 4 }}>{T("hold")}</div>
+                <div data-hold-up={upFrom ? upSecs : undefined} style={{ fontFamily: DISPLAY, fontSize: upFrom && upSecs >= 60 ? 84 : 110, fontWeight: 900, lineHeight: 0.85, color: C.chalk, fontVariantNumeric: "tabular-nums" }}><TabNum v={upFrom ? (upSecs >= 60 ? `${Math.floor(upSecs / 60)}:${String(upSecs % 60).padStart(2, "0")}` : upSecs) : left} /></div>
+                <div style={{ fontSize: 15, color: C.dim, marginTop: 4 }}>{T("hold")}</div>
               </Ring>
               <button onClick={stopHold} style={{ ...ghostBtn, marginTop: 18 }}>{T("giveUp")}</button>
             </div>
@@ -10291,7 +10534,7 @@ function Elapsed({ since }) {
   useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(iv); }, []);
   const secs = Math.max(0, Math.round((now - since) / 1000));
   if (secs >= 4 * 3600) return null;
-  return <span data-elapsed aria-label={T("elapsedAria")} style={{ display: "block", fontSize: 12, fontWeight: 600, color: C.dim, marginTop: 2, fontVariantNumeric: "tabular-nums" }}><IcoI n="timer" /> {fmtDur(secs)}</span>;
+  return <span data-elapsed aria-label={T("elapsedAria")} style={{ display: "block", fontSize: 13, fontWeight: 600, color: C.dim, marginTop: 2, fontVariantNumeric: "tabular-nums" }}><IcoI n="timer" /> {fmtDur(secs)}</span>;
 }
 
 // Tempo guide (Michael, Oct 9): one rep as phases [shape, seconds, word]. Shape: "down" = the circle shrinks,
@@ -10350,7 +10593,7 @@ function TempoGuide({ seq }) {
       <div style={{ minWidth: 0 }}>
         <div style={{ fontFamily: DISPLAY, fontSize: 34, fontWeight: 900, lineHeight: 1, color: shape === "hold" ? C.signal : C.sky }}>{T("tp_" + word)}</div>
         <div data-tempo-left style={{ fontFamily: DISPLAY, fontSize: 54, fontWeight: 900, lineHeight: 1, color: C.chalk, marginTop: 4, fontVariantNumeric: "tabular-nums" }}>{left}</div>
-        <div style={{ fontSize: 12, color: C.dim, marginTop: 4 }}>{T("tempoRep", { n: rep + 1, s: total })}</div>
+        <div style={{ fontSize: 13, color: C.dim, marginTop: 4 }}>{T("tempoRep", { n: rep + 1, s: total })}</div>
       </div>
     </div>
   );
@@ -10371,10 +10614,10 @@ function RestPermCard({ perm, onPerm }) {
   return (
     <div data-rest-perm style={{ ...card, marginTop: 14, padding: "12px 14px", display: "flex", gap: 11, alignItems: "center", textAlign: "left", borderColor: `${C.sky}66` }}>
       <Ico n="timer" size={24} color={C.sky} style={{ flexShrink: 0 }} />
-      <div style={{ flex: 1, minWidth: 0, fontSize: 14, color: C.chalk, lineHeight: 1.45 }}>{T("restPermD")}</div>
+      <div style={{ flex: 1, minWidth: 0, fontSize: 15, color: C.chalk, lineHeight: 1.45 }}>{T("restPermD")}</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 6, flexShrink: 0 }}>
         <button data-rest-perm-yes onClick={() => { sfxTap(); restPermission(true).then(v => { done(v); onPerm(v); }); }} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "8px 12px", fontSize: 13 }}>{T("restPermYes")}</button>
-        <button data-rest-perm-no onClick={() => { sfxTap(); done("no"); }} style={{ ...btnBase, background: "transparent", color: C.dim, padding: "4px 6px", fontSize: 12 }}>{T("restPermNo")}</button>
+        <button data-rest-perm-no onClick={() => { sfxTap(); done("no"); }} style={{ ...btnBase, background: "transparent", color: C.dim, padding: "4px 6px", fontSize: 13 }}>{T("restPermNo")}</button>
       </div>
     </div>
   );
@@ -10408,10 +10651,10 @@ function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm }) {
       {askLong && <ConfirmBox icon="timer" title={T("restLongQ", { t: mmss(realSecs()) })} text={T("restLongD")} yes={T("restLongYes")} no={T("restLongNo")} onDismiss={() => setAskLong(false)} yesData={{ "data-rest-long-yes": true }} onYes={() => { setAskLong(false); onEnd(realSecs(), true); }} onNo={() => { setAskLong(false); onEnd(realSecs(), false); }} />}
       {rest.pr && <Confetti count={55} />}
       <div className="pop" style={{ fontFamily: DISPLAY, fontSize: 34, fontWeight: 900, lineHeight: 1, color: rest.pr ? C.signal : C.chalk }}>{emo(rest.cheer || T("cheerDefault"))}</div>
-      <div style={{ fontSize: 14, color: C.sky, fontWeight: 700, marginTop: 6 }}>{newRound ? T("roundDone", { r: nextItem.r + 1, n: rounds }) : T("rest")}</div>
+      <div style={{ fontSize: 15, color: C.sky, fontWeight: 700, marginTop: 6 }}>{newRound ? T("roundDone", { r: nextItem.r + 1, n: rounds }) : T("rest")}</div>
       <div data-rest-timer data-rest-left={left} style={{ marginTop: 14 }}>
         <Ring value={Math.max(0, left)} total={rest.total} size={size} color={left > 0 ? C.sky : C.signal}>
-          <div className={left <= 3 && left > 0 ? "pulse" : ""} data-rest-over={over || undefined} style={{ fontFamily: DISPLAY, fontSize: Math.round((left > 0 ? (left >= 100 ? 96 : 124) : 84) * size / 250), fontWeight: 900, lineHeight: 0.85, color: left <= 3 ? C.signal : C.chalk, fontVariantNumeric: "tabular-nums" }}>{left > 0 ? left : `−${mmss(over)}`}</div>
+          <div className={left <= 3 && left > 0 ? "pulse" : ""} data-rest-over={over || undefined} style={{ fontFamily: DISPLAY, fontSize: Math.round((left > 0 ? (left >= 100 ? 96 : 124) : 84) * size / 250), fontWeight: 900, lineHeight: 0.85, color: left <= 3 ? C.signal : C.chalk, fontVariantNumeric: "tabular-nums" }}><TabNum v={left > 0 ? left : `−${mmss(over)}`} /></div>
           {left <= 0 && <div style={{ fontSize: 13, color: C.dim, marginTop: 6 }}>{T("restOver")}</div>}
         </Ring>
       </div>
@@ -10419,26 +10662,26 @@ function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm }) {
       {FIGS[nextItem.id] && <button type="button" data-rest-fig onClick={() => { sfxTap(); if (openHowToGlobal) openHowToGlobal(nextItem.id); }} aria-label={`${T("howTo")}: ${ex.name}`} style={{ ...btnBase, ...figBox(), width: 92, padding: "6px 4px 4px", borderRadius: 14, flexShrink: 0 }}><MovingFigure id={nextItem.id} /></button>}
       <div style={{ minWidth: 0, textAlign: FIGS[nextItem.id] ? "left" : "center" }}>
       <div style={{ fontSize: 13, color: C.dim }}>{T("next")}</div>
-      <div data-rest-next style={{ fontFamily: DISPLAY, fontSize: fitFont(ex.name, FIGS[nextItem.id] ? 30 : 36, FIGS[nextItem.id] ? 12 : 10), fontWeight: 800, color: C.chalk, lineHeight: 1.05 }}>{ex.name}<NameQ id={nextItem.id} style={{ width: 17, height: 17, fontSize: 10, verticalAlign: "0.25em" }} /></div>
+      <div data-rest-next style={{ fontFamily: DISPLAY, fontSize: fitFont(ex.name, FIGS[nextItem.id] ? 30 : 36, FIGS[nextItem.id] ? 12 : 10), fontWeight: 800, color: C.chalk, lineHeight: 1.05 }}>{ex.name}<NameQ id={nextItem.id} style={{ width: 17, height: 17, fontSize: 11, verticalAlign: "0.25em" }} /></div>
       {nextItem.n && <div style={{ fontSize: 13, color: C.dim, marginTop: 4 }}>{T("setN", { r: nextItem.r + 1, n: nextItem.n })}</div>}
       </div></div>
       <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
-        {[15, 30, 60].map(n => <button key={n} data-rest-add={n} onClick={() => { sfxTap(); if (left <= 0) beeped.current = false; onAdd(n); }} style={{ ...ghostBtn, flex: 1, padding: "14px 4px", fontSize: 14 }}>+{n} s</button>)}
+        {[15, 30, 60].map(n => <button key={n} data-rest-add={n} onClick={() => { sfxTap(); if (left <= 0) beeped.current = false; onAdd(n); }} style={{ ...ghostBtn, flex: 1, padding: "14px 4px", fontSize: 15 }}>+{n} s</button>)}
       </div>
       <button data-rest-ready onClick={ready} className="b3d" style={{ ...bigBtn(left <= 0 ? C.signal : C.panelHi, left <= 0 ? C.signalInk : C.chalk), marginTop: 10, padding: 16, fontSize: 16 }}>{T("ready")}</button>
       {rest.lvl && <div data-rest-level style={{ ...card, marginTop: 16, padding: "12px 14px 10px", textAlign: "left" }}>
-        <div style={{ fontSize: 12, color: C.dim, fontWeight: 700 }}>{EX[rest.lvl.id].name}</div>
+        <div style={{ fontSize: 13, color: C.dim, fontWeight: 700 }}>{EX[rest.lvl.id].name}</div>
         <LevelBar id={rest.lvl.id} kg={rest.lvl.kg} reps={rest.lvl.to} from={rest.lvl.from} />
       </div>}
       {onPerm && <RestPermCard perm={perm} onPerm={onPerm} />}
       {(rest.tip || rest.moti) && (
         <div style={{ marginTop: 16, background: C.panel, border: `1px solid ${C.line}`, borderRadius: 16, padding: "12px 14px", textAlign: "left" }}>
-          {rest.tip && <div style={{ fontSize: 14, color: C.sky, fontWeight: 600, lineHeight: 1.45, display: "flex", gap: 7, alignItems: "flex-start" }}><Ico n="bulb" size={18} style={{ marginTop: 2 }} /><span>{rest.tip}</span></div>}
+          {rest.tip && <div style={{ fontSize: 15, color: C.sky, fontWeight: 600, lineHeight: 1.45, display: "flex", gap: 7, alignItems: "flex-start" }}><Ico n="bulb" size={18} style={{ marginTop: 2 }} /><span>{rest.tip}</span></div>}
           {rest.moti && <div style={{ fontSize: 16, color: C.chalk, fontWeight: 800, marginTop: 6 }}>{emo(rest.moti)}</div>}
         </div>
       )}
       <div data-rest-line style={{ fontSize: 13, color: C.dim, marginTop: 14, lineHeight: 1.45 }}>{T("restLine")}</div>
-      {!restSupported() && <div data-rest-web style={{ fontSize: 12, color: C.dim, marginTop: 4, lineHeight: 1.45 }}>{T(isNative ? "restOldApk" : "restWebOnly")}</div>}
+      {!restSupported() && <div data-rest-web style={{ fontSize: 13, color: C.dim, marginTop: 4, lineHeight: 1.45 }}>{T(isNative ? "restOldApk" : "restWebOnly")}</div>}
     </div>
   );
 }
@@ -10460,7 +10703,7 @@ function CoolRow({ def, done, on, onGo }) {
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: C.dim, fontWeight: 600, marginTop: 3 }}>{done ? T("coolDone") : `${def.dur} s`}<Chevron open={open} size={11} /></span>
           </span>
         </button>
-        {done ? <span className="pop" style={{ color: C.mint, fontSize: 22, fontWeight: 900, padding: "0 11px" }}>✓</span>
+        {done ? <span className="pop" style={{ color: C.mint, fontSize: 24, fontWeight: 900, padding: "0 11px" }}>✓</span>
           : <button data-cool-one onClick={onGo} aria-label={`${T("start")}: ${def.name}`} style={{ ...btnBase, width: 42, height: 42, borderRadius: 99, padding: 0, flexShrink: 0, background: SOFT(), color: C.sky, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="play" size={18} /></button>}
       </div>
       <Expand open={open}>
@@ -10501,23 +10744,23 @@ function Cool({ onFinish }) {
   return (
     <div>
       <div style={{ fontFamily: DISPLAY, fontSize: /[\u3040-\u30ff]/.test(T("coolTitle")) ? fitFont(T("coolTitle"), 48, 6) : 48, fontWeight: 900, lineHeight: 0.95, color: C.chalk }}>{T("coolTitle")}</div>
-      <div style={{ fontSize: 14, color: C.dim, marginTop: 10, lineHeight: 1.55 }}>
+      <div style={{ fontSize: 15, color: C.dim, marginTop: 10, lineHeight: 1.55 }}>
         {T("coolShort")}<InfoQ id="cooldown" title={T("miniCool")} text={T("coolIntro")} />
       </div>
       {run ? (
         <div ref={boxRef} data-cool-run={cur.id} data-ph={run.ph} data-paused={run.endAt ? 0 : 1} style={{ ...card, ...tileR(), marginTop: 16, padding: "14px 16px 16px", textAlign: "center", borderColor: prep ? `${C.signal}88` : `${C.sky}88`, scrollMarginTop: 16 }}>
           <div key={cur.id} className="pop" style={{ width: "62%", maxWidth: 230, margin: "0 auto" }}><MovingFigure id={cur.fig} /></div>
-          <div style={{ fontFamily: DISPLAY, fontSize: 30, fontWeight: 900, lineHeight: 1.05, marginTop: 8 }}>{cur.name}</div>
+          <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, lineHeight: 1.05, marginTop: 8 }}>{cur.name}</div>
           <div style={{ fontSize: 13, color: `${C.chalk}d9`, lineHeight: 1.5, margin: "6px 0 12px" }}>{cur.how}</div>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 20 }}>
             <button data-cool-pause onClick={pause} aria-label={run.endAt ? T("tp_pause") : T("start")} style={round}>{run.endAt ? <span aria-hidden="true" style={{ display: "flex", gap: 5 }}>{[0, 1].map(k => <span key={k} style={{ width: 5, height: 18, borderRadius: 2, background: C.chalk }} />)}</span> : <Ico n="play" size={22} />}</button>
             <Ring value={secs} total={prep ? COOL_PREP : cur.dur} size={124} color={prep ? C.signal : C.sky}>
-              <div data-cool-left style={{ fontFamily: DISPLAY, fontSize: 58, fontWeight: 900, lineHeight: 0.9, color: prep ? C.signal : C.chalk, fontVariantNumeric: "tabular-nums" }}>{secs}</div>
+              <div data-cool-left style={{ fontFamily: DISPLAY, fontSize: 58, fontWeight: 900, lineHeight: 0.9, color: prep ? C.signal : C.chalk, fontVariantNumeric: "tabular-nums" }}><TabNum v={secs} /></div>
             </Ring>
             <button data-cool-next onClick={() => { sfxTap(); finishOne(run.ph === "hold"); }} aria-label={T("newsNext")} style={round}><Arrow size="1.9em" /></button>
           </div>
-          <div aria-live="polite" style={{ fontSize: 14, fontWeight: 700, color: prep ? C.signal : C.sky, marginTop: 10 }}>{T(prep ? "coolPrep" : "coolHold", { n: secs })}</div>
-          {nx >= 0 && <div style={{ fontSize: 12, color: C.dim, marginTop: 4 }}>{T("next")}: {COOL[nx].name}</div>}
+          <div aria-live="polite" style={{ fontSize: 15, fontWeight: 700, color: prep ? C.signal : C.sky, marginTop: 10 }}>{T(prep ? "coolPrep" : "coolHold", { n: secs })}</div>
+          {nx >= 0 && <div style={{ fontSize: 13, color: C.dim, marginTop: 4 }}>{T("next")}: {COOL[nx].name}</div>}
         </div>
       ) : !all && (
         <button data-cool-go onClick={() => go(done.indexOf(false))} className="b3d" style={{ ...bigBtn(C.sky, C.ink), marginTop: 16, display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}><Ico n="play" size={18} />{T("start")}</button>
@@ -10632,13 +10875,17 @@ const CARD_SK = {
   c_neon: { bg: "radial-gradient(120% 90% at 50% 0%, #1b1430, #07070d)", fg: "#f4f2ff", edge: "neon", dark: 1 },
   c_holo: { bg: "linear-gradient(120deg, #ffd6f3, #c9f0ff, #d9ffd0, #fff1c2, #ffd6f3)", fg: "#2a2a35", edge: "rgba(120,90,200,.35)", shine: 1, holo: 1 },
   c_obsidian: { bg: "linear-gradient(160deg, #3a2030, #0e080c 70%)", fg: "#ffb3c8", edge: "rgba(255,92,138,.55)", dark: 1, shine: 1, glow: "#ff5c8a" },
+  // 1.10.2: six more
+  c_paper: { bg: "linear-gradient(160deg, #eedcbc, #cfb489)", fg: "#3a2a14", edge: "rgba(90,60,20,.32)" },
+  c_ocean: { bg: "linear-gradient(160deg, #2a7fc4, #0b2f5c)", fg: "#e3f3ff", edge: "rgba(255,255,255,.2)", dark: 1 },
+  c_sakura: { bg: "radial-gradient(8px 8px at 78% 18%, #ff8fb8aa, transparent), radial-gradient(6px 6px at 22% 84%, #ff8fb888, transparent), linear-gradient(160deg, #fff3f7, #ffc8dc)", fg: "#5a1a33", edge: "rgba(190,60,110,.32)" },
+  c_retro: { bg: "repeating-linear-gradient(135deg, #2b1055 0 6px, #3a1670 6px 12px)", fg: "#ffe066", edge: "#ff3d9a", dark: 1 },
+  c_emerald: { bg: "linear-gradient(160deg, #13704d, #06281c 70%)", fg: "#b6ffd9", edge: "rgba(60,220,150,.55)", dark: 1, shine: 1, glow: "#3ddc97" },
+  c_galaxy: { bg: "radial-gradient(1.2px 1.2px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 72% 58%, #fff, transparent), radial-gradient(1.5px 1.5px at 42% 82%, #fff, transparent), radial-gradient(1px 1px at 84% 16%, #fff, transparent), radial-gradient(80% 60% at 30% 20%, #6a3bd1aa, transparent), linear-gradient(160deg, #1a0b3a, #05020f)", fg: "#e6dcff", edge: "rgba(170,130,255,.55)", dark: 1, shine: 1, glow: "#9b6bff" },
 };
 Object.assign(CARD_SK, { // 1.11.0: five more
   c_wood: { bg: "repeating-linear-gradient(92deg, rgba(120,72,28,.16) 0 2px, transparent 2px 7px, rgba(120,72,28,.1) 7px 8px, transparent 8px 13px), linear-gradient(160deg, #f2d9ae, #d9b27a)", fg: "#3d2710", edge: "#a87842" },
-  c_sakura: { bg: "radial-gradient(circle at 84% 14%, #ff9dc0 0 7%, transparent 8%), radial-gradient(circle at 16% 86%, #ff9dc0 0 7%, transparent 8%), radial-gradient(circle at 90% 74%, #ffc4da 0 5%, transparent 6%), linear-gradient(160deg, #fff6fa, #ffdbe8)", fg: "#4a2233", edge: "rgba(220,80,130,.4)" },
-  c_ocean: { bg: "radial-gradient(90% 40% at 30% 108%, #0b3a7a, transparent 70%), radial-gradient(80% 34% at 90% 100%, #1565b8, transparent 72%), linear-gradient(180deg, #e4f7ff, #8fd3f7 60%, #4fa6e0)", fg: "#0c2947", edge: "#2f7fc0" },
   c_lava: { bg: "radial-gradient(70% 30% at 50% 104%, #ff6a2f, transparent 75%), linear-gradient(118deg, transparent 46%, #ff5a1f88 48%, transparent 51%), linear-gradient(58deg, transparent 62%, #ff5a1f77 64%, transparent 66%), linear-gradient(180deg, #2a1310, #160907)", fg: "#ffe2cf", edge: "#ff6a2f", dark: 1, glow: "#ff6a2f" },
-  c_galaxy: { bg: "radial-gradient(circle at 22% 18%, #fff 0 1.500%, transparent 2.500%), radial-gradient(circle at 78% 30%, #fff 0 1.200%, transparent 2.200%), radial-gradient(circle at 64% 82%, #fff 0 1.500%, transparent 2.500%), radial-gradient(circle at 30% 66%, #cfe0ff 0 1%, transparent 2%), radial-gradient(70% 45% at 70% 25%, #7c4dffaa, transparent 70%), radial-gradient(70% 45% at 25% 80%, #ff5fa899, transparent 70%), #0b0722", fg: "#f1ecff", edge: "#8f6bff", dark: 1, shine: 1, glow: "#8f6bff" },
 });
 // lbg: the colours used in Light (bright gold does not survive the page's inversion twice; these come out as gold)
 const skinOf = sk => { const S = CARD_SK[sk === undefined ? CARD_SKIN : sk] || null; return S && LIGHT && S.lbg ? { ...S, bg: S.lbg } : S; };
@@ -10662,7 +10909,10 @@ function PlayCard({ c, sel, onClick, w = 64, bests, dead, pop, i = 0, deal, out,
           : <SuitIcon s={s} size={Math.round(w * 0.42)} />}
       </span>
       {gear && GEAR_LOOK[gear] && <><span aria-hidden="true" style={{ position: "absolute", inset: 0, borderRadius: Math.round(w * 0.11), boxShadow: `inset 0 0 0 ${w > 45 ? 3 : 2}px ${GEAR_LOOK[gear][1]}` }} /><span style={{ position: "absolute", left: Math.round(w * 0.07), bottom: Math.round(w * 0.07) }}><GearMark g={gear} size={Math.max(12, Math.round(w * 0.3))} /></span></>}
-      {S && S.shine && !dead && <span aria-hidden="true" className={"cdShine" + (S.holo ? " cdHolo" : "")} />}
+      {/* 1.10.2 (Michael: "Obsidian cards lag the game"): the shine had mix-blend-mode: soft-light, which re-blended every
+          card with the moving background behind the table each frame; now a plain see-through sweep (weaker on dark cards),
+          and none on the small cards in breakdowns */}
+      {S && S.shine && !dead && !still && w >= 40 && <span aria-hidden="true" className={"cdShine" + (S.holo ? " cdHolo" : "")} style={{ "--sh": S.dark ? 0.13 : 0.3, "--sd": `${(i % 8) * 0.12}s` }} />}
       {dead && <span aria-hidden="true" style={{ position: "absolute", inset: 0, background: "repeating-linear-gradient(45deg, rgba(0,0,0,.18) 0 4px, transparent 4px 9px)" }} />}
     </Tag>
   );
@@ -10703,11 +10953,11 @@ function ScoreWhy({ g, cards, bests, onClose }) {
                 : r.k === "j" ? <span aria-hidden="true" style={{ display: "flex" }}><JkIco id={r.j} size={22} /></span>
                 : r.k === "p" ? <span aria-hidden="true" style={{ display: "flex" }}><Ico n={PERK_ICON[r.p]} size={22} color={C.signal} /></span>
                 : r.k === "v" ? <span aria-hidden="true" style={{ display: "flex" }}><Ico n={VOUCHER_ICON[r.v] || "ticket"} size={22} color="#ffb02e" /></span>
-                : <span aria-hidden="true" style={{ fontSize: 22 }}>🂠</span>}
+                : <span aria-hidden="true" style={{ fontSize: 24 }}>🂠</span>}
             </span>
             <span style={{ flex: 1, minWidth: 0 }}>
               <span style={{ display: "block", fontWeight: 800, fontSize: 15 }}>{r.name}</span>
-              <span style={{ display: "block", fontSize: 12, color: C.dim, lineHeight: 1.35 }}>{r.d}</span>
+              <span style={{ display: "block", fontSize: 13, color: C.dim, lineHeight: 1.35 }}>{r.d}</span>
             </span>
             <span style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 16, color: r.k === "dead" ? C.dim : C.chalk, textAlign: "right", maxWidth: "42%" }}>{r.plus}</span>
           </div>
@@ -10715,8 +10965,8 @@ function ScoreWhy({ g, cards, bests, onClose }) {
         {out.length > 0 && (
           <div data-why-out style={{ padding: "8px 10px", borderRadius: 12, border: `1px dashed ${C.line}` }}>
             <div style={{ display: "flex", gap: 5, flexWrap: "wrap", marginBottom: 6 }}>{out.map(c => <PlayCard key={c} c={c} w={30} still out bests={bests} />)}</div>
-            <div style={{ fontWeight: 800, fontSize: 14 }}>{T("gmWhyOut")}</div>
-            <div style={{ fontSize: 12, color: C.dim, lineHeight: 1.4 }}>{T("gmWhyOutD", { hand: handName(sc.hand) })}</div>
+            <div style={{ fontWeight: 800, fontSize: 15 }}>{T("gmWhyOut")}</div>
+            <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.4 }}>{T("gmWhyOutD", { hand: handName(sc.hand) })}</div>
           </div>
         )}
         <div data-why-total style={{ marginTop: 6, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, flexWrap: "wrap" }}>
@@ -10753,7 +11003,7 @@ function JokerCard({ id, w = 62, onClick, glow, sellP, still, pop, dim }) {
           <span lang={LANG} style={{ fontSize: jkFs(id, w), fontWeight: 800, lineHeight: 1.08, textAlign: "center", hyphens: "auto", WebkitHyphens: "auto", overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", color: C.chalk }}>{jName(id)}</span>
         </span>}
       </span>
-      {sellP ? <span aria-hidden="true" style={{ position: "absolute", right: 3, top: 3, padding: "1px 6px", borderRadius: 99, background: "rgba(0,0,0,.55)", color: C.signal, fontSize: 10, fontWeight: 900, lineHeight: 1.5 }}>+<KSign />{sellP}</span> : null}
+      {sellP ? <span aria-hidden="true" style={{ position: "absolute", right: 3, top: 3, padding: "1px 6px", borderRadius: 99, background: "rgba(0,0,0,.55)", color: C.signal, fontSize: 11, fontWeight: 900, lineHeight: 1.5 }}>+<KSign />{sellP}</span> : null}
     </Tag>
   );
 }
@@ -10769,7 +11019,7 @@ function JokerRow({ g, w = 60, onTap, hit, hitTxt: ht, hitCol, hitK, sell, label
       </div>}
       <div data-gm-jokers style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 4, paddingTop: 2, scrollbarWidth: "none" }}>
         {g.jokers.map((j, k) => <span key={j.id + k} style={{ position: "relative", flexShrink: 0 }}><JokerCard id={j.id} w={w} glow={hit === j.id} sellP={sell ? Math.max(1, Math.floor(j.cost / 2)) : 0} onClick={() => { sfxTap(); onTap(k); }} />
-          {hit === j.id && ht && <span key={hitK} data-gm-float className="gmFloat" style={{ position: "absolute", left: "50%", top: "45%", pointerEvents: "none", fontFamily: DISPLAY, fontSize: 22, fontWeight: 900, whiteSpace: "nowrap", color: hitCol || C.signal, textShadow: "0 2px 8px rgba(0,0,0,.7)" }}>{ht}</span>}</span>)}
+          {hit === j.id && ht && <span key={hitK} data-gm-float className="gmFloat" style={{ position: "absolute", left: "50%", top: "45%", pointerEvents: "none", fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, whiteSpace: "nowrap", color: hitCol || C.signal, textShadow: "0 2px 8px rgba(0,0,0,.7)" }}>{ht}</span>}</span>)}
         {Array.from({ length: empty }, (_, k) => <span key={"e" + k} aria-hidden="true" data-gm-slot style={{ width: w, height: Math.round(w * 1.42), flexShrink: 0, borderRadius: Math.round(w * 0.16), border: `1.5px dashed ${C.chalk}26`, background: `${C.chalk}05`, boxSizing: "border-box" }} />)}
       </div>
     </div>
@@ -10805,7 +11055,7 @@ function JokerInspect({ g, i, canSell, ask, onSell, onClose }) {
         {step === "ask" ? (
           <div data-gm-sell-ask style={{ marginTop: 10, fontSize: 15, lineHeight: 1.45 }}>
             <div style={{ fontWeight: 800 }}>{T("gmSellT", { name: jName(j.id) })}</div>
-            <div style={{ color: C.dim, fontSize: 14, marginTop: 4 }}>{withK(T("gmSellD", { n: price }))}</div>
+            <div style={{ color: C.dim, fontSize: 15, marginTop: 4 }}>{withK(T("gmSellD", { n: price }))}</div>
           </div>
         ) : (
           <div data-gm-joker-info style={{ marginTop: 10, fontSize: 15, lineHeight: 1.45, color: C.chalk, maxWidth: 300 }}>
@@ -10901,10 +11151,19 @@ Object.assign(LK_FRAME, {
   f_orbit: () => `<circle cx="58" cy="58" r="47" fill="none" stroke="${C.chalk}" stroke-opacity=".35" stroke-width="1.2"/><circle cx="58" cy="58" r="53" fill="none" stroke="${C.sky}" stroke-opacity=".3" stroke-width="1" stroke-dasharray="2 5"/><g class="lkSpin"><circle cx="58" cy="11" r="4.2" fill="${C.signal}"/><circle cx="58" cy="11" r="7" fill="${C.signal}" opacity=".25"/></g><g class="lkSpin" style="animation-duration:9s;animation-direction:reverse"><circle cx="58" cy="5" r="2.8" fill="${C.sky}"/></g><g class="lkSpin" style="animation-duration:14s"><circle cx="105" cy="58" r="2.2" fill="${LK_PINK}"/></g>`,
   f_rainbow: () => { const cols = ["#ff6b6b", "#ffa94d", "#ffd76a", "#5fe3a1", "#7cc4ff", "#b388ff", "#ff7ab6"]; let s = `<g class="lkSpin" style="animation-duration:12s">`; const n = 28; for (let i = 0; i < n; i++) { const a1 = (i / n) * Math.PI * 2, a2 = ((i + 1) / n) * Math.PI * 2 + 0.02, p = a => `${(58 + Math.cos(a) * 50).toFixed(2)} ${(58 + Math.sin(a) * 50).toFixed(2)}`; s += `<path d="M${p(a1)} A50 50 0 0 1 ${p(a2)}" fill="none" stroke="${cols[i % 7]}" stroke-width="5"/>`; } return s + `</g><circle cx="58" cy="58" r="50" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1" class="lkPulse"/>`; },
 });
+// 1.10.2 (Michael, Dec 21: "many more things in the shop"): eight more frames
+Object.assign(LK_FRAME, {
+  f_target: () => `<circle cx="58" cy="58" r="52" fill="none" stroke="${C.chalk}" stroke-width="2"/><circle cx="58" cy="58" r="48.5" fill="none" stroke="${C.signal}" stroke-width="3"/><circle cx="58" cy="58" r="45" fill="none" stroke="${C.chalk}" stroke-opacity=".5" stroke-width="1.2"/>`,
+  f_bubble: () => { let s = ""; for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2, r = 3 + (i * 7 % 5) * 0.8, x = 58 + Math.cos(a) * 50, y = 58 + Math.sin(a) * 50; s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${C.sky}" fill-opacity=".22" stroke="${C.sky}" stroke-width="1.2"/><circle cx="${(x - r * 0.35).toFixed(1)}" cy="${(y - r * 0.35).toFixed(1)}" r="${(r * 0.25).toFixed(1)}" fill="#fff" opacity=".8"/>`; } return s; },
+  f_sun: () => { let s = '<g class="lkSpinSlow">'; for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, r2 = i % 2 ? 54 : 58; s += `<line x1="${(58 + Math.cos(a) * 47).toFixed(1)}" y1="${(58 + Math.sin(a) * 47).toFixed(1)}" x2="${(58 + Math.cos(a) * r2).toFixed(1)}" y2="${(58 + Math.sin(a) * r2).toFixed(1)}" stroke="#ffc94d" stroke-width="2.6" stroke-linecap="round"/>`; } return s + `</g><circle cx="58" cy="58" r="46" fill="none" stroke="#ffb020" stroke-width="3"/>`; },
+  f_chain: u => { let s = `<defs><linearGradient id="gC${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f4f9"/><stop offset=".5" stop-color="#8b94a6"/><stop offset="1" stop-color="#dfe4ec"/></linearGradient></defs>`; for (let i = 0; i < 18; i++) { const deg = (i / 18) * 360; s += `<rect x="${i % 2 ? 54.5 : 52}" y="${i % 2 ? 4 : 3}" width="${i % 2 ? 7 : 12}" height="${i % 2 ? 12 : 7}" rx="3.5" fill="none" stroke="url(#gC${u})" stroke-width="2.4" transform="rotate(${deg} 58 58)"/>`; } return s; },
+  f_stars: () => { let s = '<g class="lkSpinSlow">'; const st = (x, y, r) => { let d = ""; for (let k = 0; k < 10; k++) { const a = (k * Math.PI) / 5 - Math.PI / 2, rr = k % 2 ? r * 0.45 : r; d += (k ? "L" : "M") + (x + Math.cos(a) * rr).toFixed(1) + " " + (y + Math.sin(a) * rr).toFixed(1); } return `<path d="${d}Z" fill="#ffd76a" stroke="#a57e1c" stroke-width=".6"/>`; }; for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; s += st(58 + Math.cos(a) * 50, 58 + Math.sin(a) * 50, i % 2 ? 4.2 : 6); } return s + `</g><circle cx="58" cy="58" r="50" fill="none" stroke="#ffd76a" stroke-opacity=".45" stroke-width="1.2"/>`; },
+  f_thorn: () => { let s = `<circle cx="58" cy="58" r="48" fill="none" stroke="#3b1f2b" stroke-width="5"/>`; for (let i = 0; i < 22; i++) s += `<path d="M55 11 L58 ${i % 2 ? 1 : 4} L61 11 Z" fill="#2a1520" stroke="#ff5c8a" stroke-width=".9" stroke-linejoin="round" transform="rotate(${(i * 360) / 22} 58 58)"/>`; return s + `<circle cx="58" cy="58" r="48" fill="none" stroke="#ff5c8a" stroke-opacity=".6" stroke-width="1"/>`; },
+  f_dna: () => { const w = ph => { let d = ""; for (let i = 0; i <= 120; i++) { const a = (i / 120) * Math.PI * 2, r = 50 + 4.5 * Math.sin(9 * a + ph); d += (i ? "L" : "M") + (58 + Math.cos(a) * r).toFixed(1) + " " + (58 + Math.sin(a) * r).toFixed(1); } return d + "Z"; }; let rungs = ""; for (let i = 0; i < 36; i++) { const a = (i / 36) * Math.PI * 2, o = 4.5 * Math.sin(9 * a); rungs += `<line x1="${(58 + Math.cos(a) * (50 + o)).toFixed(1)}" y1="${(58 + Math.sin(a) * (50 + o)).toFixed(1)}" x2="${(58 + Math.cos(a) * (50 - o)).toFixed(1)}" y2="${(58 + Math.sin(a) * (50 - o)).toFixed(1)}" stroke="${C.chalk}" stroke-opacity=".35" stroke-width="1"/>`; } return `<g class="lkSpinSlow">${rungs}<path d="${w(0)}" fill="none" stroke="${C.sky}" stroke-width="2.4"/><path d="${w(Math.PI)}" fill="none" stroke="${LK_PINK}" stroke-width="2.4"/></g>`; },
+  f_halo: u => `${LK_GOLD(u)}<circle class="lkPulse" cx="58" cy="58" r="50" fill="none" stroke="#ffd76a" stroke-width="10" opacity=".35" style="filter:blur(4px)"/><circle cx="58" cy="58" r="50" fill="none" stroke="url(#gG${u})" stroke-width="3.6"/><circle cx="58" cy="58" r="45.5" fill="none" stroke="#fff3b8" stroke-opacity=".6" stroke-width="1"/><ellipse cx="58" cy="2" rx="22" ry="5" fill="none" stroke="url(#gG${u})" stroke-width="2.6"/>`,
+});
 // 1.11.0: six more
 Object.assign(LK_FRAME, {
-  f_chain: u => { let s = `<defs><linearGradient id="gC${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f5fa"/><stop offset=".5" stop-color="#8b95a6"/><stop offset="1" stop-color="#dfe4ec"/></linearGradient></defs>`; for (let i = 0; i < 20; i++) s += `<g transform="rotate(${i * 18} 58 58)">${i % 2 ? `<rect x="50.500" y="6.200" width="15" height="3.600" rx="1.800" fill="url(#gC${u})" stroke="#4d5667" stroke-width=".7"/>` : `<rect x="48.500" y="3.500" width="19" height="9" rx="4.500" fill="none" stroke="#4d5667" stroke-width="4.200"/><rect x="48.500" y="3.500" width="19" height="9" rx="4.500" fill="none" stroke="url(#gC${u})" stroke-width="2.800"/>`}</g>`; return s; },
-  f_sun: () => { let s = '<g class="lkSpinSlow">'; for (let i = 0; i < 24; i++) s += i % 2 ? `<path d="M55.500 11 L58 4 L60.500 11Z" fill="#ffb347" transform="rotate(${i * 15} 58 58)"/>` : `<path d="M53.500 12 L58 -3 L62.500 12Z" fill="#ffd23f" transform="rotate(${i * 15} 58 58)"/>`; return s + '</g><circle cx="58" cy="58" r="45.500" fill="none" stroke="#ff9a1f" stroke-width="3"/>'; },
   f_vine: () => { let s = '<circle cx="58" cy="58" r="48" fill="none" stroke="#3f7d4c" stroke-width="2.600"/>'; for (let i = 0; i < 18; i++) { const o = i % 2; s += `<g transform="rotate(${i * 20} 58 58)"><path d="M58 ${o ? 10 : 11} C${o ? "52 5 52 -1 58 -4 C62 1 62 6" : "63 14 66 19 63 24 C57 22 55 16"} 58 ${o ? 10 : 11}Z" fill="${o ? "#6fd08c" : "#4aa869"}" stroke="#235a35" stroke-width=".8"/></g>`; } [40, 160, 280].forEach(a => { s += `<g transform="rotate(${a} 58 58)">${[0, 72, 144, 216, 288].map(b => `<ellipse cx="58" cy="5.500" rx="2.500" ry="3.600" fill="#ffd1e6" transform="rotate(${b} 58 9)"/>`).join("")}<circle cx="58" cy="9" r="2" fill="#ffd23f"/></g>`; }); return s; },
   f_plate: () => { const col = ["#e5484d", "#3b82f6", "#ffd23f", "#2fbf8a"]; let s = `<circle cx="58" cy="58" r="50" fill="none" stroke="#9aa3b4" stroke-width="3"/><g class="lkSpinSlow">`; for (let i = 0; i < 8; i++) s += `<g transform="rotate(${i * 45} 58 58)"><circle cx="58" cy="8" r="8.500" fill="${col[i % 4]}" stroke="#16181d" stroke-width="1.400"/><circle cx="58" cy="8" r="5.600" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1"/><circle cx="58" cy="8" r="2" fill="#16181d"/></g>`; return s + "</g>"; },
   f_comet: u => { let s = `<circle cx="58" cy="58" r="50" fill="none" stroke="${C.sky}" stroke-opacity=".22" stroke-width="2"/><g class="lkSpin">`; for (let k = 0; k < 2; k++) { s += `<g transform="rotate(${k * 180} 58 58)">`; for (let i = 0; i < 22; i++) { const a = ((-90 - i * 5) * Math.PI) / 180; s += `<circle cx="${(58 + Math.cos(a) * 50).toFixed(1)}" cy="${(58 + Math.sin(a) * 50).toFixed(1)}" r="${(4.6 - i * 0.18).toFixed(2)}" fill="${k ? LK_PINK : C.sky}" opacity="${(0.85 - i * 0.038).toFixed(2)}"/>`; } s += `<circle cx="58" cy="8" r="4" fill="#fff"/></g>`; } return s + "</g>"; },
@@ -10974,6 +11233,21 @@ function LookBanner({ id }) {
     let sun = `<defs><linearGradient id="gSy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset=".55" stop-color="#ff7a59"/><stop offset="1" stop-color="#ff3d9a"/></linearGradient><clipPath id="cSy"><rect x="150" y="18" width="100" height="42"/><rect x="150" y="63" width="100" height="5"/><rect x="150" y="71" width="100" height="4"/><rect x="150" y="78" width="100" height="3"/></clipPath></defs><circle cx="200" cy="62" r="34" fill="url(#gSy)" clip-path="url(#cSy)"/>`;
     return <><div style={{ ...fill, background: "linear-gradient(180deg, #14062e 0%, #3a0f5c 50%, #1a0730 57%, #0a0318 100%)" }} /><svg viewBox="0 0 400 148" preserveAspectRatio="xMidYMax slice" style={{ ...fill, width: "100%", height: "100%" }} dangerouslySetInnerHTML={{ __html: sun + g }} /></>;
   }
+  // 1.10.2: eight more banners
+  if (id === "b_mesh") return <div style={{ ...fill, background: `radial-gradient(50% 80% at 10% 10%, ${C.signal}55, transparent 70%), radial-gradient(45% 70% at 90% 20%, ${LK_PINK}55, transparent 70%), radial-gradient(60% 80% at 60% 110%, ${C.sky}55, transparent 70%), ${C.panelHi}` }} />;
+  if (id === "b_dots") return <div style={{ ...fill, background: `radial-gradient(${C.chalk}33 1.4px, transparent 1.6px) 0 0/16px 16px, linear-gradient(160deg, ${C.panelHi}, ${C.panel})` }} />;
+  if (id === "b_desert") return <><div style={{ ...fill, background: `linear-gradient(180deg, #e98a4f 0%, #b9552f 50%, ${C.panelHi} 100%)` }} /><svg viewBox="0 0 400 148" preserveAspectRatio="none" style={{ ...fill, width: "100%", height: "100%" }}><circle cx="300" cy="46" r="18" fill="#fff1c9" opacity=".9" /><path d="M0 96 C80 70 150 72 220 92 S350 110 400 88 V148 H0Z" fill="#a8552f" opacity=".75" /><path d="M0 118 C90 98 170 104 250 120 S360 132 400 116 V148 H0Z" fill="#7a3a22" opacity=".7" /><path d="M0 138 C100 126 220 130 400 136 V148 H0Z" fill="#4a2416" opacity=".6" /></svg></>;
+  if (id === "b_peaks") return <><div style={{ ...fill, background: `linear-gradient(180deg, #2f5fa8 0%, #5d8fd6 45%, ${C.panelHi} 100%)` }} /><svg viewBox="0 0 400 148" preserveAspectRatio="xMidYMax slice" style={{ ...fill, width: "100%", height: "100%" }}><path d="M0 148 L60 100 L110 122 L180 88 L235 118 L315 50 L372 100 L400 92 V148Z" fill="#4a5f86" /><path d="M315 50 L296 72 L308 68 L318 78 L328 66 L338 72Z M180 88 L166 104 L176 101 L184 108 L192 100Z" fill="#fff" /><path d="M0 148 L90 108 L160 130 L240 96 L330 134 L400 112 V148Z" fill="#2f3f5e" /></svg></>;
+  if (id === "b_moon") {
+    let st = ""; for (let i = 0; i < 26; i++) st += `<circle cx="${((i * 71.3) % 400).toFixed(1)}" cy="${((i * 37.9) % 90).toFixed(1)}" r="${i % 5 ? 0.8 : 1.3}" fill="#fff" class="lkTw" style="animation-duration:${(2 + (i % 4) * 0.7).toFixed(1)}s"/>`;
+    return <><div style={{ ...fill, background: "linear-gradient(180deg, #0b1436 0%, #1f2d5c 70%, #33407a 100%)" }} /><svg viewBox="0 0 400 148" preserveAspectRatio="xMidYMid slice" style={{ ...fill, width: "100%", height: "100%" }} dangerouslySetInnerHTML={{ __html: st + `<circle cx="318" cy="44" r="20" fill="#fff6d6"/><circle cx="328" cy="38" r="18" fill="#1a2752"/><path d="M30 120 q20 -22 46 -8 q18 -16 40 2 q22 0 22 16 H24 q-8 -10 6 -10z M230 132 q16 -18 38 -6 q16 -12 34 2 q18 0 18 12 H224 q-6 -8 6 -8z" fill="#c9d4f2" opacity=".35"/>` }} /></>;
+  }
+  if (id === "b_cherry") {
+    let bl = ""; for (let i = 0; i < 26; i++) { const x = 40 + lkRnd(i + 7) * 330, y = 18 + lkRnd(i + 33) * 74, r = 4 + lkRnd(i + 51) * 4; bl += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${i % 3 ? "#ffc1d6" : "#ff8fb8"}" opacity=".95"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.3" fill="#c2477c"/>`; }
+    return <><div style={{ ...fill, background: `linear-gradient(180deg, #d9709a 0%, #9c3d66 55%, ${C.panelHi} 100%)` }} /><svg viewBox="0 0 400 148" preserveAspectRatio="xMidYMid slice" style={{ ...fill, width: "100%", height: "100%" }} dangerouslySetInnerHTML={{ __html: `<path d="M0 30 C80 40 140 60 210 52 S330 30 400 44 M120 50 C140 80 150 96 170 104 M260 44 C280 70 300 80 330 86" fill="none" stroke="#3a1e18" stroke-width="5" stroke-linecap="round"/>` + bl }} /></>;
+  }
+  if (id === "b_storm") return <><div style={{ ...fill, background: "linear-gradient(180deg, #1a1f2b 0%, #2c3446 60%, #3b4356 100%)" }} /><div className="lkFlash" style={{ ...fill, background: "#dfe8ff", animationDuration: "6s" }} /><svg viewBox="0 0 400 148" preserveAspectRatio="xMidYMid slice" style={{ ...fill, width: "100%", height: "100%" }}><path className="lkBolt" style={{ animationDuration: "6s" }} d="M268 30 L252 70 L266 70 L248 116 L284 62 L268 62 L282 30Z" fill="#fff6c2" /><path d="M-10 46 q40 -40 90 -14 q30 -30 74 -4 q40 -24 80 6 q44 -18 76 10 q40 -10 100 12 V0 H-10Z" fill="#11151e" opacity=".9" /><path d="M-10 70 q50 -30 100 -8 q40 -22 90 0 q50 -20 100 4 q40 -10 130 6 V40 H-10Z" fill="#232a38" opacity=".8" /></svg></>;
+  if (id === "b_prism") return <><div style={{ ...fill, background: `conic-gradient(from 200deg at 70% 120%, #ff6b6b55, #ffd76a55, #5fe3a155, #7cc4ff55, #b388ff55, #ff7ab655, #ff6b6b55), linear-gradient(160deg, #141829, ${C.panel})` }} /><div className="lkPulse" style={{ ...fill, animationDuration: "4s", background: "linear-gradient(115deg, transparent 35%, rgba(255,255,255,.16) 50%, transparent 65%)" }} /></>;
   // 1.11.0: four more
   if (id === "b_gym") {
     const db = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-13" y="-1.500" width="26" height="3" fill="#aab2c0"/><rect x="-17" y="-7" width="7" height="14" rx="2" fill="${c}"/><rect x="10" y="-7" width="7" height="14" rx="2" fill="${c}"/></g>`;
@@ -11021,10 +11295,16 @@ function nameFx(id) {
   if (id === "n_neon") return { color: "#ffe6f4", textShadow: `0 0 6px ${LK_PINK}, 0 0 14px ${LK_PINK}cc, 0 0 28px ${LK_PINK}88`, animation: "lkPulse 2.6s ease-in-out infinite" };
   if (id === "n_chrome") return { backgroundImage: "linear-gradient(180deg, #ffffff 0%, #c9d2e0 42%, #5c667a 50%, #aab4c6 58%, #f2f5fa 100%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", filter: "drop-shadow(0 1px 0 #0008)" };
   if (id === "n_glitch") return { color: C.chalk, animation: "lkGlitch 2.8s steps(1) infinite", textShadow: "2px 0 #ff3d6e, -2px 0 #3df2ff" };
+  // 1.10.2: seven more
+  if (id === "n_lime") return { color: "#b6f25a" };
+  if (id === "n_rose") return { color: "#ff8fb8" };
+  if (id === "n_ocean") return { background: "linear-gradient(90deg, #6ee7ff, #3d8bff 55%, #7a5cff)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" };
+  if (id === "n_retro") return { color: C.chalk, textShadow: "2px 2px 0 #ff5c8a, 4px 4px 0 #3df2ff" };
+  if (id === "n_lava") return { background: "linear-gradient(100deg, #ffd76a 10%, #ff6a2f 35%, #b3120f 55%, #ff6a2f 75%, #ffd76a 90%)", backgroundSize: "260% 100%", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", animation: "lkFoil 4.5s linear infinite" };
+  if (id === "n_toxic") return { color: "#d6ff6a", textShadow: "0 0 8px #8dff3a, 0 0 20px #4dd61a99", animation: "lkPulse 2.2s ease-in-out infinite" };
+  if (id === "n_holo") return { background: "linear-gradient(100deg, #ffd6f3, #c9f0ff 25%, #d9ffd0 45%, #fff1c2 65%, #ffd6f3 85%)", backgroundSize: "300% 100%", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", animation: "lkFoil 3.6s linear infinite" };
   // 1.11.0: four more
   if (id === "n_candy") return { backgroundImage: "repeating-linear-gradient(115deg, #ff5f9e 0 9px, #ffd9e8 9px 14px)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", filter: "drop-shadow(0 1px 0 #7a1f45)" };
-  if (id === "n_ocean") return { backgroundImage: "linear-gradient(180deg, #d8f7ff 10%, #46c5ff 45%, #1d6fe0 90%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" };
-  if (id === "n_lava") return { backgroundImage: LIGHT ? "linear-gradient(100deg, #ffd9cf 5%, #ff9a80 25%, #ffcf9a 38%, #ff9a80 52%, #ffd9cf 72%, #ff9a80 95%)" : "linear-gradient(100deg, #c22a10 5%, #ff5a26 25%, #ffc14a 38%, #ff5a26 52%, #c22a10 72%, #ff5a26 95%)", backgroundSize: "260% 100%", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", animation: "lkFoil 6s linear infinite", filter: "drop-shadow(0 0 5px #ff4a1c99)" };
   if (id === "n_aurora") return { backgroundImage: "linear-gradient(100deg, #5ff2c0, #57b6ff 25%, #b07cff 50%, #ff7ad0 70%, #5ff2c0)", backgroundSize: "300% 100%", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", animation: "lkFoil 7s linear infinite", filter: "drop-shadow(0 0 8px #57b6ff88)" };
   if (id === "n_foil") return { backgroundImage: `linear-gradient(100deg, ${C.chalk} 30%, #fff 45%, ${C.signal} 50%, ${C.chalk} 60%)`, backgroundSize: "260% 100%", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", animation: "lkFoil 3.2s linear infinite" };
   return {};
@@ -11053,10 +11333,19 @@ const TITLE_ST = () => ({
   t_titan: { bg: "linear-gradient(90deg, #3a2a12, #6b4a1c)", fg: "#ffe2a8", bd: "#c99a3d", rad: 6, ic: '<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>' },
   t_champion: { bg: "linear-gradient(100deg, #5c0f1f, #c2283f 40%, #ff7a8a 50%, #c2283f 60%, #5c0f1f)", fg: "#fff1f3", bd: "#ff9aa8", foil: true, ic: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8.5 20h7"/>' },
   t_unbreak: { bg: "linear-gradient(135deg, #0d1b2a, #1f3a5c 50%, #0d1b2a)", fg: "#bfe1ff", bd: "#5aa9ff", foil: true, glow: "#5aa9ff", ic: '<path d="M12 3l7.5 3v5.5c0 4.5-3 7.8-7.5 9.5-4.5-1.7-7.5-5-7.5-9.5V6z"/>' },
+  // 1.10.2: ten more
+  t_athlete: { bg: `${C.mint}24`, fg: C.mint, bd: `${C.mint}99`, ic: '<path d="M6.5 7v10M17.5 7v10M4 9.5v5M20 9.5v5M6.5 12h11"/>' },
+  t_focus: { bg: "#11151d", fg: "#9fd3ff", bd: "#3d5a9a", rad: 4, ic: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>' },
+  t_daily: { bg: `${C.sky}24`, fg: C.sky, bd: `${C.sky}99`, ic: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4M9 14.5l2 2 4-4"/>' },
+  t_rocket: { bg: "linear-gradient(90deg, #2a1460, #5b2aa8)", fg: "#e8dcff", bd: "#a98bff", ic: '<path d="M12 2.5c3.5 2.5 5 6.5 4 11l-2.5 2.5h-3L8 13.5c-1-4.5.5-8.5 4-11z"/><circle cx="12" cy="9.5" r="1.8"/><path d="M8 13.5l-3 2 1.5 3 3-1M16 13.5l3 2-1.5 3-3-1M10.5 18.5L12 22l1.5-3.5"/>' },
+  t_warrior: { bg: "linear-gradient(90deg, #4a1010, #7a1c1c)", fg: "#ffd2c2", bd: "#e0624a", rad: 4, ic: '<path d="M4 20L15 9M15 9l2-5 3 3-5 2M20 20L9 9M9 9L7 4 4 7l5 2M6 15l3 3M18 15l-3 3"/>' },
+  t_core: { bg: "linear-gradient(90deg, #0f3a2e, #1d6b52)", fg: "#c2ffe6", bd: "#4fd6a5", ic: '<rect x="7" y="4" width="10" height="16" rx="3"/><path d="M7 9.5h10M7 14.5h10M12 4v16"/>' },
+  t_ninja: { bg: "#0b0b0f", fg: "#f0f0f6", bd: "#ff3d5a", rad: 3, it: true, ic: '<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/><circle cx="12" cy="12" r="1.6"/>' },
+  t_spartan: { bg: "linear-gradient(90deg, #5a3a08, #a8741a)", fg: "#fff0cf", bd: "#ffcf6a", rad: 6, ic: '<path d="M5 14c0-5 3-9.5 7-9.5s7 4.5 7 9.5v5h-4.5v-5.5h-5V19H5z"/><path d="M12 4.5V1.5M9 1.5h6"/>' },
+  t_pushpro: { bg: "linear-gradient(90deg, #103a5c, #1f6fb0)", fg: "#dff1ff", bd: "#6cc0ff", ic: '<path d="M12 20V5M6 11l6-6 6 6"/><path d="M5 20h14"/>' },
+  t_phoenix: { bg: "linear-gradient(100deg, #5c1500, #d94a12 40%, #ffb347 50%, #d94a12 60%, #5c1500)", fg: "#fff2e0", bd: "#ffc58a", foil: true, glow: "#ff7a1a", ic: '<path d="M12 21c-2-3-2-6 0-9 2 3 2 6 0 9z"/><path d="M12 12C9 9 5 9 2.5 6c3 0 6 .5 9.5 3M12 12c3-3 7-3 9.5-6-3 0-6 .5-9.5 3"/>' },
   // 1.11.0: five more
   t_slow: { bg: `${C.mint}1f`, fg: C.mint, bd: `${C.mint}88`, low: true, ic: '<path d="M4 17c0-6 3.500-9 8-9s7 3 7 7H4M19 15c2 0 2.500-1 2.500-2.500S20.500 10 19 10.500M7 17v2M15 17v2"/>' },
-  t_core: { bg: "linear-gradient(90deg, #35206a, #5b35a8)", fg: "#e8dcff", bd: "#a97bff", rad: 6, ic: '<path d="M12 2.500 21.500 12 12 21.500 2.500 12z"/><path d="M12 8v8M8 12h8"/>' },
-  t_ninja: { bg: "#0d0f14", fg: "#f2f4fa", bd: "#e5484d", rad: 3, it: true, ic: '<path d="M12 2l2.500 7.500L22 12l-7.500 2.500L12 22l-2.500-7.500L2 12l7.500-2.500z"/><circle cx="12" cy="12" r="1.500"/>' },
   t_gravity: { bg: "linear-gradient(0deg, #101a3a, #3557c4)", fg: "#e6eeff", bd: "#8fb0ff", rad: 99, glow: "#6f95ff", ic: '<path d="M12 20V4M6 10l6-6 6 6M5 21h14"/>' },
   t_goat: { bg: "linear-gradient(100deg, #1b1b1f, #44444c 40%, #ffd76a 50%, #44444c 60%, #1b1b1f)", fg: "#ffe9a8", bd: "#ffd76a", foil: true, glow: "#ffd76a", ic: '<path d="M7 9C3 8 2.500 4 5 2.500 5 6 8 6 10 7h4c2-1 5-1 5-4.500C21.500 4 21 8 17 9v4l-3 6h-4l-3-6z"/><path d="M12 19v3"/>' },
   t_obsidian: { bg: "linear-gradient(135deg, #0b0814, #2a1f4a 50%, #0b0814)", fg: "#cbb8ff", bd: LK_VIOLET, foil: true, glow: LK_VIOLET, ic: '<path d="M12 2.5l6 7-6 12-6-12z"/><path d="M6 9.5h12"/>' },
@@ -11162,6 +11451,15 @@ function LookFx({ id, thumb }) {
     {n(7, (i, a, b, c) => <span key={i} className="lkTwk" style={{ position: "absolute", left: lkIn(a, 4), top: lkIn(c * 0.7, 4), width: 2 + Math.round(b * 2), height: 2 + Math.round(b * 2), borderRadius: 99, background: "#fff", animationDelay: `${(b * 3).toFixed(2)}s`, animationDuration: `${(2.4 + c * 2).toFixed(1)}s` }} />)}
     {[0, 1, 2].map(k => <span key={"s" + k} className="lkShoot" onAnimationIteration={e => { e.currentTarget.style.left = lkPct(40, 96); e.currentTarget.style.top = lkPct(0, 42); }} style={{ position: "absolute", left: `${45 + rs[k] * 50}%`, top: `${rs[k + 3] * 40}%`, width: 38, height: 1.5, borderRadius: 2, transformOrigin: "left center", background: "linear-gradient(90deg, #fff, rgba(255,255,255,0))", animationDuration: `${(3.6 + k * 1.3).toFixed(1)}s`, animationDelay: `${(-k * 1.7 - rs[k + 6]).toFixed(1)}s` }} />)}
   </>;
+  // 1.10.2: five more (transform/opacity only, like the rest)
+  if (id === "fx_bokeh") { const cs = [C.signal, LK_PINK, C.sky, C.mint]; body = n(10, (i, a, b, c) => { const sz = 14 + Math.round(b * 22); return <span key={i} className="lkFly" onAnimationIteration={lkReXY} style={{ position: "absolute", left: lkIn(a, sz), top: lkIn(c, sz), width: sz, height: sz, borderRadius: 99, background: `radial-gradient(circle, ${cs[i % 4]}66, ${cs[i % 4]}00 70%)`, "--fx": `${Math.round((b - 0.5) * 30)}px`, "--fy": `${Math.round((c - 0.5) * 24)}px`, animationDuration: `${(5 + b * 4).toFixed(1)}s`, animationDelay: `${(-c * 6).toFixed(1)}s` }} />; }); }
+  if (id === "fx_clouds") body = n(4, (i, a, b, c) => <svg key={i} viewBox="0 0 60 26" width={60 + Math.round(b * 40)} className="lkDriftX" style={{ position: "absolute", left: 0, top: `${(8 + c * 50).toFixed(0)}%`, opacity: 0.22 + b * 0.18, animationDuration: `${(26 + b * 18).toFixed(0)}s`, animationDelay: `${(-a * 40).toFixed(1)}s` }}><path d="M10 24h40a9 9 0 0 0 0-18 13 13 0 0 0-24-2 10 10 0 0 0-16 8 6 6 0 0 0 0 12z" fill="#fff" /></svg>);
+  if (id === "fx_rings") body = n(4, (i, a, b, c) => <span key={i} className="lkRing" onAnimationIteration={lkReXY} style={{ position: "absolute", left: lkIn(a, 70), top: lkIn(c, 70), width: 70, height: 70, borderRadius: 99, border: `2px solid ${[C.sky, C.signal, LK_PINK, C.mint][i]}`, animationDuration: `${(3.2 + b * 1.6).toFixed(1)}s`, animationDelay: `${(-i * 1.1).toFixed(1)}s` }} />);
+  if (id === "fx_comet") body = [0, 1].map(k => <span key={k} className="lkShoot" onAnimationIteration={e => { e.currentTarget.style.left = lkPct(45, 98); e.currentTarget.style.top = lkPct(0, 50); }} style={{ position: "absolute", left: `${50 + rs[k] * 45}%`, top: `${rs[k + 3] * 45}%`, width: 70, height: 4, borderRadius: 4, transformOrigin: "left center", background: `linear-gradient(90deg, #fff, ${k ? LK_PINK : C.sky}cc 25%, rgba(255,255,255,0))`, boxShadow: `0 0 10px ${k ? LK_PINK : C.sky}`, animationDuration: `${(4.2 + k * 1.8).toFixed(1)}s`, animationDelay: `${(-k * 2.3).toFixed(1)}s` }} />);
+  if (id === "fx_shine") body = <>
+    <span className="lkSweepFx" style={{ position: "absolute", top: "-20%", bottom: "-20%", left: 0, width: "60%", background: "linear-gradient(110deg, transparent 20%, rgba(255,226,140,.0) 30%, rgba(255,226,140,.38) 50%, rgba(255,226,140,0) 70%, transparent 80%)" }} />
+    {n(8, (i, a, b, c) => <svg key={i} viewBox="-6 -6 12 12" width={7 + b * 8} height={7 + b * 8} className="lkTwk" onAnimationIteration={lkReXY} style={{ position: "absolute", left: lkIn(a, 7 + b * 8, 3), top: lkIn(c, 7 + b * 8, 3), animationDelay: `${(b * 2.4).toFixed(2)}s` }}><path d="M0 -6 L1.4 -1.4 L6 0 L1.4 1.4 L0 6 L-1.4 1.4 L-6 0 L-1.4 -1.4Z" fill="#ffe28a" /></svg>)}
+  </>;
   // 1.11.0: five more
   if (id === "fx_plates") { const cs = ["#e5484d", "#3b82f6", "#ffd23f", "#2fbf8a"]; body = n(11, (i, a, b, c) => <Fragment key={i}>{col(a, 4.5 + b * 4, c * 9, <svg viewBox="-12 -12 24 24" width={13 + Math.round(b * 9)} height={13 + Math.round(b * 9)} className="lkRoll" style={{ display: "block", marginLeft: -8, animationDuration: `${(2.4 + b * 2).toFixed(1)}s` }}><circle r="11" fill={cs[i % 4]} stroke="#16181d" strokeWidth="1.500" /><circle r="7.500" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="1.300" /><circle r="2.500" fill="#16181d" /></svg>)}</Fragment>); }
   if (id === "fx_notes") body = n(11, (i, a, b, c) => <Fragment key={i}>{col(a, 5 + b * 4, c * 9, <svg viewBox="0 0 24 24" width={13 + Math.round(b * 7)} height={13 + Math.round(b * 7)} className="lkBob" style={{ display: "block", marginLeft: -8, animationDelay: `${(-c * 2).toFixed(1)}s` }}><path d={i % 2 ? "M9 17V4l10-2v13" : "M12 17V3c1 4 6 4 6 9"} fill="none" stroke={[C.signal, C.sky, LK_PINK][i % 3]} strokeWidth="2.600" strokeLinecap="round" strokeLinejoin="round" /><ellipse cx={i % 2 ? 6 : 9} cy="18" rx="3.600" ry="2.800" fill={[C.signal, C.sky, LK_PINK][i % 3]} />{i % 2 ? <ellipse cx="16" cy="16" rx="3.600" ry="2.800" fill={[C.signal, C.sky, LK_PINK][i % 3]} /> : null}</svg>, "lkUp lkFade")}</Fragment>);
@@ -11190,10 +11488,10 @@ function CardCollection({ cs, on, own }) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(92px, 1fr))", gap: 10 }}>
         {all.map((id, i) => { const got = has(id), cur = (on || null) === id; return (
           <button key={id || "classic"} type="button" data-pf-card={id || "classic"} data-own={got ? 1 : 0} data-on={cur ? 1 : 0} onClick={() => { sfxTap(); setBig(id || "classic"); }}
-            className="bdTile" style={{ animationDelay: `${40 + i * 40}ms`, ...btnBase, fontWeight: 400, position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "10px 4px 8px", borderRadius: 14, background: SOFT(), color: C.chalk, border: `1.5px solid ${cur ? C.signal : "transparent"}`, opacity: got ? 1 : 0.38, filter: got ? undefined : "grayscale(1)" }}>
+            className="bdTile" style={{ animationDelay: `${40 + i * 40}ms`, ...btnBase, fontWeight: 400, position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "10px 4px 8px", borderRadius: 14, background: SOFT(), color: C.chalk, border: `2px solid ${id ? RAR_COL()[lookRar(id)] : "transparent"}`, outline: cur ? `2px solid ${SYS.fg}` : "2px solid transparent", outlineOffset: 2, opacity: got ? 1 : 0.38, filter: got ? undefined : "grayscale(1)" }}>
             <CardFan sk={id} w={26} />
             <span style={{ fontSize: 11, fontWeight: 800, lineHeight: 1.2, textAlign: "center", width: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{id ? lookName(id) : T("cardClassic")}</span>
-            {!got && <span style={{ position: "absolute", top: 6, right: 6 }}><Ico n="lock" size={12} color={C.dim} /></span>}
+            {!got && <span style={{ position: "absolute", top: 6, right: 6 }}><Ico n="lock" size={12} color={SYS.dim} /></span>}
           </button>); })}
       </div>
       {big && (
@@ -11245,29 +11543,29 @@ function LookCard({ id, right, onOpen, extra = {} }) {
   const r = lookRar(id), col = RAR_COL()[r];
   return (
     <button ref={ref} type="button" onClick={onOpen} data-look-on={on ? 1 : 0} className={(r === 3 ? "foil" : "") + (on ? "" : " lkOff")} {...extra}
-      style={{ ...btnBase, display: "block", padding: 8, borderRadius: 20, background: SOFT(), border: `1.5px solid ${col}55`, color: C.chalk, textAlign: "left", fontWeight: 400, width: "100%", boxShadow: r >= 2 ? `0 0 18px ${col}1f` : "none" }}>
-      <LookDemo id={id} on={on} />
+      style={{ ...btnBase, display: "block", padding: 8, borderRadius: 20, background: SOFT(), border: `2px solid ${col}`, color: C.chalk, textAlign: "left", fontWeight: 400, width: "100%" }}>
+      <LookDemo id={id} on={on} r={11} />
       <span style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 6px 4px" }}>
         <span style={{ flex: 1, minWidth: 0 }}>
           <LookName id={id} />
-          <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, marginTop: 4 }}><span data-rar-chip={r} style={{ color: col, fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.5, fontSize: 10 }}>{T("gmRar" + r)}</span><span aria-hidden="true" style={{ width: 3, height: 3, borderRadius: 8, background: C.dim }} /><span style={{ color: C.dim }}>{T("lookKind_" + EC.LOOKS[id].kind)}</span></span>
+          <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, marginTop: 4 }}><span data-rar-chip={r} style={{ color: col, fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.5, fontSize: 11 }}>{T("gmRar" + r)}</span><span aria-hidden="true" style={{ width: 3, height: 3, borderRadius: 8, background: C.dim }} /><span style={{ color: C.dim }}>{T("lookKind_" + EC.LOOKS[id].kind)}</span></span>
         </span>
         {right}
       </span>
     </button>
   );
 }
-function LookDemo({ id, h = 124, on }) {
+function LookDemo({ id, h = 124, on, r = 16 }) { // r: 11 in the shop card (1.10.2: concentric, 20 − 8 padding − 1 border)
   const ref = useRef(null), own = useOnScreen(ref), seen = on === undefined ? own : on;
   const kind = EC.LOOKS[id] && EC.LOOKS[id].kind, grey = `${C.chalk}17`, av = 58, fr = Math.round(av * 116 / 84);
   const bar = (w, ht, extra) => <span style={{ display: "block", width: w, height: ht, borderRadius: 99, background: grey, ...extra }} />;
   if (kind === "card") return (
-    <span ref={ref} data-look-demo={id} aria-hidden="true" style={{ display: "flex", alignItems: "center", justifyContent: "center", position: "relative", height: h, borderRadius: 16, overflow: "hidden", background: `radial-gradient(80% 90% at 50% 100%, #1f6b46, #0f3a26)`, border: `1px solid ${C.line}`, boxSizing: "border-box" }}>
+    <span ref={ref} data-look-demo={id} aria-hidden="true" style={{ display: "flex", alignItems: "center", justifyContent: "center", position: "relative", height: h, borderRadius: r, overflow: "hidden", background: `radial-gradient(80% 90% at 50% 100%, #1f6b46, #0f3a26)`, border: `1px solid ${C.line}`, boxSizing: "border-box" }}>
       <CardFan sk={id} w={Math.round(h * 0.4)} />
     </span>
   );
   return (
-    <span ref={ref} data-look-demo={id} aria-hidden="true" style={{ display: "block", position: "relative", height: h, borderRadius: 16, overflow: "hidden", background: `linear-gradient(160deg, ${C.panelHi}, ${C.ink})`, border: `1px solid ${C.line}`, boxSizing: "border-box", isolation: "isolate" }}>
+    <span ref={ref} data-look-demo={id} aria-hidden="true" style={{ display: "block", position: "relative", height: h, borderRadius: r, overflow: "hidden", background: `linear-gradient(160deg, ${C.panelHi}, ${C.ink})`, border: `1px solid ${C.line}`, boxSizing: "border-box", isolation: "isolate" }}>
       {kind === "bg" && <span style={{ position: "absolute", left: 0, right: 0, top: 0, height: h * 1.05, WebkitMaskImage: "linear-gradient(180deg, #000 50%, transparent 100%)", maskImage: "linear-gradient(180deg, #000 50%, transparent 100%)" }}><LookBanner id={id} /></span>}
       {kind === "fx" && seen && <LookFx id={id} />}
       <span style={{ position: "relative", display: "flex", alignItems: "center", gap: kind === "frame" ? 20 : 14, padding: kind === "frame" ? "14px 14px 0 24px" : "16px 14px 0 16px" }}>
@@ -11293,11 +11591,11 @@ function LookName({ id, size = 22 }) {
   return <span data-look-name={id} style={{ display: "block", fontFamily: DISPLAY, fontSize: size, fontWeight: 900, lineHeight: 1.05, letterSpacing: 0.6, textTransform: "uppercase", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...INK, ...fx, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>{lookName(id)}</span>;
 }
 // The top of a profile with its looks (the Shop's preview; ProfilePage draws the same pieces into its own hero).
-function LookPreview({ profile, look, history }) {
+function LookPreview({ profile, look, history, ed }) {
   const base = useMemo(() => ownModel(history, profile, null), [history, profile]);
   const fz = useMemo(() => freezesAvailable(history), [history]);
   const shown = useMemo(() => { const pend = unclaimed(base, claimOf(profile)); return heroBadges(hideUnclaimed(base, new Set(pend.map(claimKey)))); }, [base, profile]);
-  return <ProfileHero m={{ ...base, look }} own preview extra={{ fz }} badges={shown} />;
+  return <ProfileHero m={{ ...base, look, ...(ed ? { nick: ed.nick, pfp: ed.pfp } : {}) }} own preview extra={{ fz }} badges={shown} ed={ed} />;
 }
 function DiaNum({ n, size = 15, color = C.chalk }) {
   return <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 900, color, fontVariantNumeric: "tabular-nums" }}><Ico n="diamond" size={size} color={C.sky} sw={2.4} />{nf(n)}</span>;
@@ -11343,7 +11641,7 @@ function ChestOpen({ res, onClose, onEquip }) {
             <span style={{ display: "block", fontSize: 13, color: C.dim, marginTop: 3, lineHeight: 1.35 }}>{res.kind === "dia" ? T("shGotDiaD") : res.kind === "boost" ? T("shBoostD") : <span style={{ color: col, fontWeight: 800 }}>{T("gmRar" + lookRar(res.id))}</span>}</span>
           </span>
         </div>
-      ) : <div style={{ fontSize: 14, color: C.dim }}>{T("shChestTap")}</div>}
+      ) : <div style={{ fontSize: 15, color: C.dim }}>{T("shChestTap")}</div>}
       {st === "open" && onEquip && <button type="button" data-chest-equip disabled={worn} onClick={e => { e.stopPropagation(); onEquip(); setWorn(true); }} style={{ ...bigBtn(worn ? C.mint : C.signal, worn ? C.ink : C.signalInk), maxWidth: 300, position: "relative" }}>{worn ? T("shEquipped") : T("shEquipNow")}</button>}
       {st === "open" && <button type="button" data-chest-ok onClick={e => { e.stopPropagation(); sfxTap(); onClose(); }} style={onEquip ? { ...ghostBtn, color: C.chalk, padding: "12px 26px", fontSize: 15, position: "relative" } : { ...bigBtn(C.signal, C.signalInk), maxWidth: 300, position: "relative" }}>{onEquip && !worn ? T("shLater") : T("shOk")}</button>}
     </div>,
@@ -11355,7 +11653,7 @@ function BuyBtn({ k, price, bal, sure, setSure, onBuy, label }) {
   const poor = bal < price, on = sure === k;
   return (
     <button type="button" data-shop-buy={k} data-sure={on ? 1 : 0} disabled={poor} onClick={() => { if (on) { setSure(null); onBuy(); } else { sfxTap(); setSure(k); } }}
-      style={{ ...btnBase, flexShrink: 0, padding: "10px 12px", fontSize: 14, borderRadius: 12, background: poor ? SOFT() : on ? C.mint : C.signal, color: poor ? C.dim : on ? C.ink : C.signalInk, display: "inline-flex", alignItems: "center", gap: 5, opacity: poor ? 0.7 : 1, minWidth: 76, justifyContent: "center" }}>
+      style={{ ...btnBase, flexShrink: 0, padding: "10px 12px", fontSize: 15, borderRadius: 12, background: poor ? SOFT() : on ? C.mint : C.signal, color: poor ? C.dim : on ? C.ink : C.signalInk, display: "inline-flex", alignItems: "center", gap: 5, opacity: poor ? 0.7 : 1, minWidth: 76, justifyContent: "center" }}>
       {on ? T("shSure") : <>{label || null}<Ico n="diamond" size={14} sw={2.4} />{nf(price)}</>}
     </button>
   );
@@ -11372,7 +11670,7 @@ function LookShopSheet({ id, profile, history, own, bal, onBuy, onEquip, onGo, o
         {st !== "view" && <div className="shRcpt" style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
           <span style={{ width: 44, height: 44, borderRadius: 99, background: C.mint, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ico n="check" size={24} sw={3} /></span>
           <span style={{ minWidth: 0 }}>
-            <span style={{ display: "block", fontFamily: DISPLAY, fontSize: 26, fontWeight: 900, lineHeight: 1 }}>{st === "equipped" ? T("shEquipped") : T("shGotIt")}</span>
+            <span style={{ display: "block", fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, lineHeight: 1 }}>{st === "equipped" ? T("shEquipped") : T("shGotIt")}</span>
             <span style={{ display: "block", fontSize: 13, color: C.dim, marginTop: 4, lineHeight: 1.4 }}>{st === "equipped" ? T("shEquippedD") : T("shGotItD")}</span>
           </span>
         </div>}
@@ -11381,7 +11679,7 @@ function LookShopSheet({ id, profile, history, own, bal, onBuy, onEquip, onGo, o
           <span data-rar-chip={L0.r} style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.4, textTransform: "uppercase", color: col, border: `1px solid ${col}88`, borderRadius: 99, padding: "2px 8px" }}>{T("gmRar" + L0.r)}</span>
           <span style={{ fontSize: 13, color: C.dim }}>{T("lookKind_" + kind)}</span>
         </div>
-        {L0.won && !has && <div data-look-hint style={{ display: "flex", gap: 10, alignItems: "flex-start", marginTop: 12, fontSize: 14, color: C.chalk, lineHeight: 1.45 }}><Ico n="lock" size={18} color={C.dim} style={{ marginTop: 1 }} /><span>{T("shHint_" + L0.won)}</span></div>}
+        {L0.won && !has && <div data-look-hint style={{ display: "flex", gap: 10, alignItems: "flex-start", marginTop: 12, fontSize: 15, color: C.chalk, lineHeight: 1.45 }}><Ico n="lock" size={18} color={C.dim} style={{ marginTop: 1 }} /><span>{T("shHint_" + L0.won)}</span></div>}
         <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 16 }}>
           {st === "view" && !has && price !== null && (bal >= price
             ? <button type="button" data-look-buy onClick={() => { if (onBuy(id)) setSt("bought"); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>{T("shBuy")}<Ico n="diamond" size={18} sw={2.4} />{nf(price)}</button>
@@ -11391,7 +11689,7 @@ function LookShopSheet({ id, profile, history, own, bal, onBuy, onEquip, onGo, o
             <button type="button" data-look-later onClick={() => { sfxTap(); onClose(); }} style={{ ...ghostBtn, padding: "14px 14px", fontSize: 15 }}>{T("shLater")}</button>
           </>}
           {(st === "equipped" || (st === "view" && has)) && <>
-            {st === "view" && <div data-look-owned style={{ fontSize: 14, color: C.mint, fontWeight: 700 }}>{worn ? T("shEquippedD") : T("shUnlockedD")}</div>}
+            {st === "view" && <div data-look-owned style={{ fontSize: 15, color: C.mint, fontWeight: 700 }}>{worn ? T("shEquippedD") : T("shUnlockedD")}</div>}
             <button type="button" data-look-profile onClick={() => { sfxTap(); onClose(); onGo("profile"); }} style={{ ...ghostBtn, padding: "14px 14px", fontSize: 15, color: C.chalk }}>{st === "equipped" ? T("shSeeProfile") : T("shOpenProfile")}</button>
           </>}
         </div>
@@ -11403,66 +11701,6 @@ function LookShopSheet({ id, profile, history, own, bal, onBuy, onEquip, onGo, o
 // 1.9.0 (Michael, Nov 7: like the profile editor: bigger, modern, and a draft until Save, "someone may only be trying"):
 // the preview on top stays in view while you pick; closing without Save keeps the profile as it was.
 const LOOK_KIND_ICO = { frame: "frame", bg: "layers", title: "tag", name: "sparkle", fx: "burst", card: "cards" };
-function LooksSheet({ profile, setProfile, history, own, onShop, onClose }) {
-  const [kind, setKind] = useState("frame");
-  const saved = lookOn(profile, own);
-  const [draft, setDraft] = useState(() => ({ ...saved }));
-  const cur = k => draft[k] || null, diff = k => cur(k) !== (saved[k] || null);
-  const changed = EC.LOOK_KINDS.some(diff);
-  const mine = EC.LOOK_IDS.filter(id => EC.LOOKS[id].kind === kind && own.includes(id));
-  const pick = id => { sfxTap(); setDraft(d => ({ ...d, [kind]: id || null })); };
-  const save = () => { if (!changed) return; const look = { ...(profile.look || {}) }; EC.LOOK_KINDS.forEach(k => { look[k] = cur(k); }); setProfile({ ...profile, look }); sfxCheck(); vibrate([15]); onClose(); };
-  const tile = on => ({ ...btnBase, fontWeight: 400, position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: 7, padding: "12px 6px 10px", borderRadius: 16, background: on ? `${C.signal}14` : SOFT(), color: C.chalk, textAlign: "center", border: `1.5px solid ${on ? C.signal : "transparent"}`, minWidth: 0, transition: `border-color ${MO.t1}, background ${MO.t1}` });
-  const tick = <span aria-hidden="true" style={{ position: "absolute", top: 6, right: 6, width: 20, height: 20, borderRadius: 99, background: C.signal, color: C.signalInk, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="check" size={13} sw={3} /></span>;
-  const nameS = { fontSize: 12, fontWeight: 800, lineHeight: 1.2, width: "100%", overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" };
-  return (
-    <Sheet title={T("pfLooks")} onClose={onClose}>
-      <div data-looks-sheet data-changed={changed ? 1 : 0}>
-        {/* the preview stays on top while the list scrolls under it (not on a short screen: the list would have no room) */}
-        <style>{`@media (max-height: 679px){[data-looks-preview]{position:static!important}}`}</style>
-        <div data-looks-preview style={{ position: "sticky", top: -22, zIndex: 2, margin: "-6px -20px 0", padding: "6px 20px 12px", background: C.panel }}>
-          {kind === "card"
-            ? <div data-looks-cards style={{ height: 150, borderRadius: 20, display: "flex", alignItems: "center", justifyContent: "center", background: "radial-gradient(80% 90% at 50% 100%, #1f6b46, #0f3a26)" }}><CardFan sk={cur("card")} w={58} /></div>
-            : <div style={{ borderRadius: 20, overflow: "hidden", isolation: "isolate" }}><LookPreview profile={profile} look={draft} history={history} /></div>}
-          {/* kinds as one segmented strip: icon + a small name; a dot = changed and not saved yet */}
-          <div role="tablist" style={{ display: "flex", gap: 3, padding: 4, marginTop: 12, borderRadius: 16, ...SUNK() }}>
-            {EC.LOOK_KINDS.map(k => { const on = kind === k; return (
-              <button key={k} type="button" role="tab" aria-selected={on} data-look-kind={k} aria-pressed={on} onClick={() => { if (on) return; sfxTap(); setKind(k); }}
-                style={{ ...btnBase, position: "relative", flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", gap: 3, padding: "8px 2px 6px", borderRadius: 12, background: on ? C.chalk : "transparent", color: on ? C.ink : C.dim, transition: `background ${MO.t1}, color ${MO.t1}` }}>
-                <Ico n={LOOK_KIND_ICO[k]} size={19} sw={2.2} />
-                <span style={{ fontSize: 10, fontWeight: 800, lineHeight: 1.1, maxWidth: "100%", textAlign: "center", overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{T("lookKind_" + k)}</span>
-                {diff(k) && <span data-look-kind-dot aria-hidden="true" style={{ position: "absolute", top: 5, right: "calc(50% - 17px)", width: 7, height: 7, borderRadius: 99, background: C.signal, boxShadow: `0 0 0 2px ${on ? C.chalk : C.ink}` }} />}
-              </button>); })}
-          </div>
-        </div>
-        <div data-looks-grid style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, marginTop: 4 }}>
-          <button type="button" data-look-none={kind} onClick={() => pick(null)} aria-pressed={!cur(kind)} style={tile(!cur(kind))}>
-            <span aria-hidden="true" style={{ width: 56, height: 56, borderRadius: 16, border: `1.5px dashed ${C.line}`, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", color: C.dim }}><Ico n="ban" size={20} /></span>
-            <span style={{ ...nameS, color: C.dim }}>{T("shNone")}</span>
-            {!cur(kind) && tick}
-          </button>
-          {mine.map(id => { const on = cur(kind) === id, r = EC.LOOKS[id].r; return (
-            <button key={id} type="button" data-look-own={id} onClick={() => pick(on ? null : id)} aria-pressed={on} style={tile(on)}>
-              <LookThumb id={id} size={56} />
-              <span style={nameS}>{lookName(id)}</span>
-              <span style={{ fontSize: 10, marginTop: -3, color: RAR_COL()[r], fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4 }}>{T("gmRar" + r)}</span>
-              {on && tick}
-            </button>); })}
-          <button type="button" data-looks-shop onClick={() => { sfxTap(); onClose(); onShop(); }} style={{ ...tile(false), border: `1.5px dashed ${C.line}`, background: "transparent" }}>
-            <span aria-hidden="true" style={{ width: 56, height: 56, borderRadius: 16, background: `${C.signal}1c`, display: "flex", alignItems: "center", justifyContent: "center", color: C.signal }}><Ico n="bag" size={22} sw={2.2} /></span>
-            <span style={{ ...nameS, color: C.signal }}>{T("tabShop")}</span>
-          </button>
-        </div>
-        {!mine.length && <div data-looks-empty style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, margin: "12px 2px 0" }}>{T("pfLooksNone")}</div>}
-        {/* Save at the bottom; the arrow puts back what is saved */}
-        <div style={{ position: "sticky", bottom: -26, zIndex: 2, display: "flex", gap: 8, margin: "18px -20px -26px", padding: "12px 20px 18px", borderRadius: "0 0 22px 22px", background: `linear-gradient(${C.panel}00, ${C.panel} 14px)` }}>
-          {changed && <button type="button" data-looks-undo aria-label={T("pfLooksUndo")} title={T("pfLooksUndo")} onClick={() => { sfxTap(); setDraft({ ...saved }); }} style={{ ...btnBase, width: 54, flexShrink: 0, borderRadius: 16, ...SUNK(), color: C.chalk, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="undo" size={20} /></button>}
-          <button type="button" data-looks-save disabled={!changed} onClick={save} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), flex: 1, opacity: changed ? 1 : 0.45 }}>{T("save")}</button>
-        </div>
-      </div>
-    </Sheet>
-  );
-}
 // 1.8.2 (Michael: Shop and Muscle Deck started right under the top bar, "remember it so it never happens again"):
 // every screen is a .scr with the same 16 px gap under the top bar, side padding and room at the bottom.
 const SCR_STYLE = { padding: "16px 18px 124px", maxWidth: "var(--colMax)", margin: "0 auto" };
@@ -11511,7 +11749,7 @@ function TypeChips({ items }) {
   return (
     <span data-type-chips role="button" tabIndex={0} onClick={() => { sfxTap(); openInfoGlobal && openInfoGlobal({ title: T("plTypesT"), text: [T("plTypesD")] }); }} style={{ display: "inline-flex", gap: 5, flexWrap: "wrap", cursor: "pointer" }}>
       {PLN.TYPES.map(t => { const on = has.includes(t); return (
-        <span key={t} data-type={t} data-on={on ? 1 : 0} style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "4px 8px 4px 6px", borderRadius: 99, fontSize: 12, fontWeight: 800, ...(on ? { background: `${C.signal}1f`, color: C.signal, border: `1px solid ${C.signal}55` } : { color: C.dim, border: `1px dashed ${C.line}`, opacity: 0.75 }) }}>
+        <span key={t} data-type={t} data-on={on ? 1 : 0} style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "4px 8px 4px 6px", borderRadius: 99, fontSize: 13, fontWeight: 800, ...(on ? { background: `${C.signal}1f`, color: C.signal, border: `1px solid ${C.signal}55` } : { color: C.dim, border: `1px dashed ${C.line}`, opacity: 0.75 }) }}>
           <BodyIco spec={BD.TYPE_ICON[t]} size={18} hi={on ? C.signal : C.dim} style={{ margin: "-2px 0" }} />{T("grp_" + t)}
         </span>
       ); })}
@@ -11553,7 +11791,7 @@ function StartPicker({ P, history, recDay, onRec, onPlan, onFree, onClose }) {
   const plans = PLN.sortPlans(P.list.filter(p => p.items.length), P.sort, P.dir, planTitle).sort((a, b) => (b === todayPl) - (a === todayPl));
   const lastKey = [["rec", recLast], ...plans.map(p => [p.id, ld[p.id] || ""])].filter(x => x[1]).sort((a, b) => (a[1] < b[1] ? 1 : -1))[0];
   const rel = d => capFirst(d === today ? T("today") : d === yday ? T("yesterday") : fmtDate(d));
-  const lastChip = (key, d) => lastKey && lastKey[0] === key ? <span data-pick-last style={{ display: "inline-flex", alignItems: "center", gap: 4, flexShrink: 0, padding: "4px 8px", borderRadius: 99, background: `${C.mint}22`, color: C.mint, fontSize: 12, fontWeight: 800 }}><Ico n="check" size={13} sw={2.6} />{rel(d)}</span> : null;
+  const lastChip = (key, d) => lastKey && lastKey[0] === key ? <span data-pick-last style={{ display: "inline-flex", alignItems: "center", gap: 4, flexShrink: 0, padding: "4px 8px", borderRadius: 99, background: `${C.mint}22`, color: C.mint, fontSize: 13, fontWeight: 800 }}><Ico n="check" size={13} sw={2.6} />{rel(d)}</span> : null;
   const rowS = key => ({ ...btnBase, fontWeight: 400, width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "12px 12px", borderRadius: 14, textAlign: "left", color: C.chalk, background: C.panelHi, border: `1.5px solid ${lastKey && lastKey[0] === key ? C.mint : "transparent"}` });
   const sub = { display: "block", fontSize: 13, color: C.dim, marginTop: 2 };
   return (
@@ -11575,7 +11813,7 @@ function StartPicker({ P, history, recDay, onRec, onPlan, onFree, onClose }) {
             <span style={sub}>{`${T("dayN", { d: recDay.id })} · ${TP("exN", recDay.ids.length)}`}</span>
           </span>
           {lastChip("rec", recLast)}
-          {[3, 2].map(n => <button key={n} data-pick-rec-rounds={n} onClick={() => { sfxTap(); onRec(n); }} aria-label={T("roundsBtn", { n, m: n === 2 ? 13 : 19 })} style={{ ...btnBase, width: 46, flexShrink: 0, padding: "8px 0", borderRadius: 12, background: n === 3 ? C.signal : C.ink, color: n === 3 ? C.signalInk : C.chalk, display: "flex", flexDirection: "column", alignItems: "center", lineHeight: 1 }}><span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 900 }}>{n === 2 ? 13 : 19}</span><span style={{ fontSize: 10, fontWeight: 800, marginTop: 2 }}>min</span></button>)}
+          {[3, 2].map(n => <button key={n} data-pick-rec-rounds={n} onClick={() => { sfxTap(); onRec(n); }} aria-label={T("roundsBtn", { n, m: n === 2 ? 13 : 19 })} style={{ ...btnBase, width: 46, flexShrink: 0, padding: "8px 0", borderRadius: 12, background: n === 3 ? C.signal : C.ink, color: n === 3 ? C.signalInk : C.chalk, display: "flex", flexDirection: "column", alignItems: "center", lineHeight: 1 }}><span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 900 }}>{n === 2 ? 13 : 19}</span><span style={{ fontSize: 11, fontWeight: 800, marginTop: 2 }}>min</span></button>)}
         </div>
         <button data-pick-free onClick={() => { sfxTap(); onFree(); }} style={{ ...rowS("free"), background: "transparent", border: `1.5px dashed ${C.line}` }}>
           <Ico n="plus" size={18} color={C.sky} /><span style={{ flex: 1, fontSize: 15, fontWeight: 800 }}>{T("freeWorkout")}</span><span style={{ fontSize: 13, color: C.dim }}>{T("freePick")}</span>
@@ -11600,7 +11838,7 @@ function WeekCard({ P, setP, onTips }) {
         {on && <button data-week-tips onClick={() => { sfxTap(); onTips(); }} aria-label={T("plTips")} style={iconBtn}><Ico n="bulb" size={17} color={run > PLN.REST_IN_A_ROW ? C.signal : C.dim} /></button>}
         {on && <button data-week-clear onClick={() => { sfxTap(); setClear(true); }} aria-label={T("plWeekClear")} style={iconBtn}><Ico n="trash" size={16} color={C.dim} /></button>}
       </span>}>
-      {!opts.length && <div data-week-none style={{ fontSize: 14, color: C.dim, lineHeight: 1.45, marginBottom: 12 }}>{T("plWeekNone")}</div>}
+      {!opts.length && <div data-week-none style={{ fontSize: 15, color: C.dim, lineHeight: 1.45, marginBottom: 12 }}>{T("plWeekNone")}</div>}
       {/* 1.10.0 (design pass): without plans the week is one quiet row of days (it was seven tall dashed "Rest" rows) */}
       {!opts.length ? <div data-week-compact style={{ display: "flex", gap: 6 }} aria-hidden="true">
         {PLN.WEEKDAYS.map(wd => <div key={wd} data-week-row={wd} style={{ flex: 1, textAlign: "center" }}>
@@ -11618,7 +11856,7 @@ function WeekCard({ P, setP, onTips }) {
               {pl ? <>
                 <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{planTitle(pl)}</span>
                 <TypeMarks items={pl.items} size={15} />
-              </> : <span style={{ flex: 1, minWidth: 0, fontSize: 14, color: C.dim, display: "inline-flex", alignItems: "center", gap: 7 }}><Ico n="moon" size={15} color={C.sky} />{T("plRest")}</span>}
+              </> : <span style={{ flex: 1, minWidth: 0, fontSize: 15, color: C.dim, display: "inline-flex", alignItems: "center", gap: 7 }}><Ico n="moon" size={15} color={C.sky} />{T("plRest")}</span>}
               {opts.length > 0 && <Arrow size={16} />}
             </button>
           );
@@ -11690,12 +11928,12 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
       {pg.tabs([{ label: T("plRec"), icon: "star", data: "rec", attrs: { "data-plans-seg": "rec", "aria-pressed": tab === "rec" } }, { label: T("plMine"), icon: "checklist", data: "mine", attrs: { "data-plans-seg": "mine", "aria-pressed": tab === "mine" } }, { label: T("plStore"), icon: "globe", data: "store", attrs: { "data-plans-seg": "store", "aria-pressed": tab === "store" } }])}
       <div style={{ margin: "0 -18px" }}><div {...pg.pagerProps}><div {...pg.pageProps(0)}>
       {(
-        <Sect title={T("plRecTitle")} data-plan-rec meta={!weekOn ? <span data-plan-inuse style={{ fontSize: 12, fontWeight: 800, color: C.mint }}>{T("plInUse")}</span> : null}>
+        <Sect title={T("plRecTitle")} data-plan-rec meta={!weekOn ? <span data-plan-inuse style={{ fontSize: 13, fontWeight: 800, color: C.mint }}>{T("plInUse")}</span> : null}>
           <div style={{ fontSize: 15, color: C.chalk, lineHeight: 1.5 }}>{T("plRecD")}</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 12 }}>
             {DAYS.map(d => (
               <div key={d.id} data-rec-day={d.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 12, background: C.panelHi }}>
-                <span style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 22, color: C.signal, width: 22 }}>{d.id}</span>
+                <span style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 24, color: C.signal, width: 22 }}>{d.id}</span>
                 <span style={{ flex: 1, minWidth: 0, fontSize: 13, color: C.dim, lineHeight: 1.35 }}>{d.ids.map(id => EX[effId(id)].name).join(" · ")}</span>
                 <TypeMarks items={d.ids.map(id => ({ id: effId(id) }))} size={16} />
               </div>
@@ -11705,7 +11943,7 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
           {weekOn && <div data-plan-rec-week style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 12 }}><Ico n="calendar" size={16} color={C.sky} style={{ flexShrink: 0, marginTop: 1 }} /><span>{T("plRecWeekOn")}</span></div>}
           {/* 1.9.0 (Michael, Nov 7: "add the icon so nobody has to guess which one"): the tip names My plans with the
               same icon as its tab, and a tap takes you there */}
-          <button type="button" data-plan-gym onClick={() => pg.goPage(1)} style={{ ...btnBase, fontWeight: 400, width: "100%", textAlign: "left", display: "flex", gap: 10, alignItems: "center", marginTop: 14, padding: "10px 12px", borderRadius: 14, background: SOFT(), fontSize: 14, lineHeight: 1.4, color: C.chalk }}>
+          <button type="button" data-plan-gym onClick={() => pg.goPage(1)} style={{ ...btnBase, fontWeight: 400, width: "100%", textAlign: "left", display: "flex", gap: 10, alignItems: "center", marginTop: 14, padding: "10px 12px", borderRadius: 14, background: SOFT(), fontSize: 15, lineHeight: 1.4, color: C.chalk }}>
             <Ico n="bulb" size={18} color={C.signal} style={{ flexShrink: 0 }} />
             <span style={{ flex: 1, minWidth: 0 }}>{T("plGymHint2")}</span>
             <span data-plan-gym-go style={{ display: "inline-flex", alignItems: "center", gap: 5, flexShrink: 0, padding: "6px 10px", borderRadius: 12, background: `${C.signal}22`, color: C.signal, fontSize: 13, fontWeight: 800 }}><Ico n="checklist" size={17} sw={2.2} />{T("plMine")}</span>
@@ -11732,8 +11970,8 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
               [T("plStoreSort"), [["date", "desc", "plSortNew"], ["date", "asc", "plSortOld"], ["name", "asc", "plSortAZ"], ["name", "desc", "plSortZA"]].map(([so, di, k]) => [T(k), P.sort === so && P.dir === di, () => setP(cur => ({ ...cur, sort: so, dir: di })), { "data-plan-order": so + "-" + di }])],
               [T("plGroup"), [[T("plAllGroups"), !grp, () => setGrp(""), { "data-plan-grp": "" }], ...P.groups.map(g => [g.name, grp === g.id, () => setGrp(grp === g.id ? "" : g.id), { "data-plan-grp": g.id }]), ...(P.groups.length ? [[T("plNoGroup"), grp === "-", () => setGrp(grp === "-" ? "" : "-"), { "data-plan-grp": "-" }]] : [])],
                 <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-                  <button type="button" data-plan-newgrp onClick={() => { sfxTap(); setPf(false); setNewGrp(""); }} style={{ ...btnBase, padding: "9px 14px", fontSize: 14, borderRadius: 12, background: "transparent", border: `1.5px dashed ${C.line}`, color: C.chalk, display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="plus" size={15} />{T("plNewGroup")}</button>
-                  {grp && grp !== "-" && <button type="button" data-plan-delgrp onClick={() => { sfxTap(); setPf(false); setDelG(P.groups.find(g => g.id === grp)); }} style={{ ...btnBase, padding: "9px 14px", fontSize: 14, borderRadius: 12, background: "transparent", color: "#ff9a9a", display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="trash" size={15} />{T("plDelGroup")}</button>}
+                  <button type="button" data-plan-newgrp onClick={() => { sfxTap(); setPf(false); setNewGrp(""); }} style={{ ...btnBase, padding: "9px 14px", fontSize: 15, borderRadius: 12, background: "transparent", border: `1.5px dashed ${C.line}`, color: C.chalk, display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="plus" size={15} />{T("plNewGroup")}</button>
+                  {grp && grp !== "-" && <button type="button" data-plan-delgrp onClick={() => { sfxTap(); setPf(false); setDelG(P.groups.find(g => g.id === grp)); }} style={{ ...btnBase, padding: "9px 14px", fontSize: 15, borderRadius: 12, background: "transparent", color: "#ff9a9a", display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="trash" size={15} />{T("plDelGroup")}</button>}
                 </div>],
             ]} />}
           </>}
@@ -11743,7 +11981,7 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
               return (
                 <button key={p.id} data-plan-card={p.id} data-flash={flash === p.id ? 1 : undefined} className={flash === p.id ? "plFlash" : undefined} onClick={() => { sfxTap(); setEdit(p.id); window.scrollTo(0, 0); }} style={{ ...btnBase, ...card, fontWeight: 400, textAlign: "left", padding: "14px 16px", display: "flex", flexDirection: "column", gap: 8, color: C.chalk }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, width: "100%" }}>
-                    <span style={{ fontFamily: DISPLAY, fontSize: 20, fontWeight: 800, lineHeight: 1.1, flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>{planTitle(p)}</span>
+                    <span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, lineHeight: 1.1, flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>{planTitle(p)}</span>
                     <Arrow />
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, width: "100%" }}>
@@ -11760,7 +11998,7 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
               // 1.10.0 (design pass): no plans yet = one card that says it and holds the button (was a loose grey line)
               <div data-plans-empty style={{ ...card, padding: "22px 18px 18px", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 12 }}>
                 <IcoBox n="checklist" color={C.signal} />
-                <div style={{ fontSize: 14, color: C.dim, lineHeight: 1.45, maxWidth: 300 }}>{T("plEmpty")}</div>
+                <div style={{ fontSize: 15, color: C.dim, lineHeight: 1.45, maxWidth: 300 }}>{T("plEmpty")}</div>
                 <button data-plan-new onClick={newPlan} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), width: "100%", padding: 14, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Ico n="plus" size={18} sw={2.6} />{T("plNew")}</button>
               </div>
             ) : <>
@@ -11825,7 +12063,7 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
             const otherName = other ? planTitle(PLN.planOn(P, d)) : "";
             return <button key={d} data-plan-day={d} data-on={mine ? 1 : 0} data-other={other ? 1 : 0} aria-pressed={mine} disabled={!items.length} aria-label={`${wdLongName(d)}${other ? ` · ${otherName}` : ""}`}
               onClick={() => { sfxTap(); setP(cur => PLN.setWeekDay(cur, d, mine ? "" : plan.id)); }}
-              style={{ ...btnBase, flex: 1, minWidth: 0, padding: "10px 0 8px", borderRadius: 12, fontSize: 12, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, opacity: items.length ? 1 : 0.45,
+              style={{ ...btnBase, flex: 1, minWidth: 0, padding: "10px 0 8px", borderRadius: 12, fontSize: 13, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, opacity: items.length ? 1 : 0.45,
                 ...(mine ? { background: C.signal, color: C.signalInk } : { ...SUNK(), color: other ? C.chalk : C.dim }) }}>
               {wdNames[d - 1]}<span style={{ width: 5, height: 5, borderRadius: 99, background: mine ? C.signalInk : other ? `${C.chalk}88` : "transparent" }} />
             </button>;
@@ -11849,12 +12087,12 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
                 <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                     {step(() => upd(p => ({ items: PLN.patchItem(p, x.id, { sets: (x.sets || PLN.DEFAULT_SETS) - 1 }).items })), T("plSets") + " −", "sets-")}
-                    <span data-plan-sets={x.sets} style={{ minWidth: 52, textAlign: "center", fontSize: 14, color: C.chalk, fontWeight: 700 }}>{x.sets} {T("plSets")}</span>
+                    <span data-plan-sets={x.sets} style={{ minWidth: 52, textAlign: "center", fontSize: 15, color: C.chalk, fontWeight: 700 }}>{x.sets} {T("plSets")}</span>
                     {step(() => upd(p => ({ items: PLN.patchItem(p, x.id, { sets: (x.sets || PLN.DEFAULT_SETS) + 1 }).items })), T("plSets") + " +", "sets+")}
                   </span>
                   {timed && <span style={{ display: "inline-flex", alignItems: "center", gap: 6, marginLeft: "auto" }}>
                     {step(() => upd(p => ({ items: PLN.patchItem(p, x.id, { dur: Math.max(5, dur - 5) }).items })), "−5 s", "dur-")}
-                    <span data-plan-dur={dur} data-own={x.dur ? 1 : 0} style={{ minWidth: 54, textAlign: "center", fontSize: 14, fontWeight: 700, color: x.dur ? C.signal : C.chalk, lineHeight: 1.1 }}>{fmtHold(dur)}<br /><span style={{ fontSize: 11, fontWeight: 600, color: C.dim }}>{T(x.dur ? "plTimeOwn" : "plTimeApp")}</span></span>
+                    <span data-plan-dur={dur} data-own={x.dur ? 1 : 0} style={{ minWidth: 54, textAlign: "center", fontSize: 15, fontWeight: 700, color: x.dur ? C.signal : C.chalk, lineHeight: 1.1 }}>{fmtHold(dur)}<br /><span style={{ fontSize: 11, fontWeight: 600, color: C.dim }}>{T(x.dur ? "plTimeOwn" : "plTimeApp")}</span></span>
                     {step(() => upd(p => ({ items: PLN.patchItem(p, x.id, { dur: Math.min(1800, dur + 5) }).items })), "+5 s", "dur+")}
                     {x.dur && <button data-plan-dur-reset onClick={() => { sfxTap(); upd(p => ({ items: PLN.patchItem(p, x.id, { dur: null }).items })); }} aria-label={T("plTimeReset")} style={{ ...btnBase, background: "transparent", color: C.dim, padding: 4, display: "inline-flex" }}><Ico n="undo" size={16} /></button>}
                   </span>}
@@ -11879,7 +12117,7 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
           <RowIco n="link" />
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: "block", fontSize: 15, fontWeight: 700 }}>{T("plLink")}</span>
-            <span data-plan-link-msg style={{ display: "block", fontSize: 12, color: linkMsg ? C.mint : C.dim, fontWeight: 500, marginTop: 2, lineHeight: 1.4 }}>{linkMsg || T("plLinkD")}</span>
+            <span data-plan-link-msg style={{ display: "block", fontSize: 13, color: linkMsg ? C.mint : C.dim, fontWeight: 500, marginTop: 2, lineHeight: 1.4 }}>{linkMsg || T("plLinkD")}</span>
           </span>
           <Arrow />
         </button>}
@@ -11922,7 +12160,7 @@ function CodeSheet({ profile, onDone, onClose }) {
             <Confetti />
             <IcoBox n="diamond" color={C.sky} size={64} />
             <div style={{ fontFamily: DISPLAY, fontSize: 44, fontWeight: 900, color: C.sky, lineHeight: 1, marginTop: 12 }}>+{nf(got.d)}</div>
-            <div style={{ fontSize: 14, color: C.dim, marginTop: 6 }}>{T("codeGot", { c: got.code })}</div>
+            <div style={{ fontSize: 15, color: C.dim, marginTop: 6 }}>{T("codeGot", { c: got.code })}</div>
             <button data-code-ok onClick={onClose} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 18 }}>{T("codeOk")}</button>
           </div>
         ) : <>
@@ -11943,7 +12181,6 @@ function ShopTab({ history, profile, setProfile, onGo }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { if (!sure) return; const t = setTimeout(() => setSure(null), 3000); return () => clearTimeout(t); }, [sure]);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
-  const balT = useTween(bal);
   // the latest profile for actions taken inside a sheet that stays open (buy, then equip)
   const profRef = useRef(profile); profRef.current = profile;
   const buy = what => {
@@ -11972,7 +12209,7 @@ function ShopTab({ history, profile, setProfile, onGo }) {
   // Shop (chest, freezes and boosts, what is coming, codes) | Looks (this week's) | Earned (looks from badges).
   const pg = usePager("shop", 3, SHOP_LAY);
   const soon = T("gmSoon").replace(/[.。]\s*$/, "");
-  const soonChip = <span data-soon style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12, fontWeight: 800, color: C.dim, ...SUNK(), borderRadius: 999, padding: "6px 10px", whiteSpace: "nowrap" }}><Ico n="lock" size={12} sw={2.4} />{soon}</span>;
+  const soonChip = <span data-soon style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 5, fontSize: 13, fontWeight: 800, color: C.dim, ...SUNK(), borderRadius: 999, padding: "6px 10px", whiteSpace: "nowrap" }}><Ico n="lock" size={12} sw={2.4} />{soon}</span>;
   const soonRow = (k, ic, col, title, first) => (
     <div key={k} data-shop-soon={k} aria-disabled="true" style={{ ...row, borderTop: first ? "none" : `1px solid ${C.line}` }}>
       <span style={{ opacity: 0.6, display: "flex" }}><IcoBox n={ic} color={col} /></span>
@@ -11990,8 +12227,8 @@ function ShopTab({ history, profile, setProfile, onGo }) {
         <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 14 }}>
           <IcoBox n="diamond" color={C.sky} size={54} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 12, color: C.dim, fontWeight: 700 }}>{T("shDia")}</div>
-            <div data-shop-num style={{ fontFamily: DISPLAY, fontSize: 40, fontWeight: 900, lineHeight: 1, color: C.chalk, fontVariantNumeric: "tabular-nums" }}>{nf(Math.round(balT))}</div>
+            <div style={{ fontSize: 13, color: C.dim, fontWeight: 700 }}>{T("shDia")}</div>
+            <div data-shop-num style={{ fontFamily: DISPLAY, fontSize: 40, fontWeight: 900, lineHeight: 1, color: C.chalk, fontVariantNumeric: "tabular-nums" }}><RollNum n={bal} /></div>
           </div>
           <button type="button" data-shop-how onClick={() => { sfxTap(); setHowOpen(o => !o); }} aria-expanded={howOpen} style={{ ...btnBase, background: SOFT(), color: C.chalk, padding: "8px 12px", fontSize: 13, borderRadius: 12, display: "inline-flex", alignItems: "center", gap: 6 }}>{T("shHow")}<Chevron open={howOpen} /></button>
         </div>
@@ -12015,7 +12252,7 @@ function ShopTab({ history, profile, setProfile, onGo }) {
             {/* 1.8.2: the week's 3 challenges as dots instead of a sentence */}
             {!chests.length && !gotNow && <div data-chest-dots={chDone} aria-hidden="true" style={{ display: "flex", gap: 6, marginTop: 7 }}>{[0, 1, 2].map(i => <span key={i} style={{ width: 22, height: 6, borderRadius: 3, background: i < chDone ? C.signal : C.line }} />)}</div>}
           </div>
-          {chests.length > 0 && <button type="button" data-chest-btn onClick={() => { sfxTap(); openChest(); }} className="b3d" style={{ ...btnBase, flexShrink: 0, background: C.signal, color: C.signalInk, padding: "10px 14px", fontSize: 14, borderRadius: 12 }}>{T("shChestOpen")}</button>}
+          {chests.length > 0 && <button type="button" data-chest-btn onClick={() => { sfxTap(); openChest(); }} className="b3d" style={{ ...btnBase, flexShrink: 0, background: C.signal, color: C.signalInk, padding: "10px 14px", fontSize: 15, borderRadius: 12 }}>{T("shChestOpen")}</button>}
         </div>
       </Sect>
       {/* streak freeze, XP boost */}
@@ -12024,22 +12261,22 @@ function ShopTab({ history, profile, setProfile, onGo }) {
           <IcoBox n="snow" color={C.sky} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontWeight: 800, fontSize: 15 }}>{T("shFreeze")}<InfoQ title={T("shFreeze")} text={fzHave >= fzMax ? T("shFreezeFull", { max: fzMax }) : T("shFreezeD", { n: fzHave, max: fzMax })} /></div>
-            {fzHave < fzMax && <div data-fz-have style={{ fontSize: 12, color: C.dim, marginTop: 2, display: "flex", alignItems: "center", gap: 4 }}><Ico n="snow" size={12} color={C.sky} />{fzHave}/{fzMax}</div>}
+            {fzHave < fzMax && <div data-fz-have style={{ fontSize: 13, color: C.dim, marginTop: 2, display: "flex", alignItems: "center", gap: 4 }}><Ico n="snow" size={12} color={C.sky} />{fzHave}/{fzMax}</div>}
           </div>
-          {fzHave >= fzMax ? <span data-shop-full style={{ fontSize: 12, color: C.dim, fontWeight: 700 }}>{fzHave}/{fzMax}</span> : <BuyBtn k="freeze" price={EC.PRICE.freeze} bal={bal} sure={sure} setSure={setSure} onBuy={() => buy("freeze")} />}
+          {fzHave >= fzMax ? <span data-shop-full style={{ fontSize: 13, color: C.dim, fontWeight: 700 }}>{fzHave}/{fzMax}</span> : <BuyBtn k="freeze" price={EC.PRICE.freeze} bal={bal} sure={sure} setSure={setSure} onBuy={() => buy("freeze")} />}
         </div>
         <div data-shop-item="boost" style={{ ...row, borderTop: `1px solid ${C.line}` }}>
           <IcoBox n="boost" color={C.signal} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontWeight: 800, fontSize: 15 }}>{T("shBoost")}<InfoQ title={T("shBoost")} text={T("shBoostD")} /></div>
-            {boostTo ? <div style={{ fontSize: 12, color: C.mint, marginTop: 2, lineHeight: 1.35, fontWeight: 700 }} data-boost-on={1}>{T("shBoostOn", { t: timeStr(boostTo) })}</div> : <span data-boost-on={0} hidden />}
+            {boostTo ? <div style={{ fontSize: 13, color: C.mint, marginTop: 2, lineHeight: 1.35, fontWeight: 700 }} data-boost-on={1}>{T("shBoostOn", { t: timeStr(boostTo) })}</div> : <span data-boost-on={0} hidden />}
           </div>
           <BuyBtn k="boost" price={EC.PRICE.boost} bal={bal} sure={sure} setSure={setSure} onBuy={() => buy("boost")} />
         </div>
       </ListSect>
           {/* 1.10.0 (Michael, Nov 11: "battle pass and such: prepared, but only as coming soon"): shown, locked, no dates or prices */}
           <Sect data-shop-pass aria-disabled="true" title={T("shPassT")} meta={soonChip}>
-            <div style={{ fontSize: 14, color: C.dim, lineHeight: 1.45 }}>{T("shPassD")}</div>
+            <div style={{ fontSize: 15, color: C.dim, lineHeight: 1.45 }}>{T("shPassD")}</div>
             <div aria-hidden="true" data-pass-track style={{ position: "relative", display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 14 }}>
               <span style={{ position: "absolute", left: 18, right: 18, top: "50%", height: 4, marginTop: -2, borderRadius: 2, background: C.line }} />
               <span className="passGlow" style={{ position: "absolute", left: 18, top: "50%", height: 4, marginTop: -2, borderRadius: 2, width: "22%", background: `linear-gradient(90deg, ${C.signal}, ${C.signal}00)` }} />
@@ -12067,7 +12304,7 @@ function ShopTab({ history, profile, setProfile, onGo }) {
         {daily.length ? <div style={lookGrid}>
           {daily.map(id => lookRow(id, own.includes(id)
             ? <span data-owned style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 800, fontSize: 13, color: C.mint, padding: "6px 4px" }}><Ico n="check" size={15} sw={2.6} />{T("shOwned")}</span>
-            : <span style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 900, fontSize: 14, color: bal >= EC.lookPrice(id) ? C.chalk : C.dim, background: SOFT(), borderRadius: 10, padding: "6px 10px" }}><Ico n="diamond" size={14} color={C.sky} sw={2.4} />{nf(EC.lookPrice(id))}</span>, { "data-shop-look": id, "data-has": own.includes(id) ? 1 : 0 }))}
+            : <span style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 900, fontSize: 15, color: bal >= EC.lookPrice(id) ? C.chalk : C.dim, background: SOFT(), borderRadius: 10, padding: "6px 10px" }}><Ico n="diamond" size={14} color={C.sky} sw={2.4} />{nf(EC.lookPrice(id))}</span>, { "data-shop-look": id, "data-has": own.includes(id) ? 1 : 0 }))}
         </div> : <div style={{ fontSize: 13, color: C.dim }}>{T("shAllOwned")}</div>}
       </Sect>}
         </div>
@@ -12114,7 +12351,7 @@ function GameTab({ history, profile, setProfile, acct, onPlay }) {
   // 1.10.0 (Michael: "redesign PC and tablet"): on a wide screen two columns: play (level, modes, how to play) on the
   // left, your deck and the leaderboard on the right; a phone keeps one column in the same order
   const wide = useWide();
-  const rulesBtn = <button type="button" data-gm-rules onClick={() => { sfxTap(); setRules(true); }} style={{ ...ghostBtn, width: "100%", marginTop: 12, padding: "12px 14px", fontSize: 14, color: C.chalk }}>{T("gmRulesBtn")}</button>
+  const rulesBtn = <button type="button" data-gm-rules onClick={() => { sfxTap(); setRules(true); }} style={{ ...ghostBtn, width: "100%", marginTop: 12, padding: "12px 14px", fontSize: 15, color: C.chalk }}>{T("gmRulesBtn")}</button>
   return (
     <div className="scr" data-game-tab style={SCR_STYLE}>
       <Cols data-gm-cols left={<>
@@ -12122,10 +12359,10 @@ function GameTab({ history, profile, setProfile, acct, onPlay }) {
         <div data-gm-tut className="cardIn" style={{ ...card, ...tileR(), padding: "14px 16px", marginBottom: 12, border: `1.5px solid ${C.signal}`, display: "flex", alignItems: "center", gap: 12 }}>
           <IcoBox n="cap" size={46} />
           <span style={{ flex: 1, minWidth: 0, fontWeight: 800, fontSize: 16, lineHeight: 1.3 }}>{T("gmTutT")}</span>
-          <button type="button" data-gm-tut-go onClick={() => { sfxTap(); startTut(); }} style={{ ...btnBase, padding: "10px 14px", borderRadius: 12, background: C.signal, color: C.signalInk, fontSize: 14, flexShrink: 0 }}>{T("gmTutGo")}</button>
+          <button type="button" data-gm-tut-go onClick={() => { sfxTap(); startTut(); }} style={{ ...btnBase, padding: "10px 14px", borderRadius: 12, background: C.signal, color: C.signalInk, fontSize: 15, flexShrink: 0 }}>{T("gmTutGo")}</button>
         </div>
       )}
-      <Sect data-gm-level title={<>{T("gmLevelT")}<InfoQ title={T("gmLevelT")} text={T("gmLevelD", { a: nf(gl.into), b: nf(gl.need) })} /></>} meta={<span style={{ fontFamily: DISPLAY, fontSize: 20, fontWeight: 900, color: C.signal }}>{T("gmLevel", { n: gl.lvl })}</span>}>
+      <Sect data-gm-level title={<>{T("gmLevelT")}<InfoQ title={T("gmLevelT")} text={T("gmLevelD", { a: nf(gl.into), b: nf(gl.need) })} /></>} meta={<span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 900, color: C.signal }}>{T("gmLevel", { n: gl.lvl })}</span>}>
         <div style={{ height: 8, borderRadius: 99, background: C.panelHi, overflow: "hidden" }}><div style={{ width: `${Math.round((gl.into / gl.need) * 100)}%`, height: "100%", background: C.signal, borderRadius: 99 }} /></div>
         <div data-gm-xp-line style={{ fontSize: 13, color: C.dim, marginTop: 7, fontVariantNumeric: "tabular-nums" }}>{nf(gl.into)} / {nf(gl.need)} XP</div>
       </Sect>
@@ -12137,7 +12374,7 @@ function GameTab({ history, profile, setProfile, acct, onPlay }) {
           {newRes.map((x, i) => (
             <div key={x.at} data-gm-rk-res-row={x.sc} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderTop: i ? `1px solid ${C.line}` : "none" }}>
               <IcoBox n={x.sc === 1 ? "trophy" : x.sc === 0.5 ? "duo" : "bicep"} color={x.sc === 1 ? C.signal : C.dim} size={36} />
-              <span style={{ flex: 1, minWidth: 0, fontSize: 14, color: C.chalk, lineHeight: 1.4 }}>{T(x.sc === 1 ? "gmRkResWin" : x.sc === 0.5 ? "gmRkResDraw" : "gmRkResLose", { nick: x.nick || "?" })}</span>
+              <span style={{ flex: 1, minWidth: 0, fontSize: 15, color: C.chalk, lineHeight: 1.4 }}>{T(x.sc === 1 ? "gmRkResWin" : x.sc === 0.5 ? "gmRkResDraw" : "gmRkResLose", { nick: x.nick || "?" })}</span>
               <span style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 18, color: x.dr >= 0 ? C.mint : "#ff8a80" }}>{x.dr >= 0 ? "+" : ""}{x.dr}</span>
             </div>
           ))}
@@ -12147,9 +12384,9 @@ function GameTab({ history, profile, setProfile, acct, onPlay }) {
         {modes.filter(m => !m.soon).map(m => (
           <button key={m.id} type="button" data-gm-mode={m.id} data-soon={m.soon ? 1 : undefined} disabled={m.off || !!saved} onClick={() => { sfxTap(); setPick(m.id); }}
             style={{ ...btnBase, ...card, ...tileR(), textAlign: "left", color: C.chalk, padding: "14px 14px", display: "flex", alignItems: "center", gap: 12, opacity: m.off || saved ? 0.55 : 1, fontWeight: 400 }}>
-            {m.soon ? <IcoBox n="lock" color={C.dim} size={44} /> : ICONS[m.icon] ? <IcoBox n={m.icon} color={C.signal} size={44} /> : <span aria-hidden="true" style={{ fontSize: 30, lineHeight: 1 }}>{m.icon}</span>}
+            {m.soon ? <IcoBox n="lock" color={C.dim} size={44} /> : ICONS[m.icon] ? <IcoBox n={m.icon} color={C.signal} size={44} /> : <span aria-hidden="true" style={{ fontSize: 28, lineHeight: 1 }}>{m.icon}</span>}
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: "block", fontFamily: DISPLAY, fontSize: 22, fontWeight: 900, lineHeight: 1.1 }}>{m.name}</span>
+              <span style={{ display: "block", fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, lineHeight: 1.1 }}>{m.name}</span>
               {m.desc && <span style={{ display: "block", fontSize: 13, color: C.dim, marginTop: 3, lineHeight: 1.4 }}>{m.desc}</span>}
             </span>
             {!m.off && !saved && <Arrow />}
@@ -12162,7 +12399,7 @@ function GameTab({ history, profile, setProfile, acct, onPlay }) {
               <IcoBox n={m.icon} color={C.dim} size={38} />
               <span style={{ minWidth: 0 }}>
                 <span style={{ display: "block", fontFamily: DISPLAY, fontSize: 16, fontWeight: 900, lineHeight: 1.1, color: C.chalk }}>{m.name}</span>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 800, color: C.dim, marginTop: 3 }}><IcoI n="lock" />{T("gmSoon").replace(/[.…]+$/, "")}</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 13, fontWeight: 800, color: C.dim, marginTop: 3 }}><IcoI n="lock" />{T("gmSoon").replace(/[.…]+$/, "")}</span>
               </span>
             </div>
           ))}
@@ -12176,8 +12413,8 @@ function GameTab({ history, profile, setProfile, acct, onPlay }) {
             <div key={s} data-gm-suit={s} data-lv={v} style={{ background: SOFT(), borderRadius: 14, padding: "10px 10px", display: "flex", alignItems: "center", gap: 9, minWidth: 0 }}>
               <SuitIcon s={s} size={22} />
               <span style={{ minWidth: 0 }}>
-                <span style={{ display: "block", fontSize: 14, fontWeight: 800, color: C.chalk }}>{T("grp_" + s)}</span>
-                <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: C.dim }}>{rk ? <RankTag r={v} size={13} text={`${rk.name} · +${2 * v}`} /> : T("gmSuitNone")}</span>
+                <span style={{ display: "block", fontSize: 15, fontWeight: 800, color: C.chalk }}>{T("grp_" + s)}</span>
+                <span style={{ display: "block", fontSize: 13, fontWeight: 700, color: C.dim }}>{rk ? <RankTag r={v} size={13} text={`${rk.name} · +${2 * v}`} /> : T("gmSuitNone")}</span>
               </span>
             </div>); })}
         </div>
@@ -12203,13 +12440,13 @@ function GameTab({ history, profile, setProfile, acct, onPlay }) {
       {signed && RANKED_ON && (
         <Sect data-gm-top title={T("gmTop")} style={{ marginTop: 12, padding: "16px 0 6px" }} titlePad="0 16px">
           {top === null ? <SkelRows n={3} lines={1} pad="10px 16px" />
-            : !top.length ? <div style={{ padding: "4px 16px 10px", color: C.dim, fontSize: 14 }}>{T("gmTopEmpty")}</div>
+            : !top.length ? <div style={{ padding: "4px 16px 10px", color: C.dim, fontSize: 15 }}>{T("gmTopEmpty")}</div>
             : top.map((p, i) => (
               <div key={p.uid} data-gm-top-row={p.uid} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 16px", borderTop: i ? `1px solid ${C.line}` : "none", background: p.uid === acct.uid ? `${C.signal}14` : "transparent" }}>
                 <span style={{ width: 24, fontFamily: DISPLAY, fontWeight: 900, color: i < 3 ? C.signal : C.dim, fontSize: 18 }}>{i + 1}</span>
                 <RankIcon r={rkTier(p.r)} size={20} />
                 <span style={{ flex: 1, minWidth: 0, fontWeight: 800, color: C.chalk, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", ...INK }}>{p.nick || "?"}</span>
-                <span style={{ fontSize: 12, color: C.dim, whiteSpace: "nowrap" }}>{p.w}–{p.l}</span>
+                <span style={{ fontSize: 13, color: C.dim, whiteSpace: "nowrap" }}>{p.w}–{p.l}</span>
                 <span style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 18, color: C.chalk, minWidth: 48, textAlign: "right" }}>{p.r}</span>
               </div>
             ))}
@@ -12260,13 +12497,13 @@ function RankedSheet({ r, left, trained, w, l, d, onClose, onGo }) {
         <div style={{ display: "flex", alignItems: "center", gap: 14, background: SOFT(), borderRadius: 16, padding: "14px 16px" }}>
           <RankIcon r={tier} size={54} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div data-gm-rk-tier={tier} style={{ fontFamily: DISPLAY, fontSize: 26, fontWeight: 900, color: RANKS[tier].color, lineHeight: 1 }}>{RANKS[tier].name}</div>
+            <div data-gm-rk-tier={tier} style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, color: RANKS[tier].color, lineHeight: 1 }}>{RANKS[tier].name}</div>
             <div style={{ fontSize: 13, color: C.dim, marginTop: 5 }}>{T("gmRating", { r })} · {w}–{l}{d ? `–${d}` : ""}</div>
-            {next && <div style={{ fontSize: 12, color: C.dim, marginTop: 3 }}>{T("gmRkNext", { rank: RANKS[tier + 1].name, n: next - r })}</div>}
+            {next && <div style={{ fontSize: 13, color: C.dim, marginTop: 3 }}>{T("gmRkNext", { rank: RANKS[tier + 1].name, n: next - r })}</div>}
           </div>
         </div>
         <RkHow />
-        <div data-gm-rk-left={left} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 800, color: can ? C.chalk : C.dim }}>
+        <div data-gm-rk-left={left} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 15, fontWeight: 800, color: can ? C.chalk : C.dim }}>
           <Ico n="ticket" size={18} color={can ? C.signal : C.dim} />{!trained ? T("gmRkNeedTrain") : left > 0 ? T("gmRkLeft", { n: left }) : T("gmRkNoTickets")}
         </div>
         {msg && <div role="alert" data-gm-rk-msg style={{ fontSize: 13, color: "#ff8a80" }}>{msg}</div>}
@@ -12280,7 +12517,7 @@ function PerkSheet({ lo, mode, stakeMax = 0, onClose, onGo }) {
   const [k, setK] = useState(stakeMax);
   return (
     <Sheet title={T("gmPerkT")} onClose={onClose}>
-      <div style={{ fontSize: 14, color: C.dim, lineHeight: 1.5, marginBottom: 12 }}>{T("gmPerkD")}</div>
+      <div style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, marginBottom: 12 }}>{T("gmPerkD")}</div>
       <div data-gm-perks style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {[null, ...GM.PERK_IDS].map(id => {
           const have = id === null || lo.perks.includes(id), on = p === id, t = id ? L.gm.perk[id] : [T("gmPerkNone"), T("gmPerkNoneD"), ""];
@@ -12306,7 +12543,7 @@ function PerkSheet({ lo, mode, stakeMax = 0, onClose, onGo }) {
             ))}
           </div>
           <div data-gm-stake-d style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 8 }}><b style={{ color: C.chalk }}>{L.gm.stake[k][0]}</b> · {L.gm.stake[k][1]}{k ? ` · ${T("gmStakeXp", { n: Math.round((stakeXp(k) - 1) * 100) })}` : ""}</div>
-          {stakeMax < GM.STAKES.length - 1 && <div style={{ fontSize: 12, color: C.dim, marginTop: 4 }}><IcoI n="lock" /> {T("gmStakeNext", { s: L.gm.stake[stakeMax][0] })}</div>}
+          {stakeMax < GM.STAKES.length - 1 && <div style={{ fontSize: 13, color: C.dim, marginTop: 4 }}><IcoI n="lock" /> {T("gmStakeNext", { s: L.gm.stake[stakeMax][0] })}</div>}
         </div>
       )}
       {mode === "ranked" && <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.5, marginTop: 12 }}>{T("gmRankedNote")}</div>}
@@ -12322,7 +12559,7 @@ function RkHow() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       {[["cards", T("gmRkHow1")], ["duo", T("gmRkHow2")], ["dumbbell", T("gmRkHow3")], ["flag", T("gmRkHow4")]].map(([ic, t]) => (
-        <div key={ic} data-rk-how={ic} style={{ display: "flex", alignItems: "flex-start", gap: 10, fontSize: 14, color: C.chalk, lineHeight: 1.45 }}><span style={{ marginTop: 1, flexShrink: 0 }}><Ico n={ic} size={18} color={C.signal} /></span><span>{t}</span></div>
+        <div key={ic} data-rk-how={ic} style={{ display: "flex", alignItems: "flex-start", gap: 10, fontSize: 15, color: C.chalk, lineHeight: 1.45 }}><span style={{ marginTop: 1, flexShrink: 0 }}><Ico n={ic} size={18} color={C.signal} /></span><span>{t}</span></div>
       ))}
     </div>
   );
@@ -12331,14 +12568,14 @@ function GuideSect({ n, title, children }) {
   return (
     <section data-gm-guide-sect={n} style={{ ...card, ...tileR(), padding: "14px 14px 16px", display: "flex", flexDirection: "column", gap: 10 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <span style={{ width: 26, height: 26, borderRadius: 99, background: C.signal, color: C.signalInk, fontWeight: 900, fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{n}</span>
-        <span style={{ fontFamily: DISPLAY, fontSize: 20, fontWeight: 900 }}>{title}</span>
+        <span style={{ width: 26, height: 26, borderRadius: 99, background: C.signal, color: C.signalInk, fontWeight: 900, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{n}</span>
+        <span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 900 }}>{title}</span>
       </div>
       {children}
     </section>
   );
 }
-const gP = () => ({ margin: 0, fontSize: 14, lineHeight: 1.55, color: C.chalk });
+const gP = () => ({ margin: 0, fontSize: 15, lineHeight: 1.55, color: C.chalk });
 function GameRules({ onClose, lo, onTutorial }) {
   const suit = (lo && lo.suit) || {};
   const exPair = [GM.SUITS.indexOf("push") * 13 + 11, GM.SUITS.indexOf("pull") * 13 + 11, 7, 30]; // K K 9 6
@@ -12352,7 +12589,7 @@ function GameRules({ onClose, lo, onTutorial }) {
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
             {GM.SUITS.map(s => { const v = suit[s] ?? -1, rk = v >= 0 ? RANKS[v] : null; return (
               <div key={s} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", borderRadius: 10, background: SOFT(), fontSize: 13 }}>
-                <SuitIcon s={s} size={16} /><span style={{ flex: 1, minWidth: 0 }}><b>{T("grp_" + s)}</b><span style={{ display: "block", color: C.dim, fontSize: 12 }}>{rk ? <RankTag r={v} size={13} text={`${rk.name} → +${2 * v}`} /> : T("gmSuitNone")}</span></span>
+                <SuitIcon s={s} size={16} /><span style={{ flex: 1, minWidth: 0 }}><b>{T("grp_" + s)}</b><span style={{ display: "block", color: C.dim, fontSize: 13 }}>{rk ? <RankTag r={v} size={13} text={`${rk.name} → +${2 * v}`} /> : T("gmSuitNone")}</span></span>
               </div>); })}
           </div>
           <p style={{ ...gP(), color: C.dim, fontSize: 13 }}>{T("gmG1Rank")}</p>
@@ -12373,7 +12610,7 @@ function GameRules({ onClose, lo, onTutorial }) {
         <GuideSect n={3} title={T("gmG3T")}>
           <p style={gP()}>{T("gmG3D")}</p>
           <div style={{ display: "flex", gap: 6, justifyContent: "center" }}>{exPair.map(c => <PlayCard key={c} c={c} w={46} still out={!GM.handOf(exPair).scored.includes(c)} />)}</div>
-          <div style={{ fontSize: 14, lineHeight: 1.7, padding: "8px 10px", borderRadius: 12, background: SOFT() }}>
+          <div style={{ fontSize: 15, lineHeight: 1.7, padding: "8px 10px", borderRadius: 12, background: SOFT() }}>
             <div>{handName("pair")}: <b style={{ color: C.sky }}>10</b> × <b style={{ color: C.signal }}>2</b></div>
             <div>K + K: <b style={{ color: C.sky }}>+10 +10</b> {T("gmG3Kick")}</div>
             <div>= <b style={{ color: C.sky }}>30</b> × <b style={{ color: C.signal }}>2</b> = <b>60</b></div>
@@ -12384,7 +12621,7 @@ function GameRules({ onClose, lo, onTutorial }) {
         </GuideSect>
         <GuideSect n={4} title={T("gmG4T")}>
           <div style={{ display: "flex", gap: 6, alignItems: "stretch" }}>
-            {[T("gmSmall"), T("gmBig"), T("gmBoss")].map((b, i) => <div key={i} style={{ flex: 1, textAlign: "center", padding: "8px 4px", borderRadius: 10, background: SOFT(), fontSize: 13, fontWeight: 800, color: i === 2 ? "#ff7a7a" : C.chalk }}>{b}<span style={{ display: "block", fontWeight: 400, color: C.dim, fontSize: 12 }}>× {[1, 1.5, 2][i]}</span></div>)}
+            {[T("gmSmall"), T("gmBig"), T("gmBoss")].map((b, i) => <div key={i} style={{ flex: 1, textAlign: "center", padding: "8px 4px", borderRadius: 10, background: SOFT(), fontSize: 13, fontWeight: 800, color: i === 2 ? "#ff7a7a" : C.chalk }}>{b}<span style={{ display: "block", fontWeight: 400, color: C.dim, fontSize: 13 }}>× {[1, 1.5, 2][i]}</span></div>)}
           </div>
           <p style={gP()}>{withK(T("gmG4D"))}</p>
           <p style={gP()}>{withK(T("gmG4Shop"))}</p>
@@ -12425,8 +12662,8 @@ function TutCoach({ step, ready, onNext }) {
     <div data-gm-tut-step={step.k} className="cardIn" style={{ marginTop: 10, padding: "12px 14px", borderRadius: 16, background: `${C.signal}1f`, border: `1.5px solid ${C.signal}`, display: "flex", gap: 10, alignItems: "flex-start" }}>
       <Ico n="cap" size={24} color={C.signal} style={{ marginTop: 1 }} />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div data-gm-tut-text style={{ fontSize: 14, lineHeight: 1.5, color: C.chalk }}>{withK(T(key))}</div>
-        {!step.t && <button type="button" data-gm-tut-next onClick={() => { sfxTap(); onNext(); }} style={{ ...btnBase, marginTop: 8, padding: "8px 16px", borderRadius: 12, background: C.signal, color: C.signalInk, fontSize: 14 }}>{T(step.last ? "gmTutFinish" : "gmTutNext")}</button>}
+        <div data-gm-tut-text style={{ fontSize: 15, lineHeight: 1.5, color: C.chalk }}>{withK(T(key))}</div>
+        {!step.t && <button type="button" data-gm-tut-next onClick={() => { sfxTap(); onNext(); }} style={{ ...btnBase, marginTop: 8, padding: "8px 16px", borderRadius: 12, background: C.signal, color: C.signalInk, fontSize: 15 }}>{T(step.last ? "gmTutFinish" : "gmTutNext")}</button>}
       </div>
     </div>
   );
@@ -12460,7 +12697,7 @@ function PackOpen({ g, onMove, onSell }) {
         {pk.opts.map((o, i) => { const gp = pk.id === "gpack", r = jp ? GM.JOKERS[o].r : 0, col = jp ? RAR_COL()[r] : gp ? GEAR_LOOK[o.g][1] : C.signal; return (
           <button key={gp ? o.g : o} data-gm-gear={gp ? o.g : undefined} type="button" data-gm-pick={i} disabled={full} onClick={() => onMove({ t: "pick", i })} className={"gmFlipIn" + (jp && r === 3 ? " foil" : "")}
             style={{ ...btnBase, ...card, ...tileR(), position: "relative", overflow: "hidden", display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", textAlign: "left", color: C.chalk, fontWeight: 400, border: `2px solid ${col}`, animationDelay: `${0.15 + i * 0.16}s`, opacity: full ? 0.5 : 1 }}>
-            {gp ? <span aria-hidden="true" style={{ display: "flex", flexShrink: 0 }}>{o.c.map((c, k) => <span key={c} style={{ marginLeft: k ? -12 : 0, transform: `rotate(${k ? 5 : -5}deg)` }}><PlayCard c={c} w={46} still gear={o.g} /></span>)}</span> : jp ? <span aria-hidden="true" style={{ flexShrink: 0 }}><JokerCard id={o} w={46} still /></span> : <span aria-hidden="true" style={{ width: 48, height: 48, flexShrink: 0, borderRadius: 12, background: `linear-gradient(160deg, ${col}44, ${C.panelHi})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26 }}><Ico n="dumbbell" size={26} color={col} /></span>}
+            {gp ? <span aria-hidden="true" style={{ display: "flex", flexShrink: 0 }}>{o.c.map((c, k) => <span key={c} style={{ marginLeft: k ? -12 : 0, transform: `rotate(${k ? 5 : -5}deg)` }}><PlayCard c={c} w={46} still gear={o.g} /></span>)}</span> : jp ? <span aria-hidden="true" style={{ flexShrink: 0 }}><JokerCard id={o} w={46} still /></span> : <span aria-hidden="true" style={{ width: 48, height: 48, flexShrink: 0, borderRadius: 12, background: `linear-gradient(160deg, ${col}44, ${C.panelHi})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28 }}><Ico n="dumbbell" size={26} color={col} /></span>}
             <span style={{ flex: 1, minWidth: 0 }}>
               <span style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", fontWeight: 800, fontSize: 16 }}>{gp ? gearTxt(o.g)[0] : jp ? jName(o) : T("gmDrill", { h: handName(o) })}{jp && <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.4, textTransform: "uppercase", color: col, border: `1px solid ${col}88`, borderRadius: 99, padding: "1px 8px" }}>{T("gmRar" + r)}</span>}</span>
               <span style={{ display: "block", fontSize: 13, color: C.dim, lineHeight: 1.35, marginTop: 2 }}>{gp ? withK(gearTxt(o.g)[1]) : jp ? withK(jDesc(o)) : T("gmPackLv", { hand: handName(o), c: GM.HAND_UP[o][0], m: GM.HAND_UP[o][1] })}</span>
@@ -12566,7 +12803,7 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
           <span aria-hidden="true" className={g.blind === 2 ? "gmBossPulse" : undefined} style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 99, display: "flex", alignItems: "center", justifyContent: "center", background: `radial-gradient(circle at 35% 30%, ${bcol}, ${hexMix(bcol, "#000000", 0.5)})`, boxShadow: `0 0 0 3px ${bcol}33, 0 0 16px ${bcol}55` }}><Ico n={g.blind === 2 ? "alert" : g.blind === 1 ? "medal" : "target"} size={20} color="#0b0f1c" sw={2.4} /></span>
           <span style={{ minWidth: 0, flex: 1 }}>
             <span style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, fontWeight: 800, letterSpacing: 0.7, textTransform: "uppercase", color: bcol, whiteSpace: "nowrap", overflow: "hidden" }}>{g.stake > 0 && <span data-gm-stake-chip={g.stake} title={L.gm.stake[g.stake][0]} style={{ width: 9, height: 9, borderRadius: 3, background: STAKE_COL[g.stake], border: "1px solid rgba(255,255,255,.4)", flexShrink: 0 }} />}<span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{blindName}</span><span style={{ color: C.dim, marginLeft: "auto", fontVariantNumeric: "tabular-nums" }}>{g.ante + 1}/{g.antes}</span></span>
-            <span data-gm-target style={{ display: "block", fontFamily: DISPLAY, fontSize: 22, fontWeight: 900, lineHeight: 1.05, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{nf(shownT)} <span style={{ color: C.dim, fontSize: 15 }}>/ {nf(g.target)}</span></span>
+            <span data-gm-target style={{ display: "block", fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, lineHeight: 1.05, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{nf(shownT)} <span style={{ color: C.dim, fontSize: 15 }}>/ {nf(g.target)}</span></span>
           </span>
         </div>
         <div data-gm-money className={moneyT !== g.money ? "gmMoneyUp" : undefined} style={{ display: "flex", alignItems: "center", padding: "0 12px", borderRadius: 16, background: `${C.signal}14`, border: `1px solid ${C.signal}55`, fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.signal, flexShrink: 0 }}><KSign />{moneyT}</div>
@@ -12575,10 +12812,10 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
       <div data-gm-stats style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8 }}>
         <span data-gm-hands={g.handsLeft} title={T("gmPlay")} style={{ ...gmPill, color: C.sky, borderColor: `${C.sky}55` }}><Ico n="hand" size={15} color={C.sky} />{g.handsLeft}</span>
         <span data-gm-discards={g.discardsLeft} title={T("gmDiscard")} style={{ ...gmPill, color: "#ff8a65", borderColor: "#ff8a6555" }}><Ico n="eraser" size={15} color="#ff8a65" />{g.discardsLeft}</span>
-        {bossTxt && g.phase === "blind" && <span data-gm-boss={g.boss} style={{ ...gmPill, color: "#ff9a9a", borderColor: "#ff6b6b55", flex: 1, minWidth: 0, fontSize: 12, fontWeight: 700, fontFamily: BODY, justifyContent: "flex-start" }}><Ico n="alert" size={14} color="#ff9a9a" /><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{bossTxt[1]}</span></span>}
+        {bossTxt && g.phase === "blind" && <span data-gm-boss={g.boss} style={{ ...gmPill, color: "#ff9a9a", borderColor: "#ff6b6b55", flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700, fontFamily: BODY, justifyContent: "flex-start" }}><Ico n="alert" size={14} color="#ff9a9a" /><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{bossTxt[1]}</span></span>}
         {saved.mode === "ranked" && saved.opp && (
           // 1.10.0 (Michael): in Ranked you see who you play against, with their card style
-          <span data-gm-opp={saved.opp.sk || "classic"} style={{ ...gmPill, marginLeft: "auto", color: C.chalk, borderColor: C.line, fontSize: 12, fontWeight: 800, fontFamily: BODY, minWidth: 0, gap: 6 }}>
+          <span data-gm-opp={saved.opp.sk || "classic"} style={{ ...gmPill, marginLeft: "auto", color: C.chalk, borderColor: C.line, fontSize: 13, fontWeight: 800, fontFamily: BODY, minWidth: 0, gap: 6 }}>
             <PlayCard c={12} w={14} still sk={saved.opp.sk || null} /><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 110 }}>{T("gmVs", { nick: saved.opp.nick })}</span>
           </span>
         )}
@@ -12602,21 +12839,21 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
                 <div style={{ display: "flex", gap: 6, justifyContent: "center", flexWrap: "wrap", paddingTop: 22 }}>{anim.cards.map((c, k) => { const hit = anim.hit && anim.hit.c === c && !anim.hit.j ? anim.hit : null; return (
                   <span key={c} style={{ position: "relative", display: "inline-block" }}>
                     <PlayCard c={c} w={Math.min(60, cw)} bests={bests} gear={(g.gear || {})[c]} pop={!!hit} out={!anim.sc.scored.includes(c)} dead={anim.sc.steps.some(s => s.c === c && s.dead)} />
-                    {hit && <span key={anim.i} data-gm-float className="gmFloat" style={{ position: "absolute", left: "50%", top: -6, fontFamily: DISPLAY, fontSize: 20, fontWeight: 900, whiteSpace: "nowrap", color: hit.chips ? C.sky : C.signal, textShadow: "0 2px 8px rgba(0,0,0,.6)" }}>{hitTxt(hit)}</span>}
+                    {hit && <span key={anim.i} data-gm-float className="gmFloat" style={{ position: "absolute", left: "50%", top: -6, fontFamily: DISPLAY, fontSize: 18, fontWeight: 900, whiteSpace: "nowrap", color: hit.chips ? C.sky : C.signal, textShadow: "0 2px 8px rgba(0,0,0,.6)" }}>{hitTxt(hit)}</span>}
                   </span>); })}</div>
                 <div key={"h" + anim.sc.hand} data-gm-hand-name className="gmPop" style={{ fontFamily: DISPLAY, fontSize: 32, fontWeight: 900, lineHeight: 1.05 }}>{handName(anim.sc.hand)}</div>
                 <ScoreMeter chips={anim.chips} mult={anim.mult} total={anim.total ? anim.sc.score : null} />
               </>
             ) : preview ? (
               <>
-                <div key={"h" + preview.hand} data-gm-hand-name className="gmPop" style={{ fontFamily: DISPLAY, fontSize: 32, fontWeight: 900, lineHeight: 1.05, textAlign: "center" }}>{handName(preview.hand)}{(g.levels || {})[preview.hand] ? <span style={{ fontSize: 14, color: C.dim }}> · {T("gmLv", { n: (g.levels[preview.hand] || 0) + 1 })}</span> : null}</div>
+                <div key={"h" + preview.hand} data-gm-hand-name className="gmPop" style={{ fontFamily: DISPLAY, fontSize: 32, fontWeight: 900, lineHeight: 1.05, textAlign: "center" }}>{handName(preview.hand)}{(g.levels || {})[preview.hand] ? <span style={{ fontSize: 15, color: C.dim }}> · {T("gmLv", { n: (g.levels[preview.hand] || 0) + 1 })}</span> : null}</div>
                 <ScoreMeter chips={preview.chips} mult={preview.mult} />
-                <button type="button" data-gm-why onClick={() => { sfxTap(); setWhy(true); }} style={{ ...btnBase, background: "transparent", color: C.signal, fontSize: 14, padding: "4px 10px", display: "flex", alignItems: "center", gap: 4 }}>
+                <button type="button" data-gm-why onClick={() => { sfxTap(); setWhy(true); }} style={{ ...btnBase, background: "transparent", color: C.signal, fontSize: 15, padding: "4px 10px", display: "flex", alignItems: "center", gap: 4 }}>
                   {preview.scored.length < sel.length ? T("gmCounts", { n: preview.scored.length, m: sel.length }) + " · " : ""}{T("gmWhy")}<Arrow />
                 </button>
               </>
             ) : <>
-              <div data-gm-pick-hint style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, color: C.dim, textAlign: "center", minHeight: 34 }}><span className="gmHint" style={{ display: "flex" }}><Ico n="hand" size={22} color={`${C.chalk}66`} /></span>{T("gmPick")}</div>
+              <div data-gm-pick-hint style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 15, color: C.dim, textAlign: "center", minHeight: 34 }}><span className="gmHint" style={{ display: "flex" }}><Ico n="hand" size={22} color={`${C.chalk}66`} /></span>{T("gmPick")}</div>
               <ScoreMeter idle chips={0} mult={0} />
             </>}
           </div>
@@ -12631,7 +12868,7 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
             <button type="button" data-gm-discard disabled={!sel.length || g.discardsLeft <= 0 || !!anim} onClick={discard} style={{ ...btnBase, flex: 1, padding: "14px 8px", borderRadius: 14, ...SUNK(), color: C.chalk, opacity: !sel.length || g.discardsLeft <= 0 || anim ? 0.5 : 1, fontSize: 15 }}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="eraser" size={17} color="#ff8a65" />{T("gmDiscard")}</span>
             </button>
-            <button type="button" data-gm-sort onClick={() => { sfxTap(); setSortBy(s => (s === "v" ? "s" : "v")); }} aria-label={T("gmSort")} style={{ ...btnBase, width: 52, borderRadius: 14, ...SUNK(), color: C.dim, fontSize: 12, padding: 4 }}>{sortBy === "v" ? "A-2" : <span style={{ display: "flex", gap: 1, justifyContent: "center" }}>{GM.SUITS.map(s => <SuitIcon key={s} s={s} size={9} />)}</span>}</button>
+            <button type="button" data-gm-sort onClick={() => { sfxTap(); setSortBy(s => (s === "v" ? "s" : "v")); }} aria-label={T("gmSort")} style={{ ...btnBase, width: 52, borderRadius: 14, ...SUNK(), color: C.dim, fontSize: 13, padding: 4 }}>{sortBy === "v" ? "A-2" : <span style={{ display: "flex", gap: 1, justifyContent: "center" }}>{GM.SUITS.map(s => <SuitIcon key={s} s={s} size={9} />)}</span>}</button>
             <button type="button" data-gm-play disabled={!sel.length || !!anim} onClick={play} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), flex: 1.4, width: "auto", padding: "14px 8px", opacity: !sel.length || anim ? 0.55 : 1 }}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="hand" size={18} color={C.signalInk} />{T("gmPlay")}</span>
             </button>
@@ -12645,7 +12882,7 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
       {why && sel.length > 0 && <ScoreWhy g={g} cards={sel.map(i => g.hand[i])} bests={bests} onClose={() => setWhy(false)} />}
       {hands && <HandsSheet g={g} onClose={() => setHands(false)} />}
       {lvPop && createPortal(<div key={lvPop.k} data-gm-lvup={lvPop.h} aria-live="polite" className="gmLvUp" style={{ position: "fixed", left: "50%", top: "38%", zIndex: 104, pointerEvents: "none", display: "flex", alignItems: "center", gap: 10, padding: "12px 18px", borderRadius: 18, background: C.panel, border: `1.5px solid ${C.signal}`, boxShadow: `0 16px 40px rgba(0,0,0,.5), 0 0 24px ${C.signal}55`, color: C.chalk, fontFamily: BODY, whiteSpace: "nowrap" }}>
-        <Ico n="dumbbell" size={22} color={C.signal} /><span style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 900 }}>{handName(lvPop.h)}</span><Arrow style={{ color: C.dim }} /><span style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 900, color: C.signal }}>{T("gmLv", { n: lvPop.lv })}</span>
+        <Ico n="dumbbell" size={22} color={C.signal} /><span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900 }}>{handName(lvPop.h)}</span><Arrow style={{ color: C.dim }} /><span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.signal }}>{T("gmLv", { n: lvPop.lv })}</span>
       </div>, document.body)}
       {insp && g.jokers[insp.i] && <JokerInspect key={insp.i + (insp.ask ? "a" : "v")} g={g} i={insp.i} ask={!!insp.ask} canSell={canSell} onSell={sellNow} onClose={() => setInsp(null)} />}
       {/* 1.9.0 (Michael, Nov 1): clear choices in a centred box. Save and quit keeps the Run for later; quitting without
@@ -12653,7 +12890,7 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
       {quit && !noSave && (saved.mode === "run" || saved.mode === "duel" ? (
         <ConfirmBox icon="cards" title={T("gmQuitT")} text={T("gmSaveQuitD")} yes={T("gmSaveQuit")} no={T("gmStay")} yesData={{ "data-gm-quit-yes": true }}
           onYes={() => { setQuit(false); onQuit({ ...saved, moves }, false); }} onNo={() => setQuit(false)}>
-          <button type="button" data-gm-quit-nosave onClick={() => { sfxTap(); setNoSave(true); }} style={{ ...btnBase, background: "transparent", color: "#ff7a7a", fontSize: 14, fontWeight: 800, marginTop: 14, padding: "6px 10px" }}>{T("gmQuitNoSave")}</button>
+          <button type="button" data-gm-quit-nosave onClick={() => { sfxTap(); setNoSave(true); }} style={{ ...btnBase, background: "transparent", color: "#ff7a7a", fontSize: 15, fontWeight: 800, marginTop: 14, padding: "6px 10px" }}>{T("gmQuitNoSave")}</button>
         </ConfirmBox>
       ) : (
         <ConfirmBox icon="cards" danger title={T("gmQuitT")} text={T(saved.mode === "ranked" ? "gmQuitRankedD" : "gmQuitD")} yes={T("gmQuit")} no={T("gmStay")} yesData={{ "data-gm-quit-yes": true }}
@@ -12693,7 +12930,7 @@ function HandsList({ g, small }) {
           <div key={h} data-gm-hand-row={h} data-lv={lv + 1} style={{ display: "flex", alignItems: "center", gap: 10, padding: small ? "5px 9px" : "8px 10px", borderRadius: 12, background: lv ? `${C.signal}14` : SOFT(), border: `1px solid ${lv ? C.signal + "66" : "transparent"}` }}>
             <span style={{ flex: 1, minWidth: 0, fontWeight: 800, fontSize: small ? 13 : 15, color: lv ? C.chalk : C.dim }}>{handName(h)}</span>
             <span style={{ fontSize: 11, fontWeight: 900, letterSpacing: 0.4, textTransform: "uppercase", padding: "2px 8px", borderRadius: 99, color: lv ? C.signalInk : C.dim, background: lv ? C.signal : "transparent", border: lv ? "none" : `1px solid ${C.line}` }}>{T("gmLv", { n: lv + 1 })}</span>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontFamily: DISPLAY, fontWeight: 900, fontSize: 15, fontVariantNumeric: "tabular-nums", minWidth: 86, justifyContent: "flex-end" }}><span style={{ color: C.sky }}>{c}</span><span style={{ color: C.dim, fontSize: 12 }}>×</span><span style={{ color: C.signal }}>{m}</span></span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontFamily: DISPLAY, fontWeight: 900, fontSize: 15, fontVariantNumeric: "tabular-nums", minWidth: 86, justifyContent: "flex-end" }}><span style={{ color: C.sky }}>{c}</span><span style={{ color: C.dim, fontSize: 13 }}>×</span><span style={{ color: C.signal }}>{m}</span></span>
           </div>); })}
   </>;
 }
@@ -12721,7 +12958,7 @@ function ScoreMeter({ chips, mult, total, idle }) {
         <div style={half(C.sky, "l")}>{!idle && <span key={"c" + chips} className="gmFlash" aria-hidden="true" style={{ position: "absolute", inset: 0, background: "#ffffff" }} />}<span style={num}>{idle ? "–" : nf(tc)}</span></div>
         <div style={half(C.signal, "r")}>{!idle && <span key={"m" + mult} className="gmFlash" aria-hidden="true" style={{ position: "absolute", inset: 0, background: "#ffffff" }} />}<span style={num}>{idle ? "–" : Number.isInteger(mult) ? Math.round(tm) : tm.toFixed(1)}</span></div>
       </div>
-      <span aria-hidden="true" style={{ position: "absolute", left: "50%", top: "50%", width: 40, height: 40, marginLeft: -20, marginTop: -20, borderRadius: 99, display: "flex", alignItems: "center", justifyContent: "center", background: C.ink, border: `2px solid ${idle ? C.line : C.chalk + "55"}`, fontFamily: DISPLAY, fontSize: 22, fontWeight: 900, color: idle ? C.dim : C.chalk, boxShadow: "0 4px 14px rgba(0,0,0,.45)" }}>×</span>
+      <span aria-hidden="true" style={{ position: "absolute", left: "50%", top: "50%", width: 40, height: 40, marginLeft: -20, marginTop: -20, borderRadius: 99, display: "flex", alignItems: "center", justifyContent: "center", background: C.ink, border: `2px solid ${idle ? C.line : C.chalk + "55"}`, fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: idle ? C.dim : C.chalk, boxShadow: "0 4px 14px rgba(0,0,0,.45)" }}>×</span>
       {total !== null && total !== undefined && <span data-gm-total className="gmRise" style={{ position: "absolute", left: "50%", top: "100%", marginTop: 10, fontFamily: DISPLAY, fontSize: 44, fontWeight: 900, color: C.signal, whiteSpace: "nowrap", textShadow: `0 0 22px ${C.signal}aa, 0 3px 10px rgba(0,0,0,.6)` }}>+{nf(total)}</span>}
     </div>
   );
@@ -12770,14 +13007,14 @@ function GameShop({ g, tut, W = 412, onMove, onMoves, onTap, onSell, onHands, on
       <div className="cardIn" data-gm-cleared style={{ padding: "10px 14px", borderRadius: 16, display: "flex", alignItems: "center", gap: 10, background: `linear-gradient(135deg, ${C.mint}26, transparent 70%)`, border: `1px solid ${C.mint}55` }}>
         <span aria-hidden="true" style={{ display: "flex", color: C.mint }}><Ico n="check" size={24} color={C.mint} /></span>
         <span style={{ flex: 1, fontWeight: 800 }}>{T("gmCleared")}</span>
-        <span data-gm-pay style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 900, color: C.signal }}>+<KSign />{pay}</span>
+        <span data-gm-pay style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.signal }}>+<KSign />{pay}</span>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <Ico n="bag" size={20} color={C.chalk} />
         <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, flex: 1 }}>{T("gmShop")}</div>
         <span data-gm-coin style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{g.money} {COIN}</span>
         {!tut && <button type="button" data-gm-reroll disabled={g.money < sh.rerollCost} onClick={() => onMove({ t: "reroll" })} aria-label={T("gmReroll", { n: sh.rerollCost }).replace("$", COIN + " ")}
-          style={{ ...btnBase, display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 12px", borderRadius: 99, ...SUNK(), color: C.chalk, fontSize: 14, fontWeight: 900, opacity: g.money < sh.rerollCost ? 0.45 : 1 }}><Ico n="repeat" size={16} color={C.chalk} /><span style={{ color: C.signal }}><KSign />{sh.rerollCost}</span></button>}
+          style={{ ...btnBase, display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 12px", borderRadius: 99, ...SUNK(), color: C.chalk, fontSize: 15, fontWeight: 900, opacity: g.money < sh.rerollCost ? 0.45 : 1 }}><Ico n="repeat" size={16} color={C.chalk} /><span style={{ color: C.signal }}><KSign />{sh.rerollCost}</span></button>}
       </div>
       {sh.safe && <div data-gm-safe style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontSize: 13, fontWeight: 800, color: C.mint }}><Ico n="shield" size={16} color={C.mint} sw={2.3} />{T("gmSafe")}</div>}
       <div data-gm-items style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
@@ -12798,13 +13035,13 @@ function GameShop({ g, tut, W = 412, onMove, onMoves, onTap, onSell, onHands, on
               <span style={{ position: "absolute", right: 8, top: 8, padding: "2px 8px", borderRadius: 99, background: it.sold ? "transparent" : "rgba(0,0,0,.45)", color: C.signal, fontFamily: DISPLAY, fontSize: 15, fontWeight: 900, lineHeight: 1.3 }}>{it.sold ? null : <><KSign />{it.cost}</>}</span>
               {pfull && <span data-gm-full title={T("gmFull")} style={{ position: "absolute", left: 8, top: 8, width: 24, height: 24, borderRadius: 99, display: "flex", alignItems: "center", justifyContent: "center", background: "#ff6b6b26", border: "1px solid #ff9a9a88" }}><Ico n="lock" size={13} color="#ff9a9a" sw={2.4} /></span>}
               <button type="button" onClick={() => { sfxTap(); setOpen(isOpen ? null : i); }} style={{ ...btnBase, background: "transparent", padding: 0, color: C.chalk, textAlign: "center", width: "100%", fontWeight: 400 }}>
-                <span style={{ display: "block", fontWeight: 800, fontSize: 14, lineHeight: 1.2 }}>{name}</span>
-                {jk && <span data-rar-chip={r} style={{ display: "inline-block", marginTop: 3, fontSize: 10, fontWeight: 800, letterSpacing: 0.4, textTransform: "uppercase", color: col }}>{T("gmRar" + r)}</span>}
+                <span style={{ display: "block", fontWeight: 800, fontSize: 15, lineHeight: 1.2 }}>{name}</span>
+                {jk && <span data-rar-chip={r} style={{ display: "inline-block", marginTop: 3, fontSize: 11, fontWeight: 800, letterSpacing: 0.4, textTransform: "uppercase", color: col }}>{T("gmRar" + r)}</span>}
                 {pfull && <span style={{ display: "block", marginTop: 3, fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "#ff9a9a" }}>{T("gmFull")}</span>}
-                <span data-gm-item-desc style={{ display: isOpen ? "block" : "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", marginTop: 4, fontSize: 12, color: C.dim, lineHeight: 1.35 }}>{desc}</span>
+                <span data-gm-item-desc style={{ display: isOpen ? "block" : "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", marginTop: 4, fontSize: 13, color: C.dim, lineHeight: 1.35 }}>{desc}</span>
               </button>
               <button type="button" data-gm-buy={i} data-gm-swap={sw ? 1 : undefined} disabled={off} onClick={() => (sw ? (sfxTap(), setSwap(i)) : onMove({ t: "buy", i }))} className={off ? undefined : "b3d"}
-                style={{ ...btnBase, marginTop: "auto", width: "100%", display: "flex", alignItems: "center", justifyContent: "center", padding: "10px 8px", borderRadius: 12, background: it.sold ? "transparent" : off ? `${C.chalk}10` : C.signal, color: it.sold || off ? C.dim : C.signalInk, fontSize: 14, fontWeight: 900 }}>
+                style={{ ...btnBase, marginTop: "auto", width: "100%", display: "flex", alignItems: "center", justifyContent: "center", padding: "10px 8px", borderRadius: 12, background: it.sold ? "transparent" : off ? `${C.chalk}10` : C.signal, color: it.sold || off ? C.dim : C.signalInk, fontSize: 15, fontWeight: 900 }}>
                 {it.sold ? <Ico n="check" size={16} color={C.mint} /> : T(sw ? "gmSwap" : pk ? "gmOpen" : "gmBuy")}
               </button>
             </div>
@@ -12834,14 +13071,14 @@ function GameShop({ g, tut, W = 412, onMove, onMoves, onTap, onSell, onHands, on
       <DrillRow g={g} onOpen={onHands} />
       {swap !== null && (
         <Sheet short title={T("gmSwapT")} onClose={() => setSwap(null)}>
-          <div data-gm-swap-sheet style={{ fontSize: 14, color: C.dim, lineHeight: 1.5, marginBottom: 10 }}>{T("gmSwapD", { name: jName(sh.items[swap].id) })}</div>
+          <div data-gm-swap-sheet style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, marginBottom: 10 }}>{T("gmSwapD", { name: jName(sh.items[swap].id) })}</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {g.jokers.map((j, ji) => {
               const ok = g.money + sellOf(j) >= sh.items[swap].cost;
               return (
                 <button key={j.id} type="button" data-gm-swap-out={ji} disabled={!ok} onClick={() => { const i = swap; setSwap(null); onMoves([{ t: "sell", i: ji }, { t: "buy", i }]); }}
                   style={{ ...btnBase, ...card, ...tileR(), display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", textAlign: "left", color: C.chalk, fontWeight: 400, opacity: ok ? 1 : 0.45 }}>
-                  <span aria-hidden="true" style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 12, background: C.panelHi, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22 }}><JkIco id={j.id} size={22} /></span>
+                  <span aria-hidden="true" style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 12, background: C.panelHi, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24 }}><JkIco id={j.id} size={22} /></span>
                   <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontWeight: 800, fontSize: 15 }}>{jName(j.id)}</span><span style={{ display: "block", fontSize: 13, color: C.dim, lineHeight: 1.35 }}>{withK(jDesc(j.id))}</span></span>
                   <span style={{ fontWeight: 800, color: C.signal, whiteSpace: "nowrap" }}>+<KSign />{sellOf(j)}</span>
                 </button>
@@ -12856,7 +13093,7 @@ function GameShop({ g, tut, W = 412, onMove, onMoves, onTap, onSell, onHands, on
         <div data-gm-shopbar style={{ position: "sticky", bottom: "calc(var(--sab, 0px) + 12px)", marginTop: "auto", zIndex: 5, paddingTop: 18 }}>
           <div aria-hidden="true" style={{ position: "absolute", left: -14, right: -14, top: 0, bottom: "calc(-1 * (var(--sab, 0px) + 12px))", background: `linear-gradient(180deg, ${C.ink}00, ${C.ink}e6 38%, ${C.ink})`, pointerEvents: "none" }} />
           <div style={{ position: "relative", display: "flex", gap: 6, padding: 6, borderRadius: 24, background: `${C.ink}f5`, border: `1px solid ${C.line}`, boxShadow: "0 12px 34px rgba(0,0,0,.5)", ...(LOOK === "liquid" ? { ...LIQUID_FLOAT(), borderRadius: 24 } : LOOK === "glass" ? { ...GLASS(), borderRadius: 24 } : {}) }}>
-            {onQuit && <button type="button" data-gm-save-quit onClick={() => { sfxTap(); onQuit(); }} style={{ ...btnBase, flex: 1, minWidth: 0, padding: "12px 10px", borderRadius: 18, ...SUNK(), color: C.chalk, fontSize: 14, lineHeight: 1.2, display: "flex", alignItems: "center", justifyContent: "center", gap: 7 }}><Ico n="logout" size={17} color={C.dim} /><span style={{ minWidth: 0 }}>{T("gmSaveQuit")}</span></button>}
+            {onQuit && <button type="button" data-gm-save-quit onClick={() => { sfxTap(); onQuit(); }} style={{ ...btnBase, flex: 1, minWidth: 0, padding: "12px 10px", borderRadius: 18, ...SUNK(), color: C.chalk, fontSize: 15, lineHeight: 1.2, display: "flex", alignItems: "center", justifyContent: "center", gap: 7 }}><Ico n="logout" size={17} color={C.dim} /><span style={{ minWidth: 0 }}>{T("gmSaveQuit")}</span></button>}
             <button type="button" data-gm-next onClick={() => onMove({ t: "next" })} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), width: "auto", flex: 1.5, minWidth: 0, padding: "16px 12px", borderRadius: 18, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>{T("gmNext")}<Arrow style={{ color: C.signalInk }} /></button>
           </div>
         </div>
@@ -12879,8 +13116,8 @@ function GameEnd({ res, onClose, onAgain }) {
       <div style={{ fontFamily: DISPLAY, fontSize: 38, fontWeight: 900, lineHeight: 1 }}>{pend ? T("gmRkPendT") : won === null ? T("gmWaitServer") : won ? (saved.mode === "run" ? T("gmWon") : T("gmWin")) : draw ? T("gmDraw") : saved.mode === "run" ? T("gmOver") : T("gmLose")}</div>
       <div style={{ fontSize: 15, color: C.dim }}>{T("gmResult", { n: me.cleared, t: nf(me.total) })}</div>
       {opp && <div data-gm-opp style={{ fontSize: 15, color: C.dim, display: "flex", alignItems: "center", gap: 8 }}>{saved.mode === "ranked" && <CardFan sk={opp.sk || null} w={18} />}<span>{saved.mode === "duel" ? T("gmBotRes", { n: opp.lvl }) : opp.bot ? T("gmBotRes", { n: opp.bot }) : opp.nick}: {T("gmResult", { n: opp.cleared, t: nf(opp.total) })}</span></div>}
-      {rk && !pend && <div data-gm-rating style={{ fontFamily: DISPLAY, fontSize: 26, fontWeight: 900, color: rk.dr >= 0 ? C.mint : "#ff8a80" }}>{T("gmRating", { r: rk.r })} ({rk.dr >= 0 ? "+" : ""}{rk.dr})</div>}
-      {rkErr && <div role="alert" style={{ fontSize: 14, color: "#ff8a80", maxWidth: 340 }}>{T("gmErrEnd")}</div>}
+      {rk && !pend && <div data-gm-rating style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, color: rk.dr >= 0 ? C.mint : "#ff8a80" }}>{T("gmRating", { r: rk.r })} ({rk.dr >= 0 ? "+" : ""}{rk.dr})</div>}
+      {rkErr && <div role="alert" style={{ fontSize: 15, color: "#ff8a80", maxWidth: 340 }}>{T("gmErrEnd")}</div>}
       {xp > 0 && <div data-gm-xp style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.signal }}>+{nf(xp)} {T("gmXp")}</div>}
       {stakeUp > 0 && <div data-gm-stakeup={stakeUp} className="gmPop" style={{ fontSize: 15, fontWeight: 800, color: C.chalk, display: "flex", alignItems: "center", gap: 8 }}><span style={{ width: 14, height: 14, borderRadius: 4, background: STAKE_COL[stakeUp] }} />{T("gmStakeOpen", { s: L.gm.stake[stakeUp][0] })}</div>}
       {lvlUp && <div data-gm-levelup className="gmPop" style={{ fontSize: 16, fontWeight: 800, color: C.chalk }}>{T("gmLevelUp", { n: lvlUp })}</div>}
@@ -12906,7 +13143,7 @@ const TOUR_N = 10; // 1.9.0: chapter 10 = Workout plans (the Explorer badge keep
 const TOUR_ORDER = [1, 2, 10, 4, 5, 6, 7, 8, 9]; // 3 = the workout, started by a workout
 // 1.8.1 (Michael, Oct 30): the guide starts with a short look at Home and ends at the ☰ menu; every other screen shows
 // its own chapter by itself the first time it is opened (after the Home chapter, until the guide is skipped).
-const TOUR_SCREEN = { plans: [10], profile: [4, 2], history: [5], calories: [6], friends: [7], game: [8], shop: [9] };
+const TOUR_SCREEN = { train: [1], plans: [10], profile: [4, 2], history: [5], calories: [6], friends: [7], game: [8], shop: [9] };
 // chapter names and texts: chapters 8 and 9 are English until translated
 const tourText = ch => (L.tour && L.tour["c" + ch]) || EN.tour["c" + ch] || [];
 const tourName = ch => (L.tour && L.tour.ch && L.tour.ch[ch - 1]) || EN.tour.ch[ch - 1] || "";
@@ -12952,6 +13189,8 @@ function tourSteps(ch, x) {
   if (ch === 1) return [ // no welcome text: straight to what's on the screen (Michael)
     // 1.9.0: Home's first page is the week; the workout (day, picker, exercises) is on the Exercises page
     s("[data-home-week]", 4, { prep: screen("train", ["home", HOME_TAB.today]) }),
+    s("[data-bell]", 4, { t: T("tourBell") }), // 1.10.2: the inbox bell (the cards that sat on top of Home)
+    s("[data-tip-tile]", 4, { t: T("tourTip") }), // 1.10.2: the tip of the day at the bottom of Today
     s("[data-quick5]", 10, { opt: true, t: T("tourQuick5") }), // 1.10.0: Only 5 minutes (not shown once trained today)
     s("[data-home-ch]", 10, { opt: true }), // 1.8.2: the weekly challenges as rows with icons
     s(`[data-home-tab="${HOME_TAB.ex}"]`, 5, { tap: true, opt: true }),
@@ -12987,8 +13226,7 @@ function tourSteps(ch, x) {
   if (ch === 4) return [
     s("[data-pf-hero]", 0, { prep: screen("profile", ["pf", 0]) }),
     s("[data-pf-last]", 10, { opt: true }), // 1.9.0: the last workout line
-    s("[data-pf-edit]", 1, { opt: true }),
-    s("[data-pf-looks]", 8, { opt: true }), // 1.8.2: profile looks (frames, banners, titles, effects)
+    s("[data-pf-edit]", 1, { opt: true, t: T("tourPfEdit") }), // 1.10.2: the one pencil also opens the looks (the ✨ button is gone)
     s("[data-body-ranks]", 9, { opt: true }), // 1.9.0: body ranks
     s("[data-pf-showcase]", 2, { opt: true }),
     s("[data-pf-plans]", 2, { opt: true, t: T("tourPfPlans") }), // 1.10.0: plans shown on the profile (signed in)
@@ -13230,8 +13468,8 @@ function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart }) {
   if (hold) return null; // a reward card is open: it gets the taps
   // between steps (finding, scrolling, switching screens) nothing on the page can be tapped: one dim layer catches it
   if (!step || !ready) return createPortal(<div data-tour-wait onClick={e => { e.stopPropagation(); e.preventDefault(); }} style={{ position: "fixed", inset: 0, zIndex: 110, background: "rgba(3,8,20,.72)", pointerEvents: "auto", fontFamily: BODY }}>
-    {slow && <button type="button" data-tour-skip data-tour-wait-skip onClick={e => { e.stopPropagation(); sfxTap(); onEnd(true); }} style={{ ...btnBase, position: "absolute", left: "50%", transform: "translateX(-50%)", bottom: "calc(24px + var(--sab, 0px))", background: C.panelHi, color: C.chalk, border: `1.5px solid ${C.signal}`, padding: "12px 20px", borderRadius: 999, fontSize: 14 }}>{T("tourSkip")}</button>}
-    {slow && <div data-tour-why style={{ position: "absolute", left: 0, right: 0, bottom: "calc(6px + var(--sab, 0px))", textAlign: "center", fontSize: 10, color: "rgba(255,255,255,.45)" }}>{run.ch}.{run.i} {step ? phase.current : "none"}</div>}
+    {slow && <button type="button" data-tour-skip data-tour-wait-skip onClick={e => { e.stopPropagation(); sfxTap(); onEnd(true); }} style={{ ...btnBase, position: "absolute", left: "50%", transform: "translateX(-50%)", bottom: "calc(24px + var(--sab, 0px))", background: C.panelHi, color: C.chalk, border: `1.5px solid ${C.signal}`, padding: "12px 20px", borderRadius: 999, fontSize: 15 }}>{T("tourSkip")}</button>}
+    {slow && <div data-tour-why style={{ position: "absolute", left: 0, right: 0, bottom: "calc(6px + var(--sab, 0px))", textAlign: "center", fontSize: 11, color: "rgba(255,255,255,.45)" }}>{run.ch}.{run.i} {step ? phase.current : "none"}</div>}
   </div>, document.body);
   const tap = step.tap && el;
   const go = () => { sfxTap(); if (tap) el.click(); else next(); };
@@ -13267,6 +13505,8 @@ function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart }) {
           <span style={{ flex: 1, minWidth: 0 }}>{title}</span>
           {!step.done && <span data-tour-pos style={{ color: C.dim, flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{pos} / {nSteps}</span>}
         </div>
+        {/* 1.10.2: a thin bar under the title, already filled for the step you are on (never 0 %); scaleX, no layout */}
+        {!step.done && nSteps > 1 && <div data-tour-bar aria-hidden="true" style={{ height: 3, borderRadius: 99, background: `${C.chalk}1a`, marginTop: 8, overflow: "hidden" }}><span style={{ display: "block", height: "100%", borderRadius: 99, background: C.signal, transformOrigin: "left center", transform: `scaleX(${Math.min(1, pos / nSteps)})`, transition: `transform .35s ${MO.ease}` }} /></div>}
         {step.done && doneNow && (
           <div data-tour-badge={doneNow} style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10 }}>
             <IcoBox n="compass" size={46} />
@@ -13279,10 +13519,10 @@ function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart }) {
           {(!step.done || nxt) && <button key={"sk" + nudge} type="button" data-tour-skip className={nudge ? "gmShake" : undefined} onClick={() => { sfxTap(); onEnd(!step.done); }} style={{ ...btnBase, background: "transparent", color: C.dim, padding: "8px 2px", fontSize: 13, fontWeight: 700 }}>{step.done ? T("tourLater") : T("tourSkip")}</button>}
           <span style={{ flex: 1 }} />
           {step.done ? (
-            nxt ? <button type="button" data-tour-next onClick={() => { sfxTap(); onStart(nxt, run.queue.filter(c => c !== nxt)); }} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 14 }}>{T("tourNextCh", { t: tourName(nxt) })} <Arrow size={16} style={{ color: C.signalInk, verticalAlign: "-0.05em" }} /></button>
-              : <button type="button" data-tour-next onClick={() => { sfxTap(); onEnd(false); }} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 18px", fontSize: 14 }}>{T("tourFinish")}</button>
+            nxt ? <button type="button" data-tour-next onClick={() => { sfxTap(); onStart(nxt, run.queue.filter(c => c !== nxt)); }} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 15 }}>{T("tourNextCh", { t: tourName(nxt) })} <Arrow size={16} style={{ color: C.signalInk, verticalAlign: "-0.05em" }} /></button>
+              : <button type="button" data-tour-next onClick={() => { sfxTap(); onEnd(false); }} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 18px", fontSize: 15 }}>{T("tourFinish")}</button>
           ) : (
-            <button type="button" data-tour-next onClick={go} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 18px", fontSize: 14 }}>{T("tourNext")}</button>
+            <button type="button" data-tour-next onClick={go} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 18px", fontSize: 15 }}>{T("tourNext")}</button>
           )}
         </div>
       </div>
@@ -13296,17 +13536,17 @@ function TourSheet({ done, ui, onStart, on3, onClose, onRestart }) {
   const n = done.size;
   return (
     <Sheet title={T("tourTitle")} onClose={onClose}>
-      <div data-tour-sheet style={{ fontSize: 14, color: C.dim, lineHeight: 1.5, marginBottom: 12 }}>{T("tourSheetD", { n, t: TOUR_N })}</div>
+      <div data-tour-sheet style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, marginBottom: 12 }}>{T("tourSheetD", { n, t: TOUR_N })}</div>
       <div style={{ borderRadius: 18, border: `1px solid ${C.line}`, overflow: "hidden", background: SOFT() }}>
         {Array.from({ length: TOUR_N }, (_, i) => tourName(i + 1)).map((name, i) => {
           const ch = i + 1, ok = done.has(ch), w3 = ch === 3;
           return (
             <button key={ch} type="button" data-tour-ch={ch} data-tour-ch-done={ok ? 1 : 0} onClick={() => { sfxTap(); if (w3) on3(); else onStart(ch); }}
               style={{ ...btnBase, width: "100%", background: "transparent", color: C.chalk, padding: "12px 14px", display: "flex", alignItems: "center", gap: 12, textAlign: "left", borderRadius: 0, borderTop: i ? `1px solid ${C.line}` : "none", fontWeight: 400 }}>
-              <span aria-hidden="true" style={{ width: 30, height: 30, borderRadius: 99, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, fontSize: 14, background: ok ? C.mint : "transparent", color: ok ? C.ink : C.dim, border: `2px solid ${ok ? C.mint : C.line}` }}>{ok ? "✓" : ch}</span>
+              <span aria-hidden="true" style={{ width: 30, height: 30, borderRadius: 99, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, fontSize: 15, background: ok ? C.mint : "transparent", color: ok ? C.ink : C.dim, border: `2px solid ${ok ? C.mint : C.line}` }}>{ok ? "✓" : ch}</span>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: "block", fontSize: 15, fontWeight: 800 }}>{name}</span>
-                <span style={{ display: "block", fontSize: 12, color: w3 && !ok && ui.tour3 ? C.signal : C.dim, marginTop: 2, lineHeight: 1.4 }}>{w3 ? (ok ? T("tourCh3Done") : ui.tour3 ? emo(T("tourCh3On")) : T("tourCh3")) : ok ? T("tourAgain") : T("tourStartCh")}</span>
+                <span style={{ display: "block", fontSize: 13, color: w3 && !ok && ui.tour3 ? C.signal : C.dim, marginTop: 2, lineHeight: 1.4 }}>{w3 ? (ok ? T("tourCh3Done") : ui.tour3 ? emo(T("tourCh3On")) : T("tourCh3")) : ok ? T("tourAgain") : T("tourStartCh")}</span>
               </span>
               <Arrow />
             </button>
@@ -13326,7 +13566,7 @@ function TourAsk({ onGo, onNo }) {
   const [on, setOn] = useState(false);
   useEffect(() => { const r = requestAnimationFrame(() => setOn(true)); return () => cancelAnimationFrame(r); }, []);
   useBack(onNo, true);
-  const box = LOOK === "glass" ? GLASS() : LOOK === "liquid" ? { ...LIQUID_FLOAT(), borderRadius: 24 } : LOOK === "tiles" ? { ...card, borderRadius: 20, boxShadow: "0 22px 50px rgba(0,0,0,.5)" } : { background: C.panel, border: `1px solid ${C.line}`, borderRadius: 20, boxShadow: "0 22px 50px rgba(0,0,0,.5)" };
+  const box = LOOK === "glass" ? GLASS() : LOOK === "liquid" ? { ...LIQUID_FLOAT(), borderRadius: 24 } : LOOK === "tiles" ? { ...card, borderRadius: 20, boxShadow: "0 22px 50px rgba(0,0,0,.5)" } : { background: C.over, border: `1px solid ${C.line}`, borderRadius: 20, boxShadow: ELEV.float };
   const title = T("tourAskT");
   return createPortal(
     <div data-tour-ask-back style={{ position: "fixed", inset: 0, zIndex: 105, display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + var(--sat)) 16px calc(16px + var(--sab))", background: on ? "rgba(0,0,0,.6)" : "rgba(0,0,0,0)", transition: "background .25s", fontFamily: BODY }}>
@@ -13335,9 +13575,9 @@ function TourAsk({ onGo, onNo }) {
         <div style={{ display: "flex", justifyContent: "center" }}><IcoBox n="compass" size={54} /></div>
         <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.9, textTransform: "uppercase", color: C.dim, marginTop: 12 }}>{T("tourAskV", { v: APP_VERSION })}</div>
         <div data-tour-ask-title style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: CJK.test(title) ? 26 : 32, lineHeight: 1, letterSpacing: -0.4, color: C.chalk, marginTop: 6, overflowWrap: "anywhere" }}>{title}</div>
-        <div style={{ fontSize: 14, color: C.dim, marginTop: 10, lineHeight: 1.5 }}>{T("tourAskD")}</div>
+        <div style={{ fontSize: 15, color: C.dim, marginTop: 10, lineHeight: 1.5 }}>{T("tourAskD")}</div>
         <div style={{ display: "flex", gap: 8, alignItems: "stretch", marginTop: 18 }}>
-          <button type="button" data-tour-ask-no onClick={() => { sfxTap(); onNo(); }} style={{ ...btnBase, flex: "0 0 auto", padding: "10px 16px", borderRadius: 14, ...SUNK(), color: C.chalk, fontSize: 14, fontWeight: 800 }}>{T("tourSkip")}</button>
+          <button type="button" data-tour-ask-no onClick={() => { sfxTap(); onNo(); }} style={{ ...btnBase, flex: "0 0 auto", padding: "10px 16px", borderRadius: 14, ...SUNK(), color: C.chalk, fontSize: 15, fontWeight: 800 }}>{T("tourSkip")}</button>
           <button type="button" data-tour-ask-go onClick={() => { sfxTap(); onGo(); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), flex: 1, minWidth: 0, fontSize: 16, padding: "10px 10px", borderRadius: 14 }}>{T("tourAskGo")}</button>
         </div>
       </div>
@@ -13355,14 +13595,14 @@ function ConfirmBox({ icon, title, text, yes, no, danger, onYes, onNo, onDismiss
   useEffect(() => { const r = requestAnimationFrame(() => setOn(true)); return () => cancelAnimationFrame(r); }, []);
   useBack(dismiss, true);
   const col = danger ? "#ff6b6b" : C.signal;
-  const box = LOOK === "glass" ? GLASS() : LOOK === "liquid" ? { ...LIQUID_FLOAT(), borderRadius: 24 } : LOOK === "tiles" ? { ...card, borderRadius: 20, boxShadow: "0 22px 50px rgba(0,0,0,.5)" } : { background: C.panel, border: `1px solid ${C.line}`, borderRadius: 20, boxShadow: "0 22px 50px rgba(0,0,0,.5)" };
+  const box = LOOK === "glass" ? GLASS() : LOOK === "liquid" ? { ...LIQUID_FLOAT(), borderRadius: 24 } : LOOK === "tiles" ? { ...card, borderRadius: 20, boxShadow: ELEV.float } : { background: C.over, border: `1px solid ${C.line}`, borderRadius: 20, boxShadow: ELEV.float };
   return createPortal(
     <div data-confirm-back onClick={e => { if (e.target === e.currentTarget) { sfxTap(); dismiss(); } }} style={{ position: "fixed", inset: 0, zIndex: 106, display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + var(--sat)) 16px calc(16px + var(--sab))", background: on ? "rgba(0,0,0,.6)" : "rgba(0,0,0,0)", transition: "background .25s", fontFamily: BODY }}>
       <div data-confirm role="alertdialog" aria-modal="true" aria-label={title}
         style={{ ...box, width: "min(100%, 360px)", boxSizing: "border-box", padding: "22px 18px 18px", textAlign: "center", opacity: on ? 1 : 0, transform: on ? "scale(1)" : "scale(.92)", transition: `opacity ${MO.t1}, transform ${MO.t3} ${MO.pop}` }}>
         <div style={{ display: "flex", justifyContent: "center" }}><BadgeIco n={icon} col={col} size={56} /></div>
         <div data-confirm-title style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: CJK.test(title) ? 24 : 28, lineHeight: 1.05, color: C.chalk, marginTop: 14, overflowWrap: "anywhere" }}>{title}</div>
-        {text && <div data-confirm-text style={{ fontSize: 14, color: C.dim, marginTop: 10, lineHeight: 1.5 }}>{emo(text)}</div>}
+        {text && <div data-confirm-text style={{ fontSize: 15, color: C.dim, marginTop: 10, lineHeight: 1.5 }}>{emo(text)}</div>}
         <div style={{ display: "flex", gap: 8, alignItems: "stretch", marginTop: 18 }}>
           <button type="button" data-confirm-no onClick={() => { sfxTap(); onNo(); }} style={{ ...btnBase, flex: 1, padding: "12px 12px", borderRadius: 14, ...SUNK(), color: C.chalk, fontSize: 15, fontWeight: 800 }}>{no || T("cancel")}</button>
           <button type="button" data-confirm-yes {...(yesData || {})} onClick={() => { sfxTap(); onYes(); }} className="b3d" style={{ ...(danger ? bigBtn("#d64545", "#fff") : bigBtn(C.signal, C.signalInk)), ...(danger ? { "--e": "#8a1f1f" } : {}), flex: 1, minWidth: 0, fontSize: 15, padding: "12px 10px", borderRadius: 14 }}>{yes}</button>
@@ -13427,10 +13667,10 @@ function ClaimRow({ it, onOpen }) {
   return (
     <button type="button" data-claim-row={claimKey(it)} data-rarity={it.r} onClick={() => onOpen(it)} className={it.r >= 3 ? "foil" : undefined}
       style={{ ...btnBase, fontWeight: 400, textAlign: "left", width: "100%", color: C.chalk, ...card, ...tileR(), padding: "12px 12px", display: "flex", alignItems: "center", gap: 12, border: `1.5px solid ${col}99`, boxShadow: `0 0 ${10 + it.r * 3}px ${col}44` }}>
-      <span aria-hidden="true" className="claimBack" style={{ "--wob": `${2 + it.r * 0.6}deg`, width: 34, height: 44, flexShrink: 0, borderRadius: 8, border: `1.5px solid ${col}`, background: `radial-gradient(90% 70% at 50% 40%, ${col}66, transparent 75%), repeating-linear-gradient(45deg, ${col}1a 0 5px, transparent 5px 10px), ${C.ink}`, boxShadow: `0 0 ${8 + it.r * 2}px ${col}88`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: DISPLAY, fontSize: 22, fontWeight: 900, color: col, textShadow: `0 0 8px ${col}` }}>?</span>
+      <span aria-hidden="true" className="claimBack" style={{ "--wob": `${2 + it.r * 0.6}deg`, width: 34, height: 44, flexShrink: 0, borderRadius: 8, border: `1.5px solid ${col}`, background: `radial-gradient(90% 70% at 50% 40%, ${col}66, transparent 75%), repeating-linear-gradient(45deg, ${col}1a 0 5px, transparent 5px 10px), ${C.ink}`, boxShadow: `0 0 ${8 + it.r * 2}px ${col}88`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: col, textShadow: `0 0 8px ${col}` }}>?</span>
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: "block", fontSize: 14, fontWeight: 800, lineHeight: 1.2 }}>{it.kind === "ach" ? it.name : EX[it.k] ? EX[it.k].name : it.name}</span>
-        <span className="revTap" style={{ display: "block", fontSize: 12, fontWeight: 800, color: col, marginTop: 3 }}>{T("claimTap")}</span>
+        <span style={{ display: "block", fontSize: 15, fontWeight: 800, lineHeight: 1.2 }}>{it.kind === "ach" ? it.name : EX[it.k] ? EX[it.k].name : it.name}</span>
+        <span className="revTap" style={{ display: "block", fontSize: 13, fontWeight: 800, color: col, marginTop: 3 }}>{T("claimTap")}</span>
       </span>
       <span aria-hidden="true" style={{ display: "flex", flexShrink: 0, color: C.signal }}><Ico n="gift" size={24} /></span>
     </button>
@@ -13503,10 +13743,10 @@ function RewardReveal({ items, onDone }) {
             <span style={{ fontFamily: DISPLAY, fontSize: 96, fontWeight: 900, color: col, textShadow: `0 0 ${12 + r * 5}px ${col}`, lineHeight: 1 }}>?</span>
           </div>
           <div className={"revFace" + (r >= 3 ? " foil" : "")} style={{ background: `radial-gradient(100% 70% at 50% 30%, ${col}55, transparent 80%), ${C.ink}`, border: `2px solid ${col}`, boxShadow: `0 0 ${24 + r * 12}px ${col}aa` }}>
-            <div style={{ fontSize: 12, fontWeight: 900, letterSpacing: 1.6, textTransform: "uppercase", color: col }}>{kindLabel}</div>
+            <div style={{ fontSize: 13, fontWeight: 900, letterSpacing: 1.6, textTransform: "uppercase", color: col }}>{kindLabel}</div>
             <div aria-hidden="true" className={open ? "revIcon" : undefined} style={{ fontSize: 84, lineHeight: 1, margin: "18px 0 14px", filter: `drop-shadow(0 0 ${10 + r * 4}px ${col})` }}>{it.kind === "rank" ? <RankIcon r={it.r} size={88} /> : ICONS[it.icon] ? <span style={{ display: "inline-flex", color: col }}><Ico n={it.icon} size={84} sw={1.6} /></span> : it.icon}</div>
             <div style={{ fontFamily: DISPLAY, fontSize: it.name.length > 18 ? 24 : 30, fontWeight: 900, lineHeight: 1.05, textAlign: "center" }}>{it.name}</div>
-            {it.rank && <div data-reveal-rank className={open ? "revStamp" : undefined} style={{ marginTop: 12, fontFamily: DISPLAY, fontSize: 26 + r * 2, fontWeight: 900, letterSpacing: 1, color: col, textTransform: "uppercase", textShadow: `0 0 ${8 + r * 4}px ${col}` }}>{it.rank.name}</div>}
+            {it.rank && <div data-reveal-rank className={open ? "revStamp" : undefined} style={{ marginTop: 12, fontFamily: DISPLAY, fontSize: 28 + r * 2, fontWeight: 900, letterSpacing: 1, color: col, textTransform: "uppercase", textShadow: `0 0 ${8 + r * 4}px ${col}` }}>{it.rank.name}</div>}
             {it.sub && <div style={{ marginTop: 10, fontSize: 13, color: C.dim, textAlign: "center", lineHeight: 1.4 }}>{it.sub}</div>}
           </div>
         </div>
@@ -13515,7 +13755,7 @@ function RewardReveal({ items, onDone }) {
         {open
           ? <button type="button" data-reveal-next onClick={next} className="b3d cardIn" style={{ ...bigBtn(col, "#0b0f1c"), animationDelay: ".35s" }}>{last ? T("revDone") : T("revNext")}</button>
           : <div style={{ textAlign: "center" }}>
-              {r >= 3 && <div data-reveal-rare className="revTap" style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 900, color: col, textShadow: `0 0 12px ${col}`, marginBottom: 6 }}>{T(r >= 7 ? "revEpic" : "revRare")}</div>}
+              {r >= 3 && <div data-reveal-rare className="revTap" style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: col, textShadow: `0 0 12px ${col}`, marginBottom: 6 }}>{T(r >= 7 ? "revEpic" : "revRare")}</div>}
               <div className="revTap" style={{ fontSize: 15, fontWeight: 800, color: r >= 3 ? C.chalk : col, letterSpacing: 0.4 }}>{T("revTap")}</div>
             </div>}
       </div>
@@ -13565,7 +13805,7 @@ function StreakCelebration({ n, history, entry, onDone }) {
         <span className={step >= 1 ? "celOut" : undefined} style={{ display: "block" }}>{Math.max(0, n - 1)}</span>
         <span className={step >= 1 ? "celIn" : undefined} style={{ display: "block", position: "absolute", left: 0, right: 0, top: "100%" }}>{n}</span>
       </div>
-      <div style={{ fontSize: 22, fontWeight: 800, color: "#ffb04d" }}>{TP("celebUnit", n)}</div>
+      <div style={{ fontSize: 24, fontWeight: 800, color: "#ffb04d" }}>{TP("celebUnit", n)}</div>
       <div data-celeb-week style={{ marginTop: 20, width: "min(100%, 360px)", border: `1.5px solid ${C.line}`, borderRadius: 18, overflow: "hidden", background: `${C.panel}cc` }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", padding: "12px 10px 4px", fontSize: 13, fontWeight: 800 }}>
           {names.map((x, i) => <span key={i} style={{ color: i === toIdx ? "#ffb04d" : i < toIdx && trained.has(days[i]) ? C.chalk : C.dim }}>{x.slice(0, 2)}</span>)}
@@ -13599,7 +13839,7 @@ function TrialSave({ trial }) {
         <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk, ...INK, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{trial.name}</div>
         <div style={{ fontSize: 13, color: saved ? C.mint : C.dim, marginTop: 2 }}>{saved ? T("plSavedCopy") : T("plTryLiked")}</div>
       </div>
-      {!saved && <button type="button" data-sum-trial-save onClick={() => { sfxTap(); save(); }} className="b3d" style={{ ...btnBase, padding: "10px 14px", borderRadius: 12, background: C.signal, color: C.signalInk, fontSize: 14, fontWeight: 800, flexShrink: 0 }}>{T("plSave")}</button>}
+      {!saved && <button type="button" data-sum-trial-save onClick={() => { sfxTap(); save(); }} className="b3d" style={{ ...btnBase, padding: "10px 14px", borderRadius: 12, background: C.signal, color: C.signalInk, fontSize: 15, fontWeight: 800, flexShrink: 0 }}>{T("plSave")}</button>}
     </div>
   );
 }
@@ -13664,7 +13904,7 @@ function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = []
     return (
       <div>
         <div style={{ fontFamily: DISPLAY, fontSize: 48, fontWeight: 900, color: C.chalk }}>{T("nothingSaved")}</div>
-        <div style={{ fontSize: 14, color: C.dim, marginTop: 8 }}>{T("nothingSavedD")}</div>
+        <div style={{ fontSize: 15, color: C.dim, marginTop: 8 }}>{T("nothingSavedD")}</div>
         <button onClick={onClose} className="b3d" style={{ ...bigBtn(C.panelHi, C.chalk), marginTop: 18 }}>{T("home")}</button>
       </div>
     );
@@ -13727,7 +13967,7 @@ function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = []
             <span style={{ fontFamily: DISPLAY, fontSize: 34, fontWeight: 900, lineHeight: 1, color: C.sky, fontVariantNumeric: "tabular-nums" }}>+{shown} XP</span>
             {EC.boosted(entry.ts, META.boosts) && <span data-sum-boost className="pop" style={{ display: "inline-flex", alignItems: "center", gap: 3, fontFamily: BODY, fontSize: 13, fontWeight: 900, color: C.signalInk, background: C.signal, borderRadius: 99, padding: "4px 10px 4px 6px" }}><Ico n="boost" size={14} sw={2.4} />2×</span>}
           </div>
-          <span data-sum-streak title={T("streak")} style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "6px 12px", borderRadius: 99, background: "#ffa94d1f", color: "#ffa94d", fontFamily: DISPLAY, fontSize: 20, fontWeight: 800, lineHeight: 1 }}><Ico n="flame" size={17} sw={2.3} />{st.n}</span>
+          <span data-sum-streak title={T("streak")} style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "6px 12px", borderRadius: 99, background: "#ffa94d1f", color: "#ffa94d", fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, lineHeight: 1 }}><Ico n="flame" size={17} sw={2.3} />{st.n}</span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 14, fontSize: 13, fontWeight: 700 }}>
           <span style={{ color: C.chalk }}>{T("level")} {lvNow.lvl}</span>
@@ -13737,7 +13977,7 @@ function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = []
           <div data-sum-bar style={{ height: "100%", width: `${(lvNow.into / lvNow.need) * 100}%`, background: `linear-gradient(90deg, ${C.sky}aa, ${C.sky})`, borderRadius: 99 }} />
         </div>
         {leveledUp && shown === gained && (
-          <div data-sum-lvlup className="pop" style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 12, padding: "6px 12px", borderRadius: 99, background: `${C.signal}22`, color: C.signal, fontWeight: 900, fontSize: 14, transformOrigin: "left center" }}><Ico n="bolt" size={16} sw={2.4} />{T("revLevel")} · {T("level")} {lvEnd.lvl}</div>
+          <div data-sum-lvlup className="pop" style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 12, padding: "6px 12px", borderRadius: 99, background: `${C.signal}22`, color: C.signal, fontWeight: 900, fontSize: 15, transformOrigin: "left center" }}><Ico n="bolt" size={16} sw={2.4} />{T("revLevel")} · {T("level")} {lvEnd.lvl}</div>
         )}
       </div>
       {/* earned today */}
@@ -13749,8 +13989,8 @@ function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = []
               <div key={x.key} data-sum-earned={x.kind} className="sumIn" style={{ animationDelay: `${0.12 + 0.09 * k + 0.06 * i}s`, ...card, padding: "12px 12px", display: "flex", alignItems: "center", gap: 10, minWidth: 0, borderColor: `${x.col}55`, background: `linear-gradient(135deg, ${x.col}14, transparent 70%), ${C.panel}` }}>
                 {x.ico}
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 14, fontWeight: 800, color: C.chalk, lineHeight: 1.25, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "anywhere" }}>{x.name}</div>
-                  <div style={{ fontSize: 12, fontWeight: 800, color: x.col, marginTop: 3, lineHeight: 1.2 }}>{x.sub}</div>
+                  <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk, lineHeight: 1.25, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "anywhere" }}>{x.name}</div>
+                  <div style={{ fontSize: 13, fontWeight: 800, color: x.col, marginTop: 3, lineHeight: 1.2 }}>{x.sub}</div>
                 </div>
               </div>
             ))}
@@ -13796,7 +14036,7 @@ function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = []
             <div style={{ ...sectionTitle, margin: "0 0 4px" }}>{T("sumLevels")}</div>
             {rows.map((r, i) => (
               <div key={r.id} data-sum-level={r.id} style={{ marginTop: i ? 14 : 6 }}>
-                <div style={{ fontSize: 14, fontWeight: 700, color: C.chalk }}>{EX[r.id].name}</div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: C.chalk }}>{EX[r.id].name}</div>
                 <LevelBar id={r.id} kg={r.kg} reps={r.to} from={r.from} />
               </div>
             ))}
@@ -13818,7 +14058,7 @@ function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = []
           <button data-sum-share data-state={shareSt || "idle"} onClick={shareCard} aria-label={T("sumShare")} className="b3d" style={{ ...bigBtn(C.panelHi, C.chalk), flex: "0 0 auto", width: "auto", padding: "0 18px", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Ico n="upload" size={20} />{shareSt === "busy" ? "…" : T("sumShare")}</button>
           <button data-sum-home onClick={onClose} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), fontWeight: 900, flex: 1 }}>{T("home")}</button>
         </div>
-        {(shareSt === "saved" || shareSt === "err") && <div role="status" data-sum-share-msg style={{ fontSize: 12, color: shareSt === "err" ? "#ff8a80" : C.mint, textAlign: "center", marginTop: 8 }}>{T(shareSt === "err" ? "frErr" : "shareSaved")}</div>}
+        {(shareSt === "saved" || shareSt === "err") && <div role="status" data-sum-share-msg style={{ fontSize: 13, color: shareSt === "err" ? "#ff8a80" : C.mint, textAlign: "center", marginTop: 8 }}>{T(shareSt === "err" ? "frErr" : "shareSaved")}</div>}
       </div>
     </div>
   );
@@ -13828,8 +14068,8 @@ function SumStat({ ico, val, label, data }) {
   return (
     <div data-sum-stat={data} style={{ ...card, ...tileR(), padding: "12px 10px 12px", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, minWidth: 0 }}>
       <Ico n={ico} size={18} color={C.dim} />
-      <div style={{ fontFamily: DISPLAY, fontSize: 26, fontWeight: 900, lineHeight: 1, color: C.chalk, fontVariantNumeric: "tabular-nums" }}>{val}</div>
-      <div style={{ fontSize: 12, fontWeight: 700, color: C.dim, textAlign: "center", lineHeight: 1.2 }}>{label}</div>
+      <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, lineHeight: 1, color: C.chalk, fontVariantNumeric: "tabular-nums" }}>{val}</div>
+      <div style={{ fontSize: 13, fontWeight: 700, color: C.dim, textAlign: "center", lineHeight: 1.2 }}>{label}</div>
     </div>
   );
 }
@@ -13846,11 +14086,11 @@ function NoteBox({ notes, targets, onChange }) {
   return (
     <div data-note style={{ marginTop: 16 }}>
       {!open ? (
-        <button data-note-open onClick={() => { sfxTap(); setOpen(true); }} style={{ ...btnBase, background: "transparent", color: has ? C.signal : C.dim, fontSize: 14, padding: "6px 2px", display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="pencil" size={15} />{has ? T("noteEdit") : T("noteAdd")}</button>
+        <button data-note-open onClick={() => { sfxTap(); setOpen(true); }} style={{ ...btnBase, background: "transparent", color: has ? SYS.fg : SYS.dim, fontSize: 15, padding: "6px 2px", display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="pencil" size={15} />{has ? T("noteEdit") : T("noteAdd")}</button>
       ) : (
         <div style={{ ...card, padding: 12 }}>
           {targets.length > 1 && <div className="noBar" style={{ display: "flex", gap: 6, overflowX: "auto", marginBottom: 8 }}>
-            {targets.map(t => <button key={t.key} data-note-target={t.key} aria-pressed={key === t.key} onClick={() => { sfxTap(); setKey(t.key); }} style={{ ...btnBase, padding: "6px 10px", fontSize: 12, borderRadius: 99, whiteSpace: "nowrap", flexShrink: 0, ...(key === t.key ? { background: `${C.signal}22`, border: `1px solid ${C.signal}66`, color: C.signal } : { ...SUNK(), color: C.dim }) }}>{t.label}</button>)}
+            {targets.map(t => <button key={t.key} data-note-target={t.key} aria-pressed={key === t.key} onClick={() => { sfxTap(); setKey(t.key); }} style={{ ...btnBase, padding: "6px 10px", fontSize: 13, borderRadius: 99, whiteSpace: "nowrap", flexShrink: 0, ...(key === t.key ? { background: `${C.signal}22`, border: `1px solid ${C.signal}66`, color: C.signal } : { ...SUNK(), color: C.dim }) }}>{t.label}</button>)}
           </div>}
           <textarea data-note-text value={notes[key] || ""} maxLength={300} rows={2} placeholder={T("notePh")} aria-label={T("noteAdd")} onChange={e => onChange(key, e.target.value)}
             style={{ width: "100%", boxSizing: "border-box", resize: "vertical", fontFamily: BODY, fontSize: 15, padding: "10px 10px", borderRadius: 12, border: `1.5px solid ${C.line}`, background: C.ink, color: C.chalk, outline: "none" }} />
@@ -13984,7 +14224,7 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
       else { const l = lastFor(history, it.id); if (l && l.kg) l.res.forEach((v, i) => { if (l.kg[i] === k && !isNaN(numVal(v))) from = Math.max(from, numVal(v)); }); }
       lvl = { id: it.id, kg: k, from: Math.min(from, n), to: n };
     }
-    setSession({ ...session, results, kg: kgs, phase: "rest", rest: { lvl, endAt: Date.now() + secs * 1000, total: secs, startAt: Date.now(), nextPos: session.pos + 1, newRound: !session.plan && next.r !== it.r && !next.extra, pr, cheer, tip: pick(L.facts), moti: pick(L.moti) } });
+    setSession({ ...session, results, kg: kgs, phase: "rest", rest: { lvl, endAt: Date.now() + secs * 1000, total: secs, startAt: Date.now(), nextPos: session.pos + 1, newRound: !session.plan && next.r !== it.r && !next.extra, pr, cheer, tip: pick(L.facts), moti: pick([...L.moti, ...L.quotes]) } });
   };
   // 1.9.0: more exercises during the workout (not tired yet): straight sets after the rest, they count for today
   const addExtra = id => {
@@ -14009,14 +14249,14 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
       {session.phase !== "summary" && (
         <>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-            <div data-ses-head style={{ fontSize: 14, color: C.dim, fontWeight: 600, minWidth: 0, lineHeight: 1.3 }}>
+            <div data-ses-head style={{ fontSize: 15, color: C.dim, fontWeight: 600, minWidth: 0, lineHeight: 1.3 }}>
               {inFlow ? (session.plan || cur.extra ? `${session.plan ? session.plan.name : T("dayN", { d: session.day })} · ${T("setN", { r: cur.r + 1, n: cur.n })}` : T("dayRound", { d: session.day, r: cur.r + 1, n: session.rounds })) : sessionTitle(session)}
               {session.startTs && <Elapsed since={session.startTs} />}
             </div>
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              {inFlow && <button data-ses-back onClick={goBack} aria-label={T("back")} title={T("back")} style={{ ...ghostBtn, padding: "8px 11px", fontSize: 12, display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 38, minHeight: 36 }}><Arrow dir="‹" size="1.4em" /></button>}
+              {inFlow && <button data-ses-back onClick={goBack} aria-label={T("back")} title={T("back")} style={{ ...ghostBtn, padding: "8px 11px", fontSize: 13, display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 38, minHeight: 36 }}><Arrow dir="‹" size="1.4em" /></button>}
               <button data-quit onClick={() => { if (!confirmQuit) { setConfirmQuit(true); setTimeout(() => setConfirmQuit(false), 3000); return; } if (hasResults) finish(); else onClose(); }}
-                style={{ ...ghostBtn, padding: "8px 12px", fontSize: 12, color: confirmQuit ? "#ff8a80" : C.dim, borderColor: confirmQuit ? "#ff8a80" : C.line }}>
+                style={{ ...ghostBtn, padding: "8px 12px", fontSize: 13, color: confirmQuit ? "#ff8a80" : C.dim, borderColor: confirmQuit ? "#ff8a80" : C.line }}>
                 {confirmQuit ? (hasResults ? T("quitSave") : T("quitConfirm")) : T("quit")}
               </button>
               {onMinimize && <span data-minimize style={{ display: "inline-flex" }}><MenuButton open={false} label={T("menuMinimize")} onClick={() => { sfxTap(); onMinimize(); }} /></span>}
@@ -14061,7 +14301,7 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
         return <NoteBox notes={session.notes || {}} targets={targets} onChange={(k, v) => setSession(s => ({ ...s, notes: { ...(s.notes || {}), [k]: v.slice(0, 300) } }))} />;
       })()}
       {(inFlow || session.phase === "cool") && (
-        <button data-add-extra onClick={() => { sfxTap(); setAdding(true); }} style={{ ...btnBase, marginTop: 6, padding: "6px 2px", background: "transparent", color: C.dim, fontSize: 14, display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="plus" size={15} sw={2.2} />{T("addExtra")}</button>
+        <button data-add-extra onClick={() => { sfxTap(); setAdding(true); }} style={{ ...btnBase, marginTop: 6, padding: "6px 2px", background: "transparent", color: C.dim, fontSize: 15, display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="plus" size={15} sw={2.2} />{T("addExtra")}</button>
       )}
       {adding && (
         <Sheet title={T("addExtra")} onClose={() => setAdding(false)}>
@@ -14123,6 +14363,7 @@ class CrashGuard extends Component {
 }
 export default function App() { return <CrashGuard><AppMain /></CrashGuard>; }
 function AppMain() {
+  useEffect(() => { startDecoWatch(); }, []); // 1.10.2: loops pause off the screen
   const [history, setHistory] = useState(SEED_HISTORY);
   const [session, setSession] = useState(null);
   const [loaded, setLoaded] = useState(false);
@@ -14188,9 +14429,10 @@ function AppMain() {
   setLightMode(thNow.light);
   applyTheme(thNow.id, settings.accent);
   LOOK = settings.look || "cards";
+  try { document.body.dataset.uiLook = LOOK; } catch (_) {} // 1.10.2: CSS per look (Liquid: squircle corners)
   if (LOOK === "tiles") card = { background: C.panelHi, border: `1px solid ${C.panelHi}`, borderRadius: 16 };
   if (LOOK === "glass") card = GLASS();
-  if (LOOK === "accent") card = { background: C.panel, border: `1px solid ${C.line}`, borderLeft: `4px solid ${C.chalk}40`, borderRadius: 16 };
+  if (LOOK === "accent") card = { background: C.panel, border: `1px solid ${C.line}`, borderLeft: `4px solid ${C.chalk}40`, borderRadius: 16, boxShadow: ELEV.card };
   if (LOOK === "liquid") card = LIQUID();
   if (LOOK === "liquid") sectionTitle = { ...sectionTitle, color: `${C.chalk}b3` };
   // The liquid background sits at z-index -1: it shows only when body has no background of its own (html keeps the colour).
@@ -14701,6 +14943,12 @@ function AppMain() {
   const claimN = useMemo(() => (profLoaded ? unclaimedFor(history, profile, kcal).length : 0), [history, profile, kcal, profLoaded]);
   const chestN = useMemo(() => (profLoaded ? readyChests(history, profile).length : 0), [history, profile, profLoaded]); // 1.9.0
   const socialCount = (social.reqs || []).length + (social.chats || []).filter(k => k.last.from !== acct.uid && !social.blocked.includes(k.other) && k.last.ts > Math.max(social.read[k.cid] || 0, (cloudMem().clr || {})[k.cid] || 0)).length;
+  // 1.10.2 (Michael: "put messages in the notifications too, so I can go straight to the chat"): unread chats and friend
+  // requests for the bell, newest first
+  const socPeople = Object.fromEntries([...(social.friends || []), ...(social.reqs || [])].map(x => [x.uid, x]));
+  const inboxSoc = [...(social.reqs || []).map(r => ({ kind: "req", uid: r.uid, p: r, ts: r.ts || 0 })),
+    ...(social.chats || []).filter(k => k.last.from !== acct.uid && !social.blocked.includes(k.other) && k.last.ts > Math.max(social.read[k.cid] || 0, (cloudMem().clr || {})[k.cid] || 0))
+      .map(k => ({ kind: "msg", uid: k.other, cid: k.cid, text: k.last.text, ts: k.last.ts }))].sort((a, b) => b.ts - a.ts);
   // Stats for the leaderboard: sent when they change (and once a day, for the streak).
   useEffect(() => {
     if (acct.st !== "in" || !acct.prof || !loaded || !profLoaded || swOffer) return;
@@ -14932,8 +15180,9 @@ function AppMain() {
   const [setRet, setSetRet] = useState(null); // 1.8.1: where that page goes back to ({screen, pager, page})
   const [histEdit, setHistEdit] = useState(null); // date whose workout opens in the History editor
   const [plansOpen, setPlansOpen] = useState(null); // 1.9.0: {plan: id} opens that plan in the editor
-  const go = (id, opt) => { if (id !== screen) sfxTap(); setScreen(id); setMenuOpen(false); if (session) setSessionOpen(false); setHistEdit(opt && opt.edit ? opt.edit : null); setPlansOpen(opt && opt.plan ? { plan: opt.plan } : opt && opt.mine ? { mine: true, flash: opt.flash || null } : opt && opt.pub ? { pub: opt.pub } : null); setSetPage(opt && opt.page ? opt.page : null); setSetRet(opt && opt.ret ? opt.ret : null); setChatWith(null); };
+  const go = (id, opt) => { if (id !== screen) sfxTap(); setScreen(id); setPfJump(opt && opt.focus ? { k: opt.focus, t: Date.now() } : null); setMenuOpen(false); if (session) setSessionOpen(false); setHistEdit(opt && opt.edit ? opt.edit : null); setPlansOpen(opt && opt.plan ? { plan: opt.plan } : opt && opt.mine ? { mine: true, flash: opt.flash || null } : opt && opt.pub ? { pub: opt.pub } : null); setSetPage(opt && opt.page ? opt.page : null); setSetRet(opt && opt.ret ? opt.ret : null); setChatWith(null); };
   const [howId, setHowId] = useState(null);
+  const [pfJump, setPfJump] = useState(null); // 1.10.2: a tap on the level/streak chip shows which tile it meant
   openHowToGlobal = setHowId; if (window.__hwTestHooks) window.__hwHowTo = setHowId;
   const [info, setInfo] = useState(null); // 1.8.2: the "?" explanation sheet
   openInfoGlobal = setInfo;
@@ -15028,7 +15277,8 @@ function AppMain() {
     if (tourRun || onboard !== null || !profLoaded || tourOff() || uiRef.current.tourOff) return;
     if (session && sessionOpen) return;
     const done = tourSeen();
-    if (!done.has(1)) return;
+    // 1.10.2: Home's chapter itself can be marked to show again (the bell), so "has seen Home once" also counts
+    if (!done.has(1) && !tourDoneSet(profRef.current).has(1)) return;
     const q = (TOUR_SCREEN[screen] || []).filter(c => !done.has(c));
     if (!q.length) return;
     const t = setTimeout(() => setTourRun(r => r || { ch: q[0], i: 0, queue: q.slice(1), auto: true }), 650);
@@ -15047,15 +15297,16 @@ function AppMain() {
   // 1.11.0: 3 = Workout (the moving figure), 5 = History (sets per muscle, exercise list), 6 = Calories (body weight)
   const TOUR_111 = [3, 5, 6];
   // One-time marks: a chapter whose screen changed shows once more to people who already saw it (on their next visit
-  // to that screen): 10 = Workout plans (1.9.3), 5 = History and 9 = Shop (1.10.0). One effect, so the marks never race.
+  // to that screen): 10 = Workout plans (1.9.3), 5 = History and 9 = Shop (1.10.0), 1 = Home (1.10.2: the bell). One effect, so the marks never race.
   useEffect(() => {
     const u = uiRef.current;
-    if (!profLoaded || (u.tourPl3 && u.tour110 && u.tour111)) return;
+    if (!profLoaded || (u.tourPl3 && u.tour110 && u.tour1102 && u.tour111)) return;
     const seen = tourSeen(), drop = [];
     if (!u.tourPl3 && seen.has(10)) drop.push(10);
     if (!u.tour110) for (const c of [4, 5, 7, 8, 9, 10]) if (seen.has(c)) drop.push(c); // 1.10.0: Profile (plans), History, Friends (Together), Muscle Deck (Ranked), Shop, Workout plans (share)
+    if (!u.tour1102) for (const c of [1, 4]) if (seen.has(c)) drop.push(c); // 1.10.2: Home got the bell, Profile one pencil
     if (!u.tour111) for (const c of TOUR_111) if (seen.has(c)) drop.push(c);
-    setUi({ ...u, tourPl3: 1, tour110: 1, tour111: 1, ...(drop.length ? { tourAuto: [...seen].filter(c => !drop.includes(c)) } : {}) });
+    setUi({ ...u, tourPl3: 1, tour110: 1, tour1102: 1, tour111: 1, ...(drop.length ? { tourAuto: [...seen].filter(c => !drop.includes(c)) } : {}) });
   }, [profLoaded]);
   const tourAskNo = () => { setTourAsk(false); setTourAskDue(false); setUi({ ...uiRef.current, tourAskV: APP_VERSION }); };
   // 1.6.5 (Michael, Oct 17: a friend's link opened the website): the app owns …/hw-app/add/ links (App Links,
@@ -15106,7 +15357,7 @@ function AppMain() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: LOOK === "liquid" ? "transparent" : C.ink, color: C.chalk, fontFamily: BODY, paddingLeft: "var(--side, 0px)" }}>
+    <div className="appRoot" style={{ background: LOOK === "liquid" ? "transparent" : C.ink, color: C.chalk, fontFamily: BODY, paddingLeft: "var(--side, 0px)" }}>
       {(LOOK === "liquid" || LOOK === "glass") && <LiquidBg />}
       <style>{`
         button:focus-visible{outline:3px solid ${C.signal};outline-offset:2px}
@@ -15140,8 +15391,13 @@ function AppMain() {
         @keyframes shIn{from{opacity:0;transform:translateY(48px)}to{opacity:1;transform:none}} @keyframes shOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(48px)}}
         .sheetDim{animation:dFadeIn ${MO.t2} ease both} .sheetWrap>.sheetBox{animation:shIn ${MO.t3} ${MO.pop} both}
         .sheetGhost>.sheetDim{animation:dFadeOut ${MO.out} ease-in both} .sheetGhost>.sheetGhostBox{box-sizing:border-box;animation:shOut ${MO.out} ${MO.exit} both}
+        .appRoot{min-height:100vh;min-height:100dvh}
+        .swPager[data-pf-pager]>.swPage[aria-hidden="true"]{content-visibility:auto;contain-intrinsic-size:auto 900px}
+        .bellHot svg{animation:bellRing 2.6s ease-in-out infinite;transform-origin:50% 12%} @keyframes bellRing{0%,72%,100%{transform:none}76%{transform:rotate(14deg)}81%{transform:rotate(-12deg)}86%{transform:rotate(8deg)}91%{transform:rotate(-4deg)}} @media (prefers-reduced-motion: reduce){.bellHot svg{animation:none}}
+        .hitPad{position:relative} .hitPad::before{content:"";position:absolute;left:0;right:0;top:calc(var(--hp,4px) * -1);bottom:calc(var(--hp,4px) * -1)}
         .sheetBox{box-sizing:border-box;max-height:86vh;max-height:calc(100dvh - 24px - var(--sat) - var(--sab))}
-        .exq{position:relative} .exq::before{content:"";position:absolute;inset:-4px}
+        :root{--shc:0,0,0;--hl:255,255,255} [data-light]{--shc:255,255,255;--hl:0,0,0} .ibBox [data-inbox]>*:not([data-inbox-soc]),.ibBox [data-inbox-soc]>button{background:rgba(var(--hl),.05)!important;box-shadow:none!important} .exq{position:relative} .exq::before{content:"";position:absolute;inset:-4px} .pfJump{animation:pfJump 1.8s ${MO.ease} both} @keyframes pfJump{0%{box-shadow:0 0 0 0 rgba(255,255,255,0)}18%{box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 26px rgba(255,255,255,.35)}70%{box-shadow:0 0 0 3px rgba(255,255,255,.75),0 0 18px rgba(255,255,255,.2)}100%{box-shadow:0 0 0 3px rgba(255,255,255,0)}} @media (prefers-reduced-motion: reduce){.pfJump{animation:none;box-shadow:0 0 0 3px rgba(255,255,255,.9)}} .tnum{display:inline-block;width:1ch;text-align:center} @supports (corner-shape: squircle){body[data-ui-look="liquid"] .sheetBox,body[data-ui-look="liquid"] [data-confirm],body[data-ui-look="liquid"] [data-sect],body[data-ui-look="liquid"] .b3d,body[data-ui-look="liquid"] [data-inbox-panel] .ibBox{corner-shape:squircle}} /* 1.10.2 (design video "G2 continuous, zero kink"): Apple-like continuous corners in the Liquid look; older WebViews ignore it */ .saveOk{animation:saveOk .32s ${MO.pop} both} @keyframes saveOk{0%{transform:scale(1)}45%{transform:scale(1.05)}100%{transform:scale(1)}} .saveChk{stroke-dasharray:24;stroke-dashoffset:24;animation:saveChk .26s ${MO.ease} forwards} @keyframes saveChk{to{stroke-dashoffset:0}} .rollD{position:relative;display:inline-block;width:1ch;text-align:center;clip-path:inset(0 -.4em);--L:1.3em;padding:calc((var(--L) - 1lh) / 2) 0;margin:calc((1lh - var(--L)) / 2) 0} .rollT{color:transparent} .rollD::after{line-height:var(--L);content:"0\\A 1\\A 2\\A 3\\A 4\\A 5\\A 6\\A 7\\A 8\\A 9";white-space:pre;position:absolute;left:0;right:0;top:0;text-align:center;transform:translateY(calc(var(--d) * -10%));transition:transform .6s ${MO.ease}} @media (prefers-reduced-motion: reduce){.rollD::after{transition:none}} .pfNameIn:focus{background:none!important;filter:none!important;text-shadow:none!important;-webkit-text-stroke:0!important;-webkit-text-fill-color:${C.chalk};animation:none!important} [data-pf-name-edit]:focus-within{border-bottom-color:${SYS.fg}!important} .infoQ{border-radius:99px;transition:color .18s ${MO.ease},background .18s ${MO.ease},box-shadow .18s ${MO.ease}} .infoQ:active{transform:scale(.88)} [data-info-on]{color:var(--io)!important;background:color-mix(in srgb,var(--io) 20%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--io) 20%,transparent),0 0 16px color-mix(in srgb,var(--io) 45%,transparent)}
+        @keyframes ipIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}} @keyframes ipOut{to{opacity:0;transform:scale(.95)}} .ipIn{animation:ipIn .2s ${MO.pop} both} .ipOut{animation:ipOut .14s ${MO.exit} both}
         .swPager{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;align-items:flex-start}.swPager::-webkit-scrollbar{display:none}.swPage{flex:0 0 100%;min-width:0;box-sizing:border-box;position:relative;scroll-snap-align:start;scroll-snap-stop:always;padding:0 18px 18px}.swPager.anim{scroll-snap-type:none}
         .noBar{scrollbar-width:none}.noBar::-webkit-scrollbar{display:none}
         ::selection{background:${C.signal}55;color:${C.chalk}} input,textarea{caret-color:${C.signal};accent-color:${C.signal}}
@@ -15202,19 +15458,26 @@ function AppMain() {
         html[data-light]{filter:invert(1) hue-rotate(180deg)}
         html[data-light] img,html[data-light] video,html[data-light] canvas,html[data-light] .sysEmo,html[data-light] [data-keep-color]{filter:invert(1) hue-rotate(180deg)}
         html[data-light] [data-keep-color] :is(img,video,canvas,.sysEmo,[data-keep-color]),html[data-light] .sysEmo img{filter:none}
-        .cdShine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);background-size:250% 100%;animation:cdShine 3.2s ease-in-out infinite;mix-blend-mode:soft-light}
-        .cdHolo{background:linear-gradient(115deg,rgba(255,0,170,.18),rgba(0,200,255,.22),rgba(120,255,120,.18),rgba(255,220,0,.2));background-size:300% 300%;animation:cdHolo 4s linear infinite;mix-blend-mode:color-dodge}
-        @keyframes cdShine{from{background-position:120% 0}to{background-position:-60% 0}}@keyframes cdHolo{from{background-position:0 50%}to{background-position:300% 50%}}
-        @media (prefers-reduced-motion:reduce){.cdShine,.cdHolo{animation:none}}
+        /* 1.10.2 (Michael: "Profile lags"): the shine and the holo moved their background (a repaint every frame on the main thread);
+           now a wide strip inside slides with transform (the GPU does it), same colours, path and speed as before */
+        .cdShine{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+        .cdShine::before{content:"";position:absolute;top:0;bottom:0;left:0;width:250%;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,var(--sh,.3)) 45%,transparent 60%);will-change:transform;animation:cdShine 7s ease-in-out var(--sd,0s) infinite both}
+        .cdHolo{opacity:.85} /* 1.10.2: no blend modes over moving content (perf) */
+        .cdHolo::before{top:-100%;bottom:-100%;width:900%;background:linear-gradient(115deg,rgba(255,0,170,.18),rgba(0,200,255,.22),rgba(120,255,120,.18),rgba(255,220,0,.2)) 0 0/33.3334% 100% repeat-x;animation:cdHolo 7s ease-in-out var(--sd,0s) infinite both}
+        @keyframes cdShine{0%{transform:translateX(-72%)}28%,100%{transform:translateX(36%)}} /* 1.10.2: one sweep, then a rest (nothing to draw) */@keyframes cdHolo{0%{transform:translateX(0)}28%,100%{transform:translateX(-33.3333%)}} /* one tile = one seamless period, moved with the sweep, then rest */
+        @media (prefers-reduced-motion:reduce){.cdShine::before,.cdHolo::before{animation:none}}
+        /* 1.10.2: decoration that loops forever stops on a swipe page that is not shown (it ran on the main thread there) */
+        [data-off],[data-off]::before,[data-off]::after{animation-play-state:paused}
+        .swPage[aria-hidden="true"] .nearPulse,.swPage[aria-hidden="true"] .cdShine::before,.swPage[aria-hidden="true"] .foil::after,.swPage[aria-hidden="true"] .rkSweep::after{animation-play-state:paused}
         .gmFlipIn{animation:gmFlipIn .5s ${MO.spring} both}@keyframes gmFlipIn{from{transform:perspective(600px) rotateY(90deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
         .gmWobble{animation:gmWobble 2.4s ease-in-out infinite}@keyframes gmWobble{0%,80%,100%{transform:none}86%{transform:rotate(-8deg) scale(1.08)}92%{transform:rotate(7deg) scale(1.08)}}
-        .gmGlowCard{animation:gmGlowCard 1.1s ease-in-out infinite alternate}
+        .gmGlowCard::after{content:"";position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 3px ${C.signal}, 0 0 22px ${C.signal}aa;opacity:.35;animation:gmGlowCard 1.1s ease-in-out infinite alternate}
         .gmLift{animation:gmLift .55s ${MO.spring} both}@keyframes gmLift{from{transform:perspective(700px) rotateY(-28deg) translateY(16px) scale(.8);opacity:0}}
         .gmSold{animation:gmSold .6s ${MO.exit} forwards}@keyframes gmSold{30%{transform:scale(1.06) rotate(-3deg)}100%{transform:scale(.2) rotate(14deg) translateY(-30px);opacity:0}}
         .gmCoinUp{animation:gmCoinUp .62s ${MO.pop} forwards}@keyframes gmCoinUp{from{opacity:0;margin-top:10px}35%{opacity:1}to{opacity:1;margin-top:-46px}}
         .gmLvUp{animation:gmLvUp 1.8s ${MO.pop} forwards}@keyframes gmLvUp{0%{opacity:0;transform:translate(-50%,14px) scale(.85)}14%{opacity:1;transform:translate(-50%,0) scale(1.06)}22%{transform:translate(-50%,0) scale(1)}80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-16px)}}
         .gmFloat{animation:gmFloat .7s ${MO.pop} forwards}@keyframes gmFloat{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}25%{opacity:1;transform:translate(-50%,-6px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-30px) scale(1)}}
-        .gmAmb{animation:gmAmb 16s ease-in-out infinite alternate;will-change:transform}@keyframes gmAmb{from{transform:translate(-4%,-3%) rotate(0)}to{transform:translate(5%,4%) rotate(8deg)}}
+        .gmAmb{transform:translate(-4%,-3%)} /* 1.10.2: it drifted forever and made every frame of the game redraw the whole screen (most of the game's drawing work); now it stays put */
         .gmHint{animation:gmHint 2.2s ease-in-out infinite}@keyframes gmHint{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
         .gmMeterHit{animation:gmMeterHit .5s ${MO.spring}}@keyframes gmMeterHit{40%{transform:scale(1.07)}100%{transform:none}}
         .pullSpin{animation:pullSpin .8s linear infinite}@keyframes pullSpin{to{transform:rotate(360deg)}}
@@ -15222,7 +15485,7 @@ function AppMain() {
         .gmFlash{animation:gmFlash .45s ease-out forwards;opacity:0}@keyframes gmFlash{0%{opacity:.55}100%{opacity:0}}
         .gmRise{animation:gmRise 1s ${MO.pop} forwards}@keyframes gmRise{0%{opacity:0;transform:translate(-50%,-30px) scale(.5)}35%{opacity:1;transform:translate(-50%,4px) scale(1.18)}60%{transform:translate(-50%,0) scale(1)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
         .gmBossPulse{animation:gmBossPulse 1.8s ease-in-out infinite}@keyframes gmBossPulse{50%{box-shadow:0 0 0 6px #ff6b6b22,0 0 24px #ff6b6baa}}
-        @keyframes gmGlowCard{from{box-shadow:0 0 0 2px ${C.signal}66, 0 0 10px ${C.signal}55}to{box-shadow:0 0 0 3px ${C.signal}, 0 0 22px ${C.signal}aa}}
+        @keyframes gmGlowCard{to{opacity:1}} /* 1.10.2: opacity only (it animated box-shadow, a repaint every frame) */
         @keyframes gmGlow{0%{transform:translateY(0)}40%{transform:translateY(-6px) scale(1.08)}100%{transform:none}}
         @media (prefers-reduced-motion: reduce){.gmDeal,.gmPop,.gmBump,.gmGlow,.gmLift,.gmBossPulse,.gmAmb,.gmHint,.gmFlash{animation:none}}
         @keyframes revDeal{from{transform:translateY(55vh) rotate(-18deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
@@ -15232,9 +15495,10 @@ function AppMain() {
         @keyframes revHue{to{filter:hue-rotate(360deg)}}
         @keyframes revShake{0%,100%{transform:translate(0,0)}15%{transform:translate(-7px,3px)}30%{transform:translate(6px,-4px)}45%{transform:translate(-5px,-2px)}60%{transform:translate(4px,3px)}80%{transform:translate(-2px,1px)}}
         @property --fill{syntax:"<percentage>";inherits:false;initial-value:0%}
-        .rkRow{position:relative;overflow:hidden}
+        .rkRow{position:relative;overflow:hidden} .rkFillIn{animation:rkFill .9s ${MO.ease} both}
+        @keyframes rkFill{from{--fill:0%}}
         .rkSeg{animation:rkSeg .5s ${MO.ease} both;transform-origin:0 50%}@keyframes rkSeg{from{transform:scaleX(0)}}
-        .rkSweep::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:var(--sweep);mix-blend-mode:screen;opacity:.9;transform:translateX(-130%);animation:rkSweep 7s ease-in-out infinite;animation-delay:var(--sd,0s)}
+        .rkSweep::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:var(--sweep);opacity:.55;transform:translateX(-130%);animation:rkSweep 7s ease-in-out infinite;animation-delay:var(--sd,0s)}
         @keyframes rkSweep{0%,72%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
         @media (prefers-reduced-motion: reduce){.rkSeg,.rkSweep::after{animation:none}}
         .foil{position:relative;overflow:hidden}.foil::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.16) 46%,rgba(255,255,255,.32) 50%,rgba(255,255,255,.16) 54%,transparent 62%);transform:translateX(-120%);animation:foil 3.4s ease-in-out infinite}
@@ -15270,13 +15534,16 @@ function AppMain() {
         .lkRoll{animation:lkRoll 3s linear infinite}@keyframes lkRoll{to{transform:rotate(360deg)}}
         .lkMeteor{opacity:0;animation:lkMeteor 2.6s linear infinite}@keyframes lkMeteor{0%{opacity:0;transform:translate(90px,-60px)}12%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(-150px,250px)}}
         .lkShoot{opacity:0;animation:lkShoot 5s linear infinite}@keyframes lkShoot{0%,70%{opacity:0;transform:rotate(-27deg) translateX(0)}73%{opacity:1}92%,100%{opacity:0;transform:rotate(-27deg) translateX(-110px)}}
+        .lkDriftX{animation:lkDriftX 30s linear infinite}@keyframes lkDriftX{from{transform:translateX(-120%)}to{transform:translateX(480px)}}
+        .lkRing{opacity:0;animation:lkRing 3.6s ease-out infinite}@keyframes lkRing{0%{opacity:0;transform:scale(.2)}15%{opacity:.8}100%{opacity:0;transform:scale(1.4)}}
+        .lkSweepFx{animation:lkSweepFx 6s ease-in-out infinite}@keyframes lkSweepFx{0%{transform:translateX(-120%)}35%,100%{transform:translateX(260%)}}
         [data-look-fx]{transition:opacity .3s}.lkOff [data-look-fx]{opacity:0}
         .lkFlickI{animation:lkFlickI 1s ease-in-out infinite alternate}@keyframes lkFlickI{from{transform:scale(1)}to{transform:scale(1.15,.9)}}
         @keyframes lkFireT{from{background-position:0 0}to{background-position:0 100%}}
         .shRcpt{animation:shRcpt .5s ${MO.spring} both}@keyframes shRcpt{from{transform:scale(.4);opacity:0}}
-        @media (prefers-reduced-motion: reduce){.lkPulse,.lkSpin,.lkSpinSlow,.lkNeb,.lkFlick,.lkTw,.lkAur,.lkDown,.lkUp,.lkSway,.lkTwk,.lkSpinC,.lkFlash,.lkBolt,.lkBurst,.lkRocket,.lkBob,.lkFly,.lkShoot,.lkMeteor,.lkRoll,.lkLeaf,.lkAura,.lkFlickI{animation:none}}
-        .nearPulse{animation:nearPulse 1.2s ease-in-out infinite alternate}
-        @keyframes nearPulse{from{opacity:.65}to{opacity:1}}
+        @media (prefers-reduced-motion: reduce){.lkDriftX,.lkRing,.lkSweepFx,.lkPulse,.lkSpin,.lkSpinSlow,.lkNeb,.lkFlick,.lkTw,.lkAur,.lkDown,.lkUp,.lkSway,.lkTwk,.lkSpinC,.lkFlash,.lkBolt,.lkBurst,.lkRocket,.lkBob,.lkFly,.lkShoot,.lkMeteor,.lkRoll,.lkLeaf,.lkAura,.lkFlickI{animation:none}}
+        .nearPulse{animation:nearPulse 3s ease-in-out infinite}
+        @keyframes nearPulse{0%,34%,100%{opacity:1}12%{opacity:.55}} /* 1.10.2 (Michael: badges felt laggy): one blink, then rest, so nothing is redrawn between blinks */
         .pop{animation:pop ${MO.t3} ${MO.spring} both}
         @keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}} .cardIn{animation:cardIn ${MO.t3} ${MO.pop} both}
         @keyframes barIn{from{transform:scaleX(0)}to{transform:none}} .pvBar{transform-origin:left;animation:barIn ${MO.fill} ${MO.ease} .15s both}
@@ -15287,6 +15554,7 @@ function AppMain() {
         @keyframes dFadeIn{from{opacity:0}to{opacity:1}} @keyframes dFadeOut{from{opacity:1}to{opacity:0}}
         @keyframes dIn{from{transform:translateX(104%)}to{transform:none}} @keyframes dOut{from{transform:none}to{transform:translateX(104%)}}
         @keyframes dItem{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+        .ibOff{pointer-events:none} .ibOn .ibBg{animation:dFadeIn ${MO.t2} ease both} .ibOff .ibBg{animation:dFadeOut ${MO.out} ease-in both} .ibOn .ibBox{animation:ibIn ${MO.t2} ${MO.ease} both} .ibOff .ibBox{animation:ibOut ${MO.out} ${MO.exit} both} @keyframes ibIn{from{opacity:0;transform:translateY(-12px) scale(.96)}} @keyframes ibOut{to{opacity:0;transform:translateY(-10px) scale(.97)}}
         .drawerOff{pointer-events:none} .drawerOn .drawerBg{animation:dFadeIn ${MO.t2} ease both} .drawerOff .drawerBg{animation:dFadeOut ${MO.out} ease-in both}
         .drawerOn .drawerPanel{animation:dIn ${MO.t2} ${MO.ease} both} .drawerOff .drawerPanel{animation:dOut ${MO.out} ${MO.exit} both}
         .drawerPanel{will-change:transform;contain:layout paint}
@@ -15338,12 +15606,12 @@ function AppMain() {
               <TopBar side={sideOn} head={screen === "friends" ? topHead : null} badge={socialCount + claimN + chestN} dlPct={dl && dl.kind === "downloading" ? dl.pct || 0 : null} screen={screen} history={history} menuOpen={menuOpen} onGo={go} onMenu={() => { sfxTap(); setMenuOpen(o => !o); }} />
               {/* 1.8.2: the screen's slide-in (translateY 14 px) must not leave 14 px of extra scroll at the end */}
               <div key={screen} style={{ overflowY: "clip" }}>
-                {screen === "train" && <TrainTab tourOffer={tourOffer ? { start: () => startTour(1), close: () => setUi({ ...ui, tourOff: true }) } : null} settings={settings} setSettings={setSettings} onSetup={st => setOnboard(st)} dl={dlHidden ? null : dl} onDlClose={() => setDlHidden(true)} kcal={kcal} setKcal={setKcal} history={history} onStart={start} onStartPlan={startPlan} onStartFree={startFree} onFreeze={applyFreeze} ui={ui} setUi={setUi} active={session} onResume={resume} profile={profile} onGo={go} upd={updCard ? { open: () => { setUpdCard(false); setNewsAt(APP_VERSION); setNewsOpen(true); }, close: () => setUpdCard(false) } : null}
+                {screen === "train" && <TrainTab soc={inboxSoc} people={socPeople} onSoc={n => { go("friends"); setChatWith(n.kind === "msg" ? n.uid : null); }} tourOffer={tourOffer ? { start: () => startTour(1), close: () => setUi({ ...ui, tourOff: true }) } : null} settings={settings} setSettings={setSettings} onSetup={st => setOnboard(st)} dl={dlHidden ? null : dl} onDlClose={() => setDlHidden(true)} kcal={kcal} setKcal={setKcal} history={history} onStart={start} onStartPlan={startPlan} onStartFree={startFree} onFreeze={applyFreeze} ui={ui} setUi={setUi} active={session} onResume={resume} profile={profile} onGo={go} upd={updCard ? { open: () => { setUpdCard(false); setNewsAt(APP_VERSION); setNewsOpen(true); }, close: () => setUpdCard(false) } : null}
                   apk={apkUpd && !apkHidden ? { info: apkUpd, close: () => setApkHidden(true) } : null} />}
                 {screen === "history" && <HistoryTab history={history} profile={profile} editDate={histEdit} onEditOpened={() => setHistEdit(null)}
                   onDelete={idx => { const e = history[idx]; if (e) syncTomb("del", entryId(e)); editHistory(h => h.filter((_, i) => i !== idx)); }}
                   onSaveEntry={(idx, entry) => editHistory(h => (idx === null ? [...h, entry] : h.map((e, i) => (i === idx ? entry : e))))} />}
-                {screen === "profile" && <ProfileTab history={history} profile={profile} setProfile={setProfile} onFreeze={applyFreeze} kcal={kcal} acct={acct} vis={myVis} onVis={setVis} onFriends={() => go("friends")} onShop={() => go("shop")} onKcal={() => go("calories")} plans={plib ? plib.plans : null} onPlans={pid => go("plans", pid ? { plan: pid } : { mine: true })} />}
+                {screen === "profile" && <ProfileTab jump={pfJump} history={history} profile={profile} setProfile={setProfile} onFreeze={applyFreeze} kcal={kcal} acct={acct} vis={myVis} onVis={setVis} onFriends={() => go("friends")} onShop={() => go("shop")} onKcal={() => go("calories")} plans={plib ? plib.plans : null} onPlans={pid => go("plans", pid ? { plan: pid } : { mine: true })} />}
                 {screen === "calories" && <Calories history={history} profile={profile} setProfile={setProfile} kcal={kcal} setKcal={setKcal} />}
                 {screen === "settings" && <SettingsTab initPage={setPage0} ret={setRet ? { label: T(SCREEN_TITLE[setRet.screen]), go: () => { if (setRet.pager) PAGER_START[setRet.pager] = setRet.page; go(setRet.screen); } } : null} settings={settings} setSettings={setSettings} history={history} profile={profile} setProfile={setProfile}
                   kcal={kcal} autoBk={autoBk} onAutoBackup={runAutoBackup}
@@ -15370,7 +15638,7 @@ function AppMain() {
           {gameEnd && <GameEnd res={gameEnd} onClose={() => setGameEnd(null)} onAgain={() => setGameEnd(null)} />}
           {skipOpen && <SkipSheet freezes={freezesAvailable(history)} onSave={saveSkip} onClose={() => setSkipOpen(false)} />}
       {howId && <HowTo id={howId} history={history} onClose={() => setHowId(null)} />}
-      {info && <InfoSheet info={info} onClose={() => setInfo(null)} />}
+      {info && (info.at ? <InfoPop info={info} onClose={() => setInfo(null)} /> : <InfoSheet info={info} onClose={() => setInfo(null)} />)}
           {tourRun && onboard === null && <Tour key={tourRun.ch} run={tourRun} x={tourX} done={tourDone} onStep={i => setTourRun(r => (r && i !== null ? { ...r, i } : null))} onEnd={endTour} onChapterDone={tourChapterDone} onStart={startTour} />}
           {tourAsk && <TourAsk onGo={() => { setTourAskDue(false); restartTour(); }} onNo={tourAskNo} />}
           {tourSheet && <TourSheet onRestart={restartTour} done={tourDone} ui={ui} onStart={startTour} on3={() => { setUi({ ...uiRef.current, tour3: !ui.tour3, tourOff: false }); }} onClose={() => setTourSheet(false)} />}

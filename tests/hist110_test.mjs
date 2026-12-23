@@ -59,7 +59,7 @@ const openHist = async p => { await p.click("[data-menu-btn]"); await p.click('[
   // legend behind the "?"
   await p.locator("[data-month-cal] .exq").first().click(); await p.waitForTimeout(300);
   T.ok((await p.locator("[data-cal-legend]").innerText()).includes("Calories: target hit"), "the legend is behind the ?");
-  await p.locator(".sheetBox button[aria-label]").first().click(); await p.waitForTimeout(500);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400); // 1.10.2: ⓘ is a pop-up next to it now (InfoPop), not a sheet
   // Progress page
   await p.click('[data-hist-tab="1"]'); await p.waitForTimeout(700);
   T.ok(await p.locator("[data-stat-grid]").isVisible() && await p.locator("[data-pc-chart]").isVisible(), "Progress: numbers and chart");

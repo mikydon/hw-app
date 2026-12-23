@@ -64,7 +64,7 @@ for (const fx of ["fx_rain", "fx_bubbles", "fx_hearts", "fx_fireflies", "fx_star
     return { kids: kids.length, anim, clip: getComputedStyle(box).overflow, name: 1 };
   }, fx);
   T.ok(r && r.kids >= 8 && r.anim >= 8 && r.clip === "hidden", `${fx} runs inside the hero (${r && r.kids} parts, ${r && r.anim} animations)`);
-  await p.click("[data-pf-looks]"); await p.waitForTimeout(400); await p.click('[data-look-kind="fx"]'); await p.waitForTimeout(200);
+  await p.click("[data-pf-edit]"); await p.waitForTimeout(400); await p.click('[data-look-kind="fx"]'); await p.waitForTimeout(200);
   const label = await p.locator(`[data-look-own="${fx}"]`).innerText();
   T.ok(label.trim().length > 2 && !label.includes("fx_"), `${fx} has a name in the looks list (${label.trim().split("\n")[0]})`);
   await h.close();
@@ -74,7 +74,7 @@ for (const fx of ["fx_rain", "fx_bubbles", "fx_hearts", "fx_fireflies", "fx_star
 {
   const EC = await import("../src/economy.js");
   const ids = EC.LOOK_IDS, buys = ids.map((w, j) => ({ i: "lk" + j, w, p: 0, ts: j + 1 }));
-  T.eq(ids.length, 128, "128 looks in all (1.10.0: + 8 card styles, 1.11.0: + 29)");
+  T.eq(ids.length, 163, "163 looks in all (1.10.0: 99; 1.10.2: + 44; 1.11.0: + 20)");
   const NEW = { frame: ["f_ring2", "f_dash", "f_gear", "f_petal", "f_ice", "f_orbit", "f_rainbow"], bg: ["b_dusk", "b_stripes", "b_forest", "b_ocean", "b_circuit", "b_lava", "b_synth"],
     title: ["t_home", "t_noexcuse", "t_sweat", "t_ice", "t_machine", "t_titan", "t_champion", "t_unbreak"], name: ["n_mint", "n_sky", "n_sunset", "n_chrome", "n_neon", "n_glitch"], fx: ["fx_leaves", "fx_code", "fx_aura"] };
   const errs = [];
@@ -88,7 +88,7 @@ for (const fx of ["fx_rain", "fx_bubbles", "fx_hearts", "fx_fireflies", "fx_star
     const want = { frame: look.frame || null, title: look.title || null, bg: look.bg ? 1 : null, fx: look.fx || null, name: look.name || null };
     T.eq(got, want, `worn and drawn: ${Object.values(look).join(", ")}`);
     if (i === 0) {
-      await p.click("[data-pf-looks]"); await p.waitForTimeout(400);
+      await p.click("[data-pf-edit]"); await p.waitForTimeout(400);
       for (const k of ["frame", "bg", "title", "name", "fx"]) {
         await p.click(`[data-look-kind="${k}"]`); await p.waitForTimeout(150);
         const r = await p.evaluate(() => { const els = [...document.querySelectorAll("[data-look-own]")]; return { n: els.length, raw: els.filter(e => /\b[fbtn]x?_[a-z0-9]+/.test(e.innerText)).map(e => e.dataset.lookOwn) }; });
