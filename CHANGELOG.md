@@ -10,6 +10,17 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 
 <!-- New version: add a "## x.y.z (date)" section on top (web-only history uses "## Browser beta x.y.z (date)"). On a push to main, .github/workflows/build.yml builds everything and .github/scripts/releases.sh creates/updates the releases (commit = the push, or the one in a commit comment). -->
 
+## 1.10.2 (2026-12-23)
+
+- Faster: screens open faster, most of all on older phones. A screen with swipe pages (Profile, Shop, Calories, History, Home) now draws the page you see first and the other pages a moment later (a swipe draws them at once), and records and weekly counts are no longer recalculated for every card.
+- Rest: +15 s, +30 s, +60 s and I'm ready are right under the timer and the next exercise. On a small phone they were below the edge of the screen. The tip and the notes are under them.
+- Library without an account: it was one sentence asking you to sign in. Now HW App's 12 plans are there right away (they are part of the app, nothing is loaded from the internet); search and filter them, try one or save it. Signing in adds the plans of other people, stars and saves.
+- History: a month without workouts has a button that opens the month of your last workout.
+- Safer: if the app ever crashes, you see a screen with Start again and Save a backup instead of a black one. If it crashes twice in a row, a running workout is put aside so the app can start. Saved data that can't be read is kept aside, never overwritten, and one damaged workout no longer stops the whole app.
+- Android app: a small update that crashes on its first screen is no longer confirmed, so the phone goes back to the last version that worked. *(Android app only)*
+- Website: opens from its saved copy when the connection hangs for 4 seconds; an error page from the server can't replace the saved copy; links with an invite or a plan no longer store the whole app again.
+- Small fixes: the strip on top of Calories is called Last 7 days (that is what it shows); the flag in Settings has its real colours in the Light theme; small number tiles don't cut words any more; Muscle Deck's perks fit in one row; the ⓘ stays next to the exercise name.
+
 ## 1.10.1 (2026-11-15)
 
 - Workout plans on a phone: when you were signed in, the screen could slide to the bottom right and the page switch at the bottom was cut off, because a part of the Library page (the search icon and a hidden "Loading…" text) stuck out to the side and the phone zoomed the page out. The guide on that screen only dimmed it. Fixed: every swipe page now holds its own parts, and a test checks every screen and page at phone width.

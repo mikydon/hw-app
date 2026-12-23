@@ -110,7 +110,7 @@ export default {
     plPubD: "Każdy w HW App może znaleźć ten plan w Bibliotece, zapisać kopię i go ocenić. Twoje ciężary zostają twoje.",
     plPubOn: "Jest w Bibliotece. Zmiany, które tu zrobisz, trafią też tam.",
     plStore: "Biblioteka",
-    plStoreSignIn: "Zaloguj się, aby przeglądać plany innych.",
+    plStoreSignIn: "Zaloguj się, żeby zobaczyć też plany innych.",
     plStoreSearch: "Szukaj planów, autorów, ćwiczeń",
     plStoreFocus: "Skupienie",
     plStoreAll: "Wszystko",
@@ -259,6 +259,14 @@ export default {
       secondwind: ["Jeszcze jedno powtórzenie", "Raz na ante: gdy skończą ci się ręce, dostajesz jeszcze jedną."],
     },
   },
+  news1_10_2: [
+    "Szybciej: ekrany otwierają się szybciej, najbardziej na starszych telefonach (Profil i Sklep otwierają się około dwa razy szybciej).",
+    "Przerwa: +15 s i przycisk gotowości są tuż pod zegarem i następnym ćwiczeniem, więc na małym telefonie nie trzeba przewijać. Wskazówka jest pod nimi.",
+    "Biblioteka bez konta: 12 planów od HW App jest od razu; obejrzyj je, wypróbuj albo zapisz. Po zalogowaniu dochodzą plany innych osób.",
+    "Historia: miesiąc bez treningów ma przycisk, który prowadzi do ostatniego treningu.",
+    "Bezpieczniej: jeśli aplikacja kiedyś się zawiesi, zobaczysz ekran z „Uruchom ponownie” i „Zapisz kopię zapasową” zamiast czarnego. Zapisane dane, których nie da się odczytać, są odkładane na bok i nigdy nie są nadpisywane.",
+    "Drobiazgi: pasek na górze Kalorii nazywa się Ostatnie 7 dni (to właśnie pokazuje), flaga w Ustawieniach ma w jasnym motywie prawdziwe kolory, małe kafelki z liczbami nie dzielą już słów, a ⓘ zostaje przy nazwie.",
+  ],
   news1_10_1: [
     "Plany treningowe na telefonie: po zalogowaniu ekran mógł przesunąć się w prawy dolny róg, a przełącznik stron na dole był ucięty, bo część strony Biblioteka wystawała w bok. Naprawione; przewodnik na tym ekranie też znów działa.",
     "Przewodnik: nie może już zablokować ekranu. Jeśli krok się zatnie, po kilku sekundach pojawi się Pomiń przewodnik i działa też przycisk wstecz; dymek, który byłby poza ekranem, przesuwa się na dół.",

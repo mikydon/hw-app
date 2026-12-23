@@ -110,7 +110,7 @@ export default {
     plPubD: "Chiunque in HW App può trovare questa scheda nella Libreria, salvarne una copia e valutarla. I tuoi pesi restano tuoi.",
     plPubOn: "È nella Libreria. Le modifiche che fai qui arrivano anche lì.",
     plStore: "Libreria",
-    plStoreSignIn: "Accedi per sfogliare le schede degli altri.",
+    plStoreSignIn: "Accedi per vedere anche i piani degli altri.",
     plStoreSearch: "Cerca schede, autori, esercizi",
     plStoreFocus: "Focus",
     plStoreAll: "Tutto",
@@ -259,6 +259,14 @@ export default {
       secondwind: ["Un'altra ripetizione", "Una volta per ante: quando finisci le mani, ne ricevi un'altra."],
     },
   },
+  news1_10_2: [
+    "Più veloce: le schermate si aprono più in fretta, soprattutto sui telefoni meno recenti (Profilo e Negozio si aprono circa due volte più velocemente).",
+    "Recupero: +15 s e il pulsante per continuare sono subito sotto il timer e l'esercizio successivo, così su un telefono piccolo non devi scorrere. Il consiglio è sotto.",
+    "Libreria senza account: 12 piani di HW App sono subito lì; guardali, provane uno o salvalo. Accedendo si aggiungono i piani degli altri.",
+    "Cronologia: un mese senza allenamenti ha un pulsante che ti porta al tuo ultimo allenamento.",
+    "Più sicura: se l'app dovesse bloccarsi, vedi «Riavvia» e «Salva un backup» invece di una schermata nera. I dati salvati che non si riescono a leggere vengono messi da parte, mai sovrascritti.",
+    "Dettagli: la striscia in alto in Calorie si chiama Ultimi 7 giorni (è quello che mostra), la bandiera nelle Impostazioni ha i colori veri nel tema chiaro, i riquadri piccoli non spezzano più le parole e la ⓘ resta accanto al nome.",
+  ],
   news1_10_1: [
     "Piani di allenamento sul telefono: con l'accesso effettuato, lo schermo poteva spostarsi in basso a destra e il selettore delle pagine in basso era tagliato, perché una parte della pagina Libreria sporgeva di lato. Risolto; anche la guida di questa schermata funziona di nuovo.",
     "Guida: non può più bloccare lo schermo. Se un passaggio si blocca, dopo pochi secondi compare Salta la guida e funziona anche il tasto indietro; un fumetto che finirebbe fuori dallo schermo si sposta in basso.",

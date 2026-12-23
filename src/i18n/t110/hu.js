@@ -110,7 +110,7 @@ export default {
     plPubD: "A HW Appban bárki megtalálhatja ezt a tervet a Könyvtárban, elmenthet róla másolatot és értékelheti. A súlyaid a tieid maradnak.",
     plPubOn: "A Könyvtárban van. Az itt végzett változtatások oda is átkerülnek.",
     plStore: "Könyvtár",
-    plStoreSignIn: "Jelentkezz be, hogy böngészhesd mások terveit.",
+    plStoreSignIn: "Jelentkezz be, és mások terveit is láthatod.",
     plStoreSearch: "Tervek, szerzők, gyakorlatok keresése",
     plStoreFocus: "Fókusz",
     plStoreAll: "Mind",
@@ -259,6 +259,14 @@ export default {
       secondwind: ["Még egy ismétlés", "Antenként egyszer: ha elfogynak a kezeid, kapsz még egyet."],
     },
   },
+  news1_10_2: [
+    "Gyorsabb: a képernyők gyorsabban nyílnak meg, főleg régebbi telefonokon (a Profil és a Bolt nagyjából kétszer olyan gyorsan nyílik meg).",
+    "Pihenő: a +15 mp és a folytatás gombja közvetlenül az időzítő és a következő gyakorlat alatt van, így kis telefonon sem kell görgetni. A tipp alattuk van.",
+    "Könyvtár fiók nélkül: a HW App 12 terve azonnal ott van; nézd meg, próbáld ki vagy mentsd el őket. Bejelentkezés után mások tervei is megjelennek.",
+    "Előzmények: az edzés nélküli hónapban egy gomb az utolsó edzésedhez visz.",
+    "Biztonságosabb: ha az app egyszer összeomlik, fekete képernyő helyett egy „Újraindítás” és „Biztonsági mentés” gombot látsz. Az olvashatatlan mentett adatokat félretesszük, sosem írjuk felül.",
+    "Apróságok: a Kalóriák tetején lévő sáv neve Az elmúlt 7 nap (ezt mutatja), a zászló a Beállításokban a világos témában is a valódi színeivel látszik, a kis számos csempék nem törik meg a szavakat, és az ⓘ a név mellett marad.",
+  ],
   news1_10_1: [
     "Edzéstervek telefonon: bejelentkezve a képernyő a jobb alsó sarokba csúszhatott, és az alsó oldalváltó le volt vágva, mert a Könyvtár oldal egy része kilógott oldalra. Javítva; az útmutató is újra működik ezen a képernyőn.",
     "Útmutató: már nem tudja lezárni a képernyőt. Ha egy lépés elakad, néhány másodperc múlva megjelenik az Útmutató kihagyása, és a vissza gomb is működik; a képernyőn kívülre kerülő buborék lekerül az aljára.",

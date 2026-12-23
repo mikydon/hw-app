@@ -110,7 +110,7 @@ export default {
     plPubD: "Qualquer pessoa no HW App pode encontrar este plano na Biblioteca, salvar uma cópia e avaliá-lo. Seus pesos continuam seus.",
     plPubOn: "Está na Biblioteca. As mudanças que você faz aqui chegam lá também.",
     plStore: "Biblioteca",
-    plStoreSignIn: "Entre na sua conta para ver os planos de outras pessoas.",
+    plStoreSignIn: "Entre para ver também os planos de outras pessoas.",
     plStoreSearch: "Busque planos, autores, exercícios",
     plStoreFocus: "Foco",
     plStoreAll: "Tudo",
@@ -259,6 +259,14 @@ export default {
       secondwind: ["Mais uma repetição", "Uma vez por ante: quando suas mãos acabam, você ganha mais uma."],
     },
   },
+  news1_10_2: [
+    "Mais rápido: as telas abrem mais rápido, principalmente em celulares antigos (Perfil e Loja abrem cerca de duas vezes mais rápido).",
+    "Descanso: +15 s e o botão para continuar ficam logo abaixo do cronômetro e do próximo exercício, então num celular pequeno não é preciso rolar. A dica fica embaixo.",
+    "Biblioteca sem conta: 12 planos do HW App já estão lá; veja, experimente ou salve um. Entrando na conta, aparecem também os planos de outras pessoas.",
+    "Histórico: um mês sem treinos tem um botão que leva ao seu último treino.",
+    "Mais seguro: se o app travar algum dia, você vê “Abrir de novo” e “Salvar um backup” em vez de uma tela preta. Dados salvos que não podem ser lidos ficam guardados à parte e nunca são sobrescritos.",
+    "Detalhes: a faixa no topo de Calorias se chama Últimos 7 dias (é o que ela mostra), a bandeira nas Configurações tem as cores reais no tema claro, os blocos pequenos não cortam mais palavras e o ⓘ fica ao lado do nome.",
+  ],
   news1_10_1: [
     "Planos de treino no celular: com a conta conectada, a tela podia escorregar para baixo e para a direita e o seletor de páginas embaixo ficava cortado, porque uma parte da página Biblioteca saía para o lado. Corrigido; o guia dessa tela também volta a funcionar.",
     "Guia: não pode mais travar a tela. Se uma etapa travar, depois de alguns segundos aparece Saltar o guia e o botão voltar também funciona; um balão que ficaria fora da tela vai para baixo.",

@@ -110,7 +110,7 @@ export default {
     plPubD: "Cualquiera en HW App puede encontrar este plan en la Biblioteca, guardar una copia y valorarlo. Tus pesos siguen siendo tuyos.",
     plPubOn: "Está en la Biblioteca. Los cambios que hagas aquí también llegan allí.",
     plStore: "Biblioteca",
-    plStoreSignIn: "Inicia sesión para ver los planes de otras personas.",
+    plStoreSignIn: "Inicia sesión para ver también los planes de otras personas.",
     plStoreSearch: "Busca planes, autores, ejercicios",
     plStoreFocus: "Enfoque",
     plStoreAll: "Todo",
@@ -259,6 +259,14 @@ export default {
       secondwind: ["Una repetición más", "Una vez por ante: cuando te quedas sin manos, recibes una más."],
     },
   },
+  news1_10_2: [
+    "Más rápida: las pantallas se abren más rápido, sobre todo en móviles antiguos (Perfil y Tienda se abren aproximadamente el doble de rápido).",
+    "Descanso: +15 s y el botón para seguir están justo debajo del temporizador y del siguiente ejercicio, así que en un móvil pequeño no hace falta desplazarse. El consejo está debajo.",
+    "Biblioteca sin cuenta: 12 planes de HW App están ahí desde el principio; míralos, prueba uno o guárdalo. Al iniciar sesión se añaden los planes de otras personas.",
+    "Historial: un mes sin entrenamientos tiene un botón que te lleva a tu último entrenamiento.",
+    "Más segura: si la app falla alguna vez, verás «Iniciar de nuevo» y «Guardar una copia» en lugar de una pantalla negra. Los datos guardados que no se pueden leer se apartan y nunca se sobrescriben.",
+    "Detalles: la franja de arriba en Calorías se llama Últimos 7 días (eso es lo que muestra), la bandera de Ajustes tiene sus colores reales en el tema claro, los recuadros pequeños ya no cortan palabras y la ⓘ se queda junto al nombre.",
+  ],
   news1_10_1: [
     "Planes de entrenamiento en el móvil: con la sesión iniciada, la pantalla podía desplazarse abajo a la derecha y el selector de páginas de abajo quedaba cortado, porque una parte de la página Biblioteca sobresalía hacia un lado. Arreglado; la guía de esa pantalla vuelve a funcionar.",
     "Guía: ya no puede bloquear la pantalla. Si un paso se queda atascado, a los pocos segundos aparece Saltar la guía y el botón Atrás también funciona; una burbuja que quedaría fuera de la pantalla pasa abajo.",

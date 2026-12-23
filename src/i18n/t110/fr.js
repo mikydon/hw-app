@@ -110,7 +110,7 @@ export default {
     plPubD: "Tout le monde dans HW App peut trouver ce programme dans la Bibliothèque, en enregistrer une copie et le noter. Tes charges restent les tiennes.",
     plPubOn: "Il est dans la Bibliothèque. Ce que tu modifies ici y arrive aussi.",
     plStore: "Bibliothèque",
-    plStoreSignIn: "Connecte-toi pour parcourir les programmes des autres.",
+    plStoreSignIn: "Connecte-toi pour voir aussi les plans des autres.",
     plStoreSearch: "Cherche programmes, auteurs, exercices",
     plStoreFocus: "Ciblage",
     plStoreAll: "Tout",
@@ -259,6 +259,14 @@ export default {
       secondwind: ["Encore une répétition", "Une fois par ante : quand tu n'as plus de mains, tu en reçois une de plus."],
     },
   },
+  news1_10_2: [
+    "Plus rapide : les écrans s'ouvrent plus vite, surtout sur les anciens téléphones (Profil et Boutique s'ouvrent environ deux fois plus vite).",
+    "Repos : +15 s et le bouton pour continuer sont juste sous le minuteur et l'exercice suivant ; sur un petit téléphone, plus besoin de faire défiler. Le conseil est en dessous.",
+    "Bibliothèque sans compte : 12 programmes de HW App sont là tout de suite ; regarde-les, essaies-en un ou enregistre-le. En te connectant, tu vois aussi ceux des autres.",
+    "Historique : un mois sans séance a un bouton qui t'amène à ta dernière séance.",
+    "Plus sûre : si l'app plante un jour, tu vois « Relancer » et « Enregistrer une sauvegarde » au lieu d'un écran noir. Les données illisibles sont mises de côté, jamais écrasées.",
+    "Détails : la bande en haut des Calories s'appelle 7 derniers jours (c'est ce qu'elle montre), le drapeau dans les Réglages a ses vraies couleurs dans le thème clair, les petites tuiles ne coupent plus les mots et le ⓘ reste à côté du nom.",
+  ],
   news1_10_1: [
     "Programmes d'entraînement sur téléphone : connecté, l'écran pouvait glisser en bas à droite et le sélecteur de pages en bas était coupé, car une partie de la page Bibliothèque dépassait sur le côté. Corrigé ; le guide de cet écran fonctionne de nouveau.",
     "Guide : il ne peut plus bloquer l'écran. Si une étape reste bloquée, Passer le guide apparaît après quelques secondes et le bouton retour fonctionne aussi ; une bulle qui serait hors de l'écran passe en bas.",

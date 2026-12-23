@@ -110,7 +110,7 @@ export default {
     plPubD: "Alle in HW App können diesen Plan in der Bibliothek finden, eine Kopie speichern und ihn bewerten. Deine Gewichte bleiben deine.",
     plPubOn: "Er ist in der Bibliothek. Was du hier änderst, kommt auch dort an.",
     plStore: "Bibliothek",
-    plStoreSignIn: "Melde dich an, um Pläne anderer zu durchstöbern.",
+    plStoreSignIn: "Melde dich an, um auch die Pläne anderer zu sehen.",
     plStoreSearch: "Pläne, Autoren, Übungen suchen",
     plStoreFocus: "Fokus",
     plStoreAll: "Alle",
@@ -259,6 +259,14 @@ export default {
       secondwind: ["Noch eine Wiederholung", "Einmal pro Ante: Wenn dir die Hände ausgehen, bekommst du noch eine."],
     },
   },
+  news1_10_2: [
+    "Schneller: Bildschirme öffnen schneller, vor allem auf älteren Handys (Profil und Shop öffnen etwa doppelt so schnell).",
+    "Pause: +15 s und der Bereit-Knopf stehen direkt unter dem Timer und der nächsten Übung, auf kleinen Handys musst du nicht mehr scrollen. Der Tipp steht darunter.",
+    "Bibliothek ohne Konto: 12 Pläne von HW App sind sofort da; schau sie an, probiere einen aus oder speichere ihn. Mit Anmeldung kommen die Pläne anderer dazu.",
+    "Verlauf: Ein Monat ohne Training hat einen Knopf, der dich zu deinem letzten Training bringt.",
+    "Sicherer: Falls die App einmal abstürzt, siehst du statt eines schwarzen Bildschirms „Neu starten“ und „Backup speichern“. Gespeicherte Daten, die sich nicht lesen lassen, werden beiseitegelegt und nie überschrieben.",
+    "Kleinigkeiten: Der Streifen oben bei den Kalorien heißt Letzte 7 Tage (genau das zeigt er), die Flagge in den Einstellungen hat im hellen Design ihre echten Farben, kleine Zahlenkacheln trennen keine Wörter mehr und das ⓘ bleibt beim Namen.",
+  ],
   news1_10_1: [
     "Trainingspläne auf dem Handy: Angemeldet konnte der Bildschirm nach rechts unten rutschen und der Seitenwechsel unten war abgeschnitten, weil ein Teil der Bibliothek-Seite seitlich herausragte. Behoben; auch die Anleitung auf diesem Bildschirm funktioniert wieder.",
     "Anleitung: Sie kann den Bildschirm nicht mehr sperren. Hängt ein Schritt, erscheint nach ein paar Sekunden „Anleitung überspringen“ und auch die Zurück-Taste funktioniert; eine Sprechblase außerhalb des Bildschirms rutscht nach unten.",

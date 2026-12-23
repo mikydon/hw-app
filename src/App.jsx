@@ -1,5 +1,5 @@
-import { useState, useEffect, useLayoutEffect, useRef, useMemo, useId, useCallback, memo, Fragment } from "react";
-import { createPortal } from "react-dom";
+import { Component, useState, useEffect, useLayoutEffect, useRef, useMemo, useId, useCallback, memo, startTransition, Fragment } from "react";
+import { createPortal, flushSync } from "react-dom";
 import { remindSupported, remindSet, remindClear, shareImage, askReview, restSupported, restPermission, restStart, restStop, restNativeBeeps, restOpenSettings, isNative, pushBack, setRootBack, exitApp, vibratePattern, keepScreenOn, openExternal, saveBackupFile, bkSupported, bkWrite, bkWriteAuto, bkList, bkRead, bkDelete, bkShare, BK_DIR, bkAutoFile, checkForUpdate, lastUpdate, lastGh, applyUpdateNow, latestApk, isTestBuild, apkState, onApk, apkSupported, apkRestore, apkDownload, apkCanInstall, apkAllow, apkInstall, onAppResume, healthState, healthConnect, healthSettings, healthSteps, healthFoodItems, healthBody, shareText, copyText, pushSupported, pushPermission, pushChannel, pushToken, pushTokenWhy, pushDeleteToken, onPushTap, onPushToken, onPushReceived, hzSupported, hzInfo, hzSet, textZoomSupported, setTextZoom, isPlay, playCheck, playOpenStore, playUpdate, PLAY_STORE_LINK, updTopic, onAppUrl, installCheck, openNotifSettings, showNotif, setNativeBg, backIsTop, backTopRun } from "./native.js";
 import { cloud, NICK_RE, SHARE_BASE, cleanCode, fmtCode } from "./cloud-lazy.js";
 import { nickReserved, nickBad, textBad } from "./cloud-shared.js";
@@ -9,14 +9,14 @@ import { RANK_AT, EX_GROUPS } from "./ranks.js";
 import { LIB, W_RANK, wSetScore, wRankAt, REP_CAP, GROUPS_ORDER, EQUIP_ORDER } from "./exlib.js";
 import { EX_NAMES } from "./exnames.js";
 import * as PLN from "./plans.js";
-import { isDefOwner } from "./defplans.js";
+import { isDefOwner, DEF_PLANS, DEF_OWNER, DEF_NICK } from "./defplans.js";
 import { drawShareCard, drawBadgeCard } from "./sharecard.js";
 import * as BD from "./body.js";
 import * as GM from "./game/engine.js";
 import { fairStats } from "./fair.js";
 import EN from "./i18n/en.js";
 import * as EC from "./economy.js";
-import { L, LANG, t as T, tp as TP, fmt, setLang, detectLang, LANGS, fmtLong, fmtShortDM, fmtMonthYear, weekdaysShort, capFirst } from "./i18n/index.js";
+import { L, LANG, t as T, tp as TP, fmt, setLang, detectLang, LANGS, fmtLong, fmtShortDM, fmtMonthYear, fmtWith, weekdaysShort, capFirst } from "./i18n/index.js";
 
 // ─── DESIGN TOKENS ──────────────────────────────────────────────────────────
 // Scoreboard look: deep navy, chalk-white type, one signal yellow for "do this
@@ -45,7 +45,7 @@ const THEMES = {
   slate:  { ink: "#15181d", panel: "#1f242b", panelHi: "#2a313a", line: "#3a434f", chalk: "#f1f4f8", dim: "#9aa6b4", edge: "#0e1115" },
   coffee: { ink: "#1c140f", panel: "#2a1f17", panelHi: "#382a20", line: "#4d3a2c", chalk: "#fbf3ec", dim: "#b8a291", edge: "#130d09" },
 };
-const APP_VERSION = "1.10.1";
+const APP_VERSION = "1.10.2";
 // Big Shoulders has no Cyrillic, so Oswald (also condensed) covers Ukrainian. The browser only
 // downloads the Oswald unicode ranges a page actually uses.
 // 1.7.0: 'HW Emoji' = the app's own emoji (Fluent 3D, fonts/hw-emoji.ttf) for the emoji the app shows; BODY_SYS
@@ -411,6 +411,7 @@ const REST_ROUND = 60;     // after a full round
 
 // ─── HELPERS ────────────────────────────────────────────────────────────────
 const pad = n => String(n).padStart(2, "0");
+const HM = { hour: "2-digit", minute: "2-digit" }; // fmtWith(date, HM) = the clock time
 function dateKey(d = new Date()) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
 // 1.10.0: called thousands of times at start (streak, badges, challenges over the whole history); the usual
 // "YYYY-MM-DD" is read by position, anything else the old way. Always a NEW Date: callers change it.
@@ -448,13 +449,15 @@ function sortHistory(h) { return h.map((e, i) => [e, i]).sort((a, b) => (a[0].da
 // Records and rank-ups are stored per workout. After an edit, delete or manual add they are
 // worked out again in date order, with the same rules as at the end of a workout.
 function recomputeFlags(h) {
-  const out = [];
+  const out = [], best = new Map(); // best = the bests of the workouts before this one (1.10.2: was searched again for every exercise)
+  const before = id => (best.has(id) ? best.get(id) : null);
   h.forEach(e => {
     const top = itemTop;
-    const prs = e.items.filter(it => { const b = bestFor(out, it.id); return b !== null && top(it) > b; }).map(it => it.id);
+    const prs = e.items.filter(it => { const b = before(it.id); return b !== null && top(it) > b; }).map(it => it.id);
     // 1.8.0: the first time an exercise is done counts too (from -1 to Iron, `u` = unlocked), so Iron comes as a card
-    const rankUps = e.items.map(it => { const t0 = top(it); if (!isFinite(t0)) return null; const b = bestFor(out, it.id), to = rankIdx(it.id, t0); return b === null || b === undefined ? (rankAt(it.id) ? { id: it.id, to, u: 1 } : null) : to > rankIdx(it.id, b) ? { id: it.id, to } : null; }).filter(Boolean);
+    const rankUps = e.items.map(it => { const t0 = top(it); if (!isFinite(t0)) return null; const b = before(it.id), to = rankIdx(it.id, t0); return b === null || b === undefined ? (rankAt(it.id) ? { id: it.id, to, u: 1 } : null) : to > rankIdx(it.id, b) ? { id: it.id, to } : null; }).filter(Boolean);
     out.push({ ...e, prs, rankUps });
+    e.items.forEach(it => addBest(best, it));
   });
   return out;
 }
@@ -466,13 +469,28 @@ function lastFor(history, id) {
   return null;
 }
 const numVal = v => (typeof v === "number" ? v : typeof v === "string" ? parseInt(v, 10) : NaN);
+// 1.10.2: badges, ranks, the Profile and the diamonds ask for ~400 bests at once, and each one read the whole history.
+// Now one pass finds the best of every exercise; kept with the history array (which is never changed in place: every
+// change makes a new one) and worked out again when the body weight changes (weighted sets depend on it).
+const BESTS = new WeakMap(); // history → {kg, m: exercise → best}
+function addBest(m, it) { const n = itemTop(it); if (isFinite(n) && !(m.get(it.id) >= n)) m.set(it.id, n); }
 function bestFor(history, id) {
-  let b = null;
-  history.forEach(sess => sess.items.forEach(it => {
-    if (it.id !== id) return;
-    const n = itemTop(it); if (isFinite(n) && (b === null || n > b)) b = n;
-  }));
-  return b;
+  const kg = bodyKg();
+  let c = BESTS.get(history);
+  if (!c || c.kg !== kg) { const m = new Map(); history.forEach(e => e.items.forEach(it => addBest(m, it))); c = { kg, m }; BESTS.set(history, c); }
+  return c.m.has(id) ? c.m.get(id) : null;
+}
+// The same for "which workouts were in this week / on this day" (challenges, calories): week and day → its workouts.
+const BY_TIME = new WeakMap();
+function byTime(history) {
+  let c = BY_TIME.get(history);
+  if (!c) {
+    c = { week: new Map(), day: new Map() };
+    const put = (m, k, e) => { const l = m.get(k); if (l) l.push(e); else m.set(k, [e]); };
+    history.forEach(e => { put(c.day, e.date, e); put(c.week, weekKey(e.date), e); });
+    BY_TIME.set(history, c);
+  }
+  return c;
 }
 function levelUpFor(history, id) {
   const at = LEVEL_UP_AT[id];
@@ -558,15 +576,15 @@ function challengesFor(wk) {
   return [CH_BASE, CH_POOL[a], CH_POOL[b]];
 }
 function challengeStatus(history, wk) {
-  const w = history.filter(e => weekKey(e.date) === wk);
+  const w = byTime(history).week.get(wk) || [];
   return challengesFor(wk).map(c => { const v = c.val(w); return { id: c.id, icon: c.icon, goal: c.goal, xp: c.xp, v: Math.min(v, c.goal), done: v >= c.goal }; });
 }
 function challengeXP(history) {
-  const wks = [...new Set(history.map(e => weekKey(e.date)))];
+  const wks = [...byTime(history).week.keys()];
   return wks.reduce((a, wk) => a + challengeStatus(history, wk).filter(c => c.done).reduce((b, c) => b + c.xp, 0), 0);
 }
 function freezesAvailable(history) {
-  const wks = [...new Set(history.map(e => weekKey(e.date)))];
+  const wks = [...byTime(history).week.keys()];
   const bonus = META.bonusFreezes || 0; // birthday gifts (one per year)
   const earned = wks.filter(wk => challengeStatus(history, wk).every(c => c.done)).length + 1 + bonus; // 1 free to start
   // The limit is 2; in a year with a birthday gift it is 3, so the present is never lost to the limit.
@@ -741,7 +759,36 @@ const store = {
   },
 };
 async function saveAll(st) { await store.set(STORAGE_KEY, JSON.stringify(st)); }
-async function loadAll() { try { const v = await store.get(STORAGE_KEY); if (v) return JSON.parse(v); } catch (_) {} return null; }
+// 1.10.2: saved data that can't be read (cut off, damaged) used to count as "nothing saved" and the next save wrote over
+// it. Now a copy stays under "<key>-broken" (the first one is never replaced; the newest other one is "-broken2").
+async function keepBroken(key, raw) { const k = key + "-broken", v = await store.get(k); if (v !== raw) await store.set(v ? k + "2" : k, raw); }
+// signing out clears the phone, these copies too
+const clearAside = () => Object.keys(localStorage).filter(k => k.startsWith(STORAGE_KEY) && /-(broken2?|aside|crash)$/.test(k)).forEach(k => localStorage.removeItem(k));
+async function readSaved(key) {
+  const v = await store.get(key);
+  if (!v) return null;
+  try { return JSON.parse(v); } catch (_) { await keepBroken(key, v); return null; }
+}
+// Workouts without a real date or without their exercises would stop the whole app from drawing: leave those out.
+// The same array comes back when everything is fine (that is always, unless something damaged the data).
+const okEntry = e => !!e && typeof e === "object" && typeof e.date === "string" && /^\d{4}-\d\d-\d\d$/.test(e.date) && Array.isArray(e.items) && e.items.every(it => it && typeof it === "object" && typeof it.id === "string" && Array.isArray(it.res));
+function cleanHistory(h) {
+  if (h.every(okEntry)) return h;
+  return h.map(e => {
+    if (okEntry(e)) return e;
+    if (!e || typeof e !== "object" || typeof e.date !== "string" || !/^\d{4}-\d\d-\d\d$/.test(e.date) || !Array.isArray(e.items)) return null;
+    const items = e.items.filter(it => it && typeof it === "object" && typeof it.id === "string" && Array.isArray(it.res));
+    return items.length ? { ...e, items } : null;
+  }).filter(Boolean);
+}
+async function loadAll() {
+  const s = await readSaved(STORAGE_KEY);
+  if (!s || !Array.isArray(s.history)) return s;
+  const h = cleanHistory(s.history);
+  if (h === s.history) return s;
+  await keepBroken(STORAGE_KEY, JSON.stringify(s));
+  return { ...s, history: h };
+}
 
 // Wall-clock countdown: survives the phone throttling timers in background.
 function useCountdown(endAt, onEnd, onTick) {
@@ -1371,6 +1418,9 @@ function DiffChip({ id, pad = "1px 8px" }) {
 const PRIVACY_URL = "https://mikydon.github.io/hw-app/privacy.html";
 const TRANSLATE_URL = "https://github.com/mikydon/hw-app/blob/main/TRANSLATING.md";
 let openHowToGlobal = null;
+// 1.10.2: the ⓘ right after a name in running text: a word joiner in a no-wrap span keeps it on the line of the last word
+// (it could end up alone on a new line)
+const NameQ = p => <span style={{ whiteSpace: "nowrap" }}>{"\u2060"}<ExQ {...p} /></span>;
 function ExQ({ id, onOpen, style }) {
   const go = e => { e.stopPropagation(); e.preventDefault(); sfxTap(); if (onOpen) onOpen(); else if (openHowToGlobal) openHowToGlobal(id); };
   return (
@@ -1592,13 +1642,13 @@ const stamp = d => `${dateKey(d)}-${String(d.getHours()).padStart(2, "0")}${Stri
 // everyone who already has saved settings keeps the theme stored there (Navy was always saved explicitly).
 const REVIEW_MIN = 6, REVIEW_DAYS = 10; // 1.10.0 Google Play rating: workouts and days of use before the first ask
 const DEFAULT_SETTINGS = { theme: "black", sndTap: true, sndFx: true, sndTimer: true, volume: "mid", vibrate: true, keepAwake: true, aiCopy: false, exOff: [] };
-async function loadSettings() { try { const v = await store.get(SETTINGS_KEY); if (v) return JSON.parse(v); } catch (_) {} return null; }
+const loadSettings = () => readSaved(SETTINGS_KEY);
 async function saveSettings(st) { await store.set(SETTINGS_KEY, JSON.stringify(st)); }
-async function loadProfile() { try { const v = await store.get(PROFILE_KEY); if (v) return JSON.parse(v); } catch (_) {} return null; }
+const loadProfile = () => readSaved(PROFILE_KEY);
 async function saveProfile(p) { await store.set(PROFILE_KEY, JSON.stringify(p)); }
 // Small UI memory: closed cards and which daily line was shown. Not part of backups.
 const UI_KEY = "domaci-trening-v1-ui";
-async function loadUi() { try { const v = await store.get(UI_KEY); if (v) return JSON.parse(v); } catch (_) {} return null; }
+const loadUi = () => readSaved(UI_KEY);
 async function saveUi(u) { await store.set(UI_KEY, JSON.stringify(u)); }
 // Square-crop + shrink the picked photo to 256 px so it stores small.
 function fileToAvatar(file) {
@@ -1621,7 +1671,11 @@ function fileToAvatar(file) {
   });
 }
 // Best set for an exercise up to and including session index i (rank "at that time").
-function bestUntil(history, id, i) { return bestFor(history.slice(0, i + 1), id); }
+function bestUntil(history, id, i) {
+  let b = null;
+  for (let k = 0; k <= i && k < history.length; k++) for (const it of history[k].items) if (it.id === id) { const n = itemTop(it); if (isFinite(n) && (b === null || n > b)) b = n; }
+  return b;
+}
 // 1.9.0: rest days that kept a streak going (a 2-day gap between workouts = 1 rest day; frozen days are not rest days)
 function restDaysUsed(history) {
   const fz = new Set(META.freezeDays || []), d = [...new Set([...history.map(h => h.date), ...fz])].sort();
@@ -1714,7 +1768,7 @@ function achCounts(history, extra = {}) {
     prs: history.reduce((a, e) => a + ((e.prs && e.prs.length) || 0), 0),
     // 1.8.0: every exercise you've done counts its rank + 1 (Iron = 1), so nobody lost levels when Wood went away
     rankSum: Object.keys(RANK_AT).reduce((a, id) => { const b = bestFor(history, id); return a + (b === null || b === undefined ? 0 : rankIdx(id, b) + 1); }, 0),
-    weeks: [...new Set(history.map(e => weekKey(e.date)))].filter(wk => challengeStatus(history, wk).every(c => c.done)).length,
+    weeks: [...byTime(history).week.keys()].filter(wk => challengeStatus(history, wk).every(c => c.done)).length,
     lvl: levelInfo(totalXP(history)).lvl,
     r3: history.filter(e => e.rounds === 3).length,
     push: Math.max(0, ...pushIds.map(id => bestFor(history, id) || 0)),
@@ -2196,13 +2250,16 @@ function SectionHead({ title, meta }) {
 }
 // One number tile (Profile): label top left, icon top right, the number below (same spot in every tile), a quiet line at the bottom.
 function StatTile({ label, value, icon, icoCol, color, sub, children, data, compact }) {
+  const ico = ICONS[icon] ? <Ico n={icon} size={compact ? 17 : 20} color={icoCol || C.dim} /> : <span aria-hidden="true" style={{ fontSize: compact ? 14 : 17, lineHeight: 1, flexShrink: 0 }}>{icon}</span>;
+  // 1.10.2: in the small tiles the icon took the room of the label ("Sorozato/k" in Hungarian at 360 px): there it stands
+  // next to the number and the label has the whole width
   return (
     <div data-stat={data} style={{ ...card, ...tileR(), padding: compact ? "11px 12px" : "13px 15px", display: "flex", flexDirection: "column", minWidth: 0 }}>
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 6 }}>
         <span data-stat-label style={{ fontSize: 12, color: C.dim, fontWeight: 600, minWidth: 0, lineHeight: 1.25, overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{label}</span>
-        {ICONS[icon] ? <Ico n={icon} size={compact ? 17 : 20} color={icoCol || C.dim} /> : <span aria-hidden="true" style={{ fontSize: compact ? 14 : 17, lineHeight: 1, flexShrink: 0 }}>{icon}</span>}
+        {!compact && ico}
       </div>
-      <div style={{ fontFamily: DISPLAY, fontSize: compact ? 30 : 36, fontWeight: 900, color: color || C.chalk, lineHeight: 1, marginTop: sub || children ? 8 : "auto", paddingTop: sub || children ? 0 : 8, fontVariantNumeric: "tabular-nums" }}>{value}</div>
+      <div style={{ fontFamily: DISPLAY, fontSize: compact ? 30 : 36, fontWeight: 900, color: color || C.chalk, lineHeight: 1, marginTop: sub || children ? 8 : "auto", paddingTop: sub || children ? 0 : 8, fontVariantNumeric: "tabular-nums", ...(compact ? { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 4 } : {}) }}>{compact ? <><span style={{ minWidth: 0 }}>{value}</span>{ico}</> : value}</div>
       {children}
       {sub && <div style={{ fontSize: 12, color: C.dim, marginTop: "auto", paddingTop: 8, lineHeight: 1.35 }}>{sub}</div>}
     </div>
@@ -2245,7 +2302,7 @@ function AboutBox({ gh: gh0, dl, onNews, apk, busy }) {
   let status = null;
   if (isNative && dl && dl.kind === "downloading") status = <div data-upd-status="downloading" style={{ fontSize: 12, color: C.sky }}>{T("updDownloading", { v: dl.v })} {Math.round(dl.pct || 0)} %</div>;
   else if (u && u.kind) {
-    const time = new Date(u.ts).toLocaleTimeString(LANG, { hour: "2-digit", minute: "2-digit" });
+    const time = fmtWith(new Date(u.ts), HM);
     status = (
       <div data-upd-status={u.kind} style={{ fontSize: 12, lineHeight: 1.45, color: u.kind === "error" || u.kind === "net" ? C.signal : C.dim }}>
         {T("upd_" + u.kind, { v: u.v || "", e: u.err || "", time })}
@@ -2470,7 +2527,7 @@ function TopBar({ screen, history, menuOpen, onMenu, onGo, dlPct, badge, head, s
           <div key={screen} className="titleIn" style={{ fontFamily: DISPLAY, fontSize: `calc(${CJK.test(T(SCREEN_TITLE[screen])) ? 21 : 24}px / var(--ts, 1))`, fontWeight: 900, lineHeight: 1.05, color: C.chalk, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" , ...INK }}>{T(SCREEN_TITLE[screen])}</div>
           <div style={{ display: "flex", gap: 5, fontSize: "calc(12px / var(--ts, 1))", color: bdayToday() ? C.signal : C.dim, fontWeight: bdayToday() ? 800 : 400, marginTop: 2, whiteSpace: "nowrap" }}>
             <span ref={dateRef} data-top-date={dl} style={{ overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{bdayToday() ? emo(T("bdayTop")) : dateText}</span>
-            <span data-clock style={{ flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>· {now.toLocaleTimeString(LANG, { hour: "2-digit", minute: "2-digit" })}</span>
+            <span data-clock style={{ flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>· {fmtWith(now, HM)}</span>
           </div>
         </div>
         {!online && (
@@ -2837,7 +2894,7 @@ function MenuBody({ screen, history, profile, session, onGo, onResume, onNews, g
           </button>
           {session && (
             <button onClick={onResume} className="drawerItem" data-resume style={{ ...btnBase, "--i": 1, margin: "6px 14px", padding: "14px 14px", borderRadius: 16, background: C.signal, color: C.signalInk, display: "flex", alignItems: "center", gap: 10, fontSize: 15, textAlign: "left" }}>
-              <span style={{ fontSize: 18 }}>▶</span>{resumeLabel(session)}
+              <Ico n="play" size={18} />{resumeLabel(session)}
             </button>
           )}
           <NavRows items={items} screen={screen} onGo={onGo} />
@@ -3399,14 +3456,22 @@ function FsSpace() { return <div data-fstart-space aria-hidden="true" style={{ h
 // Nov 7 (Michael: "much smaller, the big one looks awful"; like his Buffro picture): a small capsule, one icon per
 // page with its name tiny under it; the lit pill slides with the pages (finger or tap). Above the Start bar on Home
 // (--fsH) and the mini player (--mpH); it sets --ftH so the pages keep room for it. items: [{label, icon, badge, data}].
+// 1.10.2: a variable on <html> that follows a bar's size. Every change of it restyles the whole page, and it was removed
+// and set again on every screen change (twice the styling work before the first frame). Now it is only written when the
+// value really changes, and it goes away a moment after the last bar that uses it.
+const ROOT_VAR = {}; // name → {v: its value now, n: bars using it}
+function keepRootVar(name, el, val) {
+  const st = document.documentElement.style, r = (ROOT_VAR[name] = ROOT_VAR[name] || { v: null, n: 0 });
+  const put = () => { const v = val(); if (v !== r.v) { r.v = v; st.setProperty(name, v); } };
+  r.n++; put();
+  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(put) : null; if (ro) ro.observe(el);
+  return () => { if (ro) ro.disconnect(); r.n--; setTimeout(() => { if (!r.n && r.v !== null) { r.v = null; st.removeProperty(name); } }, 60); };
+}
 function FloatTabs({ name, items, active, onPick, knob, extra = {} }) {
   const boxRef = useRef(null);
   useLayoutEffect(() => {
-    const el = boxRef.current, root = document.documentElement; if (!el) return;
-    const put = () => root.style.setProperty("--ftH", `${Math.ceil(el.offsetHeight) + 12}px`);
-    put();
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(put) : null; if (ro) ro.observe(el);
-    return () => { if (ro) ro.disconnect(); root.style.removeProperty("--ftH"); };
+    const el = boxRef.current; if (!el) return;
+    return keepRootVar("--ftH", el, () => `${Math.ceil(el.offsetHeight) + 12}px`);
   }, []);
   const bar = { background: `${C.ink}f2`, border: `1px solid ${C.line}`, boxShadow: "0 10px 28px rgba(0,0,0,.45)", ...(LOOK === "liquid" ? LIQUID_FLOAT() : LOOK === "glass" ? GLASS() : {}) };
   const n = items.length;
@@ -3446,11 +3511,8 @@ function planMinutes(items) {
 function FloatStart({ show, day, rounds, setRounds, onStart, plan, tabs }) {
   const boxRef = useRef(null);
   useLayoutEffect(() => {
-    const el = boxRef.current, root = document.documentElement; if (!el) return;
-    const put = () => root.style.setProperty("--fsH", show ? `${Math.ceil(el.offsetHeight) + 12}px` : "0px");
-    put();
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(put) : null; if (ro) ro.observe(el);
-    return () => { if (ro) ro.disconnect(); root.style.removeProperty("--fsH"); };
+    const el = boxRef.current; if (!el) return;
+    return keepRootVar("--fsH", el, () => (show ? `${Math.ceil(el.offsetHeight) + 12}px` : "0px"));
   }, [show]);
   return createPortal(
     <div data-fstart={show ? "on" : "off"} aria-hidden={!show} className={"fstart" + (show ? " on" : "")}
@@ -3854,6 +3916,19 @@ function usePager(name, n, lay, same, start) {
   const [page, setPage] = useState(() => { const s = PAGER_START[name] !== undefined ? PAGER_START[name] : start || 0; delete PAGER_START[name]; return Math.max(0, Math.min(n - 1, s)); });
   const [pagerEl, setPagerEl] = useState(null); // the strip may appear later (Calories shows a form first)
   const wide = useWide(); // 1.7.0: on a wide screen the pages stand side by side (no tabs, no swiping)
+  // 1.10.2: a screen opens with only the page you see; its neighbours are drawn right after the slide-in, one at a time
+  // (the Profile drew ~50 badges, every rank and all the charts before its first frame: 1.7 s on a mid-range phone).
+  // A tap on a tab or the first sideways move draws the rest at once, so a page is never empty when it slides in.
+  // show(i) = is this page drawn yet; a page once drawn stays drawn.
+  const first = useRef(page), [warm, setWarm] = useState(0);
+  const show = i => wide || i === page || Math.abs(i - first.current) <= warm;
+  ctl.current.warm = warm;
+  const warmAll = now => { if (ctl.current.warm >= n) return; ctl.current.warm = n; if (now) flushSync(() => setWarm(n)); else setWarm(n); };
+  useEffect(() => {
+    if (wide || warm >= n) return;
+    const t = setTimeout(() => startTransition(() => setWarm(w => w + 1)), warm ? 120 : 420);
+    return () => clearTimeout(t);
+  }, [warm, wide]);
   const [cols, setCols] = useState(n); // how many pages fit next to each other (at least ~340 px each)
   useLayoutEffect(() => {
     const el = pager.current; if (!wide || !el) return;
@@ -3869,6 +3944,7 @@ function usePager(name, n, lay, same, start) {
   // on the strip stops that move at once and the normal swipe takes over.
   const goPage = i => {
     const el = pager.current; if (!el) return; sfxTap();
+    warmAll(true);
     const c = ctl.current, W = Math.max(1, el.clientWidth), from = el.scrollLeft, to = i * W;
     if (c.stop) c.stop();
     if (Math.abs(to - from) < 1) return;
@@ -3887,7 +3963,7 @@ function usePager(name, n, lay, same, start) {
   };
   useBack(() => goPage(0), page > 0, true);
   // straight to a page without a move (e.g. a sheet opened a plan while the strip wasn't on screen)
-  const jumpPage = i => { setPage(i); const el = pager.current; if (el) el.scrollLeft = i * el.clientWidth; if (knob.current) knob.current.style.transform = `translateX(${i * 100}%)`; };
+  const jumpPage = i => { warmAll(false); setPage(i); const el = pager.current; if (el) el.scrollLeft = i * el.clientWidth; if (knob.current) knob.current.style.transform = `translateX(${i * 100}%)`; };
   // Height (1.5.6/1.5.7): set straight on the element, never animated. At rest the strip is as tall as the page you're
   // on, but at least down to the bottom of the screen (a swipe on the empty space under a short page works). While it
   // moves, it is as tall as the tallest page and does not change: a size change mid-move makes the browser snap again,
@@ -3940,6 +4016,7 @@ function usePager(name, n, lay, same, start) {
     };
     c.grow = grow; c.settle = settle;
     const on = () => {
+      if (Math.abs(pos() - (c.page || 0)) > 0.01) warmAll(true); // a swipe before the neighbours were drawn
       grow();
       clearTimeout(idle); idle = setTimeout(settle, 160); // when "scrollend" isn't there
       if (raf) return;
@@ -4001,7 +4078,7 @@ function usePager(name, n, lay, same, start) {
   // (or a layout the screen gives per column count, e.g. Profile: four pages)
   const span3 = !wide ? null : ly ? ly.at : n === 3 && cols === 2 ? [{ gridColumn: 1, gridRow: 1 }, { gridColumn: 2, gridRow: "1 / span 2" }, { gridColumn: 1, gridRow: 2 }] : null;
   const pageProps = i => ({ ref: el => (pages.current[i] = el), className: "swPage", [`data-${name}-page`]: String(i), "aria-hidden": wide ? undefined : page !== i, ...(span3 ? { style: span3[i] } : {}) });
-  return { page, goPage, jumpPage, tabs, tabItems, pagerProps, pageProps, wide };
+  return { page, goPage, jumpPage, tabs, tabItems, pagerProps, pageProps, show, wide };
 }
 
 // 1.10.0 (Michael's idea 3, Nov 15): last week in one card on Home (Monday to Wednesday, until closed): workouts, sets
@@ -4052,8 +4129,8 @@ function yearRecap(history, y) {
 }
 function YearCard({ y: r, history, onClose }) {
   const [open, setOpen] = useState(false), [st, setSt] = useState("");
-  const mon = i => new Intl.DateTimeFormat(LANG, { month: "narrow" }).format(new Date(r.y, i, 1));
-  const monLong = i => new Intl.DateTimeFormat(LANG, { month: "long" }).format(new Date(r.y, i, 1));
+  const mon = i => fmtWith(new Date(r.y, i, 1), { month: "narrow" });
+  const monLong = i => fmtWith(new Date(r.y, i, 1), { month: "long" });
   const stat = (ic, v, col) => <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><Ico n={ic} size={15} color={col} sw={2.3} />{v}</span>;
   const hours = Math.floor(r.secs / 60);
   const share = async () => {
@@ -4287,8 +4364,8 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
       {st.frozenToday && <div style={{ fontSize: 13, color: C.sky, marginTop: 8 }}><IcoI n="ice" /> {noEmo(T("frozenToday"))}</div>}
       {(META.skips || {})[dateKey()] && <div data-skip-today style={{ fontSize: 13, color: C.dim, marginTop: 4 }}>{T("skipSaved", { r: `${T("skip_" + META.skips[dateKey()].r)}${META.skips[dateKey()].note ? ` (${META.skips[dateKey()].note})` : ""}` })}</div>}
       {active && (
-        <button onClick={() => { unlockAudio(); onResume(); }} data-home-resume className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 14, fontSize: 16, padding: "14px 10px", borderRadius: 14 }}>
-          ▶ {resumeLabel(active)}
+        <button onClick={() => { unlockAudio(); onResume(); }} data-home-resume className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 14, fontSize: 16, padding: "14px 10px", borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+          <Ico n="play" size={18} />{resumeLabel(active)}
         </button>
       )}
     </>
@@ -4457,6 +4534,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
         </div>
         ) : (
         <div key="ex" {...pg.pageProps(homeIdx("ex"))} data-home-pagename="ex">
+          {pg.show(homeIdx("ex")) && <>
           {hero}
           {weekOn && (
             <Sect title={T("secExercises")} data-home-plan-ex accent={C.sky} titlePad="0 15px" style={LOOK === "flat" ? {} : { padding: "12px 0 4px" }}>
@@ -4468,7 +4546,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
                   return (
                     <button key={x.id} onClick={() => setHowEx(x.id)} data-home-ex={i} style={{ ...btnBase, display: "flex", width: "100%", alignItems: "center", gap: 12, textAlign: "left", background: "transparent", color: C.chalk, padding: "14px 16px", borderRadius: 0, borderTop: i ? `1px solid ${C.line}` : "none" }}>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 16, fontWeight: 700 }}>{ex.name}<ExQ id={x.id} onOpen={() => setHowEx(x.id)} /></div>
+                        <div style={{ fontSize: 16, fontWeight: 700 }}>{ex.name}<NameQ id={x.id} onOpen={() => setHowEx(x.id)} /></div>
                         <div data-ex-sub style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: C.sky, fontWeight: 800, marginTop: 4 }}><span data-ex-sets>{x.sets}×</span>{x.dur ? <span style={{ color: C.dim, fontWeight: 700 }}>{fmtHold(x.dur)}</span> : null}<MuscleIcons id={x.id} /></div>
                         {rankAt(x.id) && <div style={{ marginTop: 5 }}><RankBadge id={x.id} best={b} small /></div>}
                       </div>
@@ -4494,7 +4572,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
                 <button key={id} onClick={() => setHowEx(id)} data-home-ex={i}
                   style={{ ...btnBase, display: "flex", width: "100%", alignItems: "center", gap: 12, textAlign: "left", background: "transparent", color: C.chalk, padding: "14px 16px", borderRadius: 0, borderTop: i ? `1px solid ${C.line}` : "none" }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 16, fontWeight: 700 }}>{ex.name}<ExQ id={id} onOpen={() => setHowEx(id)} /></div>
+                    <div style={{ fontSize: 16, fontWeight: 700 }}>{ex.name}<NameQ id={id} onOpen={() => setHowEx(id)} /></div>
                     <div data-ex-sub style={{ marginTop: 4 }}><MuscleIcons id={id} /></div>
                     <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 5, flexWrap: "wrap" }}>
                       <RankBadge id={id} best={b} small />
@@ -4529,6 +4607,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
             </Sect>
           )}
           {!active && <FsSpace />}
+          </>}
         </div>
         ))}
       </div>
@@ -4558,7 +4637,7 @@ const ACTIVITY = [["none", 1.2], ["light", 1.375], ["moderate", 1.465], ["active
 const KCAL_PER_KG = 7700;
 const RATES = [0.25, 0.5, 1];
 const WORKOUT_MET = 6.0; // 2024 Compendium 02032: circuit training, body weight exercises
-async function loadKcal() { try { const v = await store.get(KCAL_KEY); if (v) return JSON.parse(v); } catch (_) {} return null; }
+const loadKcal = () => readSaved(KCAL_KEY);
 async function saveKcal(k) { await store.set(KCAL_KEY, JSON.stringify(k)); }
 function ageOn(birth, today = dateKey()) {
   if (!birth || !birth.y) return null;
@@ -4583,7 +4662,7 @@ function entryMinutes(e) {
 }
 const kcalSkipped = e => !e.manual && e.dur > 0 && e.dur / 60 > Math.max(90, 3 * entryMinutes(e));
 function workoutKcal(history, day, kg) {
-  return Math.round(history.filter(e => e.date === day && !kcalSkipped(e)).reduce((a, e) => a + (WORKOUT_MET - 1) * kg * ((e.dur > 0 && !e.manual ? e.dur / 60 : entryMinutes(e)) / 60), 0));
+  return Math.round((byTime(history).day.get(day) || []).filter(e => !kcalSkipped(e)).reduce((a, e) => a + (WORKOUT_MET - 1) * kg * ((e.dur > 0 && !e.manual ? e.dur / 60 : entryMinutes(e)) / 60), 0));
 }
 function goalDelta(goal) { if (!goal || goal.type === "maintain") return 0; const d = Math.round((goal.rate * KCAL_PER_KG) / 7); return goal.type === "lose" ? -d : d; }
 // Steps from Health Connect (app 1.1.0): only the steps above what the chosen activity level already assumes add calories,
@@ -4783,7 +4862,7 @@ function KcalWeekDots({ history, full }) {
   // far as that day's food went towards its target (red when over it, like the big ring), and a day on target is a
   // solid ring with a ✓.
   if (full) return (
-    <div data-kc-week style={{ display: "flex", gap: 6 }} aria-label={`${T("secWeek")}: ${T("calLegLog")}, ${T("calLegHit")}`}>
+    <div data-kc-week style={{ display: "flex", gap: 6 }} aria-label={`${T("sec7d")}: ${T("calLegLog")}, ${T("calLegHit")}`}>
       {kcalWeek(history).map(w => {
         const d = parseKey(w.k), isT = w.k === today, hit = w.kind === "hit", R = 11, CIRC = 2 * Math.PI * R, fill = hit ? 1 : Math.min(1, w.pct);
         return (
@@ -4802,7 +4881,7 @@ function KcalWeekDots({ history, full }) {
     </div>
   );
   return (
-    <div data-kc-week style={{ display: "flex", gap: 6, alignItems: "flex-start" }} aria-label={`${T("secWeek")}: ${T("calLegLog")}, ${T("calLegHit")}`}>
+    <div data-kc-week style={{ display: "flex", gap: 6, alignItems: "flex-start" }} aria-label={`${T("sec7d")}: ${T("calLegLog")}, ${T("calLegHit")}`}>
       {kcalWeek(history).map(w => {
         const d = parseKey(w.k), isT = w.k === today;
         return (
@@ -5092,7 +5171,7 @@ function DayEntries({ kcal, day, onRemove, pad = "8px 0" }) {
   const hc = hcFood(kcal, day), items = hc > 0 ? ((kcal.foodItems || {})[day] || []) : [], ign = ownIgnored(kcal, day);
   const own = ((kcal.log || {})[day] || []).map(x => ({ ...x, own: true }));
   const rows = [...own, ...items.map(x => ({ ...x, hc: true }))].sort((a, b) => a.ts - b.ts);
-  const time = ts => new Date(ts).toLocaleTimeString(LANG, { hour: "2-digit", minute: "2-digit" });
+  const time = ts => fmtWith(new Date(ts), HM);
   return (
     <div data-day-entries={day}>
       {ign && own.length > 0 && <div data-own-ignored style={{ fontSize: 12, color: KC_HIT, lineHeight: 1.45, padding: "4px 0 2px" }}>{T("kcOwnIgnored")}</div>}
@@ -5232,7 +5311,7 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
     <div className="scr" style={{ padding: "16px 0 124px", maxWidth: "var(--colMax)", margin: "0 auto" }}>
       <div style={{ padding: "0 18px" }}>
         {/* 1.8.2 (less text): the colour legend moved behind the "?" (the calendar keeps its own legend) */}
-        <Sect data-kc-streak-card title={<>{T("secWeek")}<InfoQ id="kcweek" title={T("secWeek")} text={<div data-kc-legend style={{ display: "flex", flexWrap: "wrap", gap: "10px 16px", fontSize: 14, color: C.chalk }}>   {[[KC_LOG, T("calLegLog"), 0.6], ["#ff8a80", T("calLegOver"), 1], [KC_HIT, `${T("calLegHit")} (±10 %)`, 2]].map(([col, l, f]) => <span key={l} data-kc-leg={f} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+        <Sect data-kc-streak-card title={<>{T("sec7d")}<InfoQ id="kcweek" title={T("sec7d")} text={<div data-kc-legend style={{ display: "flex", flexWrap: "wrap", gap: "10px 16px", fontSize: 14, color: C.chalk }}>   {[[KC_LOG, T("calLegLog"), 0.6], ["#ff8a80", T("calLegOver"), 1], [KC_HIT, `${T("calLegHit")} (±10 %)`, 2]].map(([col, l, f]) => <span key={l} data-kc-leg={f} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={{ transform: "rotate(-90deg)", flexShrink: 0 }}><circle cx="8" cy="8" r="6" fill={f === 2 ? col : "none"} stroke={f === 2 ? col : C.line} strokeWidth="2" />{f < 2 && <circle cx="8" cy="8" r="6" fill="none" stroke={col} strokeWidth="2" strokeLinecap="round" strokeDasharray={`${f * 37.7} 37.7`} />}</svg>{l}</span>)} </div>} /></>} meta={<KcalStreakChip history={history} small />} style={{ marginTop: 0, marginBottom: 12 }}>
           <KcalWeekDots history={history} full />
         </Sect>
@@ -5256,8 +5335,8 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
           )}
         </div>
         <div {...pg.pageProps(1)}>
-          <KcalCalendar history={history} kcal={kcal} profile={profile} age={age} sel={openDay || today} onSel={d => { sfxTap(); setOpenDay(d); }} />
-          {(() => {
+          {pg.show(1) && <KcalCalendar history={history} kcal={kcal} profile={profile} age={age} sel={openDay || today} onSel={d => { sfxTap(); setOpenDay(d); }} />}
+          {pg.show(1) && (() => {
             const d = openDay || today, tot = dayTotal(kcal, d), tg = kcalTarget(kcal, ageOn(profile.birth, d) ?? age, history, d), s2 = kcalNow(history, d);
             const has = tot > 0 || ((kcal.log || {})[d] || []).length > 0;
             return (
@@ -5695,6 +5774,7 @@ function HistoryTab({ history, profile = {}, onDelete, onSaveEntry, editDate, on
   const month = [];
   history.forEach((e, i) => { if (e.date.startsWith(pre)) month.push(i); });
   month.reverse();
+  const near = month.length || !history.length ? null : history.filter(e => e.date < pre).pop() || history[0]; // the last one before this month, else the first one after it
   // open: the row the user opened; undefined = nothing chosen yet (the newest of the month is open), null = all closed
   const [open, setOpen] = useState(undefined);
   const openIdx = open === undefined ? (month.length ? month[0] : null) : open;
@@ -5739,7 +5819,10 @@ function HistoryTab({ history, profile = {}, onDelete, onSaveEntry, editDate, on
   const meta = (ic, v, col, data) => <span {...(data || {})} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><Ico n={ic} size={12.5} color={col} sw={2.3} />{v}</span>;
   const workoutList = (
           <ListSect title={T("workoutsTitle")} meta={addBtn} data-workouts style={{ marginTop: pg.wide ? 0 : 10 }}>
-            {month.length === 0 && <div data-hist-none><EmptyAct data="hist" pad="14px 16px" text={history.length === 0 ? T("noHistory") : T("hsNoMonth")} label={T("addTitle")} onAct={() => { setNewDate(null); setEditing("new"); }} /></div>}
+            {/* 1.10.2: an empty month (every new month starts like that) leads to the nearest month with a workout; adding one is the + above */}
+            {month.length === 0 && <div data-hist-none>{near
+              ? <EmptyAct data="hist" pad="14px 16px" text={T("hsNoMonth")} label={T(near.date < pre ? "hsLastOne" : "hsNextOne", { d: fmtDate(near.date, near.date.slice(0, 4) !== today.slice(0, 4)) })} icon="calendar" onAct={() => { const d = parseKey(near.date); setMonth([d.getFullYear(), d.getMonth()]); }} />
+              : <EmptyAct data="hist" pad="14px 16px" text={T("noHistory")} label={T("addTitle")} onAct={() => { setNewDate(null); setEditing("new"); }} />}</div>}
             {month.map((idx, ri) => {
               const s = history[idx], isOpen = openIdx === idx, d = parseKey(s.date);
               const mins = s.dur ? Math.max(1, Math.round(s.dur / 60)) : 0, nPr = (s.prs && s.prs.length) || 0;
@@ -5838,7 +5921,7 @@ function HistoryTab({ history, profile = {}, onDelete, onSaveEntry, editDate, on
           <div ref={statsRef} data-stat-grid style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginBottom: 10 }}>
             {tiles.map(([l, v, ic, ico]) => <StatTile key={l} label={l} icon={ic} icoCol={ico} value={<CountUp n={v} />} compact />)}
           </div>
-          {pg.wide ? <div data-hist-list-box style={{ maxHeight: listH || undefined, overflowY: "auto", borderRadius: 20, scrollbarWidth: "thin" }}>{workoutList}</div> : <ProgressChartM history={history} />}
+          {pg.wide ? <div data-hist-list-box style={{ maxHeight: listH || undefined, overflowY: "auto", borderRadius: 20, scrollbarWidth: "thin" }}>{workoutList}</div> : pg.show(1) && <ProgressChartM history={history} />}
           {history.length === 0 && <div style={{ ...card, ...tileR(), padding: "14px 16px", color: C.dim, fontSize: 14, lineHeight: 1.45 }}>{T("noHistory")}</div>}
         </div>
       </div>
@@ -6737,9 +6820,9 @@ function ProfilePage({ m, own, onEditProfile, onEditSlot, onStreak, onPhoto, onP
         <CardCollection cs={m.cs || []} on={(m.look || {}).card || null} own={own} />
         </div>
         {/* on a wide screen there are no tabs: each column gets its title */}
-        <div {...pg.pageProps(1)}>{pg.wide && <div data-pf-col-title style={{ ...sectionTitle, marginTop: 0 }}>{T("badgesTitle")}</div>}<BadgesList m={m} focus={focus} claim={claim} /></div>
-        <div {...pg.pageProps(2)}>{pg.wide && <div data-pf-col-title style={{ ...sectionTitle, marginTop: 0 }}>{T("ranksTitle")}</div>}<RanksList m={m} focus={focus} onPick={onPickRank} claim={claim} /></div>
-        <div {...pg.pageProps(3)}>{pg.wide && <div data-pf-col-title style={{ ...sectionTitle, marginTop: 14 }}>{T("pfStats")}</div>}{stats}{stats && <div data-st-all style={{ fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: C.dim, margin: "16px 2px 9px" }}>{T("stAllTime")}</div>}<StatsGrid m={m} /></div>
+        <div {...pg.pageProps(1)}>{pg.wide && <div data-pf-col-title style={{ ...sectionTitle, marginTop: 0 }}>{T("badgesTitle")}</div>}{pg.show(1) && <BadgesList m={m} focus={focus} claim={claim} />}</div>
+        <div {...pg.pageProps(2)}>{pg.wide && <div data-pf-col-title style={{ ...sectionTitle, marginTop: 0 }}>{T("ranksTitle")}</div>}{pg.show(2) && <RanksList m={m} focus={focus} onPick={onPickRank} claim={claim} />}</div>
+        <div {...pg.pageProps(3)}>{pg.wide && <div data-pf-col-title style={{ ...sectionTitle, marginTop: 14 }}>{T("pfStats")}</div>}{pg.show(3) && <>{stats}{stats && <div data-st-all style={{ fontSize: 12, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase", color: C.dim, margin: "16px 2px 9px" }}>{T("stAllTime")}</div>}<StatsGrid m={m} /></>}</div>
       </div>
     </>
   );
@@ -7108,8 +7191,12 @@ const weekScore = (x, now = Date.now()) => {
 };
 const pubName = x => { if (isDefOwner(x.o) && x.k) { const t = T("plDef_" + x.k); if (t !== "plDef_" + x.k) return t; } return x.name; };
 const OffBadge = () => <span data-store-official title={T("plOfficial")} aria-label={T("plOfficial")} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 14, height: 14, borderRadius: 7, background: C.signal, color: C.signalInk, flex: "none" }}><Ico n="check" size={10} /></span>;
-function PlanStore({ on, signedIn, P, history, openPid, friendIds = [] }) {
-  const [list, setList] = useState(STORE_CACHE ? STORE_CACHE.list : null), [err, setErr] = useState("");
+// 1.10.2: without an account the Library was one grey sentence. HW App's own plans are in the app anyway, so they show
+// here from the app itself: no cloud call at all (stars and saves are the server's numbers, so they are left out).
+const localStore = () => DEF_PLANS.map(p => ({ ...PLN.storeOf(p, LIB, p.name), pid: "hwapp_" + p.k, o: DEF_OWNER, nick: DEF_NICK, k: p.k, local: true }));
+function PlanStore({ on, signedIn, P, history, openPid, friendIds = [], onSignIn }) {
+  const local = !signedIn, [cloudList, setList] = useState(STORE_CACHE ? STORE_CACHE.list : null), [err, setErr] = useState("");
+  const own12 = useMemo(() => (local ? localStore() : null), [local]), list = local ? own12 : cloudList;
   const [q, setQ] = useState(""), [grp, setGrp] = useFltMem("store", "grp", null), [eq, setEq] = useFltMem("store", "eq", ["none", "free", "machine"]), [sort, setSort] = useFltMem("store", "sort", "sv");
   const [peek, setPeek] = useState(null), [fOpen, setFOpen] = useState(false), [goneMsg, setGoneMsg] = useState(false);
   // 1.10.0 (Michael's idea 6, Nov 15: "tiles: your friends' plans, the most stars…; the arrow opens all of them in that
@@ -7128,15 +7215,12 @@ function PlanStore({ on, signedIn, P, history, openPid, friendIds = [] }) {
   const load = force => { if (!signedIn) return Promise.resolve(); if (!force && STORE_CACHE && Date.now() - STORE_CACHE.ts < 5 * 60 * 1000) { setList(STORE_CACHE.list); return Promise.resolve(); } setErr("");
     return cloud().pubList().then(l => { const c = l.map(x => ({ ...x, items: (x.items || []).filter(i => i && EX[i.id]) })).filter(x => x.items.length); STORE_CACHE = { ts: Date.now(), list: c }; setList(c); }).catch(e => setErr(cloudErr(e) || T("frOffline"))); };
   useEffect(() => { if (on) load(); }, [on, signedIn]);
-  if (!signedIn) return (
-    <Sect data-store-signin style={{ display: "flex", alignItems: "center", gap: 12 }}><IcoBox n="globe" /><span style={{ flex: 1, fontSize: 14, color: C.dim, lineHeight: 1.45 }}>{T("plStoreSignIn")}</span></Sect>
-  );
   const nq = normTxt(q);
   const hit = x => !nq || [pubName(x), x.nick, ...x.items.map(i => EX[i.id] ? EX[i.id].name : "")].some(t => normTxt(t).includes(nq));
   const okRow = x => isDefOwner(x.o) || (!textBad(x.name) && !nickBad(x.nick));
-  const whoOk = x => !who || (who === "hwapp" ? isDefOwner(x.o) : who === "friends" ? friendIds.includes(x.o) : true);
+  const whoOk = x => local || !who || (who === "hwapp" ? isDefOwner(x.o) : who === "friends" ? friendIds.includes(x.o) : true);
   const shown = (list || []).filter(x => okRow(x) && whoOk(x) && hit(x) && (!grp || (x.fam || []).includes(grp)) && eq.includes(x.eq || "none"))
-    .sort((a, b) => sort === "wk" ? weekScore(b) - weekScore(a) || (b.sv || 0) - (a.sv || 0) : sort === "avg" ? (b.avg || 0) - (a.avg || 0) || (b.sn || 0) - (a.sn || 0) : sort === "ts" ? (b.ts || 0) - (a.ts || 0) : (b.sv || 0) - (a.sv || 0) || isDefOwner(b.o) - isDefOwner(a.o) || (b.ts || 0) - (a.ts || 0));
+    .sort((a, b) => local ? 0 : sort === "wk" ? weekScore(b) - weekScore(a) || (b.sv || 0) - (a.sv || 0) : sort === "avg" ? (b.avg || 0) - (a.avg || 0) || (b.sn || 0) - (a.sn || 0) : sort === "ts" ? (b.ts || 0) - (a.ts || 0) : (b.sv || 0) - (a.sv || 0) || isDefOwner(b.o) - isDefOwner(a.o) || (b.ts || 0) - (a.ts || 0));
   // 1.10.0 (Michael, Nov 14: "a filter system like apps have; all those buttons look messy"): search + one filter
   // button (a count of active filters on it); the filters and the order live in a sheet; active filters show as
   // small removable chips; the order is a quiet line above the list
@@ -7144,7 +7228,7 @@ function PlanStore({ on, signedIn, P, history, openPid, friendIds = [] }) {
   const ALL_EQ = ["none", "free", "machine"], eqOn = eq.length < ALL_EQ.length;
   const nActive = (grp ? 1 : 0) + (eqOn ? 1 : 0);
   const SORTS = [["sv", T("plStoreTop")], ["wk", T("plStoreWeek")], ["avg", T("plStoreStars")], ["ts", T("plStoreNew")]];
-  const tilesOn = !lv && !nq && !nActive && !who && !!list && list.length > 0;
+  const tilesOn = !local && !lv && !nq && !nActive && !who && !!list && list.length > 0;
   const openList = (k, w = null) => { sfxTap(); setSort(k); setWho(w); setLv(true); };
   const back = () => { setLv(false); setWho(null); setSort("sv"); setGrp(null); setEq(ALL_EQ); setQ(""); };
   const sortBy = k => (a, b) => k === "wk" ? weekScore(b) - weekScore(a) || (b.sv || 0) - (a.sv || 0) : k === "avg" ? (b.avg || 0) - (a.avg || 0) || (b.sn || 0) - (a.sn || 0) : k === "ts" ? (b.ts || 0) - (a.ts || 0) : (b.sv || 0) - (a.sv || 0);
@@ -7184,23 +7268,23 @@ function PlanStore({ on, signedIn, P, history, openPid, friendIds = [] }) {
   return (
     <div data-store data-store-mode={tilesOn ? "tiles" : "list"}>
       <FilterBar data="store" q={q} setQ={setQ} placeholder={T("plStoreSearch")} n={nActive} onOpen={() => setFOpen(true)} />
-      {!tilesOn && (lv || who) && !nq && <div style={{ marginTop: 10 }}><BackPill data-store-tiles-back label={T("plStoreSections")} onBack={back} /></div>}
-      <FilterTags tags={[whoName && [whoName, () => setWho(null), { "data-store-tag": "who" }], grp && [T("bg_" + grp), () => setGrp(null), { "data-store-tag": "grp" }], eqOn && [eq.map(k => T("eq_" + k)).join(" · "), () => setEq(ALL_EQ), { "data-store-tag": "eq" }]].filter(Boolean)} />
+      {!tilesOn && !local && (lv || who) && !nq && <div style={{ marginTop: 10 }}><BackPill data-store-tiles-back label={T("plStoreSections")} onBack={back} /></div>}
+      <FilterTags tags={[whoName && !local && [whoName, () => setWho(null), { "data-store-tag": "who" }], grp && [T("bg_" + grp), () => setGrp(null), { "data-store-tag": "grp" }], eqOn && [eq.map(k => T("eq_" + k)).join(" · "), () => setEq(ALL_EQ), { "data-store-tag": "eq" }]].filter(Boolean)} />
       {tiles}
       {!tilesOn && (
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, margin: "12px 4px 0", fontSize: 13, color: C.dim }}>
         <span data-store-count={shown.length}>{list ? T("plStoreN", { n: nf(shown.length) }) : ""}</span>
-        <button type="button" data-store-sort-open onClick={() => { sfxTap(); setFOpen(true); }} style={{ ...btnBase, background: "transparent", color: C.chalk, fontSize: 13, padding: "4px 2px", display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="sort" size={15} color={C.dim} />{SORTS.find(x => x[0] === sort)[1]}</button>
+        {!local && <button type="button" data-store-sort-open onClick={() => { sfxTap(); setFOpen(true); }} style={{ ...btnBase, background: "transparent", color: C.chalk, fontSize: 13, padding: "4px 2px", display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="sort" size={15} color={C.dim} />{SORTS.find(x => x[0] === sort)[1]}</button>}
       </div>)}
       {fOpen && <FilterSheet data="store" onClose={() => setFOpen(false)} show={T("plStoreShow", { n: nf(shown.length) })}
-        resetOff={!nActive && sort === "sv"} onReset={() => { setGrp(null); setEq(ALL_EQ); setSort("sv"); }}
+        resetOff={!nActive && (local || sort === "sv")} onReset={() => { setGrp(null); setEq(ALL_EQ); setSort("sv"); }}
         sections={[
-          [T("plStoreSort"), SORTS.map(([k, l]) => [l, sort === k, () => { setSort(k); setLv(true); }, { "data-store-sort": k }])],
+          !local && [T("plStoreSort"), SORTS.map(([k, l]) => [l, sort === k, () => { setSort(k); setLv(true); }, { "data-store-sort": k }])],
           [T("plStoreFocus"), [[T("plStoreAll"), !grp, () => setGrp(null), { "data-store-grp": "" }], ...GROUPS_ORDER.map(g => [T("bg_" + g), grp === g, () => setGrp(grp === g ? null : g), { "data-store-grp": g }])]],
           [T("plStoreEq"), EQUIP_ORDER.map(k => [T("eq_" + k), eq.includes(k), () => toggleEq(k), { "data-store-eq": k }])],
         ]} />}
       {err && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", marginTop: 10 }}>{err}</div>}
-      <PullRefresh on={on} onRefresh={() => load(true)} />
+      <PullRefresh on={on && !local} onRefresh={() => load(true)} />
       {goneMsg && <div role="status" data-store-gone style={{ ...card, marginTop: 12, padding: "12px 14px", fontSize: 14, color: C.dim, display: "flex", alignItems: "center", gap: 10 }}><Ico n="info" size={17} color={C.dim} /><span style={{ flex: 1 }}>{T("plStoreGone")}</span><button type="button" aria-label={T("close")} onClick={() => setGoneMsg(false)} style={{ ...btnBase, background: "transparent", color: C.dim, padding: 4 }}><Ico n="x" size={16} /></button></div>}
       {!tilesOn && <Sect data-store-list style={{ padding: "6px 0", marginTop: 12 }}>
         {list === null && !err ? <SkelRows n={4} pad={ROW_I} />
@@ -7211,9 +7295,9 @@ function PlanStore({ on, signedIn, P, history, openPid, friendIds = [] }) {
                 <span style={{ display: "block", fontSize: 15, fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", ...INK }}>{pubName(x)}</span>
                 <span style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 12, color: C.dim, marginTop: 3, fontWeight: 600, flexWrap: "wrap" }}>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 4, minWidth: 0, maxWidth: 140 }}><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{x.nick}</span>{isDefOwner(x.o) && <OffBadge />}</span>
-                  <span data-store-avg={x.avg || 0} style={{ display: "inline-flex", alignItems: "center", gap: 3, color: x.sn ? C.signal : C.dim }}><IcoI n="star" />{x.sn ? `${(x.avg || 0).toLocaleString(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} (${nf(x.sn)})` : "–"}</span>
-                  <span data-store-sv={x.sv || 0} style={{ display: "inline-flex", alignItems: "center", gap: 3 }}><IcoI n="download" />{nf(x.sv || 0)}</span>
-                  {sort === "wk" && Math.round(weekScore(x)) > 0 && <span data-store-wk={Math.round(weekScore(x))} style={{ display: "inline-flex", alignItems: "center", gap: 3, color: "#ffa94d" }}><IcoI n="flame" color="#ffa94d" />{T("plStoreWeekN", { n: nf(Math.round(weekScore(x))) })}</span>}
+                  {local ? <span>{TP("exN", x.items.length)} · {T("eq_" + (x.eq || "none"))}</span> : <><span data-store-avg={x.avg || 0} style={{ display: "inline-flex", alignItems: "center", gap: 3, color: x.sn ? C.signal : C.dim }}><IcoI n="star" />{x.sn ? `${(x.avg || 0).toLocaleString(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} (${nf(x.sn)})` : "–"}</span>
+                  <span data-store-sv={x.sv || 0} style={{ display: "inline-flex", alignItems: "center", gap: 3 }}><IcoI n="download" />{nf(x.sv || 0)}</span></>}
+                  {!local && sort === "wk" && Math.round(weekScore(x)) > 0 && <span data-store-wk={Math.round(weekScore(x))} style={{ display: "inline-flex", alignItems: "center", gap: 3, color: "#ffa94d" }}><IcoI n="flame" color="#ffa94d" />{T("plStoreWeekN", { n: nf(Math.round(weekScore(x))) })}</span>}
                 </span>
               </span>
               <TypeMarks items={x.items} size={16} />
@@ -7221,6 +7305,9 @@ function PlanStore({ on, signedIn, P, history, openPid, friendIds = [] }) {
             </button>
           ))}
       </Sect>}
+      {local && <button type="button" data-store-signin onClick={() => { sfxTap(); onSignIn && onSignIn(); }} style={{ ...btnBase, ...card, width: "100%", display: "flex", alignItems: "center", gap: 12, padding: ROW_I, marginTop: 12, color: C.chalk, textAlign: "left", fontWeight: 600 }}>
+        <RowIco n="globe" /><span style={{ flex: 1, minWidth: 0, fontSize: 14, lineHeight: 1.45 }}>{T("plStoreSignIn")}</span><Arrow />
+      </button>}
       {peek && <PlanPeek plan={peek} by={peek.nick} uid={peek.o} store={peek} P={P} history={history} onClose={() => { setPeek(null); }} onStore={v => { setList(l => (l || []).map(x => (x.pid === peek.pid ? { ...x, ...v } : x))); if (STORE_CACHE) STORE_CACHE.list = STORE_CACHE.list.map(x => (x.pid === peek.pid ? { ...x, ...v } : x)); setPeek(p => ({ ...p, ...v })); }} />}
     </div>
   );
@@ -7235,7 +7322,8 @@ function PlanPeek({ plan, by, uid, onClose, store, P, history, onStore, link }) 
   const trained = !!copy && (history || []).some(e => !e.manual && e.plan && (e.plan.id === copy.id || (pid && e.plan.t === pid)) && hasRealSet(e.items));
   const [tryMsg, setTryMsg] = useState("");
   const [vote, setVote] = useState(null), [rateMsg, setRateMsg] = useState("");
-  useEffect(() => { if (pid && copy) cloud().pubVote(pid).then(v => setVote(v && v.r ? v.r : 0)).catch(() => {}); }, [pid]);
+  const online = !!pid && !store.local; // 1.10.2: a plan shown without an account never talks to the server
+  useEffect(() => { if (online && copy) cloud().pubVote(pid).then(v => setVote(v && v.r ? v.r : 0)).catch(() => {}); }, [pid]);
   const rate = r => { sfxTap(); setVote(r); setRateMsg(""); cloud().pubRate(pid, r).then(x => { if (x && x.why === "ok") { sfxCheck(); onStore && onStore({ avg: x.avg, sn: x.sn }); } else setRateMsg(T(x && x.why === "not-trained" ? "plRateAfter" : "frErr")); }).catch(() => setRateMsg(T("frErr"))); };
   const own = uid && uid === myUid, official = isDefOwner(uid);
   return (
@@ -7248,18 +7336,18 @@ function PlanPeek({ plan, by, uid, onClose, store, P, history, onStore, link }) 
         <div style={{ ...card, ...tileR(), overflow: "hidden" }}>
           {plan.items.map((x, i) => { const ex = EX[x.id]; const timed = ex.type === "time" || ex.type === "carry";
             return <div key={x.id} data-plan-peek-item={x.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", borderTop: i ? `1px solid ${C.line}` : "none" }}>
-              <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 700, color: C.chalk }}>{ex.name}<ExQ id={x.id} /></span>
+              <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 700, color: C.chalk }}>{ex.name}<NameQ id={x.id} /></span>
               <MuscleIcons id={x.id} size={18} />
               <span style={{ fontSize: 13, color: C.dim, whiteSpace: "nowrap", fontWeight: 700 }}>{TP("sets", x.sets)}{timed ? ` · ${fmtHold(x.dur || ex.dur)}` : ""}</span>
             </div>; })}
         </div>
-        {store && (
+        {online && (
           <div data-plan-peek-stats style={{ display: "flex", gap: 8, marginTop: 12 }}>
             <div style={{ flex: 1, padding: "10px 12px", borderRadius: 12, ...SUNK(), display: "flex", alignItems: "center", gap: 8 }}><Ico n="star" size={18} color={store.sn ? C.signal : C.dim} /><b style={{ fontSize: 16 }}>{store.sn ? (store.avg || 0).toLocaleString(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "–"}</b><span style={{ fontSize: 12, color: C.dim }}>({nf(store.sn || 0)})</span></div>
             <div style={{ flex: 1, padding: "10px 12px", borderRadius: 12, ...SUNK(), display: "flex", alignItems: "center", gap: 8 }}><Ico n="download" size={18} color={C.dim} /><b data-plan-peek-sv style={{ fontSize: 16 }}>{nf(store.sv || 0)}</b><span style={{ fontSize: 12, color: C.dim }}>{T("plStoreSaves")}</span></div>
           </div>
         )}
-        {store && copy && !own && (
+        {online && copy && !own && (
           <div data-plan-rate={trained ? "on" : "wait"} style={{ marginTop: 12, padding: "12px 14px", borderRadius: 14, ...SUNK() }}>
             <div style={{ fontSize: 13, color: C.dim, marginBottom: trained ? 8 : 0, lineHeight: 1.45 }}>{trained ? T("plRateT") : T("plRateAfter")}</div>
             {trained && <div role="radiogroup" aria-label={T("plRateT")} style={{ display: "flex", gap: 6 }}>
@@ -7273,7 +7361,7 @@ function PlanPeek({ plan, by, uid, onClose, store, P, history, onStore, link }) 
         ) : (
 <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
             {tryPlanGlobal && <button type="button" data-plan-try onClick={() => { sfxTap(); if (tryPlanGlobal(plan, by, pid)) onClose(); else setTryMsg(T("plTryBusy")); }} style={{ ...btnBase, flex: "0 0 auto", padding: "14px 16px", borderRadius: 14, ...SUNK(), color: C.chalk, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Ico n="play" size={17} color={C.signal} />{T("plTry")}</button>}
-                      <button type="button" data-plan-copy onClick={() => { const pl = copyPlanGlobal && copyPlanGlobal(plan, by, pid); if (!pl) return; setSaved(pl.id); if (goPlanGlobal) setTimeout(() => { onClose(); goPlanGlobal(pl.id); }, 650); if (pid) cloud().pubSaved(pid, pl.id).then(x => { if (x && x.why === "ok" && onStore) onStore({ sv: x.sv }); }).catch(() => {}); }} style={{ ...btnBase, flex: 1, minWidth: 0, padding: "14px", borderRadius: 14, background: C.signal, color: C.signalInk, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Ico n="plus" size={18} />{T("plCopy")}</button>
+                      <button type="button" data-plan-copy onClick={() => { const pl = copyPlanGlobal && copyPlanGlobal(plan, by, pid); if (!pl) return; setSaved(pl.id); if (goPlanGlobal) setTimeout(() => { onClose(); goPlanGlobal(pl.id); }, 650); if (online) cloud().pubSaved(pid, pl.id).then(x => { if (x && x.why === "ok" && onStore) onStore({ sv: x.sv }); }).catch(() => {}); }} style={{ ...btnBase, flex: 1, minWidth: 0, padding: "14px", borderRadius: 14, background: C.signal, color: C.signalInk, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Ico n="plus" size={18} />{T("plCopy")}</button>
           </div>
         ))}
         {(uid || link) && !own && !copy && <div data-plan-try-d style={{ fontSize: 12, color: tryMsg ? "#ff8a80" : C.dim, textAlign: "center", lineHeight: 1.45, marginTop: 8 }}>{tryMsg || (tryPlanGlobal ? T("plTryD") : T("plCopyD"))}</div>}
@@ -7365,7 +7453,7 @@ function Toggle({ on }) {
 const noEmo = t => String(t).replace(/^[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F\u200D]+\s*/u, "");
 // "today 9:41", "yesterday 21:05", or the date and time.
 function fmtWhen(ts) {
-  const d = new Date(ts), k = dateKey(d), time = d.toLocaleTimeString(LANG, { hour: "2-digit", minute: "2-digit" });
+  const d = new Date(ts), k = dateKey(d), time = fmtWith(d, HM);
   return k === dateKey() ? `${T("today")} ${time}` : k === addDays(dateKey(), -1) ? `${T("yesterday")} ${time}` : `${fmtDate(k, true)} ${time}`;
 }
 // Backups in Documents/HW App (app only): restore, share or delete. The automatic one is first.
@@ -8292,7 +8380,7 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
 // "9:41", "yesterday", or a short date.
 function chTime(ts) {
   const d = new Date(ts), k = dateKey(d);
-  if (k === dateKey()) return d.toLocaleTimeString(LANG, { hour: "2-digit", minute: "2-digit" });
+  if (k === dateKey()) return fmtWith(d, HM);
   if (k === addDays(dateKey(), -1)) return T("yesterday");
   return fmtShortDM(d);
 }
@@ -8471,7 +8559,7 @@ function MsgBubble({ m, mine, me, other, onQuote, lifted, th, burst }) {
       )}
       <span>{linkify(m.text, mine ? tc.ink : C.sky)}</span>
       {burst && <span aria-hidden="true" className="rxBurst">❤️</span>}
-      <span style={{ display: "block", fontSize: 11, opacity: 0.65, textAlign: "right", marginTop: 2 }}>{m.ed ? `${T("chEdited")} · ` : ""}{new Date(m.ts).toLocaleTimeString(LANG, { hour: "2-digit", minute: "2-digit" })}</span>
+      <span style={{ display: "block", fontSize: 11, opacity: 0.65, textAlign: "right", marginTop: 2 }}>{m.ed ? `${T("chEdited")} · ` : ""}{fmtWith(new Date(m.ts), HM)}</span>
     </div>
   );
 }
@@ -8935,7 +9023,7 @@ function RemindRow({ settings, set, perm, setPerm }) {
     const p = await pushPermission(true); setPerm(p);
     if (p !== "granted") set({ remind: false, notifOff: "android" });
   };
-  const hm = h => new Date(2026, 0, 1, h).toLocaleTimeString(LANG, { hour: "numeric", minute: "2-digit" });
+  const hm = h => fmtWith(new Date(2026, 0, 1, h), { hour: "numeric", minute: "2-digit" });
   return (
     <div data-remind={on ? 1 : 0}>
       <SettingRow title={T("remindRow")} desc={T("remindRowD")} on={on} onClick={flip} />
@@ -9153,7 +9241,7 @@ function ExercisesPage({ settings, set, history, onBack, backLabel }) {
                 return (
                   <div key={id} style={{ display: "flex", alignItems: "center", borderTop: i ? `1px solid ${C.line}` : "none", opacity: on ? 1 : 0.72 }}>
                     <button onClick={() => setHowEx(id)} style={{ ...btnBase, flex: 1, minWidth: 0, textAlign: "left", background: "transparent", color: C.chalk, padding: "12px 8px 12px 16px", borderRadius: 0 }}>
-                      <div style={{ fontSize: 15, fontWeight: 700 }}>{ex.name}<ExQ id={id} onOpen={() => setHowEx(id)} /></div>
+                      <div style={{ fontSize: 15, fontWeight: 700 }}>{ex.name}<NameQ id={id} onOpen={() => setHowEx(id)} /></div>
                       <div style={{ marginTop: 4 }}><MuscleIcons id={id} /></div>
                       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 5 }}>
                         {d && <span style={{ fontSize: 11, fontWeight: 700, color: C.signal, border: `1.5px solid ${C.signal}55`, borderRadius: 99, padding: "1px 8px" }}>{T("dayN", { d })}</span>}
@@ -9213,6 +9301,7 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
     try {
       const d = JSON.parse(txt);
       if (!BACKUP_IDS.includes(d.app) || !Array.isArray(d.history)) throw new Error("bad");
+      d.history = cleanHistory(d.history);
       setPending(d); setMsg(""); return true;
     } catch (_) { setMsg(T("msgNotBackup")); return false; }
   };
@@ -9354,7 +9443,7 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
         <ListSect title={T("language")} data-set-lang>
           <button onClick={() => { sfxTap(); setLangOpen(true); }} aria-haspopup="dialog" aria-label={`${T("language")}: ${cur.name}`}
             style={{ ...btnBase, width: "100%", display: "flex", alignItems: "center", gap: 12, padding: ROW_I, textAlign: "left", fontSize: 15, color: C.chalk, background: "transparent", borderRadius: 0 }}>
-            <RowIco n="lang"><span style={{ fontSize: 19, lineHeight: 1 }}>{cur.flag}</span></RowIco>
+            <RowIco n="lang"><span data-keep-color="" style={{ fontSize: 19, lineHeight: 1 }}>{cur.flag}</span></RowIco>
             <span style={{ flex: 1, fontWeight: 700 }}>{cur.name}</span>
             <Arrow />
           </button>
@@ -9480,7 +9569,7 @@ function SwapSheet({ item, exclude, history, onPick, onClose }) {
           return (
             <button key={id} onClick={() => onPick(id)} style={{ ...btnBase, textAlign: "left", background: C.panelHi, color: C.chalk, padding: "12px 14px", border: `1.5px solid ${C.line}`, display: "flex", alignItems: "center", gap: 10 }}>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 15, fontWeight: 700 }}>{ex.name}<ExQ id={id} /></div>
+                <div style={{ fontSize: 15, fontWeight: 700 }}>{ex.name}<NameQ id={id} /></div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: C.dim, marginTop: 4 }}><MuscleIcons id={id} size={20} />{l ? <span>{T("lastShort", { v: l.res.map(r => fmtRes(r, "")).join("/") }).replace(/^[\s.·,]+/, "")}</span> : null}</div>
               </div>
               <DiffChip id={id} pad="2px 8px" />
@@ -9691,7 +9780,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
       )}
       {swap && <SwapSheet item={item} exclude={exclude || []} history={history} onClose={() => setSwap(false)} onPick={id => { setSwap(false); sfxCheck(); onSwap(item.slot, id); }} />}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
-        <div style={{ fontFamily: DISPLAY, fontSize: fitFont(ex.name, 46), fontWeight: 900, lineHeight: 0.95, color: C.chalk, flex: 1, minWidth: 0, hyphens: "auto", overflowWrap: "break-word" }}>{ex.name}<ExQ id={item.id} onOpen={() => setHow(true)} style={{ width: 19, height: 19, fontSize: 11, marginLeft: 8, verticalAlign: "0.2em" }} /></div>
+        <div style={{ fontFamily: DISPLAY, fontSize: fitFont(ex.name, 46), fontWeight: 900, lineHeight: 0.95, color: C.chalk, flex: 1, minWidth: 0, hyphens: "auto", overflowWrap: "break-word" }}>{ex.name}<NameQ id={item.id} onOpen={() => setHow(true)} style={{ width: 19, height: 19, fontSize: 11, marginLeft: 8, verticalAlign: "0.2em" }} /></div>
         <div style={{ display: "flex", flexDirection: "column", gap: 6, flexShrink: 0 }}>
           <button onClick={() => setHow(true)} style={{ ...ghostBtn, padding: "8px 12px", whiteSpace: "nowrap" }}>{T("howTo")}</button>
           {onSwap && ph === "ready" && <button onClick={() => { sfxTap(); setSwap(true); }} style={{ ...ghostBtn, padding: "8px 12px", color: C.sky, borderColor: `${C.sky}88`, whiteSpace: "nowrap" }}>{T("swap")}</button>}
@@ -9749,8 +9838,8 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
       {isReps && (
         <>
           {TEMPO[item.id] && (
-            <button data-tempo-btn onClick={() => { unlockAudio(); sfxTap(); setTempoOn(!tempoOn); }} aria-pressed={tempoOn} style={{ ...ghostBtn, display: "block", margin: "16px auto 0", color: tempoOn ? C.ink : C.sky, background: tempoOn ? C.sky : "transparent", borderColor: tempoOn ? C.sky : `${C.sky}88` }}>
-              {tempoOn ? T("tempoOff") : T("tempoOn", { t: TEMPO[item.id].map(x => x[1]).join("-") })}
+            <button data-tempo-btn onClick={() => { unlockAudio(); sfxTap(); setTempoOn(!tempoOn); }} aria-pressed={tempoOn} style={{ ...ghostBtn, display: "flex", alignItems: "center", gap: 7, margin: "16px auto 0", color: tempoOn ? C.ink : C.sky, background: tempoOn ? C.sky : "transparent", borderColor: tempoOn ? C.sky : `${C.sky}88` }}>
+              <Ico n={tempoOn ? "x" : "play"} size={15} />{(tempoOn ? T("tempoOff") : T("tempoOn", { t: TEMPO[item.id].map(x => x[1]).join("-") })).replace(/^[▶■]\s*/, "")}
             </button>
           )}
           {tempoOn && TEMPO[item.id] && <TempoGuide seq={TEMPO[item.id]} />}
@@ -9961,6 +10050,9 @@ function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm }) {
   const ready = () => { unlockAudio(); if (over >= LONG_REST) { setAskLong(true); return; } onEnd(realSecs(), true); };
   const ex = EX[nextItem.id];
   const newRound = !!rest.newRound;
+  // 1.10.2: on a small phone "I'm ready" and +15 s were under the fold (you had to scroll with tired hands). What you
+  // act on comes first now: the timer, what's next, the buttons; the tip and the small print are under them.
+  const size = Math.max(160, Math.min(250, Math.round(window.innerHeight * 0.27)));
   const mmss = v => `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`;
   return (
     <div style={{ textAlign: "center", paddingTop: 10 }}>
@@ -9968,32 +10060,32 @@ function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm }) {
       {rest.pr && <Confetti count={55} />}
       <div className="pop" style={{ fontFamily: DISPLAY, fontSize: 34, fontWeight: 900, lineHeight: 1, color: rest.pr ? C.signal : C.chalk }}>{emo(rest.cheer || T("cheerDefault"))}</div>
       <div style={{ fontSize: 14, color: C.sky, fontWeight: 700, marginTop: 6 }}>{newRound ? T("roundDone", { r: nextItem.r + 1, n: rounds }) : T("rest")}</div>
-      <div data-rest-timer data-rest-left={left} style={{ marginTop: 18 }}>
-        <Ring value={Math.max(0, left)} total={rest.total} size={250} color={left > 0 ? C.sky : C.signal}>
-          <div className={left <= 3 && left > 0 ? "pulse" : ""} data-rest-over={over || undefined} style={{ fontFamily: DISPLAY, fontSize: left > 0 ? (left >= 100 ? 96 : 124) : 84, fontWeight: 900, lineHeight: 0.85, color: left <= 3 ? C.signal : C.chalk, fontVariantNumeric: "tabular-nums" }}>{left > 0 ? left : `−${mmss(over)}`}</div>
+      <div data-rest-timer data-rest-left={left} style={{ marginTop: 14 }}>
+        <Ring value={Math.max(0, left)} total={rest.total} size={size} color={left > 0 ? C.sky : C.signal}>
+          <div className={left <= 3 && left > 0 ? "pulse" : ""} data-rest-over={over || undefined} style={{ fontFamily: DISPLAY, fontSize: Math.round((left > 0 ? (left >= 100 ? 96 : 124) : 84) * size / 250), fontWeight: 900, lineHeight: 0.85, color: left <= 3 ? C.signal : C.chalk, fontVariantNumeric: "tabular-nums" }}>{left > 0 ? left : `−${mmss(over)}`}</div>
           {left <= 0 && <div style={{ fontSize: 13, color: C.dim, marginTop: 6 }}>{T("restOver")}</div>}
         </Ring>
       </div>
+      <div style={{ marginTop: 14, fontSize: 13, color: C.dim }}>{T("next")}</div>
+      <div data-rest-next style={{ fontFamily: DISPLAY, fontSize: fitFont(ex.name, 36), fontWeight: 800, color: C.chalk, lineHeight: 1.05 }}>{ex.name}<NameQ id={nextItem.id} style={{ width: 17, height: 17, fontSize: 10, verticalAlign: "0.25em" }} /></div>
+      {nextItem.n && <div style={{ fontSize: 13, color: C.dim, marginTop: 4 }}>{T("setN", { r: nextItem.r + 1, n: nextItem.n })}</div>}
+      <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
+        {[15, 30, 60].map(n => <button key={n} data-rest-add={n} onClick={() => { sfxTap(); if (left <= 0) beeped.current = false; onAdd(n); }} style={{ ...ghostBtn, flex: 1, padding: "14px 4px", fontSize: 14 }}>+{n} s</button>)}
+      </div>
+      <button data-rest-ready onClick={ready} className="b3d" style={{ ...bigBtn(left <= 0 ? C.signal : C.panelHi, left <= 0 ? C.signalInk : C.chalk), marginTop: 10, padding: 16, fontSize: 16 }}>{T("ready")}</button>
       {rest.lvl && <div data-rest-level style={{ ...card, marginTop: 16, padding: "12px 14px 10px", textAlign: "left" }}>
         <div style={{ fontSize: 12, color: C.dim, fontWeight: 700 }}>{EX[rest.lvl.id].name}</div>
         <LevelBar id={rest.lvl.id} kg={rest.lvl.kg} reps={rest.lvl.to} from={rest.lvl.from} />
       </div>}
-      <div data-rest-line style={{ fontSize: 13, color: C.dim, marginTop: 10, lineHeight: 1.45 }}>{T("restLine")}</div>
-      {!restSupported() && <div data-rest-web style={{ fontSize: 12, color: C.dim, marginTop: 4, lineHeight: 1.45 }}>{T(isNative ? "restOldApk" : "restWebOnly")}</div>}
       {onPerm && <RestPermCard perm={perm} onPerm={onPerm} />}
-      <div style={{ marginTop: 18, fontSize: 13, color: C.dim }}>{T("next")}</div>
-      <div style={{ fontFamily: DISPLAY, fontSize: 36, fontWeight: 800, color: C.chalk, lineHeight: 1.05 }}>{ex.name}<ExQ id={nextItem.id} style={{ width: 17, height: 17, fontSize: 10, verticalAlign: "0.25em" }} /></div>
-      {nextItem.n && <div style={{ fontSize: 13, color: C.dim, marginTop: 4 }}>{T("setN", { r: nextItem.r + 1, n: nextItem.n })}</div>}
       {(rest.tip || rest.moti) && (
-        <div style={{ marginTop: 18, background: C.panel, border: `1px solid ${C.line}`, borderRadius: 16, padding: "12px 14px", textAlign: "left" }}>
+        <div style={{ marginTop: 16, background: C.panel, border: `1px solid ${C.line}`, borderRadius: 16, padding: "12px 14px", textAlign: "left" }}>
           {rest.tip && <div style={{ fontSize: 14, color: C.sky, fontWeight: 600, lineHeight: 1.45, display: "flex", gap: 7, alignItems: "flex-start" }}><Ico n="bulb" size={18} style={{ marginTop: 2 }} /><span>{rest.tip}</span></div>}
           {rest.moti && <div style={{ fontSize: 16, color: C.chalk, fontWeight: 800, marginTop: 6 }}>{emo(rest.moti)}</div>}
         </div>
       )}
-      <div style={{ display: "flex", gap: 8, marginTop: 22 }}>
-        {[15, 30, 60].map(n => <button key={n} data-rest-add={n} onClick={() => { sfxTap(); if (left <= 0) beeped.current = false; onAdd(n); }} style={{ ...ghostBtn, flex: 1, padding: "14px 4px", fontSize: 14 }}>+{n} s</button>)}
-      </div>
-      <button data-rest-ready onClick={ready} className="b3d" style={{ ...bigBtn(left <= 0 ? C.signal : C.panelHi, left <= 0 ? C.signalInk : C.chalk), marginTop: 10, padding: 16, fontSize: 16 }}>{T("ready")}</button>
+      <div data-rest-line style={{ fontSize: 13, color: C.dim, marginTop: 14, lineHeight: 1.45 }}>{T("restLine")}</div>
+      {!restSupported() && <div data-rest-web style={{ fontSize: 12, color: C.dim, marginTop: 4, lineHeight: 1.45 }}>{T(isNative ? "restOldApk" : "restWebOnly")}</div>}
     </div>
   );
 }
@@ -10368,7 +10460,7 @@ function shopDay(k) { const d = parseKey(k); d.setDate(d.getDate() - ((d.getDay(
 // Weeks whose 3 challenges are done and whose chest is still shut (oldest first).
 function readyChests(history, profile) {
   const opened = EC.shopOf(profile).chest;
-  return [...new Set(history.map(e => weekKey(e.date)))].filter(wk => wk >= CHEST_FROM && !opened[wk] && challengeStatus(history, wk).every(c => c.done)).sort();
+  return [...byTime(history).week.keys()].filter(wk => wk >= CHEST_FROM && !opened[wk] && challengeStatus(history, wk).every(c => c.done)).sort();
 }
 // The equipped looks, only ones you own (a look that was taken off another device simply isn't drawn).
 function lookOn(profile, own) {
@@ -10986,7 +11078,7 @@ function PlanHintsSheet({ plan, P, onClose }) {
     </Sheet>
   );
 }
-const wdLongName = k => capFirst(new Intl.DateTimeFormat(LANG, { weekday: "long" }).format(new Date(2024, 0, k))); // Jan 1, 2024 = Monday
+const wdLongName = k => capFirst(fmtWith(new Date(2024, 0, k), { weekday: "long" })); // Jan 1, 2024 = Monday
 
 // 1.9.2 (Michael, Nov 8: "no days set? tap Start, pick the plan; the one I did yesterday is green"): what to train
 // now. The recommended plan (its A/B/C day, 19 or 13 min), your plans (today's first) and a free workout; the workout
@@ -11098,7 +11190,7 @@ function WeekCard({ P, setP, onTips }) {
   );
 }
 
-function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], onShare, pub = [], onPub, signedIn, friendIds = [] }) {
+function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], onShare, pub = [], onPub, signedIn, friendIds = [], onSignIn }) {
   const P = plansOfP(profile), weekOn = PLN.hasWeek(P);
   // 1.9.0 (Michael, Nov 7): Recommended | My plans are swipe pages like Home
   const pg = usePager("plans", 3, null, false, weekOn || P.list.length ? 1 : 0);
@@ -11214,7 +11306,7 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
           </div>
         </>
       )}
-      </div><div {...pg.pageProps(2)}><PlanStore on={tab === "store"} signedIn={signedIn} P={P} history={history} openPid={storePid} friendIds={friendIds} /></div></div></div>
+      </div><div {...pg.pageProps(2)}><PlanStore on={tab === "store"} signedIn={signedIn} P={P} history={history} openPid={storePid} friendIds={friendIds} onSignIn={onSignIn} /></div></div></div>
       {newGrp !== null && (
         <Sheet title={T("plNewGroup")} onClose={() => setNewGrp(null)} short>
           <input data-plan-grp-input autoFocus value={newGrp} maxLength={40} onChange={e => setNewGrp(e.target.value)} placeholder={T("plGroupName")} aria-label={T("plGroupName")}
@@ -11285,7 +11377,7 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
             return (
               <div key={x.id} data-plan-item={x.id} style={{ display: "flex", flexDirection: "column", gap: 8, padding: "10px 12px", borderRadius: 12, background: C.panelHi }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 700, color: C.chalk }}>{ex.name}<ExQ id={x.id} /></span>
+                  <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 700, color: C.chalk }}>{ex.name}<NameQ id={x.id} /></span>
                   <button data-plan-up={x.id} disabled={!i} aria-label={T("plUp")} onClick={() => { sfxTap(); upd(p => ({ items: PLN.moveItem(p, i, i - 1).items })); }} style={{ ...btnBase, background: "transparent", color: C.dim, padding: 4, opacity: i ? 1 : 0.3, display: "inline-flex" }}><Ico n="arrowUp" size={17} /></button>
                   <button data-plan-down={x.id} disabled={i === items.length - 1} aria-label={T("plDown")} onClick={() => { sfxTap(); upd(p => ({ items: PLN.moveItem(p, i, i + 1).items })); }} style={{ ...btnBase, background: "transparent", color: C.dim, padding: 4, opacity: i < items.length - 1 ? 1 : 0.3, display: "inline-flex" }}><Ico n="arrowDown" size={17} /></button>
                   <button data-plan-rm={x.id} aria-label={T("plRemove")} onClick={() => { sfxTap(); upd(p => ({ items: PLN.removeItem(p, x.id).items })); }} style={{ ...btnBase, background: "transparent", color: C.dim, padding: 4, display: "inline-flex" }}><Ico n="x" size={17} /></button>
@@ -11405,7 +11497,7 @@ function ShopTab({ history, profile, setProfile, onGo }) {
   const wonList = EC.LOOK_IDS.filter(id => EC.LOOKS[id].won).sort((a, b) => (own.includes(b) ? 1 : 0) - (own.includes(a) ? 1 : 0) || EC.LOOKS[a].r - EC.LOOKS[b].r);
   const fzHave = freezesAvailable(history), fzMax = 2 + (META.giftThisYear ? 1 : 0), boostTo = EC.boostUntil(sh.boosts, now);
   const wkNow = weekKey(today), chNow = challengeStatus(history, wkNow), chDone = chNow.filter(c => c.done).length, gotNow = !!sh.chest[wkNow];
-  const timeStr = ts => { const d = new Date(ts); return (dateKey(d) === today ? "" : fmtDate(dateKey(d), false) + " ") + d.toLocaleTimeString(LANG, { hour: "2-digit", minute: "2-digit" }); };
+  const timeStr = ts => { const d = new Date(ts); return (dateKey(d) === today ? "" : fmtDate(dateKey(d), false) + " ") + fmtWith(d, HM); };
   const parts = [["workouts", { n: EC.EARN.day }], ["streak", { n: EC.EARN.streak7 }], ["badges", {}], ["ranks", {}], ["deck", { n: EC.EARN.run }], ["chests", {}], ...(earned.parts.codes ? [["codes", {}]] : []), ...(earned.parts.gift ? [["gift", {}]] : []), ...(earned.parts.inv ? [["inv", { n: EC.EARN.inv }]] : [])];
   const [codeOpen, setCodeOpen] = useState(false);
   const row = { display: "flex", alignItems: "center", gap: 12, padding: "12px 16px" };
@@ -11507,21 +11599,21 @@ function ShopTab({ history, profile, setProfile, onGo }) {
         </div>
         <div {...pg.pageProps(1)}>
       {/* today's looks: tap = see it on your profile */}
-      <Sect data-shop-today style={{ marginTop: 0 }} title={T("shToday")} meta={T("shTodayMeta")}>
+      {pg.show(1) && <Sect data-shop-today style={{ marginTop: 0 }} title={T("shToday")} meta={T("shTodayMeta")}>
         {daily.length ? <div style={lookGrid}>
           {daily.map(id => lookRow(id, own.includes(id)
             ? <span data-owned style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 800, fontSize: 13, color: C.mint, padding: "6px 4px" }}><Ico n="check" size={15} sw={2.6} />{T("shOwned")}</span>
             : <span style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 900, fontSize: 14, color: bal >= EC.lookPrice(id) ? C.chalk : C.dim, background: SOFT(), borderRadius: 10, padding: "6px 10px" }}><Ico n="diamond" size={14} color={C.sky} sw={2.4} />{nf(EC.lookPrice(id))}</span>, { "data-shop-look": id, "data-has": own.includes(id) ? 1 : 0 }))}
         </div> : <div style={{ fontSize: 13, color: C.dim }}>{T("shAllOwned")}</div>}
-      </Sect>
+      </Sect>}
         </div>
         <div {...pg.pageProps(2)}>
       {/* looks you can only win */}
-      <Sect data-shop-won style={{ marginTop: 0 }} title={T("shWonT")} meta={T("shWonMeta")}>
+      {pg.show(2) && <Sect data-shop-won style={{ marginTop: 0 }} title={T("shWonT")} meta={T("shWonMeta")}>
         <div style={lookGrid}>
           {wonList.map(id => lookRow(id, own.includes(id) ? <Ico n="check" size={18} color={C.mint} /> : <Ico n="lock" size={17} color={C.dim} />, { "data-shop-wonlook": id, "data-has": own.includes(id) ? 1 : 0 }))}
         </div>
-      </Sect>
+      </Sect>}
         </div>
       </div>
       {codeOpen && <CodeSheet profile={profile} onDone={shop => { const p = profRef.current, next = { ...p, shop }; profRef.current = next; setProfile(next); }} onClose={() => setCodeOpen(false)} />}
@@ -11626,10 +11718,10 @@ function GameTab({ history, profile, setProfile, acct, onPlay }) {
             </div>); })}
         </div>
         {/* 1.8.2: the perks as icons (lit = unlocked by training); a tap says what it does and how to get it */}
-        <div data-gm-perks aria-label={T("gmPerksHave", { n: lo.perks.length, max: GM.PERK_IDS.length })} style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+        <div data-gm-perks aria-label={T("gmPerksHave", { n: lo.perks.length, max: GM.PERK_IDS.length })} style={{ display: "grid", gridTemplateColumns: `repeat(${GM.PERK_IDS.length}, minmax(0, 40px))`, justifyContent: "space-between", gap: 6, marginTop: 10 }}>
           {GM.PERK_IDS.map(id => { const on = lo.perks.includes(id), pk = L.gm.perk[id]; return (
             <button key={id} type="button" data-gm-perk-ico={id} data-on={on ? 1 : 0} aria-label={pk[0]} onClick={() => { sfxTap(); if (openInfoGlobal) openInfoGlobal({ title: pk[0], text: [withK(pk[1]), on ? null : pk[2]] }); }}
-              style={{ ...btnBase, width: 40, height: 40, padding: 0, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", background: on ? `${C.signal}22` : "transparent", boxShadow: `inset 0 0 0 1.5px ${on ? C.signal + "77" : C.line}`, color: on ? C.signal : C.dim, opacity: on ? 1 : 0.55 }}>
+              style={{ ...btnBase, width: "100%", height: 40, padding: 0, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", background: on ? `${C.signal}22` : "transparent", boxShadow: `inset 0 0 0 1.5px ${on ? C.signal + "77" : C.line}`, color: on ? C.signal : C.dim, opacity: on ? 1 : 0.55 }}>
               <Ico n={PERK_ICON[id]} size={20} />
             </button>); })}
         </div>
@@ -12478,6 +12570,7 @@ function tourSteps(ch, x) {
     s("[data-plan-share-box]", 9, { opt: true, t: T("tourPlShare") }), // 1.10.0: show the plan on your profile / in the store
     { prep: async () => { const b = document.querySelector("[data-plan-back]"); if (b) { b.click(); await new Promise(r => setTimeout(r, 450)); } } , sel: '[data-plans-seg="store"]', tap: true, opt: true, wait: 400, t: T("tourPlStore") },
     { sel: "[data-store-tiles]", opt: true, wait: 600, t: T("tourPlTiles") }, // 1.10.0 (idea 6): the sections
+    { sel: "[data-store-signin]", opt: true, wait: 300, t: T("plStoreSignIn") }, // 1.10.2: without an account: only HW App's plans + this row
     { done: true, t: X[4] },
   ];
   if (ch === 9) return [ // Shop
@@ -13019,7 +13112,7 @@ function TrialSave({ trial }) {
     const pl = copyPlanGlobal && copyPlanGlobal({ name: trial.name, items: trial.items }, trial.by, trial.pid);
     if (!pl) return;
     setSaved(true);
-    if (trial.pid) cloud().pubSaved(trial.pid, pl.id).then(x => { if (STORE_CACHE && x && x.why === "ok") STORE_CACHE = { ...STORE_CACHE, list: STORE_CACHE.list.map(y => (y.pid === trial.pid ? { ...y, sv: x.sv } : y)) }; }).catch(() => {});
+    if (trial.pid && cloudMem().uid) cloud().pubSaved(trial.pid, pl.id).then(x => { if (STORE_CACHE && x && x.why === "ok") STORE_CACHE = { ...STORE_CACHE, list: STORE_CACHE.list.map(y => (y.pid === trial.pid ? { ...y, sv: x.sv } : y)) }; }).catch(() => {});
   };
   return (
     <div data-sum-trial data-state={saved ? "saved" : "ask"} className="sumIn" style={{ ...card, marginTop: 16, display: "flex", alignItems: "center", gap: 12, padding: "14px 16px" }}>
@@ -13505,7 +13598,53 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
 }
 
 // ─── APP ────────────────────────────────────────────────────────────────────
-export default function App() {
+// ─── CRASH GUARD (1.10.2) ───────────────────────────────────────────────────
+// Before: one error while drawing = a black screen, at every start again. Now there is a screen that says so, starts
+// the app again and can save a backup straight from the phone's storage. A second crash within 10 minutes puts the
+// running workout aside (the only saved thing the app opens by itself), so the app can start; and the APK from GitHub
+// looks for a fixed version from here (it normally does that inside the app, which can't run now).
+const CRASH_KEY = "domaci-trening-v1-crash"; // {ts, n, err, v}
+const crashInfo = () => { try { return JSON.parse(localStorage.getItem(CRASH_KEY) || "null"); } catch (_) { return null; } };
+const rawJson = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
+class CrashGuard extends Component {
+  constructor(p) { super(p); this.state = { err: null, msg: "" }; }
+  static getDerivedStateFromError(e) { return { err: e || new Error("?") }; }
+  componentDidCatch(e) {
+    window.__hwCrashed = true; // main.jsx: the updater must not take this version for a working one
+    const last = crashInfo(), n = last && Date.now() - last.ts < 10 * 60000 ? (last.n || 1) + 1 : 1;
+    try { localStorage.setItem(CRASH_KEY, JSON.stringify({ ts: Date.now(), n, err: String((e && e.stack) || e).slice(0, 600), v: APP_VERSION })); } catch (_) {}
+    if (n >= 2) {
+      const d = rawJson(STORAGE_KEY);
+      if (d && d.session) { try { localStorage.setItem(STORAGE_KEY + "-session-aside", JSON.stringify(d.session)); localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...d, session: null })); this.setState({ aside: true }); } catch (_) {} }
+    }
+    try { checkForUpdate(APP_VERSION, false).catch(() => {}); } catch (_) {}
+  }
+  backup() {
+    const d = rawJson(STORAGE_KEY) || {}, say = msg => this.setState({ msg });
+    const text = backupJson(Array.isArray(d.history) ? d.history : [], rawJson(PROFILE_KEY) || {}, rawJson(SETTINGS_KEY) || {}, rawJson(KCAL_KEY)), name = `hw-app-backup-${stamp(new Date())}.json`;
+    if (bkSupported()) { bkWrite(name, text).then(() => say(T("msgBackupFolder", { dir: `Documents/${BK_DIR}`, name }))).catch(() => say(T("msgBackupFail"))); return; }
+    saveBackupFile(name, text).then(how => { if (how !== "cancelled") say(T(how === "shared" ? "msgBackupShared" : "msgBackupSaved")); }).catch(() => say(T("msgBackupFail")));
+  }
+  render() {
+    const { err, msg, aside } = this.state;
+    if (!err) return this.props.children;
+    return (
+      <div data-crash role="alert" style={{ minHeight: "100vh", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(24px + var(--sat, 0px)) 22px calc(24px + var(--sab, 0px))", background: C.ink, color: C.chalk, fontFamily: BODY }}>
+        <div style={{ width: "100%", maxWidth: 380, textAlign: "center" }}>
+          <div style={{ display: "flex", justifyContent: "center" }}><IcoBox n="info" color={C.signal} /></div>
+          <div style={{ fontFamily: DISPLAY, fontSize: 34, fontWeight: 900, lineHeight: 1.05, marginTop: 16 }}>{T("crashT")}</div>
+          <div style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, marginTop: 10 }}>{T(aside ? "crashAside" : "crashD")}</div>
+          <button type="button" data-crash-reload onClick={() => location.reload()} style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 22, padding: 16, fontSize: 16 }}>{T("crashGo")}</button>
+          <button type="button" data-crash-backup onClick={() => this.backup()} style={{ ...btnBase, width: "100%", marginTop: 10, padding: 14, fontSize: 15, background: C.panel, border: `1px solid ${C.line}`, color: C.chalk, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Ico n="download" size={18} />{T("crashBk")}</button>
+          {msg && <div role="status" data-crash-msg style={{ fontSize: 13, color: C.mint, marginTop: 12, lineHeight: 1.45 }}>{msg}</div>}
+          <div data-crash-err style={{ fontSize: 11, color: C.dim, marginTop: 22, overflowWrap: "anywhere" }}>HW App {APP_VERSION} · {String((err && err.message) || err).slice(0, 160)}</div>
+        </div>
+      </div>
+    );
+  }
+}
+export default function App() { return <CrashGuard><AppMain /></CrashGuard>; }
+function AppMain() {
   const [history, setHistory] = useState(SEED_HISTORY);
   const [session, setSession] = useState(null);
   const [loaded, setLoaded] = useState(false);
@@ -13670,7 +13809,7 @@ export default function App() {
     return () => clearTimeout(t);
   }, [history, profile, kcal, settings, loaded, settingsLoaded, profLoaded, kcalLoaded]);
   // A backup (file or cloud) replaces this phone's data. Health Connect data that the cloud copy leaves out stays.
-  const importAll = d => { planSrc.current = "file"; setHistory(d.history); if (d.profile) setProfile({ ...profile, ...d.profile }); if (d.settings) setSettings({ ...DEFAULT_SETTINGS, ...d.settings }); if (d.kcal) setKcal(d.kcal); };
+  const importAll = d => { planSrc.current = "file"; setHistory(cleanHistory(d.history)); if (d.profile) setProfile({ ...profile, ...d.profile }); if (d.settings) setSettings({ ...DEFAULT_SETTINGS, ...d.settings }); if (d.kcal) setKcal(d.kcal); };
   // ─── Account & cloud (1.5.0) ───
   // Firebase starts only for someone who signed in before (cloudMem().uid); everyone else makes no cloud calls.
   const [acct, setAcct] = useState(() => (cloudMem().uid ? { st: "loading", uid: cloudMem().uid, prof: cloudMem().prof || null } : { st: "out" }));
@@ -13696,6 +13835,7 @@ export default function App() {
     let d = null;
     try { d = b && b.json ? JSON.parse(b.json) : null; } catch (_) {}
     if (d && !(BACKUP_IDS.includes(d.app) && Array.isArray(d.history))) d = null;
+    if (d) d.history = cleanHistory(d.history);
     if (!d) { setSyncMem({ acct: uid }); cloudN.current = 0; return null; }
     const L = { ...stRef.current, sync: syncMem() }, first = syncMem().acct !== uid;
     const M = mergeAll(L, { ...d, sync: d.sync || {} }, first);
@@ -13917,7 +14057,7 @@ export default function App() {
     const tk = cloudMem().pushTok; if (tk) { await cloud().dropPush(tk).catch(() => {}); await pushDeleteToken(); }
     await cloud().signOut();
     const kept = swapAcctMem(null);
-    try { localStorage.setItem(CLOUD_KEY, JSON.stringify({ pushAsked: kept.pushAsked, acctMem: kept.acctMem })); localStorage.removeItem(AUTOBK_KEY); localStorage.removeItem(SYNC_KEY); } catch (_) {}
+    try { localStorage.setItem(CLOUD_KEY, JSON.stringify({ pushAsked: kept.pushAsked, acctMem: kept.acctMem })); localStorage.removeItem(AUTOBK_KEY); localStorage.removeItem(SYNC_KEY); clearAside(); } catch (_) {}
     seenSync.current = {}; lastRemoteKey.current = ""; lastUpKey.current = "";
     setSocial(x => ({ ...x, reqs: null, friends: null, chats: null, blocked: [], read: {} }));
     setCloudBk(null); cloudReady.current = false; cloudN.current = null; lastCloud.current = ""; setChatWith(null); setSwOffer(null); setAcct({ st: "out" });
@@ -13943,6 +14083,7 @@ export default function App() {
   // "keep": this phone's data now belongs to this account (as before 1.6.2).
   const swFresh = () => {
     const o = swOffer; setSwOffer(null); if (!o) return;
+    try { clearAside(); } catch (_) {}
     let d = null; try { d = o.b && o.b.json ? JSON.parse(o.b.json) : null; } catch (_) {}
     if (d && !(BACKUP_IDS.includes(d.app) && Array.isArray(d.history))) d = null;
     setHistory(d ? d.history : []);
@@ -14724,7 +14865,7 @@ export default function App() {
                 {screen === "settings" && <SettingsTab initPage={setPage0} ret={setRet ? { label: T(SCREEN_TITLE[setRet.screen]), go: () => { if (setRet.pager) PAGER_START[setRet.pager] = setRet.page; go(setRet.screen); } } : null} settings={settings} setSettings={setSettings} history={history} profile={profile} setProfile={setProfile}
                   kcal={kcal} autoBk={autoBk} onAutoBackup={runAutoBackup}
                   onImport={importAll} acct={acct} cloudBk={cloudBk} onAcctOpen={() => go("friends")} onCloudRestore={restoreFromCloud} onCloudPoint={restorePoint} onCloudBackupNow={cloudBackupNow} onSignOut={signOut} onDeleteAccount={deleteAccount} />}
-                {screen === "plans" && <PlansTab friendIds={(social.friends || []).map(f => f.uid)} profile={profile} setProfile={setProfile} history={history} open={plansOpen} onOpened={() => setPlansOpen(null)} shared={plib ? plib.plans.map(x => x.id) : []} onShare={sharePlan} pub={pubIds} onPub={publishPlan} signedIn={acct.st === "in" && !!acct.prof} />}
+                {screen === "plans" && <PlansTab onSignIn={() => go("friends")} friendIds={(social.friends || []).map(f => f.uid)} profile={profile} setProfile={setProfile} history={history} open={plansOpen} onOpened={() => setPlansOpen(null)} shared={plib ? plib.plans.map(x => x.id) : []} onShare={sharePlan} pub={pubIds} onPub={publishPlan} signedIn={acct.st === "in" && !!acct.prof} />}
                 {screen === "shop" && <ShopTab history={history} profile={profile} setProfile={setProfile} onGo={go} />}
                 {screen === "game" && <GameTab history={history} profile={profile} setProfile={setProfile} acct={acct} onPlay={sv => { if (sv.mode !== "tut") gameSave(sv); setGamePlay(sv); }} />}
                 {screen === "friends" && <OpenInApp />}

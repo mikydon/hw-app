@@ -110,7 +110,7 @@ export default {
     plPubD: "Siapa pun di HW App bisa menemukan rencana ini di Pustaka, menyimpan salinan, dan menilainya. Bebanmu tetap milikmu.",
     plPubOn: "Sudah ada di Pustaka. Perubahan di sini juga sampai ke sana.",
     plStore: "Pustaka",
-    plStoreSignIn: "Masuk untuk melihat rencana buatan orang lain.",
+    plStoreSignIn: "Masuk untuk melihat juga rencana buatan orang lain.",
     plStoreSearch: "Cari rencana, pembuat, latihan",
     plStoreFocus: "Fokus",
     plStoreAll: "Semua",
@@ -259,6 +259,14 @@ export default {
       secondwind: ["Satu repetisi lagi", "Sekali per ante: saat tanganmu habis, kamu dapat satu lagi."],
     },
   },
+  news1_10_2: [
+    "Lebih cepat: layar terbuka lebih cepat, paling terasa di ponsel lama (Profil dan Toko terbuka sekitar dua kali lebih cepat).",
+    "Istirahat: +15 dtk dan tombol lanjut ada tepat di bawah timer dan latihan berikutnya, jadi di ponsel kecil tidak perlu menggulir. Tips ada di bawahnya.",
+    "Perpustakaan tanpa akun: 12 rencana dari HW App langsung tersedia; lihat, coba, atau simpan. Setelah masuk, rencana orang lain juga muncul.",
+    "Riwayat: bulan tanpa latihan punya tombol yang membawamu ke latihan terakhir.",
+    "Lebih aman: kalau aplikasi suatu saat berhenti, kamu melihat “Mulai lagi” dan “Simpan cadangan”, bukan layar hitam. Data tersimpan yang tidak bisa dibaca disisihkan dan tidak pernah ditimpa.",
+    "Perbaikan kecil: baris di atas Kalori bernama 7 hari terakhir (memang itu yang ditampilkan), bendera di Pengaturan punya warna asli di tema terang, kotak angka kecil tidak lagi memotong kata, dan ⓘ tetap di samping nama.",
+  ],
   news1_10_1: [
     "Rencana latihan di ponsel: saat masuk ke akun, layar bisa bergeser ke kanan bawah dan pengalih halaman di bawah terpotong, karena sebagian halaman Pustaka menonjol ke samping. Sudah diperbaiki; panduan di layar ini juga berfungsi lagi.",
     "Panduan: tidak bisa lagi mengunci layar. Jika satu langkah macet, setelah beberapa detik muncul Lewati panduan dan tombol kembali juga berfungsi; gelembung yang akan berada di luar layar pindah ke bawah.",

@@ -1,5 +1,9 @@
 // Offline support: tries the network first (so updates show up), falls back to cache.
-const CACHE = "hw-app-v61";
+// 1.10.2: only good answers are kept (an error page from the server could replace the saved app), a link with ?add= or
+// ?plan= uses the same saved copy (each one used to store the whole app again), and when the connection hangs for 4 s
+// the saved app opens instead of a white screen; the new version is still saved in the background for the next start.
+const CACHE = "hw-app-v62";
+const WAIT = 4000;
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-192.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
@@ -7,9 +11,15 @@ self.addEventListener("activate", e => {
   self.clients.claim();
 });
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(
-    fetch(e.request).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return res; })
-      .catch(() => caches.match(e.request).then(r => r || caches.match("./index.html")))
-  );
+  const url = new URL(e.request.url);
+  if (e.request.method !== "GET" || url.origin !== location.origin) return;
+  const page = e.request.mode === "navigate", key = page ? url.origin + url.pathname : e.request;
+  const saved = () => caches.match(key).then(r => r || (page ? caches.match("./index.html") : undefined));
+  const net = fetch(e.request).then(res => {
+    if (res.ok && res.type === "basic") { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(key, copy)).catch(() => {})); }
+    return res;
+  });
+  e.waitUntil(net.catch(() => {}));
+  const slow = new Promise(ok => setTimeout(ok, WAIT)).then(saved).then(r => r || net);
+  e.respondWith(Promise.race([net, slow]).catch(() => saved().then(r => r || Response.error())));
 });

@@ -110,7 +110,7 @@ export default {
     plPubD: "Každý v HW App môže tento plán nájsť v Knižnici, uložiť si kópiu a ohodnotiť ho. Tvoje váhy ostávajú tvoje.",
     plPubOn: "Je v Knižnici. Zmeny, ktoré tu urobíš, sa prenesú aj tam.",
     plStore: "Knižnica",
-    plStoreSignIn: "Prihlás sa a uvidíš plány, ktoré vytvorili iní.",
+    plStoreSignIn: "Prihlás sa a uvidíš aj plány od ostatných.",
     plStoreSearch: "Hľadaj plány, autorov, cviky",
     plStoreFocus: "Zameranie",
     plStoreAll: "Všetko",
@@ -259,6 +259,14 @@ export default {
       secondwind: ["Ešte jedno opakovanie", "Raz za ante: keď ti dôjdu ruky, dostaneš ešte jednu."],
     },
   },
+  news1_10_2: [
+    "Rýchlejšie: obrazovky sa otvárajú rýchlejšie, najviac na starších mobiloch (Profil a Obchod sa otvoria asi dvakrát rýchlejšie).",
+    "Pauza: +15 s a „Som pripravený“ sú hneď pod časovačom a ďalším cvikom, takže na malom mobile nemusíš posúvať. Tip je pod nimi.",
+    "Knižnica bez účtu: 12 plánov od HW App je tam hneď; pozri si ich, vyskúšaj alebo si ulož. Po prihlásení pribudnú plány od ostatných.",
+    "História: mesiac bez tréningov má tlačidlo, ktoré ťa vezme k poslednému tréningu.",
+    "Bezpečnejšie: ak apka niekedy spadne, uvidíš obrazovku so „Spustiť znova“ a „Uložiť zálohu“ namiesto čiernej. Uložené dáta, ktoré sa nedajú prečítať, sa odložia bokom a nikdy sa neprepíšu.",
+    "Drobnosti: pásik hore v Kalóriách sa volá Posledných 7 dní (to naozaj ukazuje), vlajka v Nastaveniach má v svetlej téme správne farby, malé dlaždice s číslami už nelámu slová a ⓘ ostáva pri názve.",
+  ],
   news1_10_1: [
     "Tréningové plány na telefóne: keď si bol prihlásený, obrazovka sa mohla posunúť dole doprava a prepínač stránok dole bol odrezaný, lebo časť stránky Knižnica vytŕčala do strany. Opravené; aj návod na tejto obrazovke znova funguje.",
     "Návod: už nemôže zamknúť obrazovku. Ak sa krok zasekne, po pár sekundách sa ukáže Preskočiť návod a funguje aj tlačidlo späť; bublina, ktorá by bola mimo obrazovky, sa presunie dole.",

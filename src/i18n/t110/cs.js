@@ -110,7 +110,7 @@ export default {
     plPubD: "Kdokoli v HW App může tento plán najít v Knihovně, uložit si kopii a ohodnotit ho. Tvoje váhy zůstávají tvoje.",
     plPubOn: "Je v Knihovně. Změny, které tu uděláš, se přenesou i tam.",
     plStore: "Knihovna",
-    plStoreSignIn: "Přihlas se a uvidíš plány, které vytvořili jiní.",
+    plStoreSignIn: "Přihlas se a uvidíš i plány od ostatních.",
     plStoreSearch: "Hledej plány, autory, cviky",
     plStoreFocus: "Zaměření",
     plStoreAll: "Vše",
@@ -259,6 +259,14 @@ export default {
       secondwind: ["Ještě jedno opakování", "Jednou za ante: když ti dojdou ruce, dostaneš ještě jednu."],
     },
   },
+  news1_10_2: [
+    "Rychlejší: obrazovky se otevírají rychleji, nejvíc na starších mobilech (Profil a Obchod se otevřou asi dvakrát rychleji).",
+    "Pauza: +15 s a tlačítko pro pokračování jsou hned pod časovačem a dalším cvikem, takže na malém mobilu nemusíš posouvat. Tip je pod nimi.",
+    "Knihovna bez účtu: 12 plánů od HW App je tam hned; prohlédni si je, vyzkoušej nebo ulož. Po přihlášení přibudou plány od ostatních.",
+    "Historie: měsíc bez tréninků má tlačítko, které tě vezme k poslednímu tréninku.",
+    "Bezpečnější: když aplikace někdy spadne, uvidíš obrazovku se „Spustit znovu“ a „Uložit zálohu“ místo černé. Uložená data, která nejdou přečíst, se odloží stranou a nikdy se nepřepíšou.",
+    "Drobnosti: pruh nahoře v Kaloriích se jmenuje Posledních 7 dní (to opravdu ukazuje), vlajka v Nastavení má ve světlém motivu správné barvy, malé dlaždice s čísly už nelámou slova a ⓘ zůstává u názvu.",
+  ],
   news1_10_1: [
     "Tréninkové plány na telefonu: když jsi byl přihlášený, obrazovka se mohla posunout dolů doprava a přepínač stránek dole byl useknutý, protože část stránky Knihovna vyčnívala do strany. Opraveno; i návod na této obrazovce zase funguje.",
     "Návod: už nemůže zamknout obrazovku. Když se krok zasekne, po pár sekundách se ukáže Přeskočit návod a funguje i tlačítko zpět; bublina, která by byla mimo obrazovku, se přesune dolů.",

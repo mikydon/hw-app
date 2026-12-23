@@ -2,10 +2,13 @@
 // so it isn't just two taps but makes you think"): every delete/sign-out/restore confirmation is a ConfirmBox.
 import { start, T, shot, entry } from "./harness.mjs";
 import fs from "fs";
+import os from "os";
+import path from "path";
 const it = (id, res) => ({ id, name: id, unit: "", res });
 const hist = [entry("2026-11-02", "A", [it("k1", [20, 18])]), entry("2026-11-04", "B", [it("k1", [21, 19])]), entry("2026-11-06", "C", [it("k1", [22, 20])])];
 const centred = async p => p.evaluate(() => { const b = document.querySelector("[data-confirm]").getBoundingClientRect(); return Math.abs((b.top + b.bottom) / 2 - innerHeight / 2) < 40 && Math.abs((b.left + b.right) / 2 - innerWidth / 2) < 4; });
-let h = await start({ viewport: { width: 390, height: 844 }, seed: { history: hist, profile: { name: "Michael" } } });
+const NOW = new Date(2026, 10, 7, 12, 0).getTime(); // 1.10.2: a fixed day, or History opens on a month without these workouts
+let h = await start({ clock: NOW, viewport: { width: 390, height: 844 }, seed: { history: hist, profile: { name: "Michael" } } });
 let p = h.page;
 await p.click("[data-menu-btn]"); await p.click('[data-screen="history"]'); await p.waitForTimeout(600);
 const n0 = await p.locator("[data-workout-row]").count();
@@ -39,10 +42,10 @@ if (await edit.count()) {
 } else T.ok(false, "found the Edit button");
 T.eq(h.errors, [], "no page errors (history)"); await h.close();
 // Settings → Load a backup: the restore question is a box too
-h = await start({ viewport: { width: 390, height: 844 }, seed: { history: hist, profile: { name: "Michael" } } });
+h = await start({ clock: NOW, viewport: { width: 390, height: 844 }, seed: { history: hist, profile: { name: "Michael" } } });
 p = h.page;
 await p.click("[data-menu-btn]"); await p.click('[data-screen="settings"]'); await p.waitForTimeout(600);
-const file = "/tmp/claude-0/-home-claude/13cd6817-ba32-5f61-a043-b3a139dad897/scratchpad/bk.json";
+const file = path.join(os.tmpdir(), "hw-confirm-bk.json");
 fs.writeFileSync(file, JSON.stringify({ app: "hw-app", version: 1, exportedAt: "2026-11-01T10:00:00Z", history: [hist[0]], profile: { name: "Old" }, settings: {}, kcal: null }));
 await p.locator('input[type="file"][accept*="json"]').setInputFiles(file); await p.waitForTimeout(500);
 T.ok(await p.locator("[data-confirm]").isVisible(), "loading a backup asks in a box");
@@ -55,7 +58,7 @@ await p.click("[data-restore-yes]"); await p.waitForTimeout(500);
 T.eq((await p.evaluate(() => JSON.parse(localStorage.getItem("domaci-trening-v1")).history.length)), 1, "Yes restores the backup");
 T.eq(h.errors, [], "no page errors (restore)"); await h.close();
 // Account: sign out and delete account ask in a box (here only Cancel: the fake server can't sign out)
-h = await start({ viewport: { width: 390, height: 844 }, cloud: {}, seed: { history: hist, profile: { name: "Michael" } } });
+h = await start({ clock: NOW, viewport: { width: 390, height: 844 }, cloud: {}, seed: { history: hist, profile: { name: "Michael" } } });
 p = h.page;
 await p.click("[data-menu-btn]"); await p.click('[data-screen="settings"]'); await p.waitForTimeout(900);
 await p.locator("[data-acct-signout]").scrollIntoViewIfNeeded(); await p.click("[data-acct-signout]"); await p.waitForTimeout(400);
