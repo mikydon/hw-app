@@ -1409,6 +1409,8 @@ const en = {
     bestSetNone: "Best set: none yet",
     rankStart: "start",
     figureAria: "Drawing: {labels}",
+    figMain: "Main muscles",
+    figHelp: "Helping muscles",
     figBelly: "Yellow line = belly side",
     figTowel: "Orange line = towel or a strong cloth",
     figTowelSlide: "Orange = towel under the heels, slides on the floor",

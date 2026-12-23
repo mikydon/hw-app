@@ -2,7 +2,7 @@
 // times a second through its whole movement. No knee bends backwards, no joint jumps, no arm or leg changes its length
 // on the way, nothing goes under the floor, hands and feet reach what they hold, and the head stays in the picture.
 import { start, T } from "./harness.mjs";
-const h = await start({ init: () => { window.__hwTestHooks = 1; } }), p = h.page;
+const h = await start({ init: () => { window.__hwTestHooks = 1; window.__hwNo3d = 1; } }), p = h.page;
 const r = await p.evaluate(() => {
   const { FIGS, FL, GROUND, mixPose, moveSteps, canMove, easeIO, armAt, legAt, dirv, ik } = window.__hwAnim, out = {}, D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const bend = (a, b, c) => { const x = b[0] - a[0], y = b[1] - a[1], u = c[0] - b[0], v = c[1] - b[1]; return (Math.asin(Math.max(-1, Math.min(1, (x * v - y * u) / (Math.hypot(x, y) * Math.hypot(u, v) || 1)))) * 180) / Math.PI; };

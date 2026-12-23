@@ -12,7 +12,7 @@ T.ok(NEW.every(id => LIB[id] && RANK_AT[id] && RANK_AT[id].length === 8) && !EX_
     [0, 1].forEach(i => { if (p.nolegs || (i && (p.hide || []).includes("farLeg"))) return; const h = p.front ? dir(p.hip, p.torso + 90, i ? 5 : -5) : p.hip, l = d(h, p.feet[i]) - fl.th - fl.sh; if (l > 2.2) bad.push(`${id}#${k} leg ${i} +${l.toFixed(1)}`); });
     if ([...p.hands, ...p.feet, p.hip].some(q => q[1] > 94.6 || q[1] < -1 || q[0] < 0 || q[0] > 120)) bad.push(`${id}#${k} off the picture`); });
   T.eq(bad, [], "hands and feet reach where they should, nothing under the floor"); }
-const ids = Object.keys(FIGS2), hooks = () => { window.__hwTestHooks = 1; };
+const ids = Object.keys(FIGS2), hooks = () => { window.__hwTestHooks = 1; window.__hwNo3d = 1; };
 await Promise.all([["en", 360, "black"], ["de", 320, "light"], ["uk", 340, "navy"], ["ja", 360, "black"]].map(async ([lang, width, theme], n) => {
   const h = await start({ lang, viewport: { width, height: 740 }, init: hooks, seed: { settings: { theme } } }), p = h.page, bad = [];
   for (const id of ids.filter((_, i) => i % 4 === n).concat(NEW)) {

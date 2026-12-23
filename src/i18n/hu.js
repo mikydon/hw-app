@@ -1004,6 +1004,8 @@ const L = {
     bestSetNone: "Legjobb sorozat: még nincs",
     rankStart: "kezdés",
     figureAria: "Rajz: {labels}",
+    figMain: "Fő izmok",
+    figHelp: "Segítő izmok",
     figBelly: "Sárga vonal = a has oldala",
     figTowel: "Narancs vonal = törölköző vagy erős rongy",
     figTowelSlide: "Narancs = törölköző a sarkak alatt, csúszik a padlón",

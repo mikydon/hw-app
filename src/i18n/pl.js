@@ -1004,6 +1004,8 @@ const L = {
     bestSetNone: "Najlepsza seria: jeszcze brak",
     rankStart: "start",
     figureAria: "Rysunek: {labels}",
+    figMain: "Główne mięśnie",
+    figHelp: "Mięśnie pomocnicze",
     figBelly: "Żółta kreska = strona brzucha",
     figTowel: "Pomarańczowa linia = ręcznik lub mocna szmatka",
     figTowelSlide: "Pomarańczowy = ręcznik pod piętami, ślizga się po podłodze",

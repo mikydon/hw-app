@@ -6,7 +6,7 @@ const lines = (p, sel) => p.locator(`${sel} polyline`).evaluateAll(a => a.map(e 
 const bend = pts => { const q = pts.split(" ").map(x => x.split(",").map(Number)); if (q.length < 3) return 0; const a = Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]), b = Math.atan2(q[2][1] - q[1][1], q[2][0] - q[1][0]); let d = Math.abs(a - b) * 180 / Math.PI; return d > 180 ? 360 - d : d; };
 await Promise.all([
   (async () => {
-    const h = await start({ init: hooks }); const p = h.page;
+    const h = await start({ init: () => { window.__hwTestHooks = 1; window.__hwNo3d = 1; } }); const p = h.page; // the drawn figures (phones without WebGL)
     for (const [id, leg] of [["k1", 1], ["legraise", 1], ["kIncl", 1]]) {
       await p.evaluate(i => window.__hwHowTo(i), id); await p.waitForSelector(".sheetBox [data-fig-move]"); 
       const seen = new Set(); let worst = 0;

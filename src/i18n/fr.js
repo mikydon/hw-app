@@ -1004,6 +1004,8 @@ const L = {
     bestSetNone: "Meilleure série : aucune pour l'instant",
     rankStart: "départ",
     figureAria: "Dessin : {labels}",
+    figMain: "Muscles principaux",
+    figHelp: "Muscles qui aident",
     figBelly: "Trait jaune = côté du ventre",
     figTowel: "Trait orange = serviette ou tissu solide",
     figTowelSlide: "Orange = serviette sous les talons, glisse sur le sol",

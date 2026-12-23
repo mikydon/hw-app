@@ -1004,6 +1004,8 @@ const L = {
     bestSetNone: "Serie migliore: ancora nessuna",
     rankStart: "inizio",
     figureAria: "Disegno: {labels}",
+    figMain: "Muscoli principali",
+    figHelp: "Muscoli che aiutano",
     figBelly: "Linea gialla = lato della pancia",
     figTowel: "Linea arancione = asciugamano o panno resistente",
     figTowelSlide: "Arancione = asciugamano sotto i talloni, scivola sul pavimento",

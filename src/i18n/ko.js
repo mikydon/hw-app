@@ -1004,6 +1004,8 @@ const L = {
     bestSetNone: "최고 세트: 아직 없음",
     rankStart: "시작",
     figureAria: "그림: {labels}",
+    figMain: "주요 근육",
+    figHelp: "보조 근육",
     figBelly: "노란 선 = 배 쪽",
     figTowel: "주황 선 = 수건이나 튼튼한 천",
     figTowelSlide: "주황 = 발뒤꿈치 아래 수건, 바닥에서 미끄러져요",

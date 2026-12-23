@@ -10,6 +10,9 @@ import { RANK_AT, EX_GROUPS } from "./ranks.js";
 import { LIB, W_RANK, wSetScore, wRankAt, REP_CAP, GROUPS_ORDER, EQUIP_ORDER } from "./exlib.js";
 import { EX_NAMES } from "./exnames.js";
 import { FIGS2, FIG_LAB, FIGS_WARM } from "./figs2.js";
+import { has3d } from "./fig3d.js";
+import { drawFigure, poseCount, labelOf } from "./scene3d.js";
+import { FIGS3 } from "./poses3d.js";
 import * as PLN from "./plans.js";
 import { isDefOwner, DEF_PLANS, DEF_OWNER, DEF_NICK } from "./defplans.js";
 import { drawShareCard, drawBadgeCard } from "./sharecard.js";
@@ -1086,7 +1089,15 @@ function TopFig({ arms }) {
 // The poses are joint targets, so the figure can move between them: hips, hands and feet glide and the elbows and
 // knees are solved for every frame (the limbs keep their length). It moves in the exercise's own tempo (TEMPO: 3 s
 // down, 1 s hold, 1 s up), so it also shows how fast a rep should be. Wrong poses (`bad`) stay still pictures.
-const canMove = id => { const f = FIGS[id]; return !!f && f.length > 1 && !f.some(p => p.bad || p.top); };
+const canMove = id => { const f = FIGS[id]; return !!f && f.length > 1 && !f.some(p => p.bad || (p.top && !is3(id))); };
+// 1.11.0: the figure is a 3D person (fig3d.js, poses3d.js); a phone without WebGL, or one that is too slow for it, keeps
+// the drawn figures. `slow3` = measured while drawing.
+let slow3 = false;
+const is3 = id => !slow3 && !!FIGS3[id] && !(typeof window !== "undefined" && window.__hwNo3d) && has3d();
+const LOOK_D = { skin: "#c9d2e6", wear: "#3d4c74", shoe: "#e8ecf5", sole: "#8b97b5", hair: "#2f3a58", wood: "#6f86b8", wood2: "#4c5f8c", pad: "#5a6c9a", pad2: "#46567f", wall: "#52648f", metal: "#aab6d2", weight: "#b388ff", towel: "#ff9f5a", band: "#ff9f5a" };
+const LOOK_L = { ...LOOK_D, light: true, skin: "#b9c4d8", wear: "#46557f", shoe: "#8f9cb8", sole: "#6d7a98", hair: "#2f3a58", wood: "#9db0d6", wood2: "#7d90b8", pad: "#8a9cc4", pad2: "#a3b2d2", wall: "#c3cee4", metal: "#7f8caa", weight: "#8e5cf0" };
+const look3 = () => ({ ...(LIGHT ? LOOK_L : LOOK_D), hot: LIGHT ? ({ "#bd8400": "#f0b000" }[C.signal] || C.signal) : C.signal });
+const mus3 = id => { const l = LIB[id], m = {}; if (l) { l.s.forEach(x => (m[x] = 0.42)); l.m.forEach(x => (m[x] = 1)); } return m; };
 const mix = (a, b, k) => a + (b - a) * k, mixP = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k)];
 // A limb between two poses (1.11.0, after Michael saw broken legs and arms): it is never bent the wrong way and never
 // changes its length for no reason. Every limb is described by its two angles (upper part; how much the joint is bent)
@@ -1142,14 +1153,41 @@ function mixPose(a, b, k) {
 }
 // the rhythm: [from pose, to pose, seconds]; from = to is a pause
 function moveSteps(id) {
-  const f = FIGS[id], T0 = TEMPO[id];
+  const T0 = TEMPO[id], f = is3(id) ? Array.from({ length: poseCount(id) }, () => ({ flow: FIGS[id][0].flow })) : FIGS[id];
   if (T0 && f.length === 2) { const out = []; let at = id === "legraise" ? 1 : 0; T0.forEach(([dir, sec]) => { if (dir === "hold") out.push([at, at, sec]); else { out.push([at, 1 - at, sec]); at = 1 - at; } }); out.push([at, at, 0.35]); return out; }
   if (f[0].flow) return f.map((_, i) => [i, (i + 1) % f.length, f[0].flow]); // one even movement, no stops (arm circles)
   return f.flatMap((_, i) => [[i, (i + 1) % f.length, f.length > 2 ? 0.9 : 0.7], [(i + 1) % f.length, (i + 1) % f.length, 0.3]]);
 }
 const easeIO = t => t * t * (3 - 2 * t);
 // at = the time in the movement (seconds), for tests and pictures; still = the first pose only
-function MovingFigure({ id, still, at, onPose, style }) {
+function MovingFigure(q) { return is3(q.id) ? <Fig3 {...q} /> : <Fig2 {...q} />; }
+// Which moment of the movement it is after `now` seconds: from pose a to pose b, k of the way
+function moment(steps, now, flow) {
+  const total = steps.reduce((a, x) => a + x[2], 0); let t = now % total, i = 0;
+  while (i < steps.length - 1 && t >= steps[i][2]) { t -= steps[i][2]; i++; }
+  const [a, b, sec] = steps[i]; return [a, b, a === b ? 0 : (flow ? x => x : easeIO)(Math.min(1, t / sec))];
+}
+function Fig3({ id, still, at, pose: only, onPose, style }) {
+  const steps = useMemo(() => (canMove(id) ? moveSteps(id) : null), [id]), ref = useRef(null), cb = useRef(onPose), [, redraw] = useState(0); cb.current = onPose;
+  const run = !!steps && !still && at === undefined && only === undefined && !reducedMotion(), flow = FIGS[id][0].flow, col = C.signal + C.ink + LIGHT;
+  useEffect(() => {
+    const cv = ref.current; if (!cv) return; let raf = 0, t0 = performance.now(), last = 0, seen = true, gap = 30, cost = 0, n = 0, shown = -1; const look = look3(), mus = mus3(id);
+    const size = () => { const d = Math.min(2, window.devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (w && h && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } return w && h; };
+    const draw = now => { if (!size()) return; const [a, b, k] = only !== undefined ? [only, only, 0] : steps && !still ? moment(steps, now, flow) : [0, 0, 0]; const p = labelOf(id, k < 0.5 ? a : b); if (p !== shown) { shown = p; if (cb.current) cb.current(p); } if (!drawFigure(cv, id, a, b, k, look, mus)) redraw(x => x + 1); };
+    const once = () => draw(at || 0); once();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => { if (!run) once(); }) : null; if (ro) ro.observe(cv);
+    if (!run) { const vis = () => { if (!document.hidden) once(); }; document.addEventListener("visibilitychange", vis); return () => { if (ro) ro.disconnect(); document.removeEventListener("visibilitychange", vis); }; }
+    // ~30 pictures a second are enough for a slow movement, fewer on a phone that needs long for one; none off the screen
+    const io = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; }) : null; if (io) io.observe(cv);
+    const loop = ts => { raf = requestAnimationFrame(loop); if (!seen || ts - last < gap) return; last = ts; const c0 = performance.now(); draw(Math.max(0, (ts - t0) / 1000)); cost += performance.now() - c0;
+      if (++n === 20) { const avg = cost / n; n = 0; cost = 0; gap = avg > 26 ? 95 : avg > 13 ? 62 : 30; if (avg > 90 && !window.__hwTestHooks) { slow3 = true; redraw(x => x + 1); } } };
+    raf = requestAnimationFrame(loop);
+    return () => { cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); };
+  }, [run, id, still, at, only, col]);
+  if (!is3(id)) return <Fig2 {...{ id, still, at, onPose, style }} />;
+  return <canvas ref={ref} data-fig-move={only === undefined ? id : undefined} data-fig3={id} data-fig-run={run ? 1 : 0} aria-hidden="true" style={{ width: "100%", aspectRatio: "6 / 5", display: "block", ...style }} />;
+}
+function Fig2({ id, still, at, onPose, style }) {
   const f = FIGS[id], steps = useMemo(() => (canMove(id) ? moveSteps(id) : null), [id]);
   const ref = useRef(null), [now, setNow] = useState(at || 0), run = !!steps && !still && at === undefined && !reducedMotion();
   useEffect(() => {
@@ -1163,9 +1201,7 @@ function MovingFigure({ id, still, at, onPose, style }) {
   }, [run, id]);
   let p = f && f[0], pose = 0;
   if (steps && !still) {
-    const total = steps.reduce((a, x) => a + x[2], 0); let t = now % total, i = 0;
-    while (i < steps.length - 1 && t >= steps[i][2]) { t -= steps[i][2]; i++; }
-    const [a, b, sec] = steps[i], k = a === b ? 0 : (f[0].flow ? x => x : easeIO)(Math.min(1, t / sec));
+    const [a, b, k] = moment(steps, now, f[0].flow);
     p = mixPose(f[a], f[b], k); pose = k < 0.5 ? a : b;
   }
   useEffect(() => { if (onPose) onPose(pose); }, [pose]);
@@ -1190,8 +1226,9 @@ function ExFigure({ id }) {
     <div data-fig={stills ? "stills" : "move"}>
       {stills ? <FigStills id={id} /> : (
         <div style={{ margin: "4px 0 10px", background: C.ink, border: `1.5px solid ${C.line}`, borderRadius: 16, padding: "10px 10px 12px", textAlign: "center" }} role="img" aria-label={T("figureAria", { labels: f.map(p => p.label).join(", ") })}>
-          <div style={{ width: "76%", margin: "0 auto" }}><MovingFigure id={id} onPose={setPose} /></div>
-          <div style={{ fontSize: 13, fontWeight: 700, color: C.chalk, marginTop: 6, lineHeight: 1.3, minHeight: 34, display: "flex", alignItems: "center", justifyContent: "center" }}>{f[pose].label}</div>
+          <div style={{ width: is3(id) ? "100%" : "76%", margin: "0 auto" }}><MovingFigure id={id} onPose={setPose} style={is3(id) ? { aspectRatio: "3 / 2" } : undefined} /></div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: C.chalk, marginTop: 6, lineHeight: 1.3, minHeight: 34, display: "flex", alignItems: "center", justifyContent: "center" }}>{figLabel(id, pose)}</div>
+          {is3(id) && <FigLegend id={id} />}
         </div>
       )}
       <div style={{ display: "flex", justifyContent: "center", margin: "0 0 14px" }}>
@@ -1208,7 +1245,7 @@ function FigStills({ id }) {
       <div style={poses.length === 4 ? { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 } : { display: "flex", gap: 8, justifyContent: "center" }}>
       {poses.map((p, i) => (
         <div key={i} style={{ flex: poses.length > 1 ? 1 : "0 1 62%", background: C.ink, border: `1.5px solid ${p.bad ? "#ff8a80" : C.line}`, borderRadius: 14, padding: "6px 4px 8px", textAlign: "center" }}>
-          <svg viewBox="0 0 120 100" style={{ width: "100%", height: "auto", display: "block" }}>
+          {is3(id) ? <Fig3 id={id} pose={poses.length === poseCount(id) ? i : FIGS3[id].lab.indexOf(i)} /> : <svg viewBox="0 0 120 100" style={{ width: "100%", height: "auto", display: "block" }}>
             {p.top ? <TopFig arms={p.top} /> : (
               <>
                 {!p.topv && <line x1="0" y1={GROUND + 3} x2="120" y2={GROUND + 3} stroke={C.line} strokeWidth="2" />}
@@ -1216,19 +1253,27 @@ function FigStills({ id }) {
                 <Stick p={p} />
               </>
             )}
-          </svg>
-          <div style={{ fontSize: 13, fontWeight: 600, color: p.bad ? "#ff8a80" : C.dim, marginTop: 4, lineHeight: 1.3 }}>{poses.length > 1 ? `${i + 1}. ` : ""}{p.label}</div>
+          </svg>}
+          <div style={{ fontSize: 13, fontWeight: 600, color: p.bad ? "#ff8a80" : C.dim, marginTop: 4, lineHeight: 1.3 }}>{poses.length > 1 ? `${i + 1}. ` : ""}{figLabel(id, i)}</div>
         </div>
       ))}
       </div>
-      <div style={{ fontSize: 11, color: C.dim, textAlign: "center", marginTop: 6, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", columnGap: 14, rowGap: 4 }}>
+      {is3(id) ? <FigLegend id={id} /> : <div style={{ fontSize: 11, color: C.dim, textAlign: "center", marginTop: 6, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", columnGap: 14, rowGap: 4 }}>
         {poses.some(p => !p.top && !p.topv) && <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span aria-hidden="true" style={{ width: 16, height: 3, borderRadius: 2, background: C.signal, display: "inline-block" }} />{T("figBelly")}</span>}
         {["towel", "towelFloor"].filter(k => poses.some(p => (p.props || []).some(pr => pr.t === k))).map(k => (
           <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span aria-hidden="true" style={{ width: 16, height: 3, borderRadius: 2, background: TOWEL, display: "inline-block" }} />{T(k === "towel" ? "figTowel" : "figTowelSlide")}</span>
         ))}
-      </div>
+      </div>}
     </div>
   );
+}
+const figLabel = (id, i) => { const p = FIGS[id][i] || FIGS[id][0]; return is3(id) ? p.label3 || p.label : p.label; };
+// what the colours on the 3D person mean: full = the muscles the exercise is for, pale = the ones that help
+function FigLegend({ id }) {
+  const l = LIB[id]; if (!l || !l.m.length) return null; const dot = o => <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: 99, background: C.signal, opacity: o, display: "inline-block" }} />;
+  return <div data-fig-legend style={{ fontSize: 11, color: C.dim, marginTop: 6, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", columnGap: 14, rowGap: 4 }}>
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>{dot(1)}{T("figMain")}</span>{l.s.length > 0 && <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>{dot(0.45)}{T("figHelp")}</span>}
+  </div>;
 }
 
 // ─── RANKS ──────────────────────────────────────────────────────────────────
@@ -1446,7 +1491,7 @@ function applyLang(code) {
   Object.keys(FIGS).forEach(id => {
     // 1.11.0: the library's figures share a few words (up, down, start, end, hold …)
     const k = FIG_LAB.dnup.includes(id) ? ["dn", "up"] : FIG_LAB.updn.includes(id) ? ["up", "dn"] : FIG_LAB.step.includes(id) ? ["st", "st"] : id === "bw_burpee" ? ["up", "dn", "pl", "dn"] : FIGS[id].length === 1 ? ["h"] : ["s", "e"];
-    FIGS[id].forEach((p, i) => { p.label = FIGS2[id] ? (G2[k[i]] || "") + view(p) : (L.fig[id] || [])[i] || ""; });
+    FIGS[id].forEach((p, i) => { p.label = FIGS2[id] ? (G2[k[i]] || "") + view(p) : (L.fig[id] || [])[i] || ""; if (FIGS2[id]) p.label3 = G2[k[i]] || ""; });
   });
   RANKS.forEach((r, i) => { r.name = L.ranks[i]; });
 }
@@ -10395,7 +10440,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
           <div data-work-name style={{ fontFamily: DISPLAY, fontSize: fitFont(ex.name, String(ex.name).length > 26 ? 32 : 38, 11), fontWeight: 900, lineHeight: 0.98, color: C.chalk, hyphens: "auto", overflowWrap: "break-word" }}>{ex.name}</div>
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}><RankBadge id={item.id} best={best} />{FIGS[item.id] && <MuscleIcons id={item.id} size={22} />}</div>
         </div>
-        <button type="button" data-work-fig onClick={() => { sfxTap(); setHow(true); }} aria-label={`${T("howTo")}: ${ex.name}`} style={{ ...btnBase, ...figBox(), position: "relative", width: 128, minHeight: 108, padding: "16px 6px 6px", borderRadius: 18, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: C.chalk }}>
+        <button type="button" data-work-fig onClick={() => { sfxTap(); setHow(true); }} aria-label={`${T("howTo")}: ${ex.name}`} style={{ ...btnBase, ...figBox(), position: "relative", width: 138, minHeight: 116, padding: "8px 4px 6px", borderRadius: 18, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: C.chalk }}>
           {FIGS[item.id] ? <MovingFigure key={tempoOn ? "t" : "f"} id={item.id} /> : <MuscleIcons id={item.id} size={(LIB[item.id] && LIB[item.id].m.length > 1) ? 44 : 64} gap={2} />}
           <span aria-hidden="true" style={{ position: "absolute", bottom: 5, ...(LEFT_I.has(item.id) ? { left: 6 } : { right: 6 }), color: C.sky, display: "flex", background: C.panel, borderRadius: 99 }}><Ico n="info" size={16} sw={2.1} /></span>
         </button>
@@ -10684,7 +10729,7 @@ function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm }) {
         </Ring>
       </div>
       <div style={{ marginTop: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 14 }}>
-      {FIGS[nextItem.id] && <button type="button" data-rest-fig onClick={() => { sfxTap(); if (openHowToGlobal) openHowToGlobal(nextItem.id); }} aria-label={`${T("howTo")}: ${ex.name}`} style={{ ...btnBase, ...figBox(), width: 92, padding: "6px 4px 4px", borderRadius: 14, flexShrink: 0 }}><MovingFigure id={nextItem.id} /></button>}
+      {FIGS[nextItem.id] && <button type="button" data-rest-fig onClick={() => { sfxTap(); if (openHowToGlobal) openHowToGlobal(nextItem.id); }} aria-label={`${T("howTo")}: ${ex.name}`} style={{ ...btnBase, ...figBox(), width: 104, padding: "5px 3px 4px", borderRadius: 14, flexShrink: 0 }}><MovingFigure id={nextItem.id} /></button>}
       <div style={{ minWidth: 0, textAlign: FIGS[nextItem.id] ? "left" : "center" }}>
       <div style={{ fontSize: 13, color: C.dim }}>{T("next")}</div>
       <div data-rest-next style={{ fontFamily: DISPLAY, fontSize: fitFont(ex.name, FIGS[nextItem.id] ? 30 : 36, FIGS[nextItem.id] ? 12 : 10), fontWeight: 800, color: C.chalk, lineHeight: 1.05 }}>{ex.name}<NameQ id={nextItem.id} style={{ width: 17, height: 17, fontSize: 11, verticalAlign: "0.25em" }} /></div>

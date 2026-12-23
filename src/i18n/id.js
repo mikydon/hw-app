@@ -1004,6 +1004,8 @@ const L = {
     bestSetNone: "Set terbaik: belum ada",
     rankStart: "mulai",
     figureAria: "Gambar: {labels}",
+    figMain: "Otot utama",
+    figHelp: "Otot pembantu",
     figBelly: "Garis kuning = sisi perut",
     figTowel: "Garis oranye = handuk atau kain yang kuat",
     figTowelSlide: "Oranye = handuk di bawah tumit, meluncur di lantai",

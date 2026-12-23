@@ -1004,6 +1004,8 @@ const L = {
     bestSetNone: "Bester Satz: noch keiner",
     rankStart: "Start",
     figureAria: "Zeichnung: {labels}",
+    figMain: "Hauptmuskeln",
+    figHelp: "Helfende Muskeln",
     figBelly: "Gelbe Linie = Bauchseite",
     figTowel: "Orange Linie = Handtuch oder fester Stoff",
     figTowelSlide: "Orange = Handtuch unter den Fersen, gleitet über den Boden",

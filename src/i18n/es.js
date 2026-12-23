@@ -1004,6 +1004,8 @@ const L = {
     bestSetNone: "Mejor serie: aún ninguna",
     rankStart: "inicio",
     figureAria: "Dibujo: {labels}",
+    figMain: "Músculos principales",
+    figHelp: "Músculos que ayudan",
     figBelly: "Línea amarilla = lado del abdomen",
     figTowel: "Línea naranja = toalla o un trapo resistente",
     figTowelSlide: "Naranja = toalla bajo los talones, se desliza por el suelo",

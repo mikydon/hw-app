@@ -1,0 +1,41 @@
+// 1.11.0 (Michael, Dec 23: "make all the 3D people right away"): the 3D exercise figures. Every movement is measured in
+// small steps (hands and feet reach what they hold, nothing goes under the floor, no joint jumps or spins), then the app
+// itself: they are drawn, they move, they follow the theme, and a phone without WebGL gets the drawn figures.
+import { build } from "esbuild"; import { start, T, shot } from "./harness.mjs"; import { tmpdir } from "os"; import { join } from "path"; import { pathToFileURL, fileURLToPath } from "url";
+const src = fileURLToPath(new URL("../src/", import.meta.url)), out = join(tmpdir(), `hw3d_${process.pid}.mjs`);
+await build({ stdin: { contents: 'export * from "./fig3d.js"; export * from "./scene3d.js"; export { FIGS3 } from "./poses3d.js"; export { FIGS2, FIGS_WARM } from "./figs2.js";', resolveDir: src }, bundle: true, format: "esm", outfile: out, logLevel: "error" });
+const { solve, poseAt3, poseCount, FIGS3, FIGS2, FIGS_WARM } = await import(pathToFileURL(out)), D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), all = {};
+T.eq([...Object.keys(FIGS2), ...Object.keys(FIGS_WARM)].filter(id => !FIGS3[id]), [], "every figure of the library and the warm-up has a 3D person");
+for (const id in FIGS3) {
+  const n = poseCount(id), bad = {}, hit = (k, v) => { if (!(bad[k] >= v)) bad[k] = +v.toFixed(3); }; let prev = null;
+  for (let i = 0; i < n; i++) for (let q = 0; q < (n > 1 ? 40 : 1); q++) {
+    const p = poseAt3(id, i, (i + 1) % n, q / 40), s = solve(p);
+    if (s.M.some(m => [...m.R, ...m.t].some(x => !Number.isFinite(x)))) hit("NaN", 1);
+    for (const h of [0, 1]) {
+      if (p.arms[h].to && D(s.wr[h], p.arms[h].to) > 0.03 && id !== "w4") hit("hand does not reach", D(s.wr[h], p.arms[h].to)); if (p.legs[h].to && D(s.an[h], p.legs[h].to) > 0.03) hit("foot does not reach", D(s.an[h], p.legs[h].to));
+      for (const [nm, pt, m] of [["palm", s.pal[h], -0.01], ["toes", s.tip[h], -0.022], ["knee", s.kn[h], -0.005], ["elbow", s.el[h], 0], ["ankle", s.an[h], 0.02]]) if (pt[1] < m) hit(nm + " under the floor", m - pt[1]);
+    }
+    if (s.hip[1] < 0.1) hit("hips under the floor", 0.1 - s.hip[1]); if (s.head[1] < 0.07) hit("head under the floor", 0.07 - s.head[1]);
+    if (prev) { for (const g of ["el", "wr", "kn", "an"]) for (const h of [0, 1]) if (D(prev[g][h], s[g][h]) > 0.16) hit(g + " jumps", D(prev[g][h], s[g][h])); s.M.forEach((m, b) => { let t = 0; for (let x = 0; x < 9; x++) t += prev.M[b].R[x] * m.R[x]; const an = Math.acos(Math.max(-1, Math.min(1, (t - 1) / 2))) * 57.3; if (an > 32) hit("bone " + b + " spins", an); }); }
+    prev = s;
+  }
+  if (Object.keys(bad).length) all[id] = bad;
+}
+T.ok(Object.keys(FIGS3).length > 90, `${Object.keys(FIGS3).length} figures measured`); T.eq(all, {}, "all of them move like a real body");
+const ink = (p, sel) => p.locator(sel).first().evaluate(c => { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0, y = 0, h = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] > 200) { n++; if (d[i] > 190 && d[i + 2] < 110) y++; } h = (h * 31 + d[i] + d[i + 3]) | 0; } return { part: n / (d.length / 4), y, h }; });
+await Promise.all([["black", "sk"], ["light", "en"]].map(async ([theme, lang]) => {
+  const h = await start({ lang, init: () => { window.__hwTestHooks = 1; }, seed: { settings: { theme } } }), p = h.page;
+  for (const id of ["k1", "fw_goblet_squat", "ytw"]) {
+    await p.evaluate(i => window.__hwHowTo(i), id); await p.waitForSelector(`.sheetBox canvas[data-fig3="${id}"]`); await p.waitForTimeout(350);
+    const a = await ink(p, ".sheetBox canvas"), seen = new Set([a.h]); for (let i = 0; i < 6; i++) { await p.waitForTimeout(180); seen.add((await ink(p, ".sheetBox canvas")).h); }
+    T.ok(a.part > 0.04 && a.part < 0.7, `${theme} ${id}: the person is drawn (${Math.round(a.part * 100)} % of the picture)`); T.ok(a.y > 40, `${theme} ${id}: the working muscles are coloured`); T.ok(seen.size > 3, `${theme} ${id}: it moves`);
+    T.eq(await p.locator("[data-fig-legend]").count(), 1, `${id}: what the colours mean`);
+    if (id === "k1") { await shot(p, "fig3d_" + theme); await p.click("[data-fig-toggle]"); await p.waitForTimeout(250); T.eq(await p.locator('[data-fig="stills"] canvas').count(), 2, "both positions next to each other"); T.ok((await ink(p, '[data-fig="stills"] canvas')).part > 0.04, "and both are drawn"); }
+    await p.evaluate(() => window.__hwHowTo(null)); await p.waitForTimeout(380);
+  }
+  T.eq(h.errors, [], theme + ": no page errors"); await h.close();
+}).concat((async () => {
+  const h = await start({ init: () => { window.__hwTestHooks = 1; const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : g.call(this, k, ...a); }; } }), p = h.page;
+  await p.evaluate(() => window.__hwHowTo("n1")); await p.waitForSelector(".sheetBox svg[data-fig-move]"); T.ok(true, "without WebGL the drawn figure moves instead"); T.eq(h.errors, [], "no WebGL: no page errors"); await h.close();
+})()));
+T.done();
