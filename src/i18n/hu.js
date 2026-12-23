@@ -899,6 +899,7 @@ const L = {
     diff_hard: "nehezebb",
 
     howTo: "Így csináld",
+    achFar: "Még el sem kezdett",
     mwT: "Sorozat izmonként",
     mwI1: "Hány sorozatot kapott az egyes izmok az elmúlt 7 napban. A gyakorlat fő izma 1, a segítő izom ½ sorozatot kap. Izomnövekedéshez a sporttudósok (ACSM, 2026) heti kb. {n} sorozatot ajánlanak. A kevesebb is segít: a rendszeresség a legfontosabb.",
     pcAll: "Minden gyakorlat ({n})",

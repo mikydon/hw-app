@@ -1276,6 +1276,7 @@ const en = {
     diff_hard: "harder",
 
     howTo: "How to",
+    achFar: "Not started yet",
     mwT: "Sets per muscle",
     mwI1: "How many sets each muscle got in the last 7 days. The muscle an exercise mainly trains gets 1 set, a helping one ½. For muscle growth, sports scientists (ACSM, 2026) recommend about {n} sets a week. Fewer still helps: what matters most is to keep training.",
     pcAll: "All exercises ({n})",
@@ -2007,6 +2008,7 @@ const en = {
     ["Food in one tap", "Every meal had to be typed again, even the same breakfast every day.", "The food you log often is above the button: one tap logs it again. What you eat around this time of day comes first, and typing narrows the list."],
     ["Sets per muscle", "The app counted sets per muscle only for plans you make, not for what you really trained.", "History → Progress shows how many sets each muscle got in the last 7 days, next to the 10 a week recommended for growth."],
     ["Progress", "A chart that started at 0, so it looked flat, and names to swipe sideways.", "The line uses the whole height, and every exercise is a row with its own small line and change since the start. Tap one to see it big."],
+    ["Badges and ranks", "Half of a card was painted in the next level's colour, small dots showed the levels, and all badges were one very long list.", "A quiet card with a level track: a piece for every level in its colour, and the next one fills up. Badges you haven't started are small tiles at the bottom."],
   ],
   news1_10_2: [
     "Faster: screens open faster, most of all on older phones (Profile and Shop open about twice as fast).",

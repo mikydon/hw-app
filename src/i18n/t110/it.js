@@ -265,6 +265,7 @@ export default {
     ["Cibo con un tocco", "Ogni pasto andava riscritto, anche la stessa colazione di ogni giorno.", "Quello che registri spesso è sopra il pulsante: un tocco ed è registrato di nuovo. Prima viene ciò che mangi a quest'ora e scrivendo l'elenco si restringe."],
     ["Serie per muscolo", "L'app contava le serie per muscolo solo nei tuoi piani, non in quello che alleni davvero.", "Cronologia → Progressi mostra quante serie ha ricevuto ogni muscolo negli ultimi 7 giorni, accanto alle 10 a settimana consigliate per crescere."],
     ["Progressi", "Il grafico partiva da 0 e sembrava piatto, e i nomi andavano fatti scorrere.", "La linea usa tutta l'altezza e ogni esercizio ha una riga con una piccola linea e il cambiamento dall'inizio. Toccane uno per vederlo in grande."],
+    ["Distintivi e ranghi", "Metà della scheda era del colore del livello successivo, piccoli punti mostravano i livelli e tutti i distintivi erano un elenco lunghissimo.", "Una scheda pulita con una barra dei livelli: un pezzo per ogni livello nel suo colore, e il prossimo si riempie. I distintivi non iniziati sono piccoli riquadri in basso."],
   ],
   news1_10_2: [
     "Più veloce: le schermate si aprono più in fretta, soprattutto sui telefoni meno recenti (Profilo e Negozio si aprono circa due volte più velocemente).",

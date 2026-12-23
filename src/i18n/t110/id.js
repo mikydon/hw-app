@@ -265,6 +265,7 @@ export default {
     ["Makanan sekali ketuk", "Setiap makanan harus diketik ulang, bahkan sarapan yang sama setiap hari.", "Makanan yang sering kamu catat ada di atas tombol: sekali ketuk, tercatat lagi. Yang biasa kamu makan pada jam ini muncul lebih dulu, dan mengetik mempersempit daftarnya."],
     ["Set per otot", "Set per otot hanya dihitung untuk rencana buatanmu, bukan dari latihan yang benar-benar kamu lakukan.", "Riwayat → Kemajuan menunjukkan berapa set yang didapat setiap otot dalam 7 hari terakhir, di samping 10 per minggu yang disarankan untuk tumbuh."],
     ["Kemajuan", "Grafiknya mulai dari 0 sehingga terlihat datar, dan nama latihan harus digeser ke samping.", "Garisnya memakai seluruh tinggi, dan setiap latihan punya baris dengan garis kecil dan perubahan sejak awal. Ketuk satu untuk melihatnya besar."],
+    ["Lencana dan rank", "Separuh kartu diwarnai dengan warna level berikutnya, titik-titik kecil menunjukkan level, dan semua lencana menjadi satu daftar yang sangat panjang.", "Kartu yang tenang dengan bilah level: satu bagian untuk tiap level dengan warnanya, dan bagian berikutnya terisi perlahan. Lencana yang belum dimulai menjadi ubin kecil di bawah."],
   ],
   news1_10_2: [
     "Lebih cepat: layar terbuka lebih cepat, paling terasa di ponsel lama (Profil dan Toko terbuka sekitar dua kali lebih cepat).",

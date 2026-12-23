@@ -265,6 +265,7 @@ export default {
     ["Essen mit einem Tipp", "Jede Mahlzeit musste neu eingetippt werden, auch das gleiche Frühstück jeden Tag.", "Was du oft einträgst, steht über der Taste: ein Tipp und es ist wieder eingetragen. Zuerst kommt, was du um diese Uhrzeit isst; Tippen grenzt die Liste ein."],
     ["Sätze pro Muskel", "Sätze pro Muskel zählte die App nur bei eigenen Plänen, nicht bei dem, was du wirklich trainierst.", "Verlauf → Fortschritt zeigt, wie viele Sätze jeder Muskel in den letzten 7 Tagen bekommen hat, neben den 10 pro Woche, die für Wachstum empfohlen werden."],
     ["Fortschritt", "Das Diagramm begann bei 0 und sah deshalb flach aus, die Namen musste man seitlich wischen.", "Die Linie nutzt die ganze Höhe, und jede Übung hat eine Zeile mit kleiner Linie und Veränderung seit Beginn. Tippe eine an, um sie groß zu sehen."],
+    ["Abzeichen und Ränge", "Die halbe Karte war in der Farbe der nächsten Stufe, kleine Punkte zeigten die Stufen, und alle Abzeichen waren eine sehr lange Liste.", "Eine ruhige Karte mit Stufenleiste: ein Stück pro Stufe in ihrer Farbe, das nächste füllt sich. Noch nicht begonnene Abzeichen sind kleine Kacheln unten."],
   ],
   news1_10_2: [
     "Schneller: Bildschirme öffnen schneller, vor allem auf älteren Handys (Profil und Shop öffnen etwa doppelt so schnell).",

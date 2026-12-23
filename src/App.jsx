@@ -6355,23 +6355,24 @@ function SlotTile({ sl, m, i, onTap, own, cols = 2 }) {
 function rankRow(cur, next, p, k = 0, single = false) {
   const c = cur >= 0 ? RANKS[cur].color : C.dim, n = next !== null ? RANKS[next].color : c;
   const bg = card.background || C.panel;
-  const tint = next === null
-    ? `linear-gradient(90deg, ${c}40, ${c}22)`
-    : `linear-gradient(90deg, ${n}4a 0%, ${n}38 calc(var(--fill) - 6%), ${cur >= 0 ? c + "1c" : "transparent"} calc(var(--fill) + 6%), ${cur >= 0 ? c + "14" : "transparent"} 100%)`;
+  // 1.11.0: a quiet card with a glow of the level you have; how far you are is on the level track under it (before, half
+  // of the card was painted in the next level's colour and the mixed colours looked muddy)
+  const tint = cur < 0 ? "linear-gradient(transparent, transparent)" : next === null ? `linear-gradient(90deg, ${c}40, ${c}1c)` : `radial-gradient(130% 170% at 0% 0%, ${c}2e 0%, ${c}0d 46%, transparent 72%)`;
   // 1.8.2 (Michael): a badge without levels sweeps only its own colour, not the colours of levels it never had
   const sweep = single ? (cur >= 0 ? `linear-gradient(105deg, transparent 32%, ${c}aa 50%, transparent 68%)` : null) : cur >= 1 ? `linear-gradient(105deg, transparent 32%, ${RANKS.slice(0, cur + 1).map((r, i) => `${r.color}${i === cur ? "aa" : "77"} ${Math.round(38 + (24 * i) / Math.max(1, cur))}%`).join(", ")}, transparent 68%)` : null;
   return {
     cls: "rkRow" + (sweep ? " rkSweep" : ""),
-    style: { ...card, ...tileR(), background: `${tint}, ${bg}`, border: `1.5px solid ${cur >= 0 ? c + (next === null ? "dd" : "99") : C.line}`, "--fill": `${Math.round(p * 100)}%`, ...(sweep ? { "--sweep": sweep, "--sd": `${(k * 0.9) % 7}s` } : {}), ...(next === null && cur >= 0 ? { boxShadow: `0 0 16px ${c}33` } : {}) },
+    style: { ...card, ...tileR(), background: `${tint}, ${bg}`, border: `1px solid ${cur >= 0 ? c + (next === null ? "cc" : "5c") : C.line}`, "--fill": `${Math.round(p * 100)}%`, ...(sweep ? { "--sweep": sweep, "--sd": `${(k * 0.9) % 7}s` } : {}), ...(next === null && cur >= 0 ? { boxShadow: `0 0 16px ${c}33` } : {}) },
   };
 }
-// The levels of a badge or an exercise as small dots in their rank colours (filled = reached, ring = the next one).
-function RankPips({ ranks, reached }) {
+// The levels of a badge or an exercise as one track (1.11.0; before: dots plus a painted card): a piece for every level in
+// its rank colour, the next one fills up as you get closer.
+function RankPips({ ranks, reached, part = 0 }) {
   return (
-    <div aria-hidden="true" data-pips={reached} style={{ display: "flex", gap: 5, marginTop: 9, flexWrap: "wrap" }}>
+    <div aria-hidden="true" data-pips={reached} style={{ display: "flex", gap: 3, marginTop: 11 }}>
       {ranks.map((ri, k) => {
-        const col = RANKS[ri].color, on = k < reached, nx = k === reached;
-        return <span key={k} style={{ width: 9, height: 9, borderRadius: 99, boxSizing: "border-box", background: on ? col : "transparent", border: `1.5px solid ${on ? col : nx ? col + "aa" : C.chalk + "26"}`, boxShadow: on && k === reached - 1 ? `0 0 7px ${col}` : "none" }} />;
+        const col = RANKS[ri].color, on = k < reached, nx = k === reached, w = on ? 100 : nx ? Math.round(part * 100) : 0;
+        return <span key={k} style={{ flex: 1, maxWidth: 74, height: 6, borderRadius: 99, overflow: "hidden", background: nx ? `${col}38` : `${C.chalk}14` }}>{w > 0 && <span className="rkSeg" data-keep-color="" style={{ display: "block", height: "100%", width: `${w}%`, borderRadius: 99, background: col, animationDelay: `${Math.min(k, 9) * 55}ms` }} />}</span>;
       })}
     </div>
   );
@@ -6394,6 +6395,8 @@ function BadgesList({ m, focus, claim }) {
   const hid = a => !!(claim && claim.hid.has("ach:" + a.k)); // 1.7.4: still face down (first in the list)
   const list = [...ach].sort((a, b) => hid(b) - hid(a) || (a.next === null) - (b.next === null) || inTier(b) - inTier(a));
   const won = ach.filter(a => a.step && !hid(a)).length;
+  // 1.11.0: badges you haven't started yet are small tiles, two in a row, under the ones you have or are close to
+  const idle = a => !hid(a) && !a.step && !(a.v > 0), far = list.filter(idle);
   const [open, setOpen] = useState(null);
   const openA = open && ach.find(a => a.k === open);
   return (
@@ -6401,7 +6404,7 @@ function BadgesList({ m, focus, claim }) {
       {openA && <BadgeSheet a={openA} share={!!m.own} onClose={() => setOpen(null)} />}
       <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.5, margin: "0 2px 10px" }}>{T("achCount", { n: won, max: all.length })} · {T("achTiers", { n: ach.reduce((x, a) => x + (hid(a) ? 0 : a.step), 0), max: all.reduce((x, a) => x + a.at.length, 0) })}</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        {list.map((a, k) => {
+        {list.filter(a => !idle(a)).map((a, k) => {
           if (hid(a)) return <ClaimRow key={a.k} it={claim.items.get("ach:" + a.k)} onOpen={claim.open} />;
           const r = a.tier ? RANKS[a.tier - 1] : null, nr = a.next === null ? null : RANKS[a.nextRank];
           const rr = rankRow(a.tier - 1, a.next === null ? null : a.nextRank, inTier(a), k, a.single);
@@ -6428,11 +6431,22 @@ function BadgesList({ m, focus, claim }) {
                 )}
                 {a.single && a.step > 0 && <div style={{ fontFamily: DISPLAY, fontSize: 20, fontWeight: 900, color: r.color, flexShrink: 0 }}>✓</div>}
               </div>
-              {!a.single && <RankPips ranks={a.at.map((_, i) => (a.rk ? a.rk[i] : i))} reached={a.step} />}
+              {!a.single && <RankPips ranks={a.at.map((_, i) => (a.rk ? a.rk[i] : i))} reached={a.step} part={inTier(a)} />}
               {/* 1.8.2 (Michael): the "Next: …" line moved into the badge's own sheet (tap the row) */}
             </button>
           );
         })}
+        {far.length > 0 && <div data-ach-far={far.length} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700, color: C.dim, margin: "10px 2px 0" }}><Ico n="lock" size={14} sw={2.3} />{T("achFar")}</div>}
+        {far.length > 0 && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 148px), 1fr))", gap: 8 }}>
+          {far.map(a => <button type="button" key={a.k} data-ach-row={a.k} data-ach={a.k} data-tier={a.tier} data-single={a.single ? 1 : undefined} data-pct={0} className={focus && focus.k === a.k ? "achFlash" : undefined} onClick={() => { sfxTap(); setOpen(a.k); }}
+            style={{ ...btnBase, ...card, ...tileR(), fontWeight: 400, textAlign: "left", color: C.chalk, padding: "11px 11px", display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+            <BadgeIco n={a.icon} col={null} size={34} well />
+            <span style={{ minWidth: 0 }}>
+              <span style={{ display: "block", fontSize: 13, fontWeight: 800, lineHeight: 1.2, overflowWrap: "anywhere", hyphens: "auto" }}>{a.name}</span>
+              <span style={{ display: "block", fontSize: 12, fontWeight: 700, marginTop: 3, color: a.single ? RANKS[a.rk[0]].color : C.dim }}>{a.single ? rarityName(a) : a.next !== null ? `0 / ${val(a, a.next)}` : ""}{m.own && CARD_HIDE.includes(a.k) && <span data-only-you style={{ color: C.dim }}> · {T("pfOnlyYou")}</span>}</span>
+            </span>
+          </button>)}
+        </div>}
         {secretLeft > 0 && (
           <div data-secret-left={secretLeft} style={{ ...card, ...tileR(), padding: "12px", display: "flex", alignItems: "center", gap: 10, borderStyle: "dashed", background: "transparent" }}>
             <IcoBox n="help" color={C.dim} size={34} />
@@ -6582,7 +6596,7 @@ function RanksList({ m, onPick, focus, claim }) {
                     : <div style={{ fontSize: 11, color: C.dim, marginTop: 3, whiteSpace: "nowrap" }}>{T("achLeft", { n: rankGap(id, b, next) })}</div>)}
                 </div>
               </div>
-              <RankPips ranks={RANKS.map((_, i) => i)} reached={ri + 1} />
+              <RankPips ranks={RANKS.map((_, i) => i)} reached={ri + 1} part={inR} />
             </button>
           );
         })}
@@ -15035,11 +15049,11 @@ function AppMain() {
         @keyframes revHue{to{filter:hue-rotate(360deg)}}
         @keyframes revShake{0%,100%{transform:translate(0,0)}15%{transform:translate(-7px,3px)}30%{transform:translate(6px,-4px)}45%{transform:translate(-5px,-2px)}60%{transform:translate(4px,3px)}80%{transform:translate(-2px,1px)}}
         @property --fill{syntax:"<percentage>";inherits:false;initial-value:0%}
-        .rkRow{position:relative;overflow:hidden;animation:rkFill .9s ${MO.ease} both}
-        @keyframes rkFill{from{--fill:0%}}
+        .rkRow{position:relative;overflow:hidden}
+        .rkSeg{animation:rkSeg .5s ${MO.ease} both;transform-origin:0 50%}@keyframes rkSeg{from{transform:scaleX(0)}}
         .rkSweep::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:var(--sweep);mix-blend-mode:screen;opacity:.9;transform:translateX(-130%);animation:rkSweep 7s ease-in-out infinite;animation-delay:var(--sd,0s)}
         @keyframes rkSweep{0%,72%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
-        @media (prefers-reduced-motion: reduce){.rkRow,.rkSweep::after{animation:none}}
+        @media (prefers-reduced-motion: reduce){.rkSeg,.rkSweep::after{animation:none}}
         .foil{position:relative;overflow:hidden}.foil::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.16) 46%,rgba(255,255,255,.32) 50%,rgba(255,255,255,.16) 54%,transparent 62%);transform:translateX(-120%);animation:foil 3.4s ease-in-out infinite}
         @keyframes foil{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}.revFace.foil{position:absolute}
         .chShake{animation:chShake .75s cubic-bezier(.36,.07,.19,.97) both}@keyframes chShake{10%,90%{transform:translateX(-2px) rotate(-2deg)}20%,80%{transform:translateX(4px) rotate(3deg)}30%,50%,70%{transform:translateX(-7px) rotate(-5deg) scale(1.04)}40%,60%{transform:translateX(7px) rotate(5deg) scale(1.06)}}

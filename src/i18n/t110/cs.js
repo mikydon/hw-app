@@ -265,6 +265,7 @@ export default {
     ["Jídlo jedním ťuknutím", "Každé jídlo bylo nutné vypsat znovu, i stejnou snídani každý den.", "Jídla, která zapisuješ často, jsou nad tlačítkem: ťukneš a je to zapsané znovu. První jsou ta, co jíš kolem této hodiny, a psaním seznam zúžíš."],
     ["Série na sval", "Série na sval se počítaly jen u vlastních plánů, ne z toho, co opravdu odcvičíš.", "Historie → Pokrok ukáže, kolik sérií dostal každý sval za posledních 7 dní, vedle 10 týdně, které se doporučují pro růst."],
     ["Pokrok", "Graf začínal od 0, takže vypadal ploše, a názvy cviků bylo třeba táhnout do strany.", "Čára využívá celou výšku a každý cvik má svůj řádek s malou čárou a změnou od začátku. Ťukni na něj a uvidíš ho ve velkém."],
+    ["Odznaky a ranky", "Polovina karty byla obarvená barvou další úrovně, úrovně byly malé tečky a všechny odznaky jeden velmi dlouhý seznam.", "Klidná karta s proužkem úrovní: každá úroveň má svůj dílek ve své barvě a další se postupně plní. Nezačaté odznaky jsou malé dlaždice dole."],
   ],
   news1_10_2: [
     "Rychlejší: obrazovky se otevírají rychleji, nejvíc na starších mobilech (Profil a Obchod se otevřou asi dvakrát rychleji).",

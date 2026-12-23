@@ -265,6 +265,7 @@ export default {
     ["Repas en un appui", "Il fallait retaper chaque repas, même le petit-déjeuner de tous les jours.", "Ce que tu notes souvent est au-dessus du bouton : un appui et c'est noté. Ce que tu manges à cette heure vient en premier, et taper un nom réduit la liste."],
     ["Séries par muscle", "Les séries par muscle n'étaient comptées que dans tes plans, pas dans ce que tu fais vraiment.", "Historique → Progression montre combien de séries chaque muscle a reçues ces 7 derniers jours, à côté des 10 par semaine recommandées pour progresser."],
     ["Progression", "Le graphique partait de 0 et semblait plat, et il fallait faire défiler les noms.", "La courbe utilise toute la hauteur et chaque exercice a sa ligne avec une petite courbe et l'évolution depuis le début. Touche-en un pour le voir en grand."],
+    ["Badges et rangs", "La moitié de la carte prenait la couleur du niveau suivant, de petits points montraient les niveaux et tous les badges formaient une très longue liste.", "Une carte sobre avec une barre de niveaux : un segment par niveau dans sa couleur, et le suivant se remplit. Les badges pas commencés sont de petites tuiles en bas."],
   ],
   news1_10_2: [
     "Plus rapide : les écrans s'ouvrent plus vite, surtout sur les anciens téléphones (Profil et Boutique s'ouvrent environ deux fois plus vite).",

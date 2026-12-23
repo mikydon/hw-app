@@ -899,6 +899,7 @@ const L = {
     diff_hard: "náročnejšie",
 
     howTo: "Ako na to",
+    achFar: "Ešte nezačaté",
     mwT: "Série na sval",
     mwI1: "Koľko sérií dostal každý sval za posledných 7 dní. Hlavný sval cviku dostane 1 sériu, pomocný ½. Na rast svalov odporúčajú športoví vedci (ACSM, 2026) asi {n} sérií za týždeň. Aj menej pomáha: najdôležitejšie je cvičiť pravidelne.",
     pcAll: "Všetky cviky ({n})",

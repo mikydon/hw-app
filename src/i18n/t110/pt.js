@@ -265,6 +265,7 @@ export default {
     ["Comida com um toque", "Era preciso digitar cada refeição de novo, até o mesmo café da manhã de todo dia.", "O que você registra com frequência fica acima do botão: um toque e está registrado de novo. Primeiro vem o que você come neste horário, e digitar reduz a lista."],
     ["Séries por músculo", "O app contava as séries por músculo só nos seus planos, não no que você treina de verdade.", "Histórico → Progresso mostra quantas séries cada músculo recebeu nos últimos 7 dias, ao lado das 10 por semana recomendadas para crescer."],
     ["Progresso", "O gráfico começava em 0 e parecia plano, e era preciso deslizar os nomes.", "A linha usa toda a altura e cada exercício tem sua linha com um gráfico pequeno e a mudança desde o início. Toque em um para vê-lo grande."],
+    ["Medalhas e patentes", "Metade do cartão tinha a cor do próximo nível, pontinhos mostravam os níveis e todas as medalhas eram uma lista muito longa.", "Um cartão limpo com uma barra de níveis: um pedaço para cada nível na sua cor, e o próximo vai se enchendo. As medalhas não iniciadas são blocos pequenos embaixo."],
   ],
   news1_10_2: [
     "Mais rápido: as telas abrem mais rápido, principalmente em celulares antigos (Perfil e Loja abrem cerca de duas vezes mais rápido).",
