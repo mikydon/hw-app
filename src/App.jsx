@@ -1233,7 +1233,7 @@ function ExFigure({ id }) {
         </div>
       )}
       <div style={{ display: "flex", justifyContent: "center", margin: "0 0 14px" }}>
-        <button type="button" data-fig-toggle onClick={() => { sfxTap(); setStills(!stills); }} aria-label={T(stills ? "figPlay" : "figStop")} title={T(stills ? "figPlay" : "figStop")} style={{ ...ghostBtn, display: "inline-flex", alignItems: "center", gap: 7, padding: "8px 14px", color: C.sky }}><Ico n={stills ? "play" : "grid4"} size={15} />{T(stills ? "figPlay" : "figStop")}</button>
+        <button type="button" data-fig-toggle onClick={() => { sfxTap(); setStills(!stills); }} aria-label={T(stills ? "figPlay" : "figStop")} title={T(stills ? "figPlay" : "figStop")} style={{ ...ghostBtn, display: "inline-flex", alignItems: "center", gap: 7, padding: "8px 14px", color: SYS.fg }}><Ico n={stills ? "play" : "grid4"} size={15} />{T(stills ? "figPlay" : "figStop")}</button>
       </div>
     </div>
   );
@@ -1601,7 +1601,7 @@ function useAct() {
 function DiffChip({ id, pad = "1px 8px" }) {
   const d = EX[id] && EX[id].diff;
   if (!d) return null;
-  const col = { easy: C.mint, mid: C.sky, hard: "#ff8a6b" }[d];
+  const col = { easy: C.mint, mid: "#ffb347", hard: "#ff8a80" }[d];
   return <span style={{ fontSize: 11, fontWeight: 700, color: col, border: `1.5px solid ${col}55`, borderRadius: 99, padding: pad, whiteSpace: "nowrap" }}>{T("diff_" + d)}</span>;
 }
 
@@ -1616,7 +1616,7 @@ function ExQ({ id, onOpen, style }) {
   const go = e => { e.stopPropagation(); e.preventDefault(); sfxTap(); if (onOpen) onOpen(); else if (openHowToGlobal) openHowToGlobal(id); };
   return (
     <span role="button" tabIndex={0} data-exq={id} className="exq" aria-label={`${T("howTo")}: ${EX[id] ? EX[id].name : ""}`} onClick={go} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") go(e); }}
-      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", color: C.sky, marginLeft: 6, opacity: 0.9, verticalAlign: "middle", position: "relative", top: "-0.08em", cursor: "pointer", flexShrink: 0, lineHeight: 1, ...style }}><Ico n="info" size={(style && style.width) || 16} sw={2.1} /></span>
+      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", color: SYS.dim, marginLeft: 6, opacity: 0.9, verticalAlign: "middle", position: "relative", top: "-0.08em", cursor: "pointer", flexShrink: 0, lineHeight: 1, ...style }}><Ico n="info" size={(style && style.width) || 16} sw={2.1} /></span>
   );
 }
 // 1.8.2 (a tester: "a lot of texts, make it understood by visuals"): explanations live behind a small "?" next to a
@@ -1691,7 +1691,7 @@ function HowTo({ id, history, onClose, onSwap }) {
       {ex.tempo && <div style={{ background: C.panelHi, borderRadius: 12, padding: "10px 14px", marginBottom: 14, fontSize: 15 }}><b style={{ color: C.signal }}>{T("tempo")}:</b> {ex.tempo}</div>}
       <div>{ex.how}</div>
       <div style={{ marginTop: 14, paddingTop: 12, borderTop: `1px solid ${C.line}`, color: C.chalk, display: "flex", gap: 8, alignItems: "flex-start" }}><Ico n="bulb" size={19} color={C.signal} style={{ marginTop: 2 }} /><span>{ex.tip}</span></div>
-      {onSwap && ex.swapTip && <button onClick={onSwap} style={{ ...ghostBtn, marginTop: 10, padding: "10px 14px", color: C.sky, borderColor: `${C.sky}88` }}>{T("swap")}</button>}
+      {onSwap && ex.swapTip && <button onClick={onSwap} style={{ ...ghostBtn, marginTop: 10, padding: "10px 14px", color: SYS.fg, borderColor: SYS.line }}>{T("swap")}</button>}
       <button data-search-howto onClick={() => { sfxTap(); searchHowTo(ex.name); }} className="b3d" style={{ ...bigBtn(C.panelHi, C.chalk), marginTop: 16, fontSize: 15, padding: 14 }}>{emo(T("searchWeb"))}</button>
     </Sheet>
   );
@@ -2202,7 +2202,7 @@ const sectMeta = meta => meta ? <span style={{ fontSize: 13, fontWeight: 600, le
 // 1.7.0 (Michael, Oct 18: "the arrows should be the same in the whole app, I like the ones on Profile"): one arrow for
 // everything that opens something: the main colour, 20 px in rows, 1.25 em after a text link.
 function Arrow({ size = 20, style, dir = "›", ...rest }) {
-  return <span aria-hidden="true" {...rest} style={{ display: "inline-block", fontSize: size, lineHeight: 1, fontWeight: 700, color: C.signal, flexShrink: 0, ...style }}>{dir}</span>;
+  return <span aria-hidden="true" {...rest} style={{ display: "inline-block", fontSize: size, lineHeight: 1, fontWeight: 700, color: SYS.dim, flexShrink: 0, ...style }}>{dir}</span>;
 }
 function Sect({ title, meta, children, style, titlePad, accent, flatTitle, onHead, headLabel, ...rest }) {
   // onHead (1.7.0): the title row is a button (e.g. Profile → Badges opens all badges with the progress), with a ›
@@ -2579,7 +2579,7 @@ function AboutBox({ gh: gh0, dl, onNews, apk, busy }) {
     <div data-about style={{ margin: "auto 14px 14px", background: RAISE, border: `1px solid ${C.line}`, borderRadius: 18, padding: "4px 14px", ...(LOOK === "liquid" ? { ...LIQUID_PILL(), borderRadius: 20 } : {}) }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "10px 0" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}><Logo size={30} /><span style={{ fontSize: 15, fontWeight: 800, color: C.chalk }}>HW App {APP_VERSION}</span></div>
-        {onNews && <button onClick={onNews} data-news-btn style={{ ...btnBase, background: "transparent", color: C.sky, fontSize: 13, padding: "4px 0" }}>{T("newsLink")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>}
+        {onNews && <button onClick={onNews} data-news-btn style={{ ...btnBase, background: "transparent", color: SYS.fg, fontSize: 13, padding: "4px 0" }}>{T("newsLink")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>}
       </div>
       {apk && <div data-menu-apk style={{ borderTop: `1px solid ${C.line}`, padding: "10px 0 4px" }}><ApkUpdateCard info={apk} busy={busy} inMenu /></div>}
       {!apk && isNative && dl && dl.kind === "ready" && !busy && (
@@ -3525,7 +3525,7 @@ function WhatsNew({ onClose, at }) {
             style={{ flex: "0 0 100%", minWidth: 0, scrollSnapAlign: "start", scrollSnapStop: "always", boxSizing: "border-box", padding: "0 1px" }}>
             {x.big ? (<>
               <div data-whatsnew style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, marginBottom: 12 }}>{T("newsIntro")}</div>
-              {pages.length > 1 && <button onClick={() => goTo(1)} data-news-swipe style={{ ...btnBase, background: "transparent", color: C.sky, fontSize: 13, padding: "0 0 12px", textAlign: "left" }}>{T("newsSwipe")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>}
+              {pages.length > 1 && <button onClick={() => goTo(1)} data-news-swipe style={{ ...btnBase, background: "transparent", color: SYS.fg, fontSize: 13, padding: "0 0 12px", textAlign: "left" }}>{T("newsSwipe")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>}
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 {x.items.map(([title, before, now], j) => (
                   <div key={j} style={{ ...card, padding: "12px 14px" }}>
@@ -3621,7 +3621,7 @@ function ApkUpdateCard({ info, busy, onClose, inMenu }) {
   return (
     <div data-apk-update={s.kind} className="titleIn" style={inMenu ? { position: "relative" } : { ...card, position: "relative", padding: "14px 40px 14px 16px", marginBottom: 14, borderColor: `${col}99` }}>
       <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-        <IcoBox n={s.kind === "ready" ? "check" : s.kind === "downloading" ? "download" : s.kind === "error" ? "alert" : "phone"} color={s.kind === "error" ? "#ff7a7a" : s.kind === "ready" ? C.mint : C.signal} />
+        <IcoBox n={s.kind === "ready" ? "check" : s.kind === "downloading" ? "download" : s.kind === "error" ? "alert" : "phone"} color={s.kind === "error" ? "#ff8a80" : s.kind === "ready" ? C.mint : C.signal} />
         <div style={{ minWidth: 0, flex: 1 }}>
           <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk }}>
             {s.kind === "downloading" ? T("apkDl", { v: info.version }) : s.kind === "ready" ? T("apkReady", { v: info.version }) : s.kind === "error" ? T("apkErr") : T("apkUpdTitle", { v: info.version })}
@@ -4128,7 +4128,7 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
               <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: 8, flexShrink: 0, border: `2px solid ${age16 ? C.mint : C.line}`, background: age16 ? C.mint : "transparent", color: C.ink, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, fontWeight: 900 }}>{age16 ? "✓" : ""}</span>
               <span>{T("frAge", { n: ACCOUNT_AGE })}</span>
             </button>
-            <button onClick={() => { sfxTap(); openExternal(PRIVACY_URL); }} style={{ ...btnBase, background: "transparent", color: C.sky, fontSize: 13, padding: "4px 4px 0 38px" }}>{T("privacyLink")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
+            <button onClick={() => { sfxTap(); openExternal(PRIVACY_URL); }} style={{ ...btnBase, background: "transparent", color: SYS.fg, textDecoration: "underline", textDecorationColor: SYS.line, textUnderlineOffset: 4, fontSize: 13, padding: "4px 4px 0 38px" }}>{T("privacyLink")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
             <EmailSignIn ok={age16} busy={busy} onGo={signIn}
               google={<button data-ob-signin onClick={() => signIn()} disabled={!age16 || busy} className="b3d" style={{ ...bigBtn(C.chalk, C.ink), opacity: age16 ? 1 : 0.45, display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}><GLogo />{T("frSignIn")}</button>} />
           </>}
@@ -4491,7 +4491,7 @@ function YearCard({ y: r, history, onClose }) {
       <CloseX onClick={onClose} />
       <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, color: C.chalk, lineHeight: 1, paddingRight: 30 }}>{T("yearT", { y: r.y })}</div>
       <div data-year-stats style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 10, fontSize: 16, fontWeight: 800, color: C.chalk }}>
-        {stat("dumbbell", r.n, C.signal)}{hours >= 1 && stat("timer", fmtMins(hours), "#ffa94d")}{stat("flame", r.best, "#ffa94d")}
+        {stat("dumbbell", r.n, C.dim)}{hours >= 1 && stat("timer", fmtMins(hours), C.dim)}{stat("flame", r.best, "#ffa94d")}
       </div>
       <Expand open={open}>
         <div data-year-more style={{ paddingTop: 12 }}>
@@ -4549,7 +4549,7 @@ function RecapCard({ recap: r, history, onClose }) {
         <span style={{ fontSize: 13, color: C.dim, fontWeight: 600 }}>{recapRange(r.wk)}</span>
       </div>
       <div data-recap-stats aria-label={`${TP("workouts", r.cur.n)}, ${TP("sets", r.cur.sets)}`} style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 10, fontSize: 16, fontWeight: 800, color: C.chalk }}>
-        {stat("dumbbell", r.cur.n, C.signal)}{stat("layers", r.cur.sets, C.sky)}{r.cur.secs >= 60 && stat("timer", fmtMins(Math.floor(r.cur.secs / 60)), "#ffa94d")}
+        {stat("dumbbell", r.cur.n, C.dim)}{stat("layers", r.cur.sets, C.dim)}{r.cur.secs >= 60 && stat("timer", fmtMins(Math.floor(r.cur.secs / 60)), C.dim)}
       </div>
       <div data-recap-vs style={{ fontSize: 13, color: r.cur.n > r.prev.n ? C.mint : C.dim, fontWeight: 700, marginTop: 6 }}>{recapVs(r)}</div>
       <div data-recap-days style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 5, marginTop: 10 }}>
@@ -4739,7 +4739,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
           })}
         </div>
       ) : dayPicker({ marginTop: 14 })}
-      {(weekOn || hasOwn) && !active && <button data-home-other onClick={() => { sfxTap(); setPicker(true); }} style={{ ...btnBase, background: "transparent", color: C.sky, padding: "12px 0 0", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="repeat" size={16} />{T("plOther")}</button>}
+      {(weekOn || hasOwn) && !active && <button data-home-other onClick={() => { sfxTap(); setPicker(true); }} style={{ ...btnBase, background: "transparent", color: SYS.fg, padding: "12px 0 0", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="repeat" size={16} />{T("plOther")}</button>}
     </Sect>
   );
 
@@ -5147,7 +5147,7 @@ function KcalSetup({ kcal, profile, onSave, onCancel }) {
         </div>
         <div>
           <div style={label}>{T("kcActivity")}{star}</div>
-          <div style={{ ...hint, marginTop: 0, marginBottom: 8, color: C.sky }}>{T("kcActivityHint")}</div>
+          <div style={{ ...hint, marginTop: 0, marginBottom: 8 }}>{T("kcActivityHint")}</div>
           <div role="radiogroup" aria-label={T("kcActivity")} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {ACTIVITY.map(([id]) => (
               <button key={id} className="hitPad" role="radio" aria-checked={activity === id} onClick={() => { sfxTap(); setActivity(id); setErr(""); }}
@@ -5343,7 +5343,7 @@ function HcGuide({ st, onClose, onCheck, onConnect }) {
       </div>
     </div>
   );
-  const link = (url, label) => <button onClick={() => { sfxTap(); openExternal(url); }} style={{ ...btnBase, background: "transparent", color: C.sky, padding: "4px 0", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 4 }}>{label}<Arrow size={14} /></button>;
+  const link = (url, label) => <button onClick={() => { sfxTap(); openExternal(url); }} style={{ ...btnBase, background: "transparent", color: SYS.fg, padding: "4px 0", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 4 }}>{label}<Arrow size={14} /></button>;
   const has = !!(st && st.available), upd = st && /update/i.test(st.reason || "");
   return (
     <Sheet title={T("hcGuideT")} onClose={onClose}>
@@ -5475,7 +5475,7 @@ function HealthCard({ kcal, setKcal, defOpen, onToggle }) {
       )}
       <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
         <button data-hc-sync onClick={() => { sfxTap(); syncAct.run(async () => { setBusy(true); await sync(); setBusy(false); }); }} disabled={busy && syncAct.st !== "busy"} style={{ ...btn, background: C.panelHi, color: C.chalk, display: "inline-flex", alignItems: "center" }}>{syncAct.icon}{T("hcSync")}</button>
-        <button onClick={() => { sfxTap(); healthSettings(); }} style={{ ...btn, background: "transparent", color: C.sky, border: `1.5px solid ${C.sky}88` }}>{T("hcSettings")}</button>
+        <button onClick={() => { sfxTap(); healthSettings(); }} style={{ ...btn, background: "transparent", color: SYS.fg, border: `1.5px solid ${SYS.line}` }}>{T("hcSettings")}</button>
         <button data-hc-off onClick={() => { sfxTap(); setKcal({ ...kcal, healthOn: false }); }} style={{ ...btn, background: "transparent", color: C.dim, border: `1.5px solid ${C.line}` }}>{T("hcOff")}</button>
       </div>
     </>
@@ -5486,8 +5486,8 @@ function HealthCard({ kcal, setKcal, defOpen, onToggle }) {
       {denied && <div data-hc-denied style={{ fontSize: 13, color: C.signal, lineHeight: 1.5, marginTop: 8 }}>{T("hcDenied")}</div>}
       <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
         <button data-hc-connect onClick={connect} disabled={busy} className="b3d" style={{ ...btn, background: C.mint, color: C.ink, "--e": "#2c8a5c" }}>{T("hcConnect")}</button>
-        {denied && <button onClick={() => { sfxTap(); healthSettings(); }} style={{ ...btn, background: "transparent", color: C.sky, border: `1.5px solid ${C.sky}88` }}>{T("hcSettings")}</button>}
-        <button data-hc-guide-open onClick={() => { sfxTap(); setGuide(true); }} style={{ ...btn, background: "transparent", color: C.sky, padding: "10px 4px" }}>{T("hcGuideBtn")}</button>
+        {denied && <button onClick={() => { sfxTap(); healthSettings(); }} style={{ ...btn, background: "transparent", color: SYS.fg, border: `1.5px solid ${SYS.line}` }}>{T("hcSettings")}</button>}
+        <button data-hc-guide-open onClick={() => { sfxTap(); setGuide(true); }} style={{ ...btn, background: "transparent", color: SYS.fg, padding: "10px 4px" }}>{T("hcGuideBtn")}</button>
       </div>
     </>
   );
@@ -5721,7 +5721,7 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
             </div>
             <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
               <button onClick={() => { sfxTap(); setEditing(true); }} style={{ ...ghostBtn, flex: 1 }}>{T("kcEdit")}</button>
-              <button onClick={() => { sfxTap(); setChangingGoal(true); }} style={{ ...ghostBtn, flex: 1, color: C.sky, borderColor: `${C.sky}88` }}>{T("kcChangeGoal")}</button>
+              <button onClick={() => { sfxTap(); setChangingGoal(true); }} style={{ ...ghostBtn, flex: 1, color: SYS.fg, borderColor: SYS.line }}>{T("kcChangeGoal")}</button>
             </div>
           </Sect>
         </div>
@@ -5873,7 +5873,7 @@ function KcTodayRing({ kcal, age, history, today, target, eaten, left, pct, over
                 <div style={{ fontSize: 13, color: C.dim, marginTop: 6, lineHeight: 1.45 }}>{goalName}</div>
                 {wk > 0 && <div style={{ fontSize: 13, color: C.sky, marginTop: 3, fontWeight: 700 }}>{T("kcWorkoutToday", { n: nf(wk) })}</div>}
                 {stepsKcal(kcal, today) > 0 && <div data-steps-kcal style={{ fontSize: 13, color: C.sky, marginTop: 3, fontWeight: 700 }}>{T("hcStepsKcal", { n: nf(stepsKcal(kcal, today)) })}</div>}
-                <button data-kc-how onClick={() => { sfxTap(); setHow(h => !h); }} aria-expanded={how} style={{ ...btnBase, display: "inline-flex", alignItems: "center", gap: 5, background: "transparent", color: C.sky, fontSize: 13, padding: "6px 0 0", textAlign: "left", textWrap: "wrap" }}><span style={{ minWidth: 0 }}>{T("kcHowTitle")}</span><Chevron open={how} color={C.sky} size={12} /></button>
+                <button data-kc-how onClick={() => { sfxTap(); setHow(h => !h); }} aria-expanded={how} style={{ ...btnBase, display: "inline-flex", alignItems: "center", gap: 5, background: "transparent", color: SYS.fg, fontSize: 13, padding: "6px 0 0", textAlign: "left", textWrap: "wrap" }}><span style={{ minWidth: 0 }}>{T("kcHowTitle")}</span><Chevron open={how} color={SYS.dim} size={12} /></button>
               </div>
             </div>
             <Expand open={how}><div style={{ paddingTop: 10 }}><TargetBreakdown kcal={kcal} age={age} history={history} day={today} target={target} /></div></Expand>
@@ -6011,7 +6011,7 @@ function MonthCalendar({ history, ym, setYm, sel, onPick }) {
         <div style={{ textAlign: "center", minWidth: 0 }}>
           <div data-cal-title style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.chalk, lineHeight: 1.1, display: "inline-flex", alignItems: "center", gap: 2 }}>{capFirst(fmtMonthYear(first))}<InfoQ id="histcal" title={T("kcTabCal")} text={<CalLegend />} /></div>
           <div data-cal-month-sum aria-label={`${TP("workouts", n)}, ${TP("sets", sets)}`} style={{ display: "flex", justifyContent: "center", gap: 12, marginTop: 5, fontSize: 13, fontWeight: 700, color: n ? C.chalk : C.dim, fontVariantNumeric: "tabular-nums" }}>
-            {stat("dumbbell", n, C.signal)}{n > 0 && stat("layers", sets, C.sky)}{secs >= 60 && stat("timer", fmtMins(Math.floor(secs / 60)), "#ffa94d")}
+            {stat("dumbbell", n, C.dim)}{n > 0 && stat("layers", sets, C.dim)}{secs >= 60 && stat("timer", fmtMins(Math.floor(secs / 60)), C.dim)}
           </div>
         </div>
         {nav(1, T("nextMonth"))}
@@ -6125,7 +6125,7 @@ function ProgressChart({ history, h0, max = PC_MAX }) {
             <span style={{ width: 52, textAlign: "right", fontSize: 13, fontWeight: 800, fontVariantNumeric: "tabular-nums", color: d.d > 0 ? C.mint : C.dim, whiteSpace: "nowrap" }}>{d.txt || "="}</span>
           </button>); })}
       </div>}
-      {data.length > PC_ROWS && <button type="button" data-pc-all aria-expanded={all} onClick={() => { sfxTap(); setAll(!all); }} style={{ ...btnBase, width: "100%", marginTop: 4, padding: "11px 8px 7px", background: "transparent", color: C.sky, fontSize: 15, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}>{all ? T("pcLess") : T("pcAll", { n: data.length })}<Chevron open={all} size={16} /></button>}
+      {data.length > PC_ROWS && <button type="button" data-pc-all aria-expanded={all} onClick={() => { sfxTap(); setAll(!all); }} style={{ ...btnBase, width: "100%", marginTop: 4, padding: "11px 8px 7px", background: "transparent", color: SYS.fg, fontSize: 15, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}>{all ? T("pcLess") : T("pcAll", { n: data.length })}<Chevron open={all} size={16} /></button>}
     </StatCard>
   );
 }
@@ -6272,7 +6272,7 @@ function EntryEditor({ entry, nextDay, onSave, onDelete, onClose, date: date0 })
             );
           })}
         </div>
-        <button onClick={() => { sfxTap(); setPicking(true); }} data-add-ex style={{ ...btnBase, width: "100%", padding: "12px 12px", borderRadius: 12, border: `1.5px dashed ${C.line}`, background: "transparent", color: C.sky, fontSize: 15, fontWeight: 700, textAlign: "left" }}>{emo(T("addEx"))}</button>
+        <button onClick={() => { sfxTap(); setPicking(true); }} data-add-ex style={{ ...btnBase, width: "100%", padding: "12px 12px", borderRadius: 12, border: `1.5px dashed ${C.line}`, background: "transparent", color: SYS.fg, fontSize: 15, fontWeight: 700, textAlign: "left" }}>{emo(T("addEx"))}</button>
         {picking && (
           <Sheet title={T("plAddEx")} onClose={() => setPicking(false)}>
             <div data-add-ex-sheet><ExLibrary picked={used} onPick={toggleRow} /></div>
@@ -6338,13 +6338,13 @@ function HistoryTab({ history, profile = {}, onDelete, onSaveEntry, editDate, on
   const sets = history.reduce((a, e) => a + setsIn(e), 0);
   const prs = history.reduce((a, e) => a + ((e.prs && e.prs.length) || 0), 0);
   const xps = xpList(history);
-  const tiles = [[T("tileTrainings"), history.length, "dumbbell", C.signal], [T("tileSets"), sets, "repeat", C.sky], [T("tilePRs"), prs, "trophy", C.mint]];
+  const tiles = [[T("tileTrainings"), history.length, "dumbbell", C.dim], [T("tileSets"), sets, "repeat", C.dim], [T("tilePRs"), prs, "trophy", C.signal]];
   const wds = weekdaysShort();
   const selHas = sel && history.some(e => e.date === sel);
   const selSkip = sel && !selHas ? (META.skips || {})[sel] : null, selFz = sel && !selHas && (META.freezeDays || []).includes(sel);
   const addBtn = (
     <button data-add-workout aria-label={T("addWorkout")} title={T("addWorkout")} onClick={() => { sfxTap(); setNewDate(null); setEditing("new"); }}
-      style={{ ...btnBase, width: 30, height: 30, borderRadius: 10, padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", background: `${C.sky}22`, color: C.sky }}><Ico n="plus" size={17} sw={2.6} /></button>
+      style={{ ...btnBase, width: 30, height: 30, borderRadius: 10, padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", background: SYS.bg, color: SYS.fg }}><Ico n="plus" size={17} sw={2.6} /></button>
   );
   const meta = (ic, v, col, data) => <span {...(data || {})} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><Ico n={ic} size={12.5} color={col} sw={2.3} />{v}</span>;
   const workoutList = (
@@ -6367,8 +6367,8 @@ function HistoryTab({ history, profile = {}, onDelete, onSaveEntry, editDate, on
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div {...(s.day ? {} : { "data-hist-plan": true })} data-hist-title aria-label={entryTitle(s, true)} style={{ fontSize: 15, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{entryTitle(s)}</div>
                       <div style={{ display: "flex", flexWrap: "wrap", gap: "2px 11px", marginTop: 3, fontSize: 13, fontWeight: 600, color: C.dim, fontVariantNumeric: "tabular-nums" }}>
-                        {mins > 0 && meta("timer", fmtMins(mins), "#ffa94d")}
-                        {meta("layers", setsIn(s), C.sky, { "aria-label": TP("sets", setsIn(s)) })}
+                        {mins > 0 && meta("timer", fmtMins(mins), C.dim)}
+                        {meta("layers", setsIn(s), C.dim, { "aria-label": TP("sets", setsIn(s)) })}
                         {nPr > 0 && meta("trophy", nPr, C.signal, { "aria-label": `${T("tilePRs")}: ${nPr}` })}
                         {s.manual && meta("hand", "", SYS.dim, { "aria-label": T("hsByHand"), title: T("hsByHand") })}
                       </div>
@@ -6441,7 +6441,7 @@ function HistoryTab({ history, profile = {}, onDelete, onSaveEntry, editDate, on
                   {selSkip ? <><Ico n={skipIcon(selSkip.r)} size={13} sw={2.3} />{T("skip_" + selSkip.r)}{selSkip.note ? `: ${selSkip.note}` : ""}</> : selFz ? <><Ico n="ice" size={13} sw={2.3} />{T("shFreeze")}</> : T("hsNoWorkout")}
                 </div>
               </div>
-              <button data-day-add onClick={() => { sfxTap(); setNewDate(sel); setEditing("new"); }} style={{ ...btnBase, padding: "10px 14px", fontSize: 15, background: `${C.sky}22`, color: C.sky, display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}><Ico n="plus" size={15} sw={2.6} />{T("hsAdd")}</button>
+              <button data-day-add onClick={() => { sfxTap(); setNewDate(sel); setEditing("new"); }} style={{ ...btnBase, padding: "10px 14px", fontSize: 15, background: SYS.bg, color: SYS.fg, display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}><Ico n="plus" size={15} sw={2.6} />{T("hsAdd")}</button>
             </div>
           )}
           </div>
@@ -6546,7 +6546,7 @@ function showcase(m) {
 const fmtStat = (m, k) => (k === "min" ? fmtMins(m.min) : k === "since" ? (m.since ? fmtDate(m.since, true) : "") : <CountUp n={m[k] || 0} />);
 const STAT_UI = { rest: ["statRest", "moon"], fz: ["statFz", "snow"], n: ["statTrainings", "dumbbell"], reps: ["statReps", "bars"], min: ["pvTime", "timer"], best: ["statBestStreak", "flame"], prs: ["tilePRs", "trend"], xp: ["pfXpTotal", "bolt"], since: ["pfSinceL", "calendar"] };
 // 1.8.2: each stat's icon has its own colour
-const STAT_COL = () => ({ rest: C.sky, fz: "#7fd6ff", n: C.signal, reps: C.sky, min: "#ffa94d", best: "#ff8a4c", prs: C.mint, xp: C.sky, since: "#c3a6ff", sets: C.sky, trainings: C.signal });
+const STAT_COL = () => ({ rest: C.dim, fz: "#7fd6ff", n: C.dim, reps: C.dim, min: C.dim, best: "#ffa94d", prs: C.signal, xp: C.sky, since: C.dim, sets: C.dim, trainings: C.dim });
 const rankUnit = id => (EX[id].type === "time" ? " s" : "");
 
 // One showcase field. Others (and you, outside edit) tap it to see the whole list on the page below.
@@ -8140,7 +8140,7 @@ function BackupsSheet({ onClose, onRestore, autoOn, myId }) {
 // lets a newly connected app read the last 30 days, so until the phone has more than a week of it, read 30 days
 const hcDays = k => (Object.keys((k && k.food) || {}).length + Object.keys((k && k.steps) || {}).length < 16 ? 30 : 7);
 // 1.10.0 (design pass): the quiet icon tile at the start of a Settings row
-function RowIco({ n, color = C.signal, children }) {
+function RowIco({ n, color = SYS.fg, children }) {
   return <span data-row-ico={n || "x"} aria-hidden="true" style={{ width: 32, height: 32, borderRadius: 10, flexShrink: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", background: `${color}17` }}>{children || <Ico n={n} size={18} color={color} />}</span>;
 }
 const ROW_I = "12px 16px 12px 14px"; // the padding of a row with a RowIco
@@ -8426,7 +8426,7 @@ function PwSheet({ onClose }) {
       .catch(e => setNote({ ok: false, t: cloudErr(e) })).finally(() => setBusy(""));
   };
   const mail = (k, fn, okText) => { sfxTap(); setBusy(k); setNote(null); fn().then(() => setNote({ ok: true, t: okText })).catch(e => setNote({ ok: false, t: cloudErr(e) })).finally(() => setBusy("")); };
-  const link = { ...btnBase, background: "transparent", color: C.sky, fontSize: 15, fontWeight: 700, padding: "8px 0" };
+  const link = { ...btnBase, background: "transparent", color: SYS.fg, fontSize: 15, fontWeight: 700, padding: "8px 0" };
   return (
     <Sheet title={has ? T("acPwChange") : T("acPwAdd")} onClose={onClose}>
       <div data-pw-sheet={has ? "change" : "add"}>
@@ -8453,7 +8453,7 @@ function FsChip({ st, uid, size = 15 }) {
   return (
     <span data-fs-row={uid} data-fs-n={st.n} title={T("fsTitle")} aria-label={`${T("fsTitle")}: ${st.n}`}
       style={{ display: "inline-flex", alignItems: "center", gap: 3, flexShrink: 0, padding: "4px 8px", borderRadius: 99, fontSize: size, fontWeight: 900, fontFamily: DISPLAY, color: st.n ? "#ffa94d" : C.dim, background: st.n ? "#ffa94d1f" : SOFT(), border: `1px solid ${st.n ? "#ffa94d55" : C.line}` }}>
-      <Ico n="duo" size={size} color={st.n ? "#ffa94d" : C.dim} sw={2.2} /><IcoI n="flame" />{st.n}{warn ? <IcoI n="alert" color="#ff9a9a" /> : null}
+      <Ico n="duo" size={size} color={st.n ? "#ffa94d" : C.dim} sw={2.2} /><IcoI n="flame" />{st.n}{warn ? <IcoI n="alert" color="#ff8a80" /> : null}
     </span>
   );
 }
@@ -8483,7 +8483,7 @@ function DuoCard({ f, p, st, me, first, nudged, onOpen, onNudge, msg }) {
           <div key={r.kind} data-tg-run={r.kind} data-tg-run-n={r.n} data-tg-fz={r.fz} style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
             <DuoKind k={r.kind} />
             <span style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: C.dim }}>
-              {[[r.meToday, r.meLast, T("fsYou")], [r.theyToday, r.theyLast, p.nick]].map(([td, last, who], i) => <span key={i} style={{ display: "inline-flex", alignItems: "center", gap: 3, minWidth: 0 }}>{td ? <IcoI n="tick" color={C.mint} /> : last >= 2 && r.n > 0 ? <IcoI n="alert" color="#ff9a9a" /> : <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 99, background: C.line, margin: "0 3px" }} />}<span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 100 }}>{who}</span></span>)}
+              {[[r.meToday, r.meLast, T("fsYou")], [r.theyToday, r.theyLast, p.nick]].map(([td, last, who], i) => <span key={i} style={{ display: "inline-flex", alignItems: "center", gap: 3, minWidth: 0 }}>{td ? <IcoI n="tick" color={C.mint} /> : last >= 2 && r.n > 0 ? <IcoI n="alert" color="#ff8a80" /> : <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 99, background: C.line, margin: "0 3px" }} />}<span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 100 }}>{who}</span></span>)}
             </span>
             {r.fz > 0 && <span data-tg-fz-chip aria-label={T("tgFz", { n: r.fz })} title={T("tgFz", { n: r.fz })} style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 13, fontWeight: 800, color: "#8fd3ff", flexShrink: 0 }}><IcoI n="snow" />{r.fz}</span>}
             <span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: r.n ? "#ffa94d" : C.dim, whiteSpace: "nowrap", flexShrink: 0, minWidth: 44, textAlign: "right" }}><IcoI n="flame" />{r.n}</span>
@@ -8507,8 +8507,8 @@ function DuoCard({ f, p, st, me, first, nudged, onOpen, onNudge, msg }) {
       </div>
       {(canNudge || nudged || msg) && st.runs.some(r => r.kind === "w") && (
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
-          {canNudge ? <button type="button" data-tg-nudge={f.other} disabled={busy} onClick={() => { setBusy(true); sfxTap(); Promise.resolve(onNudge()).finally(() => setBusy(false)); }} style={{ ...btnBase, padding: "8px 12px", borderRadius: 10, background: `${C.sky}22`, color: C.sky, fontSize: 13, display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="hand" size={15} />{busy ? "…" : T("tgNudge")}</button>
-            : <span data-tg-nudged={msg || "ok"} role="status" style={{ fontSize: 13, color: msg === "trained" ? C.mint : msg === "err" ? "#ff9a9a" : C.dim, display: "inline-flex", alignItems: "center", gap: 5 }}><IcoI n={msg === "err" ? "alert" : "tick"} />{msg === "trained" ? T("tgNudgeTrained", { nick: p.nick }) : msg === "err" ? T("frErr") : T("tgNudged")}</span>}
+          {canNudge ? <button type="button" data-tg-nudge={f.other} disabled={busy} onClick={() => { setBusy(true); sfxTap(); Promise.resolve(onNudge()).finally(() => setBusy(false)); }} style={{ ...btnBase, padding: "8px 12px", borderRadius: 10, background: SYS.bg, color: SYS.fg, fontSize: 13, display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="hand" size={15} />{busy ? "…" : T("tgNudge")}</button>
+            : <span data-tg-nudged={msg || "ok"} role="status" style={{ fontSize: 13, color: msg === "trained" ? C.mint : msg === "err" ? "#ff8a80" : C.dim, display: "inline-flex", alignItems: "center", gap: 5 }}><IcoI n={msg === "err" ? "alert" : "tick"} />{msg === "trained" ? T("tgNudgeTrained", { nick: p.nick }) : msg === "err" ? T("frErr") : T("tgNudged")}</span>}
         </div>
       )}
     </div>
@@ -8551,7 +8551,7 @@ function DuoSheet({ nick, friends, init, cur, onClose, onSave, onEnd }) {
         <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, margin: "6px 2px 0" }}>{T("tgGoalD")}</div>
         {err && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", marginTop: 10 }}>{err}</div>}
         <button type="button" data-tg-save disabled={!v.uid || busy} onClick={save} style={{ ...btnBase, width: "100%", marginTop: 16, padding: "14px", borderRadius: 14, background: C.signal, color: C.signalInk, fontSize: 15, opacity: v.uid ? 1 : 0.5 }}>{busy ? "…" : T(cur ? "tgSave" : "tgSend")}</button>
-        {onEnd && <button type="button" data-tg-end onClick={() => { sfxTap(); onEnd(); }} style={{ ...btnBase, width: "100%", marginTop: 8, padding: "12px", borderRadius: 14, background: "transparent", color: "#ff9a9a", fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Ico n="flameOff" size={16} />{T("fsEnd")}</button>}
+        {onEnd && <button type="button" data-tg-end onClick={() => { sfxTap(); onEnd(); }} style={{ ...btnBase, width: "100%", marginTop: 8, padding: "12px", borderRadius: 14, background: "transparent", color: "#ff8a80", fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Ico n="flameOff" size={16} />{T("fsEnd")}</button>}
       </div>
     </Sheet>
   );
@@ -8733,7 +8733,7 @@ function FriendsTab({ acct, history, profile, social, chatWith, setChatWith, onB
               <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: 8, flexShrink: 0, border: `2px solid ${age16 ? C.mint : C.line}`, background: age16 ? C.mint : "transparent", color: C.ink, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, fontWeight: 900 }}>{age16 ? "✓" : ""}</span>
               <span>{T("frAge", { n: ACCOUNT_AGE })}</span>
             </button>
-            <button data-privacy onClick={() => { sfxTap(); openExternal(PRIVACY_URL); }} style={{ ...btnBase, background: "transparent", color: C.sky, fontSize: 13, padding: "4px 4px 0 38px" }}>{T("privacyLink")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
+            <button data-privacy onClick={() => { sfxTap(); openExternal(PRIVACY_URL); }} style={{ ...btnBase, background: "transparent", color: SYS.fg, textDecoration: "underline", textDecorationColor: SYS.line, textUnderlineOffset: 4, fontSize: 13, padding: "4px 4px 0 38px" }}>{T("privacyLink")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
             <EmailSignIn ok={age16} busy={busy} onGo={go}
               google={<button data-fr-signin onClick={() => go()} disabled={!age16 || busy} className="b3d"
                 style={{ ...bigBtn(C.chalk, C.ink), display: "flex", alignItems: "center", justifyContent: "center", gap: 10, opacity: age16 ? 1 : 0.45 }}>
@@ -8966,7 +8966,7 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
                       <span style={{ display: "block", fontSize: 13, color: C.dim, lineHeight: 1.4 }}>
                         {!f.ok ? (f.by === acct.uid ? T("fsWaiting") : T("fsAsks"))
                           : st.n === 0 ? T("fsBroken")
-                          : [[st.meToday, st.meLast, T("fsYou")], [st.theyToday, st.theyLast, p.nick]].map(([td, last, who], i) => <span key={i}>{i ? " · " : ""}{td ? <IcoI n="tick" color={C.mint} /> : last >= 2 ? <IcoI n="alert" color="#ff9a9a" /> : null}{td || last >= 2 ? " " : ""}{who}</span>)}
+                          : [[st.meToday, st.meLast, T("fsYou")], [st.theyToday, st.theyLast, p.nick]].map(([td, last, who], i) => <span key={i}>{i ? " · " : ""}{td ? <IcoI n="tick" color={C.mint} /> : last >= 2 ? <IcoI n="alert" color="#ff8a80" /> : null}{td || last >= 2 ? " " : ""}{who}</span>)}
                       </span>
                     </span>
                     {f.ok ? <span data-fs-count style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: st.n ? "#ffa94d" : C.dim, whiteSpace: "nowrap" }}><IcoI n="flame" />{st.n}</span>
@@ -10158,7 +10158,7 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
               );
             })}
           </div>
-          <button data-translate-help onClick={() => { sfxTap(); openExternal(TRANSLATE_URL); }} style={{ ...btnBase, background: "transparent", color: C.sky, fontSize: 13, padding: "14px 2px 2px", textAlign: "left", lineHeight: 1.45 }}>{T("translateHelp")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
+          <button data-translate-help onClick={() => { sfxTap(); openExternal(TRANSLATE_URL); }} style={{ ...btnBase, background: "transparent", color: SYS.fg, textDecoration: "underline", textDecorationColor: SYS.line, textUnderlineOffset: 4, fontSize: 13, padding: "14px 2px 2px", textAlign: "left", lineHeight: 1.45 }}>{T("translateHelp")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
         </Sheet>
       )}
 
@@ -10208,7 +10208,7 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
       <div style={{ fontSize: 13, color: C.dim, textAlign: "center", marginTop: 26, lineHeight: 1.6, display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
         <Logo size={44} />
         <div data-about style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>{T("about", { v: APP_VERSION })}<InfoQ id="privacy" title={T("privacyLink")} text={T("privacy")} /></div>
-        <button data-privacy onClick={() => { sfxTap(); openExternal(PRIVACY_URL); }} style={{ ...btnBase, background: "transparent", color: C.sky, fontSize: 13, padding: "2px 0" }}>{T("privacyLink")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
+        <button data-privacy onClick={() => { sfxTap(); openExternal(PRIVACY_URL); }} style={{ ...btnBase, background: "transparent", color: SYS.fg, textDecoration: "underline", textDecorationColor: SYS.line, textUnderlineOffset: 4, fontSize: 13, padding: "2px 0" }}>{T("privacyLink")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
       </div>
     </div>
   );
@@ -10483,7 +10483,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
         </div>
         <button type="button" data-work-fig onClick={() => { sfxTap(); setHow(true); }} aria-label={`${T("howTo")}: ${ex.name}`} style={{ ...btnBase, ...figBox(), position: "relative", width: 138, minHeight: 116, padding: "8px 4px 6px", borderRadius: 18, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: C.chalk }}>
           {FIGS[item.id] ? <MovingFigure key={tempoOn ? "t" : "f"} id={item.id} /> : <MuscleIcons id={item.id} size={(LIB[item.id] && LIB[item.id].m.length > 1) ? 44 : 64} gap={2} />}
-          <span aria-hidden="true" style={{ position: "absolute", bottom: 5, ...(LEFT_I.has(item.id) ? { left: 6 } : { right: 6 }), color: C.sky, display: "flex", background: C.panel, borderRadius: 99 }}><Ico n="info" size={16} sw={2.1} /></span>
+          <span aria-hidden="true" style={{ position: "absolute", bottom: 5, ...(LEFT_I.has(item.id) ? { left: 6 } : { right: 6 }), color: SYS.dim, display: "flex", background: C.panel, borderRadius: 99 }}><Ico n="info" size={16} sw={2.1} /></span>
         </button>
       </div>
       <div data-work-tools style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
@@ -10735,7 +10735,7 @@ function RestPermCard({ perm, onPerm }) {
 }
 const figBox = () => ({ background: C.panel, border: `1px solid ${C.line}` });
 const LEFT_I = new Set(["row1", "row3", "row2", "kIncl"]); // the door or table stands on the right
-const workChip = on => ({ ...ghostBtn, display: "inline-flex", alignItems: "center", gap: 7, padding: "9px 14px", color: on ? C.ink : C.sky, background: on ? C.sky : "transparent", borderColor: on ? C.sky : `${C.sky}66` });
+const workChip = on => ({ ...ghostBtn, display: "inline-flex", alignItems: "center", gap: 7, padding: "9px 14px", color: on ? SYS.ink : SYS.fg, background: on ? SYS.fg : "transparent", borderColor: on ? SYS.fg : SYS.line });
 function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(iv); }, []);
@@ -10787,7 +10787,7 @@ function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm }) {
       {onPerm && <RestPermCard perm={perm} onPerm={onPerm} />}
       {(rest.tip || rest.moti) && (
         <div style={{ marginTop: 16, background: C.panel, border: `1px solid ${C.line}`, borderRadius: 16, padding: "12px 14px", textAlign: "left" }}>
-          {rest.tip && <div style={{ fontSize: 15, color: C.sky, fontWeight: 600, lineHeight: 1.45, display: "flex", gap: 7, alignItems: "flex-start" }}><Ico n="bulb" size={18} style={{ marginTop: 2 }} /><span>{rest.tip}</span></div>}
+          {rest.tip && <div style={{ fontSize: 15, color: C.chalk, fontWeight: 600, lineHeight: 1.45, display: "flex", gap: 7, alignItems: "flex-start" }}><Ico n="bulb" size={18} color={C.signal} style={{ marginTop: 2 }} /><span>{rest.tip}</span></div>}
           {rest.moti && <div style={{ fontSize: 16, color: C.chalk, fontWeight: 800, marginTop: 6 }}>{emo(rest.moti)}</div>}
         </div>
       )}
@@ -10815,13 +10815,13 @@ function CoolRow({ def, done, on, onGo }) {
           </span>
         </button>
         {done ? <span className="pop" style={{ color: C.mint, fontSize: 24, fontWeight: 900, padding: "0 11px" }}>✓</span>
-          : <button data-cool-one onClick={onGo} aria-label={`${T("start")}: ${def.name}`} style={{ ...btnBase, width: 42, height: 42, borderRadius: 99, padding: 0, flexShrink: 0, background: SOFT(), color: C.sky, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="play" size={18} /></button>}
+          : <button data-cool-one onClick={onGo} aria-label={`${T("start")}: ${def.name}`} style={{ ...btnBase, width: 42, height: 42, borderRadius: 99, padding: 0, flexShrink: 0, background: SOFT(), color: SYS.fg, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="play" size={18} /></button>}
       </div>
       <Expand open={open}>
         <div style={{ fontSize: 13, color: `${C.chalk}d9`, lineHeight: 1.55, padding: "2px 14px 14px" }}>
           <div>{def.how}</div>
           <div style={{ color: C.dim, marginTop: 8 }}>{def.why}</div>
-          <button data-search-howto onClick={() => { sfxTap(); searchHowTo(def.name); }} style={{ ...btnBase, display: "block", marginTop: 8, background: "transparent", color: C.sky, fontSize: 13, padding: 0 }}>{emo(T("searchWeb"))}</button>
+          <button data-search-howto onClick={() => { sfxTap(); searchHowTo(def.name); }} style={{ ...btnBase, display: "block", marginTop: 8, background: "transparent", color: SYS.fg, textDecoration: "underline", textDecorationColor: SYS.line, textUnderlineOffset: 4, fontSize: 13, padding: 0 }}>{emo(T("searchWeb"))}</button>
         </div>
       </Expand>
     </div>
@@ -11059,7 +11059,7 @@ function ScoreWhy({ g, cards, bests, onClose }) {
         {rows.map((r, i) => (
           <div key={i} data-why-row={r.k} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 12, background: SOFT() }}>
             <span style={{ width: 34, flexShrink: 0, display: "flex", justifyContent: "center" }}>
-              {r.k === "g" ? <GearMark g={r.g} size={26} /> : r.k === "b" ? <Ico n="shield" size={22} color="#ff9a9a" />
+              {r.k === "g" ? <GearMark g={r.g} size={26} /> : r.k === "b" ? <Ico n="shield" size={22} color="#ff8a80" />
                 : r.c !== undefined && r.k !== "j" ? <PlayCard c={r.c} w={30} still bests={bests} dead={r.k === "dead"} gear={(g.gear || {})[r.c]} />
                 : r.k === "j" ? <span aria-hidden="true" style={{ display: "flex" }}><JkIco id={r.j} size={22} /></span>
                 : r.k === "p" ? <span aria-hidden="true" style={{ display: "flex" }}><Ico n={PERK_ICON[r.p]} size={22} color={C.signal} /></span>
@@ -11126,7 +11126,7 @@ function JokerRow({ g, w = 60, onTap, hit, hitTxt: ht, hitCol, hitK, sell, label
   return (
     <div data-gm-jokers-box>
       {label && <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 800, letterSpacing: 0.7, textTransform: "uppercase", color: C.dim, marginBottom: 6 }}>
-        <Ico n="jcard" size={14} color={C.dim} />{T("gmJokersT")}<span data-gm-slots={`${g.jokers.length}/${slots}`} style={{ marginLeft: "auto", color: g.jokers.length >= slots ? "#ff9a9a" : C.dim, fontVariantNumeric: "tabular-nums" }}>{g.jokers.length}/{slots}</span>
+        <Ico n="jcard" size={14} color={C.dim} />{T("gmJokersT")}<span data-gm-slots={`${g.jokers.length}/${slots}`} style={{ marginLeft: "auto", color: g.jokers.length >= slots ? "#ff8a80" : C.dim, fontVariantNumeric: "tabular-nums" }}>{g.jokers.length}/{slots}</span>
       </div>}
       <div data-gm-jokers style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 4, paddingTop: 2, scrollbarWidth: "none" }}>
         {g.jokers.map((j, k) => <span key={j.id + k} style={{ position: "relative", flexShrink: 0 }}><JokerCard id={j.id} w={w} glow={hit === j.id} sellP={sell ? Math.max(1, Math.floor(j.cost / 2)) : 0} onClick={() => { sfxTap(); onTap(k); }} />
@@ -12082,7 +12082,7 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
               [T("plGroup"), [[T("plAllGroups"), !grp, () => setGrp(""), { "data-plan-grp": "" }], ...P.groups.map(g => [g.name, grp === g.id, () => setGrp(grp === g.id ? "" : g.id), { "data-plan-grp": g.id }]), ...(P.groups.length ? [[T("plNoGroup"), grp === "-", () => setGrp(grp === "-" ? "" : "-"), { "data-plan-grp": "-" }]] : [])],
                 <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
                   <button type="button" data-plan-newgrp onClick={() => { sfxTap(); setPf(false); setNewGrp(""); }} style={{ ...btnBase, padding: "9px 14px", fontSize: 15, borderRadius: 12, background: "transparent", border: `1.5px dashed ${C.line}`, color: C.chalk, display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="plus" size={15} />{T("plNewGroup")}</button>
-                  {grp && grp !== "-" && <button type="button" data-plan-delgrp onClick={() => { sfxTap(); setPf(false); setDelG(P.groups.find(g => g.id === grp)); }} style={{ ...btnBase, padding: "9px 14px", fontSize: 15, borderRadius: 12, background: "transparent", color: "#ff9a9a", display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="trash" size={15} />{T("plDelGroup")}</button>}
+                  {grp && grp !== "-" && <button type="button" data-plan-delgrp onClick={() => { sfxTap(); setPf(false); setDelG(P.groups.find(g => g.id === grp)); }} style={{ ...btnBase, padding: "9px 14px", fontSize: 15, borderRadius: 12, background: "transparent", color: "#ff8a80", display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="trash" size={15} />{T("plDelGroup")}</button>}
                 </div>],
             ]} />}
           </>}
@@ -12212,7 +12212,7 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
             );
           })}
         </div>
-        <button data-plan-add onClick={() => { sfxTap(); setAdding(true); }} disabled={items.length >= PLN.MAX_ITEMS} style={{ ...btnBase, width: "100%", marginTop: items.length ? 10 : 0, padding: "12px 12px", borderRadius: 12, border: `1.5px dashed ${C.line}`, background: "transparent", color: C.sky, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Ico n="plus" size={17} sw={2.4} />{T("plAddEx")}</button>
+        <button data-plan-add onClick={() => { sfxTap(); setAdding(true); }} disabled={items.length >= PLN.MAX_ITEMS} style={{ ...btnBase, width: "100%", marginTop: items.length ? 10 : 0, padding: "12px 12px", borderRadius: 12, border: `1.5px dashed ${C.line}`, background: "transparent", color: SYS.fg, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Ico n="plus" size={17} sw={2.4} />{T("plAddEx")}</button>
       </Sect>
       {/* 1.10.0 plan library: show this plan on your profile, so friends can save a copy (never your weights) */}
       <Sect data-plan-share-box style={{ padding: 0, overflow: "hidden" }}>
@@ -12732,7 +12732,7 @@ function GameRules({ onClose, lo, onTutorial }) {
         </GuideSect>
         <GuideSect n={4} title={T("gmG4T")}>
           <div style={{ display: "flex", gap: 6, alignItems: "stretch" }}>
-            {[T("gmSmall"), T("gmBig"), T("gmBoss")].map((b, i) => <div key={i} style={{ flex: 1, textAlign: "center", padding: "8px 4px", borderRadius: 10, background: SOFT(), fontSize: 13, fontWeight: 800, color: i === 2 ? "#ff7a7a" : C.chalk }}>{b}<span style={{ display: "block", fontWeight: 400, color: C.dim, fontSize: 13 }}>× {[1, 1.5, 2][i]}</span></div>)}
+            {[T("gmSmall"), T("gmBig"), T("gmBoss")].map((b, i) => <div key={i} style={{ flex: 1, textAlign: "center", padding: "8px 4px", borderRadius: 10, background: SOFT(), fontSize: 13, fontWeight: 800, color: i === 2 ? "#ff8a80" : C.chalk }}>{b}<span style={{ display: "block", fontWeight: 400, color: C.dim, fontSize: 13 }}>× {[1, 1.5, 2][i]}</span></div>)}
           </div>
           <p style={gP()}>{withK(T("gmG4D"))}</p>
           <p style={gP()}>{withK(T("gmG4Shop"))}</p>
@@ -12799,7 +12799,7 @@ function PackOpen({ g, onMove, onSell }) {
     <div data-gm-pack-open={pk.id} style={{ position: "fixed", inset: 0, zIndex: 92, background: "rgba(4,7,16,.96)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "safe center", overflowY: "auto", gap: 14, padding: "calc(var(--sat, 0px) + 20px) 16px calc(var(--sab, 0px) + 20px)", fontFamily: BODY, color: C.chalk }}>
       <div className="gmPop" aria-hidden="true"><Ico n={PACK_ICON[pk.id]} size={52} color={jp ? "#b78cff" : C.signal} sw={1.8} /></div>
       <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900 }}>{T("gmPackT")}</div>
-      {full && <div data-gm-pack-full style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700, color: "#ff9a9a", textAlign: "center", maxWidth: 360 }}><Ico n="lock" size={15} color="#ff9a9a" sw={2.4} />{T("gmPackFull2")}</div>}
+      {full && <div data-gm-pack-full style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700, color: "#ff8a80", textAlign: "center", maxWidth: 360 }}><Ico n="lock" size={15} color="#ff8a80" sw={2.4} />{T("gmPackFull2")}</div>}
       {/* 1.9.0 (Michael, Nov 1: with full slots the paid pack was lost): your jokers right here, sell one to free a slot */}
       {full && onSell && <div data-gm-pack-own style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", width: "min(100%, 420px)" }}>
         {g.jokers.map((j, i) => <button key={j.id} type="button" data-gm-pack-sell={i} aria-label={`${jName(j.id)}: ${T("gmSell", { n: Math.max(1, Math.floor(j.cost / 2)) }).replace("$", COIN + " ")}`} onClick={() => { sfxTap(); onSell(i); }} style={{ ...btnBase, background: "transparent", padding: 0 }}><JokerCard id={j.id} w={56} still sellP={Math.max(1, Math.floor(j.cost / 2))} /></button>)}
@@ -12923,7 +12923,7 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
       <div data-gm-stats style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8 }}>
         <span data-gm-hands={g.handsLeft} title={T("gmPlay")} style={{ ...gmPill, color: C.sky, borderColor: `${C.sky}55` }}><Ico n="hand" size={15} color={C.sky} />{g.handsLeft}</span>
         <span data-gm-discards={g.discardsLeft} title={T("gmDiscard")} style={{ ...gmPill, color: "#ff8a65", borderColor: "#ff8a6555" }}><Ico n="eraser" size={15} color="#ff8a65" />{g.discardsLeft}</span>
-        {bossTxt && g.phase === "blind" && <span data-gm-boss={g.boss} style={{ ...gmPill, color: "#ff9a9a", borderColor: "#ff6b6b55", flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700, fontFamily: BODY, justifyContent: "flex-start" }}><Ico n="alert" size={14} color="#ff9a9a" /><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{bossTxt[1]}</span></span>}
+        {bossTxt && g.phase === "blind" && <span data-gm-boss={g.boss} style={{ ...gmPill, color: "#ff8a80", borderColor: "#ff6b6b55", flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700, fontFamily: BODY, justifyContent: "flex-start" }}><Ico n="alert" size={14} color="#ff8a80" /><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{bossTxt[1]}</span></span>}
         {saved.mode === "ranked" && saved.opp && (
           // 1.10.0 (Michael): in Ranked you see who you play against, with their card style
           <span data-gm-opp={saved.opp.sk || "classic"} style={{ ...gmPill, marginLeft: "auto", color: C.chalk, borderColor: C.line, fontSize: 13, fontWeight: 800, fontFamily: BODY, minWidth: 0, gap: 6 }}>
@@ -13001,7 +13001,7 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
       {quit && !noSave && (saved.mode === "run" || saved.mode === "duel" ? (
         <ConfirmBox icon="cards" title={T("gmQuitT")} text={T("gmSaveQuitD")} yes={T("gmSaveQuit")} no={T("gmStay")} yesData={{ "data-gm-quit-yes": true }}
           onYes={() => { setQuit(false); onQuit({ ...saved, moves }, false); }} onNo={() => setQuit(false)}>
-          <button type="button" data-gm-quit-nosave onClick={() => { sfxTap(); setNoSave(true); }} style={{ ...btnBase, background: "transparent", color: "#ff7a7a", fontSize: 15, fontWeight: 800, marginTop: 14, padding: "6px 10px" }}>{T("gmQuitNoSave")}</button>
+          <button type="button" data-gm-quit-nosave onClick={() => { sfxTap(); setNoSave(true); }} style={{ ...btnBase, background: "transparent", color: "#ff8a80", fontSize: 15, fontWeight: 800, marginTop: 14, padding: "6px 10px" }}>{T("gmQuitNoSave")}</button>
         </ConfirmBox>
       ) : (
         <ConfirmBox icon="cards" danger title={T("gmQuitT")} text={T(saved.mode === "ranked" ? "gmQuitRankedD" : "gmQuitD")} yes={T("gmQuit")} no={T("gmStay")} yesData={{ "data-gm-quit-yes": true }}
@@ -13144,11 +13144,11 @@ function GameShop({ g, tut, W = 412, onMove, onMoves, onTap, onSell, onHands, on
               style={{ position: "relative", gridColumn: wideIt ? "1 / -1" : undefined, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "12px 10px 10px", borderRadius: 18, background: `linear-gradient(180deg, ${col}1c, ${C.panel} 55%)`, border: `1px solid ${col}44`, opacity: it.sold ? 0.45 : 1, minWidth: 0 }}>
               <button type="button" data-gm-item-open={i} aria-expanded={isOpen} onClick={() => { sfxTap(); setOpen(isOpen ? null : i); }} className={jk && r >= 2 && !it.sold ? "gmWobble" : undefined} style={{ ...btnBase, background: "transparent", padding: 0 }}><ShopArt it={it} w={cw} g={g} /></button>
               <span style={{ position: "absolute", right: 8, top: 8, padding: "2px 8px", borderRadius: 99, background: it.sold ? "transparent" : "rgba(0,0,0,.45)", color: C.signal, fontFamily: DISPLAY, fontSize: 15, fontWeight: 900, lineHeight: 1.3 }}>{it.sold ? null : <><KSign />{it.cost}</>}</span>
-              {pfull && <span data-gm-full title={T("gmFull")} style={{ position: "absolute", left: 8, top: 8, width: 24, height: 24, borderRadius: 99, display: "flex", alignItems: "center", justifyContent: "center", background: "#ff6b6b26", border: "1px solid #ff9a9a88" }}><Ico n="lock" size={13} color="#ff9a9a" sw={2.4} /></span>}
+              {pfull && <span data-gm-full title={T("gmFull")} style={{ position: "absolute", left: 8, top: 8, width: 24, height: 24, borderRadius: 99, display: "flex", alignItems: "center", justifyContent: "center", background: "#ff6b6b26", border: "1px solid #ff9a9a88" }}><Ico n="lock" size={13} color="#ff8a80" sw={2.4} /></span>}
               <button type="button" onClick={() => { sfxTap(); setOpen(isOpen ? null : i); }} style={{ ...btnBase, background: "transparent", padding: 0, color: C.chalk, textAlign: "center", width: "100%", fontWeight: 400 }}>
                 <span style={{ display: "block", fontWeight: 800, fontSize: 15, lineHeight: 1.2 }}>{name}</span>
                 {jk && <span data-rar-chip={r} style={{ display: "inline-block", marginTop: 3, fontSize: 11, fontWeight: 800, letterSpacing: 0.4, textTransform: "uppercase", color: col }}>{T("gmRar" + r)}</span>}
-                {pfull && <span style={{ display: "block", marginTop: 3, fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "#ff9a9a" }}>{T("gmFull")}</span>}
+                {pfull && <span style={{ display: "block", marginTop: 3, fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4, color: "#ff8a80" }}>{T("gmFull")}</span>}
                 <span data-gm-item-desc style={{ display: isOpen ? "block" : "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", marginTop: 4, fontSize: 13, color: C.dim, lineHeight: 1.35 }}>{desc}</span>
               </button>
               <button type="button" data-gm-buy={i} data-gm-swap={sw ? 1 : undefined} disabled={off} onClick={() => (sw ? (sfxTap(), setSwap(i)) : onMove({ t: "buy", i }))} className={off ? undefined : "b3d"}
@@ -14205,7 +14205,7 @@ function NoteBox({ notes, targets, onChange }) {
           </div>}
           <textarea data-note-text value={notes[key] || ""} maxLength={300} rows={2} placeholder={T("notePh")} aria-label={T("noteAdd")} onChange={e => onChange(key, e.target.value)}
             style={{ width: "100%", boxSizing: "border-box", resize: "vertical", fontFamily: BODY, fontSize: 15, padding: "10px 10px", borderRadius: 12, border: `1.5px solid ${C.line}`, background: C.ink, color: C.chalk, outline: "none" }} />
-          <button data-note-close onClick={() => { sfxTap(); setOpen(false); }} style={{ ...btnBase, background: "transparent", color: C.sky, fontSize: 13, padding: "6px 2px 0" }}>{T("noteDone")}</button>
+          <button data-note-close onClick={() => { sfxTap(); setOpen(false); }} style={{ ...btnBase, background: "transparent", color: SYS.fg, fontSize: 13, padding: "6px 2px 0" }}>{T("noteDone")}</button>
         </div>
       )}
     </div>
