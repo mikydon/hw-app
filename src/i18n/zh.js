@@ -333,6 +333,8 @@ const L = {
     kcMonthHit: "达标：{n}",
     kcSummary: "{sex}，{age} 岁，{h} 厘米，{w} 公斤",
     kcEdit: "修改信息",
+    kcAgain: "再次记录",
+    tourQuickFood: "你常吃的都在这里：点一下就会按相同热量再次记录。",
     wtT: "体重",
     wtLog: "记录",
     wtSave: "保存体重",

@@ -333,6 +333,8 @@ const L = {
     kcMonthHit: "V cíli: {n}",
     kcSummary: "{sex}, {age} let, {h} cm, {w} kg",
     kcEdit: "Upravit údaje",
+    kcAgain: "Zapsat znovu",
+    tourQuickFood: "Co jíš často, čeká tady: jedno ťuknutí to zapíše znovu se stejnými kaloriemi.",
     wtT: "Hmotnost",
     wtLog: "Zapsat",
     wtSave: "Uložit hmotnost",

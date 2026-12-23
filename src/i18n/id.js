@@ -333,6 +333,8 @@ const L = {
     kcMonthHit: "Sesuai target: {n}",
     kcSummary: "{sex}, {age} th, {h} cm, {w} kg",
     kcEdit: "Ubah data",
+    kcAgain: "Catat lagi",
+    tourQuickFood: "Makanan yang sering kamu makan ada di sini: sekali ketuk, tercatat lagi dengan kalori yang sama.",
     wtT: "Berat badan",
     wtLog: "Catat",
     wtSave: "Simpan berat",

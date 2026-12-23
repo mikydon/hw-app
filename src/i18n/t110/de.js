@@ -262,6 +262,7 @@ export default {
   news1_11: [
     ["Figuren, die sich bewegen", "Übungen waren zwei oder drei stehende Bilder, nur in der Anleitung.", "Die Figur bewegt sich im richtigen Tempo: in der Anleitung, direkt beim Training und in der Pause für die nächste Übung. Tippe sie an für die ganze Anleitung."],
     ["Körpergewicht", "Du konntest abnehmen, halten oder zunehmen als Ziel wählen, aber nicht sehen, ob es klappt.", "Trag dein Gewicht unter Kalorien → Daten ein: ein Diagramm mit Trend, dein Tempo der letzten 4 Wochen neben dem Ziel, und das Kalorienziel folgt dem neuesten Gewicht."],
+    ["Essen mit einem Tipp", "Jede Mahlzeit musste neu eingetippt werden, auch das gleiche Frühstück jeden Tag.", "Was du oft einträgst, steht über der Taste: ein Tipp und es ist wieder eingetragen. Zuerst kommt, was du um diese Uhrzeit isst; Tippen grenzt die Liste ein."],
   ],
   news1_10_2: [
     "Schneller: Bildschirme öffnen schneller, vor allem auf älteren Handys (Profil und Shop öffnen etwa doppelt so schnell).",

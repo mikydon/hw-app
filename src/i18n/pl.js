@@ -333,6 +333,8 @@ const L = {
     kcMonthHit: "W celu: {n}",
     kcSummary: "{sex}, {age} l., {h} cm, {w} kg",
     kcEdit: "Edytuj dane",
+    kcAgain: "Zapisz ponownie",
+    tourQuickFood: "To, co często jesz, czeka tutaj: jedno stuknięcie zapisze to ponownie z tymi samymi kaloriami.",
     wtT: "Waga",
     wtLog: "Zapisz",
     wtSave: "Zapisz wagę",

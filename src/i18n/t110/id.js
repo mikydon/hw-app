@@ -262,6 +262,7 @@ export default {
   news1_11: [
     ["Gambar yang bergerak", "Latihan hanya dua atau tiga gambar diam, dan hanya ada di panduan.", "Gambar bergerak dengan tempo yang benar: di panduan, di layar latihan, dan saat istirahat untuk latihan berikutnya. Ketuk untuk melihat panduan lengkap."],
     ["Berat badan", "Kamu bisa memilih target turun, tetap, atau naik, tetapi tidak bisa melihat apakah berhasil.", "Catat berat badan di Kalori → Data: grafik dengan tren, laju 4 minggu terakhir di samping targetmu, dan target kalori mengikuti berat terbaru."],
+    ["Makanan sekali ketuk", "Setiap makanan harus diketik ulang, bahkan sarapan yang sama setiap hari.", "Makanan yang sering kamu catat ada di atas tombol: sekali ketuk, tercatat lagi. Yang biasa kamu makan pada jam ini muncul lebih dulu, dan mengetik mempersempit daftarnya."],
   ],
   news1_10_2: [
     "Lebih cepat: layar terbuka lebih cepat, paling terasa di ponsel lama (Profil dan Toko terbuka sekitar dua kali lebih cepat).",

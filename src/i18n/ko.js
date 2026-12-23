@@ -333,6 +333,8 @@ const L = {
     kcMonthHit: "목표 달성: {n}",
     kcSummary: "{sex}, {age}세, {h} cm, {w} kg",
     kcEdit: "정보 수정",
+    kcAgain: "다시 기록",
+    tourQuickFood: "자주 먹는 음식이 여기 있어요. 한 번 누르면 같은 칼로리로 다시 기록돼요.",
     wtT: "체중",
     wtLog: "기록하기",
     wtSave: "체중 저장",

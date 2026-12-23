@@ -262,6 +262,7 @@ export default {
   news1_11: [
     ["Figuras que se mueven", "Los ejercicios eran dos o tres imágenes fijas, solo en la guía.", "La figura se mueve al ritmo real del ejercicio: en la guía, durante el entrenamiento y en el descanso, con el ejercicio siguiente. Tócala para ver la guía completa."],
     ["Peso corporal", "Podías elegir bajar, mantener o subir de peso, pero no ver si funcionaba.", "Anota tu peso en Calorías → Datos: un gráfico con la tendencia, tu ritmo de las últimas 4 semanas junto al objetivo, y el objetivo de calorías sigue tu peso más reciente."],
+    ["Comida con un toque", "Había que escribir cada comida otra vez, incluso el mismo desayuno de cada día.", "Lo que anotas a menudo está encima del botón: un toque y queda anotado otra vez. Primero sale lo que comes a esta hora, y al escribir la lista se reduce."],
   ],
   news1_10_2: [
     "Más rápida: las pantallas se abren más rápido, sobre todo en móviles antiguos (Perfil y Tienda se abren aproximadamente el doble de rápido).",

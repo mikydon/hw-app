@@ -5373,13 +5373,16 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
   const left = target - eaten;
   const pct = Math.min(1, eaten / Math.max(1, target));
   const over = left < 0;
+  const addFood = (n, txt) => {
+    sfxCheck();
+    const log = { ...(kcal.log || {}) };
+    log[today] = [...(log[today] || []), { ts: Date.now(), kcal: n, note: txt }];
+    setKcal({ ...kcal, log });
+  };
   const add = () => {
     const n = Number(amount);
     if (!n || n < 1 || n > 9999) return;
-    sfxCheck();
-    const log = { ...(kcal.log || {}) };
-    log[today] = [...(log[today] || []), { ts: Date.now(), kcal: n, note: note.trim().slice(0, 40) }];
-    setKcal({ ...kcal, log });
+    addFood(n, note.trim().slice(0, 40));
     setAmount(""); setNote("");
   };
   const remove = (day, ts) => {
@@ -5418,6 +5421,7 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
               <input value={amount} onChange={e => setAmount(e.target.value.replace(/[^0-9]/g, "").slice(0, 4))} onKeyDown={e => { if (e.key === "Enter") add(); }} inputMode="numeric" placeholder="kcal" aria-label={T("kcAmount")} style={{ ...field, flex: 1 }} />
               <input value={note} onChange={e => setNote(e.target.value)} onKeyDown={e => { if (e.key === "Enter") add(); }} placeholder={T("kcNote")} aria-label={T("kcNote")} style={{ ...field, flex: 1.6, minWidth: 0, textOverflow: "ellipsis" }} />
             </div>
+            <QuickFood kcal={kcal} typed={note} onAdd={addFood} />
             <button onClick={add} disabled={!Number(amount)} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 10, padding: 16, opacity: Number(amount) ? 1 : 0.5 }}>{Number(amount) ? T("kcAddBtn", { n: nf(Number(amount)) }) : T("kcAddBtn0")}</button>
           </FoldSect>
           {(dayTotal(kcal, today) > 0 || ((kcal.log || {})[today] || []).length > 0) && (
@@ -5459,6 +5463,31 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
           </Sect>
         </div>
       </div>
+    </div>
+  );
+}
+// What you logged before, one tap away (1.11.0): foods with a name from the last 60 days, the ones eaten around this time
+// of day and the frequent ones first. Typing a name narrows them down. Nothing new is stored: it is read from the log.
+function usualFood(log, now, typed = "") {
+  const q = normTxt(typed), hour = new Date(now).getHours(), by = {}, from = dateKey(new Date(now - 60 * 86400000));
+  Object.entries(log || {}).forEach(([d, list]) => { if (d < from) return; (list || []).forEach(e => {
+    const name = String((e && e.note) || "").trim(), k = normTxt(name); if (!k || !(e.kcal > 0) || (q && !k.includes(q))) return;
+    const h = Math.abs(new Date(e.ts).getHours() - hour), near = Math.min(h, 24 - h) <= 2 ? 1 : 0, age = Math.max(0, (now - e.ts) / 86400000);
+    const x = by[k] || (by[k] = { k, ts: 0, s: 0 }); x.s += (1 + 2 * near) * Math.pow(0.5, age / 14); if (e.ts > x.ts) Object.assign(x, { ts: e.ts, name, kcal: e.kcal }); // the newest name and number
+  }); });
+  return Object.values(by).sort((a, b) => b.s - a.s || b.ts - a.ts).slice(0, 6);
+}
+if (typeof window !== "undefined" && window.__hwTestHooks) window.__hwFood = usualFood;
+function QuickFood({ kcal, typed, onAdd }) {
+  const list = useMemo(() => usualFood(kcal.log, Date.now(), typed), [kcal.log, typed]), [did, setDid] = useState(null);
+  useEffect(() => { if (!did) return; const t = setTimeout(() => setDid(null), 900); return () => clearTimeout(t); }, [did]);
+  if (!list.length) return null;
+  return (
+    <div data-quick-food role="group" aria-label={T("kcAgain")} className="noBar" style={{ display: "flex", gap: 6, overflowX: "auto", overscrollBehaviorX: "contain", margin: "10px -16px 0", padding: "0 16px 2px" }}>
+      {list.map(x => <button key={x.k} type="button" data-quick-item={x.kcal} disabled={!!did} onClick={() => { setDid(x.k); onAdd(x.kcal, x.name); }} aria-label={`${T("kcAgain")}: ${x.name}, ${x.kcal} kcal`}
+        style={{ ...btnBase, ...(did === x.k ? { background: C.mint, color: C.ink, border: `1px solid ${C.mint}` } : { ...SUNK(), color: C.chalk }), flexShrink: 0, maxWidth: 210, minHeight: 40, padding: "7px 12px", borderRadius: 999, fontSize: 13, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 7, transition: `background ${MO.t1}` }}>
+        <Ico n={did === x.k ? "check" : "plus"} size={13} sw={2.8} color={did === x.k ? C.ink : C.signal} /><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{x.name}</span><span style={{ color: did === x.k ? C.ink : C.dim, fontVariantNumeric: "tabular-nums" }}>{nf(x.kcal)}</span>
+      </button>)}
     </div>
   );
 }
@@ -12742,6 +12771,7 @@ function tourSteps(ch, x) {
     s("[data-kctoday]", 2, { opt: true, wait: 600 }),
     s("[data-health-card]", 3, { opt: true, wait: 400 }),
     s("[data-kc-log]", isNative ? 4 : 5, { opt: true, wait: 400 }),
+    s("[data-quick-food]", 5, { opt: true, t: T("tourQuickFood") }), // 1.11.0: only when something was logged before
     s('[data-kc-tab="1"]', 6, { tap: true, opt: true, wait: 400, t: tt(6, "kcTabCal") }),
     s("[data-kc-cal]", 7, { opt: true, wait: 800 }),
     s('[data-kc-tab="2"]', 8, { tap: true, opt: true, wait: 400, t: tt(8, "kcTabMe") }),

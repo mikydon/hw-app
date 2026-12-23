@@ -262,6 +262,7 @@ export default {
   news1_11: [
     ["Postacie się ruszają", "Ćwiczenia były pokazane na dwóch lub trzech nieruchomych obrazkach, tylko w opisie.", "Postać ćwiczy we właściwym tempie: w opisie, na ekranie treningu i podczas przerwy, gdzie pokazuje następne ćwiczenie. Stuknij ją, by otworzyć cały opis."],
     ["Waga", "Można było ustawić cel: schudnąć, utrzymać lub przytyć, ale nie było widać, czy to działa.", "Zapisuj wagę w Kalorie → Dane: wykres z trendem, tempo z ostatnich 4 tygodni obok celu, a cel kalorii podąża za najnowszą wagą."],
+    ["Jedzenie jednym stuknięciem", "Każdy posiłek trzeba było wpisywać od nowa, nawet to samo śniadanie co dzień.", "Często zapisywane jedzenie jest nad przyciskiem: jedno stuknięcie i gotowe. Najpierw to, co jesz o tej porze, a pisanie zawęża listę."],
   ],
   news1_10_2: [
     "Szybciej: ekrany otwierają się szybciej, najbardziej na starszych telefonach (Profil i Sklep otwierają się około dwa razy szybciej).",

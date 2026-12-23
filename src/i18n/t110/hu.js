@@ -262,6 +262,7 @@ export default {
   news1_11: [
     ["Mozgó figurák", "A gyakorlatokat két-három állókép mutatta, csak a leírásban.", "A figura a helyes tempóban mozog: a leírásban, edzés közben és a pihenőben is, ahol a következő gyakorlatot mutatja. Koppints rá a teljes leírásért."],
     ["Testsúly", "Be lehetett állítani fogyás, tartás vagy hízás célt, de nem látszott, működik-e.", "Írd be a testsúlyod a Kalóriák → Adatok oldalon: grafikon trenddel, az elmúlt 4 hét tempója a célod mellett, és a kalóriacél a legfrissebb testsúlyt követi."],
+    ["Étel egy koppintással", "Minden ételt újra be kellett írni, még a mindennapi reggelit is.", "A gyakran beírt ételek a gomb felett vannak: egy koppintás, és újra be van írva. Elöl az van, amit ilyentájt szoktál enni, gépeléssel pedig szűkül a lista."],
   ],
   news1_10_2: [
     "Gyorsabb: a képernyők gyorsabban nyílnak meg, főleg régebbi telefonokon (a Profil és a Bolt nagyjából kétszer olyan gyorsan nyílik meg).",

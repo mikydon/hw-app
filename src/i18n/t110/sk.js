@@ -262,6 +262,7 @@ export default {
   news1_11: [
     ["Postavičky sa hýbu", "Cviky boli dva či tri nehybné obrázky, a to len v návode.", "Postavička cvičí v správnom tempe: v návode, priamo pri cvičení aj cez pauzu, kde ukáže ďalší cvik. Ťuknutím na ňu otvoríš celý návod."],
     ["Hmotnosť", "Dal sa nastaviť cieľ schudnúť, udržať či pribrať, ale nebolo vidno, či to funguje.", "Zapisuj si hmotnosť v Kalórie → Údaje: graf s trendom, tvoje tempo za posledné 4 týždne vedľa cieľa a cieľ kalórií sa riadi najnovšou hmotnosťou."],
+    ["Jedlo jedným ťuknutím", "Každé jedlo bolo treba vypísať znova, aj tie isté raňajky každý deň.", "Jedlá, ktoré zapisuješ často, sú nad tlačidlom: ťukneš a je to zapísané znova. Prvé sú tie, čo jedávaš okolo tejto hodiny, a písaním zoznam zúžiš."],
   ],
   news1_10_2: [
     "Rýchlejšie: obrazovky sa otvárajú rýchlejšie, najviac na starších mobiloch (Profil a Obchod sa otvoria asi dvakrát rýchlejšie).",

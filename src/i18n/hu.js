@@ -333,6 +333,8 @@ const L = {
     kcMonthHit: "Célban: {n}",
     kcSummary: "{sex}, {age} év, {h} cm, {w} kg",
     kcEdit: "Adatok szerkesztése",
+    kcAgain: "Beírom újra",
+    tourQuickFood: "Amit gyakran eszel, itt vár: egy koppintás újra beírja ugyanannyi kalóriával.",
     wtT: "Testsúly",
     wtLog: "Beírom",
     wtSave: "Testsúly mentése",

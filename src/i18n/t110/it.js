@@ -262,6 +262,7 @@ export default {
   news1_11: [
     ["Figure che si muovono", "Gli esercizi erano due o tre immagini ferme, solo nella guida.", "La figura si muove al ritmo giusto: nella guida, durante l'allenamento e nella pausa, con il prossimo esercizio. Toccala per la guida completa."],
     ["Peso corporeo", "Potevi scegliere di perdere, mantenere o prendere peso, ma non vedere se funzionava.", "Registra il peso in Calorie → Dati: un grafico con l'andamento, il ritmo delle ultime 4 settimane accanto all'obiettivo, e l'obiettivo di calorie segue il peso più recente."],
+    ["Cibo con un tocco", "Ogni pasto andava riscritto, anche la stessa colazione di ogni giorno.", "Quello che registri spesso è sopra il pulsante: un tocco ed è registrato di nuovo. Prima viene ciò che mangi a quest'ora e scrivendo l'elenco si restringe."],
   ],
   news1_10_2: [
     "Più veloce: le schermate si aprono più in fretta, soprattutto sui telefoni meno recenti (Profilo e Negozio si aprono circa due volte più velocemente).",

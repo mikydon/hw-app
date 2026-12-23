@@ -333,6 +333,8 @@ const L = {
     kcMonthHit: "目標達成：{n}",
     kcSummary: "{sex}、{age} 歳、{h} cm、{w} kg",
     kcEdit: "情報を編集",
+    kcAgain: "もう一度記録",
+    tourQuickFood: "よく食べるものがここに並びます。1回タップすると同じカロリーでもう一度記録されます。",
     wtT: "体重",
     wtLog: "記録する",
     wtSave: "体重を保存",
