@@ -1441,6 +1441,7 @@ const L = {
     c3: { name: "Posture de l'enfant", why: "Calme ta respiration et détend ton dos. Juste pour le bien-être.", how: "Genoux écartés, assieds tes fesses sur tes talons, tends les bras le plus loin possible devant toi, front au sol. Respire lentement." },
   },
 
+  figL: { dn: "En bas", up: "En haut", s: "Début", e: "Fin", h: "Tiens", st: "Marche", top: "vu du dessus", front: "vu de face" },
   fig: {
     k1: ["En haut", "En bas, coudes à ~45° du corps"],
     k3: ["En haut", "En bas, coudes serrés"],

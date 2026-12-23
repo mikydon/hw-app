@@ -1441,6 +1441,7 @@ const L = {
     c3: { name: "Postura del niño", why: "Calma la respiración y relaja la espalda. Solo para sentirte bien.", how: "Rodillas separadas, siéntate con la cadera sobre los talones, estira los brazos hacia delante todo lo que puedas, frente en el suelo. Respira despacio." },
   },
 
+  figL: { dn: "Abajo", up: "Arriba", s: "Inicio", e: "Final", h: "Aguanta", st: "Camina", top: "desde arriba", front: "de frente" },
   fig: {
     k1: ["Arriba", "Abajo, codos a ~45° del cuerpo"],
     k3: ["Arriba", "Abajo, codos pegados"],

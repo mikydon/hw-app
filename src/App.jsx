@@ -9,6 +9,7 @@ import { weightSeries, addWeight, delWeight, weightTrend, weightPace, dayNo } fr
 import { RANK_AT, EX_GROUPS } from "./ranks.js";
 import { LIB, W_RANK, wSetScore, wRankAt, REP_CAP, GROUPS_ORDER, EQUIP_ORDER } from "./exlib.js";
 import { EX_NAMES } from "./exnames.js";
+import { FIGS2, FIG_LAB } from "./figs2.js";
 import * as PLN from "./plans.js";
 import { isDefOwner, DEF_PLANS, DEF_OWNER, DEF_NICK } from "./defplans.js";
 import { drawShareCard, drawBadgeCard } from "./sharecard.js";
@@ -966,6 +967,16 @@ const FIGS = {
   ],
 };
 
+Object.assign(FIGS, FIGS2); // 1.11.0: the library's bodyweight and free-weight exercises
+// where an arm (leg) starts: the shoulder (hip) itself from the side, left and right of it from the front or above
+const armAt = (p, i) => { const fl = p.fl ? { ...FL, ...p.fl } : FL, s = dirv(p.hip, p.torso, fl.torso); return p.front ? dirv(s, p.torso + 90, i ? 9 : -9) : s; };
+const legAt = (p, i) => (p.front ? dirv(p.hip, p.torso + 90, i ? 5 : -5) : p.hip);
+// a weight in the hand: dumbbell, kettlebell or a dumbbell held upright (goblet)
+const WEIGHT = "#b388ff";
+function Weight({ at: [x, y], kind }) {
+  if (kind === "kb") return <g><path d={`M${x - 3.5} ${y + 5} C${x - 5} ${y - 2} ${x + 5} ${y - 2} ${x + 3.5} ${y + 5}`} fill="none" stroke={WEIGHT} strokeWidth="2.4" /><circle cx={x} cy={y + 9} r="5.5" fill={WEIGHT} /></g>;
+  return <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})${kind === "goblet" ? " rotate(90)" : ""}`}><line x1="-5" y1="0" x2="5" y2="0" stroke={WEIGHT} strokeWidth="2.6" /><rect x="-8.5" y="-4" width="4" height="8" rx="1.4" fill={WEIGHT} /><rect x="4.5" y="-4" width="4" height="8" rx="1.4" fill={WEIGHT} /></g>;
+}
 function Stick({ p }) {
   // p.fl can override limb lengths for one pose (e.g. longer legs where the proportions matter).
   const fl = p.fl ? { ...FL, ...p.fl } : FL;
@@ -974,14 +985,14 @@ function Stick({ p }) {
   const near = C.chalk, far = "#6f80aa";
   const parts = [];
   [1, 0].forEach(i => {
-    const col = i === 0 ? near : far;
+    const col = i === 0 || p.front ? near : far, sh = armAt(p, i), hp = legAt(p, i);
     let elbow, hand;
     if (p.elbows) { elbow = p.elbows[i]; hand = p.hands[i]; }
-    else { const a = ik(shoulder, p.hands[i], fl.ua, fl.fa, p.armBend[i]); elbow = a.mid; hand = a.end; }
-    const lg = ik(p.hip, p.feet[i], fl.th, fl.sh, p.legBend[i]);
+    else { const a = ik(sh, p.hands[i], fl.ua, fl.fa, p.armBend[i]); elbow = a.mid; hand = a.end; }
+    const lg = ik(hp, p.feet[i], fl.th, fl.sh, p.legBend[i]);
     // hide: ["farArm", "farLeg"] leaves out the back limb when it would only confuse (e.g. one-arm rows).
-    if (!(i === 1 && (p.hide || []).includes("farLeg"))) parts.push({ i, col, pts: [p.hip, lg.mid, lg.end] });
-    if (!(i === 1 && (p.hide || []).includes("farArm"))) parts.push({ i, col, pts: [shoulder, elbow, hand] });
+    if (!p.nolegs && !(i === 1 && (p.hide || []).includes("farLeg"))) parts.push({ i, col, pts: [hp, lg.mid, lg.end, ...(p.toes ? [p.toes[i]] : [])] });
+    if (!(i === 1 && (p.hide || []).includes("farArm"))) parts.push({ i, col, arm: true, pts: [sh, elbow, hand] });
   });
   const line = pts => pts.map(q => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(" ");
   // Yellow belly marker: the front half of the torso line is yellow, at the same place on every figure.
@@ -991,16 +1002,24 @@ function Stick({ p }) {
   const tl = Math.hypot(tv[0], tv[1]) || 1;
   const nrm = [(-tv[1] / tl) * (p.supine ? -1 : 1), (tv[0] / tl) * (p.supine ? -1 : 1)];
   const at = (t, off) => [p.hip[0] + tv[0] * t + nrm[0] * off, p.hip[1] + tv[1] * t + nrm[1] * off];
-  const belly = [at(0.12, 1.5), at(0.88, 1.5)];
+  const off = p.front || p.mid ? 0 : 1.5, belly = [at(0.12, off), at(0.88, off)];
+  const held = p.hold ? parts.filter(x => x.arm && (!p.holdI || p.holdI.includes(x.i))).slice(p.hold === "db" ? 0 : -1) : [];
   return (
     <g strokeLinecap="round" strokeLinejoin="round" fill="none">
       {parts.filter(x => x.i === 1).map((x, k) => <polyline key={`f${k}`} points={line(x.pts)} stroke={x.col} strokeWidth="5" />)}
       {(p.props || []).filter(pr => pr.mid).map((pr, k) => <Prop key={`m${k}`} pr={pr} />)}
-      <polyline points={line([p.hip, shoulder])} stroke={near} strokeWidth="6" />
+      {held.filter(x => x.i === 1 && !p.front).map(x => <Weight key="h1" at={x.pts[2]} kind={p.hold} />)}
+      {!p.notorso && <polyline points={line([p.hip, shoulder])} stroke={near} strokeWidth="6" />}
+      {p.front && <><polyline points={line([armAt(p, 0), armAt(p, 1)])} stroke={near} strokeWidth="5" />{!p.nolegs && <polyline points={line([legAt(p, 0), legAt(p, 1)])} stroke={near} strokeWidth="5" />}</>}
       <circle cx={headC[0]} cy={headC[1]} r={FL.head} fill={near} stroke="none" />
       {parts.filter(x => x.i === 0).map((x, k) => <polyline key={`n${k}`} points={line(x.pts)} stroke={x.col} strokeWidth="5" />)}
-      {p.grip && (() => { const h = parts.find(x => x.i === 0 && x.pts[0] === shoulder).pts[2]; return <circle cx={h[0]} cy={h[1]} r="3" fill={near} />; })()}
-      <polyline points={line(belly)} stroke={C.signal} strokeWidth="2.4" />
+      {p.front && parts.filter(x => x.i === 1).map((x, k) => <polyline key={`r${k}`} points={line(x.pts)} stroke={x.col} strokeWidth="5" />)}
+      {p.grip && (() => { const h = parts.find(x => x.i === 0 && x.arm).pts[2]; return <circle cx={h[0]} cy={h[1]} r="3" fill={near} />; })()}
+      {!p.noBelly && !(p.front && p.topv) && <polyline points={line(belly)} stroke={C.signal} strokeWidth="2.4" />}
+      {held.filter(x => x.i === 0 || p.front).map(x => <Weight key={"h" + x.i} at={x.pts[2]} kind={p.hold} />)}
+      {p.hipw && <Weight at={[p.hip[0] + 3, p.hip[1] - 6]} kind="db" />}
+      {(p.props || []).filter(pr => pr.hands).map((pr, k) => <line key={`b${k}`} x1={p.hands[0][0]} y1={p.hands[0][1]} x2={p.hands[1][0]} y2={p.hands[1][1]} stroke={TOWEL} strokeWidth="2.6" />)}
+      {(p.props || []).filter(pr => pr.t === "anchor").map((pr, k) => <line key={`a${k}`} x1={pr.x} y1={pr.y} x2={p.hands[0][0]} y2={p.hands[0][1]} stroke={TOWEL} strokeWidth="2.6" />)}
     </g>
   );
 }
@@ -1015,7 +1034,13 @@ function Prop({ pr }) {
   if (pr.t === "towel") return <line x1={pr.from[0]} y1={pr.from[1]} x2={pr.to[0]} y2={pr.to[1]} stroke={TOWEL} strokeWidth="3" strokeLinecap="round" />;
   if (pr.t === "chair") return <g {...s}><line x1="8" y1="72" x2="36" y2="72" /><line x1="10" y1="72" x2="10" y2="96" /><line x1="34" y1="72" x2="34" y2="96" /><line x1="10" y1="72" x2="10" y2="44" /></g>;
   if (pr.t === "table") return <g {...s}><line x1="80" y1="74" x2="118" y2="74" /><line x1="84" y1="74" x2="84" y2="96" /><line x1="114" y1="74" x2="114" y2="96" /></g>;
-  if (pr.t === "wall") return <line x1="20" y1="4" x2="20" y2="96" {...s} strokeWidth="4" />;
+  if (pr.t === "wall") return <line x1={pr.x || 20} y1="4" x2={pr.x || 20} y2="96" {...s} strokeWidth="4" />;
+  if (pr.t === "tableHi") return <g {...s}><line x1="80" y1="52" x2="118" y2="52" /><line x1="114" y1="52" x2="114" y2="96" /></g>;
+  if (pr.t === "bench") return <g {...s}><line x1={pr.x} y1={pr.y} x2={pr.x + pr.w} y2={pr.y} strokeWidth="5" /><line x1={pr.x + 5} y1={pr.y} x2={pr.x + 5} y2="96" /><line x1={pr.x + pr.w - 5} y1={pr.y} x2={pr.x + pr.w - 5} y2="96" /></g>;
+  if (pr.t === "box") return <rect x={pr.x} y={pr.y} width={pr.w} height={96 - pr.y} rx="1.5" fill={C.sky} fillOpacity="0.28" stroke={C.sky} strokeWidth="3" />;
+  if (pr.t === "pullbar") return <g><line x1={pr.x} y1="1" x2={pr.x} y2={pr.y} {...s} strokeWidth="2.4" /><circle cx={pr.x} cy={pr.y} r="4.6" fill={C.sky} fillOpacity="0.28" stroke={C.sky} strokeWidth="2.4" /></g>;
+  if (pr.t === "hold") return <g {...s}><rect x={pr.x} y="79" width="13" height="8" rx="3" fill={C.sky} fillOpacity="0.28" /><line x1={pr.x} y1="83" x2={pr.x - 8} y2="83" /></g>; // what holds the feet down
+  if (pr.t === "anchor") return <rect x={pr.x - 5} y={pr.y - 14} width="5" height="28" rx="1" fill={C.sky} fillOpacity="0.28" stroke={C.sky} strokeWidth="3" />;
   if (pr.t === "towelFloor") return <rect x={pr.x} y={GROUND} width="14" height="3" rx="1" fill={TOWEL} />;
   // Small "seen from above" inset: palms side by side, index fingers and thumbs touching = diamond.
   // Dashed line straight down from the shoulder: shows that the hands are placed behind it (under the chest).
@@ -1076,23 +1101,24 @@ const canMove = id => { const f = FIGS[id]; return !!f && f.length > 1 && !f.som
 const mix = (a, b, k) => a + (b - a) * k, mixP = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k)];
 function poseJoints(p) { // both elbows of a pose, solved or given
   const fl = p.fl ? { ...FL, ...p.fl } : FL, sh = dirv(p.hip, p.torso, fl.torso);
-  return { sh, arms: [0, 1].map(i => (p.elbows ? { mid: p.elbows[i], end: p.hands[i] } : ik(sh, p.hands[i], fl.ua, fl.fa, p.armBend[i]))) };
+  return { sh, arms: [0, 1].map(i => (p.elbows ? { mid: p.elbows[i], end: p.hands[i] } : ik(armAt(p, i), p.hands[i], fl.ua, fl.fa, p.armBend[i]))) };
 }
 function mixPose(a, b, k) {
   if (k <= 0) return a; if (k >= 1) return b;
   const o = { ...a, hip: mixP(a.hip, b.hip, k), torso: mix(a.torso, b.torso, k), head: mix(a.head ?? a.torso, b.head ?? b.torso, k),
     hands: a.hands.map((h, i) => mixP(h, b.hands[i], k)), feet: a.feet.map((f, i) => mixP(f, b.feet[i], k)),
     hide: (a.hide || []).filter(h => (b.hide || []).includes(h)),
+    ...(a.toes && b.toes ? { toes: a.toes.map((f, i) => mixP(f, b.toes[i], k)) } : {}), ...(a.fl && b.fl ? { fl: Object.fromEntries(Object.keys({ ...a.fl, ...b.fl }).map(n => [n, mix(a.fl[n] ?? FL[n], b.fl[n] ?? FL[n], k)])) } : {}),
     props: (a.props || []).map(x => { const y = (b.props || []).find(z => z.t === x.t); if (!y) return x; const c = { ...x }; if (typeof x.x === "number") c.x = mix(x.x, y.x, k); if (x.from) { c.from = mixP(x.from, y.from, k); c.to = mixP(x.to, y.to, k); } return c; }) };
   // A limb that is straight in both poses stays straight on the way (a push-up must not teach bent knees, a leg raise
   // neither): it turns around the end that moves less. For a leg on the ground that means the hips follow the leg.
   const fl = a.fl ? { ...FL, ...a.fl } : FL, LL = fl.th + fl.sh, AL = fl.ua + fl.fa, len = (u, v) => Math.hypot(u[0] - v[0], u[1] - v[1]);
   const ang = (u, v) => (Math.atan2(v[1] - u[1], v[0] - u[0]) * 180) / Math.PI, turn = (x, y) => x + ((((y - x) % 360) + 540) % 360 - 180) * k;
-  const legOk = i => len(a.hip, a.feet[i]) > LL - 0.8 && len(b.hip, b.feet[i]) > LL - 0.8;
+  const legOk = i => !a.front && len(a.hip, a.feet[i]) > LL - 0.8 && len(b.hip, b.feet[i]) > LL - 0.8;
+  if (a.pivot) o.hip = dirv(a.pivot, turn(ang(a.pivot, a.hip), ang(a.pivot, b.hip)), fl.th); // on the knees: the hips turn around them
   if (legOk(0) && len(a.hip, b.hip) > len(a.feet[0], b.feet[0])) o.hip = dirv(o.feet[0], turn(ang(a.feet[0], a.hip), ang(b.feet[0], b.hip)), LL);
   o.feet = o.feet.map((f, i) => (legOk(i) && len(a.hip, b.hip) <= len(a.feet[i], b.feet[i]) ? dirv(o.hip, turn(ang(a.hip, a.feet[i]), ang(b.hip, b.feet[i])), LL) : f));
-  const SA = dirv(a.hip, a.torso, fl.torso), SB = dirv(b.hip, b.torso, fl.torso), SO = dirv(o.hip, o.torso, fl.torso);
-  if (!a.elbows && !b.elbows) o.hands = o.hands.map((h, i) => (len(a.hands[i], b.hands[i]) > 1 && len(SA, a.hands[i]) > AL - 0.8 && len(SB, b.hands[i]) > AL - 0.8 ? dirv(SO, turn(ang(SA, a.hands[i]), ang(SB, b.hands[i])), AL) : h));
+  if (!a.elbows && !b.elbows) o.hands = o.hands.map((h, i) => { const SA = armAt(a, i), SB = armAt(b, i); return len(a.hands[i], b.hands[i]) > 1 && len(SA, a.hands[i]) > AL - 0.8 && len(SB, b.hands[i]) > AL - 0.8 ? dirv(armAt(o, i), turn(ang(SA, a.hands[i]), ang(SB, b.hands[i])), AL) : h; });
   // an elbow drawn by hand, or one that bends the other way at the end: the elbow glides with the shoulder
   if (a.elbows || b.elbows || a.armBend[0] !== b.armBend[0] || a.armBend[1] !== b.armBend[1]) {
     const A = poseJoints(a), B = poseJoints(b), sh = dirv(o.hip, o.torso, (a.fl && a.fl.torso) || FL.torso), rel = (J, i, q) => [J.arms[i][q][0] - J.sh[0], J.arms[i][q][1] - J.sh[1]];
@@ -1133,7 +1159,7 @@ function MovingFigure({ id, still, at, onPose, style }) {
   return (
     <svg ref={ref} data-fig-move={id} data-fig-run={run ? 1 : 0} viewBox="0 0 120 100" aria-hidden="true" style={{ width: "100%", height: "auto", display: "block", ...style }}>
       {p.top ? <TopFig arms={p.top} /> : <>
-        <line x1="0" y1={GROUND + 3} x2="120" y2={GROUND + 3} stroke={C.line} strokeWidth="2" />
+        {!p.topv && <line x1="0" y1={GROUND + 3} x2="120" y2={GROUND + 3} stroke={C.line} strokeWidth="2" />}
         {(p.props || []).filter(pr => !pr.mid).map((pr, k) => <Prop key={k} pr={pr} />)}
         <Stick p={p} />
       </>}
@@ -1170,7 +1196,7 @@ function FigStills({ id }) {
           <svg viewBox="0 0 120 100" style={{ width: "100%", height: "auto", display: "block" }}>
             {p.top ? <TopFig arms={p.top} /> : (
               <>
-                <line x1="0" y1={GROUND + 3} x2="120" y2={GROUND + 3} stroke={C.line} strokeWidth="2" />
+                {!p.topv && <line x1="0" y1={GROUND + 3} x2="120" y2={GROUND + 3} stroke={C.line} strokeWidth="2" />}
                 {(p.props || []).filter(pr => !pr.mid).map((pr, k) => <Prop key={k} pr={pr} />)}
                 <Stick p={p} />
               </>
@@ -1181,7 +1207,7 @@ function FigStills({ id }) {
       ))}
       </div>
       <div style={{ fontSize: 11, color: C.dim, textAlign: "center", marginTop: 6, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", columnGap: 14, rowGap: 4 }}>
-        {poses.some(p => !p.top) && <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span aria-hidden="true" style={{ width: 16, height: 3, borderRadius: 2, background: C.signal, display: "inline-block" }} />{T("figBelly")}</span>}
+        {poses.some(p => !p.top && !p.topv) && <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span aria-hidden="true" style={{ width: 16, height: 3, borderRadius: 2, background: C.signal, display: "inline-block" }} />{T("figBelly")}</span>}
         {["towel", "towelFloor"].filter(k => poses.some(p => (p.props || []).some(pr => pr.t === k))).map(k => (
           <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span aria-hidden="true" style={{ width: 16, height: 3, borderRadius: 2, background: TOWEL, display: "inline-block" }} />{T(k === "towel" ? "figTowel" : "figTowelSlide")}</span>
         ))}
@@ -1394,7 +1420,12 @@ function applyLang(code) {
   });
   WARMUP.forEach(w => Object.assign(w, L.warm[w.id]));
   COOL.forEach(c => Object.assign(c, L.cool[c.id]));
-  Object.keys(FIGS).forEach(id => FIGS[id].forEach((p, i) => { p.label = (L.fig[id] || [])[i] || ""; }));
+  const G2 = L.figL || {}, view = p => (p.topv ? ` (${G2.top})` : p.front ? ` (${G2.front})` : "");
+  Object.keys(FIGS).forEach(id => {
+    // 1.11.0: the library's figures share a few words (up, down, start, end, hold …)
+    const k = FIG_LAB.dnup.includes(id) ? ["dn", "up"] : FIG_LAB.updn.includes(id) ? ["up", "dn"] : FIG_LAB.step.includes(id) ? ["st", "st"] : FIGS[id].length === 1 ? ["h"] : ["s", "e"];
+    FIGS[id].forEach((p, i) => { p.label = FIGS2[id] ? (G2[k[i]] || "") + view(p) : (L.fig[id] || [])[i] || ""; });
+  });
   RANKS.forEach((r, i) => { r.name = L.ranks[i]; });
 }
 const bigBtn = (bg, fg) => ({ ...btnBase, width: "100%", padding: "18px 16px", fontSize: 16, background: bg, color: fg, "--e": EDGE[bg] || "transparent" });

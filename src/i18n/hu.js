@@ -1441,6 +1441,7 @@ const L = {
     c3: { name: "Gyermekpóz", why: "Megnyugtatja a légzésed és ellazítja a hátad. Csak a jó érzésért.", how: "Térdek szét, ülj hátra a sarkadra, nyújtsd a karod előre, amennyire csak tudod, a homlokod a padlón. Lélegezz lassan." },
   },
 
+  figL: { dn: "Lent", up: "Fent", s: "Kezdés", e: "Vége", h: "Tartsd", st: "Sétálj", top: "felülnézet", front: "elölnézet" },
   fig: {
     k1: ["Fent", "Lent, könyök ~45°-ban"],
     k3: ["Fent", "Lent, könyök a testnél"],

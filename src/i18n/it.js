@@ -1441,6 +1441,7 @@ const L = {
     c3: { name: "Posizione del bambino", why: "Calma il respiro e rilassa la schiena. Solo per stare bene.", how: "Ginocchia divaricate, siediti con i fianchi sui talloni, allunga le braccia in avanti più che puoi, fronte a terra. Respira lentamente." },
   },
 
+  figL: { dn: "Giù", up: "Su", s: "Inizio", e: "Fine", h: "Tieni", st: "Cammina", top: "visto dall'alto", front: "visto di fronte" },
   fig: {
     k1: ["Su", "Giù, gomiti a ~45° dal corpo"],
     k3: ["Su", "Giù, gomiti stretti"],

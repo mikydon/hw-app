@@ -1441,6 +1441,7 @@ const L = {
     c3: { name: "Child's pose", why: "Menenangkan napas dan merilekskan punggung. Murni untuk rasa nyaman.", how: "Lutut terbuka, duduk dengan pinggul di atas tumit, julurkan lengan sejauh mungkin ke depan, dahi di lantai. Bernapas perlahan." },
   },
 
+  figL: { dn: "Bawah", up: "Atas", s: "Mulai", e: "Selesai", h: "Tahan", st: "Berjalan", top: "dilihat dari atas", front: "dilihat dari depan" },
   fig: {
     k1: ["Atas", "Bawah, siku ~45° dari badan"],
     k3: ["Atas", "Bawah, siku ke dalam"],

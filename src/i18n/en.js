@@ -1683,6 +1683,7 @@ const en = {
     c3: { name: "Child's pose", why: "Calms your breathing and relaxes your back. Purely for feeling good.", how: "Knees apart, sit your hips back on your heels, reach your arms as far forward as you can, forehead on the floor. Breathe slowly." },
   },
 
+  figL: { dn: "Down", up: "Up", s: "Start", e: "End", h: "Hold still", st: "Walk", top: "seen from above", front: "seen from the front" },
   fig: {
     k1: ["Up", "Down, elbows ~45° from the body"],
     k3: ["Up", "Down, elbows in"],

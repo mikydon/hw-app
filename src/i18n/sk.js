@@ -1441,6 +1441,7 @@ const L = {
     c3: { name: "Child's pose", why: "Upokojí dych a uvoľní chrbát. Je to čisto na pohodu.", how: "Kolená od seba, zadok si sadni na päty, ruky vystri čo najďalej pred seba, čelo na zem. Pomaly dýchaj." },
   },
 
+  figL: { dn: "Dole", up: "Hore", s: "Začiatok", e: "Koniec", h: "Drž", st: "Kráčaj", top: "pohľad zhora", front: "pohľad spredu" },
   fig: {
     k1: ["Hore", "Dole, lakte ~45° od tela"],
     k3: ["Hore", "Dole, lakte k telu"],

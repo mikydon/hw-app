@@ -1441,6 +1441,7 @@ const L = {
     c3: { name: "Kindhaltung", why: "Beruhigt deine Atmung und entspannt den Rücken. Einfach nur zum Wohlfühlen.", how: "Knie auseinander, setz die Hüfte zurück auf die Fersen, streck die Arme so weit wie möglich nach vorn, Stirn auf den Boden. Atme langsam." },
   },
 
+  figL: { dn: "Unten", up: "Oben", s: "Start", e: "Ende", h: "Halten", st: "Gehen", top: "von oben", front: "von vorne" },
   fig: {
     k1: ["Oben", "Unten, Ellbogen ~45° vom Körper"],
     k3: ["Oben", "Unten, Ellbogen eng"],

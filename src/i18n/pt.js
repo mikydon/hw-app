@@ -1441,6 +1441,7 @@ const L = {
     c3: { name: "Postura da criança", why: "Acalma a respiração e relaxa as costas. Puro bem-estar.", how: "Joelhos afastados, sente o quadril para trás sobre os calcanhares, estique os braços o mais à frente que puder, testa no chão. Respire devagar." },
   },
 
+  figL: { dn: "Embaixo", up: "Em cima", s: "Início", e: "Fim", h: "Segure", st: "Caminhe", top: "visto de cima", front: "visto de frente" },
   fig: {
     k1: ["Em cima", "Embaixo, cotovelos a ~45° do corpo"],
     k3: ["Em cima", "Embaixo, cotovelos junto ao corpo"],

@@ -1441,6 +1441,7 @@ const L = {
     c3: { name: "Pozycja dziecka", why: "Uspokaja oddech i rozluźnia plecy. Czysto dla przyjemności.", how: "Kolana szeroko, usiądź biodrami na piętach, wyciągnij ręce jak najdalej do przodu, czoło na podłodze. Oddychaj powoli." },
   },
 
+  figL: { dn: "Dół", up: "Góra", s: "Początek", e: "Koniec", h: "Trzymaj", st: "Idź", top: "widok z góry", front: "widok z przodu" },
   fig: {
     k1: ["Góra", "Dół, łokcie ~45° od ciała"],
     k3: ["Góra", "Dół, łokcie przy ciele"],

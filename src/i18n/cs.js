@@ -1441,6 +1441,7 @@ const L = {
     c3: { name: "Pozice dítěte", why: "Zklidní dech a uvolní záda. Čistě pro dobrý pocit.", how: "Kolena od sebe, sedni si pánví na paty, natáhni paže co nejdál dopředu, čelo na zemi. Dýchej pomalu." },
   },
 
+  figL: { dn: "Dole", up: "Nahoře", s: "Začátek", e: "Konec", h: "Drž", st: "Kráčej", top: "pohled shora", front: "pohled zepředu" },
   fig: {
     k1: ["Nahoře", "Dole, lokty ~45° od těla"],
     k3: ["Nahoře", "Dole, lokty u těla"],
