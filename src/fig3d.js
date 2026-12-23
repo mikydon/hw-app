@@ -32,6 +32,7 @@ function ik3(o, e, l1, l2, pole) {
   const n = nrm(d), x = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)); let p = sub(pole, mul(n, dot(pole, n))); p = len(p) < 1e-3 ? [0, 0, 0] : nrm(p);
   return { mid: add(o, add(mul(n, x), mul(p, h))), end: add(o, d), p };
 }
+const swing = (a, b) => { const x = cross(a, b), l = len(x); return l < 1e-5 ? I3 : rot(mul(x, 1 / l), Math.atan2(l, dot(a, b)) / D); }; // the shortest turn from a to b
 const AD = nrm(sub(J.elbow, J.sh)), BI = Object.fromEntries(BODY.bones.map((b, i) => [b, i]));
 
 // ── a pose (numbers only, so two poses can be mixed) → the place and turn of every bone ──
@@ -50,28 +51,28 @@ export function solve(p) {
   for (const s of [0, 1]) {
     const S = s ? "L" : "R", g = JS(s), sg = s ? -1 : 1, a = p.arms ? p.arms[s] : p.arm, dn = nrm(sub(g("elbow"), g("sh"))), cla = go(Rc, ch, J.chest, g("cla"));
     // free arm: up = raised forward (90 = level, 180 = overhead), out = away from the side, el = bend of the elbow, tw = turn
-    // of the upper arm (+ = the forearm swings outwards); from the trunk (or from the world with `w`)
+    // of the upper arm (+ = the forearm swings outwards); from the trunk (or from the world with `w`); fg = how far the fingers are bent (knuckles, tips) when they lie over an edge, th = thumb
     const Rb = a.w ? RY(-(p.yaw || 0)) : Rc, W = a.to; let u, v, f, sh, Rcl = Rc;
-    const fk = () => { const o = (a.out || 0) * sg, B = mm(Rb, mm(RZ(a.up || 0), RX(-o))), t = -(a.tw || 0) * sg; u = app(B, [0, -1, 0]); f = app(mm(B, RY(t)), [1, 0, 0]); const e = (a.el || 0) * D; if (a.el <= 20 && !a.grip && !a.palm) { // a straight arm turns only as much as a shoulder does by itself
-      const Lu = app(T3(Rcl), u), sx = cross(dn, Lu), R0 = len(sx) < 1e-4 ? Rcl : mm(Rcl, rot(nrm(sx), Math.acos(Math.max(-1, Math.min(1, dot(dn, Lu)))) / D)), x = app(R0, [1, 0, 0]), t = Math.atan2(dot(cross(x, f), u), dot(x, f)); f = app(rot(u, 55 * Math.sin(t)), x); }
-      v = add(mul(u, Math.cos(e)), mul(f, Math.sin(e))); };
+    const fk = () => { const o = (a.out || 0) * sg, B = mm(Rb, mm(RZ(a.up || 0), RX(-o))), t = -(a.tw || 0) * sg; u = app(B, [0, -1, 0]); f = app(mm(B, RY(t)), [1, 0, 0]); const e = (a.el || 0) * D; v = add(mul(u, Math.cos(e)), mul(f, Math.sin(e))); };
     for (let n = 0; n < 3; n++) {
       sh = add(cla, app(Rcl, sub(g("sh"), g("cla"))));
       if (W) { const q = ik3(sh, W, UA, FA, a.pole[3] ? app(Rc, a.pole) : a.pole); u = nrm(sub(q.mid, sh)); v = nrm(sub(q.end, q.mid)); f = q.p; f = nrm(sub(mul(f, -1), mul(u, -dot(f, u)))); } else fk();
       // the shoulder blade helps: up when the arm goes up, forward when it reaches forward
-      const l = app(T3(Rc), u), lift = Math.max(0, l[1] + 0.25) * 26 + (a.sg || 0), fw = Math.max(-0.6, Math.min(1, l[0])) * 11 + (a.pr || 0); Rcl = mm(Rc, mm(RY(-fw * sg), RX(-lift * sg)));
+      const l = app(T3(Rc), u), lift = Math.max(0, l[1] + 0.25) * 26 + (a.sg || 0), fw = Math.max(-0.6, Math.min(1, l[0])) * 11 + (a.pr || 0); Rcl = mm(Rc, mm(RY(fw * sg), RX(-lift * sg)));
     }
     set("cla" + S, Rcl, cla, g("cla"));
-    const el = add(sh, mul(u, UA)), wr = add(el, mul(v, FA)), Ra = turn(dn, [1, 0, 0], u, f), Lu = app(T3(Rcl), u), sx = cross(dn, Lu), Rsw = len(sx) < 1e-4 ? Rcl : mm(Rcl, rot(nrm(sx), Math.acos(Math.max(-1, Math.min(1, dot(dn, Lu)))) / D)), f2 = nrm(sub(mul(f, dot(u, v)), mul(u, dot(f, v)))), Rf0 = turn(dn, [1, 0, 0], v, f2);
+    const el = add(sh, mul(u, UA)), wr = add(el, mul(v, FA)), Ra = turn(dn, [1, 0, 0], u, f), Lu = app(T3(Rcl), u), mw = nrm([0.75, 0.05, 0.65 * sg]), Rsw = mm(Rcl, mm(swing(mw, Lu), swing(dn, mw))) /* by way of "forward and out", so there is no flip when the arm is overhead */, f2 = nrm(sub(mul(f, dot(u, v)), mul(u, dot(f, v)))), Rf0 = turn(dn, [1, 0, 0], v, f2);
     // the hand: dir = the way the fingers point, palm = the way the palm faces (world); without them it follows the forearm, rot turns it
     const n0 = [0, -AD[2], AD[1] * sg], pr = a.rot || 0, base = mm(rot(v, -pr * sg), Rf0); let Rha;
     if (a.palm) Rha = turn(dn, n0, a.dir || v, a.palm); else { Rha = base; if (a.fl) Rha = mm(rot(nrm(cross(app(base, dn), app(base, n0))), a.fl), base); }
     const qh = quat(mm(Rha, T3(Rf0))); let ph = 2 * Math.atan2(dot(qh, v), qh[3]) / D; if (ph > 180) ph -= 360; if (ph < -180) ph += 360; // how much the hand is turned around the forearm
     const Rf = mm(rot(v, ph * 0.12), Rf0), Rft = mm(rot(v, ph * 0.62), Rf0), k = -(a.grip || 0), ax = nrm(cross(dn, n0)), F1 = add(g("wrist"), mul(dn, 0.088)), F2 = add(g("wrist"), mul(dn, 0.122));
     // the arm swings from the shoulder in thirds and turns around its own axis along the way to the elbow, so nothing is pinched
-    const tw = (() => { const x = app(Rsw, [1, 0, 0]); return Math.atan2(dot(cross(x, f), u), dot(x, f)) / D; })(), ax0 = app(T3(Rsw), u), part2 = (k, q) => mm(part(Rcl, Rsw, k), rot(ax0, tw * q));
+    const tw = (() => { const x = app(Rsw, [1, 0, 0]), t = Math.atan2(dot(cross(x, f), u), dot(x, f)) / D, q = Math.abs(t); return q > 115 ? Math.sign(t) * 115 * (180 - q) / 65 : t; })() /* no flip in a full circle of the arm */, ax0 = app(T3(Rsw), u), part2 = (k, q) => mm(part(Rcl, Rsw, k), rot(ax0, tw * q));
     set("armH" + S, part2(0.33, 0.12), sh, g("sh")); set("armI" + S, part2(0.68, 0.34), sh, g("sh")); set("arm" + S, part2(1, 0.62), sh, g("sh")); set("armE" + S, Ra, sh, g("sh")); set("elbH" + S, part(Ra, Rf, 0.5), el, g("elbow")); set("fore" + S, Rf, el, g("elbow")); set("foreT" + S, Rft, el, g("elbow")); set("hand" + S, Rha, wr, g("wrist"));
-    const R1 = mm(Rha, rot(ax, -k * 95)), R2 = mm(Rha, rot(ax, -k * 205)), k1 = go(Rha, wr, g("wrist"), F1), k2 = go(R1, k1, F1, F2); set("fin1" + S, R1, k1, F1); set("fin2" + S, R2, k2, F2);
+    const fg = a.fg || (a.palm || a.grip ? [-k * 95, -k * 205] : [16, 36]), R1 = mm(Rha, rot(ax, fg[0])), R2 = mm(Rha, rot(ax, fg[1])), k1 = go(Rha, wr, g("wrist"), F1), k2 = go(R1, k1, F1, F2); set("fin1" + S, R1, k1, F1); set("fin2" + S, R2, k2, F2);
+    // the thumb closes over the fingers: from lying next to the palm to across the fingers (one stiff piece, so it gets shorter instead of bending)
+    { const T0 = add(g("wrist"), add(mul(dn, 0.012), [0.012, 0, 0])), d0 = nrm(add(mul(dn, 0.83), [0.55, 0, 0])), d1 = nrm(add([-0.42, 0, 0], add(mul(dn, 0.80), mul(n0, 0.36)))), cl = a.th ?? -k, sh_ = 1 - 0.32 * cl; set("thb" + S, mm(Rha, part(I3, turn(d0, [-1, 0, 0], d1, mul(n0, -1)), cl).map(v => v * sh_)), go(Rha, wr, g("wrist"), T0), T0); }
     const h = app(Rha, dn), pl = app(Rha, n0); out.sh.push(sh); out.el.push(el); out.wr.push(wr); out.pal.push(add(wr, mul(h, 0.075))); out.gr.push(add(wr, add(mul(h, 0.088), mul(pl, 0.030)))); out.Rh.push([h, pl, cross(h, pl)]);
     // legs
     const q = p.legs ? p.legs[s] : p.leg, hp = go(Rp, hip, HC, g("hip")), t0 = nrm(sub(g("knee"), g("hip"))), s0 = nrm(sub(g("ankle"), g("knee"))); let t, sd, kf;
@@ -81,7 +82,9 @@ export function solve(p) {
     // the foot: fp = tilt in the world (0 = flat, + = the heel is up) with fy = turned out; or pf = pointed, from the shin
     const kh = app(Rk, [1, 0, 0]), yw = q.fy !== undefined ? q.fy * sg : 0, face = q.fw ? q.fw : [Math.cos((p.yaw || 0) * D), 0, Math.sin((p.yaw || 0) * D)];
     const Rfo = q.fp !== undefined ? mm(turn([1, 0, 0], [0, 1, 0], app(RY(-yw), face), [0, 1, 0]), RZ(-q.fp)) : mm(Rk, RZ(-(q.pf || 0))), Rto = mm(Rfo, RZ(q.toe || 0));
-    set("hipH" + S, part(Rp, Rt, 0.5), hp, g("hip")); set("thigh" + S, Rt, hp, g("hip")); set("kneeH" + S, part(Rt, Rk, 0.5), kn, g("knee")); set("shin" + S, Rk, kn, g("knee")); set("foot" + S, Rfo, an, g("ankle"));
+    // the skin of the hip goes half of the way of the thigh: half of the swing, then half of the turn around it (never flips)
+    { const Lt = app(T3(Rp), t), Rw = mm(Rp, mm(swing([1, 0, 0], Lt), swing(t0, [1, 0, 0]))), x = app(Rw, [1, 0, 0]), y = app(Rt, [1, 0, 0]), a = Math.atan2(dot(cross(x, y), t), dot(x, y)) / D; const lh = nrm(add(t0, nrm(Lt))), half = mm(Rp, len(add(t0, Lt)) < 0.3 ? part(I3, mm(T3(Rp), Rw), 0.5) : swing(t0, lh)); set("hipH" + S, mm(half, rot(t0, a * 0.5)), hp, g("hip")); }
+     set("thigh" + S, Rt, hp, g("hip")); set("kneeH" + S, part(Rt, Rk, 0.5), kn, g("knee")); set("shin" + S, Rk, kn, g("knee")); set("foot" + S, Rfo, an, g("ankle"));
     const to = go(Rfo, an, g("ankle"), g("toe")); set("toe" + S, Rto, to, g("toe"));
     out.hi.push(hp); out.kn.push(kn); out.an.push(an); out.toe.push(to); out.tip.push(add(to, app(Rto, [0.075, 0, 0]))); (out.kf = out.kf || []).push(kh);
   }
@@ -110,6 +113,14 @@ precision mediump float;
 #endif
 varying vec3 N;varying vec3 P;uniform vec4 L;uniform vec3 E;uniform vec4 H;uniform float O;`;
 const FSP = `${HD}varying vec3 K;${LIT}void main(){if(H.w>.5){gl_FragColor=vec4(0.,0.,0.,O);return;}gl_FragColor=vec4(lit(K)*O,O);}`;
+let B0 = null;
+function body() { // the model unpacked
+  if (B0) return B0; const raw = Uint8Array.from(atob(BODY.data), c => c.charCodeAt(0)), n = BODY.n, t = BODY.t, i16 = new Int16Array(raw.buffer.slice(0, n * 6)), ix = new Uint16Array(raw.buffer.slice(n * 6, n * 6 + t * 6)), o1 = n * 6 + t * 6, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n * 3; i++) pos[i] = i16[i] / 10000;
+  return (B0 = { pos, ix, n, t, bi: raw.slice(o1, o1 + n * 4), bw: raw.slice(o1 + n * 4, o1 + n * 8), fa: raw.slice(o1 + n * 8, o1 + n * 8 + t * 2), P: new Float32Array(n * 3), out: new Float32Array(t * 27) });
+}
+// every point of the skin of a solved pose and the bone it follows most (for the tests: nothing may go through a chair)
+export const skinPoints = s => { const g = body(); return { P: skinned(g, s), bone: Array.from({ length: g.n }, (_, i) => BODY.bones[g.bi[i * 4]]), n: g.n }; };
 const hex = h => { const v = parseInt(h.slice(1), 16); return [(v >> 16) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255]; };
 function init() {
   if (G || dead) return G;
@@ -117,9 +128,7 @@ function init() {
     const cv = document.createElement("canvas"), gl = cv.getContext("webgl", { alpha: true, antialias: true, stencil: true, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: "low-power" });
     if (!gl) { dead = true; return null; }
     const prog = (v, f, at) => { const q = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(([t, s]) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(q, h); }); at.forEach((x, i) => gl.bindAttribLocation(q, i, x)); gl.linkProgram(q); if (!gl.getProgramParameter(q, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(q)); const u = {}; for (let i = gl.getProgramParameter(q, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) { const nm = gl.getActiveUniform(q, i).name; u[nm.replace("[0]", "")] = gl.getUniformLocation(q, nm); } return { q, u }; };
-    const raw = Uint8Array.from(atob(BODY.data), c => c.charCodeAt(0)), n = BODY.n, t = BODY.t, i16 = new Int16Array(raw.buffer.slice(0, n * 6)), ix = new Uint16Array(raw.buffer.slice(n * 6, n * 6 + t * 6)), o1 = n * 6 + t * 6, pos = new Float32Array(n * 3);
-    for (let i = 0; i < n * 3; i++) pos[i] = i16[i] / 10000;
-    G = { cv, gl, prop: prog(VP, FSP, ["p", "n", "c"]), dyn: gl.createBuffer(), pos, ix, n, t, bi: raw.slice(o1, o1 + n * 4), bw: raw.slice(o1 + n * 4, o1 + n * 8), fa: raw.slice(o1 + n * 8, o1 + n * 8 + t * 2), P: new Float32Array(n * 3), out: new Float32Array(t * 27) };
+    G = { cv, gl, prop: prog(VP, FSP, ["p", "n", "c"]), dyn: gl.createBuffer(), ...body() };
     cv.addEventListener("webglcontextlost", e => { e.preventDefault(); G = null; });
   } catch (e) { dead = true; G = null; if (typeof console !== "undefined") console.warn("3D figures off:", e && e.message); }
   return G;
@@ -146,6 +155,7 @@ function skinned(g, s) {
   return P;
 }
 const fit = (cam, w, h) => { const [x0, x1, y0, y1] = cam.box, W = x1 - x0, H = y1 - y0, sc = Math.max(W / w, H / h); return { sc, cx: (x0 + x1) / 2, cy: cam.floor ? y0 + (h * sc) / 2 - (h * sc - H) * 0.36 : (y0 + y1) / 2 }; };
+export const onCanvas = (cam, p, w, h) => { const { sc, cx, cy } = fit(cam, w, h), q = app(view(cam), p); return [w / 2 + (q[0] - cx) / sc, h / 2 - (q[1] - cy) / sc]; }; // … → pixels of the picture
 export const project = (cam, p) => app(view(cam), p); // a place in the room → [right, up, near] of the picture plane
 // what is under the finger: null = not the person, "" = a place without a muscle, else the muscle
 export function pick3(s, cam, w, h, px, py) {
@@ -166,14 +176,15 @@ export function draw3(out, s, cam, look, mus, props, keep = false, alpha = 1) {
   const { ix, fa, out: o } = g, P = skinned(g, s); let q = 0, lx = 0, ly = 0, lz = 0;
   // a muscle: how much it works (1 = main, less = helps → the main colour), or its own colour (the ranks on the Profile)
   const base = ["skin", "wear", "shoe", "sole", "hair"].map(k => hex(look[k])), hot = hex(look.hot), mixc = (a, b, k) => a.map((c, i) => c + (b[i] - c) * k), of = (k, cloth) => { const v = mus && mus[k], b = base[cloth]; if (!v) return b; if (typeof v === "string") return mixc(b, hex(v), cloth ? 0.72 : 1); return cloth ? mixc(b, hot, v < 1 ? 0.24 : 0.55) : mixc(b, hot, v < 1 ? 0.45 : 1); };
+  const cut = cam.cut && BODY.bones.map(b => cam.cut.test(b)); // only these parts of the body
   const mc = BODY.mus.map(k => of(k, 0)), wc = BODY.mus.map(k => of(k, 1));
-  for (let f = 0; f < g.t; f++) { const a = ix[f * 3] * 3, b = ix[f * 3 + 1] * 3, c = ix[f * 3 + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2]; const pr2 = fa[f * 2 + 1] >> 4; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; if (pr2) { const a2 = ix[f * 3 + 3] * 3, b2 = ix[f * 3 + 4] * 3, c2 = ix[f * 3 + 5] * 3, x1 = P[b2] - P[a2], y1 = P[b2 + 1] - P[a2 + 1], z1 = P[b2 + 2] - P[a2 + 2], x2 = P[c2] - P[a2], y2 = P[c2 + 1] - P[a2 + 1], z2 = P[c2 + 2] - P[a2 + 2]; nx += y1 * z2 - z1 * y2; ny += z1 * x2 - x1 * z2; nz += x1 * y2 - y1 * x2; } const l = Math.hypot(nx, ny, nz) || 1; if (f && fa[f * 2 - 1] >> 4) { nx = lx; ny = ly; nz = lz; } else { nx /= l; ny /= l; nz /= l; } lx = nx; ly = ny; lz = nz;
+  for (let f = 0; f < g.t; f++) { const a = ix[f * 3] * 3, b = ix[f * 3 + 1] * 3, c = ix[f * 3 + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2]; if (cam.cut && !cut[g.bi[ix[f * 3] * 4]]) { lx = 0; ly = 1; lz = 0; continue; } const pr2 = fa[f * 2 + 1] >> 4; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; if (pr2) { const a2 = ix[f * 3 + 3] * 3, b2 = ix[f * 3 + 4] * 3, c2 = ix[f * 3 + 5] * 3, x1 = P[b2] - P[a2], y1 = P[b2 + 1] - P[a2 + 1], z1 = P[b2 + 2] - P[a2 + 2], x2 = P[c2] - P[a2], y2 = P[c2 + 1] - P[a2 + 1], z2 = P[c2 + 2] - P[a2 + 2]; nx += y1 * z2 - z1 * y2; ny += z1 * x2 - x1 * z2; nz += x1 * y2 - y1 * x2; } const l = Math.hypot(nx, ny, nz) || 1; if (f && fa[f * 2 - 1] >> 4) { nx = lx; ny = ly; nz = lz; } else { nx /= l; ny /= l; nz /= l; } lx = nx; ly = ny; lz = nz;
     const w = fa[f * 2 + 1] & 15, K = w === 0 ? mc[fa[f * 2]] : w === 1 ? wc[fa[f * 2]] : base[w]; for (const p of [a, b, c]) { o[q++] = P[p]; o[q++] = P[p + 1]; o[q++] = P[p + 2]; o[q++] = nx; o[q++] = ny; o[q++] = nz; o[q++] = K[0]; o[q++] = K[1]; o[q++] = K[2]; } }
   const at = (i, n, of) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 36, of); };
   let pv = o; if (props && props.v.length) { pv = new Float32Array(o.length + props.v.length); pv.set(o); pv.set(props.v, o.length); }
   const pr = g.prop; gl.useProgram(pr.q); gl.bindBuffer(gl.ARRAY_BUFFER, g.dyn); gl.bufferData(gl.ARRAY_BUFFER, pv, gl.DYNAMIC_DRAW); for (let i = 0; i < 3; i++) at(i, 3, i * 12);
   gl.uniformMatrix4fv(pr.u.V, false, VM); gl.uniform4f(pr.u.L, ...Lw, look.light ? 0.35 : 0.12); gl.uniform3f(pr.u.E, ...E);
-  const all = (sh, op) => { gl.uniform4f(pr.u.S, 0.22, -0.10, 0, sh ? 1 : 0); gl.uniform4f(pr.u.H, 0, 0, 0, sh ? 1 : 0); gl.uniform1f(pr.u.O, op); gl.drawArrays(gl.TRIANGLES, 0, pv.length / 9); };
+  const all = (sh, op) => { gl.uniform4f(pr.u.S, 0.22, -0.10, 0, sh ? 1 : 0); gl.uniform4f(pr.u.H, 0, 0, 0, sh ? 1 : 0); gl.uniform1f(pr.u.O, op); gl.drawArrays(gl.TRIANGLES, 0, cam.cut ? q / 9 : pv.length / 9); };
   // the shadow on the floor: every spot is darkened once (stencil), however many limbs lie over it
   const dark = look.light ? 0.13 : 0.34; gl.disable(gl.DEPTH_TEST); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR); all(true, dark);
   gl.disable(gl.STENCIL_TEST); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); all(false, 1);

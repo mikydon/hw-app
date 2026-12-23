@@ -11,7 +11,7 @@ import { LIB, W_RANK, wSetScore, wRankAt, REP_CAP, GROUPS_ORDER, EQUIP_ORDER } f
 import { EX_NAMES } from "./exnames.js";
 import { FIGS2, FIG_LAB, FIGS_WARM } from "./figs2.js";
 import { has3d } from "./fig3d.js";
-import { drawFigure, poseCount, labelOf } from "./scene3d.js";
+import { drawFigure, poseCount, labelOf, picOf, stepsOf, bothSides } from "./scene3d.js";
 import { FIGS3 } from "./poses3d.js";
 import { stage as flexStage, VIEWS as FLEX_VIEWS } from "./flex3d.js";
 import * as PLN from "./plans.js";
@@ -1154,7 +1154,10 @@ function mixPose(a, b, k) {
 }
 // the rhythm: [from pose, to pose, seconds]; from = to is a pause
 function moveSteps(id) {
+  if (is3(id) && stepsOf(id)) return stepsOf(id);
   const T0 = TEMPO[id], f = is3(id) ? Array.from({ length: poseCount(id) }, () => ({ flow: FIGS[id][0].flow })) : FIGS[id];
+  // 1.11.0 (Michael, Dec 23: "show the other side too"): one side in the exercise's tempo, then the other one (poses 2 and 3)
+  if (is3(id) && bothSides(id)) return [0, 2].flatMap(o => { let up = false; return [...(T0 || [["down", 0.9], ["hold", 0.35], ["up", 0.9]]).map(([dir, sec]) => { const a = o + (up ? 1 : 0); if (dir === "hold") return [a, a, sec]; up = !up; return [a, up ? o + 1 : (o + 2) % 4, sec]; }), [(o + 2) % 4, (o + 2) % 4, 0.3]]; });
   if (T0 && f.length === 2) { const out = []; let at = id === "legraise" ? 1 : 0; T0.forEach(([dir, sec]) => { if (dir === "hold") out.push([at, at, sec]); else { out.push([at, 1 - at, sec]); at = 1 - at; } }); out.push([at, at, 0.35]); return out; }
   if (f[0].flow) return f.map((_, i) => [i, (i + 1) % f.length, f[0].flow]); // one even movement, no stops (arm circles)
   return f.flatMap((_, i) => [[i, (i + 1) % f.length, f.length > 2 ? 0.9 : 0.7], [(i + 1) % f.length, (i + 1) % f.length, 0.3]]);
@@ -1166,7 +1169,7 @@ function MovingFigure(q) { return is3(q.id) ? <Fig3 {...q} /> : <Fig2 {...q} />;
 function moment(steps, now, flow) {
   const total = steps.reduce((a, x) => a + x[2], 0); let t = now % total, i = 0;
   while (i < steps.length - 1 && t >= steps[i][2]) { t -= steps[i][2]; i++; }
-  const [a, b, sec] = steps[i]; return [a, b, a === b ? 0 : (flow ? x => x : easeIO)(Math.min(1, t / sec))];
+  const [a, b, sec, how] = steps[i]; return [a, b, a === b ? 0 : (flow || how === "lin" ? x => x : how === "in" ? x => x * x : how === "out" ? x => x * (2 - x) : easeIO)(Math.min(1, t / sec))];
 }
 function Fig3({ id, still, at, pose: only, onPose, style }) {
   const steps = useMemo(() => (canMove(id) ? moveSteps(id) : null), [id]), ref = useRef(null), cb = useRef(onPose), [, redraw] = useState(0); cb.current = onPose;
@@ -1174,7 +1177,7 @@ function Fig3({ id, still, at, pose: only, onPose, style }) {
   useEffect(() => {
     const cv = ref.current; if (!cv) return; let raf = 0, t0 = performance.now(), last = 0, seen = true, gap = 30, cost = 0, n = 0, shown = -1; const look = look3(), mus = mus3(id);
     const size = () => { const d = Math.min(2, window.devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (w && h && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } return w && h; };
-    const draw = now => { if (!size()) return; const [a, b, k] = only !== undefined ? [only, only, 0] : steps && !still ? moment(steps, now, flow) : [0, 0, 0]; const p = labelOf(id, k < 0.5 ? a : b); if (p !== shown) { shown = p; if (cb.current) cb.current(p); } if (!drawFigure(cv, id, a, b, k, look, mus)) redraw(x => x + 1); };
+    const draw = now => { if (!size()) return; const [a, b, k] = only !== undefined ? [Math.floor(only), Math.ceil(only), only % 1] : steps && !still ? moment(steps, now, flow) : [0, 0, 0]; const p = labelOf(id, k < 0.5 ? a : b); if (p !== shown) { shown = p; if (cb.current) cb.current(p); } if (!drawFigure(cv, id, a, b, k, look, mus)) redraw(x => x + 1); };
     const once = () => draw(at || 0); once();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => { if (!run) once(); }) : null; if (ro) ro.observe(cv);
     if (!run) { const vis = () => { if (!document.hidden) once(); }; document.addEventListener("visibilitychange", vis); return () => { if (ro) ro.disconnect(); document.removeEventListener("visibilitychange", vis); }; }
@@ -1238,15 +1241,23 @@ function ExFigure({ id }) {
     </div>
   );
 }
+// "Right: straight body" → ✓ Right (green) and under it what it looks like; ✗ Wrong in red
+function FigVerdict({ bad, text }) {
+  const [, a, b] = /^(.*?)\s*[:：]\s*(.*)$/.exec(text) || [null, text, ""], c = bad ? "#ff8a80" : C.mint;
+  return <div data-fig-verdict={bad ? "bad" : "good"} style={{ marginTop: 4, padding: "0 4px" }}>
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 5, fontSize: 15, fontWeight: 700, color: c, lineHeight: 1.3 }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={bad ? "M6 6l12 12M18 6L6 18" : "M4.5 12.5l5 5L19.5 7"} /></svg>{a}</div>
+    {b && <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.35, marginTop: 1 }}>{b.charAt(0).toLocaleUpperCase() + b.slice(1)}</div>}
+  </div>;
+}
 function FigStills({ id }) {
   const poses = FIGS[id];
-  if (!poses) return null;
+  if (!poses) return null; const bad = poses.some(p => p.bad); // right and wrong next to each other
   return (
     <div style={{ margin: "4px 0 14px" }} role="img" aria-label={T("figureAria", { labels: poses.map(p => p.label).join(", ") })}>
       <div style={poses.length === 4 ? { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 } : { display: "flex", gap: 8, justifyContent: "center" }}>
       {poses.map((p, i) => (
-        <div key={i} style={{ flex: poses.length > 1 ? 1 : "0 1 62%", background: C.ink, border: `1.5px solid ${p.bad ? "#ff8a80" : C.line}`, borderRadius: 14, padding: "6px 4px 8px", textAlign: "center" }}>
-          {is3(id) ? <Fig3 id={id} pose={poses.length === poseCount(id) ? i : FIGS3[id].lab.indexOf(i)} /> : <svg viewBox="0 0 120 100" style={{ width: "100%", height: "auto", display: "block" }}>
+        <div key={i} style={{ flex: poses.length > 1 ? 1 : "0 1 62%", background: C.ink, border: `1.5px solid ${p.bad ? "#ff8a80" : bad ? C.mint : C.line}`, borderRadius: 14, padding: "6px 4px 8px", textAlign: "center" }}>
+          {is3(id) ? <Fig3 id={id} pose={picOf(id, i)} /> : <svg viewBox="0 0 120 100" style={{ width: "100%", height: "auto", display: "block" }}>
             {p.top ? <TopFig arms={p.top} /> : (
               <>
                 {!p.topv && <line x1="0" y1={GROUND + 3} x2="120" y2={GROUND + 3} stroke={C.line} strokeWidth="2" />}
@@ -1255,7 +1266,7 @@ function FigStills({ id }) {
               </>
             )}
           </svg>}
-          <div style={{ fontSize: 13, fontWeight: 600, color: p.bad ? "#ff8a80" : C.dim, marginTop: 4, lineHeight: 1.3 }}>{poses.length > 1 ? `${i + 1}. ` : ""}{figLabel(id, i)}</div>
+          {bad ? <FigVerdict bad={p.bad} text={figLabel(id, i)} /> : <div style={{ fontSize: 13, fontWeight: 600, color: C.dim, marginTop: 4, lineHeight: 1.3 }}>{poses.length > 1 ? `${i + 1}. ` : ""}{figLabel(id, i)}</div>}
         </div>
       ))}
       </div>
