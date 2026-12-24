@@ -1,6 +1,7 @@
 // One moment of a 3D exercise figure: the pose, the things around it and the camera (1.11.0).
 import { solve, mixPose3, mixArm, mesh, bounds, points, draw3, onBody, onCanvas, project } from "./fig3d.js";
 import { FIGS3 } from "./poses3d.js";
+import { part, turn } from "./parts3d.js"; // what the parts of the machines look like
 import "./gym3d.js"; // the exercises on machines and cables
 // a limb given by angles next to one given by its end: the first is turned into the second kind, so they can be mixed
 const mid3 = (a, b, m, q) => { const c = [0, 1, 2].map(i => m[i] - (a[i] + b[i]) / 2); const l = Math.hypot(...c); return l < 0.012 ? q : c.map(v => v / l); };
@@ -56,9 +57,9 @@ export const gearOf = (id, s, p) => (FIGS3[id].gear ? FIGS3[id].gear(s, p) : [])
 // the things as a mesh; col = { wood, wood2, pad, pad2, wall, metal, weight, towel, band }
 function things(F, s, col, p) {
   const m = mesh(), dz = F.shiftZ || 0, zz = v => (dz ? [v[0], v[1], v[2] + dz] : v);
-  for (const [k, a, b, c, d] of F.things || []) { if (k === "box") m.box(zz(a), b, col[c]); else if (k === "bar") m.bar(zz(a), zz(b), c, col[d]); else m.ball(zz(a), b, col[c]); }
-  if (F.gear) for (const [k, a, b, c, d, e] of F.gear(s, p)) { if (k === "box") m.box(a, b, col[c], typeof d === "number" ? [Math.cos(d * RAD), Math.sin(d * RAD), 0, -Math.sin(d * RAD), Math.cos(d * RAD), 0, 0, 0, 1] : d || undefined); else if (k === "bar") m.bar(a, b, c, col[d], e || 10); else m.ball(a, b, col[c]); }
-  const w = col.weight, db = (c, ax, l = 0.075) => { m.bar(add(c, ax, -l), add(c, ax, l), 0.014, col.metal); for (const g of [1, -1]) m.bar(add(c, ax, g * l), add(c, ax, g * (l + 0.075)), 0.052, w, 14); };
+  for (const [k, a, b, c, d] of F.things || []) part(m, [k, zz(a), k === "bar" ? zz(b) : b, c, d], col);
+  if (F.gear) for (const g of F.gear(s, p)) part(m, g, col);
+  const w = col.weight, db = (c, ax, l = 0.075) => { m.bar(add(c, ax, -l), add(c, ax, l), 0.014, col.metal); for (const g of [1, -1]) part(m, ["bar", add(c, ax, g * l), add(c, ax, g * (l + 0.075)), 0.052, "weight", 14], col); };
   if (F.hold === "db") for (const i of F.holdI || [0, 1]) db(s.gr[i], s.Rh[i][2]);
   // the dumbbell stands upright, its upper head between both hands (on the heels of the palms, the fingers up around it)
   if (F.hold === "goblet") { const up = s.Rc.slice(3, 6), c = add(add(add(s.wr[0], add(s.wr[1], s.wr[0], -1), 0.5), s.Rc.slice(0, 3), 0.012), up, 0.030), R = 0.078, H = 0.09, B = 0.15; m.bar(add(c, up, -B), c, 0.016, col.metal); m.bar(c, add(c, up, H), R, w, 16); m.bar(add(c, up, -B - H), add(c, up, -B), R, w, 16); }
@@ -76,6 +77,8 @@ export function camera(id, look) {
   const F = FIGS3[id], cam = { yaw: F.yaw, pitch: F.pitch, floor: true }, n = poseCount(id), pts = [];
   for (let i = 0; i < n; i++) for (const k of n < 2 ? [0] : typeof F.poses === "function" ? [0, 0.25, 0.5, 0.75] : [0, 0.5]) pts.push(...points(solve(poseAt3(id, i, (i + 1) % n, k))));
   if (F.fit) for (const q of F.fit) pts.push(q);
+  // the whole machine is in the picture, at every moment
+  if (F.gear) for (let i = 0; i < baseCount(id); i++) { const q = one3(id, i, i, 0), c = "cable"; for (const [k, a, b, r, d] of F.gear(solve(q), q)) { if (k === "ball") pts.push([...a, b]); else if (k === "bar") { if (d !== c) pts.push([...a, r], [...b, r]); } else { const R = turn(d) || [1, 0, 0, 0, 1, 0, 0, 0, 1]; for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) pts.push([0, 1, 2].map(n => a[n] + R[n] * x * b[0] / 2 + R[3 + n] * y * b[1] / 2 + R[6 + n] * z * b[2] / 2)); } } }
   const dz = F.shiftZ || 0; for (const [k, a, b, c, d] of F.things || []) { if (NOFIT.has(k === "box" || k === "ball" ? c : d)) continue; if (k === "box") for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) pts.push([a[0] + x * b[0] / 2, a[1] + y * b[1] / 2, a[2] + z * b[2] / 2 + dz]); }
   const zs = pts.map(p => p[0]); cam.box = bounds(pts, cam, 0.05); if (F.dx) { cam.box[0] += F.dx; cam.box[1] += F.dx; } return (cams[id] = cam); // dx = the person stands further left (room for the magnifier)
 }

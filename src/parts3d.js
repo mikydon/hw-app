@@ -1,0 +1,29 @@
+// What the parts of a gym machine look like (1.11.0, Michael, Dec 24: "the machines look odd and unfinished"). gym3d.js says where a
+// part is and what it is made of, here it gets its shape: "pad" = upholstery with round edges and a seam, or a foam roller,
+// "steel" = the frame (thick ones are square tubes, thin ones pipes), "rubber" = the black grip in the hand with its collars,
+// "metal" = chrome, "wheel" = a pulley, "weight" = a plate with a hub, or one plate of the stack with its label, "foot" = a
+// rubber foot, "plate" = the ribbed steel a shoe stands on, "cap" = a cover. The numbers of a part mean the same as before.
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], len = a => Math.hypot(a[0], a[1], a[2]), RAD = Math.PI / 180;
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => { const l = len(a) || 1; return a.map(v => v / l); };
+export const turn = d => (typeof d === "number" ? [Math.cos(d * RAD), Math.sin(d * RAD), 0, -Math.sin(d * RAD), Math.cos(d * RAD), 0, 0, 0, 1] : d || undefined);
+// a square tube from a to b: `h` high, `w` wide, the edges broken; the ends reach half a tube further, so two of them close a corner
+const tube = (m, a, b, w, h, col, more = 0) => { const x = unit(sub(b, a)), z = Math.abs(x[1]) > 0.999 ? [0, 0, 1] : unit(cross(x, [0, 1, 0])), y = cross(z, x), l = len(sub(b, a)) + more * 2, e = Math.min(w, h) * 0.2, c = add(a, sub(b, a), 0.5); m.beam(c, [l, h, w], col, [...x, ...y, ...z], e); };
+export function part(m, g, col) {
+  const [k, a, b, c, d, e] = g;
+  if (k === "box") { const R = turn(d), q = c === "pad" ? col.cush : col[c];
+    if (c === "pad") { const t = Math.min(...b), h = t / 2, s = col.seam; m.cushion(a, b, q, R, Math.min(0.05, Math.min(...[...b].sort((x, y) => x - y).slice(1)) * 0.3), [[-h, t * 0.30], [-h + t * 0.10, t * 0.10], [-t * 0.12, 0], [-t * 0.07, -0.0025, s], [t * 0.00, -0.0025, s], [t * 0.05, 0], [h - t * 0.10, t * 0.10], [h, t * 0.30]]); return; }
+    if (c === "weight") { m.beam(a, b, col.iron, R, 0.004); const w = b[0] < b[2] ? 0 : 2, s = [0, 0, 0]; s[w] = b[w] + 0.004; s[1] = b[1] * 0.42; s[2 - w] = 0.10; m.box(a, s, q); return; }
+    if (c === "plate") { const t = Math.min(...b), h = t / 2; m.cushion(a, b, q, R, 0.03, [[-h, 0.006], [-h + 0.006, 0], [h - 0.006, 0], [h, 0.006]], 3); return; }
+    m.beam(a, b, q, R, Math.min(0.012, Math.min(...b) * 0.2)); return; }
+  if (k === "ball") { m.ball(a, b, col[c]); return; }
+  const L = len(sub(b, a)), q = d === "pad" ? col.cush : col[d], r = c;
+  if (d === "pad") { const o = Math.min(r * 0.35, L * 0.2), cap = col.cap; m.lathe(a, b, [[-0.004, 0, cap], [-0.004, r * 0.42, cap], [0, r * 0.42], [0, r * 0.72], [o * 0.3, r * 0.93], [o, r], [L - o, r], [L - o * 0.3, r * 0.93], [L, r * 0.72], [L, r * 0.42, cap], [L + 0.004, r * 0.42, cap], [L + 0.004, 0]], q, 18); return; }
+  if (d === "rubber") { const w = 0.006, f = r + 0.0045; m.lathe(a, b, [[0, 0], [0, f - 0.002], [0.002, f], [w, f], [w, r], [L - w, r], [L - w, f], [L - 0.002, f], [L, f - 0.002], [L, 0]], q, 12); return; }
+  if (d === "weight" && r >= 0.09) { const i = col.iron, z = col.metal, f = [[0, 0, z], [0, 0.026, z], [0.006, 0.026, i], [0.006, r * 0.36, i], [0.012, r * 0.40, i], [0.012, r * 0.74, q], [0.002, r * 0.80, q], [0, r * 0.84, q], [0, r * 0.95, q], [0.006, r, q]]; m.lathe(a, b, [...f, ...f.map(([t, x], n) => [L - t, x, n ? f[n - 1][2] : q]).reverse()], q, 26); return; }
+  if (d === "weight") { const o = Math.min(0.008, L * 0.2); m.lathe(a, b, [[0, 0], [0, r - o], [o, r], [L - o, r], [L, r - o], [L, 0]], q, e || 14); return; }
+  if (d === "wheel") { const i = col.metal, h = L / 2; m.lathe(a, b, [[-0.006, 0, i], [-0.006, r * 0.3, i], [0, r * 0.3], [0, r], [h * 0.35, r], [h, r * 0.8], [L - h * 0.35, r], [L, r], [L, r * 0.3, i], [L + 0.006, r * 0.3, i], [L + 0.006, 0]], q, 20); return; }
+  if (d === "metal" && r >= 0.04) { const o = 0.006, h = col.cap; m.lathe(a, b, [[-0.004, 0], [-0.004, r * 0.35], [0, r * 0.4, h], [0, r - o, col.steel], [o, r, col.steel], [L - o, r, col.steel], [L, r - o, h], [L, r * 0.4], [L + 0.004, r * 0.35], [L + 0.004, 0]], q, 18); return; } // a hinge
+  if (d === "steel" && r >= 0.024) { tube(m, a, b, r * 1.9, r * 2.1, q, r * 0.9); return; }
+  if (d === "foot") { tube(m, a, b, r * 2, r * 2, q, 0); return; }
+  m.bar(a, b, c, q, e || 12); if (d === "steel" || (d === "metal" && r < 0.03)) { m.ball(a, c, q); m.ball(b, c, q); }
+}

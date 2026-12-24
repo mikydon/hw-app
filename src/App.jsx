@@ -1097,8 +1097,8 @@ const canMove = id => { const f = FIGS[id]; return hasFig(id) && (f.length > 1 |
 // the drawn figures. `slow3` = measured while drawing.
 let slow3 = false;
 const is3 = id => !slow3 && !!FIGS3[id] && !(typeof window !== "undefined" && window.__hwNo3d) && has3d();
-const LOOK_D = { skin: "#c9d2e6", wear: "#3d4c74", shoe: "#e8ecf5", sole: "#8b97b5", hair: "#2f3a58", wood: "#6f86b8", wood2: "#4c5f8c", pad: "#5a6c9a", pad2: "#46567f", wall: "#52648f", metal: "#aab6d2", weight: "#b388ff", towel: "#ff9f5a", band: "#ff9f5a", steel: "#475683", cable: "#dbe4f7", grip: "#ff9f5a" };
-const LOOK_L = { ...LOOK_D, light: true, skin: "#b9c4d8", wear: "#46557f", shoe: "#8f9cb8", sole: "#6d7a98", hair: "#2f3a58", wood: "#9db0d6", wood2: "#7d90b8", pad: "#8a9cc4", pad2: "#a3b2d2", wall: "#c3cee4", metal: "#7f8caa", weight: "#8e5cf0", steel: "#8494ba", cable: "#5b6a8e" };
+const LOOK_D = { skin: "#c9d2e6", wear: "#3d4c74", shoe: "#e8ecf5", sole: "#8b97b5", hair: "#2f3a58", wood: "#6f86b8", wood2: "#4c5f8c", pad: "#5a6c9a", pad2: "#46567f", wall: "#52648f", metal: "#aab6d2", weight: "#b388ff", towel: "#ff9f5a", band: "#ff9f5a", steel: "#7583a6", cable: "#dbe4f7", grip: "#ff9f5a", cush: "#414a60", rubber: "#2a2f3b", foot: "#2a2f3b", iron: "#3b4254", seam: "#7f8aa8", cap: "#4a5268", wheel: "#3b4254", plate: "#5c6889" };
+const LOOK_L = { ...LOOK_D, light: true, skin: "#b9c4d8", wear: "#46557f", shoe: "#8f9cb8", sole: "#6d7a98", hair: "#2f3a58", wood: "#9db0d6", wood2: "#7d90b8", pad: "#8a9cc4", pad2: "#a3b2d2", wall: "#c3cee4", metal: "#7f8caa", weight: "#8e5cf0", steel: "#8b97b4", cable: "#5b6a8e", cush: "#454d61", rubber: "#363c4a", foot: "#363c4a", iron: "#4a5164", seam: "#8e99b5", cap: "#6a7389", wheel: "#4a5164", plate: "#76829f" };
 const look3 = () => ({ ...(LIGHT ? LOOK_L : LOOK_D), hot: LIGHT ? ({ "#bd8400": "#f0b000" }[C.signal] || C.signal) : C.signal });
 const mus3 = id => { const l = LIB[id], m = {}; if (l) { l.s.forEach(x => (m[x] = 0.42)); l.m.forEach(x => (m[x] = 1)); } return m; };
 const mix = (a, b, k) => a + (b - a) * k, mixP = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k)];
