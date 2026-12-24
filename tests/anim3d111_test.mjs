@@ -4,10 +4,10 @@
 import { build } from "esbuild"; import { start, T, shot } from "./harness.mjs"; import { tmpdir } from "os"; import { join } from "path"; import { pathToFileURL, fileURLToPath } from "url";
 const src = fileURLToPath(new URL("../src/", import.meta.url)), out = join(tmpdir(), `hw3d_${process.pid}.mjs`);
 await build({ stdin: { contents: 'export * from "./fig3d.js"; export * from "./scene3d.js"; export { FIGS3 } from "./poses3d.js"; export { FIGS2, FIGS_WARM } from "./figs2.js";', resolveDir: src }, bundle: true, format: "esm", outfile: out, logLevel: "error" });
-const { solve, skinPoints, stepsOf, poseAt3, poseCount, FIGS3, FIGS2, FIGS_WARM } = await import(pathToFileURL(out)), D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), all = {};
+const { solve, skinPoints, stepsOf, poseAt3, poseCount, baseCount, FIGS3, FIGS2, FIGS_WARM } = await import(pathToFileURL(out)), D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), all = {};
 T.eq([...Object.keys(FIGS2), ...Object.keys(FIGS_WARM)].filter(id => !FIGS3[id]), [], "every figure of the library and the warm-up has a 3D person");
 for (const id in FIGS3) {
-  const n = poseCount(id), bad = {}, hit = (k, v) => { if (!(bad[k] >= v)) bad[k] = +v.toFixed(3); }; let prev = null;
+  const n = baseCount(id) /* the other side is the same thing mirrored */, bad = {}, hit = (k, v) => { if (!(bad[k] >= v)) bad[k] = +v.toFixed(3); }; let prev = null;
   for (let i = 0; i < n; i++) for (let q = 0; q < (n > 1 ? 40 : 1); q++) {
     const p = poseAt3(id, i, (i + 1) % n, q / 40), s = solve(p);
     if (s.M.some(m => [...m.R, ...m.t].some(x => !Number.isFinite(x)))) hit("NaN", 1);
@@ -28,7 +28,7 @@ for (const id in FIGS3) {
 }
 T.ok(Object.keys(FIGS3).length > 90, `${Object.keys(FIGS3).length} figures measured`); T.eq(all, {}, "all of them move like a real body");
 for (const id of Object.keys(FIGS3).filter(k => FIGS3[k].fly)) { const [i, j, h] = FIGS3[id].fly, st = stepsOf(id).find(x => x[0] === i && x[1] === j); const real = 2 * Math.sqrt(2 * h / 9.81); T.ok(st[2] > real - 0.01 && st[2] < real + 0.03 /* landing with bent knees = a bit lower than the take-off */ && st[3] === "lin", `${id}: a jump of ${Math.round(h * 100)} cm takes as long as in reality (${st[2].toFixed(2)} s)`); }
-T.eq(["b2", "b4", "lunge", "birddog", "bw_plank_shoulder_tap", "bw_step_up", "bw_archer_push_up", "bw_donkey_kick", "bw_lateral_lunge"].filter(k => { const n = poseCount(k), lr = [0, 1].map(h => { let m = 0; const a = solve(poseAt3(k, 0, 0, 0)); for (let i = 0; i < n; i++) for (const q of [0, 0.5]) { const s = solve(poseAt3(k, i, (i + 1) % n, q)); m = Math.max(m, D(s.an[h], a.an[h]), D(s.wr[h], a.wr[h]), D(s.el[h], a.el[h])); } return m; }); return Math.min(...lr) < 0.15; }), [], "exercises for one side at a time show both sides");
+T.eq(["b2", "b4", "birddog", "bw_plank_shoulder_tap", "bw_archer_push_up", "bw_lateral_lunge"].filter(k => { const n = poseCount(k), lr = [0, 1].map(h => { let m = 0; const a = solve(poseAt3(k, 0, 0, 0)); for (let i = 0; i < n; i++) for (const q of [0, 0.5]) { const s = solve(poseAt3(k, i, (i + 1) % n, q)); m = Math.max(m, D(s.an[h], a.an[h]), D(s.wr[h], a.wr[h]), D(s.el[h], a.el[h])); } return m; }); return Math.min(...lr) < 0.15; }), [], "alternating exercises show both sides by themselves");
 const ink = (p, sel) => p.locator(sel).first().evaluate(c => { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0, y = 0, h = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] > 200) { n++; if (d[i] > 190 && d[i + 2] < 110) y++; } h = (h * 31 + d[i] + d[i + 3]) | 0; } return { part: n / (d.length / 4), y, h }; });
 await Promise.all([["black", "sk"], ["light", "en"]].map(async ([theme, lang]) => {
   const h = await start({ lang, init: () => { window.__hwTestHooks = 1; }, seed: { settings: { theme } } }), p = h.page;

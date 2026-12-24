@@ -10,11 +10,19 @@ for (const F of Object.values(FIGS3)) if (Array.isArray(F.poses)) for (const [ke
     l[i] = arm ? { to: s.wr[i], pole: l[i].pole || mid3(s.sh[i], s.wr[i], s.el[i], s.Rc.slice(0, 3).map(v => -v)), dir: s.Rh[i][0], palm: s.Rh[i][1], grip: l[i].grip || 0 } : { ...l[i], to: s.an[i], pole: s.kf[i], up: undefined, kn: undefined }; return { ...p, [key]: l }; });
   F.fixed = true;
 }
-export const poseCount = id => { const f = FIGS3[id]; return !f ? 0 : typeof f.poses === "function" ? f.n : f.poses.length; };
+const baseCount = id => { const f = FIGS3[id]; return !f ? 0 : typeof f.poses === "function" ? f.n : f.poses.length; };
+// all reps with one side, then the other (units "arm" and "leg", side planks, carries, Pallof): the right side, a short cut, the
+// same thing mirrored, like the cable lateral raise (Michael, Dec 24). Exercises that change sides every rep (dead bug, bird dog) don't.
+const CUT = new Set(["row1", "row3", "n2", "lunge", "sbridge", "bw_towel_biceps_curl", "bw_single_leg_calf_raise", "bw_side_lying_leg_raise", "bw_side_lying_adductor_raise", "bw_short_lever_copenhagen_plank", "bw_copenhagen_plank", "bw_single_leg_romanian_deadlift", "bw_single_leg_hip_thrust", "bw_split_squat", "bw_step_up", "bw_pistol_squat_to_box", "bw_donkey_kick", "bw_side_plank", "bw_knee_side_plank", "fw_one_arm_dumbbell_row", "fw_dumbbell_bulgarian_split_squat", "fw_single_leg_dumbbell_calf_raise", "fw_suitcase_carry", "fw_band_pallof_press", "mx_half_kneeling_pallof_press"]);
+export const isCut = id => CUT.has(id) && !!FIGS3[id];
+export const poseCount = id => baseCount(id) * (isCut(id) ? 2 : 1); // poses n … 2n−1 = the other side
+// st = the steps of one side (it ends where it starts); a quick one is shown twice before the sides change
+export const cutSteps = (id, st) => { const n = baseCount(id), a = st[0][0], e = st[st.length - 1][1], T = st.reduce((x, q) => x + q[2], 0), one = T < 2.6 && n > 1 || FIGS3[id].track ? [...st, ...st] : st; return [...one, [e, n + a, 0.8, "lin"], ...one.map(q => [q[0] + n, q[1] + n, ...q.slice(2)]), [n + e, a, 0.8, "lin"]]; };
+export { baseCount };
 // which moment of the figure is the picture of label n (a jump: in the middle of the flight)
 export const picOf = (id, n) => { const f = FIGS3[id]; return !f ? n : f.pic && f.pic[n] !== undefined ? f.pic[n] : f.lab ? f.lab.indexOf(n) : n; };
 export const stepsOf = id => (FIGS3[id] || {}).steps, bothSides = id => !!(FIGS3[id] || {}).alt;
-export const labelOf = (id, i) => { const f = FIGS3[id]; return f && f.lab ? f.lab[i] : i; };
+export const labelOf = (id, i) => { const f = FIGS3[id]; if (f && isCut(id)) i %= baseCount(id); return f && f.lab ? f.lab[i] : i; };
 const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 // a hand that goes somewhere (not one that stays on the floor or on a bar)
 const freeArm = (a, b, n) => { const x = a.arms[n].to, y = b.arms[n].to; return !x || !y || Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) > 0.03; };
@@ -23,6 +31,11 @@ const swingAt = (F, i, j, k) => { let t = 0, d = 0, how; for (const [a, b, sec, 
   const L = F.swing, m = Math.max(0, L.findIndex((q, n) => n < L.length - 1 && t <= L[n + 1][0])), [t0, y0] = L[m], [t1, y1] = L[m + 1], u = Math.min(1, (t - t0) / (t1 - t0)), sl = n => (n <= 0 || n >= L.length - 1 ? 0 : (L[n + 1][1] - L[n - 1][1]) / (L[n + 1][0] - L[n - 1][0])), w = t1 - t0; return y0 + (y1 - y0) * u * u * (3 - 2 * u) + w * (sl(m) * (u ** 3 - 2 * u * u + u) + sl(m + 1) * (u ** 3 - u * u)); };
 const RAD = Math.PI / 180, soft = x => x * x * (3 - 2 * x);
 export function poseAt3(id, i, j, k) {
+  if (!isCut(id)) return one3(id, i, j, k);
+  const n = baseCount(id), a = i >= n ? 1 : 0, b = j >= n ? 1 : 0; if (a === b) { const p = one3(id, i % n, j % n, k); return a ? { ...p, flip: 1 } : p; }
+  const q = k > 0.5; return { ...one3(id, (q ? j : i) % n, (q ? j : i) % n, 0), flip: q ? b : a, fade: Math.min(1, Math.max(0, Math.abs(2 * k - 1) * 1.25 - 0.1)) };
+}
+function one3(id, i, j, k) {
   const F = FIGS3[id], fn = typeof F.poses === "function"; if (fn) return F.poses(F.n > 2 ? (F.row && j === i - 1 ? i - k : F.row ? Math.min(F.n - 1, i + (i === j ? 0 : k)) : (i + (i === j ? 0 : k)) % F.n) : i + (j - i) * k); // row = the poses are a line (there and back), not a circle
   const a = F.poses[i], b = F.poses[j]; if (i === j || (k <= 0 && !F.swing)) return a;
   const p = { ...mixPose3(a, b, k) }, h = Math.sin(Math.PI * k);
@@ -71,22 +84,22 @@ export function camera(id, look) {
 let cutCv = null;
 export function drawFigure(cv, id, i, j, k, look, mus) {
   const F = FIGS3[id], p = poseAt3(id, i, j, k); if (!p.flip && (p.fade ?? 1) >= 1) return drawScene(cv, id, F, p, look, mus);
-  cutCv = cutCv || document.createElement("canvas"); if (cutCv.width !== cv.width || cutCv.height !== cv.height) { cutCv.width = cv.width; cutCv.height = cv.height; } const ok = drawScene(cutCv, id, F, p, look, mus), c = cv.getContext("2d"), W = cv.width, H = cv.height; if (!ok) return ok;
-  c.clearRect(0, 0, W, H); c.save(); c.globalAlpha = p.fade ?? 1; if (p.flip) { c.translate(W, 0); c.scale(-1, 1); } c.drawImage(cutCv, 0, 0); c.restore(); return ok;
+  cutCv = cutCv || document.createElement("canvas"); if (cutCv.width !== cv.width || cutCv.height !== cv.height) { cutCv.width = cv.width; cutCv.height = cv.height; } const ok = drawScene(cutCv, id, F, p, look, mus), c = cv.getContext("2d"), W = cv.width, H = cv.height, whole = p.flip && !F.view2; if (!ok) return ok;
+  c.clearRect(0, 0, W, H); c.save(); c.globalAlpha = p.fade ?? 1; if (whole) { c.translate(W, 0); c.scale(-1, 1); } c.drawImage(cutCv, 0, 0); c.restore(); return ok;
 }
 function drawScene(cv, id, F, p, look, mus) {
-  const s = solve(p), cam = camera(id), m = things(F, s, look, p); if (F.view2) return twoViews(cv, id, F, s, cam, look, mus, m); const ok = draw3(cv, s, cam, look, mus, m); if (!ok) return ok;
+  const s = solve(p), cam = camera(id), m = things(F, s, look, p); if (F.view2) return twoViews(cv, id, F, s, cam, look, mus, m, p.flip); const ok = draw3(cv, s, cam, look, mus, m); if (!ok) return ok;
   if (F.line) bodyLine(cv, s, cam, p.bad); if (F.lens) lensOver(cv, id, F, look, mus); return ok;
 }
 // the same moment from a second side, next to the first one (Michael, Dec 24: the Pallof press "also from above", so it is
 // clear that the band pulls from the side). F.view2 = { yaw, pitch, fit: more points that must be seen }
 let side2 = null; const cams2 = {};
-function twoViews(cv, id, F, s, cam, look, mus, m) {
+function twoViews(cv, id, F, s, cam, look, mus, m, flip) { // flip = the other side: every view is mirrored in its own place
   const W = cv.width, H = cv.height, pad = Math.round(H * 0.03), w2 = Math.round(W * 0.43), w1 = W - w2 - pad, h2 = H - 2 * pad, c = cv.getContext("2d"); side2 = side2 || [0, 1].map(() => document.createElement("canvas"));
   const put = (n, w, h, k) => { const q = side2[n]; if (q.width !== w || q.height !== h) { q.width = w; q.height = h; } return draw3(q, s, k, look, mus, m); };
   if (!cams2[id]) { const V = F.view2, n = poseCount(id), pts = [...(V.fit || [])]; for (let i = 0; i < n; i++) for (const k of [0, 0.5]) pts.push(...points(solve(poseAt3(id, i, (i + 1) % n, k)))); cams2[id] = { yaw: V.yaw, pitch: V.pitch, floor: true, box: bounds(pts, V, 0.05) }; }
-  if (!put(0, w1, H, cam) || !put(1, w2, h2, cams2[id])) return false; c.clearRect(0, 0, W, H); c.drawImage(side2[0], 0, 0);
-  const x = W - w2 - pad, r = H * 0.05; c.save(); c.beginPath(); if (c.roundRect) c.roundRect(x, pad, w2, h2, r); else c.rect(x, pad, w2, h2); c.fillStyle = look.lens || (look.light ? "#e3e8f2" : "#1c2230"); c.fill(); c.clip(); c.drawImage(side2[1], x, pad); c.restore(); return true;
+  if (!put(0, w1, H, cam) || !put(1, w2, h2, cams2[id])) return false; c.clearRect(0, 0, W, H); const img = (q, x, y) => { c.save(); if (flip) { c.translate(2 * x + q.width, 0); c.scale(-1, 1); } c.drawImage(q, x, y); c.restore(); }; img(side2[0], 0, 0);
+  const x = W - w2 - pad, r = H * 0.05; c.save(); c.beginPath(); if (c.roundRect) c.roundRect(x, pad, w2, h2, r); else c.rect(x, pad, w2, h2); c.fillStyle = look.lens || (look.light ? "#e3e8f2" : "#1c2230"); c.fill(); c.clip(); img(side2[1], x, pad); c.restore(); return true;
 }
 // a straight back is what keeps these exercises safe: written under the figure (Michael, Dec 24: a line on the person looked odd)
 export const backOf = id => !!(FIGS3[id] || {}).back;

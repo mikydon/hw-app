@@ -349,7 +349,7 @@ export default {
   },
   mc_cable_biceps_curl: {
     muscles: "Biceps",
-    how: "Stand in front of a low cable with a bar or handle, arms straight. Curl it up by bending only your elbows, then lower it slowly.",
+    how: "Stand in front of a low cable with a bar or handle, arms almost straight. Curl it up by bending only your elbows, then lower it slowly.",
     tip: "Elbows stay at your sides. The cable keeps tension even at the bottom.",
   },
   mc_chest_press_machine: {

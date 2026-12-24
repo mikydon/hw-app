@@ -38,7 +38,7 @@ const work = async p => { await p.click("[data-fstart-go]"); await p.waitForTime
 await Promise.all([["black", "sk"], ["light", "de"]].map(async ([theme, lang]) => {
   const h = await start({ lang, init: () => { window.__hwTestHooks = 1; }, seed: { settings: { theme }, history: hist, profile: wplan("mc_lat_pulldown") } }), p = h.page;
   for (const id of ["mc_leg_press", "mx_cable_kickback", "mx_half_kneeling_pallof_press"]) {
-    await p.evaluate(i => window.__hwHowTo(i), id); await p.waitForSelector(`.sheetBox canvas[data-fig3="${id}"]`); await p.waitForTimeout(400); const a = await ink(p, ".sheetBox canvas"), seen = new Set([a[1]]); for (let i = 0; i < 6; i++) { await p.waitForTimeout(180); seen.add((await ink(p, ".sheetBox canvas"))[1]); }
+    await p.evaluate(i => window.__hwHowTo(i), id); await p.waitForSelector(`.sheetBox canvas[data-fig3="${id}"]`); await p.waitForTimeout(400); const a = await ink(p, ".sheetBox canvas"), seen = new Set([a[1]]); for (let i = 0; i < 30 && (i < 6 || seen.size < 4); i++) /* a Pallof press stands still for 2 s */ { await p.waitForTimeout(180); seen.add((await ink(p, ".sheetBox canvas"))[1]); }
     T.ok(a[0] > 0.05 && a[0] < 0.85 && seen.size > 3, `${theme} ${id}: drawn and it moves (${Math.round(a[0] * 100)} %)`); await shot(p, `gym3d_${theme}_${id}`);
     await p.click("[data-fig-toggle]"); await p.waitForTimeout(300); T.eq(await p.locator('[data-fig="stills"] canvas').count(), 2, id + ": two still pictures"); T.ok((await p.locator('[data-fig="stills"]').innerText()).match(/1\. \S+[\s\S]*2\. \S+/), id + ": with a word under each"); if (id === "mx_cable_kickback") await shot(p, `gym3d_${theme}_stills`);
     await p.evaluate(() => window.__hwHowTo(null)); await p.waitForTimeout(380); }

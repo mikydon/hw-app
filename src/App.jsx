@@ -11,7 +11,7 @@ import { LIB, W_RANK, wSetScore, wRankAt, REP_CAP, GROUPS_ORDER, EQUIP_ORDER } f
 import { EX_NAMES } from "./exnames.js";
 import { FIGS2, FIG_LAB, FIGS_WARM } from "./figs2.js";
 import { has3d } from "./fig3d.js";
-import { drawFigure, poseCount, labelOf, picOf, stepsOf, bothSides, backOf } from "./scene3d.js";
+import { drawFigure, poseCount, labelOf, picOf, stepsOf, bothSides, backOf, isCut, cutSteps, baseCount } from "./scene3d.js";
 import { FIGS3 } from "./poses3d.js";
 import { stage as flexStage, VIEWS as FLEX_VIEWS } from "./flex3d.js";
 import * as PLN from "./plans.js";
@@ -1092,7 +1092,7 @@ function TopFig({ arms }) {
 // knees are solved for every frame (the limbs keep their length). It moves in the exercise's own tempo (TEMPO: 3 s
 // down, 1 s hold, 1 s up), so it also shows how fast a rep should be. Wrong poses (`bad`) stay still pictures.
 const hasFig = id => !!FIGS[id] && (!FIGS[id][0].only3 || is3(id)); // without 3D a machine exercise shows its muscles, like before
-const canMove = id => { const f = FIGS[id]; return hasFig(id) && f.length > 1 && !f.some(p => p.bad || (p.top && !is3(id))); };
+const canMove = id => { const f = FIGS[id]; return hasFig(id) && (f.length > 1 || (is3(id) && isCut(id))) && !f.some(p => p.bad || (p.top && !is3(id))); };
 // 1.11.0: the figure is a 3D person (fig3d.js, poses3d.js); a phone without WebGL, or one that is too slow for it, keeps
 // the drawn figures. `slow3` = measured while drawing.
 let slow3 = false;
@@ -1155,9 +1155,10 @@ function mixPose(a, b, k) {
   return o;
 }
 // the rhythm: [from pose, to pose, seconds]; from = to is a pause
-function moveSteps(id) {
+function moveSteps(id) { return is3(id) && isCut(id) ? cutSteps(id, baseCount(id) < 2 ? [[0, 0, 3]] : sideSteps(id)) : sideSteps(id); }
+function sideSteps(id) {
   if (is3(id) && stepsOf(id)) return stepsOf(id);
-  const T0 = TEMPO[id], f = is3(id) ? Array.from({ length: poseCount(id) }, () => ({ flow: FIGS[id][0].flow })) : FIGS[id];
+  const T0 = TEMPO[id], f = is3(id) ? Array.from({ length: baseCount(id) }, () => ({ flow: FIGS[id][0].flow })) : FIGS[id];
   // 1.11.0 (Michael, Dec 23: "show the other side too"): one side in the exercise's tempo, then the other one (poses 2 and 3)
   if (is3(id) && bothSides(id)) return [0, 2].flatMap(o => { let up = false; return [...(T0 || [["down", 0.9], ["hold", 0.35], ["up", 0.9]]).map(([dir, sec]) => { const a = o + (up ? 1 : 0); if (dir === "hold") return [a, a, sec]; up = !up; return [a, up ? o + 1 : (o + 2) % 4, sec]; }), [(o + 2) % 4, (o + 2) % 4, 0.3]]; });
   if (T0 && f.length === 2) { const out = []; let at = id === "legraise" ? 1 : 0; T0.forEach(([dir, sec]) => { if (dir === "hold") out.push([at, at, sec]); else { out.push([at, 1 - at, sec]); at = 1 - at; } }); out.push([at, at, 0.35]); return out; }
