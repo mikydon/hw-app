@@ -221,8 +221,10 @@ export const FIGS2 = {
 // pose labels: codes for figL in the locale; everything else is [start, end]
 export const FIG_LAB = {
   dnup: ["bw_calf_raise", "bw_single_leg_calf_raise", "bw_tibialis_raise", "bw_side_lying_leg_raise", "bw_side_lying_adductor_raise", "bw_reverse_crunch", "bw_prone_back_extension", "bw_single_leg_hip_thrust", "bw_step_up", "bw_inverted_row_table",
-    "bw_crunch", "bw_donkey_kick", "bw_jump_squat", "bw_towel_biceps_curl", "bw_scapular_push_up", "fw_pull_up", "fw_chin_up", "fw_hanging_knee_raise", "fw_dumbbell_shoulder_press", "fw_dumbbell_lateral_raise", "fw_one_arm_dumbbell_row", "fw_dumbbell_biceps_curl", "fw_dumbbell_hip_thrust", "fw_kettlebell_swing", "fw_single_leg_dumbbell_calf_raise", "fw_dumbbell_overhead_triceps_extension"],
-  updn: ["bw_single_leg_romanian_deadlift", "bw_nordic_hamstring_curl", "bw_bodyweight_squat", "bw_split_squat", "bw_lateral_lunge", "bw_pistol_squat_to_box", "bw_decline_push_up", "bw_chair_dip", "bw_bodyweight_triceps_extension",
+    "bw_crunch", "bw_donkey_kick", "bw_jump_squat", "bw_towel_biceps_curl", "bw_scapular_push_up", "fw_pull_up", "fw_chin_up", "fw_hanging_knee_raise", "fw_dumbbell_shoulder_press", "fw_dumbbell_lateral_raise", "fw_one_arm_dumbbell_row", "fw_dumbbell_biceps_curl", "fw_dumbbell_hip_thrust", "fw_kettlebell_swing", "fw_single_leg_dumbbell_calf_raise", "fw_dumbbell_overhead_triceps_extension",
+    "mc_cable_biceps_curl", "mx_rope_hammer_curl", "mc_cable_lateral_raise", "mx_cable_front_raise", "mc_standing_calf_raise_machine", "mc_seated_calf_raise_machine", "mc_hip_thrust_machine", "mx_smith_machine_hip_thrust", "mc_assisted_pull_up_machine", "mc_shoulder_press_machine", "mx_machine_lateral_raise", "mx_t_bar_row", "mx_chest_supported_row", "mx_machine_preacher_curl", "mx_captain_s_chair_knee_raise", "mx_reverse_hyperextension"],
+  updn: ["mx_smith_machine_squat", "mx_smith_machine_split_squat", "mx_smith_machine_romanian_deadlift", "mx_smith_machine_bench_press", "mc_hack_squat", "mx_belt_squat", "mx_assisted_dip_machine", "mc_45_back_extension",
+    "bw_single_leg_romanian_deadlift", "bw_nordic_hamstring_curl", "bw_bodyweight_squat", "bw_split_squat", "bw_lateral_lunge", "bw_pistol_squat_to_box", "bw_decline_push_up", "bw_chair_dip", "bw_bodyweight_triceps_extension",
     "fw_dumbbell_bench_press", "fw_lying_triceps_extension", "fw_goblet_squat", "fw_dumbbell_romanian_deadlift", "fw_dumbbell_bulgarian_split_squat"],
   step: ["fw_farmer_s_carry", "fw_suitcase_carry"],
 };

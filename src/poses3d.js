@@ -259,7 +259,7 @@ add("fw_dumbbell_reverse_fly", [4, 86].map(o => hinge(1, { hip: [-0.19, 0.84], t
 add("fw_band_pull_apart", [2, 78].map(o => ({ ...UP, arm: { up: 88, out: o, el: 5, rot: 70, grip: 1 } })), { yaw: 58, pitch: 16, tie: { k: "band", hands: 1 } });
 add("fw_dumbbell_biceps_curl", [8, 134].map(e => ({ ...UP, arm: { up: e > 50 ? 8 : 2, out: 7, el: e, rot: -80, grip: 1 } })), { hold: "db" });
 const pal = pt => chestPt({ ...UP, hip: [-0.02, 0.895], tor: 3, leg: flat(0, 0.15, { pole: [1, 0, 0.3] }) }, pt, { pal: [0, 0, -1], di: [1, 0.1, 0], pole: [-0.5, -1, 0.6], grip: 1 });
-add("fw_band_pallof_press", k => pal([0.20 + 0.295 * k, 1.32 + 0.025 * k, 0.062]), { n: 2, yaw: 62, pitch: 9, steps: [[0, 1, 0.9], [1, 1, 2], [1, 0, 1.1], [0, 0, 0.5]], things: [["bar", [0.24, 0, -0.95], [0.24, 1.6, -0.95], 0.025, "metal"], ["ball", [0.24, 1.30, -0.95], 0.034, "band"]], tie: { k: "band", both: 1, to: [0.24, 1.30, -0.95] } });
+add("fw_band_pallof_press", k => pal([0.20 + 0.295 * k, 1.32 + 0.025 * k, 0.062]), { n: 2, yaw: 62, pitch: 9, steps: [[0, 1, 0.9], [1, 1, 2], [1, 0, 1.1], [0, 0, 0.5]], things: [["bar", [0.24, 0, -0.95], [0.24, 1.6, -0.95], 0.025, "metal"], ["ball", [0.24, 1.30, -0.95], 0.034, "band"]], tie: { k: "band", both: 1, to: [0.24, 1.30, -0.95] }, fit: [[0.24, 1.3, -0.99]], view2: { yaw: 90, pitch: 78, fit: [[0.24, 1.3, -1.0]] } });
 // walking on the spot: the floor moves back under him. A step like in reality: the heel lands, the foot rolls flat, the
 // body goes over it, the heel comes up, the foot leaves from the toes and swings forward with a bent knee (60 % of the
 // time on the floor, 40 % in the air); the hips are highest over the standing leg
@@ -293,19 +293,21 @@ add("w2", w2, { n: 2, things: wallZ(-0.515), yaw: 28, steps: [[0, 1, 0.85], [1, 
 const ez = x => x * x * (3 - 2 * x), wP = P(pu(null, { hz: 0.2 })), wX = wP.arms[0].to[0], w3h = floor(wX, 0.2, { pole: [-1, 0.1, 0.35] });
 const wBase = { ...wP, hip: [...wP.hip, 0], bend: 0, twist: 0, hy: 0, arms: [w3h, mir(w3h)] };
 const wL0 = k => P({ hip: [wX - 0.50, 0.435, 0.02], tor: 70, bend: 18, hd: -14 + 8 * k, hy: 62 * k, twist: 58 * k, legs: [{ to: [wX + 0.0, A0, 0.36], pole: [0.35, 0.95, 0.22], fp: 0, toe: 0, fy: 8 }, mir(toes(0, 66, 0.09, 0, { pole: [0.2, -1, 0] }))], arms: [w3h, mir(w3h)] }), wLunge = wL0(0);
-// the chest turns around the shoulder of the arm that stands on the floor, so that arm stays straight
-const wL = k => { const p = wL0(k); if (k <= 0) return p; const a = solve(wLunge).sh[1], b = solve(p).sh[1]; p.hip = p.hip.map((v, i) => v + a[i] - b[i]); return p; };
-const wsh = p => solve(p).sh.reduce((a, b) => a.map((v, i) => (v + b[i]) / 2)), wS = [wsh(wBase), wsh(wLunge)];
+// only the chest and the arm move: the hips and both legs stay where they are (Michael, Dec 24), the trunk comes up as much as the straight arm on the floor needs
+const wHand = wLunge.arms[1].to, wArm = dist(solve(wLunge).sh[1], wHand), wL = k => { const p = wL0(k); if (k <= 0) return p; p.tor = find(t => dist(solve({ ...p, tor: 90 - t }).sh[1], wHand) - wArm, 10, 60); p.tor = 90 - p.tor; return p; };
+const wA0 = dist(solve(wBase).sh[1], wBase.arms[1].to), wR = [wBase, wLunge].map(p => dist(solve(p).hi[1], p.legs[1].to)), wsh = p => solve(p).sh.reduce((a, b) => a.map((v, i) => (v + b[i]) / 2)), wS = [wsh(wBase), wsh(wLunge)];
 // q = the step; the middle of the shoulders goes in a straight line, so both hands stay on the floor; the hips rise to make room
 const wVia = P({ ...wBase, legs: two({ up: 90, out: 80, kn: 110, pf: 20 }) }), wFoot = curve([0, 74], [0.3, 78], [0.55, 64], [0.82, 6], [1, 0]), wUp = curve([0.02, 0], [0.2, 0.035], [0.45, 0.06], [0.64, 0.095], [0.82, 0.135], [1, 0, -0.35]);
 const wStep = q => { if (q <= 0) return wBase; if (q >= 1) return wLunge; const p = mixPose3(wBase, wLunge, q), u = Math.sin(Math.PI * q) ** 2; p.tor += 7 * u; p.bend += 22 * u; const s = wsh(p), d = [0, 1, 2].map(i => wS[0][i] + (wS[1][i] - wS[0][i]) * q - s[i]); p.hip = p.hip.map((v, i) => v + d[i]); p.legs = [mixLeg(wBase, wLunge, 0, q, 70, wVia), p.legs[1]];
+  // the leg behind stays straight on its toes: the hips go up and down on a circle around that foot, the trunk leans as much as the straight arms need
+  { const a = p.legs[1].to, R = wR[0] + (wR[1] - wR[0]) * q, A = wA0 + (wArm - wA0) * q; for (let n = 0; n < 3; n++) { const h = solve(p).hi[1], m = R / dist(h, a) - 1; p.hip = p.hip.map((v, i) => v + (h[i] - a[i]) * m); const t = p.tor; p.tor = t + 25 - find(x => dist(solve({ ...p, tor: t + 25 - x }).sh[1], p.arms[1].to) - A, 0, 50); } }
   const f = solve(p), an = f.an[0], y0 = ball(0.105, wFoot(q), 0)[1], y1 = an[1] + wUp(q) - y0, to = [an[0], y0 + (y1 + Math.hypot(y1, 0.08 * q * (1 - q))) / 2, an[2]]; p.legs[0] = { to, exact: 1, pole: f.kf[0], fp: wFoot(q), toe: 74 * (q < 0.5 ? 1 - es(q * 2) : 0), fy: 8 * q }; return p; };
 const wOpen = (k, from = wLunge) => { const p = wL(k); if (k <= 0) return p; const h = solve(p).sh[0], up = P({ ...p, arms: [{ to: [h[0] - 0.02, h[1] + 0.60, h[2] + 0.03], dir: [0, 1, 0], palm: [-0.35, 0, 0.94], pole: [-1, 0, -0.3] }, p.arms[1]] }); return { ...up, arms: [k >= 1 ? up.arms[0] : mixArm(from, up, 0, k, 70), p.arms[1]] }; };
-// one movement flows into the next: the arm is already on its way when the foot lands, the foot goes back while the hand comes down
+// one movement flows into the next without a stop, but the hand is on the floor before the foot goes back (Michael, Dec 24)
 const wBoth = (q, k) => { if (k <= 0) return wStep(q); if (q >= 1) return wOpen(k); const s = wStep(q), o = wOpen(k, s), n = {}; for (const c of ["tor", "bend", "hd", "hy", "twist"]) n[c] = (o[c] || 0) + (s[c] || 0) - (wLunge[c] || 0); return { ...o, ...n, hip: o.hip.map((v, i) => v + s.hip[i] - wLunge.hip[i]), legs: s.legs }; };
-const wSoft = x => { x = Math.max(0, Math.min(1, x)); return (es(x) + x * x * (3 - 2 * x)) / 2; }, wK = curve([0.98, 0], [2.55, 0.97], [2.95, 1], [3.35, 0.97], [4.55, 0]);
-const w3H = 5.75, w3s = t => wBoth(t < 3 ? wSoft((t - 0.05) / 1.3) : 1 - wSoft((t - 4.36) / 1.34), t <= 0.98 || t >= 4.55 ? 0 : wK(t));
-{ const [f, o] = beat([0, 1.2, 2.95, 4.5, w3H, w3H + 1.2, w3H + 2.95, w3H + 4.5, 2 * w3H], t => (t < w3H ? w3s(t) : mirPose(w3s(t - w3H)))); add("w3", f, { ...o, yaw: 42, lab: [0, 0, 1, 0, 0, 0, 1, 0], pic: [1, 2] }); }
+const wSoft = x => { x = Math.max(0, Math.min(1, x)); return (es(x) + x * x * (3 - 2 * x)) / 2; }, wK = curve([1.2, 0], [2.7, 0.97], [3.1, 1], [3.5, 0.97], [4.75, 0]);
+const w3H = 6.1, w3s = t => wBoth(t < 3 ? wSoft((t - 0.05) / 1.35) : 1 - wSoft((t - 4.70) / 1.35), t <= 1.2 || t >= 4.75 ? 0 : wK(t));
+{ const [f, o] = beat([0, 1.3, 3.1, 4.7, w3H, w3H + 1.3, w3H + 3.1, w3H + 4.7, 2 * w3H], t => (t < w3H ? w3s(t) : mirPose(w3s(t - w3H)))); add("w3", f, { ...o, yaw: 42, lab: [0, 0, 1, 0, 0, 0, 1, 0], pic: [1, 2] }); }
 // inchworm: fold down with soft knees, walk the hands out to a plank in small steps, walk them back, stand up
 const w4M0 = 0.30, w4p = pu(null, { fp: 66, x: 0.105 }), w4M1 = w4p.sx - 0.005, w4X = (k, i) => { const N = 8, u = Math.max(0, Math.min(N, k * N)), n = Math.min(N - 1, Math.floor(u)), f = u - n, e = f * f * (3 - 2 * f), pos = q => Math.min(1, (i ? 2 * Math.floor(q / 2) : 2 * Math.floor((q + 1) / 2) - (q === N ? 0 : 0)) / N), x = pos(n) + (pos(n + 1) - pos(n)) * e; return { x: w4M0 + (w4M1 - w4M0) * x, y: pos(n + 1) > pos(n) ? Math.sin(Math.PI * f) ** 2 * 0.05 : 0 }; };
 // hands around mx: the arms stand upright, the legs are (nearly) straight, the hips are where both meet
@@ -322,4 +324,6 @@ const w4 = t => { if (t > 2) t = 4 - t; const F0 = w4F, bd = w4bd, on = (k, a, b
     return { ...down, arms: q >= 1 ? land.arms : q > 0 ? [0, 1].map(h => mixArm(down, land, h, q)) : down.arms }; }
   return w4out(t - 1); };
 add("w4", w4, { n: 4, yaw: 30, steps: [[0, 0, 0.5], [0, 1, 2.8, "lin"], [1, 2, 3.8, "lin"], [2, 2, 0.8], [2, 3, 3.8, "lin"], [3, 0, 2.8, "lin"]] });
+// what the poses on machines (gym3d.js) are made of
+export { P, mir, two, find, dist, flat, toes, hang, at, vecOn, onHips, chestPt, curve, A0, L, ARM, cs, sn, asn };
 export default FIGS3;

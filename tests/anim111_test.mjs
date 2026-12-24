@@ -11,7 +11,7 @@ const r = await p.evaluate(() => {
     if (!(i && (q.hide || []).includes("farArm"))) L.push({ k: "arm" + i, a: s, m: a.mid, e: a.end, w: q.hands[i] }); if (!q.nolegs && !(i && (q.hide || []).includes("farLeg"))) L.push({ k: "leg" + i, a: g, m: l.mid, e: l.end, w: q.feet[i] }); }); return L; };
   let n = 0;
   for (const id of Object.keys(FIGS)) {
-    const f = FIGS[id]; if (f.some(q => q.top)) continue; n++;
+    const f = FIGS[id]; if (f.some(q => q.top || q.only3)) continue; n++; // only3 = machines and cables, they exist only in 3D (gym3d111_test)
     const bad = new Set(), steps = canMove(id) ? moveSteps(id) : [[0, 0, 1]]; let prev = null;
     for (const [a, b, sec] of steps) {
       const N = a === b ? 0 : Math.round(sec * 30), A = limbs(f[a]), B = limbs(f[b]);

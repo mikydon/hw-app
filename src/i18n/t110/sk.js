@@ -330,7 +330,7 @@ export default {
     ["Domov: dnešok", "Dnešný tréning, „Dnes nemôžem cvičiť“ a „Len 5 minút“ boli tri boxy v troch štýloch. „Len 5 minút“ vždy spustilo deň A, B alebo C, aj keď máš vlastný plán.", "Dnešný tréning je výrazný, ostatné dve možnosti sú malé tlačidlá vedľa seba. S vlastným plánom je 5 minút jedna séria z jeho prvých 4 cvikov."],
     ["Muscle Deck: výbava na karty", "Balíček ostal celý Run rovnaký, zlepšovali sa len jokeri a ruky.", "Balíčky výbavy dajú na tvoje karty kotúč, gumu, magnézium, opasok alebo časovač. K tomu 9 nových jokerov a 2 noví bossovia. Ranked ostáva rovnaký pre všetkých."],
     ["Obchod: 64 nových vzhľadov", "99 vzhľadov, každý týždeň 6 na predaj.", "163 vzhľadov, každý týždeň 9: rámiky, bannery, tituly, efekty mena, efekty a štýly kariet, od rámika z kotúčov po banner s rýchlosťou svetla a karty Galaxia."],
-    ["Cviky: 58 ďalších pohyblivých figúr a 6 nových cvikov", "Obrázok malo len 27 zo 134 cvikov.", "Má ho 85 zo 140: každý cvik s vlastnou váhou, s činkami, na hrazde aj s gumou ukáže, ako sa robí. Nové: skracovačky, horolezec, ruský twist, zanožovanie v kľaku, drep s výskokom a burpee."],
+    ["Cviky: hýbu sa úplne všetky, 6 nových", "Obrázok malo len 27 zo 134 cvikov.", "Má ho všetkých 140, aj stroje a kladky: vidíš, ako sa na stroj posadiť, kde ho chytiť a čo sa hýbe. Nové: skracovačky, horolezec, ruský twist, zanožovanie v kľaku, drep s výskokom a burpee."],
     ["Prehľadnejší Priatelia", "Pred prihlásením boli Priatelia len text.", "Na prvý pohľad vidíš, o čo ide. Hlavička tréningu sa už nezalamuje."],
     ["Vedený strečing", "Štyri polohy, každá mala vlastný Štart a žiadny obrázok.", "Jedno ťuknutie spustí všetky štyri: zaujmi polohu, 30 s, zvuk a ďalšia. Zahriatie aj strečing majú figúry."],
   ],

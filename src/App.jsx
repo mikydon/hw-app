@@ -961,6 +961,7 @@ const FIGS = {
 
 FIGS.hf2 = FIGS.hf.map(p => ({ ...p, feet: [p.feet[1], p.feet[0]] })); // the other side: the far leg is in front
 Object.assign(FIGS, FIGS2, FIGS_WARM); // 1.11.0: the library's bodyweight and free-weight exercises
+for (const id of Object.keys(FIGS3)) if (!FIGS[id]) FIGS[id] = [{ only3: true }, { only3: true }]; // 1.11.0: machines and cables (gym3d.js) exist only in 3D, see hasFig
 // where an arm (leg) starts: the shoulder (hip) itself from the side, left and right of it from the front or above
 const armAt = (p, i) => { const fl = p.fl ? { ...FL, ...p.fl } : FL, s = dirv(p.hip, p.torso, fl.torso); return p.front ? dirv(s, p.torso + 90, i ? 9 : -9) : s; };
 const legAt = (p, i) => (p.front ? dirv(p.hip, p.torso + 90, i ? 5 : -5) : p.hip);
@@ -1090,13 +1091,14 @@ function TopFig({ arms }) {
 // The poses are joint targets, so the figure can move between them: hips, hands and feet glide and the elbows and
 // knees are solved for every frame (the limbs keep their length). It moves in the exercise's own tempo (TEMPO: 3 s
 // down, 1 s hold, 1 s up), so it also shows how fast a rep should be. Wrong poses (`bad`) stay still pictures.
-const canMove = id => { const f = FIGS[id]; return !!f && f.length > 1 && !f.some(p => p.bad || (p.top && !is3(id))); };
+const hasFig = id => !!FIGS[id] && (!FIGS[id][0].only3 || is3(id)); // without 3D a machine exercise shows its muscles, like before
+const canMove = id => { const f = FIGS[id]; return hasFig(id) && f.length > 1 && !f.some(p => p.bad || (p.top && !is3(id))); };
 // 1.11.0: the figure is a 3D person (fig3d.js, poses3d.js); a phone without WebGL, or one that is too slow for it, keeps
 // the drawn figures. `slow3` = measured while drawing.
 let slow3 = false;
 const is3 = id => !slow3 && !!FIGS3[id] && !(typeof window !== "undefined" && window.__hwNo3d) && has3d();
-const LOOK_D = { skin: "#c9d2e6", wear: "#3d4c74", shoe: "#e8ecf5", sole: "#8b97b5", hair: "#2f3a58", wood: "#6f86b8", wood2: "#4c5f8c", pad: "#5a6c9a", pad2: "#46567f", wall: "#52648f", metal: "#aab6d2", weight: "#b388ff", towel: "#ff9f5a", band: "#ff9f5a" };
-const LOOK_L = { ...LOOK_D, light: true, skin: "#b9c4d8", wear: "#46557f", shoe: "#8f9cb8", sole: "#6d7a98", hair: "#2f3a58", wood: "#9db0d6", wood2: "#7d90b8", pad: "#8a9cc4", pad2: "#a3b2d2", wall: "#c3cee4", metal: "#7f8caa", weight: "#8e5cf0" };
+const LOOK_D = { skin: "#c9d2e6", wear: "#3d4c74", shoe: "#e8ecf5", sole: "#8b97b5", hair: "#2f3a58", wood: "#6f86b8", wood2: "#4c5f8c", pad: "#5a6c9a", pad2: "#46567f", wall: "#52648f", metal: "#aab6d2", weight: "#b388ff", towel: "#ff9f5a", band: "#ff9f5a", steel: "#475683", cable: "#dbe4f7", grip: "#ff9f5a" };
+const LOOK_L = { ...LOOK_D, light: true, skin: "#b9c4d8", wear: "#46557f", shoe: "#8f9cb8", sole: "#6d7a98", hair: "#2f3a58", wood: "#9db0d6", wood2: "#7d90b8", pad: "#8a9cc4", pad2: "#a3b2d2", wall: "#c3cee4", metal: "#7f8caa", weight: "#8e5cf0", steel: "#8494ba", cable: "#5b6a8e" };
 const look3 = () => ({ ...(LIGHT ? LOOK_L : LOOK_D), hot: LIGHT ? ({ "#bd8400": "#f0b000" }[C.signal] || C.signal) : C.signal });
 const mus3 = id => { const l = LIB[id], m = {}; if (l) { l.s.forEach(x => (m[x] = 0.42)); l.m.forEach(x => (m[x] = 1)); } return m; };
 const mix = (a, b, k) => a + (b - a) * k, mixP = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k)];
@@ -1164,7 +1166,7 @@ function moveSteps(id) {
 }
 const easeIO = t => t * t * (1.5 + t * (4 + t * (-7.5 + 3 * t))); // starts and stops softly, like a hand does (half smoothstep, half minimum jerk)
 // at = the time in the movement (seconds), for tests and pictures; still = the first pose only
-function MovingFigure(q) { return is3(q.id) ? <Fig3 {...q} /> : <Fig2 {...q} />; }
+function MovingFigure(q) { return is3(q.id) ? <Fig3 {...q} /> : hasFig(q.id) ? <Fig2 {...q} /> : <MuscleIcons id={q.id} size={64} gap={2} />; }
 // Which moment of the movement it is after `now` seconds: from pose a to pose b, k of the way
 function moment(steps, now, flow) {
   const total = steps.reduce((a, x) => a + x[2], 0); let t = now % total, i = 0;
@@ -1189,7 +1191,7 @@ function Fig3({ id, still, at, pose: only, onPose, style }) {
     raf = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); };
   }, [run, id, still, at, only, col]);
-  if (!is3(id)) return <Fig2 {...{ id, still, at, onPose, style }} />;
+  if (!is3(id)) return hasFig(id) ? <Fig2 {...{ id, still, at, onPose, style }} /> : <MuscleIcons id={id} size={64} gap={2} />;
   return <canvas ref={ref} data-fig-move={only === undefined ? id : undefined} data-fig3={id} data-fig-run={run ? 1 : 0} aria-hidden="true" style={{ width: "100%", aspectRatio: "6 / 5", display: "block", ...style }} />;
 }
 function Fig2({ id, still, at, onPose, style }) {
@@ -1225,7 +1227,7 @@ if (typeof window !== "undefined" && window.__hwTestHooks) window.__hwAnim = { F
 // The how-to sheet: the exercise moves; a tap on the picture stops it and shows the poses next to each other.
 function ExFigure({ id }) {
   const [stills, setStills] = useState(() => reducedMotion() || !canMove(id)), [pose, setPose] = useState(0);
-  const f = FIGS[id]; if (!f) return null;
+  const f = FIGS[id]; if (!hasFig(id)) return null;
   if (!canMove(id)) return <FigStills id={id} />;
   return (
     <div data-fig={stills ? "stills" : "move"}>
@@ -1252,7 +1254,7 @@ function FigVerdict({ bad, text }) {
 }
 function FigStills({ id }) {
   const poses = FIGS[id];
-  if (!poses) return null; const bad = poses.some(p => p.bad); // right and wrong next to each other
+  if (!hasFig(id)) return null; const bad = poses.some(p => p.bad); // right and wrong next to each other
   return (
     <div style={{ margin: "4px 0 14px" }} role="img" aria-label={T("figureAria", { labels: poses.map(p => p.label).join(", ") })}>
       <div style={poses.length === 4 ? { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 } : { display: "flex", gap: 8, justifyContent: "center" }}>
@@ -1506,7 +1508,7 @@ function applyLang(code) {
   Object.keys(FIGS).forEach(id => {
     // 1.11.0: the library's figures share a few words (up, down, start, end, hold …)
     const k = FIG_LAB.dnup.includes(id) ? ["dn", "up"] : FIG_LAB.updn.includes(id) ? ["up", "dn"] : FIG_LAB.step.includes(id) ? ["st", "st"] : id === "bw_burpee" ? ["up", "dn", "pl", "dn"] : FIGS[id].length === 1 ? ["h"] : ["s", "e"];
-    FIGS[id].forEach((p, i) => { p.label = FIGS2[id] ? (G2[k[i]] || "") + view(p) : (L.fig[id] || [])[i] || ""; if (FIGS2[id]) p.label3 = G2[k[i]] || ""; });
+    FIGS[id].forEach((p, i) => { p.label = FIGS2[id] || p.only3 ? (G2[k[i]] || "") + view(p) : (L.fig[id] || [])[i] || ""; if (FIGS2[id] || p.only3) p.label3 = G2[k[i]] || ""; });
   });
   RANKS.forEach((r, i) => { r.name = L.ranks[i]; });
 }
@@ -1698,7 +1700,7 @@ function InfoSheet({ info, onClose }) {
 function HowTo({ id, history, onClose, onSwap }) {
   const ex = EX[id];
   const best = bestFor(history, id);
-  const wide = useWide() && !!FIGS[id]; // 1.11.0: a wide screen: the figure on the left, the words on the right, no scrolling
+  const wide = useWide() && hasFig(id); // 1.11.0: a wide screen: the figure on the left, the words on the right, no scrolling
   return (
     <Sheet title={ex.name} onClose={onClose} wide={wide ? 900 : undefined}>
       <div style={{ color: C.dim, fontSize: 13, marginBottom: 10, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>{ex.muscles}<DiffChip id={id} /></div>
@@ -10497,7 +10499,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
   const wide = useWide();
   const figBtn = (
         <button type="button" data-work-fig onClick={() => { sfxTap(); setHow(true); }} aria-label={`${T("howTo")}: ${ex.name}`} style={{ ...btnBase, ...figBox(), position: "relative", width: wide ? "100%" : 138, minHeight: 116, padding: wide ? "14px 10px 10px" : "8px 4px 6px", borderRadius: wide ? 22 : 18, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: C.chalk }}>
-          {FIGS[item.id] ? <MovingFigure key={tempoOn ? "t" : "f"} id={item.id} style={wide ? WK_FIG : undefined} /> : <MuscleIcons id={item.id} size={wide ? 120 : (LIB[item.id] && LIB[item.id].m.length > 1) ? 44 : 64} gap={2} />}
+          {hasFig(item.id) ? <MovingFigure key={tempoOn ? "t" : "f"} id={item.id} style={wide ? WK_FIG : undefined} /> : <MuscleIcons id={item.id} size={wide ? 120 : (LIB[item.id] && LIB[item.id].m.length > 1) ? 44 : 64} gap={2} />}
           <span aria-hidden="true" style={{ position: "absolute", bottom: 5, ...(LEFT_I.has(item.id) ? { left: 6 } : { right: 6 }), color: SYS.dim, display: "flex", background: C.panel, borderRadius: 99 }}><Ico n="info" size={16} sw={2.1} /></span>
         </button>
   );
@@ -10522,7 +10524,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
       {swap && <SwapSheet item={item} exclude={exclude || []} history={history} onClose={() => setSwap(false)} onPick={id => { setSwap(false); sfxCheck(); onSwap(item.slot, id); }} />}
       {wide && <div className="wkL">
         {figBtn}
-        {FIGS[item.id] && is3(item.id) && <div style={{ marginTop: 10 }}><FigLegend id={item.id} /></div>}
+        {hasFig(item.id) && is3(item.id) && <div style={{ marginTop: 10 }}><FigLegend id={item.id} /></div>}
         {tools}
         {ex.how && <div data-work-how className="wkHow">{ex.how}</div>}
       </div>}
@@ -10532,7 +10534,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
       <div data-work-head style={{ display: "flex", alignItems: "stretch", gap: 14 }}>
         <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 9 }}>
           <div data-work-name style={{ fontFamily: DISPLAY, fontSize: fitFont(ex.name, String(ex.name).length > 26 ? 32 : 38, 11), fontWeight: 900, lineHeight: 0.98, color: C.chalk, hyphens: "auto", overflowWrap: "break-word" }}>{ex.name}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}><RankBadge id={item.id} best={best} />{FIGS[item.id] && <MuscleIcons id={item.id} size={22} />}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}><RankBadge id={item.id} best={best} />{hasFig(item.id) && <MuscleIcons id={item.id} size={22} />}</div>
         </div>
         {!wide && figBtn}
       </div>
@@ -10805,7 +10807,7 @@ function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm }) {
   const size = Math.max(window.innerWidth >= 760 ? 116 : 160, Math.min(250, Math.round(window.innerHeight * 0.27)));
   const mmss = v => `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`;
   const wide = useWide(); // 1.11.0: the timer and its buttons on the left, the next exercise big on the right
-  const fig = FIGS[nextItem.id];
+  const fig = hasFig(nextItem.id);
   const next = (
       <div style={{ marginTop: wide ? 0 : 14, display: "flex", flexDirection: wide ? "column" : "row", alignItems: "center", justifyContent: "center", gap: 14 }}>
       {fig && <button type="button" data-rest-fig onClick={() => { sfxTap(); if (openHowToGlobal) openHowToGlobal(nextItem.id); }} aria-label={`${T("howTo")}: ${ex.name}`} style={{ ...btnBase, ...figBox(), ...(wide ? { width: "100%", padding: "14px 10px 10px", borderRadius: 22, display: "flex", justifyContent: "center" } : { width: 104, padding: "5px 3px 4px", borderRadius: 14 }), flexShrink: 0 }}><MovingFigure id={nextItem.id} style={wide ? WK_FIG : undefined} /></button>}

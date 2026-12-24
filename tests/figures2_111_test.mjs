@@ -3,7 +3,7 @@ import { start, T, shot } from "./harness.mjs";
 const { FIGS2, FIG_LAB } = await import("../src/figs2.js"), { LIB } = await import("../src/exlib.js"), { RANK_AT, EX_GROUPS } = await import("../src/ranks.js");
 const NEW = ["bw_crunch", "bw_mountain_climber", "bw_russian_twist", "bw_donkey_kick", "bw_jump_squat", "bw_burpee"];
 T.eq(Object.keys(LIB).filter(id => /^(bw|fw)_/.test(id) && !FIGS2[id]), [], "every bodyweight and free-weight library exercise has a figure");
-T.eq(Object.values(FIG_LAB).flat().filter(id => !FIGS2[id]), [], "labels only for real figures");
+T.eq(Object.values(FIG_LAB).flat().filter(id => !FIGS2[id] && !(/^m[cx]_/.test(id) && LIB[id])) /* machines: 3D only, gym3d111_test */, [], "labels only for real figures");
 T.ok(NEW.every(id => LIB[id] && RANK_AT[id] && RANK_AT[id].length === 8) && !EX_GROUPS.flat().some(id => NEW.includes(id)), "6 new exercises with ranks, none of them in the Ranked groups");
 // limbs: no target farther than the limb is long (a hand or a foot would float), nothing below the floor
 { const FL = { torso: 26, ua: 15, fa: 14, th: 20, sh: 20 }, bad = [];

@@ -1,6 +1,7 @@
 // One moment of a 3D exercise figure: the pose, the things around it and the camera (1.11.0).
 import { solve, mixPose3, mixArm, mesh, bounds, points, draw3, onBody, onCanvas, project } from "./fig3d.js";
 import { FIGS3 } from "./poses3d.js";
+import "./gym3d.js"; // the exercises on machines and cables
 // a limb given by angles next to one given by its end: the first is turned into the second kind, so they can be mixed
 const mid3 = (a, b, m, q) => { const c = [0, 1, 2].map(i => m[i] - (a[i] + b[i]) / 2); const l = Math.hypot(...c); return l < 0.012 ? q : c.map(v => v / l); };
 for (const F of Object.values(FIGS3)) if (Array.isArray(F.poses)) for (const [key, end] of [["arms", "wr"], ["legs", "an"]]) for (const i of [0, 1]) {
@@ -20,7 +21,7 @@ const freeArm = (a, b, n) => { const x = a.arms[n].to, y = b.arms[n].to; return 
 // the arms of a jump follow their own smooth curve in time; k is turned back into time (the easings of `moment` in App.jsx)
 const swingAt = (F, i, j, k) => { let t = 0, d = 0, how; for (const [a, b, sec, h] of F.steps) { if (a === i && b === j) { d = sec; how = h; break; } t += sec; } t += d * (how === "lin" ? k : how === "in" ? Math.sqrt(k) : how === "out" ? 1 - Math.sqrt(1 - k) : 0.5 - Math.sin(Math.asin(1 - 2 * k) / 3));
   const L = F.swing, m = Math.max(0, L.findIndex((q, n) => n < L.length - 1 && t <= L[n + 1][0])), [t0, y0] = L[m], [t1, y1] = L[m + 1], u = Math.min(1, (t - t0) / (t1 - t0)), sl = n => (n <= 0 || n >= L.length - 1 ? 0 : (L[n + 1][1] - L[n - 1][1]) / (L[n + 1][0] - L[n - 1][0])), w = t1 - t0; return y0 + (y1 - y0) * u * u * (3 - 2 * u) + w * (sl(m) * (u ** 3 - 2 * u * u + u) + sl(m + 1) * (u ** 3 - u * u)); };
-const soft = x => x * x * (3 - 2 * x);
+const RAD = Math.PI / 180, soft = x => x * x * (3 - 2 * x);
 export function poseAt3(id, i, j, k) {
   const F = FIGS3[id], fn = typeof F.poses === "function"; if (fn) return F.poses(F.n > 2 ? (F.row && j === i - 1 ? i - k : F.row ? Math.min(F.n - 1, i + (i === j ? 0 : k)) : (i + (i === j ? 0 : k)) % F.n) : i + (j - i) * k); // row = the poses are a line (there and back), not a circle
   const a = F.poses[i], b = F.poses[j]; if (i === j || (k <= 0 && !F.swing)) return a;
@@ -36,10 +37,14 @@ export function poseAt3(id, i, j, k) {
   return p;
 }
 const NOFIT = new Set(["wall", "metal"]);
+// the parts of a machine at this moment (gym3d.js): the same kinds as `things`, but they move with the person. ["box", middle,
+// size, colour, tilt in degrees or a matrix], ["bar", from, to, radius, colour, sides], ["ball", middle, radius, colour]
+export const gearOf = (id, s, p) => (FIGS3[id].gear ? FIGS3[id].gear(s, p) : []);
 // the things as a mesh; col = { wood, wood2, pad, pad2, wall, metal, weight, towel, band }
 function things(F, s, col, p) {
   const m = mesh(), dz = F.shiftZ || 0, zz = v => (dz ? [v[0], v[1], v[2] + dz] : v);
   for (const [k, a, b, c, d] of F.things || []) { if (k === "box") m.box(zz(a), b, col[c]); else if (k === "bar") m.bar(zz(a), zz(b), c, col[d]); else m.ball(zz(a), b, col[c]); }
+  if (F.gear) for (const [k, a, b, c, d, e] of F.gear(s, p)) { if (k === "box") m.box(a, b, col[c], typeof d === "number" ? [Math.cos(d * RAD), Math.sin(d * RAD), 0, -Math.sin(d * RAD), Math.cos(d * RAD), 0, 0, 0, 1] : d || undefined); else if (k === "bar") m.bar(a, b, c, col[d], e || 10); else m.ball(a, b, col[c]); }
   const w = col.weight, db = (c, ax, l = 0.075) => { m.bar(add(c, ax, -l), add(c, ax, l), 0.014, col.metal); for (const g of [1, -1]) m.bar(add(c, ax, g * l), add(c, ax, g * (l + 0.075)), 0.052, w, 14); };
   if (F.hold === "db") for (const i of F.holdI || [0, 1]) db(s.gr[i], s.Rh[i][2]);
   // the dumbbell stands upright, its upper head between both hands (on the heels of the palms, the fingers up around it)
@@ -57,12 +62,31 @@ export function camera(id, look) {
   if (cams[id]) return cams[id];
   const F = FIGS3[id], cam = { yaw: F.yaw, pitch: F.pitch, floor: true }, n = poseCount(id), pts = [];
   for (let i = 0; i < n; i++) for (const k of n < 2 ? [0] : typeof F.poses === "function" ? [0, 0.25, 0.5, 0.75] : [0, 0.5]) pts.push(...points(solve(poseAt3(id, i, (i + 1) % n, k))));
+  if (F.fit) for (const q of F.fit) pts.push(q);
   const dz = F.shiftZ || 0; for (const [k, a, b, c, d] of F.things || []) { if (NOFIT.has(k === "box" || k === "ball" ? c : d)) continue; if (k === "box") for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) pts.push([a[0] + x * b[0] / 2, a[1] + y * b[1] / 2, a[2] + z * b[2] / 2 + dz]); }
   const zs = pts.map(p => p[0]); cam.box = bounds(pts, cam, 0.05); if (F.dx) { cam.box[0] += F.dx; cam.box[1] += F.dx; } return (cams[id] = cam); // dx = the person stands further left (room for the magnifier)
 }
+// On a machine the other side is not a walk around it but a cut like in a video: the picture fades and comes back mirrored
+// (p.flip, p.fade 0…1, `turns` in gym3d.js), so the working side is always the near one and the machine never hides it.
+let cutCv = null;
 export function drawFigure(cv, id, i, j, k, look, mus) {
-  const F = FIGS3[id], p = poseAt3(id, i, j, k), s = solve(p), cam = camera(id), m = things(F, s, look, p), ok = draw3(cv, s, cam, look, mus, m); if (!ok) return ok;
+  const F = FIGS3[id], p = poseAt3(id, i, j, k); if (!p.flip && (p.fade ?? 1) >= 1) return drawScene(cv, id, F, p, look, mus);
+  cutCv = cutCv || document.createElement("canvas"); if (cutCv.width !== cv.width || cutCv.height !== cv.height) { cutCv.width = cv.width; cutCv.height = cv.height; } const ok = drawScene(cutCv, id, F, p, look, mus), c = cv.getContext("2d"), W = cv.width, H = cv.height; if (!ok) return ok;
+  c.clearRect(0, 0, W, H); c.save(); c.globalAlpha = p.fade ?? 1; if (p.flip) { c.translate(W, 0); c.scale(-1, 1); } c.drawImage(cutCv, 0, 0); c.restore(); return ok;
+}
+function drawScene(cv, id, F, p, look, mus) {
+  const s = solve(p), cam = camera(id), m = things(F, s, look, p); if (F.view2) return twoViews(cv, id, F, s, cam, look, mus, m); const ok = draw3(cv, s, cam, look, mus, m); if (!ok) return ok;
   if (F.line) bodyLine(cv, s, cam, p.bad); if (F.lens) lensOver(cv, id, F, look, mus); return ok;
+}
+// the same moment from a second side, next to the first one (Michael, Dec 24: the Pallof press "also from above", so it is
+// clear that the band pulls from the side). F.view2 = { yaw, pitch, fit: more points that must be seen }
+let side2 = null; const cams2 = {};
+function twoViews(cv, id, F, s, cam, look, mus, m) {
+  const W = cv.width, H = cv.height, pad = Math.round(H * 0.03), w2 = Math.round(W * 0.43), w1 = W - w2 - pad, h2 = H - 2 * pad, c = cv.getContext("2d"); side2 = side2 || [0, 1].map(() => document.createElement("canvas"));
+  const put = (n, w, h, k) => { const q = side2[n]; if (q.width !== w || q.height !== h) { q.width = w; q.height = h; } return draw3(q, s, k, look, mus, m); };
+  if (!cams2[id]) { const V = F.view2, n = poseCount(id), pts = [...(V.fit || [])]; for (let i = 0; i < n; i++) for (const k of [0, 0.5]) pts.push(...points(solve(poseAt3(id, i, (i + 1) % n, k)))); cams2[id] = { yaw: V.yaw, pitch: V.pitch, floor: true, box: bounds(pts, V, 0.05) }; }
+  if (!put(0, w1, H, cam) || !put(1, w2, h2, cams2[id])) return false; c.clearRect(0, 0, W, H); c.drawImage(side2[0], 0, 0);
+  const x = W - w2 - pad, r = H * 0.05; c.save(); c.beginPath(); if (c.roundRect) c.roundRect(x, pad, w2, h2, r); else c.rect(x, pad, w2, h2); c.fillStyle = look.lens || (look.light ? "#e3e8f2" : "#1c2230"); c.fill(); c.clip(); c.drawImage(side2[1], x, pad); c.restore(); return true;
 }
 // a straight back is what keeps these exercises safe: written under the figure (Michael, Dec 24: a line on the person looked odd)
 export const backOf = id => !!(FIGS3[id] || {}).back;
@@ -78,5 +102,5 @@ function lensOver(cv, id, F, look, mus) {
   const W = cv.width, H = cv.height, d = Math.round(H * (F.lens.size || 0.46)), pad = Math.round(H * 0.03), c = cv.getContext("2d"), L = F.lens, key = id + d + look.skin + look.hot; let glass = photos.get(key);
   if (!glass) { if (photos.size > 5) photos.clear(); glass = document.createElement("canvas"); glass.width = glass.height = d * 2; const p = F.poses[0], s = solve(p), at = L.at, o = [0, 1, 2].map(i => (L.one ? s.wr[0][i] : (s.wr[0][i] + s.wr[1][i]) / 2) + (at[i] || 0));
     const cam = { yaw: L.yaw ?? -90, pitch: L.pitch ?? 88, cut: L.one ? /^(arm.|elbH|fore|foreT|hand|fin.|thb)R$/ : /^(fore|hand|fin|thb)/ }, q = project(cam, o); cam.box = [q[0] - L.r, q[0] + L.r, q[1] - L.r, q[1] + L.r]; if (draw3(glass, s, cam, look, mus, L.things ? things(F, s, look, p) : null)) photos.set(key, glass); }
-  const X = L.right ? W - d - pad : pad, x = X + d / 2, y = pad + d / 2, r = d / 2 - 2; c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = look.lens || "#1c2230"; c.fill(); c.clip(); c.imageSmoothingQuality = "high"; c.drawImage(glass, X, pad, d, d); c.restore(); c.beginPath(); c.arc(x, y, r, 0, 7); c.lineWidth = Math.max(2, H * 0.012); c.strokeStyle = look.hot; c.stroke();
+  const X = L.right ? W - d - pad : pad, x = X + d / 2, y = pad + d / 2, r = d / 2 - 2; c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = look.lens || (look.light ? "#e3e8f2" : "#1c2230"); c.fill(); c.clip(); c.imageSmoothingQuality = "high"; c.drawImage(glass, X, pad, d, d); c.restore(); c.beginPath(); c.arc(x, y, r, 0, 7); c.lineWidth = Math.max(2, H * 0.012); c.strokeStyle = look.hot; c.stroke();
 }
