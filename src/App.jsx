@@ -1221,7 +1221,7 @@ function Fig2({ id, still, at, onPose, style }) {
     </svg>
   );
 }
-if (typeof window !== "undefined" && window.__hwTestHooks) window.__hwAnim = { FIGS, FL, GROUND, mixPose, moveSteps, canMove, easeIO, poseLimbs, armAt, legAt, dirv, ik };
+if (typeof window !== "undefined" && window.__hwTestHooks) window.__hwAnim = { FIGS, FL, GROUND, mixPose, moveSteps, canMove, easeIO, poseLimbs, armAt, legAt, dirv, ik, draw3d: (cv, id, i, j, k) => drawFigure(cv, id, i, j, k, look3(), mus3(id)) };
 // The how-to sheet: the exercise moves; a tap on the picture stops it and shows the poses next to each other.
 function ExFigure({ id }) {
   const [stills, setStills] = useState(() => reducedMotion() || !canMove(id)), [pose, setPose] = useState(0);

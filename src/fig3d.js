@@ -6,11 +6,11 @@ import { BODY } from "./body3d.js";
 
 // ── small vector/matrix maths (matrices: 9 numbers, columns) ──
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = a => Math.hypot(a[0], a[1], a[2]), nrm = a => mul(a, 1 / (len(a) || 1));
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = a => Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]), nrm = a => mul(a, 1 / (len(a) || 1));
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const D = Math.PI / 180, I3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 const app = (m, v) => [m[0] * v[0] + m[3] * v[1] + m[6] * v[2], m[1] * v[0] + m[4] * v[1] + m[7] * v[2], m[2] * v[0] + m[5] * v[1] + m[8] * v[2]];
-const mm = (a, b) => [...app(a, [b[0], b[1], b[2]]), ...app(a, [b[3], b[4], b[5]]), ...app(a, [b[6], b[7], b[8]])];
+const mm = (a, b) => [a[0] * b[0] + a[3] * b[1] + a[6] * b[2], a[1] * b[0] + a[4] * b[1] + a[7] * b[2], a[2] * b[0] + a[5] * b[1] + a[8] * b[2], a[0] * b[3] + a[3] * b[4] + a[6] * b[5], a[1] * b[3] + a[4] * b[4] + a[7] * b[5], a[2] * b[3] + a[5] * b[4] + a[8] * b[5], a[0] * b[6] + a[3] * b[7] + a[6] * b[8], a[1] * b[6] + a[4] * b[7] + a[7] * b[8], a[2] * b[6] + a[5] * b[7] + a[8] * b[8]]; // (written out: it runs hundreds of times for one picture)
 const T3 = m => [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]];
 const rot = (ax, deg) => { const [x, y, z] = ax, c = Math.cos(deg * D), s = Math.sin(deg * D), t = 1 - c; return [t * x * x + c, t * x * y + s * z, t * x * z - s * y, t * x * y - s * z, t * y * y + c, t * y * z + s * x, t * x * z + s * y, t * y * z - s * x, t * z * z + c]; };
 const RX = a => rot([1, 0, 0], a), RY = a => rot([0, 1, 0], a), RZ = a => rot([0, 0, 1], a);
@@ -127,6 +127,13 @@ precision mediump float;
 #endif
 varying vec3 N;varying vec3 P;uniform vec4 L;uniform vec3 E;uniform vec4 H;uniform float O;`;
 const FSP = `${HD}varying vec3 K;${LIT}void main(){if(H.w>.5){gl_FragColor=vec4(0.,0.,0.,O);return;}gl_FragColor=vec4(lit(K)*O,O);}`;
+// the body on the graphics chip: every point follows its bones there (the processor only sends the 41 bones), a face
+// (two triangles) turns with the bones around it, so it keeps one colour. Phones whose chip can't do it use the way below (`draw3` moves the points by itself)
+const NB = BODY.bones.length;
+const VPB = `attribute vec3 p;attribute vec4 b;attribute vec4 w;attribute vec3 c;attribute vec3 n;attribute vec4 e;attribute vec4 f;uniform vec4 M[${NB * 3}];uniform mat4 V;uniform vec4 S;varying vec3 N;varying vec3 K;varying vec3 P;
+vec3 at(float i){int k=int(i+.5)*3;vec4 q=vec4(p,1.);return vec3(dot(M[k],q),dot(M[k+1],q),dot(M[k+2],q));}
+vec3 tn(float i){int k=int(i+.5)*3;return vec3(dot(M[k].xyz,n),dot(M[k+1].xyz,n),dot(M[k+2].xyz,n));}
+void main(){vec3 o=at(b.x)*w.x;if(w.y>0.)o+=at(b.y)*w.y;if(w.z>0.)o+=at(b.z)*w.z;if(w.w>0.)o+=at(b.w)*w.w;N=tn(e.x)*f.x;if(f.y>0.)N+=tn(e.y)*f.y;if(f.z>0.)N+=tn(e.z)*f.z;if(f.w>0.)N+=tn(e.w)*f.w;K=c;if(S.w>.5){o.xz-=(o.y-S.z)*S.xy;o.y=S.z+.002;}P=o;gl_Position=V*vec4(o,1.);}`;
 let B0 = null;
 function body() { // the model unpacked
   if (B0) return B0; const raw = Uint8Array.from(atob(BODY.data), c => c.charCodeAt(0)), n = BODY.n, t = BODY.t, i16 = new Int16Array(raw.buffer.slice(0, n * 6)), ix = new Uint16Array(raw.buffer.slice(n * 6, n * 6 + t * 6)), o1 = n * 6 + t * 6, pos = new Float32Array(n * 3);
@@ -143,6 +150,13 @@ function init() {
     if (!gl) { dead = true; return null; }
     const prog = (v, f, at) => { const q = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(([t, s]) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(q, h); }); at.forEach((x, i) => gl.bindAttribLocation(q, i, x)); gl.linkProgram(q); if (!gl.getProgramParameter(q, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(q)); const u = {}; for (let i = gl.getProgramParameter(q, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) { const nm = gl.getActiveUniform(q, i).name; u[nm.replace("[0]", "")] = gl.getUniformLocation(q, nm); } return { q, u }; };
     G = { cv, gl, prop: prog(VP, FSP, ["p", "n", "c"]), dyn: gl.createBuffer(), ...body() };
+    if (gl.getParameter(gl.MAX_VERTEX_UNIFORM_VECTORS) >= NB * 3 + 12 && gl.getParameter(gl.MAX_VERTEX_ATTRIBS) >= 7) try {
+      const g = G, m = g.t * 3, f = new ArrayBuffer(m * 32), F = new Float32Array(f), U = new Uint8Array(f), I = new Int8Array(f); for (let i = 0; i < m; i++) { const v = g.ix[i]; for (let k = 0; k < 3; k++) F[i * 8 + k] = g.pos[v * 3 + k]; for (let k = 0; k < 4; k++) { U[i * 32 + 12 + k] = g.bi[v * 4 + k]; U[i * 32 + 16 + k] = g.bw[v * 4 + k]; } }
+      for (let t = 0; t < g.t; t++) { const n = g.fa[t * 2 + 1] >> 4 ? 2 : 1, N = [0, 0, 0], W = {}; for (let j = 0; j < n * 3; j++) { const v = g.ix[t * 3 + j]; for (let k = 0; k < 4; k++) W[g.bi[v * 4 + k]] = (W[g.bi[v * 4 + k]] || 0) + g.bw[v * 4 + k]; }
+        for (let j = 0; j < n; j++) { const [A, B, C] = [0, 1, 2].map(k => { const v = g.ix[(t + j) * 3 + k] * 3; return [g.pos[v], g.pos[v + 1], g.pos[v + 2]]; }); cross(sub(B, A), sub(C, A)).forEach((v, k) => { N[k] += v; }); }
+        const nn = nrm(N), top = Object.entries(W).sort((a, b) => b[1] - a[1]).slice(0, 4), sum = top.reduce((a, x) => a + x[1], 0); for (let j = 0; j < n * 3; j++) { const o = (t * 3 + j) * 32; for (let k = 0; k < 3; k++) I[o + 20 + k] = Math.round(nn[k] * 127); top.forEach(([b, w], k) => { U[o + 24 + k] = +b; U[o + 28 + k] = Math.round(w / sum * 255); }); } t += n - 1; }
+      const q = prog(VPB, FSP, ["p", "b", "w", "c", "n", "e", "f"]), st = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, st); gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW); G.fast = { q, st, cols: new Map(), M: new Float32Array(NB * 12) };
+    } catch (e) { if (typeof console !== "undefined") console.warn("3D body on the processor:", e && e.message); }
     cv.addEventListener("webglcontextlost", e => { e.preventDefault(); G = null; });
   } catch (e) { dead = true; G = null; if (typeof console !== "undefined") console.warn("3D figures off:", e && e.message); }
   return G;
@@ -187,20 +201,29 @@ export function draw3(out, s, cam, look, mus, props, keep = false, alpha = 1) {
   const VM = [V[0] * a, V[1] * b, V[2] * zc, 0, V[3] * a, V[4] * b, V[5] * zc, 0, V[6] * a, V[7] * b, V[8] * zc, 0, -cx * a, -cy * b, 0, 1], E = app(T3(V), [0, 0, 1]), Lw = app(T3(V), [-0.45, 0.9, 0.75]);
 
   // the body: every point follows its bones, every face gets its own direction and one colour (low poly)
-  const { ix, fa, out: o } = g, P = skinned(g, s); let q = 0, lx = 0, ly = 0, lz = 0;
+  const { ix, fa, out: o } = g, fast = !cam.cut && !window.__hwSlow3d && g.fast; let q = 0, lx = 0, ly = 0, lz = 0;
   // a muscle: how much it works (1 = main, less = helps → the main colour), or its own colour (the ranks on the Profile)
   const base = ["skin", "wear", "shoe", "sole", "hair"].map(k => hex(look[k])), hot = hex(look.hot), mixc = (a, b, k) => a.map((c, i) => c + (b[i] - c) * k), of = (k, cloth) => { const v = mus && mus[k], b = base[cloth]; if (!v) return b; if (typeof v === "string") return mixc(b, hex(v), cloth ? 0.72 : 1); return cloth ? mixc(b, hot, v < 1 ? 0.24 : 0.55) : mixc(b, hot, v < 1 ? 0.45 : 1); };
   const cut = cam.cut && BODY.bones.map(b => cam.cut.test(b)); // only these parts of the body
   // from very near, the pieces of a finger lie in the same place and flicker through each other like a pattern: the front piece comes 1–2 mm nearer (towards the eye, so its place in the picture stays)
   const near = cam.cut && BODY.bones.map(b => (/^fin2/.test(b) ? 0.0025 : /^fin1/.test(b) ? 0.0014 : /^thb/.test(b) ? 0.0008 : 0));
   const mc = BODY.mus.map(k => of(k, 0)), wc = BODY.mus.map(k => of(k, 1));
-  for (let f = 0; f < g.t; f++) { const a = ix[f * 3] * 3, b = ix[f * 3 + 1] * 3, c = ix[f * 3 + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2]; if (cam.cut && !cut[g.bi[ix[f * 3] * 4]]) { lx = 0; ly = 1; lz = 0; continue; } const pr2 = fa[f * 2 + 1] >> 4; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; if (pr2) { const a2 = ix[f * 3 + 3] * 3, b2 = ix[f * 3 + 4] * 3, c2 = ix[f * 3 + 5] * 3, x1 = P[b2] - P[a2], y1 = P[b2 + 1] - P[a2 + 1], z1 = P[b2 + 2] - P[a2 + 2], x2 = P[c2] - P[a2], y2 = P[c2 + 1] - P[a2 + 1], z2 = P[c2 + 2] - P[a2 + 2]; nx += y1 * z2 - z1 * y2; ny += z1 * x2 - x1 * z2; nz += x1 * y2 - y1 * x2; } const l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; if (f && fa[f * 2 - 1] >> 4) { nx = lx; ny = ly; nz = lz; } else { nx /= l; ny /= l; nz /= l; } lx = nx; ly = ny; lz = nz;
-    const w = fa[f * 2 + 1] & 15, K = w === 0 ? mc[fa[f * 2]] : w === 1 ? wc[fa[f * 2]] : base[w]; const nr = near ? near[g.bi[ix[f * 3] * 4]] : 0; for (let e = 0; e < 3; e++) { const p = e === 0 ? a : e === 1 ? b : c; o[q++] = P[p] + E[0] * nr; o[q++] = P[p + 1] + E[1] * nr; o[q++] = P[p + 2] + E[2] * nr; o[q++] = nx; o[q++] = ny; o[q++] = nz; o[q++] = K[0]; o[q++] = K[1]; o[q++] = K[2]; } }
-  const at = (i, n, of) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 36, of); };
-  const bd = cam.cut ? o.subarray(0, q) : o; let pv = bd; if (props && props.v.length) { pv = new Float32Array(bd.length + props.v.length); pv.set(bd); pv.set(props.v, bd.length); }
-  const pr = g.prop; gl.useProgram(pr.q); gl.bindBuffer(gl.ARRAY_BUFFER, g.dyn); gl.bufferData(gl.ARRAY_BUFFER, pv, gl.DYNAMIC_DRAW); for (let i = 0; i < 3; i++) at(i, 3, i * 12);
-  gl.uniformMatrix4fv(pr.u.V, false, VM); gl.uniform4f(pr.u.L, ...Lw, look.light ? 0.35 : 0.12); gl.uniform3f(pr.u.E, ...E);
-  const all = (sh, op) => { gl.uniform4f(pr.u.S, 0.22, -0.10, 0, sh ? 1 : 0); gl.uniform4f(pr.u.H, 0, 0, 0, sh ? 1 : 0); gl.uniform1f(pr.u.O, op); gl.drawArrays(gl.TRIANGLES, 0, pv.length / 9); };
+  const kind = f => { const w = fa[f * 2 + 1] & 15; return w === 0 ? mc[fa[f * 2]] : w === 1 ? wc[fa[f * 2]] : base[w]; };
+  const P = fast ? null : skinned(g, s); if (!fast) for (let f = 0; f < g.t; f++) { const a = ix[f * 3] * 3, b = ix[f * 3 + 1] * 3, c = ix[f * 3 + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2]; if (cam.cut && !cut[g.bi[ix[f * 3] * 4]]) { lx = 0; ly = 1; lz = 0; continue; } const pr2 = fa[f * 2 + 1] >> 4; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; if (pr2) { const a2 = ix[f * 3 + 3] * 3, b2 = ix[f * 3 + 4] * 3, c2 = ix[f * 3 + 5] * 3, x1 = P[b2] - P[a2], y1 = P[b2 + 1] - P[a2 + 1], z1 = P[b2 + 2] - P[a2 + 2], x2 = P[c2] - P[a2], y2 = P[c2 + 1] - P[a2 + 1], z2 = P[c2 + 2] - P[a2 + 2]; nx += y1 * z2 - z1 * y2; ny += z1 * x2 - x1 * z2; nz += x1 * y2 - y1 * x2; } const l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; if (f && fa[f * 2 - 1] >> 4) { nx = lx; ny = ly; nz = lz; } else { nx /= l; ny /= l; nz /= l; } lx = nx; ly = ny; lz = nz;
+    const K = kind(f), nr = near ? near[g.bi[ix[f * 3] * 4]] : 0; for (let e = 0; e < 3; e++) { const p = e === 0 ? a : e === 1 ? b : c; o[q++] = P[p] + E[0] * nr; o[q++] = P[p + 1] + E[1] * nr; o[q++] = P[p + 2] + E[2] * nr; o[q++] = nx; o[q++] = ny; o[q++] = nz; o[q++] = K[0]; o[q++] = K[1]; o[q++] = K[2]; } }
+  const at = (i, n, of) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 36, of); }, light = pr => { gl.uniformMatrix4fv(pr.u.V, false, VM); gl.uniform4f(pr.u.L, ...Lw, look.light ? 0.35 : 0.12); gl.uniform3f(pr.u.E, ...E); }, pass = (pr, sh, op) => { gl.uniform4f(pr.u.S, 0.22, -0.10, 0, sh ? 1 : 0); gl.uniform4f(pr.u.H, 0, 0, 0, sh ? 1 : 0); gl.uniform1f(pr.u.O, op); };
+  const pn = props ? props.v.length : 0; let pv = null, bc = null;
+  if (fast) { // the colours of the muscles stay the same for a whole exercise: made once, kept for the last few
+    const key = [...mc, ...wc, ...base].map(c => c.map(v => Math.round(v * 255)).join()).join(";"); bc = fast.cols.get(key);
+    if (!bc) { if (fast.cols.size > 23) { const [k0, b0] = fast.cols.entries().next().value; gl.deleteBuffer(b0); fast.cols.delete(k0); } const C = new Uint8Array(g.t * 12); for (let f = 0; f < g.t; f++) { const K = kind(f); for (let e = 0; e < 3; e++) for (let k = 0; k < 3; k++) C[f * 12 + e * 4 + k] = Math.round(K[k] * 255); } bc = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bc); gl.bufferData(gl.ARRAY_BUFFER, C, gl.STATIC_DRAW); fast.cols.set(key, bc); }
+    s.M.forEach(({ R, t }, i) => { for (let r = 0; r < 3; r++) { const k = i * 12 + r * 4; fast.M[k] = R[r]; fast.M[k + 1] = R[3 + r]; fast.M[k + 2] = R[6 + r]; fast.M[k + 3] = t[r]; } });
+    gl.useProgram(fast.q.q); light(fast.q); gl.uniform4fv(fast.q.u.M, fast.M); if (pn) pv = new Float32Array(props.v);
+  } else { const bd = cam.cut ? o.subarray(0, q) : o; pv = bd; if (pn) { pv = new Float32Array(bd.length + pn); pv.set(bd); pv.set(props.v, bd.length); } }
+  const pr = g.prop; if (pv) { gl.useProgram(pr.q); light(pr); gl.bindBuffer(gl.ARRAY_BUFFER, g.dyn); gl.bufferData(gl.ARRAY_BUFFER, pv, gl.DYNAMIC_DRAW); }
+  const all = (sh, op) => {
+    if (fast) { const F = fast.q; gl.useProgram(F.q); pass(F, sh, op); gl.bindBuffer(gl.ARRAY_BUFFER, fast.st); for (let i = 0; i < 7; i++) gl.enableVertexAttribArray(i); [[0, 3, gl.FLOAT, false, 0], [1, 4, gl.UNSIGNED_BYTE, false, 12], [2, 4, gl.UNSIGNED_BYTE, true, 16], [4, 3, gl.BYTE, true, 20], [5, 4, gl.UNSIGNED_BYTE, false, 24], [6, 4, gl.UNSIGNED_BYTE, true, 28]].forEach(([i, n, ty, no, of]) => gl.vertexAttribPointer(i, n, ty, no, 32, of)); gl.bindBuffer(gl.ARRAY_BUFFER, bc); gl.vertexAttribPointer(3, 3, gl.UNSIGNED_BYTE, true, 4, 0); gl.drawArrays(gl.TRIANGLES, 0, g.t * 3); for (let i = 3; i < 7; i++) gl.disableVertexAttribArray(i); }
+    if (pv) { gl.useProgram(pr.q); pass(pr, sh, op); gl.bindBuffer(gl.ARRAY_BUFFER, g.dyn); for (let i = 0; i < 3; i++) at(i, 3, i * 12); gl.drawArrays(gl.TRIANGLES, 0, pv.length / 9); }
+  };
   // the shadow on the floor: every spot is darkened once (stencil), however many limbs lie over it
   const dark = look.light ? 0.13 : 0.34; gl.disable(gl.DEPTH_TEST); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR); all(true, dark);
   gl.disable(gl.STENCIL_TEST); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); all(false, 1);
