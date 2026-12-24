@@ -13610,6 +13610,8 @@ function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart }) {
     if (!ready) return;
     let raf = 0, last = "", gone = 0, pulling = false;
     const loop = () => {
+      // the next step is already being prepared (1.11.0: one more frame of the old one pulled the Shop back to the page it had just left)
+      if (live.current.run.i !== run.i || live.current.run.ch !== run.ch) return;
       setHold(!!document.querySelector("[data-reveal]"));
       if (!step.keepMenu && !step.tap && x.menuOpen && x.menuOpen() && !document.querySelector("[data-reveal]")) x.menu(false); // a tap step may open it itself (☰)
       clearOver();

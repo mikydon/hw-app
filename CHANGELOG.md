@@ -61,6 +61,7 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 - "5 min ago" in the app follows the app's language.
 - Android app: a small update that crashes on its first screen is not confirmed, so the phone goes back to the last version that worked. *(Android app only)*
 - Website: opens from its saved copy when the connection hangs for 4 seconds; an error page from the server can't replace the saved copy; the page no longer scrolls a little when its content is short.
+- Guide in the Shop: it could end on the Earned page instead of going back to the Shop page. Fixed.
 
 ## 1.10.1 (2026-11-15)
 
