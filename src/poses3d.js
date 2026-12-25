@@ -362,7 +362,7 @@ const w4 = t => { if (t > 2) t = 4 - t; const F0 = w4F, bd = w4bd, on = (k, a, b
     const down = P({ ...p, arms: [1, -1].map(g => { const h = s.sh[g > 0 ? 0 : 1]; return { to: [h[0] + 0.03, h[1] - 0.52, h[2] + 0.035 * g * (1 - r)], pole: [-1, 0, 0.5 * g], palm: [-sn(85 * r), 0, -cs(85 * r) * g], dir: [0.08, -1, 0] }; }) }), land = P({ ...p, arms: [1, -1].map(g => ({ to: [w4M0, FL, 0.2 * g], pole: [-1, 0, 0.5 * g], palm: [0, -1, 0], dir: [1, 0, 0] })) });
     return { ...down, arms: q >= 1 ? land.arms : q > 0 ? [0, 1].map(h => mixArm(down, land, h, q)) : down.arms }; }
   return w4out(t - 1); };
-add("w4", w4, { n: 4, yaw: 30, steps: [[0, 0, 0.3], [0, 1, 2.6, "lin"], [1, 2, 4.8, "lin"], [2, 2, 0.6], [2, 3, 4.8, "lin"], [3, 0, 2.6, "lin"]] });
+add("w4", t => ({ ...w4(t), fold: 0 }), { n: 4, yaw: 30, steps: [[0, 0, 0.3], [0, 1, 2.6, "lin"], [1, 2, 4.8, "lin"], [2, 2, 0.6], [2, 3, 4.8, "lin"], [3, 0, 2.6, "lin"]] });
 // what the poses on machines (gym3d.js) are made of
 export { crossed, P, mir, two, find, dist, flat, toes, hang, at, vecOn, onHips, chestPt, curve, A0, L, ARM, cs, sn, asn };
 export default FIGS3;
