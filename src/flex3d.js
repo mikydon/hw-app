@@ -11,7 +11,7 @@ const at = (p, f) => {
 };
 const wide = [foot(0.02, 0.15), foot(0.02, -0.15)];
 const fists = (x, y, z) => (s, g) => ({ to: [x, y, z * g], pole: [-0.12, -0.12, g], palm: [0, -0.55, -0.83 * g], dir: [0.05, 0.83, -0.55 * g], grip: 1, sg: 4 }); // elbows as high as the shoulders, the fists turned to the head
-const waist = x => (s, g) => ({ to: onBody(s, [0.02, 1.045, 0.172 * g], "pelvis"), palm: [0.1, 0.1, -g], dir: [0.55, -0.8, -0.2 * g], pole: [x, 0.12, g], grip: 0.7, pr: 12, sg: 6 });
+const waist = x => (s, g) => ({ to: onBody(s, [0.02, 1.045, 0.208 * g], "pelvis"), palm: [0.1, 0.1, -g], dir: [0.55, -0.8, -0.2 * g], pole: [x, 0.12, g], grip: 1, pr: 12, sg: 6 });
 const nape = (s, g) => ({ to: onBody(s, [-0.075, 1.67, 0.115 * g], "head"), palm: [0.6, 0, -0.9 * g], dir: [-0.8, 0.3, -0.6 * g], pole: [0.15, 0.7, g] });
 // v = from where he is seen (78 = from the front, 0 = his right side, -78 = from the back): the side poses turn him
 const sideLegs = [toe(0.10, 0.12, 34, { pole: [1, -0.1, 0.05] }), foot(-0.08, -0.12, { fy: 24 })];
@@ -20,8 +20,8 @@ const crab = [foot(0.12, 0.17), foot(-0.10, -0.16, { fy: 24 })];
 export const FRONT = [
   at({ hip: [0, 0.905], tor: -2, legs: wide }, fists(0.03, 1.655, 0.385)), // front double biceps
   at({ hip: [0, 0.905], tor: 0, hd: -4, legs: wide }, waist(0.10)), // front lat spread
-  at({ hip: [0, 0.875], tor: -7, hd: 2, hy: 30, twist: 16, v: 24, legs: sideLegs }, (s, g) => { const w = onBody(s, [0.215, 1.185, 0.075]); return g > 0 ? { to: w, pole: [-1, -0.25, 0.35], palm: [-0.15, 1, -0.2], dir: [0.75, 0.1, -0.65], grip: 1 } : { to: onBody(s, [0.245, 1.215, -0.03]), pole: [0.35, -0.5, -1], palm: [-0.25, -1, 0.1], dir: [-0.1, -0.15, 1], grip: 0.75, pr: 10 }; }), // side chest: the near arm at a right angle, the other hand holds its wrist
-  at({ hip: [0, 0.875], tor: -5, hd: 0, hy: 38, twist: 12, v: 16, legs: sideLegs }, (s, g) => { const w = onBody(s, [-0.165, 0.905, 0.10], "pelvis"); return g > 0 ? { to: w, pole: [-1, 0, 0.3], palm: [0.3, 0, -1], dir: [-0.1, -1, 0], grip: 0.8, sg: -4, pr: -8 } : { to: onBody(s, [-0.185, 0.915, -0.02], "pelvis"), pole: [-1, 0.1, -0.7], palm: [0.4, -0.5, 0.4], dir: [0, -0.35, 1], grip: 0.75, pr: -10 }; }), // side triceps: the near arm straight, the hands locked behind the back
+  at({ hip: [0, 0.875], tor: -7, hd: 2, hy: 30, twist: 16, v: 24, legs: sideLegs }, (s, g) => { const w = onBody(s, [0.215, 1.185, 0.075]); return g > 0 ? { to: w, pole: [-1, -0.25, 0.35], palm: [-0.15, 1, -0.2], dir: [0.75, 0.1, -0.65], grip: 1 } : { to: onBody(s, [0.271, 1.248, -0.05]), pole: [0.35, -0.5, -1], palm: [-0.573, -0.596, 0.103], dir: [0.048, 0.127, 0.498], grip: 0.907, pr: 10 }; }), // side chest: the near arm at a right angle, the other hand holds its wrist
+  at({ hip: [0, 0.875], tor: -5, hd: 0, hy: 38, twist: 12, v: 16, legs: sideLegs }, (s, g) => { const w = onBody(s, [-0.165, 0.905, 0.10], "pelvis"); return g > 0 ? { to: w, pole: [-1, 0, 0.3], palm: [0.3, 0, -1], dir: [-0.1, -1, 0], grip: 0.8, sg: -4, pr: -8 } : { to: onBody(s, [-0.195, 0.921, -0.02], "pelvis"), pole: [-1, 0.1, -0.7], palm: [0.393, -0.495, 0.376], dir: [0.004, -0.35, 1.097], grip: 0.604, pr: -10 }; }), // side triceps: the near arm straight, the hands locked behind the back
   at({ hip: [-0.02, 0.90], tor: 0, bend: 12, hd: 2, legs: [foot(-0.04, 0.12), toe(0.22, -0.12, 16)] }, nape), // abdominals and thigh
   at({ hip: [-0.04, 0.875], tor: 14, bend: 16, hd: -22, legs: crab }, (s, g) => ({ to: [s.chest[0] + 0.24, 1.06, 0.085 * g], pole: [0.1, 0.35, g], palm: [-0.55, -0.1, -0.8 * g], dir: [0.35, -0.75, -0.55 * g], grip: 1, pr: 14, sg: 12 })), // most muscular
 ];

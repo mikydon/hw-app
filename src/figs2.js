@@ -126,9 +126,9 @@ export const FIGS2 = {
     { hip: [50, 54], torso: -90, hands: both([64, 53]), elbows: both([52, 43]), feet: [[74, 74], [49, G]], legBend: BN, hide: ["farArm"], props: [{ t: "towel", hand: 1, from: [64, 53], to: [74, 75] }] },
     { hip: [50, 54], torso: -90, hands: both([64, 35]), elbows: both([52, 43]), feet: [[74, 62], [49, G]], legBend: BN, hide: ["farArm"], props: [{ t: "towel", hand: 1, from: [64, 35], to: [74, 63] }] },
   ],
-  bw_crunch: [ // the arms crossed on the chest
-    { hip: [48, 89], torso: 0, head: 0, hands: both([70, 83]), elbows: both([60, 80.5]), feet: both([28, G]), legBend: B1, supine: true, hide: no2 },
-    { hip: [48, 89], torso: -20, head: -34, hands: both([66.5, 75]), elbows: both([57, 76.2]), feet: both([28, G]), legBend: B1, supine: true, hide: no2 },
+  bw_crunch: [ // the hands behind the head
+    { hip: [48, 89], torso: 0, head: 0, hands: both([83, 86]), elbows: both([77.4, 77]), feet: both([28, G]), legBend: B1, supine: true, hide: no2 },
+    { hip: [48, 89], torso: -20, head: -34, hands: both([79.5, 74]), elbows: both([69.5, 67]), feet: both([28, G]), legBend: B1, supine: true, hide: no2 },
   ],
   bw_mountain_climber: [ // the feet swap in the air, the hips rise a little to make room
     { hip: [51, 73], torso: -17.5, hands: [[75, G], [76, G]], armBend: B1, feet: [[52.5, 86], [16.6, G]], legBend: BN, lift: 5, liftAll: true, bob: 5, hide: ["farArm"] },

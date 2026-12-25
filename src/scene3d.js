@@ -134,11 +134,18 @@ function bodyLine(cv, s, cam, bad) {
   c.lineCap = c.lineJoin = "round"; c.lineWidth = w; c.strokeStyle = bad ? "#ff8a80" : "#5ee0a0"; c.beginPath(); c.moveTo(at[0][0], at[0][1] - up); if (bad) c.quadraticCurveTo(at[1][0], at[1][1] - up * 0.72, at[3][0], at[3][1] - up); else c.lineTo(at[3][0], at[3][1] - up); c.stroke();
 }
 // a magnifying glass in the free corner: a still photo of the hands at the start (Michael, Dec 23), big and sharp (made twice
-// as large as it is shown); L = { r: how much is seen, at: from the wrists, yaw, pitch, one: only the right arm, things: with the frame (box = only a piece of it), right: in the right corner, size }
+// as large as it is shown); L = { r: how much is seen, at: from the wrists, yaw, pitch, one: only the right arm, things: with the frame (box = only a piece of it, ghost = the rest of it, see-through), right: in the right corner, size }
 const photos = new Map();
+// a box one can see through: thin glass walls with clear edges (what goes on above the hand: the frame does not end there, but the hand must be seen; Michael, Dec 25)
+function ghost(cv, cam, [m, d]) {
+  const c = cv.getContext("2d"), at = (x, y, z) => onCanvas(cam, [m[0] + x * d[0] / 2, m[1] + y * d[1] / 2, m[2] + z * d[2] / 2], cv.width, cv.height), R = [[-1, -1], [1, -1], [1, 1], [-1, 1]], lo = R.map(([x, z]) => at(x, -1, z)), up = R.map(([x, z]) => at(x, 1, z));
+  c.save(); c.fillStyle = "rgba(125,155,220,.17)"; c.strokeStyle = "rgba(150,178,235,.8)"; c.lineWidth = Math.max(1.5, cv.width * 0.006); c.lineJoin = "round";
+  for (let i = 0; i < 4; i++) { const n = (i + 1) % 4; c.beginPath(); c.moveTo(...lo[i]); c.lineTo(...lo[n]); c.lineTo(...up[n]); c.lineTo(...up[i]); c.closePath(); c.fill(); c.beginPath(); c.moveTo(...lo[i]); c.lineTo(...up[i]); c.stroke(); } c.restore();
+}
 function lensOver(cv, id, F, look, mus) {
   const W = cv.width, H = cv.height, d = Math.round(H * (F.lens.size || 0.46)), pad = Math.round(H * 0.03), c = cv.getContext("2d"), L = F.lens, key = id + d + look.skin + look.hot; let glass = photos.get(key);
   if (!glass) { if (photos.size > 5) photos.clear(); glass = document.createElement("canvas"); glass.width = glass.height = d * 2; const p = F.poses[0], s = solve(p), at = L.at, o = [0, 1, 2].map(i => (L.one ? s.wr[0][i] : (s.wr[0][i] + s.wr[1][i]) / 2) + (at[i] || 0));
-    const cam = { yaw: L.yaw ?? -90, pitch: L.pitch ?? 88, cut: L.one ? /^(arm.|elbH|fore|foreT|hand|fin.|thb)R$/ : /^(fore|hand|fin|thb)/ }, q = project(cam, o); cam.box = [q[0] - L.r, q[0] + L.r, q[1] - L.r, q[1] + L.r]; if (draw3(glass, s, cam, look, mus, L.things ? things(L.box ? { ...F, things: L.box } : F, s, look, p) : null)) photos.set(key, glass); }
+    const cam = { yaw: L.yaw ?? -90, pitch: L.pitch ?? 88, cut: L.one ? /^(arm.|elbH|fore|foreT|hand|fin.|thb2?)R$/ : /^(fore|hand|fin|thb)/ }, q = project(cam, o); cam.box = [q[0] - L.r, q[0] + L.r, q[1] - L.r, q[1] + L.r]; if (draw3(glass, s, cam, look, mus, L.things ? things(L.box ? { ...F, things: L.box } : F, s, look, p) : null)) photos.set(key, glass);
+    if (L.ghost) ghost(glass, cam, L.ghost); }
   const X = L.right ? W - d - pad : pad, x = X + d / 2, y = pad + d / 2, r = d / 2 - 2; c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = look.lens || (look.light ? "#e3e8f2" : "#1c2230"); c.fill(); c.clip(); c.imageSmoothingQuality = "high"; c.drawImage(glass, X, pad, d, d); c.restore(); c.beginPath(); c.arc(x, y, r, 0, 7); c.lineWidth = Math.max(2, H * 0.012); c.strokeStyle = look.hot; c.stroke();
 }

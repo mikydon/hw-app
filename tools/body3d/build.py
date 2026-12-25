@@ -77,14 +77,14 @@ AA = [0, 45, 90, 135, 180, 225, 270, 315]
 def ring(o, r, piece, ax=(AF, AO), of=(0, 0)): return pts([o + ax[0] * (cs(a) * q + of[0]) + ax[1] * (sn(a) * q + of[1]) for a, q in zip(AA, r)], piece)
 AR = [(-.046, (.026, .028, .026, .028, .026, .026, .024, .026)), (-.020, (.054, .056, .052, .056, .054, .044, .036, .044)), (.020, (.070, .076, .074, .078, .070, .050, .042, .050)), (.066, (.066, .078, .083, .078, .068, .052, .043, .052)), (.112, (.054, .056, .060, .062, .066, .056, .045, .050)),
       (.152, (.069, .054, .046, .063, .072, .060, .046, .058)), (.196, (.069, .053, .042, .058, .064, .054, .044, .057)), (.240, (.050, .044, .039, .046, .048, .043, .040, .045)), (.285, (.038, .044, .043, .041, .041, .039, .041, .039)),
-      (.322, (.049, .059, .055, .044, .040, .046, .052, .049)), (.366, (.052, .058, .054, .047, .043, .047, .052, .051)), (.425, (.040, .043, .040, .038, .036, .037, .039, .040)), (.485, (.033, .034, .029, .031, .031, .031, .028, .032)), (.530, (.032, .029, .023, .028, .031, .028, .023, .029))]
+      (.322, (.049, .059, .055, .044, .040, .046, .052, .049)), (.366, (.052, .058, .054, .047, .043, .047, .052, .051)), (.425, (.040, .043, .040, .038, .036, .037, .039, .040)), (.485, (.033, .034, .029, .031, .031, .031, .028, .032)), (.511, (.0310, .0285, .0225, .0275, .0300, .0275, .0220, .0285)), (.534, (.0310, .0275, .0205, .0265, .0300, .0265, .0205, .0275))]
 AR = [(d if d < .3 else .285 + (d - .285) * FA / .25, tuple(q * (1.0 if d < .1 else 1.13 if d < .26 else 1.02 if d < .3 else 1.10 if d < .44 else 1.0) for q in r)) for d, r in AR]
 ar = [ring(S + AD * d, r, ARM) for d, r in AR]
 def am(r, i):
     if r < 4: return ("delt_f", "delt_s", "delt_s", "delt_r", "delt_r", "", "", "delt_f")[i] if r < 3 or i in (1, 2) else ("biceps", "", "", "triceps", "triceps", "triceps", "biceps", "biceps")[i]
     if r < 8: return ("biceps", "triceps", "triceps", "triceps", "triceps", "triceps", "biceps", "biceps")[i]
     return "forearm" if r < 12 else ""
-skin(ar, am)
+skin(ar, am, ends=(True, False))
 # a ball in the shoulder fills the joint when the arm goes far away from the rest pose
 skin([ring(S + AD * d, [q] * 8, BALL) for d, q in ((-.030, .020), (-.010, .036), (.018, .042), (.050, .032))], lambda r, i: "delt_s")
 # the fold of the armpit (lat behind, chest muscle in front): a band between the trunk and an arm that is up. Its points are copies of
@@ -95,13 +95,27 @@ FO = [pts([VT[k] for k in FS], FOLD), pts([VT[k] for k in FE], FOLD)]
 skin(FO, closed=False)  # no muscle: with a colour it looked like a stain under the arm
 # ── the hand: palm, four fingers, thumb (f = towards the thumb, u = the back of the hand) ──
 def hp(d, f, u): return W + AD * d + AF * f + AO * u
-def slab(rows, m=""): skin([pts([hp(d, f1, u0 + t * .35), hp(d, f1 - .006, u0 + t), hp(d, f0 + .006, u0 + t), hp(d, f0, u0 + t * .35), hp(d, f0, u0 - t * .45), hp(d, f0 + .006, u0 - t), hp(d, f1 - .006, u0 - t), hp(d, f1, u0 - t * .45)], ARM) for d, f0, f1, t, u0 in rows])
-slab([(-.012, -.027, .028, .019, 0), (.030, -.034, .034, .018, 0), (.064, -.040, .041, .016, -.001), (.088, -.041, .042, .013, -.002)])
-for f, ln in ((.0305, .091), (.0100, .102), (-.0105, .096), (-.0305, .078)):
-    q = lambda d, w, t, u: pts([hp(d, f + w, u + t), hp(d, f - w, u + t), hp(d, f - w, u - t), hp(d, f + w, u - t)], ARM)
-    skin([q(.080, .0098, .0100, -.002), q(.088 + ln * .40, .0094, .0094, -.003), q(.088 + ln * .72, .0086, .0084, -.005), q(.088 + ln, .0062, .0056, -.008)])
-def th(d, f, r, u): x = V(.62, .785) ; return pts([W + AD * (d - x[1] * a * r) + AF * (f + x[0] * a * r) + AO * (u + b * r) for a, b in ((1, .1), (0, 1), (-1, .1), (0, -1))], ARM)
-TB0 = len(VT); skin([th(.004, .012, .020, -.003), th(.036, .040, .0185, -.008), th(.064, .058, .0145, -.012), th(.086, .072, .0125, -.014), th(.100, .080, .0075, -.015)]); TB1 = len(VT)
+# after photos of real hands (1.11.0, Michael, Dec 25: "look at pictures how hands and fingers work and make the hands again"): the palm has the ball
+# of the thumb and of the little finger, the back is arched and the knuckles lie on a curve; every finger is round, gets thinner and has three
+# parts with a joint between them, the thumb two (the joints are the bones fin1, fin2, fin3 and thb, thb2)
+JF = (.088, .126, .152); T1 = (.074, .0645)
+def palm(d, f1, f0, back, front):  # d = five places along the hand from the thumb's side to the little finger's side
+    F = [f1 * .74 + f0 * .26 - .002, f1 * .55 + f0 * .45 + .001, f1 * .27 + f0 * .73, f1 * .06 + f0 * .94]; d = [d] * 6 if np.isscalar(d) else d
+    return pts([hp(d[0], f1, .002)] + [hp(d[1 + k], F[k], back[k]) for k in range(4)] + [hp(d[5], f0, 0)] + [hp(d[4 - k], F[3 - k], -front[3 - k]) for k in range(4)], ARM)
+pm = [palm(.018, .034, -.032, (.013, .018, .017, .010), (.017, .015, .015, .017)), palm(.044, .039, -.0375, (.012, .017, .0155, .009), (.018, .014, .014, .017)),
+      palm(.068, .0415, -.041, (.0110, .0145, .0135, .0085), (.0155, .0145, .0145, .0145)), palm((.084, .090, .093, .089, .080, .077), .0405, -.0400, (.0085, .0092, .0086, .0066), (.0108, .0112, .0110, .0098))]
+skin(pm, ends=(False, True))
+# the wrist: the forearm goes over into the hand without an edge (8 points on the arm, 10 on the hand)
+for i, k in ((0, 0), (1, 1), (2, 3), (3, 4), (4, 5), (5, 6), (6, 8), (7, 9)):
+    a, b, c, e = ar[-1][i], ar[-1][(i + 1) % 8], pm[0][k], pm[0][(k + 1) % 10]; face(a, b, e if i not in (1, 5) else pm[0][k + 1])
+    if i in (1, 5): face(a, pm[0][k + 1], c); face(b, pm[0][k + 2], pm[0][k + 1])
+    else: face(a, e, c)
+for f, d0, ln, a in ((.0308, .076, .179, 2.4), (.0104, .080, .190, .4), (-.0101, .077, .183, -1.6), (-.0302, .068, .166, -4.6)):
+    def q(d, w, t, u): c = f + (d - .088) * np.tan(np.radians(a)); return pts([hp(d, c + w, u), hp(d, c + w * .55, u + t), hp(d, c - w * .55, u + t), hp(d, c - w, u), hp(d, c - w * .55, u - t), hp(d, c + w * .55, u - t)], ARM)
+    s_ = .90 if f < -.02 else 1.0; e_ = ln - JF[2]
+    skin([q(d0, .0098 * s_, .0085 * s_, 0), q(.092, .0101 * s_, .0106 * s_, -.0012), q(JF[1] - .006, .0099 * s_, .0094 * s_, -.0025), q(JF[1] + .005, .0100 * s_, .0094 * s_, -.0028), q(JF[2] - .004, .0094 * s_, .0084 * s_, -.0036), q(JF[2] + .004, .0092 * s_, .0080 * s_, -.0040), q(JF[2] + e_ * .72, .0080 * s_, .0066 * s_, -.0055), q(ln, .0040 * s_, .0032 * s_, -.0072)])
+def th(d, f, r, u, g=1.0): x = V(.62, .785); return pts([W + AD * (d - x[1] * a * r) + AF * (f + x[0] * a * r) + AO * (u + b * r * g) for a, b in ((1, 0), (.55, .88), (-.55, .88), (-1, 0), (-.55, -.88), (.55, -.88))], ARM)
+TB0 = len(VT); skin([th(.002, .012, .0185, -.004), th(.034, .038, .0165, -.007), th(.058, .0535, .0128, -.011), th(.070, .0615, .0122, -.0125, .92), th(.078, .067, .0120, -.0133, .90), th(.092, .0755, .0105, -.0145, .82), th(.103, .082, .0050, -.0155, .8)]); TB1 = len(VT)
 # ── the leg: 0° = front, 90° = outside, 180° = back, 270° = inside ──
 def lc(y): return H + (K - H) * ((H[1] - y) / (H[1] - K[1])) if y >= K[1] else K + (N - K) * ((K[1] - y) / (K[1] - N[1]))
 LR = [(.872, (.098, .100, .096, .110, .126, .106, .080, .088)), (.832, (.102, .106, .100, .102, .112, .098, .078, .090)), (.775, (.102, .106, .098, .088, .096, .090, .074, .088)), (.715, (.100, .104, .094, .084, .094, .088, .070, .086)), (.664, (.092, .096, .088, .082, .092, .086, .068, .084)),
@@ -158,7 +172,7 @@ for k in np.unique(comp):
     if (np.cross(c[:, 0], c[:, 1]) * c[:, 2]).sum() < 0: f[m] = f[m][:, ::-1]
 q = v.copy(); left = q[:, 2] < 0; q[left, 2] *= -1
 sm = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
-BONES = ["pelvis", "spine", "chest", "neck", "head"] + [b + s for s in "RL" for b in ("cla", "armH", "armI", "arm", "armE", "elbH", "fore", "foreT", "hand", "fin1", "fin2", "thb", "hipH", "thigh", "kneeH", "shin", "foot", "toe")]
+BONES = ["pelvis", "spine", "chest", "neck", "head"] + [b + s for s in "RL" for b in ("cla", "armH", "armI", "arm", "armE", "elbH", "fore", "foreT", "hand", "fin1", "fin2", "fin3", "thb", "thb2", "hipH", "thigh", "kneeH", "shin", "foot", "toe")]
 B = {b: i for i, b in enumerate(BONES)}; W8 = np.zeros((len(v), len(BONES)))
 pw = np.eye(7)[piece]
 def chain(cuts, x):  # cuts: [(bone, end, half width of the blend)…], the last bone has no end
@@ -168,11 +182,12 @@ def chain(cuts, x):  # cuts: [(bone, end, half width of the blend)…], the last
 y = q[:, 1]
 TW = [chain([("pelvis", 1.0, .06), ("spine", 1.13, .08), ("chest", 9, 1)], y), chain([("chest", 1.47, .035), ("neck", 1.56, .03), ("head", 9, 1)], y), chain([("neck", 1.545, .02), ("head", 9, 1)], y)]
 sa = (q - S) @ AD; r_in = (q - S) @ AO
-arm = chain([("cla", -.030, .035), ("armH", .012, .032), ("armI", .056, .034), ("arm", .165, .06), ("armE", UA - .032, .03), ("elbH", UA + .032, .03), ("fore", UA + FA * .45, .08), ("foreT", UA + FA - .005, .025), ("hand", UA + FA + .088, .010), ("fin1", UA + FA + .122, .009), ("fin2", 9, 1)], sa)
+arm = chain([("cla", -.030, .035), ("armH", .012, .032), ("armI", .056, .034), ("arm", .165, .06), ("armE", UA - .032, .03), ("elbH", UA + .032, .03), ("fore", UA + FA * .45, .08), ("foreT", UA + FA - .005, .025), ("hand", UA + FA + .088, .010), ("fin1", UA + FA + JF[1], .005), ("fin2", UA + FA + JF[2], .004), ("fin3", 9, 1)], sa)
 # the thumb bends by itself, not with the fingers
 tm_ = np.where(THB, 1.0 * sm(sa - UA - FA, .012, .040), 0)
-for b in ("fin1", "fin2"): arm["hand"] = arm["hand"] + np.where(THB, arm[b], 0); arm[b] = np.where(THB, 0, arm[b])
-arm["thb"] = arm["hand"] * tm_; arm["hand"] = arm["hand"] * (1 - tm_)
+for b in ("fin1", "fin2", "fin3"): arm["hand"] = arm["hand"] + np.where(THB, arm[b], 0); arm[b] = np.where(THB, 0, arm[b])
+tq = np.where(THB, sm(((q - W) @ AD - T1[0]) * .785 + (q[:, 0] - W[0] - T1[1]) * .62, -.006, .006), 0)
+arm["thb"] = arm["hand"] * tm_ * (1 - tq); arm["thb2"] = arm["hand"] * tm_ * tq; arm["hand"] = arm["hand"] * (1 - tm_)
 hd = K - H; hl = np.linalg.norm(hd); sl = (q - H) @ (hd / hl); sd = N - K; sl2 = hl + (q - K) @ (sd / np.linalg.norm(sd)); x = np.where(sl < hl, sl, np.maximum(sl2, hl))
 leg = chain([("pelvis", -.005, .06), ("hipH", .085, .055), ("thigh", hl - .040, .038), ("kneeH", hl + .040, .038), ("shin", 9, 1)], x)
 sh = leg.pop("shin"); an = sm(y, .115, .075); bf = sm(q[:, 0], .075, .115); leg["shin"] = sh * (1 - an); leg["foot"] = sh * an * (1 - bf); leg["toe"] = sh * an * bf
