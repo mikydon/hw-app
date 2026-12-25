@@ -1245,7 +1245,7 @@ const L = {
       muscles: "Brust, Trizeps, vordere Schultern",
       tempo: "3 s runter, kurze Pause, hoch",
       how: "Hände etwas weiter als schulterbreit, Körper gerade von Kopf bis Ferse, Bauch und Po angespannt. Senk dich 3 Sekunden lang ab, bis deine Brust fast den Boden berührt, halte kurz und drück dich wieder hoch. Ellbogen im ~45°-Winkel zum Körper, nicht nach außen abspreizen.",
-      tip: "Sobald du in der ersten Runde 25+ schaffst, stell die Hände auf zwei dicke Bücher. Deine Brust geht tiefer, der Muskel wird stärker gedehnt und wächst mehr. Die Bücher müssen stabil und gleich hoch sein, damit nichts rutscht. Wenn die Schultern schmerzen, geh weniger tief.",
+      tip: "Sobald du in der ersten Runde 25+ schaffst, stell die Hände auf zwei dicke Bücher. Deine Brust geht tiefer, der Muskel wird stärker gedehnt, dadurch wird es schwerer. Die Bücher müssen stabil und gleich hoch sein, damit nichts rutscht. Wenn die Schultern schmerzen, geh weniger tief.",
       lvl: "Stell die Hände auf zwei dicke Bücher, damit deine Brust tiefer geht. Deine Zahlen sinken erst mal, das ist okay. Die Bücher müssen stabil sein, damit nichts rutscht.",
     },
     row1: {
@@ -1305,7 +1305,7 @@ const L = {
     },
     k3: {
       name: "Diamant-Liegestütz",
-      muscles: "Trizeps, innere Brust",
+      muscles: "Trizeps, Brust",
       tempo: "3 s runter, hoch",
       how: "Setz die Hände unter deine Brust, sodass sich Daumen und Zeigefinger berühren und eine Raute bilden. Senk dich ab, die Ellbogen gehen nah am Körper nach hinten. Deine Brust geht Richtung Hände.",
       tip: "Wenn Handgelenke oder Ellbogen schmerzen, setz die Hände etwas auseinander. Ein enger Liegestütz belastet den Trizeps fast genauso. Die schwerere Variante ist der Diamant-Liegestütz mit Füßen auf dem Stuhl, du kannst dagegen tauschen.",
@@ -1386,7 +1386,7 @@ const L = {
     },
     k3e: {
       name: "Diamant-Liegestütz mit Füßen auf dem Stuhl",
-      muscles: "Trizeps, innere Brust, Schultern",
+      muscles: "Trizeps, Brust, Schultern",
       tempo: "3 s runter, hoch",
       how: "Leg die Füße auf einen Stuhl und die Hände so unter die Brust, dass sich Daumen und Zeigefinger berühren und einen Diamanten bilden. Körper gerade von Kopf bis Ferse. Senk dich ab, die Ellbogen gehen nah am Körper nach hinten, die Brust zu den Händen. Drück dich wieder hoch.",
       tip: "Hüfte weder hochschieben noch durchhängen lassen. Wenn Handgelenke oder Ellbogen schmerzen, setz die Hände etwas auseinander. Der Stuhl muss fest stehen, am besten an der Wand.",
@@ -1409,7 +1409,7 @@ const L = {
       muscles: "Po, Oberschenkelrückseite",
       tempo: "hoch, 2 s anspannen, runter",
       how: "Leg dich auf den Rücken, Knie angewinkelt, Füße am Boden. Streck ein Bein in die Luft und halte die Oberschenkel nebeneinander. Drück über die Ferse des Standbeins und heb die Hüfte, bis dein Körper vom Knie bis zu den Schultern eine gerade Linie bildet. Oben 2 Sekunden den Po anspannen und langsam absenken. Erst alle Wiederholungen mit einem Bein, dann mit dem anderen.",
-      tip: "Halte die Hüfte gerade, lass sie nicht zur Seite des gehobenen Beins absinken. Trag die Zahl für ein Bein ein: 10 links + 10 rechts = 10 eintragen. Bei einem Krampf im hinteren Oberschenkel zurück zum Beckenheben auf beiden Beinen.",
+      tip: "Halte die Hüfte gerade, lass sie nicht zur Seite des gehobenen Beins absinken. Bei einem Krampf im hinteren Oberschenkel zurück zum Beckenheben auf beiden Beinen.",
     },
     wallsit: {
       name: "Wandsitzen",
@@ -1432,7 +1432,7 @@ const L = {
     },
     legraise: {
       name: "Beinheben",
-      muscles: "Unterer Bauch, Hüftbeuger",
+      muscles: "Bauch, Hüftbeuger",
       tempo: "2 s hoch, 2 s runter",
       how: "Leg dich auf den Rücken, Arme neben dem Körper. Heb die gestreckten Beine langsam, bis sie senkrecht sind, und senk sie langsam fast bis zum Boden, aber leg sie nicht ab. Dein unterer Rücken bleibt am Boden.",
       tip: "Wenn dir der untere Rücken wehtut, winkel die Knie an.",
@@ -1447,7 +1447,7 @@ const L = {
   },
 
   cool: {
-    c1: { name: "Hüftbeuger, links", why: "Viel Sitzen (Schule, Computer) verkürzt die Vorderseite deiner Hüfte. Wenn du nur eine Dehnung machst, dann diese.", how: "Knie dich auf das linke Knie, rechter Fuß vorne. Spann den Po an und schieb die Hüfte nach vorn, bis du eine Dehnung vorne an der linken Hüfte spürst. Kein Hohlkreuz machen." },
+    c1: { name: "Hüftbeuger, links", why: "Wenn du viel sitzt (Schule, Computer), kann die Vorderseite deiner Hüfte steif werden. Wenn du nur eine Dehnung machst, dann diese.", how: "Knie dich auf das linke Knie, rechter Fuß vorne. Spann den Po an und schieb die Hüfte nach vorn, bis du eine Dehnung vorne an der linken Hüfte spürst. Kein Hohlkreuz machen." },
     c2: { name: "Hüftbeuger, rechts", why: "Das Gleiche auf der anderen Seite.", how: "Knie dich auf das rechte Knie, linker Fuß vorne. Spann den Po an und schieb die Hüfte nach vorn." },
     c4: { name: "Kobra", why: "Dehnt den Bauch und die Vorderseite der Hüfte. Ein Gegengewicht zu all dem Einrollen bei den Bauchübungen.", how: "Leg dich auf den Bauch, Handflächen unter die Schultern, Ellbogen nah am Körper. Lass die Hüfte am Boden und drück dich langsam mit den Armen hoch, bis du eine angenehme Dehnung im Bauch spürst. Schultern weg von den Ohren, die Ellbogen müssen nicht ganz gestreckt sein. Wenn es im unteren Rücken zwickt, geh tiefer." },
     c3: { name: "Kindhaltung", why: "Beruhigt deine Atmung und entspannt den Rücken. Einfach nur zum Wohlfühlen.", how: "Knie auseinander, setz die Hüfte zurück auf die Fersen, streck die Arme so weit wie möglich nach vorn, Stirn auf den Boden. Atme langsam." },

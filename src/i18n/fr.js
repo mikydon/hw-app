@@ -1245,7 +1245,7 @@ const L = {
       muscles: "Pectoraux, triceps, avant des épaules",
       tempo: "3 s en descente, courte pause, remontée",
       how: "Mains un peu plus écartées que les épaules, corps aligné de la tête aux talons, abdos et fessiers contractés. Descends en 3 secondes jusqu'à ce que ta poitrine frôle le sol, marque une courte pause et repousse vers le haut. Garde les coudes à ~45° du corps, pas écartés sur les côtés.",
-      tip: "Dès que tu fais 25+ au premier tour, pose tes mains sur deux gros livres. Ta poitrine descend plus bas, le muscle s'étire davantage et se développe plus. Les livres doivent être stables et de même hauteur pour ne pas glisser. Si tes épaules font mal, descends moins bas.",
+      tip: "Dès que tu fais 25+ au premier tour, pose tes mains sur deux gros livres. Ta poitrine descend plus bas, le muscle s'étire davantage, donc c'est plus dur. Les livres doivent être stables et de même hauteur pour ne pas glisser. Si tes épaules font mal, descends moins bas.",
       lvl: "Pose tes mains sur deux gros livres pour que ta poitrine descende plus bas. Tes chiffres vont baisser au début, c'est normal. Les livres doivent être stables pour ne pas glisser.",
     },
     row1: {
@@ -1305,7 +1305,7 @@ const L = {
     },
     k3: {
       name: "Pompe diamant",
-      muscles: "Triceps, intérieur des pectoraux",
+      muscles: "Triceps, pectoraux",
       tempo: "3 s en descente, remontée",
       how: "Place tes mains sous ta poitrine, pouces et index qui se touchent pour former un diamant. Descends, coudes vers l'arrière le long du corps. Ta poitrine va vers tes mains.",
       tip: "Si tes poignets ou tes coudes font mal, écarte un peu les mains. Les pompes serrées travaillent presque autant les triceps. La version plus dure : la Pompe diamant pieds sur une chaise, tu peux la remplacer par celle-ci.",
@@ -1386,7 +1386,7 @@ const L = {
     },
     k3e: {
       name: "Pompe diamant pieds sur une chaise",
-      muscles: "Triceps, intérieur des pectoraux, épaules",
+      muscles: "Triceps, pectoraux, épaules",
       tempo: "3 s en bas, en haut",
       how: "Pose les pieds sur une chaise et les mains sous la poitrine, pouces et index qui se touchent pour former un diamant. Corps aligné de la tête aux talons. Descends, coudes vers l'arrière le long du corps, poitrine vers les mains. Repousse vers le haut.",
       tip: "Ne lève pas les hanches et ne les laisse pas tomber. Si tes poignets ou tes coudes font mal, écarte un peu les mains. La chaise doit être stable, idéalement contre un mur.",
@@ -1409,7 +1409,7 @@ const L = {
       muscles: "Fessiers, ischio-jambiers",
       tempo: "montée, 2 s de contraction, descente",
       how: "Allonge-toi sur le dos, genoux pliés, pieds au sol. Tends une jambe en l'air et garde les cuisses l'une contre l'autre. Pousse dans le talon de la jambe au sol et monte les hanches jusqu'à ce que ton corps forme une ligne droite du genou aux épaules. En haut, serre les fessiers 2 secondes et redescends lentement. D'abord toutes les répétitions d'une jambe, puis de l'autre.",
-      tip: "Garde les hanches à niveau, ne les laisse pas tomber du côté de la jambe levée. Note le nombre pour une jambe : 10 à gauche + 10 à droite = note 10. En cas de crampe à l'arrière de la cuisse, reviens au pont sur deux jambes.",
+      tip: "Garde les hanches à niveau, ne les laisse pas tomber du côté de la jambe levée. En cas de crampe à l'arrière de la cuisse, reviens au pont sur deux jambes.",
     },
     wallsit: {
       name: "Chaise contre le mur",
@@ -1432,7 +1432,7 @@ const L = {
     },
     legraise: {
       name: "Relevé de jambes",
-      muscles: "Bas des abdos, fléchisseurs de la hanche",
+      muscles: "Abdos, fléchisseurs de la hanche",
       tempo: "2 s en montée, 2 s en descente",
       how: "Allonge-toi sur le dos, bras le long du corps. Lève lentement tes jambes tendues jusqu'à la verticale, puis redescends-les lentement presque jusqu'au sol, sans les poser. Le bas du dos reste au sol.",
       tip: "Si le bas du dos te fait mal, plie les genoux.",
@@ -1447,7 +1447,7 @@ const L = {
   },
 
   cool: {
-    c1: { name: "Fléchisseur de hanche, gauche", why: "Rester beaucoup assis (école, ordi) raccourcit l'avant des hanches. Si tu ne fais qu'un étirement, fais celui-là.", how: "Genou gauche au sol, pied droit devant. Serre les fessiers et avance les hanches jusqu'à sentir un étirement à l'avant de la hanche gauche. Ne creuse pas le bas du dos." },
+    c1: { name: "Fléchisseur de hanche, gauche", why: "Si tu restes beaucoup assis (école, ordi), l'avant des hanches peut se raidir. Si tu ne fais qu'un étirement, fais celui-là.", how: "Genou gauche au sol, pied droit devant. Serre les fessiers et avance les hanches jusqu'à sentir un étirement à l'avant de la hanche gauche. Ne creuse pas le bas du dos." },
     c2: { name: "Fléchisseur de hanche, droite", why: "Pareil de l'autre côté.", how: "Genou droit au sol, pied gauche devant. Serre les fessiers et avance les hanches." },
     c4: { name: "Cobra", why: "Étire les abdos et l'avant des hanches. Ça compense tous les enroulements des exercices d'abdos.", how: "Allonge-toi sur le ventre, paumes sous les épaules, coudes près du corps. Laisse les hanches au sol et pousse lentement avec les bras jusqu'à sentir un étirement agréable dans le ventre. Garde les épaules basses, loin des oreilles ; les coudes n'ont pas besoin d'être tendus. Si ça pince dans le bas du dos, descends un peu." },
     c3: { name: "Posture de l'enfant", why: "Calme ta respiration et détend ton dos. Juste pour le bien-être.", how: "Genoux écartés, assieds tes fesses sur tes talons, tends les bras le plus loin possible devant toi, front au sol. Respire lentement." },

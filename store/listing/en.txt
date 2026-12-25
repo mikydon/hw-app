@@ -36,4 +36,8 @@ Home workouts in 19 min, your own plans, ranks, streaks and friends.
 • 15 languages, a light, dark or automatic theme, 6 main colours and a bigger text size.
 • No ads and no tracking. Without an account, everything stays on your phone.
 
+ℹ️ <b>Good to know</b>
+• The 3D figures and the descriptions only show how an exercise is done. They are a guide and don't replace a trainer.
+• HW App is not a medical device and does not diagnose, treat, cure or prevent any medical condition. For medical advice, diagnosis or treatment, ask a healthcare professional, also before you start if you have an injury or a health problem.
+
 HW App is made by one developer. Ideas and bug reports are welcome on GitHub: github.com/mikydon/hw-app

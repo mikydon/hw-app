@@ -1245,7 +1245,7 @@ const L = {
       muscles: "Hruď, triceps, predné ramená",
       tempo: "3 s dole, krátka pauza, hore",
       how: "Ruky daj o niečo širšie ako ramená, telo rovné od hlavy po päty, brucho a zadok zaťaté. 3 sekundy sa spúšťaj, kým sa hrudník takmer nedotkne zeme, chvíľu podrž a zatlač sa hore. Lakte zvierajú s telom ~45°, nie do strán.",
-      tip: "Keď v prvom kole dáš 25+, polož ruky na dve hrubé knihy. Hrudník pôjde hlbšie, sval sa viac natiahne a viac rastie. Knihy musia byť pevné a rovnako vysoké, aby sa nešmýkali. Ak ťa bolia ramená, choď menej hlboko.",
+      tip: "Keď v prvom kole dáš 25+, polož ruky na dve hrubé knihy. Hrudník pôjde hlbšie, sval sa viac natiahne, takže je to ťažšie. Knihy musia byť pevné a rovnako vysoké, aby sa nešmýkali. Ak ťa bolia ramená, choď menej hlboko.",
       lvl: "Polož ruky na dve hrubé knihy, aby hrudník išiel hlbšie. Čísla najprv klesnú, to je v poriadku. Knihy musia byť pevné, aby sa nešmýkali.",
     },
     row1: {
@@ -1305,7 +1305,7 @@ const L = {
     },
     k3: {
       name: "Diamantový kľuk",
-      muscles: "Triceps, vnútorná hruď",
+      muscles: "Triceps, hruď",
       tempo: "3 s dole, hore",
       how: "Ruky daj pod hrudník tak, aby sa palce a ukazováky dotýkali a tvorili diamant. Spúšťaj sa, lakte idú dozadu popri tele. Hrudník smeruje k rukám.",
       tip: "Ak bolia zápästia alebo lakte, daj ruky kúsok od seba. Úzky kľuk zaťaží triceps skoro rovnako. Ťažšia verzia je Diamantový kľuk s nohami na stoličke, môžeš si ho vymeniť zaň.",
@@ -1386,7 +1386,7 @@ const L = {
     },
     k3e: {
       name: "Diamantový kľuk s nohami na stoličke",
-      muscles: "Triceps, vnútorná hruď, ramená",
+      muscles: "Triceps, hruď, ramená",
       tempo: "3 s dole, hore",
       how: "Nohy polož na stoličku, ruky pod hrudník tak, aby sa palce a ukazováky dotýkali a tvorili diamant. Telo rovné od hlavy po päty. Spúšťaj sa, lakte idú dozadu popri tele, hrudník k rukám. Zatlač sa hore.",
       tip: "Zadok nedvíhaj ani nepúšťaj dole. Ak bolia zápästia alebo lakte, daj ruky kúsok od seba. Stolička musí stáť pevne, najlepšie opretá o stenu.",
@@ -1409,7 +1409,7 @@ const L = {
       muscles: "Zadok, zadné stehná",
       tempo: "hore, 2 s stlač, dole",
       how: "Ľahni na chrbát, kolená pokrč, chodidlá na zemi. Jednu nohu vystri do vzduchu, stehná drž pri sebe. Zatlač cez pätu nohy na zemi a zdvihni boky, kým telo netvorí rovnú čiaru od kolena po ramená. Hore 2 sekundy stlač zadok a pomaly spusti. Najprv všetky opakovania jednou nohou, potom druhou.",
-      tip: "Boky drž rovno, nenechaj ich padať na stranu zdvihnutej nohy. Zapíš počet za jednu nohu: 10 ľavou + 10 pravou = zapíš 10. Keď chytá kŕč v zadnom stehne, vráť sa na mostík na oboch nohách.",
+      tip: "Boky drž rovno, nenechaj ich padať na stranu zdvihnutej nohy. Keď chytá kŕč v zadnom stehne, vráť sa na mostík na oboch nohách.",
     },
     wallsit: {
       name: "Sed pri stene",
@@ -1432,7 +1432,7 @@ const L = {
     },
     legraise: {
       name: "Zdvíhanie nôh v ľahu",
-      muscles: "Spodné brucho, bedrové flexory",
+      muscles: "Brucho, bedrové flexory",
       tempo: "2 s hore, 2 s dole",
       how: "Ľahni na chrbát, ruky vedľa tela. Vystreté nohy pomaly zdvihni do zvislej polohy a pomaly ich spúšťaj skoro k zemi, ale nepolož ich. Spodok chrbta ostáva na zemi.",
       tip: "Ak ťa bolí driek, pokrč kolená.",
@@ -1447,7 +1447,7 @@ const L = {
   },
 
   cool: {
-    c1: { name: "Bedrový flexor, ľavá", why: "Veľa sedíš (škola, počítač), takže predná strana bedra sa skracuje. Ak chceš robiť len jeden strečing, rob tento.", how: "Kľakni si na ľavé koleno, pravá noha vpredu. Zatni zadok a posuň boky dopredu, kým necítiš ťah vpredu na ľavom bedre. Neprehýbaj sa v krížoch." },
+    c1: { name: "Bedrový flexor, ľavá", why: "Ak veľa sedíš (škola, počítač), predná strana bedra môže stuhnúť. Ak chceš robiť len jeden strečing, rob tento.", how: "Kľakni si na ľavé koleno, pravá noha vpredu. Zatni zadok a posuň boky dopredu, kým necítiš ťah vpredu na ľavom bedre. Neprehýbaj sa v krížoch." },
     c2: { name: "Bedrový flexor, pravá", why: "To isté na druhú stranu.", how: "Kľakni si na pravé koleno, ľavá noha vpredu. Zatni zadok a posuň boky dopredu." },
     c4: { name: "Kobra", why: "Natiahne brucho a prednú stranu bokov. Je to protiváha ku krčeniu pri cvikoch na brucho.", how: "Ľahni na brucho, dlane polož pod ramená, lakte pri tele. Boky nechaj na zemi a pomaly sa rukami vytlač hore, kým necítiš príjemný ťah na bruchu. Ramená drž dole od uší, lakte nemusia byť úplne vystreté. Ak ťa pichá v krížoch, choď nižšie." },
     c3: { name: "Child's pose", why: "Upokojí dych a uvoľní chrbát. Je to čisto na pohodu.", how: "Kolená od seba, zadok si sadni na päty, ruky vystri čo najďalej pred seba, čelo na zem. Pomaly dýchaj." },

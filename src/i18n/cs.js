@@ -1245,7 +1245,7 @@ const L = {
       muscles: "Prsa, triceps, přední ramena",
       tempo: "3 s dolů, krátká pauza, nahoru",
       how: "Ruce kousek šířeji než ramena, tělo rovné od hlavy po paty, břicho a hýždě zpevněné. Spouštěj se 3 sekundy, dokud se hrudník skoro nedotkne země, krátce vydrž a vytlač se zpět nahoru. Lokty drž ~45° od těla, ne roztažené do stran.",
-      tip: "Jakmile v prvním kole dáš 25+, opři ruce o dvě tlusté knihy. Hrudník půjde hlouběji, sval se víc protáhne a víc poroste. Knihy musí být pevné a stejně vysoké, aby neklouzaly. Když bolí ramena, jdi méně hluboko.",
+      tip: "Jakmile v prvním kole dáš 25+, opři ruce o dvě tlusté knihy. Hrudník půjde hlouběji, sval se víc protáhne, takže je to těžší. Knihy musí být pevné a stejně vysoké, aby neklouzaly. Když bolí ramena, jdi méně hluboko.",
       lvl: "Opři ruce o dvě tlusté knihy, ať jde hrudník hlouběji. Čísla ti ze začátku klesnou, to je v pohodě. Knihy musí být pevné, aby neklouzaly.",
     },
     row1: {
@@ -1305,7 +1305,7 @@ const L = {
     },
     k3: {
       name: "Diamantový klik",
-      muscles: "Triceps, vnitřní část prsou",
+      muscles: "Triceps, prsa",
       tempo: "3 s dolů, nahoru",
       how: "Dej ruce pod hrudník tak, aby se palce a ukazováčky dotýkaly a tvořily diamant. Spouštěj se, lokty jdou dozadu podél těla. Hrudník míří k rukám.",
       tip: "Když bolí zápěstí nebo lokty, dej ruce kousek od sebe. Úzký klik zatíží triceps skoro stejně. Těžší verze je Diamantový klik s nohama na židli, můžeš si ho za něj vyměnit.",
@@ -1386,7 +1386,7 @@ const L = {
     },
     k3e: {
       name: "Diamantový klik s nohama na židli",
-      muscles: "Triceps, vnitřní hrudník, ramena",
+      muscles: "Triceps, prsa, ramena",
       tempo: "3 s dolů, nahoru",
       how: "Nohy dej na židli, ruce pod hrudník tak, aby se palce a ukazováčky dotýkaly a tvořily diamant. Tělo rovné od hlavy po paty. Spouštěj se, lokty jdou dozadu podél těla, hrudník k rukám. Vytlač se nahoru.",
       tip: "Zadek nezvedej ani nepropadej. Když bolí zápěstí nebo lokty, dej ruce kousek od sebe. Židle musí stát pevně, nejlépe opřená o zeď.",
@@ -1409,7 +1409,7 @@ const L = {
       muscles: "Hýždě, zadní stehna",
       tempo: "nahoru, 2 s stisk, dolů",
       how: "Lehni si na záda, kolena pokrč, chodidla na zemi. Jednu nohu natáhni do vzduchu, stehna drž u sebe. Zatlač přes patu nohy na zemi a zvedni pánev, až tělo tvoří rovnou čáru od kolena k ramenům. Nahoře 2 sekundy stiskni hýždě a pomalu spusť. Nejdřív všechna opakování jednou nohou, pak druhou.",
-      tip: "Pánev drž rovně, nenech ji padat na stranu zvednuté nohy. Zapiš počet za jednu nohu: 10 levou + 10 pravou = zapiš 10. Když chytá křeč v zadním stehně, vrať se na most na obou nohou.",
+      tip: "Pánev drž rovně, nenech ji padat na stranu zvednuté nohy. Když chytá křeč v zadním stehně, vrať se na most na obou nohou.",
     },
     wallsit: {
       name: "Sed u zdi",
@@ -1432,7 +1432,7 @@ const L = {
     },
     legraise: {
       name: "Zvedání nohou",
-      muscles: "Spodní břicho, flexory kyčle",
+      muscles: "Břicho, flexory kyčle",
       tempo: "2 s nahoru, 2 s dolů",
       how: "Lehni si na záda, paže podél těla. Pomalu zvedej natažené nohy, až budou svisle, a pomalu je spouštěj skoro k zemi, ale nepokládej je. Bedra zůstávají na zemi.",
       tip: "Když tě bolí bedra, pokrč kolena.",
@@ -1447,7 +1447,7 @@ const L = {
   },
 
   cool: {
-    c1: { name: "Flexory kyčle, levá", why: "Hodně sezení (škola, počítač) zkracuje přední stranu kyčlí. Jestli máš dělat jen jeden strečink, dělej tenhle.", how: "Klekni si na levé koleno, pravé chodidlo vpředu. Stiskni hýždě a posuň pánev dopředu, dokud neucítíš tah v přední části levé kyčle. Neprohýbej se v bedrech." },
+    c1: { name: "Flexory kyčle, levá", why: "Když hodně sedíš (škola, počítač), přední strana kyčlí může ztuhnout. Jestli máš dělat jen jeden strečink, dělej tenhle.", how: "Klekni si na levé koleno, pravé chodidlo vpředu. Stiskni hýždě a posuň pánev dopředu, dokud neucítíš tah v přední části levé kyčle. Neprohýbej se v bedrech." },
     c2: { name: "Flexory kyčle, pravá", why: "To samé na druhé straně.", how: "Klekni si na pravé koleno, levé chodidlo vpředu. Stiskni hýždě a posuň pánev dopředu." },
     c4: { name: "Kobra", why: "Protáhne břicho a přední stranu kyčlí. Je to protiváha ke krčení při cvicích na břicho.", how: "Lehni si na břicho, dlaně dej pod ramena, lokty u těla. Pánev nech na zemi a pomalu se rukama vytlač nahoru, až ucítíš příjemný tah na břiše. Ramena drž dole od uší, lokty nemusí být úplně natažené. Jestli tě píchá v kříži, jdi níž." },
     c3: { name: "Pozice dítěte", why: "Zklidní dech a uvolní záda. Čistě pro dobrý pocit.", how: "Kolena od sebe, sedni si pánví na paty, natáhni paže co nejdál dopředu, čelo na zemi. Dýchej pomalu." },

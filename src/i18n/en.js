@@ -137,7 +137,7 @@ const en = {
     hint_sides: "One-sided exercises count right first, then left. Don't do more with the stronger side than the weaker one.",
     hint_quick5: "Short on time? Only 5 minutes on Home is one round, no warm-up, and it still counts for your streak.",
     hint_plans: "Want your own workout? Menu → Workout plans: build a plan or take a ready one.",
-    hint_bell: "Updates, your weekly recap and chests wait in the bell at the top of Home.",
+    hint_bell: "Messages, updates, your weekly recap and chests wait in the bell at the top of every screen.",
     hint_recap: "Every Monday the bell has your last week: workouts, rounds and time. You can share it.",
     hint_deck: "Muscle Deck in the menu turns your training into a card game.",
     hint_shop: "The diamonds you earn go to the Shop: looks, effects and chests.",
@@ -667,9 +667,10 @@ const en = {
     miniBack: "Open",
     openProfile: "Open profile",
     inboxT: "Notifications",
-    inboxNone: "Nothing new. Updates, things to finish, chests and your weekly recap show up here.",
+    guideNote: "The picture and the text are only a guide, not medical advice. If something hurts, stop. If you have an injury or a health problem, ask a doctor first.",
+    inboxNone: "Nothing new. Messages, updates, things to finish, chests and your weekly recap show up here.",
     tourPfEdit: "Change your name, photo, looks (frames, banners, titles, effects) and who can see your profile here.",
-    tourBell: "The bell: updates, things to finish, chests and your weekly recap wait here, so Home stays calm. The number shows how many are new.",
+    tourBell: "The bell: messages, updates, things to finish, chests and your weekly recap wait here. It's at the top of every screen, and the number shows how many are new.",
     streakAria: "Streak {n}",
     levelAria: "Level {n}",
 
@@ -1518,7 +1519,7 @@ const en = {
       muscles: "Chest, triceps, front shoulders",
       tempo: "3 s down, short pause, up",
       how: "Hands slightly wider than your shoulders, body straight from head to heels, abs and glutes tight. Lower yourself for 3 seconds until your chest almost touches the floor, hold briefly and push back up. Keep your elbows at ~45° to your body, not flared out.",
-      tip: "Once you hit 25+ in the first round, put your hands on two thick books. Your chest goes deeper, the muscle stretches more and grows more. The books must be sturdy and the same height so they don't slip. If your shoulders hurt, go less deep.",
+      tip: "Once you hit 25+ in the first round, put your hands on two thick books. Your chest goes deeper, the muscle stretches more, so it's harder. The books must be sturdy and the same height so they don't slip. If your shoulders hurt, go less deep.",
       lvl: "Put your hands on two thick books so your chest goes deeper. Your numbers will drop at first, that's fine. The books must be sturdy so they don't slip.",
     },
     row1: {
@@ -1578,7 +1579,7 @@ const en = {
     },
     k3: {
       name: "Diamond push-up",
-      muscles: "Triceps, inner chest",
+      muscles: "Triceps, chest",
       tempo: "3 s down, up",
       how: "Place your hands under your chest so your thumbs and index fingers touch and form a diamond. Lower yourself with your elbows going back along your body. Your chest goes towards your hands.",
       tip: "If your wrists or elbows hurt, move your hands a bit apart. A close-grip push-up works the triceps almost as much. The harder version is the Feet-elevated diamond push-up; you can swap to it.",
@@ -1659,7 +1660,7 @@ const en = {
     },
     k3e: {
       name: "Feet-elevated diamond push-up",
-      muscles: "Triceps, inner chest, shoulders",
+      muscles: "Triceps, chest, shoulders",
       tempo: "3 s down, up",
       how: "Put your feet on a chair and your hands under your chest so your thumbs and index fingers touch and form a diamond. Body straight from head to heels. Lower yourself with your elbows going back along your body, chest towards your hands. Push back up.",
       tip: "Don't let your hips rise or sag. If your wrists or elbows hurt, move your hands a bit apart. The chair must stand firm, ideally against a wall.",
@@ -1682,7 +1683,7 @@ const en = {
       muscles: "Glutes, hamstrings",
       tempo: "up, 2 s squeeze, down",
       how: "Lie on your back, knees bent, feet on the floor. Straighten one leg into the air and keep your thighs together. Push through the heel on the floor and lift your hips until your body forms a straight line from knee to shoulders. Squeeze your glutes for 2 seconds at the top and lower slowly. Do all reps with one leg first, then the other.",
-      tip: "Keep your hips level; don't let them drop to the side of the raised leg. Log the count for one leg: 10 left + 10 right = log 10. If your hamstring cramps, go back to the two-leg bridge.",
+      tip: "Keep your hips level; don't let them drop to the side of the raised leg. If your hamstring cramps, go back to the two-leg bridge.",
     },
     wallsit: {
       name: "Wall sit",
@@ -1705,7 +1706,7 @@ const en = {
     },
     legraise: {
       name: "Leg raise",
-      muscles: "Lower abs, hip flexors",
+      muscles: "Abs, hip flexors",
       tempo: "2 s up, 2 s down",
       how: "Lie on your back, arms by your sides. Slowly raise your straight legs until they're vertical and slowly lower them almost to the floor, but don't put them down. Your lower back stays on the floor.",
       tip: "If your lower back hurts, bend your knees.",
@@ -1720,7 +1721,7 @@ const en = {
   },
 
   cool: {
-    c1: { name: "Hip flexor, left", why: "Sitting a lot (school, computer) shortens the front of your hips. If you only do one stretch, do this one.", how: "Kneel on your left knee, right foot in front. Squeeze your glutes and shift your hips forward until you feel a stretch at the front of your left hip. Don't arch your lower back." },
+    c1: { name: "Hip flexor, left", why: "If you sit a lot (school, computer), the front of your hips can get stiff. If you only do one stretch, do this one.", how: "Kneel on your left knee, right foot in front. Squeeze your glutes and shift your hips forward until you feel a stretch at the front of your left hip. Don't arch your lower back." },
     c2: { name: "Hip flexor, right", why: "The same on the other side.", how: "Kneel on your right knee, left foot in front. Squeeze your glutes and shift your hips forward." },
     c4: { name: "Cobra", why: "Stretches your abs and the front of your hips. It balances out all the curling in the core exercises.", how: "Lie on your stomach, palms under your shoulders, elbows close to your body. Keep your hips on the floor and slowly press up with your arms until you feel a gentle stretch in your abs. Keep your shoulders down away from your ears; your elbows don't have to be fully straight. If your lower back pinches, go lower." },
     c3: { name: "Child's pose", why: "Calms your breathing and relaxes your back. Purely for feeling good.", how: "Knees apart, sit your hips back on your heels, reach your arms as far forward as you can, forehead on the floor. Breathe slowly." },
@@ -2078,7 +2079,7 @@ const en = {
     ["A 3D person shows you how", "Exercises were two or three still pictures, only in the how-to.", "A 3D person does the exercise in its real tempo: in the how-to, during the workout, in the rest before the next one, in the warm-up and the stretches. The muscles that work are lit up. Where the back has to stay straight, it says so under the picture."],
     ["Your body in 3D", "Profile had a flat drawing of the muscles.", "Two people in bodybuilder poses, one from the front and one from the back, wear the metals of your ranks. Tap a part and it comes closer."],
     ["Tablet, notebook and PC", "On a big screen the workout was a narrow strip in the middle.", "The person is big and the numbers are right next to it. A keyboard is enough: Space = the main button, arrows = the number, Esc closes a window."],
-    ["The bell", "Cards with news took turns on top of Home and made it jump.", "Updates, things to finish, chests, recaps, messages and friend requests wait behind the bell at the top. The number shows what's new, a tap on a message opens the chat."],
+    ["The bell", "Cards with news took turns on top of Home and made it jump.", "Updates, things to finish, chests, recaps, messages and friend requests wait behind the bell at the top of every screen. The number shows what's new, a tap on a message opens the chat."],
     ["Colours that mean something", "Yellow and blue were on everything: links, icons, arrows, buttons.", "Grey = the app itself (links, arrows, settings), your main colour = the main button and what is picked, green = done, blue = XP and rest, red = something wrong or deleted."],
     ["Body weight", "You could set a goal to lose, keep or gain weight, but not see whether it works.", "Log your weight in Calories → Details: a chart with the trend, your pace over the last 4 weeks next to your goal, and the calorie target follows your newest weight."],
     ["Food in one tap", "Every meal had to be typed again, even the same breakfast every day.", "The food you log often is above the button: one tap logs it again. What you eat around this time of day comes first, and typing narrows the list."],
@@ -2114,6 +2115,7 @@ const en = {
     "History: a month without workouts has a button that takes you to your last workout.",
     "Safer: if the app ever crashes, you see a screen with Start again and Save a backup instead of a black one. Saved data that can't be read is kept aside, never overwritten.",
     "Small fixes: the strip on top of Calories is called Last 7 days (that is what it shows), the flag in Settings has its real colours in the Light theme, small number tiles don't cut words any more, and the ⓘ stays next to the name.",
+    "Exercise texts: all 140 descriptions were read again, and claims that studies don't back are gone. A short note under each one says that the picture and the text are only a guide, not medical advice.",
   ],
   news1_10_1: [
     "Workout plans on a phone: when you were signed in, the screen could slide to the bottom right and the page switch at the bottom was cut off, because a part of the Library page stuck out to the side. Fixed; the guide on that screen works again too.",

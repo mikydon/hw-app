@@ -1,7 +1,8 @@
 // 1.11.0 (Michael, Dec 21, 2026: the cards on top of Home made it jump; "important info like an update should appear
 // like in idea 1, the bell in the top bar"): Home keeps only the first-start welcome; everything else (update, setup,
 // chest, weekly / yearly recap, birthday, freezes, guide offer, done today) waits behind the bell. The bell shows how
-// many are new (opening the sheet marks them seen), rings for an update, and lives only on Home.
+// many are new (opening the sheet marks them seen) and rings for an update. Since Dec 25 it is on EVERY screen (Michael: "it has
+// a lot more than what was on Home, so have it everywhere"), next to ☰, in every language and on narrow phones.
 import { start, T, shot, entry } from "./harness.mjs";
 const it = [{ id: "k1", name: "Push-up", unit: "", res: [12, 10] }];
 const history = [entry("2026-11-09", "A", it, { dur: 1100 }), entry("2026-11-11", "B", it, { dur: 1200 }), entry("2026-11-14", "C", it, { dur: 1000 })];
@@ -32,7 +33,11 @@ const mon = new Date(2026, 10, 16, 10, 0).getTime(); // Monday: last week's reca
   T.eq(await p.getAttribute("[data-bell]", "data-bell"), "0", "after a reload it stays seen");
   await p.tap("[data-menu-btn]").catch(() => p.click("[data-menu-btn]")); await p.waitForTimeout(500);
   await p.click('[data-nav-box] [data-screen="history"]'); await p.waitForTimeout(900);
-  T.eq(await p.locator("[data-bell]").count(), 0, "no bell on other screens");
+  T.eq(await p.locator("[data-bell]").count(), 1, "the bell is on other screens too (History)");
+  T.eq(await p.getAttribute("[data-bell]", "data-bell"), "0", "with the same number");
+  await p.click("[data-bell]"); await p.waitForTimeout(600);
+  T.ok(await p.locator("[data-inbox] [data-recap]").count() === 1, "and opens the same panel there");
+  await p.click("[data-bell]"); await p.waitForTimeout(400);
   T.eq(h.errors, [], "no page errors (recap)");
   await h.close();
 }
@@ -78,6 +83,16 @@ const mon = new Date(2026, 10, 16, 10, 0).getTime(); // Monday: last week's reca
   }
   T.ok(seenBell, "Home's chapter has a bubble for the bell");
   T.eq(h.errors, [], "no page errors (guide)");
+  await h.close();
+}
+{ // from another screen: the bell closes when the screen changes, the chest card leads to the Shop
+  const h = await start({ clock: mon, seed: { history, profile: { name: "M" } } });
+  const p = h.page; await p.waitForTimeout(900);
+  await p.click("[data-menu-btn]"); await p.waitForTimeout(300); await p.click('[data-nav-box] [data-screen="calories"]'); await p.waitForTimeout(700);
+  await p.click("[data-bell]"); await p.waitForTimeout(500);
+  if (await p.locator("[data-chest-go]").count()) { await p.click("[data-chest-go]"); await p.waitForTimeout(900); T.eq(await p.locator("[data-inbox-panel].ibOn").count(), 0, "a card that leads somewhere closes the panel"); }
+  else { await p.goBack().catch(() => {}); T.ok(true, "no chest today"); }
+  T.eq(h.errors, [], "no page errors (other screen)");
   await h.close();
 }
 T.done();

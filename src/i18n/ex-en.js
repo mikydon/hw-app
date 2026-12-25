@@ -15,7 +15,7 @@ export default {
   bw_tibialis_raise: {
     muscles: "Shins (front of the lower leg)",
     how: "Lean your back against a wall, heels about a foot length in front of it, legs straight. Pull your toes up toward your shins as high as you can, hold a moment, then lower them slowly without letting them touch down fully.",
-    tip: "The further your feet are from the wall, the harder it gets. Good for knees and shins, especially if you run.",
+    tip: "The further your feet are from the wall, the harder it gets. It trains the muscle that lifts your foot when you walk and run.",
   },
   bw_side_lying_leg_raise: {
     muscles: "Side of the hip (glute medius)",
@@ -53,7 +53,7 @@ export default {
     tip: "Wider feet make it easier. The goal is a still body, not speed.",
   },
   bw_reverse_crunch: {
-    muscles: "Abs (mainly the lower part)",
+    muscles: "Abs",
     how: "Lie on your back, arms by your sides, knees bent at 90° and lifted. Curl your hips off the floor by bringing your knees toward your chest, as if rolling up your spine from the bottom. Lower slowly until your hips touch the floor again.",
     tip: "Lift with your abs, not with a swing of the legs. Slow on the way down.",
   },
@@ -120,12 +120,12 @@ export default {
   bw_scapular_push_up: {
     muscles: "Shoulder blade muscles (serratus)",
     how: "Get into a push-up position with straight arms. Without bending your elbows, let your chest sink so your shoulder blades come together, then push the floor away so they spread apart and your upper back rounds slightly.",
-    tip: "Small move, but good for healthy shoulders. Elbows stay straight the whole time.",
+    tip: "A small move: only your shoulder blades move. Elbows stay straight the whole time.",
   },
   bw_wall_handstand_hold: {
     muscles: "Shoulders, triceps, upper back, abs",
     how: "Hands on the floor about a hand's width from a wall, walk your feet up the wall until your body is almost straight with your chest facing the wall. Push the floor away, tighten your abs and hold. Walk down slowly.",
-    tip: "Facing the wall is safer than kicking up with your back to it. Clear the space around you and stop if you feel dizzy or pressure in your head.",
+    tip: "Walk back down while you still have strength, not when your arms give out. Clear the space around you and stop if you feel dizzy or pressure in your head.",
   },
   bw_chair_dip: {
     muscles: "Triceps, chest, front shoulders",
@@ -144,7 +144,7 @@ export default {
   },
   bw_prone_reverse_snow_angel: {
     muscles: "Upper back, rear shoulders",
-    how: "Lie face down, forehead slightly off the floor, arms by your sides with palms down. Lift your arms a little and sweep them out in a wide arc over your head, turning your palms down as they go, then bring them back the same way.",
+    how: "Lie face down, forehead slightly off the floor, arms by your sides with palms down. Lift your arms a little and sweep them out in a wide arc over your head, palms facing down the whole time, then bring them back the same way.",
     tip: "Slow and controlled, arms always off the floor. Small light movements count, it's harder than it looks.",
   },
   bw_towel_biceps_curl: {
@@ -305,7 +305,7 @@ export default {
   mc_hip_abduction_machine: {
     muscles: "Side of the hip (glute medius)",
     how: "Sit with the pads on the outside of your knees. Push your knees apart as far as you can, hold a moment and come back slowly.",
-    tip: "Leaning forward slightly makes the glutes work more. No bouncing at the end.",
+    tip: "Keep your hips on the seat. No bouncing at the end.",
   },
   mc_hip_adduction_machine: {
     muscles: "Inner thighs (adductors)",
@@ -320,7 +320,7 @@ export default {
   mc_seated_calf_raise_machine: {
     muscles: "Calves (soleus)",
     how: "Sit with the pad on your thighs just above your knees and the balls of your feet on the step. Lower your heels as far as they go, pause, then rise as high as you can.",
-    tip: "Bent knees work the deeper calf muscle (soleus) more than standing raises.",
+    tip: "With bent knees, the deeper calf muscle (soleus) does most of the work. Standing raises train the whole calf.",
   },
   mc_lat_pulldown: {
     muscles: "Back (lats), biceps",
@@ -345,7 +345,7 @@ export default {
   mc_cable_face_pull: {
     muscles: "Rear shoulders, upper back",
     how: "Set a rope on the cable at face height. Pull it toward your face, hands moving apart and back past your ears, elbows high. Return slowly.",
-    tip: "Good for shoulder health. Light weight, high reps.",
+    tip: "Light weight, high reps. Don't lean back to pull.",
   },
   mc_cable_biceps_curl: {
     muscles: "Biceps",
@@ -385,7 +385,7 @@ export default {
   mc_45_back_extension: {
     muscles: "Lower back, glutes, hamstrings",
     how: "Set the pad just below your hip bones and hook your heels. Lower your upper body with a flat back until you feel the stretch, then come up until your body is in a straight line.",
-    tip: "Don't arch past straight at the top. Round your upper back slightly to work the glutes more.",
+    tip: "Don't arch past straight at the top. Squeeze your glutes as you come up.",
   },
   mx_machine_row: {
     muscles: "Upper back, lats, biceps",

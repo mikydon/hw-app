@@ -1245,7 +1245,7 @@ const L = {
       muscles: "Petto, tricipiti, deltoidi anteriori",
       tempo: "3 s giù, breve pausa, su",
       how: "Mani un po' più larghe delle spalle, corpo dritto dalla testa ai talloni, addominali e glutei contratti. Scendi in 3 secondi finché il petto quasi tocca il pavimento, fermati un attimo e spingi di nuovo su. Tieni i gomiti a ~45° dal corpo, non aperti verso l'esterno.",
-      tip: "Quando arrivi a 25+ nel primo giro, appoggia le mani su due libri spessi. Il petto scende più in basso, il muscolo si allunga di più e cresce di più. I libri devono essere stabili e della stessa altezza, così non scivolano. Se ti fanno male le spalle, scendi meno.",
+      tip: "Quando arrivi a 25+ nel primo giro, appoggia le mani su due libri spessi. Il petto scende più in basso, il muscolo si allunga di più, quindi è più difficile. I libri devono essere stabili e della stessa altezza, così non scivolano. Se ti fanno male le spalle, scendi meno.",
       lvl: "Appoggia le mani su due libri spessi così il petto scende più in basso. All'inizio i tuoi numeri caleranno, è normale. I libri devono essere stabili, così non scivolano.",
     },
     row1: {
@@ -1305,7 +1305,7 @@ const L = {
     },
     k3: {
       name: "Piegamento a diamante",
-      muscles: "Tricipiti, parte interna del petto",
+      muscles: "Tricipiti, petto",
       tempo: "3 s giù, su",
       how: "Metti le mani sotto il petto così pollici e indici si toccano e formano un diamante. Scendi con i gomiti che vanno indietro lungo il corpo. Il petto va verso le mani.",
       tip: "Se ti fanno male i polsi o i gomiti, allarga un po' le mani. I piegamenti stretti lavorano i tricipiti quasi allo stesso modo. La versione più difficile è il Piegamento a diamante con piedi sulla sedia, puoi sostituirlo con quello.",
@@ -1386,7 +1386,7 @@ const L = {
     },
     k3e: {
       name: "Piegamento a diamante con piedi sulla sedia",
-      muscles: "Tricipiti, petto interno, spalle",
+      muscles: "Tricipiti, petto, spalle",
       tempo: "3 s giù, su",
       how: "Metti i piedi su una sedia e le mani sotto il petto in modo che pollici e indici si tocchino formando un diamante. Corpo dritto dalla testa ai talloni. Scendi con i gomiti indietro lungo il corpo, petto verso le mani. Spingi di nuovo su.",
       tip: "Non alzare né far cadere i fianchi. Se ti fanno male i polsi o i gomiti, allarga un po' le mani. La sedia deve essere stabile, meglio contro il muro.",
@@ -1409,7 +1409,7 @@ const L = {
       muscles: "Glutei, femorali",
       tempo: "su, 2 s contrazione, giù",
       how: "Sdraiati sulla schiena, ginocchia piegate, piedi a terra. Distendi una gamba in aria e tieni le cosce vicine. Spingi con il tallone della gamba a terra e solleva i fianchi finché il corpo forma una linea retta dal ginocchio alle spalle. In alto stringi i glutei per 2 secondi e scendi piano. Prima tutte le ripetizioni con una gamba, poi con l'altra.",
-      tip: "Tieni i fianchi in linea, non lasciarli cadere dal lato della gamba sollevata. Registra il numero di una gamba: 10 sinistra + 10 destra = scrivi 10. Se arriva un crampo al femorale, torna al ponte su due gambe.",
+      tip: "Tieni i fianchi in linea, non lasciarli cadere dal lato della gamba sollevata. Se arriva un crampo al femorale, torna al ponte su due gambe.",
     },
     wallsit: {
       name: "Sedia al muro",
@@ -1432,7 +1432,7 @@ const L = {
     },
     legraise: {
       name: "Sollevamento gambe",
-      muscles: "Addominali bassi, flessori dell'anca",
+      muscles: "Addominali, flessori dell'anca",
       tempo: "2 s su, 2 s giù",
       how: "Sdraiati sulla schiena, braccia lungo i fianchi. Solleva lentamente le gambe tese finché sono verticali e abbassale lentamente quasi fino a terra, ma senza appoggiarle. La zona lombare resta a terra.",
       tip: "Se ti fa male la zona lombare, piega le ginocchia.",
@@ -1447,7 +1447,7 @@ const L = {
   },
 
   cool: {
-    c1: { name: "Flessori dell'anca, sinistra", why: "Stare molto seduti (scuola, computer) accorcia la parte anteriore delle anche. Se fai un solo allungamento, fai questo.", how: "Appoggia il ginocchio sinistro a terra, piede destro davanti. Stringi i glutei e porta i fianchi in avanti finché senti l'allungamento davanti all'anca sinistra. Non inarcare la zona lombare." },
+    c1: { name: "Flessori dell'anca, sinistra", why: "Se stai molto tempo a sedere (scuola, computer), la parte anteriore delle anche può irrigidirsi. Se fai un solo allungamento, fai questo.", how: "Appoggia il ginocchio sinistro a terra, piede destro davanti. Stringi i glutei e porta i fianchi in avanti finché senti l'allungamento davanti all'anca sinistra. Non inarcare la zona lombare." },
     c2: { name: "Flessori dell'anca, destra", why: "Lo stesso dall'altro lato.", how: "Appoggia il ginocchio destro a terra, piede sinistro davanti. Stringi i glutei e porta i fianchi in avanti." },
     c4: { name: "Cobra", why: "Allunga l'addome e la parte anteriore delle anche. Bilancia tutto l'arrotolarsi degli esercizi per l'addome.", how: "Sdraiati a pancia in giù, mani sotto le spalle, gomiti vicini al corpo. Lascia i fianchi a terra e spingi piano con le braccia verso l'alto finché senti un allungamento piacevole sull'addome. Spalle basse, lontane dalle orecchie; i gomiti non devono essere del tutto tesi. Se senti fastidio nella zona lombare, scendi un po'." },
     c3: { name: "Posizione del bambino", why: "Calma il respiro e rilassa la schiena. Solo per stare bene.", how: "Ginocchia divaricate, siediti con i fianchi sui talloni, allunga le braccia in avanti più che puoi, fronte a terra. Respira lentamente." },

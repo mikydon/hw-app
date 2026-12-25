@@ -1245,7 +1245,7 @@ const L = {
       muscles: "Klatka piersiowa, triceps, przednie barki",
       tempo: "3 s w dół, krótka pauza, w górę",
       how: "Dłonie trochę szerzej niż barki, ciało w linii prostej od głowy do pięt, brzuch i pośladki napięte. Opuszczaj się przez 3 sekundy, aż klatka prawie dotknie podłogi, zatrzymaj się na chwilę i wypchnij w górę. Łokcie trzymaj pod kątem ~45° do ciała, nie rozkładaj ich na boki.",
-      tip: "Gdy w pierwszej rundzie zrobisz 25+, oprzyj dłonie na dwóch grubych książkach. Klatka zejdzie głębiej, mięsień bardziej się rozciągnie i bardziej urośnie. Książki muszą być stabilne i równej wysokości, żeby się nie ślizgały. Jeśli bolą barki, schodź płycej.",
+      tip: "Gdy w pierwszej rundzie zrobisz 25+, oprzyj dłonie na dwóch grubych książkach. Klatka zejdzie głębiej, mięsień bardziej się rozciągnie, więc będzie trudniej. Książki muszą być stabilne i równej wysokości, żeby się nie ślizgały. Jeśli bolą barki, schodź płycej.",
       lvl: "Oprzyj dłonie na dwóch grubych książkach, żeby klatka schodziła głębiej. Na początku liczby spadną, to normalne. Książki muszą być stabilne, żeby się nie ślizgały.",
     },
     row1: {
@@ -1305,7 +1305,7 @@ const L = {
     },
     k3: {
       name: "Pompka diamentowa",
-      muscles: "Triceps, wewnętrzna część klatki",
+      muscles: "Triceps, klatka piersiowa",
       tempo: "3 s w dół, w górę",
       how: "Ułóż dłonie pod klatką tak, żeby kciuki i palce wskazujące się stykały i tworzyły diament. Opuszczaj się, łokcie idą do tyłu wzdłuż ciała. Klatka schodzi w stronę dłoni.",
       tip: "Jeśli bolą nadgarstki lub łokcie, rozsuń trochę dłonie. Wąskie pompki obciążą triceps prawie tak samo. Trudniejsza wersja to pompka diamentowa z nogami na krześle, możesz ją na nią zamienić.",
@@ -1386,7 +1386,7 @@ const L = {
     },
     k3e: {
       name: "Pompka diamentowa z nogami na krześle",
-      muscles: "Triceps, wewnętrzna część klatki, barki",
+      muscles: "Triceps, klatka piersiowa, barki",
       tempo: "3 s w dół, w górę",
       how: "Połóż stopy na krześle, a dłonie pod klatką tak, by kciuki i palce wskazujące się stykały i tworzyły diament. Ciało proste od głowy do pięt. Opuszczaj się, łokcie idą do tyłu wzdłuż ciała, klatka w stronę dłoni. Wypchnij się w górę.",
       tip: "Nie unoś ani nie opuszczaj bioder. Jeśli bolą nadgarstki lub łokcie, rozsuń trochę dłonie. Krzesło musi stać stabilnie, najlepiej oparte o ścianę.",
@@ -1409,7 +1409,7 @@ const L = {
       muscles: "Pośladki, tył ud",
       tempo: "w górę, 2 s spięcia, w dół",
       how: "Połóż się na plecach, kolana zgięte, stopy na podłodze. Jedną nogę wyprostuj w powietrzu, uda trzymaj razem. Wypchnij się przez piętę nogi na podłodze i unieś biodra, aż ciało utworzy prostą linię od kolana do barków. Na górze spinaj pośladki przez 2 sekundy i powoli opuść. Najpierw wszystkie powtórzenia jedną nogą, potem drugą.",
-      tip: "Trzymaj biodra równo, nie pozwól im opadać na stronę uniesionej nogi. Zapisz liczbę dla jednej nogi: 10 lewą + 10 prawą = zapisz 10. Gdy łapie skurcz w tylnej części uda, wróć do mostka na obu nogach.",
+      tip: "Trzymaj biodra równo, nie pozwól im opadać na stronę uniesionej nogi. Gdy łapie skurcz w tylnej części uda, wróć do mostka na obu nogach.",
     },
     wallsit: {
       name: "Krzesełko przy ścianie",
@@ -1432,7 +1432,7 @@ const L = {
     },
     legraise: {
       name: "Unoszenie nóg w leżeniu",
-      muscles: "Dolna część brzucha, zginacze bioder",
+      muscles: "Brzuch, zginacze bioder",
       tempo: "2 s w górę, 2 s w dół",
       how: "Połóż się na plecach, ręce wzdłuż ciała. Powoli unieś proste nogi do pionu i powoli opuść je prawie do podłogi, ale ich nie odkładaj. Dolna część pleców zostaje na podłodze.",
       tip: "Jeśli boli cię dolna część pleców, ugnij kolana.",
@@ -1447,7 +1447,7 @@ const L = {
   },
 
   cool: {
-    c1: { name: "Zginacz biodra, lewy", why: "Dużo siedzenia (szkoła, komputer) skraca przód bioder. Jeśli robisz tylko jedno rozciąganie, zrób to.", how: "Uklęknij na lewym kolanie, prawa stopa z przodu. Napnij pośladki i przesuń biodra do przodu, aż poczujesz rozciąganie z przodu lewego biodra. Nie wyginaj dolnej części pleców." },
+    c1: { name: "Zginacz biodra, lewy", why: "Jeśli dużo siedzisz (szkoła, komputer), przód bioder może zesztywnieć. Jeśli robisz tylko jedno rozciąganie, zrób to.", how: "Uklęknij na lewym kolanie, prawa stopa z przodu. Napnij pośladki i przesuń biodra do przodu, aż poczujesz rozciąganie z przodu lewego biodra. Nie wyginaj dolnej części pleców." },
     c2: { name: "Zginacz biodra, prawy", why: "To samo po drugiej stronie.", how: "Uklęknij na prawym kolanie, lewa stopa z przodu. Napnij pośladki i przesuń biodra do przodu." },
     c4: { name: "Kobra", why: "Rozciąga brzuch i przód bioder. To przeciwwaga dla zginania przy ćwiczeniach na brzuch.", how: "Połóż się na brzuchu, dłonie pod barkami, łokcie przy ciele. Biodra zostaw na podłodze i powoli wypchnij się rękami w górę, aż poczujesz przyjemne rozciąganie brzucha. Barki trzymaj nisko, z dala od uszu, łokcie nie muszą być całkiem wyprostowane. Jeśli kłuje cię w krzyżu, zejdź niżej." },
     c3: { name: "Pozycja dziecka", why: "Uspokaja oddech i rozluźnia plecy. Czysto dla przyjemności.", how: "Kolana szeroko, usiądź biodrami na piętach, wyciągnij ręce jak najdalej do przodu, czoło na podłodze. Oddychaj powoli." },

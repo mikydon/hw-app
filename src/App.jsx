@@ -1763,6 +1763,9 @@ function InfoSheet({ info, onClose }) {
     </Sheet>
   );
 }
+// 1.11.0 (Michael, Dec 25: "say that the exercises are only a demonstration, the descriptions too"): the quiet line under
+// every how-to, the warm-up and the stretches. Google Play asks fitness apps for such a reminder as well.
+const GuideNote = ({ style }) => <div data-guide-note style={{ fontSize: 13, lineHeight: 1.5, color: C.dim, marginTop: 14, overflowWrap: "anywhere", ...style }}>{T("guideNote")}</div>;
 function HowTo({ id, history, onClose, onSwap }) {
   const ex = EX[id];
   const best = bestFor(history, id);
@@ -1778,6 +1781,7 @@ function HowTo({ id, history, onClose, onSwap }) {
       <div style={{ marginTop: 14, paddingTop: 12, borderTop: `1px solid ${C.line}`, color: C.chalk, display: "flex", gap: 8, alignItems: "flex-start" }}><Ico n="bulb" size={19} color={C.signal} style={{ marginTop: 2 }} /><span>{ex.tip}</span></div>
       {onSwap && ex.swapTip && <button onClick={onSwap} style={{ ...ghostBtn, marginTop: 10, padding: "10px 14px", color: SYS.fg, borderColor: SYS.line }}>{T("swap")}</button>}
       <button data-search-howto onClick={() => { sfxTap(); searchHowTo(ex.name); }} className="b3d" style={{ ...bigBtn(C.panelHi, C.chalk), marginTop: 16, fontSize: 15, padding: 14 }}>{emo(T("searchWeb"))}</button>
+      <GuideNote />
       </div></div>
     </Sheet>
   );
@@ -2376,7 +2380,7 @@ const agoShort = ts => {
     return s < 3600 ? rtf.format(-Math.max(1, Math.round(s / 60)), "minute") : s < 86400 ? rtf.format(-Math.round(s / 3600), "hour") : rtf.format(-Math.round(s / 86400), "day");
   } catch (_) { return ""; }
 };
-const INBOX = { ids: [], unseen: 0, hot: false, open: false, onHome: false, subs: new Set() };
+const INBOX = { ids: [], unseen: 0, hot: false, open: false, on: false, subs: new Set() };
 // buttons in the inbox that go somewhere else or open another sheet close the inbox first (sharing, ✕, downloads don't)
 const INBOX_GO = "[data-inbox-msg], [data-setup-fix], [data-update-open], [data-chest-go], [data-tour-offer-go], [data-apk-install], [data-play-update], [data-dl-now]";
 const inboxSet = o => { Object.assign(INBOX, o); INBOX.subs.forEach(f => f()); };
@@ -2795,11 +2799,11 @@ function InboxPanel({ open, onClose, children }) {
   );
 }
 
-// 1.11.0: the inbox bell (only on Home, where the inbox lives): the number of things not opened yet, a ring when one of
+// 1.11.0: the inbox bell (on every screen, next to ☰): the number of things not opened yet, a ring when one of
 // them is an update; opens the inbox sheet.
 function InboxBell() {
   const ib = useInbox();
-  if (!ib.onHome) return null;
+  if (!ib.on) return null;
   const n = ib.unseen;
   const on = ib.open; // 1.11.0 (Michael: "I need feedback that I'm looking at the notifications now"): lit while open
   return (
@@ -2811,6 +2815,7 @@ function InboxBell() {
     </button>
   );
 }
+const TITLE_FIT = new Map(); // how much smaller each screen's title has to be to fit (TopBar)
 function TopBar({ screen, history, menuOpen, onMenu, onGo, dlPct, badge, head, side }) {
   const now = useClock();
   const online = useOnline();
@@ -2835,6 +2840,19 @@ function TopBar({ screen, history, menuOpen, onMenu, onGo, dlPct, badge, head, s
   // measured after the frame is drawn: reading the layout earlier (in a layout effect) forced a style pass in the middle
   // of the top bar's liquid move and showed the floating box for a moment (tgoo_test)
   useEffect(() => { const el = dateRef.current; if (el && dl < 2 && el.scrollWidth > el.clientWidth + 1) setFit({ k: fitK, dl: dl + 1 }); }, [fitK, dl, fit.k, fit.n]);
+  // 1.11.0 (the bell on every screen left less room): a long title ("Налаштування", "Einstellungen") gets smaller instead
+  // of being cut off; when even 16 px isn't enough (320 px phones), the level chip makes room (it is in the menu and the
+  // Profile too). The answer is remembered per screen and width, so it is right from the first frame the next time.
+  const titleRef = useRef(null);
+  const [winW, setWinW] = useState(() => innerWidth), [ttN, setTtN] = useState(0);
+  useEffect(() => { const f = () => { TITLE_FIT.clear(); setWinW(innerWidth); setTtN(n => n + 1); }; window.addEventListener("resize", f); tsSubs.add(f); try { document.fonts.addEventListener("loadingdone", f); } catch (_) {} return () => { window.removeEventListener("resize", f); tsSubs.delete(f); try { document.fonts.removeEventListener("loadingdone", f); } catch (_) {} }; }, []);
+  const ttK = `${LANG}|${screen}|${winW}|${online ? 1 : 0}|${String(st.n).length}|${String(lv.lvl).length}|${side ? 1 : 0}`, tt = TITLE_FIT.get(ttK) || { r: 1, lv: true, ok: false };
+  useEffect(() => {
+    const el = titleRef.current; if (!el || tt.ok || !el.clientWidth) return;
+    const need = el.scrollWidth / tt.r, r = Math.min(1, (el.clientWidth - 1) / need); // how much of its full size fits
+    TITLE_FIT.set(ttK, r * 24 < 16 && tt.lv ? { r: 1, lv: false, ok: false } : { r: el.scrollWidth <= el.clientWidth && tt.r === 1 ? 1 : Math.max(0.5, Math.floor(r * 48) / 48), lv: tt.lv, ok: true });
+    setTtN(n => n + 1);
+  }, [ttK, ttN]);
   const td = parseKey(today), dateText = dl === 0 ? capFirst(fmtDate(today)) : dl === 1 ? `${weekdaysShort()[(td.getDay() + 6) % 7]} ${fmtShortDM(td)}` : fmtShortDM(td);
   const liquid = LOOK === "liquid";
   const pill = liquid ? LIQUID_PILL() : { background: "transparent" };
@@ -2924,7 +2942,7 @@ function TopBar({ screen, history, menuOpen, onMenu, onGo, dlPct, badge, head, s
         <div data-topbar-box className="tbBox">
         {head ? head : <>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div key={screen} className="titleIn" style={{ fontFamily: DISPLAY, fontSize: `calc(${CJK.test(T(SCREEN_TITLE[screen])) ? 21 : 24}px / var(--ts, 1))`, fontWeight: 900, lineHeight: 1.05, color: C.chalk, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" , ...INK }}>{T(SCREEN_TITLE[screen])}</div>
+          <div key={screen} ref={titleRef} data-title-fit={tt.ok ? tt.r : 0} className="titleIn" style={{ fontFamily: DISPLAY, fontSize: `calc(${(CJK.test(T(SCREEN_TITLE[screen])) ? 21 : 24) * tt.r}px / var(--ts, 1))`, fontWeight: 900, lineHeight: 1.05, color: C.chalk, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" , ...INK }}>{T(SCREEN_TITLE[screen])}</div>
           <div style={{ display: "flex", gap: 5, fontSize: "calc(12px / var(--ts, 1))", color: bdayToday() ? C.signal : C.dim, fontWeight: bdayToday() ? 800 : 400, marginTop: 2, whiteSpace: "nowrap" }}>
             <span ref={dateRef} data-top-date={dl} style={{ overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{bdayToday() ? emo(T("bdayTop")) : dateText}</span>
             <span data-clock style={{ flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>· {fmtWith(now, HM)}</span>
@@ -2938,7 +2956,7 @@ function TopBar({ screen, history, menuOpen, onMenu, onGo, dlPct, badge, head, s
           </button>
         )}
         <button onClick={() => onGo && onGo("profile", { focus: "streak" })} data-chip="streak" style={{ ...btnBase, ...chip(st.n ? "#ffa94d" : C.dim), ...pill, fontSize: "calc(20px / var(--ts, 1))" }} aria-label={T("streakAria", { n: st.n })}><span className={st.n ? "wiggle" : ""}><IcoI n="flame" /></span><RollNum n={st.n} /></button>
-        <button onClick={() => onGo && onGo("profile", { focus: "level" })} data-chip="level" style={{ ...btnBase, ...chip(C.sky), ...pill, position: "relative", fontSize: "calc(20px / var(--ts, 1))" }} aria-label={T("levelAria", { n: lv.lvl })}><IcoI n="bolt" /><RollNum n={lv.lvl} />{EC.boostUntil(META.boosts) > Date.now() && <span data-chip-boost aria-hidden="true" style={{ position: "absolute", top: -6, right: -6, fontFamily: BODY, fontSize: 11, fontWeight: 900, lineHeight: 1, color: C.signalInk, background: C.signal, borderRadius: 99, padding: "2px 4px" }}>2×</span>}</button>
+        {tt.lv && <button onClick={() => onGo && onGo("profile", { focus: "level" })} data-chip="level" style={{ ...btnBase, ...chip(C.sky), ...pill, position: "relative", fontSize: "calc(20px / var(--ts, 1))" }} aria-label={T("levelAria", { n: lv.lvl })}><IcoI n="bolt" /><RollNum n={lv.lvl} />{EC.boostUntil(META.boosts) > Date.now() && <span data-chip-boost aria-hidden="true" style={{ position: "absolute", top: -6, right: -6, fontFamily: BODY, fontSize: 11, fontWeight: 900, lineHeight: 1, color: C.signalInk, background: C.signal, borderRadius: 99, padding: "2px 4px" }}>2×</span>}</button>}
         <InboxBell />
         {!side && <MenuButton open={menuOpen} onClick={onMenu} badge={badge} />}
         </>}
@@ -4665,7 +4683,109 @@ function RecapCard({ recap: r, history, onClose }) {
     </div>
   );
 }
-function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, setUi, active, onResume, profile, onGo, upd, apk, kcal, setKcal, dl, onDlClose, onSetup, settings, setSettings, tourOffer, soc = [], people = {}, onSoc }) {
+// 1.11.0: what waits behind the bell. Lives next to the top bar on EVERY screen (Michael, Dec 25: "there's a lot more in the
+// bell than what was on Home, so have it everywhere"): messages, friend requests, updates, things to finish, chests, recaps.
+function Inbox({ screen, history, ui, setUi, active, profile, kcal, onGo, upd, apk, dl, onDlClose, onSetup, tourOffer, chestN = 0, soc = [], people = {}, onSoc }) {
+  const today = dateKey(), last = history[history.length - 1];
+  const lastTs = last ? entryTs(last) : 0;
+  const showDone = !!last && last.date >= today && ui.doneHiddenTs !== lastTs;
+  const dv = ui.doneVar && ui.doneVar.ts === lastTs ? ui.doneVar : { t: 0, s: 0 };
+  // The most important first. A download in progress and a new APK always show (rare and important).
+  const recapWk = addDays(weekKey(today), -7);
+  const yr = yearOfRecap(today);
+  const yearR = useMemo(() => (yr && ui.yearHidden !== yr ? yearRecap(history, yr) : null), [history, yr, ui.yearHidden]);
+  const recap = useMemo(() => (PLN.weekdayOf(today) <= 3 && ui.recapHidden !== recapWk ? weekRecap(history, recapWk) : null), [history, today, ui.recapHidden]);
+  const notices = [
+    showDone && "done",
+    upd && "upd",
+    ui.autoFz && ui.autoFz.day === today && ui.autoFzHidden !== ui.autoFz.day && "autofz",
+    yearR && "year", // 1.10.0: the year in one card, Dec 15 to Jan 10
+    recap && "recap", // 1.10.0: last week, Monday to Wednesday
+    chestN > 0 && ui.chestHidden !== weekKey(today) && "chest", // 1.9.0
+    tourOffer && "tour",
+    profile && !(ui && ui.setupHidden) && (() => { const m = missingSetup(profile, kcal); return m.name || m.kcal.length || m.goal; })() && "setup",
+  ].filter(Boolean);
+  const inboxKeys = [soc.length && "soc", dl && "dl", apk && "apk", ...notices].filter(Boolean);
+  const inboxId = k => k + ":" + ({ dl: dl && dl.kind + (dl.v || ""), apk: apk && apk.info && apk.info.version, upd: APP_VERSION, done: lastTs, recap: recap && recap.wk, year: yearR && yearR.y, chest: weekKey(today), autofz: ui.autoFz && ui.autoFz.day }[k] ?? "");
+  const socId = n => n.kind === "msg" ? `msg:${n.cid}:${n.ts}` : `req:${n.uid}`; // every new message counts again
+  const inboxIds = inboxKeys.flatMap(k => (k === "soc" ? soc.map(socId) : [inboxId(k)])), inboxSeen = ui.inboxSeen || [];
+  const inboxUnseen = inboxIds.filter(i => !inboxSeen.includes(i)).length;
+  const inboxHot = inboxIds.some(i => /^(upd|apk|dl):/.test(i) && !inboxSeen.includes(i));
+  const ib = useInbox();
+  useEffect(() => { inboxSet({ ids: inboxIds, unseen: inboxUnseen, hot: inboxHot, on: true }); }, [inboxIds.join("|"), inboxUnseen, inboxHot]);
+  useEffect(() => () => inboxSet({ on: false, open: false, ids: [], unseen: 0, hot: false }), []);
+  // what was new when the panel opened keeps its dot while it stays open (opening marks everything seen)
+  const [inboxFresh, setInboxFresh] = useState([]);
+  useEffect(() => { if (!ib.open) return; setInboxFresh(inboxIds.filter(i => !inboxSeen.includes(i))); }, [ib.open]);
+  useEffect(() => { if (ib.open && inboxUnseen) setUi({ ...ui, inboxSeen: inboxIds }); }, [ib.open, inboxUnseen]);
+  useEffect(() => { inboxSet({ open: false }); }, [screen]); // another screen (from a shortcut or Back): the panel closes
+  const has = k => inboxKeys.includes(k);
+  const ntBox = (key, color, kids, onClose, extra = {}) => (
+    <div {...extra} className="cardIn" style={{ ...card, position: "relative", padding: "12px 40px 12px 14px", marginBottom: 12, display: "flex", alignItems: "center", gap: 11, borderColor: `${color}66`, ...(extra.style || {}) }}>
+      <CloseX onClick={onClose} />
+      {kids}
+    </div>
+  );
+  return (
+    <InboxPanel open={ib.open} onClose={() => inboxSet({ open: false })}>
+      <div data-inbox={inboxKeys.join(" ") || "none"} onClickCapture={e => { if (e.target.closest(INBOX_GO)) setTimeout(() => inboxSet({ open: false }), 0); }}>
+      {/* Michael, Dec 21, 23:04: every message / request is its own notification, not rows joined in one box */}
+      {has("soc") && <div data-inbox-soc>{soc.map(n => { const p = n.p || people[n.uid] || { nick: "…" }, fresh = inboxFresh.includes(socId(n)); return (
+        <button type="button" key={socId(n)} data-inbox-msg={n.kind} data-fresh={fresh ? 1 : 0} onClick={() => { sfxTap(); onSoc && onSoc(n); }} className="cardIn hitPad"
+          style={{ ...btnBase, ...card, "--hp": "7px", fontWeight: 400, width: "100%", display: "flex", alignItems: "center", gap: 11, padding: "12px 14px", marginBottom: 12, textAlign: "left", color: C.chalk }}>
+          <PersonAvatar p={p} size={38} />
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: "block", fontSize: 15, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n.kind === "req" ? T("ntReq", { nick: p.nick }) : p.nick}</span>
+            <span className={n.kind === "req" ? undefined : "sysEmo"} style={{ display: "block", fontSize: 13, color: C.dim, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginTop: 1 }}>{n.kind === "req" ? T("ntReqD") : n.text}</span>
+          </span>
+          <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6, flexShrink: 0 }}>
+            {n.ts > 0 && <span style={{ fontSize: 13, color: C.dim }}>{agoShort(n.ts)}</span>}
+            {fresh && <span data-fresh-dot aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 99, background: SYS.alert }} />}
+          </span>
+        </button>); })}</div>}
+      {!inboxKeys.length && <div data-inbox-none style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, padding: "6px 2px 10px" }}>{T("inboxNone")}</div>}
+      <UpdateBanner dl={dl} busy={!!active} onClose={onDlClose} />
+      {apk && <ApkUpdateCard info={apk.info} busy={!!active} onClose={apk.close} />}
+      {has("setup") && <SetupCard profile={profile} kcal={kcal} onFix={onSetup} onClose={() => setUi({ ...ui, setupHidden: true })} />}
+      {has("upd") && <UpdateCard onOpen={upd.open} onClose={upd.close} />}
+      {has("done") && ntBox("done", C.mint, <>
+        <div className="pop" style={{ width: 38, height: 38, borderRadius: 99, background: C.mint, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 900, flexShrink: 0 }}>✓</div>
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, lineHeight: 1, color: C.mint }}>{L.doneTitles[dv.t % L.doneTitles.length]}</div>
+          <div style={{ fontSize: 13, color: C.chalk, marginTop: 3, fontWeight: 600 }}>{last.day ? fmt(L.doneSubs[dv.s % L.doneSubs.length], { day: last.day }) : fmt(L.doneSubsPlan[dv.s % L.doneSubsPlan.length], { name: entryTitle(last) })}</div>
+          <div style={{ fontSize: 13, color: C.dim, marginTop: 3, lineHeight: 1.45, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{last.items.map(it => `${exName(it)} ${it.res.map(r => fmtRes(r, "")).join("/")}`).join(", ")}</div>
+        </div>
+      </>, () => setUi({ ...ui, doneHiddenTs: lastTs }), { "data-done-card": 1 })}
+      {has("autofz") && ntBox("autofz", C.sky, <>
+        <IcoBox n="snow" color={C.sky} />
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk }}>{TP("autoFzT", ui.autoFz.used)}</div>
+          <div data-autofz-left={ui.autoFz.left} style={{ fontSize: 13, color: ui.autoFz.left ? C.dim : C.signal, fontWeight: ui.autoFz.left ? 400 : 700, lineHeight: 1.45, marginTop: 2 }}>{ui.autoFz.left ? TP("autoFzLeft", ui.autoFz.left) : T("autoFzNone")}</div>
+        </div>
+      </>, () => setUi({ ...ui, autoFzHidden: ui.autoFz.day }), { "data-autofz": ui.autoFz.used })}
+      {has("year") && <YearCard y={yearR} history={history} onClose={() => setUi({ ...ui, yearHidden: yearR.y })} />}
+      {has("recap") && <RecapCard recap={recap} history={history} onClose={() => setUi({ ...ui, recapHidden: recap.wk })} />}
+      {has("chest") && ntBox("chest", C.signal, <>
+        <span className="chBob" style={{ flexShrink: 0 }}><ChestArt size={44} /></span>
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk }}>{T("shChestReady")}</div>
+          <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 2 }}>{T("shChestD")}</div>
+          <button type="button" data-chest-go onClick={() => { sfxTap(); onGo("shop"); }} style={{ ...btnBase, marginTop: 9, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 15 }}>{T("shChestGo")}</button>
+        </div>
+      </>, () => setUi({ ...ui, chestHidden: weekKey(today) }), { "data-chest-notice": 1 })}
+      {has("tour") && ntBox("tour", C.signal, <>
+        <IcoBox n="compass" />
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk }}>{T("tourOfferT")}</div>
+          <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 2 }}>{T("tourOfferD")}</div>
+          <button type="button" data-tour-offer-go onClick={() => { sfxTap(); tourOffer.start(); }} style={{ ...btnBase, marginTop: 9, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 15 }}>{T("tourStart")}</button>
+        </div>
+      </>, () => tourOffer.close(), { "data-tour-offer": 1 })}
+      </div>
+    </InboxPanel>
+  );
+}
+function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, setUi, active, onResume, profile, onGo, kcal, setKcal, settings, setSettings }) {
   const today = dateKey();
   // Make sure today's daily line and the "done" card texts are picked (and saved) before painting.
   useLayoutEffect(() => { const n = uiForToday(ui, history, today, profile); if (n !== ui) setUi(n); });
@@ -4688,9 +4808,6 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
   const [freePick, setFreePick] = useState(null), [picker, setPicker] = useState(false);
 
   const doneToday = !!last && gap <= 0;
-  const lastTs = last ? entryTs(last) : 0;
-  const showDone = doneToday && ui.doneHiddenTs !== lastTs;
-  const dv = ui.doneVar && ui.doneVar.ts === lastTs ? ui.doneVar : { t: 0, s: 0 };
   const nextIdeal = last ? addDays(last.date, 2) : today;
   let status = T("firstWorkout");
   if (last) {
@@ -4727,47 +4844,9 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
   // switching pages goes back to the top, so a shorter page never makes the screen jump
   // 1.9.0: no smooth scroll to the top on a page switch any more: usePager lands the new page at its top itself
 
-  // One notice at a time (Michael marked it in design A), the most important first. A download in progress and a new
-  // APK always show (rare and important).
-  const recapWk = addDays(weekKey(today), -7);
-  const yr = yearOfRecap(today);
-  const yearR = useMemo(() => (yr && ui.yearHidden !== yr ? yearRecap(history, yr) : null), [history, yr, ui.yearHidden]);
-  const recap = useMemo(() => (PLN.weekdayOf(today) <= 3 && ui.recapHidden !== recapWk ? weekRecap(history, recapWk) : null), [history, today, ui.recapHidden]);
-  const notices = [
-    profile && bdayToday() && ui.bdayHidden !== today && "bday",
-    showDone && "done",
-    upd && "upd",
-    ui.autoFz && ui.autoFz.day === today && ui.autoFzHidden !== ui.autoFz.day && "autofz",
-    yearR && "year", // 1.10.0: the year in one card, Dec 15 to Jan 10
-    recap && "recap", // 1.10.0: last week, Monday to Wednesday
-    onGo && profile && ui.chestHidden !== weekKey(today) && readyChests(history, profile).length > 0 && "chest", // 1.9.0
-    tourOffer && "tour",
-    history.length === 0 && !ui.welcomeHidden && "welcome", // a new user first sees what the app is, then what is missing
-    profile && !(ui && ui.setupHidden) && (() => { const m = missingSetup(profile, kcal); return m.name || m.kcal.length || m.goal; })() && "setup",
-  ].filter(Boolean);
-  // 1.11.0: only the welcome (first start, no workout yet) and the birthday stay on Home; everything else waits behind the bell
-  // the birthday stays on Home too (once a year, with its confetti when the app starts)
-  const inboxKeys = [soc.length && "soc", dl && "dl", apk && "apk", ...notices.filter(k => k !== "welcome" && k !== "bday")].filter(Boolean);
-  const inboxId = k => k + ":" + ({ dl: dl && dl.kind + (dl.v || ""), apk: apk && apk.info && apk.info.version, upd: APP_VERSION, done: lastTs, recap: recap && recap.wk, year: yearR && yearR.y, chest: weekKey(today), bday: today, autofz: ui.autoFz && ui.autoFz.day }[k] ?? "");
-  const socId = n => n.kind === "msg" ? `msg:${n.cid}:${n.ts}` : `req:${n.uid}`; // every new message counts again
-  const inboxIds = inboxKeys.flatMap(k => (k === "soc" ? soc.map(socId) : [inboxId(k)])), inboxSeen = ui.inboxSeen || [];
-  const inboxUnseen = inboxIds.filter(i => !inboxSeen.includes(i)).length;
-  const inboxHot = inboxIds.some(i => /^(upd|apk|dl):/.test(i) && !inboxSeen.includes(i));
-  const ib = useInbox();
-  useEffect(() => { inboxSet({ ids: inboxIds, unseen: inboxUnseen, hot: inboxHot, onHome: true }); }, [inboxIds.join("|"), inboxUnseen, inboxHot]);
-  useEffect(() => () => inboxSet({ onHome: false, open: false, ids: [], unseen: 0, hot: false }), []);
-  // what was new when the panel opened keeps its dot while it stays open (opening marks everything seen)
-  const [inboxFresh, setInboxFresh] = useState([]);
-  useEffect(() => { if (!ib.open) return; setInboxFresh(inboxIds.filter(i => !inboxSeen.includes(i))); }, [ib.open]);
-  useEffect(() => { if (ib.open && inboxUnseen) setUi({ ...ui, inboxSeen: inboxIds }); }, [ib.open, inboxUnseen]);
-  const has = k => inboxKeys.includes(k);
-  const notice = notices.includes("bday") ? "bday" : notices.includes("welcome") ? "welcome" : null;
-  const ntBox = (key, color, kids, onClose, extra = {}) => (
-    <div {...extra} className="cardIn" style={{ ...card, position: "relative", padding: "12px 40px 12px 14px", marginBottom: 12, display: "flex", alignItems: "center", gap: 11, borderColor: `${color}66`, ...(extra.style || {}) }}>
-      <CloseX onClick={onClose} />
-      {kids}
-    </div>
-  );
+  // 1.11.0: only the welcome (first start, no workout yet) and the birthday (once a year, with its confetti) stay on Home;
+  // everything else waits behind the bell (`Inbox`)
+  const notice = profile && bdayToday() && ui.bdayHidden !== today ? "bday" : history.length === 0 && !ui.welcomeHidden ? "welcome" : null;
 
   // A / B / C: on the day card and above the exercises (1.5.5), the same choice in both places
   const dayPicker = (style, tag) => (
@@ -4894,62 +4973,6 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
       {howEx && <HowTo id={howEx} history={history} onClose={() => setHowEx(null)} />}
 
       <div style={{ padding: "0 18px" }}>
-      {<InboxPanel open={ib.open} onClose={() => inboxSet({ open: false })}>
-        <div data-inbox={inboxKeys.join(" ") || "none"} onClickCapture={e => { if (e.target.closest(INBOX_GO)) setTimeout(() => inboxSet({ open: false }), 0); }}>
-        {/* Michael, Dec 21, 23:04: every message / request is its own notification, not rows joined in one box */}
-        {has("soc") && <div data-inbox-soc>{soc.map(n => { const p = n.p || people[n.uid] || { nick: "…" }, fresh = inboxFresh.includes(socId(n)); return (
-          <button type="button" key={socId(n)} data-inbox-msg={n.kind} data-fresh={fresh ? 1 : 0} onClick={() => { sfxTap(); onSoc && onSoc(n); }} className="cardIn hitPad"
-            style={{ ...btnBase, ...card, "--hp": "7px", fontWeight: 400, width: "100%", display: "flex", alignItems: "center", gap: 11, padding: "12px 14px", marginBottom: 12, textAlign: "left", color: C.chalk }}>
-            <PersonAvatar p={p} size={38} />
-            <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: "block", fontSize: 15, fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n.kind === "req" ? T("ntReq", { nick: p.nick }) : p.nick}</span>
-              <span className={n.kind === "req" ? undefined : "sysEmo"} style={{ display: "block", fontSize: 13, color: C.dim, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginTop: 1 }}>{n.kind === "req" ? T("ntReqD") : n.text}</span>
-            </span>
-            <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6, flexShrink: 0 }}>
-              {n.ts > 0 && <span style={{ fontSize: 13, color: C.dim }}>{agoShort(n.ts)}</span>}
-              {fresh && <span data-fresh-dot aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 99, background: SYS.alert }} />}
-            </span>
-          </button>); })}</div>}
-        {!inboxKeys.length && <div data-inbox-none style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, padding: "6px 2px 10px" }}>{T("inboxNone")}</div>}
-        <UpdateBanner dl={dl} busy={!!active} onClose={onDlClose} />
-        {apk && <ApkUpdateCard info={apk.info} busy={!!active} onClose={apk.close} />}
-        {has("setup") && <SetupCard profile={profile} kcal={kcal} onFix={onSetup} onClose={() => setUi({ ...ui, setupHidden: true })} />}
-        {has("upd") && <UpdateCard onOpen={upd.open} onClose={upd.close} />}
-        {has("done") && ntBox("done", C.mint, <>
-          <div className="pop" style={{ width: 38, height: 38, borderRadius: 99, background: C.mint, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 900, flexShrink: 0 }}>✓</div>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, lineHeight: 1, color: C.mint }}>{L.doneTitles[dv.t % L.doneTitles.length]}</div>
-            <div style={{ fontSize: 13, color: C.chalk, marginTop: 3, fontWeight: 600 }}>{last.day ? fmt(L.doneSubs[dv.s % L.doneSubs.length], { day: last.day }) : fmt(L.doneSubsPlan[dv.s % L.doneSubsPlan.length], { name: entryTitle(last) })}</div>
-            <div style={{ fontSize: 13, color: C.dim, marginTop: 3, lineHeight: 1.45, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{last.items.map(it => `${exName(it)} ${it.res.map(r => fmtRes(r, "")).join("/")}`).join(", ")}</div>
-          </div>
-        </>, () => setUi({ ...ui, doneHiddenTs: lastTs }), { "data-done-card": 1 })}
-        {has("autofz") && ntBox("autofz", C.sky, <>
-          <IcoBox n="snow" color={C.sky} />
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk }}>{TP("autoFzT", ui.autoFz.used)}</div>
-            <div data-autofz-left={ui.autoFz.left} style={{ fontSize: 13, color: ui.autoFz.left ? C.dim : C.signal, fontWeight: ui.autoFz.left ? 400 : 700, lineHeight: 1.45, marginTop: 2 }}>{ui.autoFz.left ? TP("autoFzLeft", ui.autoFz.left) : T("autoFzNone")}</div>
-          </div>
-        </>, () => setUi({ ...ui, autoFzHidden: ui.autoFz.day }), { "data-autofz": ui.autoFz.used })}
-        {has("year") && <YearCard y={yearR} history={history} onClose={() => setUi({ ...ui, yearHidden: yearR.y })} />}
-        {has("recap") && <RecapCard recap={recap} history={history} onClose={() => setUi({ ...ui, recapHidden: recap.wk })} />}
-        {has("chest") && ntBox("chest", C.signal, <>
-          <span className="chBob" style={{ flexShrink: 0 }}><ChestArt size={44} /></span>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk }}>{T("shChestReady")}</div>
-            <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 2 }}>{T("shChestD")}</div>
-            <button type="button" data-chest-go onClick={() => { sfxTap(); onGo("shop"); }} style={{ ...btnBase, marginTop: 9, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 15 }}>{T("shChestGo")}</button>
-          </div>
-        </>, () => setUi({ ...ui, chestHidden: weekKey(today) }), { "data-chest-notice": 1 })}
-        {has("tour") && ntBox("tour", C.signal, <>
-          <IcoBox n="compass" />
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk }}>{T("tourOfferT")}</div>
-            <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 2 }}>{T("tourOfferD")}</div>
-            <button type="button" data-tour-offer-go onClick={() => { sfxTap(); tourOffer.start(); }} style={{ ...btnBase, marginTop: 9, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 15 }}>{T("tourStart")}</button>
-          </div>
-        </>, () => tourOffer.close(), { "data-tour-offer": 1 })}
-        </div>
-      </InboxPanel>}
       <div data-notice={notice || "none"}>
       {notice === "bday" && <BirthdayCard profile={profile} ui={ui} setUi={setUi} />}
       {notice === "welcome" && (
@@ -10342,6 +10365,7 @@ function Warmup({ done, setDone, onNext }) {
       <button data-key-main data-warmup-go onClick={onNext} className="b3d" style={{ ...bigBtn(count === WARMUP.length ? C.signal : C.panelHi, count === WARMUP.length ? C.signalInk : C.chalk), marginTop: 18 }}>
         {count === WARMUP.length ? T("letsGo") : T("skipWarmup")}
       </button>
+      <GuideNote />
     </div>
   );
 }
@@ -11010,6 +11034,7 @@ function Cool({ onFinish }) {
       <button data-cool-finish onClick={() => onFinish(any)} className="b3d" style={{ ...bigBtn(any ? C.signal : C.panelHi, any ? C.signalInk : C.chalk), marginTop: 18 }}>
         {any ? T("saveWorkout") : T("skipSave")}
       </button>
+      <GuideNote />
     </div>
   );
 }
@@ -15882,10 +15907,12 @@ function AppMain() {
           {(!session || !sessionOpen) && (
             <>
               <TopBar side={sideOn} head={screen === "friends" ? topHead : null} badge={socialCount + claimN + chestN} dlPct={dl && dl.kind === "downloading" ? dl.pct || 0 : null} screen={screen} history={history} menuOpen={menuOpen} onGo={go} onMenu={() => { sfxTap(); setMenuOpen(o => !o); }} />
+              <Inbox screen={screen} history={history} ui={ui} setUi={setUi} active={session} profile={profile} kcal={kcal} onGo={go} chestN={chestN} soc={inboxSoc} people={socPeople} onSoc={n => { go("friends"); setChatWith(n.kind === "msg" ? n.uid : null); }}
+                tourOffer={tourOffer ? { start: () => startTour(1), close: () => setUi({ ...ui, tourOff: true }) } : null} onSetup={st => setOnboard(st)} dl={dlHidden ? null : dl} onDlClose={() => setDlHidden(true)}
+                upd={updCard ? { open: () => { setUpdCard(false); setNewsAt(APP_VERSION); setNewsOpen(true); }, close: () => setUpdCard(false) } : null} apk={apkUpd && !apkHidden ? { info: apkUpd, close: () => setApkHidden(true) } : null} />
               {/* 1.8.2: the screen's slide-in (translateY 14 px) must not leave 14 px of extra scroll at the end */}
               <div key={screen} style={{ overflowY: "clip" }}>
-                {screen === "train" && <TrainTab soc={inboxSoc} people={socPeople} onSoc={n => { go("friends"); setChatWith(n.kind === "msg" ? n.uid : null); }} tourOffer={tourOffer ? { start: () => startTour(1), close: () => setUi({ ...ui, tourOff: true }) } : null} settings={settings} setSettings={setSettings} onSetup={st => setOnboard(st)} dl={dlHidden ? null : dl} onDlClose={() => setDlHidden(true)} kcal={kcal} setKcal={setKcal} history={history} onStart={start} onStartPlan={startPlan} onStartFree={startFree} onFreeze={applyFreeze} ui={ui} setUi={setUi} active={session} onResume={resume} profile={profile} onGo={go} upd={updCard ? { open: () => { setUpdCard(false); setNewsAt(APP_VERSION); setNewsOpen(true); }, close: () => setUpdCard(false) } : null}
-                  apk={apkUpd && !apkHidden ? { info: apkUpd, close: () => setApkHidden(true) } : null} />}
+                {screen === "train" && <TrainTab settings={settings} setSettings={setSettings} kcal={kcal} setKcal={setKcal} history={history} onStart={start} onStartPlan={startPlan} onStartFree={startFree} onFreeze={applyFreeze} ui={ui} setUi={setUi} active={session} onResume={resume} profile={profile} onGo={go} />}
                 {screen === "history" && <HistoryTab history={history} profile={profile} editDate={histEdit} onEditOpened={() => setHistEdit(null)}
                   onDelete={idx => { const e = history[idx]; if (e) syncTomb("del", entryId(e)); editHistory(h => h.filter((_, i) => i !== idx)); }}
                   onSaveEntry={(idx, entry) => editHistory(h => (idx === null ? [...h, entry] : h.map((e, i) => (i === idx ? entry : e))))} />}

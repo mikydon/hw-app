@@ -1245,7 +1245,7 @@ const L = {
       muscles: "Mell, tricepsz, elülső váll",
       tempo: "3 mp le, rövid szünet, fel",
       how: "A kezed kicsit vállszélességnél szélesebben, a tested egyenes a fejedtől a sarkadig, a hasad és a farizmod feszes. 3 másodperc alatt engedd le magad, amíg a mellkasod majdnem eléri a padlót, tartsd meg egy pillanatra, és told vissza magad. A könyököd ~45°-ban legyen a testedhez képest, ne nyisd szét oldalra.",
-      tip: "Ha az első körben megvan a 25+, tedd a kezed két vastag könyvre. A mellkasod mélyebbre megy, az izom jobban nyúlik, és jobban is nő. A könyvek legyenek stabilak és egyforma magasak, hogy ne csússzanak. Ha fáj a vállad, menj kevésbé mélyre.",
+      tip: "Ha az első körben megvan a 25+, tedd a kezed két vastag könyvre. A mellkasod mélyebbre megy, az izom jobban nyúlik, ezért nehezebb. A könyvek legyenek stabilak és egyforma magasak, hogy ne csússzanak. Ha fáj a vállad, menj kevésbé mélyre.",
       lvl: "Tedd a kezed két vastag könyvre, hogy a mellkasod mélyebbre menjen. Eleinte kevesebb ismétlés lesz, ez teljesen oké. A könyvek legyenek stabilak, hogy ne csússzanak.",
     },
     row1: {
@@ -1305,7 +1305,7 @@ const L = {
     },
     k3: {
       name: "Gyémánt fekvőtámasz",
-      muscles: "Tricepsz, belső mell",
+      muscles: "Tricepsz, mell",
       tempo: "3 mp le, fel",
       how: "Tedd a kezed a mellkasod alá úgy, hogy a hüvelyk- és mutatóujjaid összeérjenek, és gyémántot formázzanak. Engedd le magad úgy, hogy a könyököd a tested mellett hátrafelé megy. A mellkasod a kezed felé megy.",
       tip: "Ha fáj a csuklód vagy a könyököd, tedd kicsit távolabb a kezed. A szűk fekvőtámasz majdnem ugyanúgy terheli a tricepszet. A nehezebb változat a Gyémánt fekvőtámasz emelt lábbal, lecserélheted arra.",
@@ -1386,7 +1386,7 @@ const L = {
     },
     k3e: {
       name: "Gyémánt fekvőtámasz emelt lábbal",
-      muscles: "Tricepsz, belső mell, váll",
+      muscles: "Tricepsz, mell, váll",
       tempo: "3 mp le, fel",
       how: "Tedd a lábad egy székre, a kezed a mellkasod alá úgy, hogy a hüvelyk- és mutatóujjaid összeérjenek és gyémántot formáljanak. A test egyenes a fejtől a sarkig. Engedd le magad, a könyök hátra megy a test mellett, a mellkas a kéz felé. Told vissza magad.",
       tip: "Ne emeld és ne engedd le a csípőd. Ha fáj a csuklód vagy a könyököd, tedd kicsit távolabb a kezed. A szék álljon stabilan, legjobb, ha a falnak támasztod.",
@@ -1409,7 +1409,7 @@ const L = {
       muscles: "Farizom, combhajlítók",
       tempo: "fel, 2 mp szorítás, le",
       how: "Feküdj hanyatt, térd hajlítva, talp a földön. Az egyik lábad nyújtsd ki a levegőbe, a combokat tartsd egymás mellett. Told a földön lévő láb sarkán keresztül, és emeld a csípőd, amíg a tested egyenes vonal nem lesz a térdtől a vállig. Fent 2 másodpercig szorítsd a farizmot, és lassan engedd le. Előbb az összes ismétlés az egyik lábbal, utána a másikkal.",
-      tip: "A csípőd maradjon vízszintes, ne essen le a felemelt láb oldalán. Egy láb számát írd be: 10 bal + 10 jobb = írj 10-et. Ha görcsöl a combhajlítód, térj vissza a kétlábas csípőemelésre.",
+      tip: "A csípőd maradjon vízszintes, ne essen le a felemelt láb oldalán. Ha görcsöl a combhajlítód, térj vissza a kétlábas csípőemelésre.",
     },
     wallsit: {
       name: "Falnál ülés",
@@ -1432,7 +1432,7 @@ const L = {
     },
     legraise: {
       name: "Lábemelés",
-      muscles: "Alsó has, csípőhajlítók",
+      muscles: "Has, csípőhajlítók",
       tempo: "2 mp fel, 2 mp le",
       how: "Feküdj a hátadra, a karod a tested mellett. Lassan emeld fel a nyújtott lábad függőlegesig, és lassan engedd le majdnem a padlóig, de ne tedd le. A derekad a padlón marad.",
       tip: "Ha fáj a derekad, hajlítsd be a térded.",
@@ -1447,7 +1447,7 @@ const L = {
   },
 
   cool: {
-    c1: { name: "Csípőhajlító, bal", why: "A sok ülés (iskola, gép) megrövidíti a csípőd elejét. Ha csak egy nyújtást csinálsz, ez legyen az.", how: "Térdelj a bal térdedre, a jobb lábad elöl. Feszítsd meg a farizmod, és told előre a csípőd, amíg nyúlást érzel a bal csípőd elején. Ne homoríts a derekadban." },
+    c1: { name: "Csípőhajlító, bal", why: "Ha sokat ülsz (iskola, gép), a csípőd eleje bemerevedhet. Ha csak egy nyújtást csinálsz, ez legyen az.", how: "Térdelj a bal térdedre, a jobb lábad elöl. Feszítsd meg a farizmod, és told előre a csípőd, amíg nyúlást érzel a bal csípőd elején. Ne homoríts a derekadban." },
     c2: { name: "Csípőhajlító, jobb", why: "Ugyanez a másik oldalon.", how: "Térdelj a jobb térdedre, a bal lábad elöl. Feszítsd meg a farizmod, és told előre a csípőd." },
     c4: { name: "Kobra", why: "Nyújtja a hasat és a csípő elejét. Ellensúlyozza a hasizomgyakorlatok sok előrehajlását.", how: "Feküdj hasra, tenyér a vállak alatt, könyök a test mellett. A csípőd maradjon a földön, és lassan told fel magad a karoddal, amíg kellemes nyújtást nem érzel a hasadon. A vállad tartsd lent, távol a fülektől, a könyöknek nem kell teljesen nyújtva lennie. Ha szúr a derekad, menj lejjebb." },
     c3: { name: "Gyermekpóz", why: "Megnyugtatja a légzésed és ellazítja a hátad. Csak a jó érzésért.", how: "Térdek szét, ülj hátra a sarkadra, nyújtsd a karod előre, amennyire csak tudod, a homlokod a padlón. Lélegezz lassan." },

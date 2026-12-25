@@ -1245,7 +1245,7 @@ const L = {
       muscles: "Dada, trisep, bahu depan",
       tempo: "3 dtk turun, jeda singkat, naik",
       how: "Tangan sedikit lebih lebar dari bahu, badan lurus dari kepala sampai tumit, perut dan bokong dikencangkan. Turunkan badan selama 3 detik sampai dada hampir menyentuh lantai, tahan sebentar lalu dorong naik. Siku membentuk ~45° dengan badan, jangan melebar ke samping.",
-      tip: "Begitu kamu mencapai 25+ di putaran pertama, letakkan tangan di atas dua buku tebal. Dada turun lebih dalam, otot lebih teregang dan lebih tumbuh. Bukunya harus kokoh dan sama tinggi supaya tidak tergelincir. Kalau bahu terasa sakit, turun lebih dangkal.",
+      tip: "Begitu kamu mencapai 25+ di putaran pertama, letakkan tangan di atas dua buku tebal. Dada turun lebih dalam, otot lebih teregang, jadi lebih berat. Bukunya harus kokoh dan sama tinggi supaya tidak tergelincir. Kalau bahu terasa sakit, turun lebih dangkal.",
       lvl: "Letakkan tangan di atas dua buku tebal supaya dada turun lebih dalam. Angkamu akan turun dulu, itu wajar. Bukunya harus kokoh supaya tidak tergelincir.",
     },
     row1: {
@@ -1305,7 +1305,7 @@ const L = {
     },
     k3: {
       name: "Diamond push-up",
-      muscles: "Trisep, dada bagian dalam",
+      muscles: "Trisep, dada",
       tempo: "3 dtk turun, naik",
       how: "Letakkan tangan di bawah dada sehingga ibu jari dan telunjuk saling bersentuhan membentuk berlian. Turunkan badan dengan siku bergerak ke belakang di sisi badan. Dada menuju tangan.",
       tip: "Kalau pergelangan tangan atau siku sakit, jarakkan tangan sedikit. Push-up dengan tangan rapat melatih trisep hampir sama banyaknya. Versi yang lebih berat adalah Diamond push-up kaki ditinggikan; kamu bisa menggantinya ke sana.",
@@ -1386,7 +1386,7 @@ const L = {
     },
     k3e: {
       name: "Diamond push-up kaki ditinggikan",
-      muscles: "Trisep, dada bagian dalam, bahu",
+      muscles: "Trisep, dada, bahu",
       tempo: "3 dtk turun, naik",
       how: "Letakkan kaki di kursi dan tangan di bawah dada sehingga ibu jari dan telunjuk bersentuhan membentuk berlian. Badan lurus dari kepala sampai tumit. Turunkan badan dengan siku bergerak ke belakang di sisi badan, dada menuju tangan. Dorong kembali ke atas.",
       tip: "Jangan biarkan pinggul naik atau turun. Kalau pergelangan tangan atau siku sakit, jarakkan tangan sedikit. Kursinya harus berdiri kokoh, idealnya menempel ke dinding.",
@@ -1409,7 +1409,7 @@ const L = {
       muscles: "Bokong, paha belakang",
       tempo: "naik, 2 dtk remas, turun",
       how: "Berbaring telentang, lutut ditekuk, telapak kaki di lantai. Luruskan satu kaki ke udara dan rapatkan kedua paha. Dorong lewat tumit kaki yang di lantai dan angkat pinggul sampai badan membentuk garis lurus dari lutut ke bahu. Kencangkan bokong 2 detik di atas lalu turun perlahan. Lakukan semua repetisi dengan satu kaki dulu, lalu kaki yang lain.",
-      tip: "Jaga pinggul tetap rata; jangan biarkan turun ke sisi kaki yang terangkat. Catat jumlah untuk satu kaki: 10 kiri + 10 kanan = catat 10. Kalau paha belakang kram, kembali ke bridge dua kaki.",
+      tip: "Jaga pinggul tetap rata; jangan biarkan turun ke sisi kaki yang terangkat. Kalau paha belakang kram, kembali ke bridge dua kaki.",
     },
     wallsit: {
       name: "Wall sit",
@@ -1432,7 +1432,7 @@ const L = {
     },
     legraise: {
       name: "Leg raise",
-      muscles: "Perut bawah, fleksor pinggul",
+      muscles: "Perut, fleksor pinggul",
       tempo: "2 dtk naik, 2 dtk turun",
       how: "Berbaring telentang, lengan di samping badan. Angkat perlahan kaki yang lurus sampai tegak, lalu turunkan perlahan hampir ke lantai, tapi jangan diletakkan. Punggung bawah tetap di lantai.",
       tip: "Kalau punggung bawah sakit, tekuk lututmu.",
@@ -1447,7 +1447,7 @@ const L = {
   },
 
   cool: {
-    c1: { name: "Fleksor pinggul, kiri", why: "Banyak duduk (sekolah, komputer) memendekkan bagian depan pinggul. Kalau hanya melakukan satu peregangan, lakukan yang ini.", how: "Berlutut dengan lutut kiri, kaki kanan di depan. Kencangkan bokong dan dorong pinggul ke depan sampai terasa regangan di depan pinggul kiri. Jangan melengkungkan punggung bawah." },
+    c1: { name: "Fleksor pinggul, kiri", why: "Kalau kamu banyak duduk (sekolah, komputer), bagian depan pinggul bisa menjadi kaku. Kalau hanya melakukan satu peregangan, lakukan yang ini.", how: "Berlutut dengan lutut kiri, kaki kanan di depan. Kencangkan bokong dan dorong pinggul ke depan sampai terasa regangan di depan pinggul kiri. Jangan melengkungkan punggung bawah." },
     c2: { name: "Fleksor pinggul, kanan", why: "Sama, di sisi yang lain.", how: "Berlutut dengan lutut kanan, kaki kiri di depan. Kencangkan bokong dan dorong pinggul ke depan." },
     c4: { name: "Kobra", why: "Meregangkan perut dan bagian depan pinggul. Menyeimbangkan semua gerakan membungkuk di latihan inti.", how: "Berbaring tengkurap, telapak tangan di bawah bahu, siku dekat badan. Pinggul tetap di lantai dan dorong perlahan dengan lengan sampai terasa regangan lembut di perut. Bahu tetap turun, jauh dari telinga; siku tidak harus lurus sepenuhnya. Kalau punggung bawah terasa terjepit, turun lebih rendah." },
     c3: { name: "Child's pose", why: "Menenangkan napas dan merilekskan punggung. Murni untuk rasa nyaman.", how: "Lutut terbuka, duduk dengan pinggul di atas tumit, julurkan lengan sejauh mungkin ke depan, dahi di lantai. Bernapas perlahan." },

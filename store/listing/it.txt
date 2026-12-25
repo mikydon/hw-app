@@ -36,4 +36,8 @@ Allenamento a casa in 19 min, schede tue, ranghi, strisce e amici.
 • 15 lingue, tema chiaro, scuro o automatico, 6 colori principali e un testo più grande.
 • Niente pubblicità e nessun tracciamento. Senza account, tutto resta sul tuo telefono.
 
+ℹ️ <b>Buono a sapersi</b>
+• Le figure 3D e le descrizioni mostrano solo come si fa un esercizio. Sono una guida e non sostituiscono un allenatore.
+• HW App non è un dispositivo medico e non diagnostica, tratta, cura o previene alcuna patologia. Per pareri medici, diagnosi o cure rivolgiti a un medico; se hai un infortunio o un problema di salute, fallo prima di iniziare.
+
 HW App è creata da un solo sviluppatore. Idee e segnalazioni di bug sono benvenute su GitHub: github.com/mikydon/hw-app

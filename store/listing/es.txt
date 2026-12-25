@@ -36,4 +36,8 @@ Ejercicio en casa en 19 min, tus planes, rangos, rachas y amigos.
 • 15 idiomas, tema claro, oscuro o automático, 6 colores principales y un tamaño de letra más grande.
 • Sin anuncios y sin rastreo. Sin cuenta, todo se queda en tu teléfono.
 
+ℹ️ <b>Conviene saber</b>
+• Las figuras 3D y las descripciones solo muestran cómo se hace un ejercicio. Son una guía y no sustituyen a un entrenador.
+• HW App no es un producto sanitario y no diagnostica, trata, cura ni previene ninguna enfermedad. Para consejo médico, diagnóstico o tratamiento, consulta a un profesional sanitario; si tienes una lesión o un problema de salud, hazlo antes de empezar.
+
 HW App lo hace un solo desarrollador. Las ideas y los errores son bienvenidos en GitHub: github.com/mikydon/hw-app

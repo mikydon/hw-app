@@ -1245,7 +1245,7 @@ const L = {
       muscles: "Peito, tríceps, ombros (parte da frente)",
       tempo: "3 s descendo, pausa curta, sobe",
       how: "Mãos um pouco mais abertas que os ombros, corpo reto da cabeça aos calcanhares, abdômen e glúteos contraídos. Desça em 3 segundos até o peito quase encostar no chão, segure um instante e empurre de volta para cima. Mantenha os cotovelos a ~45° do corpo, não abertos para os lados.",
-      tip: "Quando passar de 25 na primeira rodada, apoie as mãos em dois livros grossos. O peito desce mais, o músculo alonga mais e cresce mais. Os livros devem ser firmes e da mesma altura para não escorregar. Se os ombros doerem, desça menos.",
+      tip: "Quando passar de 25 na primeira rodada, apoie as mãos em dois livros grossos. O peito desce mais, o músculo alonga mais, então fica mais difícil. Os livros devem ser firmes e da mesma altura para não escorregar. Se os ombros doerem, desça menos.",
       lvl: "Apoie as mãos em dois livros grossos para o peito descer mais. No começo seus números vão cair, tudo bem. Os livros devem ser firmes para não escorregar.",
     },
     row1: {
@@ -1305,7 +1305,7 @@ const L = {
     },
     k3: {
       name: "Flexão diamante",
-      muscles: "Tríceps, parte interna do peito",
+      muscles: "Tríceps, peito",
       tempo: "3 s descendo, sobe",
       how: "Coloque as mãos embaixo do peito, com os polegares e os indicadores se tocando e formando um diamante. Desça com os cotovelos indo para trás rente ao corpo. O peito vai em direção às mãos.",
       tip: "Se os punhos ou cotovelos doerem, afaste um pouco as mãos. A flexão fechada trabalha o tríceps quase igual. A versão mais difícil é a Flexão diamante com pés na cadeira; você pode trocar por ela.",
@@ -1386,7 +1386,7 @@ const L = {
     },
     k3e: {
       name: "Flexão diamante com pés na cadeira",
-      muscles: "Tríceps, parte interna do peito, ombros",
+      muscles: "Tríceps, peito, ombros",
       tempo: "3 s descendo, sobe",
       how: "Coloque os pés numa cadeira e as mãos sob o peito, com polegares e indicadores se tocando em forma de diamante. Corpo reto da cabeça aos calcanhares. Desça com os cotovelos para trás junto ao corpo, peito em direção às mãos. Empurre de volta para cima.",
       tip: "Não deixe o quadril subir nem cair. Se os punhos ou cotovelos doerem, afaste um pouco as mãos. A cadeira deve ficar firme, de preferência encostada na parede.",
@@ -1409,7 +1409,7 @@ const L = {
       muscles: "Glúteos, posteriores da coxa",
       tempo: "sobe, 2 s contraindo, desce",
       how: "Deite de costas, joelhos dobrados, pés no chão. Estique uma perna no ar e mantenha as coxas juntas. Empurre pelo calcanhar da perna no chão e suba o quadril até o corpo formar uma linha reta do joelho aos ombros. Em cima, contraia os glúteos por 2 segundos e desça devagar. Primeiro todas as repetições com uma perna, depois com a outra.",
-      tip: "Mantenha o quadril nivelado, sem deixar cair para o lado da perna levantada. Anote o número de uma perna: 10 esquerda + 10 direita = anote 10. Se der cãibra no posterior da coxa, volte para a ponte com as duas pernas.",
+      tip: "Mantenha o quadril nivelado, sem deixar cair para o lado da perna levantada. Se der cãibra no posterior da coxa, volte para a ponte com as duas pernas.",
     },
     wallsit: {
       name: "Cadeirinha na parede",
@@ -1432,7 +1432,7 @@ const L = {
     },
     legraise: {
       name: "Elevação de pernas",
-      muscles: "Parte de baixo do abdômen, flexores do quadril",
+      muscles: "Abdômen, flexores do quadril",
       tempo: "2 s subindo, 2 s descendo",
       how: "Deite de barriga para cima, braços ao lado do corpo. Suba devagar as pernas esticadas até ficarem na vertical e desça devagar até quase o chão, mas sem encostar. A lombar fica no chão.",
       tip: "Se a lombar doer, dobre os joelhos.",
@@ -1447,7 +1447,7 @@ const L = {
   },
 
   cool: {
-    c1: { name: "Flexor do quadril, esquerdo", why: "Ficar muito tempo sentado (escola, computador) encurta a parte da frente do quadril. Se for fazer só um alongamento, faça este.", how: "Ajoelhe com o joelho esquerdo no chão e o pé direito à frente. Contraia os glúteos e leve o quadril para a frente até sentir alongar a parte da frente do quadril esquerdo. Não arqueie a lombar." },
+    c1: { name: "Flexor do quadril, esquerdo", why: "Se você passa muito tempo sentado (escola, computador), a parte da frente do quadril pode ficar rígida. Se for fazer só um alongamento, faça este.", how: "Ajoelhe com o joelho esquerdo no chão e o pé direito à frente. Contraia os glúteos e leve o quadril para a frente até sentir alongar a parte da frente do quadril esquerdo. Não arqueie a lombar." },
     c2: { name: "Flexor do quadril, direito", why: "O mesmo do outro lado.", how: "Ajoelhe com o joelho direito no chão e o pé esquerdo à frente. Contraia os glúteos e leve o quadril para a frente." },
     c4: { name: "Cobra", why: "Alonga o abdômen e a frente do quadril. Compensa todo o enrolar dos exercícios de abdômen.", how: "Deite de bruços, palmas sob os ombros, cotovelos junto ao corpo. Deixe o quadril no chão e empurre devagar com os braços até sentir um alongamento agradável no abdômen. Ombros baixos, longe das orelhas; os cotovelos não precisam ficar totalmente esticados. Se incomodar na lombar, desça um pouco." },
     c3: { name: "Postura da criança", why: "Acalma a respiração e relaxa as costas. Puro bem-estar.", how: "Joelhos afastados, sente o quadril para trás sobre os calcanhares, estique os braços o mais à frente que puder, testa no chão. Respire devagar." },

@@ -36,4 +36,8 @@ Latihan di rumah 19 menit, rencana sendiri, rank, runtutan, dan teman.
 • 15 bahasa, tema terang, gelap, atau otomatis, 6 warna utama, dan ukuran teks yang lebih besar.
 • Tanpa iklan dan tanpa pelacakan. Tanpa akun, semuanya tetap di ponselmu.
 
+ℹ️ <b>Perlu diketahui</b>
+• Figur 3D dan deskripsi hanya menunjukkan cara melakukan latihan. Itu panduan dan tidak menggantikan pelatih.
+• HW App bukan alat medis dan tidak mendiagnosis, mengobati, menyembuhkan, atau mencegah kondisi medis apa pun. Untuk nasihat, diagnosis, atau perawatan medis, tanyakan ke tenaga kesehatan; kalau punya cedera atau masalah kesehatan, lakukan sebelum mulai berlatih.
+
 HW App dibuat oleh satu pengembang. Ide dan laporan bug diterima di GitHub: github.com/mikydon/hw-app

@@ -36,4 +36,8 @@ Domáci tréning za 19 minút, vlastné plány, ranky, séria a priatelia.
 • 15 jazykov, svetlá, tmavá alebo automatická téma, 6 hlavných farieb a väčšie písmo.
 • Žiadne reklamy a žiadne sledovanie. Bez účtu všetko ostáva v tvojom telefóne.
 
+ℹ️ <b>Dobré vedieť</b>
+• 3D postavičky a popisy len ukazujú, ako sa cvik robí. Sú to ukážky a nenahrádzajú trénera.
+• HW App nie je zdravotnícka pomôcka a nediagnostikuje, nelieči ani nepredchádza žiadnemu ochoreniu. S lekárskou radou, diagnózou alebo liečbou sa obráť na lekára, a ak máš zranenie alebo zdravotný problém, tak ešte predtým, než začneš cvičiť.
+
 HW App robí jeden vývojár. Nápady a chyby môžeš poslať na GitHube: github.com/mikydon/hw-app

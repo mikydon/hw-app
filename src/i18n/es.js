@@ -1245,7 +1245,7 @@ const L = {
       muscles: "Pecho, tríceps, deltoides anterior",
       tempo: "3 s abajo, pausa corta, arriba",
       how: "Manos un poco más abiertas que los hombros, cuerpo recto de la cabeza a los talones, abdomen y glúteos apretados. Baja durante 3 segundos hasta que el pecho casi toque el suelo, aguanta un instante y vuelve a subir. Mantén los codos a ~45° del cuerpo, no abiertos hacia los lados.",
-      tip: "Cuando llegues a 25+ en la primera ronda, apoya las manos en dos libros gruesos. El pecho baja más, el músculo se estira más y crece más. Los libros deben ser firmes y de la misma altura para que no resbalen. Si te duelen los hombros, baja menos.",
+      tip: "Cuando llegues a 25+ en la primera ronda, apoya las manos en dos libros gruesos. El pecho baja más, el músculo se estira más, así que cuesta más. Los libros deben ser firmes y de la misma altura para que no resbalen. Si te duelen los hombros, baja menos.",
       lvl: "Apoya las manos en dos libros gruesos para que el pecho baje más. Al principio harás menos reps, es normal. Los libros deben ser firmes para que no resbalen.",
     },
     row1: {
@@ -1305,7 +1305,7 @@ const L = {
     },
     k3: {
       name: "Flexión diamante",
-      muscles: "Tríceps, parte interna del pecho",
+      muscles: "Tríceps, pecho",
       tempo: "3 s abajo, arriba",
       how: "Coloca las manos debajo del pecho, de modo que los pulgares y los índices se toquen y formen un diamante. Baja con los codos yendo hacia atrás pegados al cuerpo. El pecho va hacia las manos.",
       tip: "Si te duelen las muñecas o los codos, separa un poco las manos. La flexión cerrada trabaja el tríceps casi igual. La versión más difícil es la Flexión diamante con pies en la silla; puedes cambiarla por esa.",
@@ -1386,7 +1386,7 @@ const L = {
     },
     k3e: {
       name: "Flexión diamante con pies en la silla",
-      muscles: "Tríceps, pecho interior, hombros",
+      muscles: "Tríceps, pecho, hombros",
       tempo: "3 s abajo, arriba",
       how: "Pon los pies en una silla y las manos bajo el pecho de modo que pulgares e índices se toquen y formen un diamante. Cuerpo recto de la cabeza a los talones. Baja con los codos hacia atrás pegados al cuerpo y el pecho hacia las manos. Vuelve a subir.",
       tip: "Que la cadera no suba ni se hunda. Si te duelen las muñecas o los codos, separa un poco las manos. La silla debe estar firme, mejor apoyada contra la pared.",
@@ -1409,7 +1409,7 @@ const L = {
       muscles: "Glúteos, isquiotibiales",
       tempo: "arriba, 2 s apretando, abajo",
       how: "Túmbate boca arriba, rodillas dobladas, pies en el suelo. Estira una pierna en el aire y mantén los muslos juntos. Empuja con el talón de la pierna apoyada y sube la cadera hasta que el cuerpo forme una línea recta de la rodilla a los hombros. Arriba aprieta los glúteos 2 segundos y baja despacio. Primero todas las reps con una pierna y luego con la otra.",
-      tip: "Mantén la cadera nivelada, que no caiga hacia el lado de la pierna levantada. Apunta el número de una pierna: 10 izquierda + 10 derecha = apunta 10. Si te da un calambre en el isquio, vuelve al puente con las dos piernas.",
+      tip: "Mantén la cadera nivelada, que no caiga hacia el lado de la pierna levantada. Si te da un calambre en el isquio, vuelve al puente con las dos piernas.",
     },
     wallsit: {
       name: "Sentadilla en pared",
@@ -1432,7 +1432,7 @@ const L = {
     },
     legraise: {
       name: "Elevación de piernas",
-      muscles: "Abdomen inferior, flexores de cadera",
+      muscles: "Abdomen, flexores de cadera",
       tempo: "2 s arriba, 2 s abajo",
       how: "Túmbate boca arriba, brazos a los lados. Sube despacio las piernas estiradas hasta que queden verticales y bájalas despacio casi hasta el suelo, pero sin apoyarlas. La zona lumbar se queda en el suelo.",
       tip: "Si te duele la zona lumbar, dobla las rodillas.",
@@ -1447,7 +1447,7 @@ const L = {
   },
 
   cool: {
-    c1: { name: "Flexor de cadera, izquierda", why: "Pasar muchas horas en la silla (clases, PC) acorta la parte delantera de la cadera. Si solo haces un estiramiento, que sea este.", how: "Apoya la rodilla izquierda en el suelo, con el pie derecho delante. Aprieta los glúteos y lleva la cadera hacia delante hasta notar el estiramiento en la parte delantera de la cadera izquierda. No arquees la zona lumbar." },
+    c1: { name: "Flexor de cadera, izquierda", why: "Si pasas muchas horas en la silla (clases, PC), la parte delantera de la cadera puede ponerse rígida. Si solo haces un estiramiento, que sea este.", how: "Apoya la rodilla izquierda en el suelo, con el pie derecho delante. Aprieta los glúteos y lleva la cadera hacia delante hasta notar el estiramiento en la parte delantera de la cadera izquierda. No arquees la zona lumbar." },
     c2: { name: "Flexor de cadera, derecha", why: "Lo mismo del otro lado.", how: "Apoya la rodilla derecha en el suelo, con el pie izquierdo delante. Aprieta los glúteos y lleva la cadera hacia delante." },
     c4: { name: "Cobra", why: "Estira el abdomen y la parte delantera de la cadera. Compensa todo el encogerse de los ejercicios de abdomen.", how: "Túmbate boca abajo, palmas bajo los hombros, codos pegados al cuerpo. Deja la cadera en el suelo y empuja despacio con los brazos hacia arriba hasta notar un estiramiento agradable en el abdomen. Hombros abajo, lejos de las orejas; los codos no tienen que estar del todo estirados. Si te pincha la zona lumbar, baja un poco." },
     c3: { name: "Postura del niño", why: "Calma la respiración y relaja la espalda. Solo para sentirte bien.", how: "Rodillas separadas, siéntate con la cadera sobre los talones, estira los brazos hacia delante todo lo que puedas, frente en el suelo. Respira despacio." },
