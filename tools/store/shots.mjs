@@ -31,10 +31,14 @@ const plans = { v: 2, list: [
   P("pA", 1, "", NOW - 9e8, [{ id: "k1", sets: 3 }, { id: "row1", sets: 3 }, { id: "n1", sets: 3 }, { id: "b5", sets: 2 }]),
   P("pB", 2, "", NOW - 5e8, [{ id: "fw_goblet_squat", sets: 4 }, { id: "fw_one_arm_dumbbell_row", sets: 4 }, { id: "hollow", sets: 2 }]),
 ], groups: [], seq: 2, del: {}, week: { 1: "pA", 2: "pB", 3: "pA", 5: "pA", 6: "pB" }, wmts: 1, sort: "date", dir: "asc" };
-const kcLog = {};
-for (let i = 0; i < 20; i++) { const d = new Date(2026, 10, 7 - i); kcLog[key(d)] = [{ ts: d.getTime() + 3600e3 * 12, kcal: 1900 + ((i * 137) % 600), note: "" }]; }
+// a real day of eating with names, so the foods you log often stand above the Add button (1.11.0); other languages: no names
+const FOOD = { en: ["Oatmeal with banana", "Chicken and rice", "Greek yogurt", "Pasta with tuna"], sk: ["Ovsená kaša s banánom", "Kura s ryžou", "Grécky jogurt", "Cestoviny s tuniakom"] };
+const kcLogOf = lang => { const f = FOOD[lang] || ["", "", "", ""], r = {};
+  for (let i = 0; i < 20; i++) { const at = (h, m) => new Date(2026, 10, 7 - i, h, m).getTime(), e = (ts, kcal, note) => ({ ts, kcal, note });
+    r[key(new Date(NOW - i * 864e5))] = [e(at(7, 40), 420, f[0]), e(at(12, 30), 690, f[1]), e(at(16, 10), 210, f[2]), ...(i ? [e(at(19, 15), 560 + ((i * 137) % 480), f[3])] : [])]; }
+  return r; };
 const seed = { history: hist, profile: { name: "Alex", birth: { y: 1998 }, tourDone: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], plans, look: { frame: "f_neon", title: "t_rookie" }, shop: { buys: [{ i: "f_neon", w: "look", p: 0, ts: 1 }, { i: "t_rookie", w: "look", p: 0, ts: 1 }] } },
-  kcal: { sex: "m", weight: 78, height: 182, activity: "light", goal: { type: "maintain" }, log: kcLog } };
+  kcal: { sex: "m", weight: 78, height: 182, activity: "light", goal: { type: "maintain" }, log: {} } };
 // Muscle Deck save: a blind with jokers and drill levels
 let gst = null, gmoves = [], gopts = null;
 for (let k = 0; k < 60 && !gst; k++) { gopts = { seed: "rd" + k, mode: "run", suit: { push: 4, pull: 3, legs: 4, core: 3 } }; let s = G.newGame(gopts), mv = [];
@@ -74,7 +78,9 @@ const SHOTS = [
   ["03_workout", async p => { await p.click("[data-fstart-go]"); await p.click("[data-warmup-go]"); await p.waitForSelector("[data-done-btn]"); await p.waitForTimeout(900); }],
   ["02_3d", async p => { await p.evaluate(() => window.__hwHowTo("k1")); await p.waitForTimeout(1500); }],
   // 1.10.0: the Library (other people's plans + HW App's own) and Together replace My plans and Stats
-  ["05_library", async p => { await menu(p, "plans"); await p.click('[data-plans-seg="store"]', { timeout: 1500 }).catch(() => {}); await p.waitForTimeout(1600); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400); }],
+  ["05_library", async p => { await menu(p, "plans"); await p.click('[data-plans-seg="store"]', { timeout: 1500 }).catch(() => {}); await p.waitForTimeout(3000);
+    // wide screens show the plan, the week and the Library on one page: scroll to the Library
+    await p.evaluate(() => { const q = document.querySelector("[data-store-tile], [data-store-list]"); scrollTo(0, 0); if (innerWidth >= 760 && q) scrollTo(0, Math.max(0, q.getBoundingClientRect().top - 190)); }); await p.waitForTimeout(500); }],
   ["04_profile", async p => { await menu(p, "profile"); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(700); }],
   ["06_together", async p => { await menu(p, "friends"); await p.click('[data-seg="together"]', { timeout: 1500 }).catch(() => {}); await p.waitForTimeout(1600); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400); }],
   ["07_calories", async p => { await menu(p, "calories"); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(900); }],
@@ -122,7 +128,8 @@ for (const lang of LANGS) {
       await h.close(); continue;
     }
     const extra = name === "08_deck" ? { extra: { "domaci-trening-v1-game": { mode: "run", opts: gopts, moves: gmoves, at: 1 } } } : {};
-    const kc = CLOUD[name] ? { ...seed.kcal, log: { ...seed.kcal.log, ...Object.fromEntries(Array.from({ length: 21 }, (_, i) => [dayKey(i), [{ ts: NOW - i * 864e5, kcal: 2100, note: "" }]])) } } : seed.kcal;
+    const kc0 = { ...seed.kcal, log: kcLogOf(lang) };
+    const kc = CLOUD[name] ? { ...kc0, log: { ...kc0.log, ...Object.fromEntries(Array.from({ length: 21 }, (_, i) => [dayKey(i), [{ ts: NOW - i * 864e5, kcal: 2100, note: "" }]])) } } : kc0;
     const h = await start({ lang, dpr: DPR, viewport: VIEW, gl: true, init: () => { window.__hwTestHooks = 1; }, clock: NOW, ...(CLOUD[name] ? { cloud: CLOUD[name] } : {}), seed: { ...seed, kcal: kc, ...extra } });
     const p = h.page; await p.waitForTimeout(1000);
     try { if (fn) await fn(p); await p.screenshot({ path: `${ROOT}${lang}/${name}.png` }); }

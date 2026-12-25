@@ -15,6 +15,15 @@ await Promise.all([["sk", 360, "black"], ["de", 320, "light"], ["uk", 340, "navy
   T.ok(box.lines <= (width < 360 ? 2 : 1) && box.w, `${lang} ${width}px: the workout header fits (${box.lines} line)`);
   await g.page.click("[data-ses-back]"); await g.page.waitForTimeout(400); T.eq(await g.page.evaluate(() => JSON.parse(localStorage["domaci-trening-v1"]).session.pos), 0, lang + ": the arrow goes one exercise back"); await g.close();
 }));
+// a workout from an own plan: name (a long one ends with …) on one line, "Set 1 of 4" and the time on the next, never "1 of" / "4" apart
+await Promise.all([["sk", 412, ""], ["uk", 360, ""], ["uk", 320, ""], ["de", 360, "Montag: schwere Beine, Rumpf und Schultern"]].map(async ([lang, width, name]) => {
+  const plan = { id: "pH", n: 2, name, grp: null, ts: 1, mts: 1, items: [{ id: "fw_goblet_squat", sets: 4 }], days: {}, ds: "{}" }, wd = new Date().getDay();
+  const g = await start({ lang, viewport: { width, height: 740 }, seed: { profile: { name: "Janko", plans: { v: 2, list: [plan], groups: [], seq: 2, del: {}, week: { [wd]: "pH" }, wmts: 1 } } } }), p = g.page;
+  await p.click("[data-fstart-go]"); await p.click("[data-warmup-go]"); await p.waitForSelector("[data-ses-set]");
+  const b = await p.evaluate(() => { const q = s => document.querySelector(s), l = e => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].filter(x => x.width > 1).map(x => Math.round((x.top + x.bottom) / 8))).size; }; return { h: q("[data-ses-head]").getBoundingClientRect().height, set: l(q("[data-ses-set] span")), time: !!q("[data-ses-set] [data-elapsed]"), cut: q("[data-ses-name]").scrollWidth > q("[data-ses-name]").clientWidth, w: document.documentElement.scrollWidth <= innerWidth }; });
+  T.ok(b.h < (width < 340 ? 62 : 46) && b.set === 1 && b.time && b.w && (!name || b.cut), `${lang} ${width}px: own plan, the header is tidy: name, set and time, nothing broken in two (${Math.round(b.h)} px)`);
+  await shot(p, "seshead_" + lang + width); T.eq(g.errors, [], lang + ": no page errors"); await g.close();
+}));
 // guided stretching: one tap, 4 × (5 s + 30 s); pause, skip, one of them alone
 { const now = new Date(2026, 11, 23, 17, 30).getTime(), full = { k1: [14, 13, 12], row1: [12, 12, 12], n1: [20, 20, 20], b5: [40, 40, 40] };
   const h = await start({ lang: "en", viewport: { width: 360, height: 740 }, clock: now, seed: { session: ses({ startTs: now - 6e5, phase: "cool", pos: 12, results: full }) } }), p = h.page;

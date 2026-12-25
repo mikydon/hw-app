@@ -6,6 +6,13 @@ const allPlans = async p => { if (await p.locator("[data-store-all]").count()) {
 const pub = [{ pid: "emaUUUUUU_p2", o: "emaUUUUUU", nick: "Ema", name: "Core quickie", items: [{ id: "b5", sets: 3 }], fam: ["core"], eq: "none", n: 1, sv: 3, st: 0, sn: 0, avg: 0, ts: 9 }];
 const cards = { emaUUUUUU: { vis: "all", lvl: 7, xp: 900, streak: 4, best: 9, n: 20, reps: 800, min: 300, since: "2026-09-01", ach: {}, av: {}, prs: 3, rk: {}, rr: {}, show: [], ts: Date.now() } };
 const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click(`[data-nav-box] [data-screen="${s}"]`); await p.waitForTimeout(800); };
+// 1.11.0: on tablets and PCs the Library stands next to the other parts without a tab; it must load by itself
+for (const [width, height] of [[960, 540], [1280, 720], [800, 1280]]) {
+  const h = await start({ viewport: { width, height }, cloud: { pub, cards }, seed: { profile: { name: "Michael" } } }), p = h.page;
+  if (await p.locator('[data-screen="plans"]').first().isVisible().catch(() => false)) await p.locator('[data-screen="plans"]').first().click(); if (!(await p.locator("[data-plans]").count())) await go(p, "plans");
+  const ok = await p.waitForSelector('[data-store-tile-plan="emaUUUUUU_p2"]', { timeout: 4000 }).then(() => true, () => false);
+  T.ok(ok, `${width}x${height}: the Library loads without a tap`); T.eq(h.errors, [], width + ": no page errors"); await h.close();
+}
 {
   const h = await start({ viewport: { width: 380, height: 820 }, cloud: { pub, cards }, seed: { profile: { name: "Michael" } } });
   const p = h.page;

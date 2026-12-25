@@ -57,6 +57,8 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 - Library without an account: 12 plans by HW App are there right away; look at them, try one or save it. Signing in adds the plans of other people.
 - History: a month without workouts has a button that takes you to your last workout.
 - Safer: if the app ever crashes, you see a screen with Start again and Save a backup instead of a black one. Saved data that can't be read is kept aside, never overwritten.
+- Tablets and PCs: the Library in Workout plans loads by itself when you are signed in (it stayed empty there, because it waited for a tab that a wide screen doesn't have).
+- Workout header with an own plan: the name on the first line, the set and the time under it, in every language ("Set 1 of" and "4" could end up on two lines).
 - Small fixes: the strip on top of Calories is called Last 7 days (that is what it shows), the flag in Settings has its real colours in the Light theme, small number tiles don't cut words any more, and the ⓘ stays next to the name.
 - Timers no longer jump sideways: every digit sits in a box of the same width (rest countdown, hold timers).
 - Save answers the tap: in the profile editor and the workout editor the button draws a check, then the sheet closes.

@@ -10756,12 +10756,12 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
 
 // Small workout clock in the header: time since the workout started (m:ss, h:mm:ss after an hour).
 const fmtDur = secs => { const h = Math.floor(secs / 3600), m = Math.floor(secs / 60) % 60, x = secs % 60; return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`; };
-function Elapsed({ since }) {
+function Elapsed({ since, line }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(iv); }, []);
   const secs = Math.max(0, Math.round((now - since) / 1000));
   if (secs >= 4 * 3600) return null;
-  return <span data-elapsed aria-label={T("elapsedAria")} style={{ display: "block", fontSize: 13, fontWeight: 600, color: C.dim, marginTop: 2, fontVariantNumeric: "tabular-nums" }}><IcoI n="timer" /> {fmtDur(secs)}</span>;
+  return <span data-elapsed aria-label={T("elapsedAria")} style={{ display: line ? "inline" : "block", whiteSpace: "nowrap", fontSize: 13, fontWeight: 600, color: C.dim, marginTop: line ? 0 : 2, fontVariantNumeric: "tabular-nums" }}><IcoI n="timer" /> {fmtDur(secs)}</span>;
 }
 
 // Tempo guide (Michael, Oct 9): one rep as phases [shape, seconds, word]. Shape: "down" = the circle shrinks,
@@ -12247,7 +12247,7 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
           </div>
         </>
       )}
-      </div><div {...pg.pageProps(2)}>{pg.show(2) && <PlanStore on={tab === "store"} signedIn={signedIn} P={P} history={history} openPid={storePid} friendIds={friendIds} onSignIn={onSignIn} />}</div></div></div>
+      </div><div {...pg.pageProps(2)}>{pg.show(2) && <PlanStore on={tab === "store" || pg.wide /* wide: no tabs, the Library is always in view (it never loaded there until 1.11.0) */} signedIn={signedIn} P={P} history={history} openPid={storePid} friendIds={friendIds} onSignIn={onSignIn} />}</div></div></div>
       {newGrp !== null && (
         <Sheet title={T("plNewGroup")} onClose={() => setNewGrp(null)} short>
           <input data-plan-grp-input autoFocus value={newGrp} maxLength={40} onChange={e => setNewGrp(e.target.value)} placeholder={T("plGroupName")} aria-label={T("plGroupName")}
@@ -14505,15 +14505,19 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
     };
     window.addEventListener("keydown", on); return () => window.removeEventListener("keydown", on);
   }, []);
+  const setHead = inFlow && (session.plan || cur.extra);
   const wide = useWide() && session.phase !== "summary", keysOn = useMQ("(hover: hover) and (pointer: fine) and (min-width: 760px)");
   return (
     <div ref={rootRef} data-session-wide={wide || undefined} style={{ padding: `calc(16px + var(--sat)) ${wide ? 28 : 18}px calc(40px + var(--sab))`, maxWidth: wide ? 1120 : 460, boxSizing: "border-box", margin: "0 auto" }}>
       {session.phase !== "summary" && (
         <>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-            <div data-ses-head style={{ fontSize: 15, color: C.dim, fontWeight: 600, minWidth: 0, lineHeight: 1.3 }}>
-              {inFlow ? (session.plan || cur.extra ? `${session.plan ? session.plan.name : T("dayN", { d: session.day })} · ${T("setN", { r: cur.r + 1, n: cur.n })}` : T("dayRound", { d: session.day, r: cur.r + 1, n: session.rounds })) : sessionTitle(session)}
-              {session.startTs && <Elapsed since={session.startTs} />}
+            <div data-ses-head style={{ fontSize: 15, color: C.dim, fontWeight: 600, minWidth: 0, flex: 1, lineHeight: 1.3 }}>
+              {/* always two lines: the plan's name (a long one ends with …), under it the set and the time (1.11.0: "Set 1 of" and "4" used to break apart) */}
+              {setHead
+                ? <><div data-ses-name style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{session.plan ? session.plan.name : T("dayN", { d: session.day })}</div>
+                  <div data-ses-set style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", columnGap: 8, fontSize: 13, marginTop: 2 }}><span style={{ whiteSpace: "nowrap" }}>{T("setN", { r: cur.r + 1, n: cur.n })}</span>{session.startTs && <Elapsed since={session.startTs} line />}</div></>
+                : <>{inFlow ? T("dayRound", { d: session.day, r: cur.r + 1, n: session.rounds }) : sessionTitle(session)}{session.startTs && <Elapsed since={session.startTs} />}</>}
             </div>
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
               {inFlow && <button data-ses-back onClick={goBack} aria-label={T("back")} title={T("back")} style={{ ...ghostBtn, padding: "8px 11px", fontSize: 13, display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 38, minHeight: 36 }}><Arrow dir="‹" size="1.4em" /></button>}

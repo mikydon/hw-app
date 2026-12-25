@@ -56,7 +56,7 @@ p{margin-top:18px;font:600 38px/1.2 Fig,'Noto Sans','Noto Sans CJK SC',sans-seri
 .scr img{display:block;width:100%}
 </style><div class="glow"></div><div class="cap"><h1>${CAPS[l][i][0]}</h1><p>${CAPS[l][i][1]}</p></div>
 <div class="scr"><img src="${img(S + "shots/" + l + "/" + SHOTS[i] + ".png")}"></div></html>`;
-// 1.11.0: the 3D person instead of pieces of screenshots (node tools/store/persons.mjs first: store/out/persons/)
+// 1.11.0: the 3D person instead of pieces of screenshots (T=9000 N=165 node tools/store/persons.mjs first: store/out/persons/; look at the frames, their numbers can shift)
 const per = (id, k, w, style) => `<img class="per" src="${img(`${S}persons/${id}_${String(k).padStart(2, "0")}.png`)}" style="width:${w}px;${style}">`;
 const featurePage = l => `<!doctype html><html lang="${l}"><meta charset="utf-8"><style>${fonts}
 *{box-sizing:border-box;margin:0}body{width:1024px;height:500px;overflow:hidden;position:relative;background:linear-gradient(135deg,#ffdc5c 0%,#ffd23f 45%,#ffb62e 100%);font-family:Fig,sans-serif}
@@ -68,7 +68,7 @@ p{margin-top:16px;font:700 23px/1.3 Fig,'Noto Sans',sans-serif;color:#3d3212}
 .stage{position:absolute;left:512px;top:-60px;width:640px;height:620px;border-radius:120px 0 0 120px;background:radial-gradient(420px 320px at 46% 58%,#2b3a63,#141b30 78%);box-shadow:0 0 60px #5a3d0055;transform:skewX(-6deg)}
 .per{position:absolute;display:block}
 </style><div class="stage"></div><div class="left"><div class="brand">${mark}<div class="name">HW APP</div></div><h1>${CAPS[l][8][0]}</h1><p>${CAPS[l][8][1]}</p></div>
-${per("n1", 0, 430, "left:488px;top:20px")}${per("row1", 60, 0, "display:none")}${per("k1", 4, 440, "left:560px;top:196px")}
+${per("n1", 25, 540, "left:478px;top:-62px")}${per("k1", 80, 470, "left:540px;top:176px")}
 </html>`;
 const b = await chromium.launch();
 for (const l of LANGS) {
