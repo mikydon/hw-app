@@ -22,7 +22,8 @@ def skin(rings, mus=None, wear=None, closed=True, ends=(True, True)):
         n = len(a)
         for i in range(n if closed else n - 1):
             k = (i + 1) % n; q = [a[i], a[k], b[k], b[i]]; p = [VT[x] for x in q]; m = mus(r, i) if mus else ""; w = wear(r, i) if wear else 0; PAIR.append(len(FC))
-            if np.linalg.norm(p[0] - p[2]) <= np.linalg.norm(p[1] - p[3]): face(q[0], q[1], q[2], m, w); face(q[0], q[2], q[3], m, w)
+            if isinstance(m, tuple): PAIR.pop(); face(q[0], q[1], q[3], m[0], w); face(q[1], q[2], q[3], m[1], w)  # two muscles meet on the diagonal
+            elif np.linalg.norm(p[0] - p[2]) <= np.linalg.norm(p[1] - p[3]): face(q[0], q[1], q[2], m, w); face(q[0], q[2], q[3], m, w)
             else: face(q[0], q[1], q[3], m, w); face(q[1], q[2], q[3], m, w)
     if closed:
         for r, on, k in ((rings[0], ends[0], 0), (rings[-1], ends[1], len(rings) - 2)):
@@ -54,6 +55,10 @@ face(LOW[1], LOW[0], CM, "", 1); face(LOW[7], LOW[6], CB, "glutes", 1)
 def tm(r, i):
     if r < 1: return ("", "", "abduct", "abduct", "glutes", "glutes", "glutes")[i]
     if r < 7: return ("abs", "abs", "obl", "obl", "lats" if r > 2 else "obl", "lats" if r > 3 else "lowback", "lowback")[i]
+    # in front of the shoulder there is no back muscle: the trapezius ends on the collar bone, the lat goes into the armpit from behind
+    # (their colour used to show between the arm and the chest and flickered when the arm moved; Michael, Dec 25)
+    if i == 3 and r in (10, 11): return ""
+    if i == 3 and r == 12: return ("", "upback")
     if r < 11: return ("chest", "chest", "chest", "lats", "lats", "upback" if r > 8 else "lats", "upback" if r > 7 else "lowback")[i]
     return ("", "", "", "upback", "upback", "upback", "upback")[i]
 skin(tr, tm, lambda r, i: 1 if r < 1 else 0, closed=False)
