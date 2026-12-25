@@ -93,5 +93,8 @@ rmSync("www", { recursive: true, force: true });
 mkdirSync("www/fonts", { recursive: true });
 writeFileSync("www/index.html", html);
 for (const f of readdirSync("fonts")) copyFileSync(path.join("fonts", f), path.join("www/fonts", f));
+// 1.11.0: the Shop's pictures (tools/looks), files next to index.html, loaded only when shown
+mkdirSync("www/looks", { recursive: true });
+for (const f of readdirSync("looks")) copyFileSync(path.join("looks", f), path.join("www/looks", f));
 
 console.log(`index.html written (${(html.length / 1024).toFixed(0)} KB), ${fontFiles.length} font files, www/ ready`);

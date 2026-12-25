@@ -52,7 +52,7 @@
 | 🍎 **Calories** | Daily target (Mifflin-St Jeor) with your workouts added, a food log with one-tap favourites, a weight chart with your trend and Health Connect (steps, weight, food). |
 | 👥 **Friends** | An optional account: friends, messages, a friends leaderboard and a profile they can open. **Together**: keep a workout or calorie streak with a friend, a weekly goal and a nudge; invite a friend and you both get 100 💎. |
 | 🃏 **Muscle Deck** | A card game powered by your training: higher ranks, stronger cards. 89 jokers, gear for your cards, bosses, vouchers, drills, a shop and a practice game. **Ranked**: the same deal and the same deck as a real player, a rating and a rank from Iron to Obsidian. |
-| 💎 **Shop** | Diamonds you earn by training: streak freezes, XP boosts, 147 profile looks (frames, banners, titles, name effects, animated effects) and 16 card styles. |
+| 💎 **Shop** | Diamonds you earn by training: streak freezes, XP boosts, 159 profile looks (frames, banners, titles, name effects, animated effects) and 16 card styles. |
 | 🎨 **Yours** | 8 dark themes (pure black by default), a light theme and an automatic one, 6 main colours, 15 languages and a guide that shows you around. |
 
 ## 📲 Get the app (Android 8.0+)

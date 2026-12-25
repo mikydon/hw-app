@@ -247,7 +247,7 @@ export default {
   ach: { duo: ["一起更强", "与好友 {x}"] },
   themes: { light: "浅色", auto: "自动" },
   looks: {
-    f_vine: "藤蔓", f_plate: "杠铃片", f_comet: "彗星", f_cosmos: "宇宙", b_gym: "健身房", b_snow: "雪峰", b_sakura: "落樱", b_warp: "光速", t_slow: "稳扎稳打", t_gravity: "重力对手", t_goat: "GOAT", n_candy: "糖果", n_aurora: "极光", fx_plates: "杠铃片雨", fx_notes: "音乐", fx_rays: "阳光", fx_feathers: "羽毛", fx_meteors: "流星雨", c_wood: "木纹", c_lava: "熔岩", f_target: "靶心", f_bubble: "泡泡", f_sun: "太阳", f_chain: "锁链", f_stars: "星环", f_thorn: "荆棘", f_dna: "DNA", f_halo: "光环", b_mesh: "彩色网格", b_dots: "圆点", b_desert: "沙漠", b_peaks: "群峰", b_moon: "月光", b_cherry: "樱花", b_storm: "风暴", b_prism: "棱镜", t_athlete: "运动达人", t_focus: "专注", t_daily: "每一天", t_rocket: "火箭", t_warrior: "战士", t_core: "钢铁核心", t_ninja: "忍者", t_spartan: "斯巴达", t_pushpro: "俯卧撑高手", t_phoenix: "凤凰", n_lime: "青柠", n_rose: "玫瑰", n_ocean: "海洋", n_retro: "复古", n_lava: "熔岩", n_toxic: "剧毒", n_holo: "全息", fx_bokeh: "光斑", fx_clouds: "云朵", fx_rings: "涟漪", fx_comet: "彗星", fx_shine: "金色光芒", c_paper: "牛皮纸", c_ocean: "海洋", c_sakura: "樱花", c_retro: "复古", c_emerald: "翡翠", c_galaxy: "银河",
+    f_barbell: "杠铃", f_amethyst: "紫水晶", f_magma: "岩浆", f_dragon: "龙", b_planet: "带环行星", b_cave: "水晶洞", b_isles: "浮空岛", fx_dumbbells: "哑铃雨", fx_cards: "扑克牌", fx_butterflies: "蝴蝶", fx_lanterns: "孔明灯", fx_gems: "宝石雨", f_vine: "藤蔓", f_plate: "杠铃片", f_comet: "彗星", f_cosmos: "宇宙", b_gym: "健身房", b_snow: "雪峰", b_sakura: "落樱", b_warp: "光速", t_slow: "稳扎稳打", t_gravity: "重力对手", t_goat: "GOAT", n_candy: "糖果", n_aurora: "极光", fx_plates: "杠铃片雨", fx_notes: "音乐", fx_rays: "阳光", fx_feathers: "羽毛", fx_meteors: "流星雨", c_wood: "木纹", c_lava: "熔岩", f_target: "靶心", f_bubble: "泡泡", f_sun: "太阳", f_chain: "锁链", f_stars: "星环", f_thorn: "荆棘", f_dna: "DNA", f_halo: "光环", b_mesh: "彩色网格", b_dots: "圆点", b_desert: "沙漠", b_peaks: "群峰", b_moon: "月光", b_cherry: "樱花", b_storm: "风暴", b_prism: "棱镜", t_athlete: "运动达人", t_focus: "专注", t_daily: "每一天", t_rocket: "火箭", t_warrior: "战士", t_core: "钢铁核心", t_ninja: "忍者", t_spartan: "斯巴达", t_pushpro: "俯卧撑高手", t_phoenix: "凤凰", n_lime: "青柠", n_rose: "玫瑰", n_ocean: "海洋", n_retro: "复古", n_lava: "熔岩", n_toxic: "剧毒", n_holo: "全息", fx_bokeh: "光斑", fx_clouds: "云朵", fx_rings: "涟漪", fx_comet: "彗星", fx_shine: "金色光芒", c_paper: "牛皮纸", c_ocean: "海洋", c_sakura: "樱花", c_retro: "复古", c_emerald: "翡翠", c_galaxy: "银河",
     c_night: "夜色", c_mint: "薄荷", c_carbon: "碳纤维", c_marble: "大理石", c_gold: "黄金", c_neon: "霓虹", c_holo: "全息", c_obsidian: "黑曜石",
     fx_rain: "雨", fx_bubbles: "汽水", fx_hearts: "爱心", fx_fireflies: "萤火虫", fx_stars: "流星",
     f_ring2: "双环", f_dash: "虚线环", f_gear: "齿轮", f_petal: "花朵", f_ice: "冰冠", f_orbit: "轨道", f_rainbow: "彩虹环",
@@ -330,12 +330,13 @@ export default {
     ["徽章和段位", "等级用小圆点表示，所有徽章排成一个很长的列表。", "卡片仍保留段位的颜色，离下一段位越近，填得越满。文字下方是等级条：每个等级一格，用它自己的颜色。还没开始的徽章是底部的小方块。"],
     ["首页：今天", "今天的训练、“今天练不了”和“只练5分钟”是三种样式的三个方框。即使有自己的计划，“只练5分钟”也总是开始A、B或C日。", "今天的训练更醒目，另外两个选项是并排的小按钮。有自己的计划时，5分钟就是前4个动作各做一组。"],
     ["Muscle Deck：牌上的器材", "整局 Run 中牌组一直不变，只有小丑牌和牌型会变强。", "器材包可以给你的牌装上杠铃片、弹力带、镁粉、腰带或计时器。另有9张新小丑牌和2个新首领盲注。Ranked 对所有人保持不变。"],
-    ["商店：64 种新外观", "99 种外观，每周出售 6 种。", "163 种外观，每周 9 种：边框、横幅、称号、名字特效、特效和卡牌样式，从杠铃片边框到光速横幅，再到银河卡牌。"],
+    ["商店：76 种新外观", "99 种外观，每周出售 6 种。", "175 种外观，每周 9 种：边框、横幅、称号、名字特效、特效和卡牌样式，从杠铃片边框到光速横幅，再到银河卡牌。"],
     ["动作：全部都会动，新增6个", "134个动作中只有27个有图。", "140个全都有，包括器械和绳索：怎么坐、握哪里、哪里在动，一看就懂。新增：卷腹、登山跑、俄罗斯转体、跪姿后踢腿、深蹲跳和波比跳。"],
     ["好友页面更清楚", "登录前，好友页面只有文字。", "一眼就能看懂它的用处。训练时的标题栏不再换行。"],
     ["引导式拉伸", "四个拉伸动作各有一个开始按钮，没有图。", "点一次就依次完成四个：就位、30秒、提示音、下一个。热身和拉伸都有了示范小人。"],
   ],
   news1_11_more: [
+    "商店：42 款较早的头像框、横幅和特效重新制作成 3D 图像：带真实链环的锁链、月桂花环、飘落的枫叶和羽毛，以及雪山、沙漠、夜晚城市等风景。",
     "转动人物:点一下动作的图片,3D 人物会全屏打开。一根手指转一整圈,两根手指缩放,还有重置视角和返回按钮。电脑上可以用鼠标和方向键。", "动作说明现在只讲怎么做动作(在哪里记录重量由引导来介绍),热身动作也有了说明。", "未读聊天像 Instagram 一样醒目：名字和最后一条消息加粗显示为白色，时间紧跟在消息后面，行末有一个红点；已读聊天则低调地显示为灰色。",
     "字号统一：应用原来用了约 30 种不同字号，现在只有几个清晰的层级（小注释、次要文字、正文、标题），重要的内容更突出。",
     "进度从不从零开始：设置进度条的第一段已填满（你已经有了这个应用），引导气泡里有一条细进度条，填到你当前这一步。Liquid 风格下，在手机支持时圆角会像 iPhone 一样平滑。",

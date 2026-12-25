@@ -247,7 +247,7 @@ export default {
   ach: { duo: ["함께라서 더 강하게", "친구와 {x}"] },
   themes: { light: "라이트", auto: "자동" },
   looks: {
-    f_vine: "덩굴", f_plate: "원판", f_comet: "혜성", f_cosmos: "코스모스", b_gym: "헬스장", b_snow: "눈 덮인 봉우리", b_sakura: "흩날리는 꽃잎", b_warp: "광속", t_slow: "천천히 꾸준히", t_gravity: "중력의 라이벌", t_goat: "GOAT", n_candy: "캔디", n_aurora: "오로라", fx_plates: "원판 비", fx_notes: "음악", fx_rays: "햇살", fx_feathers: "깃털", fx_meteors: "유성", c_wood: "나무", c_lava: "용암", f_target: "과녁", f_bubble: "거품", f_sun: "태양", f_chain: "사슬", f_stars: "별 고리", f_thorn: "가시", f_dna: "DNA", f_halo: "후광", b_mesh: "컬러 메시", b_dots: "도트", b_desert: "사막", b_peaks: "봉우리", b_moon: "달빛", b_cherry: "벚꽃", b_storm: "폭풍", b_prism: "프리즘", t_athlete: "운동선수", t_focus: "집중", t_daily: "매일", t_rocket: "로켓", t_warrior: "전사", t_core: "강철 코어", t_ninja: "닌자", t_spartan: "스파르타", t_pushpro: "푸시업 프로", t_phoenix: "불사조", n_lime: "라임", n_rose: "장미", n_ocean: "오션", n_retro: "레트로", n_lava: "용암", n_toxic: "독성", n_holo: "홀로", fx_bokeh: "보케", fx_clouds: "구름", fx_rings: "물결", fx_comet: "혜성", fx_shine: "황금빛", c_paper: "크라프트지", c_ocean: "오션", c_sakura: "사쿠라", c_retro: "레트로", c_emerald: "에메랄드", c_galaxy: "은하",
+    f_barbell: "바벨", f_amethyst: "자수정", f_magma: "마그마", f_dragon: "용", b_planet: "고리 행성", b_cave: "수정 동굴", b_isles: "떠다니는 섬", fx_dumbbells: "덤벨 비", fx_cards: "트럼프 카드", fx_butterflies: "나비", fx_lanterns: "풍등", fx_gems: "보석 비", f_vine: "덩굴", f_plate: "원판", f_comet: "혜성", f_cosmos: "코스모스", b_gym: "헬스장", b_snow: "눈 덮인 봉우리", b_sakura: "흩날리는 꽃잎", b_warp: "광속", t_slow: "천천히 꾸준히", t_gravity: "중력의 라이벌", t_goat: "GOAT", n_candy: "캔디", n_aurora: "오로라", fx_plates: "원판 비", fx_notes: "음악", fx_rays: "햇살", fx_feathers: "깃털", fx_meteors: "유성", c_wood: "나무", c_lava: "용암", f_target: "과녁", f_bubble: "거품", f_sun: "태양", f_chain: "사슬", f_stars: "별 고리", f_thorn: "가시", f_dna: "DNA", f_halo: "후광", b_mesh: "컬러 메시", b_dots: "도트", b_desert: "사막", b_peaks: "봉우리", b_moon: "달빛", b_cherry: "벚꽃", b_storm: "폭풍", b_prism: "프리즘", t_athlete: "운동선수", t_focus: "집중", t_daily: "매일", t_rocket: "로켓", t_warrior: "전사", t_core: "강철 코어", t_ninja: "닌자", t_spartan: "스파르타", t_pushpro: "푸시업 프로", t_phoenix: "불사조", n_lime: "라임", n_rose: "장미", n_ocean: "오션", n_retro: "레트로", n_lava: "용암", n_toxic: "독성", n_holo: "홀로", fx_bokeh: "보케", fx_clouds: "구름", fx_rings: "물결", fx_comet: "혜성", fx_shine: "황금빛", c_paper: "크라프트지", c_ocean: "오션", c_sakura: "사쿠라", c_retro: "레트로", c_emerald: "에메랄드", c_galaxy: "은하",
     c_night: "나이트", c_mint: "민트", c_carbon: "카본", c_marble: "대리석", c_gold: "골드", c_neon: "네온", c_holo: "홀로그램", c_obsidian: "옵시디언",
     fx_rain: "비", fx_bubbles: "탄산", fx_hearts: "하트", fx_fireflies: "반딧불이", fx_stars: "별똥별",
     f_ring2: "이중 링", f_dash: "점선 링", f_gear: "톱니바퀴", f_petal: "꽃", f_ice: "얼음 왕관", f_orbit: "궤도", f_rainbow: "무지개 링",
@@ -330,12 +330,13 @@ export default {
     ["배지와 랭크", "레벨은 작은 점으로 표시됐고, 모든 배지가 아주 긴 목록 하나였어요.", "카드는 랭크 색을 그대로 유지하며 다음 랭크에 가까워질수록 채워져요. 글자 아래에는 레벨 막대가 있고, 레벨마다 자기 색의 칸이 있어요. 아직 시작하지 않은 배지는 아래쪽 작은 타일이에요."],
     ["홈: 오늘", "오늘의 운동, '오늘은 못 해요', '딱 5분만'이 세 가지 스타일의 상자 세 개였어요. 내 플랜이 있어도 '딱 5분만'은 항상 A, B, C일을 시작했어요.", "오늘의 운동이 눈에 띄고, 나머지 두 선택지는 나란히 놓인 작은 버튼이에요. 내 플랜이 있으면 5분은 처음 4개 운동을 한 세트씩 하는 거예요."],
     ["Muscle Deck: 카드 기구", "Run 내내 덱은 그대로이고 조커와 족보만 좋아졌어요.", "기구 팩으로 카드에 원판, 밴드, 초크, 벨트, 타이머를 달 수 있어요. 새 조커 9개와 새 보스 블라인드 2개도 있어요. Ranked는 모두에게 똑같이 유지돼요."],
-    ["상점: 새로운 꾸미기 64개", "꾸미기 99개, 매주 6개 판매.", "꾸미기 163개, 매주 9개: 프레임, 배너, 칭호, 이름 효과, 효과, 카드 스타일. 원판 프레임부터 광속 배너, 은하 카드까지."],
+    ["상점: 새로운 꾸미기 76개", "꾸미기 99개, 매주 6개 판매.", "꾸미기 175개, 매주 9개: 프레임, 배너, 칭호, 이름 효과, 효과, 카드 스타일. 원판 프레임부터 광속 배너, 은하 카드까지."],
     ["운동: 전부 움직여요, 새 운동 6개", "134개 운동 중 27개만 그림이 있었어요.", "140개 전부, 머신과 케이블도요. 어떻게 앉고, 어디를 잡고, 무엇이 움직이는지 보여요. 새 운동: 크런치, 마운틴 클라이머, 러시안 트위스트, 덩키 킥, 점프 스쿼트, 버피."],
     ["더 보기 쉬운 친구", "로그인 전 친구 화면은 글뿐이었어요.", "무엇인지 한눈에 보여요. 운동 중 머리글도 더는 줄바꿈되지 않아요."],
     ["안내형 스트레칭", "스트레칭 네 가지마다 시작 버튼이 따로 있고 그림이 없었어요.", "한 번 누르면 네 가지가 이어져요: 자세 잡기, 30초, 소리, 다음. 준비운동과 스트레칭에도 그림이 생겼어요."],
   ],
   news1_11_more: [
+    "상점: 기존 프레임, 배너, 효과 42개를 3D 이미지로 새로 만들었습니다. 진짜 고리로 된 사슬, 월계관, 떨어지는 단풍잎과 깃털, 산, 사막, 밤의 도시 같은 풍경입니다.",
     "인물을 돌려 보세요: 운동 그림을 탭하면 3D 인물이 전체 화면으로 열립니다. 한 손가락으로 한 바퀴 돌리고 두 손가락으로 확대하며, 시점 초기화와 뒤로 버튼도 있어요. PC에서는 마우스와 화살표 키로도 됩니다.", "운동 설명은 이제 하는 방법만 알려 줍니다(무게를 어디에 적는지는 가이드가 보여 줘요). 워밍업 운동에도 설명이 생겼어요.", "읽지 않은 채팅이 인스타그램처럼 눈에 띄어요. 이름과 마지막 메시지는 굵은 흰색, 시간은 메시지 바로 뒤에, 줄 끝에는 빨간 점이 표시돼요. 읽은 채팅은 차분한 회색이에요.",
     "글자 크기 정리: 약 30가지였던 크기를 몇 가지 분명한 단계(작은 메모, 보조 글, 본문, 제목)로 줄여 중요한 것이 눈에 띄어요.",
     "진행률은 절대 0에서 시작하지 않아요: 설정 바의 첫 칸은 이미 차 있고(앱을 받았으니까요), 가이드 말풍선에는 지금 단계까지 채워진 얇은 바가 있어요. Liquid 스타일에서는 휴대폰이 지원하면 모서리가 iPhone처럼 부드러워요.",

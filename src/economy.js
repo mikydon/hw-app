@@ -66,6 +66,10 @@ export const LOOKS = {
   n_candy: { kind: "name", r: 1 }, n_aurora: { kind: "name", r: 3 },
   fx_plates: { kind: "fx", r: 1 }, fx_notes: { kind: "fx", r: 1 }, fx_rays: { kind: "fx", r: 2 }, fx_feathers: { kind: "fx", r: 2 }, fx_meteors: { kind: "fx", r: 3 },
   c_wood: { kind: "card", r: 0 }, c_lava: { kind: "card", r: 2 },
+  // 1.11.0 (Michael, Dec 25: "redo the shop's effects in Blender and add new things"): 12 new ones from Blender
+  f_barbell: { kind: "frame", r: 1 }, f_amethyst: { kind: "frame", r: 2 }, f_magma: { kind: "frame", r: 3 }, f_dragon: { kind: "frame", r: 3 },
+  b_planet: { kind: "bg", r: 2 }, b_cave: { kind: "bg", r: 2 }, b_isles: { kind: "bg", r: 3 },
+  fx_dumbbells: { kind: "fx", r: 1 }, fx_cards: { kind: "fx", r: 1 }, fx_butterflies: { kind: "fx", r: 2 }, fx_lanterns: { kind: "fx", r: 2 }, fx_gems: { kind: "fx", r: 3 },
 };
 export const LOOK_IDS = Object.keys(LOOKS);
 export const LOOK_KINDS = ["frame", "bg", "title", "name", "fx", "card"];
