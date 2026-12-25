@@ -1435,10 +1435,10 @@ const L = {
   },
 
   warm: {
-    w1: { name: "Kroužení pažemi", dose: "15× dopředu, 15× dozadu", why: "Uvolní ramena před kliky a přítahy." },
-    w2: { name: "Švihy nohou", dose: "10× každou nohou, drž se zdi", why: "Uvolní kyčle před dřepy." },
-    w3: { name: "World's greatest stretch", dose: "5× na každou stranu", why: "Kyčle, horní část zad a zadní stehna najednou." },
-    w4: { name: "Housenka (inchworm)", dose: "5×", why: "Zahřeje celé tělo a dostane tě do planku." },
+    w1: { name: "Kroužení pažemi", dose: "15× dopředu, 15× dozadu", why: "Uvolní ramena před kliky a přítahy.", how: "Postav se rovně, paže do stran. Nataženými pažemi kruž, nejdřív malé kruhy, pak větší." },
+    w2: { name: "Švihy nohou", dose: "10× každou nohou, drž se zdi", why: "Uvolní kyčle před dřepy.", how: "Jednou rukou se drž stěny a stůj na noze, která je u ní. Druhou nohou kývej dopředu a dozadu, trup zůstává v klidu." },
+    w3: { name: "World's greatest stretch", dose: "5× na každou stranu", why: "Kyčle, horní část zad a zadní stehna najednou.", how: "Z planku polož jedno chodidlo na zem vedle ruky, na její vnější stranu. Tu ruku zvedni a otevři ji ke stropu, oči jdou za ní. Ruku polož, nohu vrať a pak druhá strana." },
+    w4: { name: "Housenka (inchworm)", dose: "5×", why: "Zahřeje celé tělo a dostane tě do planku.", how: "Postav se rovně, předkloň se a polož dlaně na zem před chodidla, kolena můžou být mírně pokrčená. Rukama postupně kráčej dopředu, dokud není tělo rovné v planku. Pak rukama kráčej zpět k chodidlům a pomalu se narovnej." },
   },
 
   cool: {

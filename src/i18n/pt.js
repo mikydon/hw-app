@@ -1435,10 +1435,10 @@ const L = {
   },
 
   warm: {
-    w1: { name: "Círculos com os braços", dose: "15× para a frente, 15× para trás", why: "Solta os ombros antes das flexões e remadas." },
-    w2: { name: "Balanço de pernas", dose: "10× cada perna, apoiado na parede", why: "Solta o quadril antes dos agachamentos." },
-    w3: { name: "World's greatest stretch", dose: "5× cada lado", why: "Quadril, parte de cima das costas e posteriores de uma vez só." },
-    w4: { name: "Inchworm", dose: "5×", why: "Aquece o corpo inteiro e te leva até a prancha." },
+    w1: { name: "Círculos com os braços", dose: "15× para a frente, 15× para trás", why: "Solta os ombros antes das flexões e remadas.", how: "Fique em pé, braços para os lados. Faça círculos com os braços retos, primeiro pequenos, depois maiores." },
+    w2: { name: "Balanço de pernas", dose: "10× cada perna, apoiado na parede", why: "Solta o quadril antes dos agachamentos.", how: "Apoie uma mão na parede e fique sobre a perna que está ao lado dela. Balance a outra perna para frente e para trás, o tronco não se mexe." },
+    w3: { name: "World's greatest stretch", dose: "5× cada lado", why: "Quadril, parte de cima das costas e posteriores de uma vez só.", how: "Da prancha, coloque um pé inteiro no chão ao lado da mão, do lado de fora. Levante essa mão e abra o braço para o teto, os olhos acompanham. Desça a mão, volte o pé e troque de lado." },
+    w4: { name: "Inchworm", dose: "5×", why: "Aquece o corpo inteiro e te leva até a prancha.", how: "Fique em pé, incline-se e apoie as mãos no chão na frente dos pés, joelhos levemente dobrados. Caminhe com as mãos para frente, uma de cada vez, até o corpo ficar reto na prancha. Depois volte com as mãos até os pés e levante devagar." },
   },
 
   cool: {

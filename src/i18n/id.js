@@ -1435,10 +1435,10 @@ const L = {
   },
 
   warm: {
-    w1: { name: "Putaran lengan", dose: "15× ke depan, 15× ke belakang", why: "Melemaskan bahu sebelum push-up dan row." },
-    w2: { name: "Ayunan kaki", dose: "10× tiap kaki, berpegangan ke dinding", why: "Melemaskan pinggul sebelum squat." },
-    w3: { name: "World's greatest stretch", dose: "5× tiap sisi", why: "Pinggul, punggung atas, dan paha belakang sekaligus." },
-    w4: { name: "Inchworm", dose: "5×", why: "Menghangatkan seluruh tubuh dan membawamu ke posisi plank." },
+    w1: { name: "Putaran lengan", dose: "15× ke depan, 15× ke belakang", why: "Melemaskan bahu sebelum push-up dan row.", how: "Berdiri tegak, lengan ke samping. Buat lingkaran dengan lengan lurus, kecil dulu, lalu makin besar." },
+    w2: { name: "Ayunan kaki", dose: "10× tiap kaki, berpegangan ke dinding", why: "Melemaskan pinggul sebelum squat.", how: "Pegang dinding dengan satu tangan dan berdiri di kaki yang dekat dinding. Ayunkan kaki lainnya ke depan dan ke belakang, badan atas tetap diam." },
+    w3: { name: "World's greatest stretch", dose: "5× tiap sisi", why: "Pinggul, punggung atas, dan paha belakang sekaligus.", how: "Dari plank, letakkan satu kaki rata di lantai di samping tangan, di sisi luarnya. Angkat tangan itu dan buka lengan ke arah langit-langit, mata mengikutinya. Turunkan tangan, kembalikan kaki, lalu sisi lainnya." },
+    w4: { name: "Inchworm", dose: "5×", why: "Menghangatkan seluruh tubuh dan membawamu ke posisi plank.", how: "Berdiri tegak, bungkukkan badan dan letakkan tangan di lantai di depan kaki, lutut sedikit ditekuk. Langkahkan tangan ke depan bergantian sampai badan lurus dalam plank. Lalu langkahkan tangan kembali ke kaki dan berdiri perlahan." },
   },
 
   cool: {

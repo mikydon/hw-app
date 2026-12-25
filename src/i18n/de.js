@@ -1435,10 +1435,10 @@ const L = {
   },
 
   warm: {
-    w1: { name: "Armkreisen", dose: "15× vorwärts, 15× rückwärts", why: "Lockert deine Schultern vor Liegestützen und Rudern." },
-    w2: { name: "Beinpendeln", dose: "10× pro Bein, an der Wand festhalten", why: "Lockert deine Hüfte vor Kniebeugen." },
-    w3: { name: "World's Greatest Stretch", dose: "5× pro Seite", why: "Hüfte, oberer Rücken und Oberschenkelrückseite auf einmal." },
-    w4: { name: "Inchworm", dose: "5×", why: "Wärmt den ganzen Körper auf und bringt dich in den Liegestütz." },
+    w1: { name: "Armkreisen", dose: "15× vorwärts, 15× rückwärts", why: "Lockert deine Schultern vor Liegestützen und Rudern.", how: "Steh aufrecht, Arme zur Seite. Kreise mit gestreckten Armen, erst klein, dann größer." },
+    w2: { name: "Beinpendeln", dose: "10× pro Bein, an der Wand festhalten", why: "Lockert deine Hüfte vor Kniebeugen.", how: "Halte dich mit einer Hand an der Wand fest und steh auf dem Bein, das an der Wand ist. Schwing das andere Bein vor und zurück, der Oberkörper bleibt ruhig." },
+    w3: { name: "World's Greatest Stretch", dose: "5× pro Seite", why: "Hüfte, oberer Rücken und Oberschenkelrückseite auf einmal.", how: "Setz aus der Plank einen Fuß flach neben deine Hand, an ihre Außenseite. Heb diese Hand und öffne den Arm zur Decke, die Augen folgen ihr. Hand ab, Fuß zurück, dann die andere Seite." },
+    w4: { name: "Inchworm", dose: "5×", why: "Wärmt den ganzen Körper auf und bringt dich in den Liegestütz.", how: "Steh aufrecht, beug dich vor und setz die Hände vor den Füßen auf den Boden, Knie leicht gebeugt. Lauf mit den Händen abwechselnd nach vorn, bis dein Körper in der Plank gerade ist. Dann lauf mit den Händen zurück zu den Füßen und richte dich langsam auf." },
   },
 
   cool: {

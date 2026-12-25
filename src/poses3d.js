@@ -2,7 +2,7 @@
 // tempo and the 2D figures (phones without WebGL) stay in step. Metres; x = the person's front, y = up, z = the person's
 // right (towards the viewer). Limbs: index 0 = right (near), 1 = left. `to` = where the wrist/ankle is, `pole` = where the
 // elbow/knee points; or angles for a free limb (see fig3d.js solve). Look at tests/contact sheet after every change.
-import { solve, ball, onBody, mixPose3, mixArm, mixLeg, LEN, GRIP } from "./fig3d.js";
+import { solve, ball, onBody, mixPose3, mixArm, mixWay, mixLeg, LEN, GRIP } from "./fig3d.js";
 const { TH, SH } = LEN, L = TH + SH, FL = 0.035, A0 = 0.085; // wrist height of a flat hand, ankle height of a flat foot
 const cs = d => Math.cos((d * Math.PI) / 180), sn = d => Math.sin((d * Math.PI) / 180), asn = x => (Math.asin(x) * 180) / Math.PI;
 const mir = l => { const o = { ...l }; for (const k of ["to", "pole", "palm", "dir", "fw"]) if (o[k]) o[k] = [o[k][0], o[k][1], -o[k][2], ...o[k].slice(3)]; if (o.q) { const f = q => [-q[0], -q[1], q[2], q[3]]; o.q = { ...o.q, U: f(o.q.U), ...(o.q.H ? { H: f(o.q.H) } : { F: f(o.q.F) }) }; } return o; };
@@ -24,14 +24,20 @@ const hang = { up: 3, out: 13, el: 12 }, fwd = { w: 1, up: 88, out: 2, el: 4, pa
 const at = (p, f) => { let s = solve(P({ arm: hang, ...p })), arms; for (let n = 0; n < 3; n++) { arms = [1, -1].map(g => f(s, g)); if (n < 2) s = solve(P({ ...p, arms })); } return { ...p, arm: undefined, arms }; }; // arms placed from the trunk
 const vecOn = (s, v, b) => { const o = onBody(s, [0, 0, 0], b); return onBody(s, v, b).map((x, i) => x - o[i]); }; // a direction on the trunk
 const onHips = (p, up = 0) => at(p, (s, g) => ({ to: onBody(s, [-0.05 - up * 0.3, 1.052 + up, (0.156 + up * 0.1) * g], "pelvis"), palm: vecOn(s, [0.2, -0.15, -g], "pelvis"), dir: vecOn(s, [1, -0.42 + up * 9, 0.13 * g], "pelvis"), pole: [-0.55, 0.05, g], fg: [14, 34] }));
+const loose = { w: 1, up: 1, out: 9, el: 16 };
 const inTrunk = (s, v) => [0, 3, 6].map(c => s.Rc[c] * v[0] + s.Rc[c + 1] * v[1] + s.Rc[c + 2] * v[2]); // a direction of the room as the chest sees it
 const atHead = p => at(p, (s, g) => ({ to: onBody(s, [-0.055, 1.665, 0.135 * g], "head"), palm: vecOn(s, [0.6, 0, -0.9 * g], "head"), dir: vecOn(s, [-0.8, 0.3, -0.6 * g], "head"), pole: [0.1, 0.35, g, 1] }));
+// the finger tips touch the temples, the elbows point out to the sides
+const temples = p => at(p, (s, g) => ({ to: onBody(s, [-0.012, 1.625, 0.232 * g], "head"), palm: vecOn(s, [0.18, 0.10, -0.95 * g], "head"), dir: vecOn(s, [0.20, 0.72, -0.62 * g], "head"), pole: [0.25, -0.25, g, 1], fg: [30, 52] }));
 const chestPt = (p, pt, { pal, di, pole, ...o }) => at(p, (s, g) => ({ to: onBody(s, [pt[0], pt[1], pt[2] * g]), palm: vecOn(s, [pal[0], pal[1], pal[2] * g]), dir: vecOn(s, [di[0], di[1], di[2] * g]), pole: [pole[0], pole[1], pole[2] * g, 1], ...o }));
 // arms crossed on the chest: the right forearm lies on it, the left one on top of the right (places found by measuring, nothing goes into anything)
 const crossed = p => at(p, (s, g) => { const [pt, di] = g > 0 ? [[0.170, 1.35, -0.06], [-0.2, 0.3, -1]] : [[0.218, 1.39, -0.01], [-0.55, 0.4, 1]]; return { to: onBody(s, pt), palm: vecOn(s, [-1, 0, 0]), dir: vecOn(s, di), pole: [0.35, -0.6, g, 1] }; });
 // both hands hold the upper plate from below like a bowl: the palms under its edge, the fingers up around it
 const goblet = p => chestPt(p, [0.207, 1.272, 0.066], { pal: [-0.05, 0.50, -0.86], di: [0.12, 0.86, 0.48], pole: [0.0, -0.8, 0.95], fg: [40, 76], th: 0.1 });
-const clasp = p => chestPt(p, [0.215, 1.23, 0.06], { pal: [0, 0, -1], di: [0.5, 1, -0.15], pole: [-0.2, -1, 0.6] });
+// one fist in the other hand in front of the chest, the elbows hang down (what people do in squats and lunges without a weight)
+const clasp = (p, X = 0.30, Y = 1.25) => at(p, (s, g) => (g > 0
+  ? { to: onBody(s, [X - 0.0429, Y - 0.0101, 0.0752]), palm: vecOn(s, [0.37, -0.341, -0.864]), dir: vecOn(s, [0.299, 0.822, -0.485]), pole: [-0.25, -1, 0.55, 1], fg: [38, 113], tv: [0.584, 0.709, 0.395, 0.08] }
+  : { to: onBody(s, [X - 0.050, Y - 0.008, -0.046]), palm: vecOn(s, [-0.748, 0.363, 0.555]), dir: vecOn(s, [-0.304, 0.45, 0.84]), pole: [-0.25, -1, -0.55, 1], fist: 1, fg: [70, 150], th: 1 }));
 // ── body lines ──
 // a straight body on the toes at x = 0: sy = height of the shoulders, y = height the toes stand on
 const plank = (sy, o = {}) => { const { fp = 74, y = 0, x = 0, z = 0.07 } = o, a = ball(x, fp, z, y), th = asn((sy - a[1]) / (L + LEN.sh)); return { hip: [a[0] + L * cs(th) - 0.004, a[1] + L * sn(th)], tor: 90 - th, hd: -8, leg: toes(x, fp, z, y, { pole: [0.2, -1, 0.05] }), sx: a[0] + (L + LEN.sh) * cs(th), sy }; };
@@ -60,7 +66,7 @@ const couch = (x0, x1, y = 0.42) => [["box", [(x0 + x1) / 2, y / 2 - 0.05, 0], [
 const wall = (x, z = 0.55, h = 2) => [["box", [x, h / 2, 0], [0.05, h, z * 2], "wall"]];
 const wallZ = (z, w = 0.55, h = 1.9) => [["box", [0, h / 2, z], [w * 2, h, 0.05], "wall"]];
 const pbar = (y, x = 0.05, z = 0.62) => [["bar", [x, y, -z], [x, y, z], 0.014, "metal"], ...[z, -z].map(s => ["bar", [x, 0, s], [x, y + 0.03, s], 0.022, "wood2"])];
-const jamb = z => [["box", [0.2, 1.03, z - 0.045], [0.1, 2.06, 0.09], "wall"], ["box", [0.2, 1.03, z + 0.875], [0.1, 2.06, 0.09], "wall"], ["box", [0.2, 2.1, z + 0.415], [0.1, 0.09, 1.01], "wall"]]; // z = the inner side of the frame next to the hand
+const jamb = z => [["box", [0.2, 1.03, z - 0.045], [0.08, 2.06, 0.09], "wall"], ["box", [0.2, 1.03, z + 0.875], [0.08, 2.06, 0.09], "wall"], ["box", [0.2, 2.1, z + 0.415], [0.08, 0.09, 1.01], "wall"]]; // z = the inner side of the frame next to the hand
 const door = [["box", [0.60, 1.0, 0.0], [0.045, 2.0, 0.84], "wall"], ["ball", [0.545, 1.0, 0.07], 0.032, "metal"]];
 
 const C = { front: 35, side: 14, back: -32 };
@@ -100,21 +106,22 @@ add("bw_plank_shoulder_tap", both([tap(0), tap(1)]), { ...BOTH, yaw: 48 });
 const hs = { hip: [0.055, 1.09], tor: 180, hd: -8, arm: floor(0, 0.22, { dir: [-1, 0, 0.1], pole: [-0.2, 0, 1] }), leg: { up: -4, kn: 0, pf: 30, out: -3 } };
 add("bw_wall_handstand_hold", [lock(y => ({ ...hs, hip: [0.055, y] }), 0.95, 1.25)], { yaw: -40, things: wall(0.24, 0.5, 2.1) });
 const dip = (sx, sy, tor) => ({ hip: [sx - 0.482 * sn(tor), sy - 0.482 * cs(tor)], tor, hd: 4, arm: { to: [-0.115, 0.485, 0.2], palm: [0, -1, 0], dir: [1, 0, 0], pole: [-1, 0.15, 0.12], fg: [30, 75], th: 0 }, leg: flat(0.60, 0.1, { pole: [0.3, 1, 0.08], fy: 4 }) });
-add("bw_chair_dip", [dip(-0.045, 1.018, -17), dip(-0.03, 0.775, -15)], { yaw: 38, things: chair(-0.56, -0.05) });
-const te = (a, o) => { const q = ball(0, 40, 0.09), hip = [q[0] + L * cs(a), q[1] + L * sn(a)]; return { hip, tor: 90 - a, ...o, leg: toes(0, 40, 0.09), arm: { to: [1.25, 0.98, 0.15], palm: [0, -1, 0], dir: [1, 0, 0], pole: [1, -0.9, 0.12], fg: [5, 9], th: 0.1 } }; };
-add("bw_bodyweight_triceps_extension", [te(50, {}), te(35, { hd: 16 })], { yaw: 26, things: table(1.29, 1.85, 0.955, 0.4) });
+add("bw_chair_dip", [dip(0.0, 1.018, -14), dip(0.03, 0.775, -12)], { yaw: 38, things: chair(-0.56, -0.05) });
+// straight arms first; then only the elbows bend and the forehead goes down under the edge of the table, in front of it
+const te = (a, o) => { const q = ball(-0.15, 40, 0.09), hip = [q[0] + L * cs(a), q[1] + L * sn(a)]; return { hip, tor: 90 - a, ...o, leg: toes(-0.15, 40, 0.09), arm: { to: [1.25, 0.98, 0.15], palm: [0, -1, 0], dir: [1, 0, 0], pole: [1, -0.9, 0.12], fg: [3, 5], th: 0 } }; };
+add("bw_bodyweight_triceps_extension", [lock(v => te(v, {}), 42, 60, 0.985), te(31, { hd: 14 })], { yaw: 26, things: table(1.29, 1.85, 0.955, 0.4) });
 
 // ── pull ──
-// the palm lies on the inner side of the frame, the fingers hook around its far edge
-// the picture from behind the frame: the fingers around its far edge
-const dLens = { r: 0.2, at: [0.06, -0.01, 0.0], yaw: 125, pitch: 8, one: 1, things: 1, right: 1, size: 0.42 };
-const doorRow = (lean_, y, z, pole, o) => ({ hip: [sn(-lean_) * L, A0 + cs(lean_) * L], tor: -lean_, twist: 0, legs: [flat(0, 0.09), mir(flat(0, 0.09))], arms: [{ to: [0.177, y, z + 0.024], dir: [1, 0, 0], palm: [0, 0, -1], pole, fg: [84, 96], th: 0 }, { up: 4, out: 10, el: 14 }], ...o });
-add("row1", [lock(v => doorRow(v, 1.18, 0.236, [-1, -0.6, 0.2], { twist: -14 }), 12, 40, 0.985), doorRow(3, 1.18, 0.236, [-1, -0.35, 0.12], { twist: 8 })], { yaw: -38, things: jamb(0.236), lens: dLens, dx: 0.36 });
-add("row3", [lock(v => doorRow(v, 1.38, 0.33, [-0.5, 0, 1], { twist: -12 }), 12, 40, 0.985), doorRow(3, 1.38, 0.33, [-0.45, -0.05, 1], { twist: 10 })], { yaw: -38, things: jamb(0.33), lens: dLens, dx: 0.36 });
+// the hand holds the frame like a clamp: the palm on its inner side, the fingers bent around the far edge, the thumb around the near one
+const FRG = { fg: [32, 78], tv: [0.26, -0.13, 0.95, 0.02] }; // the thumb points up along the frame (photo: BodBot), the fingers hook behind its edge
+const dLens = (y, z) => ({ r: 0.125, at: [0.06, 0, -0.04], yaw: -50, pitch: 52, one: 1, things: 1, right: 1, size: 0.42, box: [["box", [0.2, y - 0.17, z - 0.045], [0.08, 0.46, 0.09], "wall"]] }); // seen from above, the frame cut off over the hand: fingers on one side, thumb on the other
+const doorRow = (lean_, y, z, pole, o) => ({ hip: [sn(-lean_) * L - 0.03, A0 + cs(lean_) * L], tor: -lean_, twist: 0, legs: [flat(-0.03, 0.07, { fy: 2 }), mir(flat(-0.03, 0.09))], arms: [{ to: [0.134, y, z + 0.02], dir: [1, 0, 0], palm: [0, 0, -1], pole, ...FRG }, { up: 4, out: 10, el: 14 }], ...o });
+add("row1", [lock(v => doorRow(v, 1.18, 0.236, [-1, -0.6, 0.2], { twist: -14 }), 12, 40, 0.985), doorRow(3, 1.18, 0.236, [-1, -0.35, 0.12], { twist: 8 })], { yaw: -38, things: jamb(0.236), lens: dLens(1.18, 0.236), dx: 0.36 });
+add("row3", [lock(v => doorRow(v, 1.38, 0.33, [-0.5, 0, 1], { twist: -12 }), 12, 40, 0.985), doorRow(3, 1.38, 0.33, [-0.45, -0.05, 1], { twist: 10 })], { yaw: -38, things: jamb(0.33), lens: dLens(1.38, 0.33), dx: 0.36 });
 // the open door stands edge-on between the feet, a towel goes through both handles, one end in each hand
 const DH = [0.40, 1.0, 0.075], doorE = [["box", [0.745, 1.0, 0], [0.84, 2.0, 0.045], "wall"], ...[1, -1].flatMap(g => [["bar", [0.40, 1.0, 0], [0.40, 1.0, 0.075 * g], 0.011, "metal"], ["bar", [0.39, 1.0, 0.075 * g], [0.51, 1.0, 0.075 * g], 0.011, "metal"]])];
 const tr = (a, pt, pole, tw) => ({ ...lean(-a, { x: 0.27, z: 0.16 }), hd: a * 0.5, arm: grab(pt, [1, tw, -0.15], [0, 0.1, -1], pole) }), trS = tr(27, [0.245, 1.035, 0.098], [-0.2, -1, 0.25], -0.35);
-add("row2", [trS, tr(5, [0.262, 1.05, 0.165], [-1, -0.25, 0.10], -0.12)], { yaw: -48, pitch: 12, things: doorE, tie: { k: "towel", to: DH, pair: 1 } });
+add("row2", [trS, tr(5, [0.262, 1.05, 0.165], [-1, -0.25, 0.10], -0.12)], { yaw: 12, pitch: 12, things: doorE, tie: { k: "towel", to: DH, pair: 1 } });
 const BAR = 2.3, pull = (y, x, z, palm, o = {}) => ({ hip: [x, y], tor: 2, hd: -6, arm: grab([0.05, BAR, z], [0, 1, 0], [palm, 0, 0], o.pole || (palm > 0 ? [0.25, -0.9, 0.85] : [1, -1, 0.12])), leg: { up: 6, kn: 42, pf: 40 }, ...o }), H0 = { up: 10, kn: 42, pf: 40 };
 // hanging: as low as straight arms let the body go
 const low_ = (o, z, palm) => { const X = 0.03, g = pull(1, X, z, palm).arm.to; return find(y => dist(g, solve(P(pull(2.14 - y, X, z, palm, o))).sh[0]) - ARM, 0.7, 1.1); }, hangY = (z, palm, o = {}) => 2.14 - low_(o, z, palm);
@@ -124,8 +131,8 @@ add("fw_dead_hang", [pull(hangY(0.24, 1), 0.03, 0.24, 1, { hd: 0, leg: H0 })], {
 const hk = { hd: 8, tor: -8, bend: 26, leg: { up: 100, kn: 105, pf: 30 } };
 add("fw_hanging_knee_raise", [pull(hangY(0.24, 1), 0.03, 0.24, 1, { hd: 0, leg: H0 }), pull(hangY(0.24, 1, hk), 0.03, 0.24, 1, hk)], { yaw: 34, pitch: 4, things: pbar(BAR) });
 // under the table: the head looks out, the hands lie over its edge, the chest comes up to it
-const inv = sy => { const a = [0.95, 0.095], th = asn((sy - a[1]) / (L + 0.482)); return { hip: [a[0] - L * cs(th), a[1] + L * sn(th)], tor: -90 + th, hd: 10, leg: { to: [a[0], a[1], 0.08], pole: [0, 1, 0], fp: -68 }, arm: { to: [-0.212, 0.718, 0.26], dir: [0, 0.97, -0.24], palm: [1, 0, 0], pole: [0.0, -1, 0.75], fg: [88, 92], th: 0.1 } }; };
-add("bw_inverted_row_table", [lock(inv, 0.35, 0.10, 0.985), inv(0.55)], { yaw: 32, pitch: 5, things: table(-0.185, 0.66, 0.79, 0.5) });
+const inv = sy => { const a = [0.95, 0.095], th = asn((sy - a[1]) / (L + 0.482)); return { hip: [a[0] - L * cs(th), a[1] + L * sn(th)], tor: -90 + th, hd: 10, leg: { to: [a[0], a[1], 0.08], pole: [0, 1, 0], fp: -68 }, arm: { to: [-0.212, 0.722, 0.26], dir: [0, 0.97, -0.24], palm: [1, 0, 0], pole: [0.0, -1, 0.75], fg: [84, 90], tv: [0.1, 0.95, 0.28, 0.12] } }; };
+add("bw_inverted_row_table", [lock(inv, 0.35, 0.10, 0.985), inv(0.55)], { yaw: 32, pitch: 5, things: table(-0.185, 0.66, 0.79, 0.64) });
 const prone = (o = {}) => ({ hip: [0, 0.125], tor: 85, hd: -4, leg: { w: 1, up: -90, kn: 0, pf: 72, out: 4 }, ...o });
 const lift = b => ({ tor: 86 - b * 0.55, bend: -b });
 // face down: the straight arm lies at angle a (0 = over the head, 90 = to the side), a hand's width over the floor
@@ -142,31 +149,38 @@ const tow = (y, el, up) => ({ hip: [0, 0.915], tor: 2, legs: [{ to: [0.34, y, 0.
 add("bw_towel_biceps_curl", [tow(0.40, 62, 8), tow(0.60, 112, 12)], { yaw: 36, tie: { k: "towel", foot: 0 } });
 
 // ── legs ──
-const sq = (y, x, tor, arm = fwd) => ({ hip: [x, y], tor, hd: -tor * 0.45, leg: flat(0, 0.145, { fy: 16, pole: [1, 0, 0.34] }), arm }), SQ = [sq(0.915, 0, 2), sq(0.44, -0.30, 38)];
-add("n1", SQ); add("bw_bodyweight_squat", SQ);
-add("n1q", [SQ[1], sq(0.60, -0.26, 31), SQ[1], SQ[0]]);
+const sq = (y, x, tor, arm = fwd) => ({ hip: [x, y], tor, hd: -tor * 0.45, leg: flat(0, 0.145, { fy: 16, pole: [1, 0, 0.34] }), arm });
+// the deep squat goes as low as the ankles let it (the thighs clearly below the knees), the usual one to level thighs; both with the hands joined in front of the chest or the arms going forward for balance
+const deep = sq(0.335, -0.215, 36), air = (y, x, tor) => clasp(sq(y, x, tor), 0.42, 1.55);
+add("n1", [sq(0.915, 0, 2, { w: 1, up: 2, out: 9, el: 14 }), deep]);
+add("bw_bodyweight_squat", [air(0.915, 0, 2), air(0.44, -0.30, 38)]);
+add("n1q", [air(0.44, -0.30, 38), air(0.60, -0.26, 31), air(0.44, -0.30, 38), air(0.915, 0, 2)]);
 add("fw_goblet_squat", [goblet(sq(0.915, 0, 2)), goblet(sq(0.44, -0.27, 27))], { hold: "goblet" });
 // the laces of the back foot lie on the seat, its knee goes down next to the chair
 const bss = (y, x, tor, o = {}) => ({ hip: [x, y], tor, legs: [flat(0.36, 0.1), mir({ to: [-0.505, 0.492, 0.1], pole: [1, -1, 0], fp: 141, toe: -21, fw: [1, 0, 0] })], ...o }), bC = chair(-0.90, -0.525);
 const bT = [0.853, 0.035, 5]; // at the top the front leg is straight
-add("n2", [onHips(bss(...bT), 0.03), onHips(bss(0.505, -0.06, 14), 0.03)], { things: bC });
+add("n2", [clasp(bss(...bT)), clasp(bss(0.505, -0.06, 14))], { things: bC });
 add("fw_dumbbell_bulgarian_split_squat", [bss(...bT), bss(0.505, -0.06, 14)].map(p => ({ ...p, arm: { w: 1, up: 2, out: 11, el: 6, grip: 1 } })), { things: bC, hold: "db" });
-const loose = { w: 1, up: 4, out: 13, el: 14 };
-add("lunge", [{ ...UP, legs: two(flat(0, 0.1)), arm: loose }, { hip: [-0.36, 0.505], tor: 6, legs: [flat(0, 0.1), mir(toes(-0.80, 62, 0.1, 0, { pole: [0.3, -1, 0] }))], arm: { ...loose, up: 8, el: 18 } }], { lift: 0.07 });
-add("bw_split_squat", [[0.822, 0.0], [0.50, -0.02]].map(([y, x]) => onHips({ hip: [x, y], tor: 4, legs: [flat(0.38, 0.1), mir(toes(-0.44, 58, 0.1, 0, { pole: [1, -0.8, 0] }))] }, 0.025)));
-const su = (hip, tor, l, o = {}) => ({ hip, tor, legs: [flat(0.30, 0.1, { to: [0.30, 0.32 + A0, 0.1] }), l], arm: { up: 8, out: 8, el: 30 }, ...o });
-const suA = su([-0.035, 0.862], 13, mir(toes(-0.16, 26, 0.1))), suB = su([0.31, 1.236], 2, mir({ to: [0.28, 0.32 + A0, 0.1], pole: [1, 0, 0.1], fp: 0, toe: 0 }), { arm: { up: 4, out: 13, el: 16 } });
+// the step back as people do it: the foot leaves the floor, travels back in a low arc while the front leg already lets the hips down, its toes land, then both knees bend; up again the same way
+const lgX = curve([0, 0], [0.95, -0.80, -0.1], [1.15, -0.80], [2.55, -0.80], [2.75, -0.80, 0.1], [3.5, 0]), lgF = curve([0, 0], [0.20, 24], [0.95, 50], [1.6, 62], [2.1, 62], [2.75, 50], [3.5, 22], [3.7, 0]), lgU = curve([0, 0], [0.50, 0.055], [0.95, 0], [2.75, 0], [3.2, 0.055], [3.7, 0]);
+const lgH = curve([0, 0], [0.95, -0.27], [1.7, -0.36], [2.0, -0.36], [2.75, -0.27], [3.7, 0]), lgY = curve([0, 0.912], [0.95, 0.70], [1.7, 0.505], [2.0, 0.505], [2.75, 0.70], [3.7, 0.912]), lgT = curve([0, 2], [0.95, 9], [1.7, 6], [2.0, 6], [2.75, 10], [3.7, 2]);
+{ const [f, o] = beat([0, 1.7, 2.0, 3.7, 4.0], t => { t = Math.min(t, 3.7); const x = lgX(t), y = lgU(t), fp = lgF(t); return { hip: [lgH(t), lgY(t)], tor: lgT(t), hd: -3, legs: [flat(0, 0.1), mir(toes(x, fp, 0.1, y, { pole: [1, -0.6, 0], fy: 7 * (1 + x / 0.8) }))], arm: loose }; });
+  add("lunge", f, { ...o, lab: [0, 1, 1, 0], pic: [0, 1] }); }
+add("bw_split_squat", [[0.822, 0.0], [0.50, -0.02]].map(([y, x]) => clasp({ hip: [x, y], tor: 4, legs: [flat(0.38, 0.1), mir(toes(-0.44, 58, 0.1, 0, { pole: [1, -0.8, 0] }))] })));
+const su = (hip, tor, l, o = {}) => ({ hip, tor, legs: [flat(0.30, 0.1, { to: [0.30, 0.32 + A0, 0.1] }), l], arm: { w: 1, up: 3, out: 9, el: 24 }, ...o });
+const suA = su([-0.035, 0.862], 13, mir(toes(-0.16, 26, 0.1))), suB = su([0.31, 1.236], 2, mir({ to: [0.28, 0.32 + A0, 0.1], pole: [1, 0, 0.1], fp: 0, toe: 0 }), { arm: loose });
 add("bw_step_up", [suA, suB], { steps: [[0, 1, 1.2], [1, 1, 0.4], [1, 0, 1.4], [0, 0, 0.3]], lift: 0.13, things: box(0.13, 0.72, 0.32) });
-const ll = k => clasp({ hip: [-0.02 - 0.18 * k, 0.755 - 0.225 * k, 0.262 * k], tor: 6 + 26 * k, hd: -4 - 6 * k, legs: [flat(0, 0.485, { fy: 10, pole: [1, 0, 0.35] }), mir(flat(0, 0.485, { fy: 10, pole: [1, 0, 0.35] }))] });
+const ll = k => clasp({ hip: [-0.02 - 0.18 * k, 0.755 - 0.225 * k, 0.262 * k], tor: 6 + 26 * k, hd: -4 - 6 * k, legs: [flat(0, 0.485, { fy: 10, pole: [1, 0, 0.35] }), mir(flat(0, 0.485, { fy: 10, pole: [1, 0, 0.35] }))] }, 0.29, 1.34);
 add("bw_lateral_lunge", both([ll(0), ll(1)]), { ...BOTH, yaw: 62 });
 add("bw_pistol_squat_to_box", [{ hip: [0, 0.915], tor: 2, legs: [{ w: 1, up: 24, kn: 6, pf: -8 }, mir(flat(0, 0.07))], arm: fwd }, { hip: [-0.40, 0.555], tor: 32, hd: -10, legs: [{ w: 1, up: 72, kn: 4, pf: -8 }, mir(flat(0, 0.07))], arm: fwd }], { things: chair(-0.80, -0.36, 0.425) });
 add("wallsit", [{ hip: [0, 0.49], tor: 0, leg: flat(0.415, 0.12, { fy: 4 }), arm: { to: [0.235, 0.598, 0.13], palm: [0, -1, 0], dir: [1, 0, -0.1], pole: [-1, 0, 0.6] } }], { things: wall(-0.175, 0.5, 1.7) });
-const stepBox = box(-0.015, 0.36, 0.17), calf = (fp, l2) => { const a = ball(0, fp, 0.1, 0.17); return { hip: [a[0] + 0.012, a[1] + L - 0.001], tor: 1, legs: [toes(0, fp, 0.1, 0.17, { toe: fp }), l2 || mir(toes(0, fp, 0.1, 0.17, { toe: fp }))] }; }, cl = { up: -6, kn: 72, pf: 25 };
-add("bw_calf_raise", [onHips(calf(-24)), onHips(calf(42))], { yaw: 30, things: stepBox });
-add("bw_single_leg_calf_raise", [onHips(calf(-24, cl)), onHips(calf(42, cl))], { yaw: 30, things: stepBox });
+const wallArm = y => ({ to: [0.03, y, -0.625], palm: [0, 0, -1], dir: [-0.40, 1, 0], pole: [-0.36, -1, 0] }), calfW = (...a) => ({ ...calf(...a), arm: undefined, arms: [loose, wallArm(1.42)] });
+const stepBox = box(-0.015, 0.36, 0.17), calf = (fp, l2) => { const a = ball(0, fp, 0.1, 0.17); return { hip: [a[0] + 0.012, a[1] + L - 0.001], tor: 1, legs: [toes(0, fp, 0.1, 0.17, { toe: fp }), l2 || mir(toes(0, fp, 0.1, 0.17, { toe: fp }))], arm: loose }; }, cl = { up: -6, kn: 72, pf: 25 };
+add("bw_calf_raise", [calfW(-24), calfW(42)], { yaw: 30, things: [...stepBox, ...wallZ(-0.68, 0.5, 1.95)] });
+add("bw_single_leg_calf_raise", [calfW(-24, cl), calfW(42, cl)], { yaw: 30, things: [...stepBox, ...wallZ(-0.68, 0.5, 1.95)] });
 add("fw_single_leg_dumbbell_calf_raise", [calf(-24, cl), calf(42, cl)].map(p => ({ ...p, arm: { ...hang, grip: 1 } })), { yaw: 30, things: stepBox, hold: "db" });
-add("bw_tibialis_raise", [0, 30].map(f => onHips({ hip: [-0.235, 0.875], tor: -5, leg: { to: [0, A0 + f * 0.0004, 0.1], pole: [1, 0, 0.1], fp: -f, fy: 6, toe: 0 } })), { yaw: 32, things: wall(-0.45, 0.45, 1.8) });
-const side = { roll: 90, hip: [0, 0.205], tor: 87, side: 5, hs: -20 }, low = { to: [1.115, 0.060, 0.02], palm: [0, -0.35, 1], dir: [1, -0.05, 0.1], pole: [0, -0.2, 1] }, prop = { to: [0.34, FL, 0.34], palm: [0, -1, 0], dir: [0.5, 0, 0.8], pole: [-0.65, 0.6, 0.45] };
+add("bw_tibialis_raise", [0, 30].map(f => ({ hip: [-0.235, 0.875], tor: -5, arm: { w: 1, up: -3, out: 9, el: 12 }, leg: { to: [0, A0 + f * 0.0004, 0.1], pole: [1, 0, 0.1], fp: -f, fy: 6, toe: 0 } })), { yaw: 32, things: wall(-0.45, 0.45, 1.8) });
+const side = { roll: 90, hip: [0, 0.205], tor: 87, side: 5, hs: -20 }, low = { to: [0.88, FL, 0.26], palm: [0, -1, 0], dir: [0.3, 0, 1], pole: [1, 0, -0.4] }, prop = { to: [0.34, FL, 0.34], palm: [0, -1, 0], dir: [0.5, 0, 0.8], pole: [-0.65, 0.6, 0.45] };
 add("bw_side_lying_leg_raise", [2, 40].map(o => ({ ...side, arms: [prop, low], legs: [{ up: 0, out: o, kn: 0, pf: 10 }, { up: 34, kn: 62, pf: 30, out: 4 }] })), { yaw: 10, pitch: 12 });
 const over = { to: [-0.40, A0, 0.30], pole: [0.25, 1, 0.25], fp: 0, fw: [-1, 0, 0.5] }; // the upper foot stands flat in front of the lower knee
 add("bw_side_lying_adductor_raise", [2, -17].map(o => ({ ...side, arms: [prop, low], legs: [over, { up: 0, out: o, kn: 0, pf: 5 }] })), { yaw: 10, pitch: 12 });
@@ -183,40 +197,55 @@ add("fw_dumbbell_hip_thrust", k => at({ ...thr(40 - 40 * k), db: hipDb, leg: fla
 const hinge = (k, o) => ({ hip: [-0.17 * k, 0.915 - 0.055 * k], tor: 1 + 68 * k, hd: -14 * k, ...o });
 add("fw_dumbbell_romanian_deadlift", [0, 1].map(k => hinge(k, { leg: flat(0, 0.115), arm: { w: 1, up: 12.5 - 4.5 * k, out: 5, el: 4, rot: 75, grip: 1 } })), { hold: "db", back: 1 });
 add("bw_single_leg_romanian_deadlift", [0, 1].map(k => ({ hip: [-0.08 * k, 0.915 - 0.02 * k], tor: 1 + 77 * k, hd: -10 * k, legs: [{ w: 1, up: -9 - 77 * k, kn: 36 - 30 * k, pf: 10 }, mir(flat(0, 0.045))], arm: { w: 1, up: 4, out: 4, el: 6 } })), { yaw: 26, back: 1 });
-add("bw_nordic_hamstring_curl", k => { const a = 2 + 62 * k; return { hip: [TH * sn(a), 0.055 + TH * cs(a)], tor: a, hd: -6 * k, arm: { up: 52 + 26 * k, out: 10, el: 78 - 28 * k, rot: 80, fl: -40 }, leg: { w: 1, up: -a, kn: 90 - a, pf: 72 } }; }, { n: 2, yaw: 30, things: [["bar", [-0.36, 0.205, -0.27], [-0.36, 0.205, 0.27], 0.05, "pad"], ["box", [-0.36, 0.06, 0.29], [0.07, 0.24, 0.03], "wood2"], ["box", [-0.36, 0.06, -0.29], [0.07, 0.24, 0.03], "wood2"]] });
+// nordic curl: the open hands wait in front of the chest, the body leans as one piece slower and slower, at the end the hands catch it like a push-up and push it back up
+const nA = curve([0, 2], [2.9, 52, 24], [3.45, 69, 9], [3.75, 71], [3.95, 70], [5.4, 2]), nW = curve([2.15, 0], [3.38, 1]), nU = curve([3.95, 0], [4.95, 1]), nB = a => ({ hip: [TH * sn(a), 0.055 + TH * cs(a)], tor: a, hd: -0.12 * a, leg: { w: 1, up: -a, kn: 90 - a, pf: 72 } });
+const nReady = p => P(chestPt(p, [0.235, 1.30, 0.135], { pal: [0.87, -0.42, -0.24], di: [0.30, 0.92, -0.05], pole: [-0.35, -1, 0.42], fg: [10, 22], tv: [0.80, 0.18, 0.58, 0] })), nX = 0.96, nFloor = p => { const q = P({ ...p, arm: floor(nX, 0.23, { pole: [-0.9, 0.35, 0.8] }) }), sh = solve(q).sh; // still too far from the floor: the arms reach for it, softly, never a straight arm that snaps
+  return { ...q, arms: q.arms.map((l, h) => { const d = dist(l.to, sh[h]), m = 0.07, r = ARM - m, e = d <= r ? d : ARM - m * Math.exp((r - d) / m); return { ...l, to: l.to.map((v, i) => sh[h][i] + (v - sh[h][i]) * e / d) }; }) }; };
+{ const [f, o] = beat([0, 3.45, 3.95, 5.4, 5.8], t => { t = Math.min(t, 5.4); const p = nB(nA(t)), w = t < 3.6 ? nW(t) : 1 - nU(t), a = nReady(p); if (w <= 0) return a; const b = nFloor(p); return w >= 1 ? b : { ...a, arms: [0, 1].map(h => mixArm(a, b, h, w)) }; });
+  add("bw_nordic_hamstring_curl", f, { ...o, lab: [0, 1, 1, 0], pic: [0.6, 1], yaw: 30, things: [["bar", [-0.36, 0.205, -0.27], [-0.36, 0.205, 0.27], 0.05, "pad"], ["box", [-0.36, 0.06, 0.29], [0.07, 0.24, 0.03], "wood2"], ["box", [-0.36, 0.06, -0.29], [0.07, 0.24, 0.03], "wood2"]] }); }
 // ── a jump like in reality (Michael, Dec 24: "unrealistic"): the hips rise faster and faster, the legs push until they are
 // straight, the heels and then the toes leave the floor, 28 cm of free flight with the toes pointing down (gravity decides
 // the time: about half a second), the toes touch first, the heels follow and the knees and hips catch the body.
 // t0 = the feet leave the floor; hy/hx = [height keys before, after], fps = heels up before the jump
 const GR = 9.81, FLY = 0.28, V0 = Math.sqrt(2 * GR * FLY), foot2 = (fp, z, fy = 8) => { const b = ball(0.105, fp, z), ox = b[0] - 0.105; return [0.105 + ox * cs(fy), b[1], z + ox * sn(fy)]; };
 const jump = (t0, z, before, after, fps) => {
-  const X0 = 0.035, X1 = 0.012, up = a => a[1] + Math.sqrt((L * 0.968) ** 2 - (a[0] - X0) ** 2), y0 = up(foot2(52, z)), y1 = foot2(30, z)[1] + 0.795, T = (V0 + Math.sqrt(V0 * V0 - 2 * GR * (y1 - y0))) / GR, t1 = t0 + T, v1 = V0 - GR * T;
+  const X0 = 0.035, X1 = 0.012, up = a => a[1] + Math.sqrt((L * 0.975) ** 2 - (a[0] - X0) ** 2), y0 = up(foot2(52, z)), y1 = foot2(30, z)[1] + 0.795, T = (V0 + Math.sqrt(V0 * V0 - 2 * GR * (y1 - y0))) / GR, t1 = t0 + T, v1 = V0 - GR * T;
   const Y0 = curve(...before.map(q => [q[0], q[2], q[3]]), [t0, y0, V0]), Y1 = curve([t1, y1, v1], ...after.map(q => [t1 + q[0], q[2], q[3]])), hx = curve(...before.map(q => [q[0], q[1]]), [t0, X0, 0.1], [t1, X1, -0.25], ...after.map(q => [t1 + q[0], q[1]]));
-  const hy = t => (t <= t0 ? Y0(t) : t >= t1 ? Y1(t) : y0 + V0 * (t - t0) - (GR * (t - t0) ** 2) / 2), fp0 = curve(...fps, [t0, 52, 560]), fp1 = curve([t1, 30, -430], [t1 + 0.14, 0, 0]), fpA = curve([t0, 52, 560], [t0 + 0.10, 70], [t1 - 0.13, 52], [t1, 30, -430]), toeA = curve([t0, 52, -500], [t0 + 0.13, 2], [t1 - 0.13, 4], [t1, 30, 0]);
-  const a0 = foot2(52, z), a1 = foot2(30, z), len = curve([t0, y0 - a0[1], 1.25], [t0 + 0.09, L * 0.99], [t0 + T * 0.6, L * 0.985], [t1 - 0.08, L * 0.972], [t1, y1 - a1[1], -0.9]), ax = curve([t0, a0[0]], [t0 + T * 0.5, 0.0], [t1, a1[0]]), az = curve([t0, a0[2]], [t1, a1[2]]), pole = [1, 0, 0.22];
+  const hy = t => (t <= t0 ? Y0(t) : t >= t1 ? Y1(t) : y0 + V0 * (t - t0) - (GR * (t - t0) ** 2) / 2), fp0 = curve(...fps, [t0, 52, 700]), fp1 = curve([t1, 30, -430], [t1 + 0.14, 0, 0]), fpA = curve([t0, 52, 700], [t0 + 0.10, 70], [t1 - 0.13, 52], [t1, 30, -430]), toeA = curve([t0, 52, -500], [t0 + 0.13, 2], [t1 - 0.13, 4], [t1, 30, 0]);
+  const a0 = foot2(52, z), a1 = foot2(30, z), len = curve([t0, y0 - a0[1], 1.1], [t0 + 0.06, L * 0.99], [t0 + T * 0.6, L * 0.985], [t1 - 0.08, L * 0.972], [t1, y1 - a1[1], -0.9]), ax = curve([t0, a0[0]], [t0 + T * 0.5, 0.0], [t1, a1[0]]), az = curve([t0, a0[2]], [t1, a1[2]]), pole = [1, 0, 0.22];
   const leg = t => { if (t > t0 && t < t1) return { to: [ax(t), hy(t) - len(t), az(t)], pole, fp: fpA(t), toe: toeA(t), fy: 8 }; const fp = t <= t0 ? fp0(t) : fp1(t); return { to: foot2(fp, z), pole, fp, toe: fp, fy: 8 }; };
   return { t1, hip: t => [hx(t), hy(t)], leg };
 };
 // jump squat: sit down with the hands going back, jump, the bent arms swing up in front of the chest and come down again
 const jsJ = jump(1.45, 0.13, [[0.25, 0, 0.915], [1.07, -0.33, 0.455]], [[0.34, -0.25, 0.58], [1.05, 0, 0.915]], [[1.24, 0]]), jsE = jsJ.t1 + 1.35;
 const jsA = curve([0.25, 4], [0.98, -38], [1.45, 52], [1.68, 82], [jsJ.t1 + 0.05, 58], [jsJ.t1 + 0.45, 8], [jsJ.t1 + 1.05, 4]), jsB = curve([0.25, 13], [0.98, 22], [1.42, 62], [1.68, 72], [jsJ.t1 + 0.1, 58], [jsJ.t1 + 0.8, 16], [jsJ.t1 + 1.05, 13]), jsT = curve([0.25, 1], [1.07, 47], [1.45, 3], [1.68, -2], [jsJ.t1, 7], [jsJ.t1 + 0.34, 38], [jsJ.t1 + 1.05, 1]);
-{ const [f, o] = beat([0, 1.05, 1.45, jsJ.t1, jsJ.t1 + 0.35, jsE], t => { const tor = jsT(t); return { hip: jsJ.hip(t), tor, hd: -tor * 0.4, leg: jsJ.leg(t), arm: { up: jsA(t), out: 13, el: jsB(t) } }; });
+{ const [f, o] = beat([0, 1.05, 1.45, jsJ.t1, jsJ.t1 + 0.35, jsE], t => { const tor = jsT(t); return { hip: jsJ.hip(t), tor, hd: -tor * 0.4, leg: jsJ.leg(t), arm: { up: jsA(t), out: 9, el: jsB(t) } }; });
   add("bw_jump_squat", f, { ...o, yaw: 38, lab: [0, 0, 1, 1, 0], pic: [1, 2.5], fly: [2, 3, FLY] }); }
 // burpee: stand, hands to the floor, feet back to a plank, feet in, jump with the arms going up over the head, stand
 const bz = 0.14, bArm = floor(0.40, 0.2, { pole: [-0.6, 0.1, 1] }), cr = { hip: [-0.19, 0.485], tor: 80, bend: 62, hd: -16, arm: bArm, leg: { to: foot2(33, bz), pole: [1, 0.2, 0.5], fp: 33, toe: 33, fy: 8 } }, bp = { ...pu(null, { x: -0.86, hx: 0 }), arm: bArm };
-const es = x => { x = Math.max(0, Math.min(1, x)); return x * x * x * (10 - 15 * x + 6 * x * x); }, CR = P(cr), BP = P({ ...bp, leg: { ...bp.leg, fy: 0 } }), hop = k => { const p = mixPose3(CR, BP, k), u = Math.sin(Math.PI * k) ** 2; return { ...p, hip: [p.hip[0], p.hip[1] + 0.05 * u], tor: p.tor + 5 * u, legs: p.legs.map(l => ({ ...l, to: [l.to[0], l.to[1] + 0.07 * u, l.to[2]] })) }; };
+const es = x => { x = Math.max(0, Math.min(1, x)); return x * x * x * (10 - 15 * x + 6 * x * x); }, CR = P(cr), BP = P({ ...bp, leg: { ...bp.leg, fy: 0 } }), mid = p => { const q = solve(p).sh; return [0, 1].map(i => (q[0][i] + q[1][i]) / 2); }, SA = mid(CR), SB = mid(BP);
+// the feet jump back and in: the weight is on the hands (the shoulders stay over them), the hips go up, both feet leave the floor together
+const hop = k => { const p = mixPose3(CR, BP, k), u = Math.sin(Math.PI * k) ** 2; p.tor += 34 * u; p.hd = (p.hd || 0) - 16 * u; const m = mid(p); return { ...p, hip: [p.hip[0] + SA[0] + (SB[0] - SA[0]) * k - m[0], p.hip[1] + SA[1] + (SB[1] - SA[1]) * k - m[1]], legs: p.legs.map(l => ({ ...l, to: [l.to[0], l.to[1] + 0.10 * u, l.to[2]] })) }; };
 // the feet go back and in without a rush: over half a second each, at an even speed, in a low arc (bA, bB = out and back; bS = the jump starts)
 const bA = [1.05, 1.70], bB = [2.02, 2.64], bS = 2.76, glide = x => { x = Math.max(0, Math.min(1, x)); return 0.45 * es(x) + 0.55 * x * x * (3 - 2 * x); };
 const bT0 = bS + 0.56, bJ = jump(bT0, bz, [[bS, -0.19, 0.485]], [[0.28, -0.13, 0.77], [0.95, 0, 0.915]], [[bS, 33], [bS + 0.26, 8, 0]]), bE = bJ.t1 + 1.35;
 const bDown = [curve([0.1, 0], [0.55, -0.24], [0.95, -0.19]), curve([0.1, 0.915], [0.95, 0.485]), curve([0.1, 1], [0.95, 80]), curve([0.4, 0], [0.95, 33])];
-const bTor = curve([bS, 80], [bT0, 4], [bT0 + 0.24, -3], [bJ.t1, 5], [bJ.t1 + 0.28, 22], [bJ.t1 + 0.95, 1]), bBend = curve([bS, 62], [bS + 0.42, 0]), bW = curve([bS, 20], [bT0, 104], [bT0 + 0.29, 160], [bJ.t1, 142], [bJ.t1 + 0.42, 34], [bJ.t1 + 0.95, 2]), bEl = curve([bS, 14], [bS + 0.40, 40], [bT0 + 0.25, 12], [bJ.t1 + 0.12, 28], [bJ.t1 + 0.95, 12]);
-const stArm = { w: 1, up: 2, out: 13, el: 12 }, bPose = t => {
+const bTor = curve([bS, 80], [bT0, 4], [bT0 + 0.24, -3], [bJ.t1, 5], [bJ.t1 + 0.28, 22], [bJ.t1 + 0.95, 1]), bBend = curve([bS, 62], [bS + 0.42, 0]), bW = curve([bS, 20], [bT0, 138], [bT0 + 0.20, 168], [bJ.t1, 140], [bJ.t1 + 0.42, 34], [bJ.t1 + 0.95, 2]), bEl = curve([bS, 14], [bS + 0.40, 40], [bT0 + 0.25, 12], [bJ.t1 + 0.12, 28], [bJ.t1 + 0.95, 12]);
+const stArm = loose, bPose = t => {
   if (t < 0.95) { const h = [bDown[0](t), bDown[1](t)], fp = bDown[3](t), tor = bDown[2](t), k = es((t - 0.15) / 0.8), q = { hip: h, tor, bend: 62 * k, hd: -16 * k, leg: { to: foot2(fp, bz), pole: [1, 0.2 * k, 0.22 + 0.28 * k], fp, toe: fp, fy: 8 } }, a = P({ ...q, arm: stArm }), b = P({ ...q, arm: bArm }); return k <= 0 ? a : { ...a, arms: k >= 1 ? b.arms : [0, 1].map(i => mixArm(a, CR, i, k)) }; }
   if (t < bA[0]) return cr; if (t < bA[1]) return hop(glide((t - bA[0]) / (bA[1] - bA[0]))); if (t < bB[0]) return BP; if (t < bB[1]) return hop(1 - glide((t - bB[0]) / (bB[1] - bB[0]))); if (t <= bS) return cr;
-  const tor = bTor(t), k = es((t - bS) / 0.56), kn = es((t - bS) / 0.5), l = bJ.leg(t), q = { hip: bJ.hip(t), tor, bend: bBend(t), hd: -16 * (1 - es((t - bS) / 0.5)) * 1 - tor * 0.25 * es((t - bS) / 0.5), leg: { ...l, pole: [1, 0.2 * (1 - kn), 0.5 - 0.28 * kn] } }, b = P({ ...q, arm: { w: 1, up: bW(t), out: 13, el: bEl(t) } }); return k >= 1 ? b : { ...b, arms: [0, 1].map(i => mixArm(CR, b, i, k)) }; };
+  const tor = bTor(t), k = es((t - bS) / 0.56), kn = es((t - bS) / 0.5), l = bJ.leg(t), q = { hip: bJ.hip(t), tor, bend: bBend(t), hd: -16 * (1 - es((t - bS) / 0.5)) * 1 - tor * 0.25 * es((t - bS) / 0.5), leg: { ...l, pole: [1, 0.2 * (1 - kn), 0.5 - 0.28 * kn] } }, b = P({ ...q, arm: { w: 1, up: bW(t), out: 9, el: bEl(t) } }); return k >= 1 ? b : { ...b, arms: [0, 1].map(i => mixArm(CR, b, i, k)) }; };
 { const [f, o] = beat([0, 0.98, 1.86, 2.70, bT0, bJ.t1, bE], bPose); add("bw_burpee", f, { ...o, yaw: 38, lab: [0, 1, 2, 3, 0, 0], pic: [4.5], fly: [4, 5, FLY] }); }
-const sw = (hip, tor, arm, o = {}) => ({ hip, tor, leg: flat(0, 0.19, { fy: 12, pole: [1, 0, 0.3] }), arm, ...o });
-add("fw_kettlebell_swing", [sw([-0.24, 0.77], 62, { w: 1, up: -24, out: -12, el: 6, rot: 80, grip: 1 }, { hd: -22 }), sw([0.02, 0.905], -4, { w: 1, up: 86, out: -11, el: 6, rot: 80, grip: 1 })], { yaw: 40, hold: "kb", back: 1 });
+// the swing is computed, not drawn (Michael, Dec 25: "still not natural"): the arms and the bell are a pendulum on the moving shoulders. The hips
+// throw it (deep fold, straight back, hips far back, shins upright), then it flies on its own: no force of the arms is needed there (the
+// curves were found by a search that keeps the missing force under 1 m/s²). On the way down the body stays a tall plank until the arms come to the
+// hips, only then it folds (Human Kinetics; Kim et al. 2016). One swing takes 1.66 s
+const sE = 1.66, sU = 0.38, sD = 1.18, sTop = 0.82, sTor = curve([0, 68, 0], [sU / 2, 41], [sU, 3], [sU + 0.16, -2.5], [sTop, -2.5, 0], [sD - 0.10, -2], [sD, 3], [(sD + sE) / 2, 40.7], [sE, 68, 0]), sKn = curve([0, 30, 0], [sU * 0.55, 15], [sU, 6], [sU + 0.16, 2], [sTop, 2, 0], [sD - 0.05, 3], [(sD + sE) / 2, 16.5], [sE, 30, 0]);
+const sSh = curve([0, -2, 0], [sU, -1], [sTop, -3, 0], [sD, -1], [sE, -2, 0]), sArm = curve([0, -46, 0], [sU / 2, -14], [sU, 25.4, 259.5], [sTop, 86.6, 0], [sD, 43.2, -238.4], [sE - (sE - sD) * 0.42, -18], [sE, -46, 0]), sZ = 0.36;
+const swing = t => { const f = sSh(t), th = sKn(t) - f, q = Math.sqrt(1 - ((sZ - 0.09) / L) ** 2), tor = sTor(t), hip = [(LEN.SH * sn(f) - LEN.TH * sn(th)) * q, A0 + (LEN.SH * cs(f) + LEN.TH * cs(th)) * q]; const a = sArm(t), p = { hip, tor, hd: -tor * 0.36, leg: flat(0, sZ, { fy: 30, pole: [1, 0, 1.3] }) }, s = solve(P({ ...p, arm: { w: 1, up: a, out: -15, el: 5, rot: 80, grip: 1 } }));
+  // the hands lie side by side on the handle, their fingers parallel (the forearms come from both sides, the wrists make up for it)
+  return { ...p, arms: [0, 1].map(h => ({ to: [s.wr[h][0], s.wr[h][1], h ? -sH : sH], dir: [sn(a), -cs(a), 0], palm: [-cs(a), -sn(a), 0], pole: s.el[h].map((v, i) => v - (s.sh[h][i] + s.wr[h][i]) / 2), grip: 1 })) }; }, sH = 0.042;
+{ const [f, o] = beat([0, sTop, sE], swing); add("fw_kettlebell_swing", f, { ...o, yaw: 40, lab: [0, 1], hold: "kb", back: 1 }); }
 
 // ── core ──
 const fore = x => ({ to: [x + 0.25, 0.042, 0.16], palm: [0, -1, 0], dir: [1, 0, -0.1], pole: [-0.9, -0.9, 0.42] }), pl = plank(0.335, { fp: 78 }), low5 = { ...pl, arm: fore(pl.sx) };
@@ -225,7 +254,7 @@ const lb = k => ({ ...low5, legs: [0, 1].map(i => { const l = k && i === (k > 0 
 add("b5l", [lb(1), lb(0), lb(-1), lb(0)], { yaw: 26, lab: [0, 0, 1, 1], steps: [[0, 0, 1.5], [0, 1, 0.6], [1, 1, 0.3], [1, 2, 0.6], [2, 2, 1.5], [2, 3, 0.6], [3, 3, 0.3], [3, 0, 0.6]] });
 const back = (o = {}) => ({ hip: [0, 0.14], tor: -90, hd: 8, ...o }), sideArm = { to: [-0.02, FL, 0.29], palm: [0, -1, 0], dir: [1, 0, 0], pole: [-0.25, -0.05, 0.98] };
 add("b2", both([back({ arm: { up: 90, out: 0, el: 2 }, leg: { up: 90, kn: 90, pf: 5 } }), back({ arms: [{ up: 168, out: 4, el: 4 }, { up: 90, out: 0, el: 2 }], legs: [{ up: 90, kn: 90, pf: 5 }, { up: 9, kn: 6, pf: 15 }] })]), { ...BOTH, yaw: 26, pitch: 12 });
-const bic = s => { const p = pin(back({ bend: 54, tor: -64, twist: -46 * s, hd: 16, legs: s > 0 ? [{ up: 18, kn: 6, pf: 20 }, { up: 118, kn: 128, pf: 15, out: 10 }] : [{ up: 118, kn: 128, pf: 15, out: 10 }, { up: 18, kn: 6, pf: 20 }] }), "hip", [0, 0.14]), q = atHead(p), z = solve(P(q)), n = s > 0 ? 0 : 1; const g = n ? -1 : 1; q.arms[n] = { to: onBody(z, [0.03, 1.60, 0.125 * g], "head"), palm: vecOn(z, [0.3, 0, -g], "head"), dir: vecOn(z, [-0.75, 0.55, -0.25 * g], "head"), pole: [...inTrunk(z, [0, 1, 2].map(i => z.kn[1 - n][i] - (z.sh[n][i] + z.wr[n][i]) / 2 + (i === 1 ? 0.06 : 0))), 1] }; return q; }; // the trunk turns and brings the elbow to the opposite knee
+const bic = s => { const p = pin(back({ bend: 54, tor: -64, twist: -46 * s, hd: 16, legs: s > 0 ? [{ up: 18, kn: 6, pf: 20 }, { up: 105, kn: 128, pf: 15, out: 10 }] : [{ up: 105, kn: 128, pf: 15, out: 10 }, { up: 18, kn: 6, pf: 20 }] }), "hip", [0, 0.14]), q = atHead(p), z = solve(P(q)), n = s > 0 ? 0 : 1; const g = n ? -1 : 1; q.arms[n] = { to: onBody(z, [0.03, 1.60, 0.125 * g], "head"), palm: vecOn(z, [0.3, 0, -g], "head"), dir: vecOn(z, [-0.75, 0.55, -0.25 * g], "head"), pole: [...inTrunk(z, [0, 1, 2].map(i => z.kn[1 - n][i] - (z.sh[n][i] + z.wr[n][i]) / 2 + (i === 1 ? 0.06 : 0))), 1] }; return q; }; // the trunk turns and brings the elbow to the opposite knee
 add("b4", [bic(1), bic(-1)], { yaw: 26, pitch: 12 });
 const bdArm = floor(0.49, 0.18, { pole: [-1, 0, 0.1] }), bdA = [P({ ...quad, arm: bdArm, leg: kneel }), P({ ...quad, arms: [{ w: 1, up: 92, out: 1, el: 2, palm: [0, -0.35, -1], dir: [1, 0, 0] }, mir(bdArm)], leg: kneel })]; // the hand turns to "thumb up" on the way
 const bd = k => ({ ...quad, arms: [k ? mixArm(bdA[0], bdA[1], 0, k) : bdArm, mir(bdArm)], legs: [kneel, { w: 1, up: -91 * k, kn: 90 - 88 * k, pf: 72 - 52 * k }] });
@@ -234,7 +263,7 @@ add("hollow", [back({ tor: -76, bend: 30, hd: 10, arm: { up: 158, out: 6, el: 4 
 add("legraise", [172, 98].map(u => back({ arm: sideArm, leg: { w: 1, up: u, kn: 3, pf: 25, out: -3 } })), { yaw: 26 });
 const rc = b => pin({ hip: [0, 0.125], tor: -90 - b / 2, bend: b, hd: 8, arm: sideArm }, "neck", [-0.56, 0.135]);
 add("bw_reverse_crunch", [{ ...rc(0), leg: { up: 88, kn: 92, pf: 10 } }, { ...rc(46), leg: { up: 96, kn: 88, pf: 10 } }], { yaw: 26 });
-add("bw_crunch", [0, 35].map(b => crossed({ ...back({ tor: -90 + b / 2, bend: b, hd: 6 + b * 0.3 }), leg: flat(0.36, 0.13, { pole: [0.2, 1, 0.1] }) })), { yaw: 26 });
+add("bw_crunch", [0, 35].map(b => temples({ ...back({ tor: -90 + b / 2, bend: b, hd: 6 + b * 0.3 }), leg: flat(0.36, 0.13, { pole: [0.2, 1, 0.1] }) })), { yaw: 26 });
 const mc = k => { const p = pu(null, { hz: 0.2 }), n = toes(0.70, 58, 0.11, 0, { pole: [1, 0.1, 0.25] }); return { ...p, hip: [p.hip[0] - 0.012, p.hip[1] + 0.03], tor: p.tor + 3.6, legs: k ? [p.leg, mir(n)] : [n, mir(p.leg)], bob: 0.085 }; };
 add("bw_mountain_climber", [mc(0), mc(1)], { yaw: 26, lift: 0.07 });
 // the hands stay together in front of the chest, only the trunk turns
@@ -253,14 +282,13 @@ add("fw_dumbbell_bench_press", [{ ...lie, arm: grab([-0.48, 1.17, 0.17], [0, 1, 
 add("fw_lying_triceps_extension", [6, 100].map(e => ({ ...lie, arm: { up: 98, out: 2, el: e, grip: 1 } })), { yaw: 30, things: bnch, hold: "db" });
 add("fw_dumbbell_shoulder_press", [{ ...UP, arm: grab([0.06, 1.60, 0.33], [0, 1, 0], [1, 0, 0], [0.25, -1, 0.5]) }, { ...UP, arm: grab([0.02, 2.05, 0.19], [0, 1, 0], [1, 0, 0], [0.3, -0.2, 1]) }], { hold: "db" });
 add("fw_dumbbell_overhead_triceps_extension", [108, 8].map(e => ({ ...UP, arm: { up: 174, out: 6, el: e, grip: 1 } })), { yaw: 40, hold: "db" });
-add("fw_dumbbell_lateral_raise", [10, 86].map(o => ({ hip: [-0.062, 0.872], tor: 13, hd: -9, leg: flat(0, 0.13, { fy: 10, pole: [1, 0, 0.2] }), arm: { up: 15, out: o, el: 17, grip: 1 } })), { yaw: 48, hold: "db" });
-const oar = (pt, pole, tw) => ({ hip: [-0.02, 0.80], tor: 73, hd: -12, twist: tw, legs: [flat(-0.12, 0.13), mir(flat(0.08, 0.12))], arms: [grab(pt, [0, -1, 0], [0, 0, -1], pole), { to: [0.52, 0.485, -0.17], palm: [0, -1, 0], dir: [1, 0, 0], pole: [-1, 0, -0.2] }] });
-add("fw_one_arm_dumbbell_row", [oar([0.44, 0.36, 0.20], [-1, 0.2, 0.1], -3), oar([0.20, 0.66, 0.23], [-0.7, 1, 0.12], 6)], { yaw: 24, things: bench(0.36, 1.15, 0.45, 0.16).map(q => q.map(v => (Array.isArray(v) ? v : v))), hold: "db", holdI: [0], shiftZ: -0.17, back: 1 });
-add("fw_dumbbell_reverse_fly", [4, 86].map(o => hinge(1, { hip: [-0.19, 0.84], tor: 70, leg: flat(0, 0.115), arm: { up: 72, out: o, el: 16, grip: 1 } })), { yaw: 52, pitch: 12, hold: "db", back: 1 });
+add("fw_dumbbell_lateral_raise", [10, 86].map(o => ({ hip: [-0.062, 0.872], tor: 13, hd: -9, leg: flat(0, 0.13, { fy: 10, pole: [1, 0, 0.2] }), arm: { up: 15, out: o, el: 30, grip: 1 } })), { yaw: 48, pitch: 16, hold: "db" });
+// one knee and the same hand on the bench, the other foot on the floor next to it; the forearm hangs straight down all the way, the elbow goes back along the body to the hip
+const oar = k => ({ hip: [0, 0.893], tor: 73, hd: -14, twist: 5 * k - 2, legs: [flat(-0.05, 0.17, { fy: 8 }), { w: 1, up: 24, kn: 114, pf: 60 }], arms: [{ up: 73 - 82 * k, out: 7, el: 4 + 80 * k, grip: 1, pr: 6 - 18 * k }, { to: [0.60, 0.485, -0.19], palm: [0, -1, 0], dir: [1, 0, -0.12], pole: [-1, 0, -0.25] }] });
+add("fw_one_arm_dumbbell_row", [oar(0), oar(1)], { yaw: 24, things: bench(-0.40, 0.86, 0.45, 0.15), hold: "db", holdI: [0], shiftZ: -0.165, back: 1 });
+add("fw_dumbbell_reverse_fly", [4, 86].map(o => hinge(1, { hip: [-0.19, 0.84], tor: 70, leg: flat(0, 0.115), arm: { up: 72, out: o, el: 30, grip: 1 } })), { yaw: 52, pitch: 18, hold: "db", back: 1 });
 add("fw_band_pull_apart", [2, 78].map(o => ({ ...UP, arm: { up: 88, out: o, el: 5, rot: 70, grip: 1 } })), { yaw: 58, pitch: 16, tie: { k: "band", hands: 1 } });
 add("fw_dumbbell_biceps_curl", [8, 134].map(e => ({ ...UP, arm: { up: e > 50 ? 8 : 2, out: 7, el: e, rot: -80, grip: 1 } })), { hold: "db" });
-const pal = pt => chestPt({ ...UP, hip: [-0.02, 0.895], tor: 3, leg: flat(0, 0.15, { pole: [1, 0, 0.3] }) }, pt, { pal: [0, 0, -1], di: [1, 0.22, 0], pole: [-0.5, -1, 0.3], grip: 1, fg: [82, 175], wr: 0 });
-add("fw_band_pallof_press", k => pal([0.20 + 0.295 * k, 1.32 + 0.025 * k, 0.062]), { n: 2, yaw: 62, pitch: 9, steps: [[0, 1, 0.9], [1, 1, 2], [1, 0, 1.1], [0, 0, 0.5]], things: [["bar", [0.24, 0, -0.95], [0.24, 1.6, -0.95], 0.025, "metal"], ["ball", [0.24, 1.30, -0.95], 0.034, "band"]], tie: { k: "band", both: 1, to: [0.24, 1.30, -0.95] }, fit: [[0.24, 1.3, -0.99]], view2: { yaw: 90, pitch: 78, fit: [[0.24, 1.3, -1.0]] } });
 // walking on the spot: the floor moves back under him. A step like in reality: the heel lands, the foot rolls flat, the
 // body goes over it, the heel comes up, the foot leaves from the toes and swings forward with a bent knee (60 % of the
 // time on the floor, 40 % in the air); the hips are highest over the standing leg
@@ -303,19 +331,24 @@ const wStep = q => { if (q <= 0) return wBase; if (q >= 1) return wLunge; const 
   // the leg behind stays straight on its toes: the hips go up and down on a circle around that foot, the trunk leans as much as the straight arms need
   { const a = p.legs[1].to, R = wR[0] + (wR[1] - wR[0]) * q, A = wA0 + (wArm - wA0) * q; for (let n = 0; n < 3; n++) { const h = solve(p).hi[1], m = R / dist(h, a) - 1; p.hip = p.hip.map((v, i) => v + (h[i] - a[i]) * m); const t = p.tor; p.tor = t + 25 - find(x => dist(solve({ ...p, tor: t + 25 - x }).sh[1], p.arms[1].to) - A, 0, 50); } }
   const f = solve(p), an = f.an[0], y0 = ball(0.105, wFoot(q), 0)[1], y1 = an[1] + wUp(q) - y0, to = [an[0], y0 + (y1 + Math.hypot(y1, 0.08 * q * (1 - q))) / 2, an[2]]; p.legs[0] = { to, exact: 1, pole: f.kf[0], fp: wFoot(q), toe: 74 * (1 - es((q - 0.38) / 0.34)), fy: 8 * q }; return p; };
-const wOpen = (k, from = wLunge) => { const p = wL(k); if (k <= 0) return p; const h = solve(p).sh[0], up = P({ ...p, arms: [{ to: [h[0] - 0.02, h[1] + 0.60, h[2] + 0.03], dir: [0, 1, 0], palm: [-0.35, 0, 0.94], pole: [-1, 0, -0.3] }, p.arms[1]] }); return { ...up, arms: [k >= 1 ? up.arms[0] : mixArm(from, up, 0, k, 70), p.arms[1]] }; };
+const wOpen = (k, from = wLunge) => { const p = wL(k); if (k <= 0) return p; const h = solve(p).sh[0], up = P({ ...p, arms: [{ to: [h[0] - 0.02, h[1] + 0.60, h[2] + 0.03], dir: [0, 1, 0], palm: [-0.35, 0, 0.94], pole: [-1, 0, -0.3] }, p.arms[1]] }); if (k >= 1) return up;
+  // the knee stands next to the shoulder, so the hand cannot go straight to the side: it comes up past the face with a bent elbow, over the knee, and then opens; W = two ways the arm is bent on the way (from the chest), found by measuring
+  const W = W3, c = k ** W[12], v = o => P({ ...p, arms: [{ up: W[o], out: W[o + 1], tw: W[o + 2], el: W[o + 3], rot: W[o + 4], fl: W[o + 5], fg: [18, 34] }, p.arms[1]] }); return { ...up, arms: [mixWay([{ ...p, arms: [from.arms[0], p.arms[1]] }, v(0), v(6), up], 0, c), p.arms[1]] }; };
+const W3 = [144, 25, -20, 41, 26, 8, 175, 30, -115, 78, 39, -34, 0.8];
 // one movement flows into the next without a stop, but the hand is on the floor before the foot goes back (Michael, Dec 24)
 const wBoth = (q, k) => { if (k <= 0) return wStep(q); if (q >= 1) return wOpen(k); const s = wStep(q), o = wOpen(k, s), n = {}; for (const c of ["tor", "bend", "hd", "hy", "twist"]) n[c] = (o[c] || 0) + (s[c] || 0) - (wLunge[c] || 0); return { ...o, ...n, hip: o.hip.map((v, i) => v + s.hip[i] - wLunge.hip[i]), legs: s.legs }; };
 const wSoft = x => { x = Math.max(0, Math.min(1, x)); return (es(x) + x * x * (3 - 2 * x)) / 2; }, wK = curve([1.2, 0], [2.7, 0.97], [3.1, 1], [3.5, 0.97], [4.75, 0]);
 const w3H = 6.1, w3s = t => wBoth(t < 3 ? wSoft((t - 0.05) / 1.35) : 1 - wSoft((t - 4.70) / 1.35), t <= 1.2 || t >= 4.75 ? 0 : wK(t));
 { const [f, o] = beat([0, 1.3, 3.1, 4.7, w3H, w3H + 1.3, w3H + 3.1, w3H + 4.7, 2 * w3H], t => (t < w3H ? w3s(t) : mirPose(w3s(t - w3H)))); add("w3", f, { ...o, yaw: 42, lab: [0, 0, 1, 0, 0, 0, 1, 0], pic: [1, 2] }); }
-// inchworm: fold down with soft knees, walk the hands out to a plank in small steps, walk them back, stand up
-const w4M0 = 0.30, w4p = pu(null, { fp: 66, x: 0.105 }), w4M1 = w4p.sx - 0.005, w4X = (k, i) => { const N = 8, u = Math.max(0, Math.min(N, k * N)), n = Math.min(N - 1, Math.floor(u)), f = u - n, e = f * f * (3 - 2 * f), pos = q => Math.min(1, (i ? 2 * Math.floor(q / 2) : 2 * Math.floor((q + 1) / 2) - (q === N ? 0 : 0)) / N), x = pos(n) + (pos(n + 1) - pos(n)) * e; return { x: w4M0 + (w4M1 - w4M0) * x, y: pos(n + 1) > pos(n) ? Math.sin(Math.PI * f) ** 2 * 0.05 : 0 }; };
+// inchworm: fold down with soft knees, walk the hands out to a plank, walk them back, stand up. The body goes out evenly (it used to
+// stop at every step of the hands, Michael, Dec 25: "choppy"), the hands take turns: one lies on the floor while the other one travels
+const w4M0 = 0.30, w4p = pu(null, { fp: 66, x: 0.105 }), w4M1 = w4p.sx - 0.005, w4N = 6, w4X = (k, i) => { const D = w4M1 - w4M0, u = k * w4N, at_ = n => (n <= 0 ? 0 : n >= w4N ? 1 : n / w4N); // hand i steps in every second beat, from half a step behind the body to half a step in front of it
+  const n = Math.max(0, Math.min(w4N, Math.floor(u))), mine = (n + i) % 2 === 0, a = mine ? n - 1 : n, f = Math.min(1, Math.max(0, u - n)), e = es(f); const x0 = at_(a + 0.5 * 0), x1 = at_(a + 2); return { x: w4M0 + D * (mine ? x0 + (x1 - x0) * e : at_(n)), y: mine && x1 > x0 ? Math.sin(Math.PI * f) ** 2 * 0.045 : 0 }; };
 // hands around mx: the arms stand upright, the legs are (nearly) straight, the hips are where both meet
 const w4B = (mx, k) => { const sy = FL + 0.526 + 0.085 * (1 - k), r = 0.482 - 0.02 * (1 - k), l = L * (0.975 + 0.024 * k); let fp = 0, a, hip; for (let n = 0; n < 6; n++) { a = ball(0.105, fp, 0.1); const dx = mx - a[0], dy = sy - a[1], d = Math.min(l + r - 0.0005, Math.hypot(dx, dy)), c = (l * l - r * r + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l * l - c * c)); hip = [a[0] + (dx * c - dy * h) / d, a[1] + (dy * c + dx * h) / d]; const lean_ = (Math.atan2(hip[0] - a[0], hip[1] - a[1]) * 180) / Math.PI; fp = Math.max(0, Math.min(70, (lean_ - 12) * 1.12)); } return { hip, fp, tor: (Math.atan2(mx - hip[0], sy - hip[1]) * 180) / Math.PI }; };
 const w4bd = 44;
 // the hands walk: k = 0 folded, 1 = plank
-const w4out = k => { const bd = w4bd, h = [w4X(k, 0), w4X(k, 1)], mx = (h[0].x + h[1].x) / 2, b = w4B(mx, k), arms = h.map((q, i) => ({ to: [q.x, FL + q.y, i ? -0.2 : 0.2], palm: [0, -1, 0], dir: [1, 0, 0], pole: [-1, 0, i ? -0.5 : 0.5] })), mk = tor => ({ hip: b.hip, tor, bend: bd * (1 - k) ** 1.5, hd: 12 - 20 * k, leg: toes(0.105, b.fp, 0.1, 0, { pole: [1, -0.2 * k, 0.05] }), arms });
+const w4out = k => { const bd = w4bd, h = [w4X(k, 0), w4X(k, 1)], mx = w4M0 + (w4M1 - w4M0) * k, b = w4B(mx, k), arms = h.map((q, i) => ({ to: [q.x, FL + q.y, i ? -0.2 : 0.2], palm: [0, -1, 0], dir: [1, 0, 0], pole: [-1, 0, i ? -0.5 : 0.5] })), mk = tor => ({ hip: b.hip, tor, bend: bd * (1 - k) ** 1.5, hd: 12 - 20 * k, leg: toes(0.105, b.fp, 0.1, 0, { pole: [1, -0.2 * k, 0.05] }), arms });
   return mk(find(q => { const s = solve(P(mk(q))), m = [0, 1].map(i => dist(s.sh[i], arms[i].to)); return ARM * 0.985 - Math.max(...m); }, b.tor - 50, b.tor + 12)); };
 const w4F = { ...w4B(w4M0, 0), tor: w4out(0).tor };
 const w4 = t => { if (t > 2) t = 4 - t; const F0 = w4F, bd = w4bd, on = (k, a, b) => ez(Math.max(0, Math.min(1, (k - a) / (b - a))));
@@ -324,7 +357,7 @@ const w4 = t => { if (t > 2) t = 4 - t; const F0 = w4F, bd = w4bd, on = (k, a, b
     const down = P({ ...p, arms: [1, -1].map(g => { const h = s.sh[g > 0 ? 0 : 1]; return { to: [h[0] + 0.03, h[1] - 0.52, h[2] + 0.035 * g * (1 - r)], pole: [-1, 0, 0.5 * g], palm: [-sn(85 * r), 0, -cs(85 * r) * g], dir: [0.08, -1, 0] }; }) }), land = P({ ...p, arms: [1, -1].map(g => ({ to: [w4M0, FL, 0.2 * g], pole: [-1, 0, 0.5 * g], palm: [0, -1, 0], dir: [1, 0, 0] })) });
     return { ...down, arms: q >= 1 ? land.arms : q > 0 ? [0, 1].map(h => mixArm(down, land, h, q)) : down.arms }; }
   return w4out(t - 1); };
-add("w4", w4, { n: 4, yaw: 30, steps: [[0, 0, 0.5], [0, 1, 2.8, "lin"], [1, 2, 3.8, "lin"], [2, 2, 0.8], [2, 3, 3.8, "lin"], [3, 0, 2.8, "lin"]] });
+add("w4", w4, { n: 4, yaw: 30, steps: [[0, 0, 0.5], [0, 1, 2.8, "lin"], [1, 2, 4.1, "lin"], [2, 2, 0.8], [2, 3, 4.1, "lin"], [3, 0, 2.8, "lin"]] });
 // what the poses on machines (gym3d.js) are made of
 export { crossed, P, mir, two, find, dist, flat, toes, hang, at, vecOn, onHips, chestPt, curve, A0, L, ARM, cs, sn, asn };
 export default FIGS3;

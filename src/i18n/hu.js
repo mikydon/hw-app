@@ -1435,10 +1435,10 @@ const L = {
   },
 
   warm: {
-    w1: { name: "Karkörzés", dose: "15× előre, 15× hátra", why: "Átmozgatja a vállad fekvőtámasz és evezés előtt." },
-    w2: { name: "Láblendítés", dose: "10× lábanként, kapaszkodj a falba", why: "Átmozgatja a csípőd guggolás előtt." },
-    w3: { name: "World's greatest stretch", dose: "5× oldalanként", why: "Csípő, felső hát és combhajlítók egyszerre." },
-    w4: { name: "Inchworm (araszoló)", dose: "5×", why: "Átmelegíti az egész tested, és plankbe visz." },
+    w1: { name: "Karkörzés", dose: "15× előre, 15× hátra", why: "Átmozgatja a vállad fekvőtámasz és evezés előtt.", how: "Állj egyenesen, karok oldalra. Nyújtott karral körözz, először kicsiket, aztán nagyobbakat." },
+    w2: { name: "Láblendítés", dose: "10× lábanként, kapaszkodj a falba", why: "Átmozgatja a csípőd guggolás előtt.", how: "Egyik kezeddel kapaszkodj a falba, és állj a fal melletti lábadon. A másik lábadat lengesd előre és hátra, a törzsed nem mozdul." },
+    w3: { name: "World's greatest stretch", dose: "5× oldalanként", why: "Csípő, felső hát és combhajlítók egyszerre.", how: "Plankből lépj az egyik lábaddal a kezed mellé, a külső oldalára, teljes talppal. Emeld fel azt a kezed, és nyisd a karod a plafon felé, a szemed követi. Kéz le, láb vissza, aztán a másik oldal." },
+    w4: { name: "Inchworm (araszoló)", dose: "5×", why: "Átmelegíti az egész tested, és plankbe visz.", how: "Állj egyenesen, hajolj előre, és tedd a tenyered a lábfejed elé a földre, a térded lehet kicsit hajlítva. Sétálj előre a kezeddel, amíg a tested egyenes nem lesz plankben. Aztán sétálj vissza a kezeddel a lábadhoz, és lassan állj fel." },
   },
 
   cool: {

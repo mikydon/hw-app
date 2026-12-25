@@ -82,10 +82,12 @@ def am(r, i):
 skin(ar, am)
 # a ball in the shoulder fills the joint when the arm goes far away from the rest pose
 skin([ring(S + AD * d, [q] * 8, BALL) for d, q in ((-.030, .020), (-.010, .036), (.018, .042), (.050, .032))], lambda r, i: "delt_s")
-# the folds of the armpit (chest muscle in front, lat behind) run from the ribs up into the arm: hidden while the arm hangs,
-# with the arm overhead they carry the line of the trunk on into the arm (points of the two rings that belong together with the arm up)
-FO = [pts([V(-.020 - .084 * cs(a - 90), 1.262, .118 + .046 * sn(a - 90)) for a in AA], FOLD), pts([V(-.012 - .098 * cs(a - 90), 1.335, .132 + .054 * sn(a - 90)) for a in AA], FOLD), ring(S + AD * .075, [q * .84 for q in (.065, .076, .080, .077, .068, .052, .043, .052)], FOLD)]
-skin(FO, lambda r, i: "lats" if i < 4 else "chest", ends=(False, False))
+# the fold of the armpit (lat behind, chest muscle in front): a band between the trunk and an arm that is up. Its points are copies of
+# points of the trunk and of the arm (same places, same bones), so it grows out of their edges and never cuts through them
+FA_ = [(tr[12][5], 45), (tr[11][5], 90), (tr[10][5], 90), (tr[10][4], 135), (tr[10][4], 180), (tr[10][3], 225), (tr[11][3], 270), (tr[12][3], 315)]
+FS = [t_ for t_, _ in FA_]; FE = [ar[4][AA.index(a)] for _, a in FA_]
+FO = [pts([VT[k] for k in FS], FOLD), pts([VT[k] for k in FE], FOLD)]
+skin(FO, closed=False)  # no muscle: with a colour it looked like a stain under the arm
 # ── the hand: palm, four fingers, thumb (f = towards the thumb, u = the back of the hand) ──
 def hp(d, f, u): return W + AD * d + AF * f + AO * u
 def slab(rows, m=""): skin([pts([hp(d, f1, u0 + t * .35), hp(d, f1 - .006, u0 + t), hp(d, f0 + .006, u0 + t), hp(d, f0, u0 + t * .35), hp(d, f0, u0 - t * .45), hp(d, f0 + .006, u0 - t), hp(d, f1 - .006, u0 - t), hp(d, f1, u0 - t * .45)], ARM) for d, f0, f1, t, u0 in rows])
@@ -120,7 +122,7 @@ def fr(x, w0, w1, h, z=.108, top=.55): return pts([V(x, 0, z - w0), V(x, .022, z
 skin([fr(-.080, .021, .021, .050), fr(-.058, .032, .032, .098), fr(.022, .036, .038, .108), fr(.055, .040, .044, .070), fr(.108, .044, .050, .048, .112), fr(.166, .036, .044, .036, .116), fr(.200, .018, .026, .022, .116)], None, lambda r, i: 3 if i == 5 else 2)
 # mirror the other side
 v = np.array(VT); piece = np.array(VP); f = np.array(FC); n0 = len(v); mv = v.copy(); mv[:, 2] *= -1; mp = np.arange(n0) + n0; mid = np.abs(v[:, 2]) < 1e-6; mp[mid] = np.arange(n0)[mid]
-pr = np.zeros(len(f), int); pr[PAIR] = 1; pr = np.concatenate([pr, pr]); f = np.concatenate([f, mp[f][:, ::-1]]); tb = np.zeros(2 * n0, bool); tb[TB0:TB1] = True; tb[n0 + TB0:n0 + TB1] = True; keep = np.unique(f); THB = tb[keep]; ft = np.zeros(2 * n0, bool); ft[FO[2]] = True; ft[n0:] = ft[:n0]; FT = ft[keep]; re_ = -np.ones(2 * n0, int); re_[keep] = np.arange(len(keep)); v = np.concatenate([v, mv])[keep]; piece = np.concatenate([piece, piece])[keep]; f = re_[f]
+pr = np.zeros(len(f), int); pr[PAIR] = 1; pr = np.concatenate([pr, pr]); f = np.concatenate([f, mp[f][:, ::-1]]); tb = np.zeros(2 * n0, bool); tb[TB0:TB1] = True; tb[n0 + TB0:n0 + TB1] = True; keep = np.unique(f); THB = tb[keep]; ft = np.zeros(2 * n0, bool); ft[FO[1]] = True; ft[n0:] = ft[:n0]; FT = ft[keep]; re_ = -np.ones(2 * n0, int); re_[keep] = np.arange(len(keep)); v = np.concatenate([v, mv])[keep]; piece = np.concatenate([piece, piece])[keep]; f = re_[f]
 ok = (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2]); bad = np.where(~ok)[0]; pr[bad] = 0; pr[bad[bad > 0] - 1] = 0; f = f[ok]; pr = pr[ok]
 # every closed piece faces outwards
 par = list(range(len(v)))
@@ -180,11 +182,10 @@ for k_, w_ in HW.items():
         x_ = re_[kk]; W8[x_] = 0; W8[x_, B["pelvis"]] = w_[0]; W8[x_, B["hipH" + s_]] = w_[1]; W8[x_, B["thigh" + s_]] = w_[2]
 for s_ in "RL":  # the ball in the shoulder
     for pc_, bn in ((BALL, "armI"),): k = (piece == pc_) & (side == s_); W8[k] = 0; W8[k, B[bn + s_]] = 1
-k = piece == FOLD; W8[k] = 0
-for s_ in "RL": # the folds: one end on the ribs, the other on the arm
-    k = (piece == FOLD) & (side == s_); low = k & ~FT; W8[k, B["arm" + s_]] = 1; W8[low] = 0; W8[low, B["chest"]] = .8; W8[low, B["cla" + s_]] = .2
 W8 *= (1 - cl)[:, None]
 for s_ in "RL": k = side == s_; W8[k, B["cla" + s_]] += cl[k]
+for k_, w_ in zip(FO[0] + FO[1], FS + FE):  # the folds follow the bones of the points they are copies of
+    for a_, b_ in ((k_, w_), (mp[k_], mp[w_])): W8[re_[a_]] = W8[re_[b_]]
 idx = np.argsort(-W8, 1)[:, :4]; w4 = np.take_along_axis(W8, idx, 1); w4 /= w4.sum(1, keepdims=True); wq = np.round(w4 * 255).astype(int); wq[:, 0] += 255 - wq.sum(1)
 fm, fcol = np.concatenate([FM, FM])[ok], np.concatenate([WEAR, WEAR])[ok]  # every face knows its muscle and what it wears
 print("faces", len(f), "points", len(v), {MUS[k]: int((fm == k).sum()) for k in range(len(MUS))}, np.bincount(fcol))

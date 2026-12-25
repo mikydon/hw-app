@@ -503,7 +503,7 @@ const en = {
     tourPlDay: "Pick another day of the week here to see its plan.",
     tourPlStart: "Start begins today's plan. On a rest day, or with no week set, Start lets you choose: one of your plans, the recommended A/B/C or a free workout. \"{o}\" opens the same choice any time.",
     tourMenuOrder: "The pencil changes the order of the menu. The first row is the screen the app opens on.",
-    tourKg: "With weights, set the kg here. Next time the app starts from your last weight and tells you when to go heavier.",
+    tourKg: "With weights, set the kg here (with two dumbbells, the weight of one). Next time the app starts from your last weight and tells you when to go heavier.",
     tourNote: "Notes: write how it went, e.g. \"left shoulder tight\". During a rest the note belongs to the rest; you can switch it to an exercise.",
     tourExtra: "Not tired yet? Add another exercise here. It counts like the others.",
     acBkNowBusy: "Backing up…",
@@ -1708,10 +1708,10 @@ const en = {
   },
 
   warm: {
-    w1: { name: "Arm circles", dose: "15× forward, 15× back", why: "Loosens your shoulders before push-ups and rows." },
-    w2: { name: "Leg swings", dose: "10× each leg, hold a wall", why: "Loosens your hips before squats." },
-    w3: { name: "World's greatest stretch", dose: "5× each side", why: "Hips, upper back and hamstrings at once." },
-    w4: { name: "Inchworm", dose: "5×", why: "Warms up your whole body and takes you into a plank." },
+    w1: { name: "Arm circles", dose: "15× forward, 15× back", why: "Loosens your shoulders before push-ups and rows.", how: "Stand tall, arms out to the sides. Draw circles with straight arms, small ones first, then bigger." },
+    w2: { name: "Leg swings", dose: "10× each leg, hold a wall", why: "Loosens your hips before squats.", how: "Hold a wall with one hand and stand on the leg next to it. Swing the other leg forward and back, your upper body stays still." },
+    w3: { name: "World's greatest stretch", dose: "5× each side", why: "Hips, upper back and hamstrings at once.", how: "From a plank, step one foot flat on the floor next to your hand, on its outer side. Lift that hand and open the arm up to the ceiling, your eyes follow it. Hand back down, foot back, then the other side." },
+    w4: { name: "Inchworm", dose: "5×", why: "Warms up your whole body and takes you into a plank.", how: "Stand tall, bend forward and put your hands on the floor in front of your feet, knees soft. Walk your hands forward one by one until your body is straight in a plank. Then walk them back to your feet and stand up slowly." },
   },
 
   cool: {

@@ -1435,10 +1435,10 @@ const L = {
   },
 
   warm: {
-    w1: { name: "Moulinets de bras", dose: "15× vers l'avant, 15× vers l'arrière", why: "Délie tes épaules avant les pompes et les rowings." },
-    w2: { name: "Balancés de jambe", dose: "10× par jambe, en te tenant au mur", why: "Délie tes hanches avant les squats." },
-    w3: { name: "World's greatest stretch", dose: "5× par côté", why: "Hanches, haut du dos et ischios en même temps." },
-    w4: { name: "Chenille (inchworm)", dose: "5×", why: "Échauffe tout ton corps et t'amène en position de planche." },
+    w1: { name: "Moulinets de bras", dose: "15× vers l'avant, 15× vers l'arrière", why: "Délie tes épaules avant les pompes et les rowings.", how: "Tiens-toi droit, bras sur les côtés. Fais des cercles bras tendus, d'abord petits, puis plus grands." },
+    w2: { name: "Balancés de jambe", dose: "10× par jambe, en te tenant au mur", why: "Délie tes hanches avant les squats.", how: "Tiens-toi au mur d'une main, en appui sur la jambe qui est à côté. Balance l'autre jambe d'avant en arrière, le buste ne bouge pas." },
+    w3: { name: "World's greatest stretch", dose: "5× par côté", why: "Hanches, haut du dos et ischios en même temps.", how: "Depuis la planche, pose un pied à plat à côté de ta main, du côté extérieur. Lève cette main et ouvre le bras vers le plafond, les yeux la suivent. Repose la main, ramène le pied, puis l'autre côté." },
+    w4: { name: "Chenille (inchworm)", dose: "5×", why: "Échauffe tout ton corps et t'amène en position de planche.", how: "Tiens-toi droit, penche-toi et pose les mains au sol devant tes pieds, genoux un peu fléchis. Avance avec les mains, l'une après l'autre, jusqu'à avoir le corps droit en planche. Puis reviens avec les mains vers les pieds et redresse-toi lentement." },
   },
 
   cool: {

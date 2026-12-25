@@ -1435,10 +1435,10 @@ const L = {
   },
 
   warm: {
-    w1: { name: "Krążenia ramion", dose: "15× do przodu, 15× do tyłu", why: "Rozluźnia barki przed pompkami i wiosłowaniem." },
-    w2: { name: "Wymachy nóg", dose: "10× każda noga, trzymaj się ściany", why: "Rozluźnia biodra przed przysiadami." },
-    w3: { name: "World's greatest stretch", dose: "5× na każdą stronę", why: "Biodra, góra pleców i tył ud naraz." },
-    w4: { name: "Inchworm (gąsienica)", dose: "5×", why: "Rozgrzewa całe ciało i wprowadza cię do deski." },
+    w1: { name: "Krążenia ramion", dose: "15× do przodu, 15× do tyłu", why: "Rozluźnia barki przed pompkami i wiosłowaniem.", how: "Stań prosto, ręce w bok. Zataczaj kręgi prostymi rękami, najpierw małe, potem większe." },
+    w2: { name: "Wymachy nóg", dose: "10× każda noga, trzymaj się ściany", why: "Rozluźnia biodra przed przysiadami.", how: "Jedną ręką trzymaj się ściany i stój na nodze, która jest przy niej. Drugą nogą machaj do przodu i do tyłu, tułów się nie rusza." },
+    w3: { name: "World's greatest stretch", dose: "5× na każdą stronę", why: "Biodra, góra pleców i tył ud naraz.", how: "Z deski postaw jedną stopę płasko na podłodze obok dłoni, po jej zewnętrznej stronie. Oderwij tę dłoń i otwórz rękę do sufitu, wzrok idzie za nią. Odłóż dłoń, cofnij nogę i zmień stronę." },
+    w4: { name: "Inchworm (gąsienica)", dose: "5×", why: "Rozgrzewa całe ciało i wprowadza cię do deski.", how: "Stań prosto, pochyl się i połóż dłonie na podłodze przed stopami, kolana lekko ugięte. Idź dłońmi do przodu, jedna po drugiej, aż ciało będzie proste w desce. Potem wróć dłońmi do stóp i powoli się wyprostuj." },
   },
 
   cool: {

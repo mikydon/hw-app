@@ -18,7 +18,7 @@ const fast = {}; for (const id in steps) { const v = spin(t => at(id, t), steps[
   T.eq(bad, {}, "every movement is smooth: no joint changes its speed at once"); }
 const fl = []; [FRONT, BACK].forEach((L, i) => L.forEach((q, n) => { const v = spin(t => path(i, q, t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2), 1); if (v > 360) fl.push([i, n, v]); })); T.eq(fl, [], "nor between two poses of the Profile");
 const S = (id, i, j = i, k = 0) => solve(poseAt3(id, i, j, k)), palm = (s, g) => s.Rh[g][1];
-for (const id of ["n1", "bw_bodyweight_squat", "n1q"]) T.ok([0, 1].every(g => [0, 1].every(i => palm(S(id, i), g)[1] < -0.9)), id + ": palms look at the floor");
+for (const id of ["bw_bodyweight_squat", "n1q", "n2", "bw_lateral_lunge", "bw_split_squat"]) T.ok([0, 0.5, 1].every(k => { const s = S(id, 0, 1, k); return D(s.pal[0], s.pal[1]) < 0.075 && [0, 1].every(g => s.pal[g][0] > (s.sh[0][0] + s.sh[1][0]) / 2 + 0.12); }), id + ": one hand holds the other in front of the chest");
 { const a = S("cobra", 0), z = S("cobra", poseCount("cobra") - 1); T.ok([a, z].some(s => [0, 1].every(g => Math.abs(s.wr[g][0] - s.sh[g][0]) < 0.09)), "cobra: the hands are under the shoulders"); }
 { const a = S("superman", 0), b = S("superman", 1); T.ok(b.wr[0][1] - a.wr[0][1] > 0.25 && [0, 1].every(g => b.wr[g][0] > b.head[0] + 0.2 && b.Rh[g][0][1] > 0), "superman: the arms stay in front and go up, the hands point a little up"); }
 { const g = [[0, 0], [1, 1]].map(([i, n]) => { const s = S("b4", i); return D(s.el[n], s.kn[1 - n]); }); T.ok(g.every(d => d < 0.13), "bicycle crunch: the elbow comes to the opposite knee (" + g.map(d => Math.round(d * 100)) + " cm between the joints)"); }

@@ -79,7 +79,7 @@ export default {
   },
   bw_bodyweight_squat: {
     muscles: "Front thighs, glutes",
-    how: "Feet shoulder-width apart, toes slightly out. Sit down between your heels as deep as you can with your heels on the floor and your chest up, knees following your toes. Stand back up.",
+    how: "Feet shoulder-width apart, toes slightly out. Sit down between your heels until your thighs are about level with the floor, heels on the floor and chest up, knees following your toes. Stand back up.",
     tip: "The easier squat. Once 30+ is easy, use the ATG squat with its slow tempo.",
   },
   bw_split_squat: {
@@ -182,27 +182,27 @@ export default {
   },
   fw_dumbbell_bench_press: {
     muscles: "Chest, triceps, front shoulders",
-    how: "Lie on a bench (or the floor) with a dumbbell in each hand above your chest, palms toward your feet. Lower them to the sides of your chest, elbows at ~45° to your body, then press them back up. Log the weight of one dumbbell.",
+    how: "Lie on a bench (or the floor) with a dumbbell in each hand above your chest, palms toward your feet. Lower them to the sides of your chest, elbows at ~45° to your body, then press them back up.",
     tip: "On the floor your elbows stop at the floor, that's fine (floor press). Bring the dumbbells to your chest before you lie back and sit up with them the same way.",
   },
   fw_dumbbell_shoulder_press: {
     muscles: "Shoulders, triceps",
-    how: "Sit or stand tall with a dumbbell in each hand at shoulder height, palms forward. Press them up until your arms are straight above you, then lower them back to your shoulders. Log the weight of one dumbbell.",
+    how: "Sit or stand tall with a dumbbell in each hand at shoulder height, palms forward. Press them up until your arms are straight above you, then lower them back to your shoulders.",
     tip: "Tighten your abs and glutes so your lower back doesn't arch. Seated with a backrest is easier to learn.",
   },
   fw_dumbbell_lateral_raise: {
     muscles: "Side shoulders",
-    how: "Stand with a light dumbbell in each hand at your sides, elbows slightly bent. Raise your arms out to the sides until they are level with your shoulders, lead with the elbows, then lower slowly. Log the weight of one dumbbell.",
+    how: "Stand with a light dumbbell in each hand at your sides, elbows slightly bent. Raise your arms out to the sides until they are level with your shoulders, lead with the elbows, then lower slowly.",
     tip: "Light weight and no swinging. If you have to lean back to lift it, it's too heavy.",
   },
   fw_dumbbell_overhead_triceps_extension: {
     muscles: "Triceps",
-    how: "Sit or stand and hold one dumbbell with both hands above your head. Keeping your upper arms close to your head, bend your elbows to lower it behind your head, then straighten your arms again. Log the dumbbell's weight.",
+    how: "Sit or stand and hold one dumbbell with both hands above your head. Keeping your upper arms close to your head, bend your elbows to lower it behind your head, then straighten your arms again.",
     tip: "Elbows point forward, not out. Go lighter if your elbows or shoulders complain.",
   },
   fw_lying_triceps_extension: {
     muscles: "Triceps",
-    how: "Lie on a bench holding a bar (or two dumbbells) above your chest with straight arms. Bend only your elbows to lower the weight to your forehead or just behind your head, then straighten your arms. Log the whole weight you lift.",
+    how: "Lie on a bench holding a bar (or two dumbbells) above your chest with straight arms. Bend only your elbows to lower the weight to your forehead or just behind your head, then straighten your arms.",
     tip: "Also called skull crusher, so control the weight. Upper arms stay still and slightly tilted back.",
   },
   fw_one_arm_dumbbell_row: {
@@ -212,7 +212,7 @@ export default {
   },
   fw_dumbbell_reverse_fly: {
     muscles: "Rear shoulders, upper back",
-    how: "Hinge forward with a flat back until your upper body is almost level, a light dumbbell in each hand under your shoulders. With slightly bent elbows, raise your arms out to the sides until they are level with your back, then lower slowly. Log the weight of one dumbbell.",
+    how: "Hinge forward with a flat back until your upper body is almost level, a light dumbbell in each hand under your shoulders. With slightly bent elbows, raise your arms out to the sides until they are level with your back, then lower slowly.",
     tip: "Light weight, slow. Think about moving your hands wide, not squeezing your shoulder blades hard.",
   },
   fw_band_pull_apart: {
@@ -222,42 +222,42 @@ export default {
   },
   fw_dumbbell_biceps_curl: {
     muscles: "Biceps, forearms",
-    how: "Stand with a dumbbell in each hand, arms straight, palms forward. Curl the weights up by bending only your elbows, then lower them slowly all the way down. Log the weight of one dumbbell.",
+    how: "Stand with a dumbbell in each hand, arms straight, palms forward. Curl the weights up by bending only your elbows, then lower them slowly all the way down.",
     tip: "Elbows stay at your sides and your body stays still. Palms facing each other (hammer curl) works the forearms more.",
   },
   fw_goblet_squat: {
     muscles: "Front thighs, glutes",
-    how: "Hold one dumbbell or kettlebell upright against your chest with both hands. Feet shoulder-width apart, sit down as deep as you can with your heels on the floor and your chest up, elbows between your knees. Stand back up. Log the weight.",
+    how: "Hold one dumbbell or kettlebell upright against your chest with both hands. Feet shoulder-width apart, sit down as deep as you can with your heels on the floor and your chest up, elbows between your knees. Stand back up.",
     tip: "The weight in front helps you stay upright. Knees follow your toes.",
   },
   fw_dumbbell_romanian_deadlift: {
     muscles: "Hamstrings, glutes",
-    how: "Stand with a dumbbell in each hand in front of your thighs, knees soft. Push your hips back and slide the weights down along your legs with a flat back until you feel a strong stretch at the back of your thighs. Come back up by pushing your hips forward. Log the weight of one dumbbell.",
+    how: "Stand with a dumbbell in each hand in front of your thighs, knees soft. Push your hips back and slide the weights down along your legs with a flat back until you feel a strong stretch at the back of your thighs. Come back up by pushing your hips forward.",
     tip: "The back stays flat the whole time; how far down you go depends on that, not on reaching the floor.",
   },
   fw_dumbbell_bulgarian_split_squat: {
     muscles: "Front thighs, glutes",
-    how: "Hold a dumbbell in each hand. Put the top of your back foot on a bench or chair behind you, front foot far enough forward. Lower your back knee toward the floor, front heel down, then push up through the front foot. All reps on one leg, then the other. Log the weight of one dumbbell.",
+    how: "Hold a dumbbell in each hand. Put the top of your back foot on a bench or chair behind you, front foot far enough forward. Lower your back knee toward the floor, front heel down, then push up through the front foot. All reps on one leg, then the other.",
     tip: "Learn it without weights first (Bulgarian split squat). Leaning forward a bit works the glutes more.",
   },
   fw_dumbbell_hip_thrust: {
     muscles: "Glutes, hamstrings",
-    how: "Sit with your upper back against the edge of a bench or sofa, one dumbbell across your hips (on a towel), feet flat. Push through your heels and lift your hips until your body is straight from shoulders to knees, squeeze for a second, lower. Log the weight.",
+    how: "Sit with your upper back against the edge of a bench or sofa, one dumbbell across your hips (on a towel), feet flat. Push through your heels and lift your hips until your body is straight from shoulders to knees, squeeze for a second, lower.",
     tip: "Chin slightly down, ribs down: the lift should come from your glutes, not an arched lower back.",
   },
   fw_kettlebell_swing: {
     muscles: "Glutes, hamstrings, lower back",
-    how: "Feet a bit wider than your shoulders, kettlebell in both hands. Hinge at the hips and swing it back between your legs, then snap your hips forward so it floats up to chest height with straight arms. Let it fall back and hinge again. Log the kettlebell's weight.",
+    how: "Feet a bit wider than your shoulders, kettlebell in both hands. Hinge at the hips and swing it back between your legs, then snap your hips forward so it floats up to chest height with straight arms. Let it fall back and hinge again.",
     tip: "It's a hip snap, not a squat and not an arm lift. Learn it with a light bell and clear space around you. Ranks count sets of 10+ reps.",
   },
   fw_single_leg_dumbbell_calf_raise: {
     muscles: "Calves",
-    how: "Stand on one foot on the edge of a step, a dumbbell in the same hand, the other hand on a wall. Lower the heel slowly as far as it goes, pause, then rise as high as you can. One leg, then the other. Log the dumbbell's weight.",
+    how: "Stand on one foot on the edge of a step, a dumbbell in the same hand, the other hand on a wall. Lower the heel slowly as far as it goes, pause, then rise as high as you can. One leg, then the other.",
     tip: "Add weight only once 20 slow reps without it are easy.",
   },
   fw_farmer_s_carry: {
     muscles: "Grip, upper back, core",
-    how: "Pick up a heavy dumbbell or kettlebell in each hand with a flat back. Stand tall, shoulders down, and walk with short steps for the time you chose. Put them down the same way you picked them up. Log the weight of one.",
+    how: "Pick up a heavy dumbbell or kettlebell in each hand with a flat back. Stand tall, shoulders down, and walk with short steps for the time you chose. Put them down the same way you picked them up.",
     tip: "Walk back and forth if the room is small. Ranks count carries of 30 s and more.",
   },
   fw_suitcase_carry: {
@@ -329,7 +329,7 @@ export default {
   },
   mc_assisted_pull_up_machine: {
     muscles: "Back (lats), biceps",
-    how: "Help until you can do pull-ups with your full body weight: the weights push the pad under you up and take away a part of your weight, you pull the rest. Choose the help (counterweight) and kneel or stand on the pad, hands on the handles. Pull yourself up until your chin is over the handles and lower yourself to straight arms. Log the help in kg: less help is harder.",
+    how: "Help until you can do pull-ups with your full body weight: the weights push the pad under you up and take away a part of your weight, you pull the rest. Choose the help (counterweight) and kneel or stand on the pad, hands on the handles. Pull yourself up until your chin is over the handles and lower yourself to straight arms. Less help is harder.",
     tip: "Lower the help step by step until you can do real pull-ups.",
   },
   mc_seated_cable_row: {
@@ -384,7 +384,7 @@ export default {
   },
   mc_45_back_extension: {
     muscles: "Lower back, glutes, hamstrings",
-    how: "Set the pad just below your hip bones and hook your heels. Lower your upper body with a flat back until you feel the stretch, then come up until your body is in a straight line. Log extra weight held at your chest (0 = body weight).",
+    how: "Set the pad just below your hip bones and hook your heels. Lower your upper body with a flat back until you feel the stretch, then come up until your body is in a straight line.",
     tip: "Don't arch past straight at the top. Round your upper back slightly to work the glutes more.",
   },
   mx_machine_row: {
@@ -404,7 +404,7 @@ export default {
   },
   mx_assisted_dip_machine: {
     muscles: "Triceps, chest, front shoulders",
-    how: "Help until you can do dips with your full body weight: the weights push the pad under you up and take away a part of your weight, you push the rest. Choose the help (counterweight), kneel on the pad and hold the handles with straight arms. Lower yourself until your elbows are at about 90°, then push back up. Log the help in kg: less help is harder.",
+    how: "Help until you can do dips with your full body weight: the weights push the pad under you up and take away a part of your weight, you push the rest. Choose the help (counterweight), kneel on the pad and hold the handles with straight arms. Lower yourself until your elbows are at about 90°, then push back up. Less help is harder.",
     tip: "Lean forward slightly for more chest, stay upright for more triceps. Don't go deeper than your shoulders allow.",
   },
   mx_machine_preacher_curl: {

@@ -1435,10 +1435,10 @@ const L = {
   },
 
   warm: {
-    w1: { name: "Circonduzioni delle braccia", dose: "15× avanti, 15× indietro", why: "Scioglie le spalle prima di piegamenti e rematori." },
-    w2: { name: "Slanci delle gambe", dose: "10× per gamba, tieniti a un muro", why: "Scioglie i fianchi prima degli squat." },
-    w3: { name: "World's greatest stretch", dose: "5× per lato", why: "Anche, parte alta della schiena e femorali in un colpo solo." },
-    w4: { name: "Inchworm", dose: "5×", why: "Scalda tutto il corpo e ti porta in plank." },
+    w1: { name: "Circonduzioni delle braccia", dose: "15× avanti, 15× indietro", why: "Scioglie le spalle prima di piegamenti e rematori.", how: "Stai dritto, braccia ai lati. Fai cerchi con le braccia tese, prima piccoli, poi più grandi." },
+    w2: { name: "Slanci delle gambe", dose: "10× per gamba, tieniti a un muro", why: "Scioglie i fianchi prima degli squat.", how: "Tieniti al muro con una mano e stai sulla gamba vicina al muro. Fai oscillare l'altra gamba avanti e indietro, il busto resta fermo." },
+    w3: { name: "World's greatest stretch", dose: "5× per lato", why: "Anche, parte alta della schiena e femorali in un colpo solo.", how: "Dal plank, appoggia un piede piatto accanto alla mano, sul lato esterno. Solleva quella mano e apri il braccio verso il soffitto, gli occhi la seguono. Riporta giù la mano, indietro il piede, poi l'altro lato." },
+    w4: { name: "Inchworm", dose: "5×", why: "Scalda tutto il corpo e ti porta in plank.", how: "Stai dritto, piegati in avanti e appoggia le mani a terra davanti ai piedi, ginocchia un po' piegate. Cammina in avanti con le mani, una alla volta, finché il corpo è dritto in plank. Poi torna con le mani ai piedi e rialzati lentamente." },
   },
 
   cool: {

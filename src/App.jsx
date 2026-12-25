@@ -10257,7 +10257,7 @@ function Warmup({ done, setDone, onNext }) {
         {WARMUP.map((w, i) => (
           <div key={w.id} style={{ display: "flex", alignItems: "stretch", gap: 8 }}>
             <button onClick={() => { const n = [...done]; n[i] = !n[i]; if (n[i]) sfxCheck(); setDone(n); }} aria-pressed={!!done[i]}
-              style={{ ...btnBase, flex: 1, minWidth: 0, textAlign: "left", display: "flex", alignItems: "center", gap: 12, padding: "13px 14px",
+              style={{ ...btnBase, flex: 1, minWidth: 0, textAlign: "left", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, padding: "13px 14px",
                 background: done[i] ? `${C.mint}1f` : LOOK === "liquid" ? "rgba(255,255,255,.07)" : C.panel, border: `1.5px solid ${done[i] ? C.mint : C.line}`, color: C.chalk }}>
               <div key={done[i] ? "on" : "off"} className={done[i] ? "pop" : ""} style={{ width: 30, height: 30, borderRadius: 99, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
                 border: `2px solid ${done[i] ? C.mint : C.dim}`, background: done[i] ? C.mint : "transparent", color: C.ink, fontSize: 16, fontWeight: 900 }}>{done[i] ? "✓" : ""}</div>
@@ -10267,6 +10267,7 @@ function Warmup({ done, setDone, onNext }) {
                 <div style={{ fontSize: 13, color: C.dim, fontWeight: 500, marginTop: 2 }}>{w.why}</div>
               </div>
               <span data-warm-fig={w.id} className="wmFig" style={{ flexShrink: 0, background: C.ink, borderRadius: 12, padding: "4px 3px 2px", margin: "-4px -5px -4px 0" }}><MovingFigure id={w.id} still={!!done[i]} /></span>
+              <div data-warm-how style={{ flexBasis: "100%", fontSize: 13, lineHeight: 1.45, color: C.dim, fontWeight: 500, overflowWrap: "anywhere", hyphens: "auto" }}>{w.how}</div>
             </button>
             <button data-search-howto onClick={() => { sfxTap(); searchHowTo(w.name); }} aria-label={T("searchOf", { name: w.name })} style={{ ...btnBase, background: "transparent", border: `1.5px solid ${C.line}`, color: C.dim, padding: "0 10px", fontSize: 15 }}><Ico n="search" size={17} /></button>
           </div>

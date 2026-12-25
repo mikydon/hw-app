@@ -1435,10 +1435,10 @@ const L = {
   },
 
   warm: {
-    w1: { name: "Círculos de brazos", dose: "15× hacia delante, 15× hacia atrás", why: "Suelta los hombros antes de las flexiones y los remos." },
-    w2: { name: "Balanceo de piernas", dose: "10× cada pierna, apoyándote en una pared", why: "Suelta la cadera antes de las sentadillas." },
-    w3: { name: "El mejor estiramiento del mundo", dose: "5× cada lado", why: "Cadera, espalda alta e isquiotibiales a la vez." },
-    w4: { name: "Inchworm (gusano)", dose: "5×", why: "Calienta todo el cuerpo y te lleva a la posición de plancha." },
+    w1: { name: "Círculos de brazos", dose: "15× hacia delante, 15× hacia atrás", why: "Suelta los hombros antes de las flexiones y los remos.", how: "De pie y recto, brazos a los lados. Haz círculos con los brazos rectos, primero pequeños y luego más grandes." },
+    w2: { name: "Balanceo de piernas", dose: "10× cada pierna, apoyándote en una pared", why: "Suelta la cadera antes de las sentadillas.", how: "Apoya una mano en la pared y quédate sobre la pierna que está junto a ella. Balancea la otra pierna hacia delante y hacia atrás, el tronco no se mueve." },
+    w3: { name: "El mejor estiramiento del mundo", dose: "5× cada lado", why: "Cadera, espalda alta e isquiotibiales a la vez.", how: "Desde la plancha, apoya un pie plano junto a la mano, por su lado exterior. Levanta esa mano y abre el brazo hacia el techo, los ojos la siguen. Baja la mano, vuelve con el pie y cambia de lado." },
+    w4: { name: "Inchworm (gusano)", dose: "5×", why: "Calienta todo el cuerpo y te lleva a la posición de plancha.", how: "De pie y recto, inclínate y apoya las manos en el suelo delante de los pies, rodillas un poco flexionadas. Camina con las manos hacia delante, una tras otra, hasta quedar recto en plancha. Luego vuelve con las manos hasta los pies y levántate despacio." },
   },
 
   cool: {

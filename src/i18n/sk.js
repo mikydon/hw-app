@@ -1435,10 +1435,10 @@ const L = {
   },
 
   warm: {
-    w1: { name: "Kruhy rukami", dose: "15× dopredu, 15× dozadu", why: "Rozhýbe ramená pred kľukmi a príťahmi." },
-    w2: { name: "Švihy nohou", dose: "10× každou nohou, drž sa steny", why: "Uvoľní bedrá pred drepmi." },
-    w3: { name: "World's greatest stretch", dose: "5× na každú stranu", why: "Bedrá, hrudný chrbát a zadné stehná naraz." },
-    w4: { name: "Inchworm", dose: "5×", why: "Prehreje celé telo a prejdeš ním do planku." },
+    w1: { name: "Kruhy rukami", dose: "15× dopredu, 15× dozadu", why: "Rozhýbe ramená pred kľukmi a príťahmi.", how: "Postav sa rovno, ruky do strán. Vystretými rukami krúž, najprv malé kruhy, potom väčšie." },
+    w2: { name: "Švihy nohou", dose: "10× každou nohou, drž sa steny", why: "Uvoľní bedrá pred drepmi.", how: "Jednou rukou sa drž steny a stoj na nohe, ktorá je pri nej. Druhou nohou kývaj dopredu a dozadu, trup ostáva v pokoji." },
+    w3: { name: "World's greatest stretch", dose: "5× na každú stranu", why: "Bedrá, hrudný chrbát a zadné stehná naraz.", how: "Z planku polož jedno chodidlo na zem vedľa ruky, na jej vonkajšiu stranu. Tú ruku zdvihni a otvor ju k stropu, oči idú za ňou. Ruku polož, nohu vráť a potom druhá strana." },
+    w4: { name: "Inchworm", dose: "5×", why: "Prehreje celé telo a prejdeš ním do planku.", how: "Postav sa rovno, predkloň sa a polož dlane na zem pred chodidlá, kolená môžu byť mierne pokrčené. Rukami postupne kráčaj dopredu, kým nie je telo rovné v planku. Potom rukami kráčaj späť k chodidlám a pomaly sa vystri." },
   },
 
   cool: {
