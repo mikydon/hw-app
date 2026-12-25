@@ -329,7 +329,7 @@ export default {
   },
   mc_assisted_pull_up_machine: {
     muscles: "Back (lats), biceps",
-    how: "Choose the help (counterweight) and kneel or stand on the pad, hands on the handles. Pull yourself up until your chin is over the handles and lower yourself to straight arms. Log the help in kg: less help is harder.",
+    how: "Help until you can do pull-ups with your full body weight: the weights push the pad under you up and take away a part of your weight, you pull the rest. Choose the help (counterweight) and kneel or stand on the pad, hands on the handles. Pull yourself up until your chin is over the handles and lower yourself to straight arms. Log the help in kg: less help is harder.",
     tip: "Lower the help step by step until you can do real pull-ups.",
   },
   mc_seated_cable_row: {
@@ -404,7 +404,7 @@ export default {
   },
   mx_assisted_dip_machine: {
     muscles: "Triceps, chest, front shoulders",
-    how: "Choose the help (counterweight), kneel on the pad and hold the handles with straight arms. Lower yourself until your elbows are at about 90°, then push back up. Log the help in kg: less help is harder.",
+    how: "Help until you can do dips with your full body weight: the weights push the pad under you up and take away a part of your weight, you push the rest. Choose the help (counterweight), kneel on the pad and hold the handles with straight arms. Lower yourself until your elbows are at about 90°, then push back up. Log the help in kg: less help is harder.",
     tip: "Lean forward slightly for more chest, stay upright for more triceps. Don't go deeper than your shoulders allow.",
   },
   mx_machine_preacher_curl: {
@@ -454,7 +454,7 @@ export default {
   },
   mx_close_grip_lat_pulldown: {
     muscles: "Back (lats), biceps",
-    how: "Sit with your thighs under the pad and hold a close or V handle. Pull it to your upper chest, elbows down along your body, then let it up slowly.",
+    how: "Sit with your thighs under the pad and hold the long bar overhand with your hands near its middle (closer than your shoulders). Pull it to your upper chest, elbows down, then let it up slowly.",
     tip: "A long, full stretch at the top counts.",
   },
   mx_straight_arm_pulldown: {
