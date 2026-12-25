@@ -335,7 +335,7 @@ export default {
     ["Prowadzone rozciąganie", "Cztery pozycje, każda z osobnym Startem i bez obrazka.", "Jedno dotknięcie uruchamia wszystkie cztery: przyjmij pozycję, 30 s, dźwięk i następna. Rozgrzewka i rozciąganie mają figury."],
   ],
   news1_11_more: [
-    "Nieprzeczytane czaty się wyróżniają jak na Instagramie: imię i ostatnia wiadomość są pogrubione i białe, czas jest zaraz po wiadomości, a na końcu wiersza świeci czerwona kropka; przeczytane czaty są stonowane i szare.",
+    "Obróć postać: dotknij obrazka ćwiczenia, a postać 3D otworzy się na cały ekran. Jednym palcem obrócisz ją dookoła, dwoma przybliżysz, są też przyciski resetu widoku i powrotu. Na PC działa mysz i strzałki.", "Opisy ćwiczeń mówią już tylko, jak wykonać ćwiczenie (gdzie zapisać ciężar, pokaże przewodnik), a opis mają też ćwiczenia z rozgrzewki.", "Nieprzeczytane czaty się wyróżniają jak na Instagramie: imię i ostatnia wiadomość są pogrubione i białe, czas jest zaraz po wiadomości, a na końcu wiersza świeci czerwona kropka; przeczytane czaty są stonowane i szare.",
     "Rozmiary tekstu uporządkowane: aplikacja miała ok. 30 różnych rozmiarów, teraz ma kilka wyraźnych poziomów (drobne notki, tekst poboczny, zwykły tekst, nagłówki), więc to, co ważne, się wyróżnia.",
     "Postęp nigdy nie zaczyna się od zera: pasek konfiguracji ma pierwszy fragment już pełny (masz aplikację), a dymki przewodnika mają cienki pasek wypełniony do kroku, na którym jesteś. W stylu Liquid rogi są płynne jak w iPhonie, jeśli telefon to obsługuje.",
     "Muscle Deck działa płynniej, zwłaszcza z błyszczącymi kartami jak Obsydian: stół rysuje się mniej więcej cztery razy rzadziej (połysk przechodzi raz i odpoczywa, światło w tle już się ciągle nie rusza).",

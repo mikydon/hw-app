@@ -11,7 +11,8 @@ import { LIB, W_RANK, wSetScore, wRankAt, REP_CAP, GROUPS_ORDER, EQUIP_ORDER } f
 import { EX_NAMES } from "./exnames.js";
 import { FIGS2, FIG_LAB, FIGS_WARM } from "./figs2.js";
 import { has3d } from "./fig3d.js";
-import { drawFigure, poseCount, labelOf, picOf, stepsOf, bothSides, backOf, isCut, cutSteps, baseCount } from "./scene3d.js";
+import { pace } from "./pace3d.js";
+import { drawFigure, turned, PITCH, poseCount, labelOf, picOf, stepsOf, bothSides, backOf, isCut, cutSteps, baseCount } from "./scene3d.js";
 import { FIGS3 } from "./poses3d.js";
 import { stage as flexStage, VIEWS as FLEX_VIEWS } from "./flex3d.js";
 import * as PLN from "./plans.js";
@@ -1178,22 +1179,86 @@ function Fig3({ id, still, at, pose: only, onPose, style }) {
   const steps = useMemo(() => (canMove(id) ? moveSteps(id) : null), [id]), ref = useRef(null), cb = useRef(onPose), [, redraw] = useState(0); cb.current = onPose;
   const run = !!steps && !still && at === undefined && only === undefined && !reducedMotion(), flow = FIGS[id][0].flow, col = C.signal + C.ink + LIGHT;
   useEffect(() => {
-    const cv = ref.current; if (!cv) return; let raf = 0, t0 = performance.now(), last = 0, seen = true, gap = 10, res = 2, cost = 0, n = 0, shown = -1; const look = look3(), mus = mus3(id);
-    const size = () => { const d = Math.min(res, window.devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (w && h && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } return w && h; };
+    const cv = ref.current; if (!cv) return; let raf = 0, t0 = performance.now(), seen = true, shown = -1; const look = look3(), mus = mus3(id);
+    const size = () => { const d = Math.min(pace.res, window.devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (w && h && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } return w && h; };
     const draw = now => { if (!size()) return; const [a, b, k] = only !== undefined ? [Math.floor(only), Math.ceil(only), only % 1] : steps && !still ? moment(steps, now, flow) : [0, 0, 0]; const p = labelOf(id, k < 0.5 ? a : b); if (p !== shown) { shown = p; if (cb.current) cb.current(p); } if (!drawFigure(cv, id, a, b, k, look, mus)) redraw(x => x + 1); };
     const once = () => draw(at || 0); once();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => { if (!run) once(); }) : null; if (ro) ro.observe(cv);
     if (!run) { const vis = () => { if (!document.hidden) once(); }; document.addEventListener("visibilitychange", vis); return () => { if (ro) ro.disconnect(); document.removeEventListener("visibilitychange", vis); }; }
-    // every picture the screen can show (60 a second), so nothing looks chopped (Michael, Dec 24); a phone that needs long for
-    // one gets first a coarser picture, then fewer of them; none off the screen
+    // every picture the screen can show (60 a second), so nothing looks chopped (Michael, Dec 24), and all figures at the same
+    // pace (`pace`, Dec 25); none off the screen
     const io = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; }) : null; if (io) io.observe(cv);
-    const loop = ts => { raf = requestAnimationFrame(loop); if (!seen || ts - last < gap) return; last = ts; const c0 = performance.now(); draw(Math.max(0, (ts - t0) / 1000)); cost += performance.now() - c0;
-      if (++n === 20) { const avg = cost / n; n = 0; cost = 0; if (avg > 11 && res > 1.4) res = 1.4; else gap = avg > 45 ? 95 : avg > 26 ? 62 : avg > 11 ? 30 : 10; if (avg > 90 && !window.__hwTestHooks) { slow3 = true; redraw(x => x + 1); } } };
+    const loop = ts => { raf = requestAnimationFrame(loop); if (!seen || !pace.due(ts)) return; const c0 = performance.now(); draw(Math.max(0, (ts - t0) / 1000)); pace.add(performance.now() - c0); if (pace.slow && !window.__hwTestHooks) { slow3 = true; redraw(x => x + 1); } };
     raf = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); };
   }, [run, id, still, at, only, col]);
   if (!is3(id)) return hasFig(id) ? <Fig2 {...{ id, still, at, onPose, style }} /> : <MuscleIcons id={id} size={64} gap={2} />;
   return <canvas ref={ref} data-fig-move={only === undefined ? id : undefined} data-fig3={id} data-fig-run={run ? 1 : 0} aria-hidden="true" style={{ width: "100%", aspectRatio: "6 / 5", display: "block", ...style }} />;
+}
+// 1.11.0 (Michael, Dec 25: "what if people could turn the person all the way around; a tap on the picture opens it, and there
+// is a button to reset the view and one to go back"): the exercise over the whole screen. One finger turns it, two fingers
+// zoom and move it; on a PC the mouse, the wheel and the arrow keys.
+const VIEW0 = { yaw: 0, pitch: 0, zoom: 1, x: 0, y: 0 };
+function FigView({ id, name, onClose }) {
+  const ref = useRef(null), v = useRef({ ...VIEW0 }), anim = useRef(null), spin = useRef(0), held = useRef(false), wake = useRef(true), [pose, setPose] = useState(0), [moved, setMoved] = useState(false), [stop, setStop] = useState(() => reducedMotion() || !canMove(id));
+  const halt = useRef(stop); halt.current = stop; const mouse = useMQ("(hover: hover) and (pointer: fine)"), close = () => { sfxTap(); onClose(); };
+  useBack(onClose);
+  const touch = () => { anim.current = null; spin.current = 0; };
+  const set = o => { const q = { ...v.current, ...o }, F = FIGS3[id]; q.zoom = Math.max(1, Math.min(4, q.zoom)); q.pitch = Math.max(PITCH[0] - F.pitch, Math.min(PITCH[1] - F.pitch, q.pitch)); const c = turned(id, q), fx = c.w * (1 - 1 / q.zoom), fy = c.h * (1 - 1 / q.zoom); q.x = Math.max(-fx, Math.min(fx, q.x)); q.y = Math.max(-fy, Math.min(fy, q.y)); v.current = q; wake.current = true; const m = Math.abs(((q.yaw + 180) % 360 + 360) % 360 - 180) > 0.5 || Math.abs(q.pitch) > 0.5 || q.zoom > 1.01; setMoved(m); };
+  const reset = () => { spin.current = 0; const q = v.current, yaw = ((q.yaw + 180) % 360 + 360) % 360 - 180; if (reducedMotion()) { set(VIEW0); return; } v.current = { ...q, yaw }; anim.current = { from: v.current, t: 0 }; }; // back by the shorter way
+  useEffect(() => {
+    const cv = ref.current; if (!cv) return; const look = look3(), mus = mus3(id), steps = canMove(id) ? moveSteps(id) : null, flow = FIGS[id][0].flow; let raf = 0, last = 0, now = 0, shown = -1;
+    const draw = () => { const d = Math.min(pace.res, window.devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      const [a, b, k] = steps ? moment(steps, now, flow) : [0, 0, 0], p = labelOf(id, k < 0.5 ? a : b); if (p !== shown) { shown = p; setPose(p); } if (!drawFigure(cv, id, a, b, k, look, mus, v.current)) onClose(); };
+    const loop = ts => { raf = requestAnimationFrame(loop); if (!pace.due(ts)) return; const dt = last ? Math.min(0.1, (ts - last) / 1000) : 0; last = ts;
+      const an = anim.current; if (an) { an.t = Math.min(1, an.t + dt / 0.45); const e = 1 - (1 - an.t) ** 3, f = an.from; set({ yaw: f.yaw * (1 - e), pitch: f.pitch * (1 - e), zoom: f.zoom + (1 - f.zoom) * e, x: f.x * (1 - e), y: f.y * (1 - e) }); if (an.t >= 1) anim.current = null; }
+      else if (!held.current && Math.abs(spin.current) > 4) { set({ yaw: v.current.yaw + spin.current * dt }); spin.current *= Math.exp(-dt * 4.5); } // it turns on a little after a quick swipe
+      if (!halt.current) now += dt; else if (!wake.current) return; wake.current = false; const c0 = performance.now(); draw(); pace.add(performance.now() - c0); };
+    draw(); raf = requestAnimationFrame(loop); const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => { wake.current = true; draw(); }) : null; if (ro) ro.observe(cv);
+    return () => { cancelAnimationFrame(raf); if (ro) ro.disconnect(); };
+  }, [id]);
+  // fingers and the mouse; one half of the picture's width = 90 degrees
+  useEffect(() => {
+    const cv = ref.current; if (!cv) return; const on = new Map(); let lt = 0;
+    const per = () => { const c = turned(id, v.current), b = cv.getBoundingClientRect(); return { b, m: Math.max(2 * c.w / v.current.zoom / b.width, 2 * c.h / v.current.zoom / b.height) }; }; // m = metres in one pixel
+    const zoomAt = (z, x, y) => { const q = v.current, { b, m } = per(), z1 = Math.max(1, Math.min(4, z)), k = m * (1 - q.zoom / z1), px = x - b.left - b.width / 2, py = y - b.top - b.height / 2; set({ zoom: z1, x: q.x - px * k, y: q.y + py * k }); };
+    const mid = () => { const [p, q] = [...on.values()]; return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, d: Math.hypot(p.x - q.x, p.y - q.y) || 1 }; };
+    const down = e => { if (e.button > 0) return; e.preventDefault(); touch(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} on.set(e.pointerId, { x: e.clientX, y: e.clientY }); held.current = true; lt = e.timeStamp; };
+    const move = e => { const p = on.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y;
+      if (on.size === 1) { const k = 180 / Math.min(cv.clientWidth, 640); set({ yaw: v.current.yaw - dx * k, pitch: v.current.pitch + dy * k * 0.8 }); const t = Math.max(1, e.timeStamp - lt); spin.current = spin.current * 0.6 - (dx * k / t * 1000) * 0.4; lt = e.timeStamp; on.set(e.pointerId, { x: e.clientX, y: e.clientY }); }
+      else if (on.size === 2) { const a = mid(); on.set(e.pointerId, { x: e.clientX, y: e.clientY }); const b = mid(), { m } = per(); set({ x: v.current.x + (b.x - a.x) * m, y: v.current.y - (b.y - a.y) * m }); zoomAt(v.current.zoom * b.d / a.d, b.x, b.y); spin.current = 0; } };
+    const up = e => { if (!on.delete(e.pointerId)) return; held.current = on.size > 0; if (e.timeStamp - lt > 60 || e.type === "pointercancel" || reducedMotion()) spin.current = 0; if (on.size) spin.current = 0; lt = e.timeStamp; };
+    const wheel = e => { e.preventDefault(); touch(); zoomAt(v.current.zoom * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0016)), e.clientX, e.clientY); };
+    const key = e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const q = v.current, m = { ArrowLeft: { yaw: q.yaw + 8 }, ArrowRight: { yaw: q.yaw - 8 }, ArrowUp: { pitch: q.pitch - 6 }, ArrowDown: { pitch: q.pitch + 6 }, "+": { zoom: q.zoom * 1.2 }, "-": { zoom: q.zoom / 1.2 } }[e.key]; if (m) { e.preventDefault(); touch(); set(m); } };
+    cv.addEventListener("pointerdown", down); cv.addEventListener("pointermove", move); cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); cv.addEventListener("wheel", wheel, { passive: false }); window.addEventListener("keydown", key);
+    return () => { cv.removeEventListener("pointerdown", down); cv.removeEventListener("pointermove", move); cv.removeEventListener("pointerup", up); cv.removeEventListener("pointercancel", up); cv.removeEventListener("wheel", wheel); window.removeEventListener("keydown", key); };
+  }, [id]);
+  if (typeof window !== "undefined" && window.__hwTestHooks) window.__hwView = () => v.current;
+  const btn = { ...ghostBtn, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, minHeight: 46, padding: "8px 14px", fontSize: 15, color: SYS.fg, borderColor: SYS.line };
+  return createPortal(
+    <div className="sheetWrap figView" data-fig-view={id} role="dialog" aria-modal="true" aria-label={name} style={{ position: "fixed", inset: 0, zIndex: 103, background: C.ink, color: C.chalk, fontFamily: BODY, display: "flex", flexDirection: "column", alignItems: "center", padding: "calc(12px + var(--sat)) 14px calc(14px + var(--sab))" }}>
+      <div style={{ width: "100%", maxWidth: 900, textAlign: "center" }}>
+        <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, lineHeight: 1.05, overflowWrap: "anywhere" }}>{name}</div>
+        <div data-fig-view-label style={{ fontSize: 13, color: C.dim, marginTop: 4, minHeight: 18, lineHeight: 1.35 }}>{figLabel(id, pose)}</div>
+      </div>
+      <canvas ref={ref} data-fig-turn={id} role="img" aria-label={T("figTurn")} style={{ flex: 1, minHeight: 0, width: "100%", maxWidth: 1200, display: "block", touchAction: "none", cursor: "grab" }} />
+      <div style={{ fontSize: 13, color: C.dim, textAlign: "center", lineHeight: 1.4, margin: "4px 0 10px" }}>{T(mouse ? "figTurnMouse" : "figTurn")}</div>
+      <div style={{ width: "100%", maxWidth: 520, display: "flex", gap: 8, justifyContent: "center" }}>
+        <button type="button" data-fig-back onClick={close} style={{ ...btn, flex: 1 }}><Arrow dir="‹" size="1.25em" />{T("back")}</button>
+        <button type="button" data-fig-reset disabled={!moved} onClick={() => { sfxTap(); reset(); }} style={{ ...btn, flex: 1.5, opacity: moved ? 1 : 0.45, cursor: moved ? "pointer" : "default" }}><Ico n="refresh" size={17} />{T("figReset")}</button>
+        {canMove(id) && <button type="button" data-fig-pause onClick={() => { sfxTap(); setStop(!stop); }} aria-pressed={stop} aria-label={T(stop ? "figPlay" : "tp_pause")} title={T(stop ? "figPlay" : "tp_pause")} style={{ ...btn, width: 50, padding: 0, flexShrink: 0 }}>{stop ? <Ico n="play" size={19} /> : <span aria-hidden="true" style={{ display: "flex", gap: 4 }}>{[0, 1].map(k => <span key={k} style={{ width: 4, height: 16, borderRadius: 2, background: SYS.fg }} />)}</span>}</button>}
+      </div>
+    </div>, document.body);
+}
+// a picture that opens large when it is tapped (only the 3D ones); inside another button it is a "button" of its own
+function FigOpen({ id, name, children, style, inner, ...rest }) {
+  const [open, setOpen] = useState(false); if (!is3(id)) return <span {...rest} style={{ display: "block", ...style }}>{children}</span>;
+  const go = e => { e.stopPropagation(); e.preventDefault(); sfxTap(); setOpen(true); }, label = `${T("figOpen")}: ${name}`, P = inner ? "span" : "button";
+  return <>
+    <P {...(inner ? { role: "button", tabIndex: 0, onKeyDown: e => { if (e.key === "Enter" || e.key === " ") go(e); } } : { type: "button" })} {...rest} data-fig-open={id} aria-label={label} title={T("figOpen")} onClick={go} style={{ ...btnBase, background: "transparent", color: "inherit", padding: 0, display: "block", width: "100%", position: "relative", ...style }}>{children}
+      <span aria-hidden="true" style={{ position: "absolute", right: inner ? 3 : 2, bottom: inner ? 3 : 2, width: inner ? 18 : 28, height: inner ? 18 : 28, borderRadius: 99, background: SYS.bg, color: SYS.fg, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="turn3" size={inner ? 12 : 18} /></span></P>
+    {open && <span onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}><FigView id={id} name={name} onClose={() => setOpen(false)} /></span>}
+  </>;
 }
 function Fig2({ id, still, at, onPose, style }) {
   const f = FIGS[id], steps = useMemo(() => (canMove(id) ? moveSteps(id) : null), [id]);
@@ -1224,8 +1289,8 @@ function Fig2({ id, still, at, onPose, style }) {
     </svg>
   );
 }
-if (typeof window !== "undefined" && window.__hwTestHooks) window.__hwAnim = { FIGS, FL, GROUND, mixPose, moveSteps, canMove, easeIO, poseLimbs, armAt, legAt, dirv, ik, draw3d: (cv, id, i, j, k) => drawFigure(cv, id, i, j, k, look3(), mus3(id)) };
-// The how-to sheet: the exercise moves; a tap on the picture stops it and shows the poses next to each other.
+if (typeof window !== "undefined" && window.__hwTestHooks) window.__hwAnim = { FIGS, FL, GROUND, mixPose, moveSteps, canMove, easeIO, poseLimbs, armAt, legAt, dirv, ik, pace, draw3d: (cv, id, i, j, k, view) => drawFigure(cv, id, i, j, k, look3(), mus3(id), view) };
+// The how-to sheet: the exercise moves; a tap on the picture opens it large (`FigView`), the button shows the poses next to each other.
 function ExFigure({ id }) {
   const [stills, setStills] = useState(() => reducedMotion() || !canMove(id)), [pose, setPose] = useState(0);
   const f = FIGS[id]; if (!hasFig(id)) return null;
@@ -1234,7 +1299,7 @@ function ExFigure({ id }) {
     <div data-fig={stills ? "stills" : "move"}>
       {stills ? <FigStills id={id} /> : (
         <div style={{ margin: "4px 0 10px", background: C.ink, border: `1.5px solid ${C.line}`, borderRadius: 16, padding: "10px 10px 12px", textAlign: "center" }} role="img" aria-label={T("figureAria", { labels: f.map(p => p.label).join(", ") })}>
-          <div style={{ width: is3(id) ? "100%" : "76%", margin: "0 auto" }}><MovingFigure id={id} onPose={setPose} style={is3(id) ? { aspectRatio: "3 / 2" } : undefined} /></div>
+          <FigOpen id={id} name={EX[id] ? EX[id].name : ""} style={{ width: is3(id) ? "100%" : "76%", margin: "0 auto" }}><MovingFigure id={id} onPose={setPose} style={is3(id) ? { aspectRatio: "3 / 2" } : undefined} /></FigOpen>
           <div style={{ fontSize: 13, fontWeight: 700, color: C.chalk, marginTop: 6, lineHeight: 1.3, minHeight: 34, display: "flex", alignItems: "center", justifyContent: "center" }}>{figLabel(id, pose)}</div>
           {is3(id) && <FigLegend id={id} />}
         </div>
@@ -2907,6 +2972,7 @@ const ICONS = {
   copy: '<rect x="8.5" y="8.5" width="11" height="12" rx="2.2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6.5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/>',
   bulb: '<path d="M9 17.5h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+  turn3: '<path d="M20.5 10.2C20.5 8 16.7 6.2 12 6.2S3.5 8 3.5 10.2s3.8 4 8.5 4c1.1 0 2.200-.1 3.200-.3"/><path d="M12.8 10.7l3.200 3.200-3.200 3.200"/>', // 1.11.0: turn the 3D person around
   refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5v4.5h-4.5"/>', // 1.11.0: the tip tile's next button
   bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>', // 1.11.0: the inbox bell
   compass: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
@@ -7301,9 +7367,9 @@ function FlexStage({ fam, part, onPart }) {
     const cv = ref.current, s = st.current; if (!cv) return; s.set(part);
     const look = { ...LOOK_D, ...FLEX_LOOK }, col = {}, chip = LIGHT ? "#d9dee8" : hexMix(C.panel, C.ink, 0.55);
     Object.entries(PLN.MUSCLE_FAMILY).forEach(([m, f]) => { const r = fam[f].r, c = r === null ? (f === part ? "#ffffff" : null) : FLEX_COL[r]; if (c) col[m] = part && f !== part ? mixHex(c, FLEX_LOOK.skin, 0.74) : c; });
-    let raf = 0, tm = 0, last = 0, seen = true, dead = false, cost = 6, gap = 10; // 60 pictures a second; a phone that draws slowly gets 30
-    const draw = () => { const d = Math.min(2, window.devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } s.size(w, h); s.draw(cv, look, col, chip); };
-    const run = ts => { raf = 0; if (dead) return; const dt = last ? Math.min(0.06, (ts - last) / 1000) : 0.016; if (last && ts - last < gap) { raf = requestAnimationFrame(run); return; } last = ts; const mv = s.step(dt); if (mv) { const c0 = performance.now(); draw(); cost = cost * 0.8 + (performance.now() - c0) * 0.2; gap = cost > 13 ? 28 : 10; raf = requestAnimationFrame(run); } else rest(); };
+    let raf = 0, tm = 0, last = 0, seen = true, dead = false; // the same pace as all other figures (`pace`)
+    const draw = () => { const d = Math.min(pace.res, window.devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } s.size(w, h); s.draw(cv, look, col, chip); };
+    const run = ts => { raf = 0; if (dead) return; const dt = last ? Math.min(0.06, (ts - last) / 1000) : 0.016; if (!pace.due(ts)) { raf = requestAnimationFrame(run); return; } last = ts; const mv = s.step(dt); if (mv) { const c0 = performance.now(); draw(); pace.add(performance.now() - c0); raf = requestAnimationFrame(run); } else rest(); };
     // between two poses nothing is drawn: a timer wakes it for the next one (only while it is on the screen)
     const rest = () => { last = 0; const n = s.next(); if (dead || !seen || document.hidden || !isFinite(n)) return; tm = setTimeout(() => { s.step(n + 0.01); go(); }, n * 1000); };
     const go = () => { clearTimeout(tm); if (!raf && !dead) raf = requestAnimationFrame(run); };
@@ -10266,7 +10332,7 @@ function Warmup({ done, setDone, onNext }) {
                 <div style={{ fontSize: 13, color: C.signal, fontWeight: 600, marginTop: 1 }}>{w.dose}</div>
                 <div style={{ fontSize: 13, color: C.dim, fontWeight: 500, marginTop: 2 }}>{w.why}</div>
               </div>
-              <span data-warm-fig={w.id} className="wmFig" style={{ flexShrink: 0, background: C.ink, borderRadius: 12, padding: "4px 3px 2px", margin: "-4px -5px -4px 0" }}><MovingFigure id={w.id} still={!!done[i]} /></span>
+              <FigOpen inner id={w.id} name={w.name} data-warm-fig={w.id} className="wmFig" style={{ width: undefined, flexShrink: 0, background: C.ink, borderRadius: 12, padding: "4px 3px 2px", margin: "-4px -5px -4px 0" }}><MovingFigure id={w.id} still={!!done[i]} /></FigOpen>
               <div data-warm-how style={{ flexBasis: "100%", fontSize: 13, lineHeight: 1.45, color: C.dim, fontWeight: 500, overflowWrap: "anywhere", hyphens: "auto" }}>{w.how}</div>
             </button>
             <button data-search-howto onClick={() => { sfxTap(); searchHowTo(w.name); }} aria-label={T("searchOf", { name: w.name })} style={{ ...btnBase, background: "transparent", border: `1.5px solid ${C.line}`, color: C.dim, padding: "0 10px", fontSize: 15 }}><Ico n="search" size={17} /></button>
@@ -10868,7 +10934,7 @@ function CoolRow({ def, done, on, onGo }) {
     <div data-cool-row={def.id} data-done={done ? 1 : 0} style={{ background: done ? `${C.mint}1f` : LOOK === "liquid" ? "rgba(255,255,255,.07)" : C.panel, border: `1.5px solid ${done ? C.mint : on ? C.sky : C.line}`, borderRadius: 16, transition: "background .25s, border-color .25s" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "9px 12px 9px 9px" }}>
         <button type="button" data-cool-open onClick={() => { sfxTap(); setOpen(!open); }} aria-expanded={open} style={{ ...btnBase, flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 12, background: "transparent", color: C.chalk, padding: 0, textAlign: "left" }}>
-          <span style={{ width: 76, flexShrink: 0, background: C.ink, borderRadius: 11, padding: "4px 3px 2px" }}><MovingFigure id={def.fig} /></span>
+          <FigOpen inner id={def.fig} name={def.name} style={{ width: 76, flexShrink: 0, background: C.ink, borderRadius: 11, padding: "4px 3px 2px" }}><MovingFigure id={def.fig} /></FigOpen>
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: "block", fontSize: 16, fontWeight: 700, lineHeight: 1.25 }}>{def.name}</span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: C.dim, fontWeight: 600, marginTop: 3 }}>{done ? T("coolDone") : `${def.dur} s`}<Chevron open={open} size={11} /></span>
@@ -10920,7 +10986,7 @@ function Cool({ onFinish }) {
       </div>
       {run ? (
         <div ref={boxRef} className={wide ? "clW" : undefined} data-cool-run={cur.id} data-ph={run.ph} data-paused={run.endAt ? 0 : 1} style={{ ...card, ...tileR(), marginTop: 16, padding: "14px 16px 16px", textAlign: "center", borderColor: prep ? `${C.signal}88` : `${C.sky}88`, scrollMarginTop: 16 }}>
-          <div key={cur.id} className="pop" style={{ width: wide ? "100%" : "62%", maxWidth: wide ? "min(420px, 50dvh)" : 230, margin: "0 auto" }}><MovingFigure id={cur.fig} /></div>
+          <div key={cur.id} className="pop" style={{ width: wide ? "100%" : "62%", maxWidth: wide ? "min(420px, 50dvh)" : 230, margin: "0 auto" }}><FigOpen id={cur.fig} name={cur.name}><MovingFigure id={cur.fig} /></FigOpen></div>
           <div>
           <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, lineHeight: 1.05, marginTop: 8 }}>{cur.name}</div>
           <div style={{ fontSize: 13, color: `${C.chalk}d9`, lineHeight: 1.5, margin: "6px 0 12px" }}>{cur.how}</div>
@@ -13383,6 +13449,7 @@ function tourSteps(ch, x) {
   ];
   if (ch === 3) return [
     s("[data-warmup-list]", 0, { opt: true }),
+    s("[data-warm-fig]", 0, { opt: true, t: T("tourTurn") }), // 1.11.0: a tap on a picture opens it large, it can be turned
     s("[data-warmup-go]", 1, { tap: true, opt: true }),
     s("[data-reps]", 2, { opt: true, wait: 4000 }),
     s("[data-work-fig]", 2, { opt: true, t: T("tourWorkFig") }), // 1.11.0: the exercise shows itself

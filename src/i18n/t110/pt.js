@@ -335,7 +335,7 @@ export default {
     ["Alongamento guiado", "Quatro alongamentos, cada um com seu próprio botão e sem imagem.", "Um toque inicia os quatro: posicione-se, 30 s, um som e o próximo. Aquecimento e alongamento agora têm figuras."],
   ],
   news1_11_more: [
-    "Conversas não lidas se destacam como no Instagram: o nome e a última mensagem ficam em negrito e brancos, o horário vem logo depois da mensagem e um ponto vermelho aparece no fim da linha; as lidas ficam discretas e cinza.",
+    "Gire a pessoa: toque na imagem de um exercício e a pessoa 3D abre em tela cheia. Com um dedo você a gira por completo, com dois amplia, e há botões para redefinir a visão e voltar. No PC funcionam o mouse e as setas.", "As descrições dizem só como fazer o exercício (onde anotar o peso, o guia mostra), e os exercícios de aquecimento também têm descrição.", "Conversas não lidas se destacam como no Instagram: o nome e a última mensagem ficam em negrito e brancos, o horário vem logo depois da mensagem e um ponto vermelho aparece no fim da linha; as lidas ficam discretas e cinza.",
     "Tamanhos de texto organizados: o app usava cerca de 30 tamanhos diferentes, agora poucos níveis claros (notas pequenas, texto secundário, texto normal, títulos), para o que importa se destacar.",
     "O progresso nunca começa do zero: a barra da configuração tem o primeiro pedaço já cheio (você tem o app), e os balões do guia mostram uma barra fina preenchida até o seu passo. No estilo Liquid, os cantos são suaves como no iPhone, onde o celular suporta.",
     "O Muscle Deck roda mais suave, principalmente com cartas brilhantes como Obsidiana: a mesa se redesenha cerca de quatro vezes menos (o brilho passa uma vez e descansa, a luz do fundo não fica mais se mexendo).",

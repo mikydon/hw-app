@@ -1,7 +1,7 @@
 // One moment of a 3D exercise figure: the pose, the things around it and the camera (1.11.0).
 import { solve, mixPose3, mixArm, mesh, bounds, points, draw3, onBody, onCanvas, project } from "./fig3d.js";
 import { FIGS3 } from "./poses3d.js";
-import { part, turn } from "./parts3d.js"; // what the parts of the machines look like
+import { part, put, turn } from "./parts3d.js"; // what the parts of the machines look like
 import "./gym3d.js"; // the exercises on machines and cables
 // a limb given by angles next to one given by its end: the first is turned into the second kind, so they can be mixed
 const mid3 = (a, b, m, q) => { const c = [0, 1, 2].map(i => m[i] - (a[i] + b[i]) / 2); const l = Math.hypot(...c); return l < 0.012 ? q : c.map(v => v / l); };
@@ -50,21 +50,25 @@ function one3(id, i, j, k) {
   if (a.bob) { p.hip = add([p.hip[0], p.hip[1], p.hip[2] || 0], [0, 1, 0], h * a.bob); if (a.tor > 45) p.tor += h * a.bob * 115; } // (on the hands: only the hips go up)
   return p;
 }
+export const thingsOf = (id, s, look, p) => things(FIGS3[id], s, look, p); // for the tests
 const NOFIT = new Set(["wall", "metal"]);
 // the parts of a machine at this moment (gym3d.js): the same kinds as `things`, but they move with the person. ["box", middle,
 // size, colour, tilt in degrees or a matrix], ["bar", from, to, radius, colour, sides], ["ball", middle, radius, colour]
 export const gearOf = (id, s, p) => (FIGS3[id].gear ? FIGS3[id].gear(s, p) : []);
 // the things as a mesh; col = { wood, wood2, pad, pad2, wall, metal, weight, towel, band }
-function things(F, s, col, p) {
+const seenOf = new Map(); // what is known about the parts of a machine: which of them change their shape
+function things(F, s, col, p, cam) {
   const m = mesh(), dz = F.shiftZ || 0, zz = v => (dz ? [v[0], v[1], v[2] + dz] : v);
-  for (const [k, a, b, c, d] of F.things || []) part(m, [k, zz(a), k === "bar" ? zz(b) : b, c, d], col);
-  if (F.gear) for (const g of F.gear(s, p)) part(m, g, col);
-  const w = col.weight, db = (c, ax, l = 0.075) => { m.bar(add(c, ax, -l), add(c, ax, l), 0.014, col.metal); for (const g of [1, -1]) part(m, ["bar", add(c, ax, g * l), add(c, ax, g * (l + 0.075)), 0.052, "weight", 14], col); };
+  // turned by hand: a wall or a door between the eye and the person is left out (with what hangs on it)
+  const side = e => (a => Math.max(...(F.things || []).filter(([k, , b, c]) => k === "box" && c === "wall" && [...b].sort((x, y) => y - x)[1] > 0.4).map(([, q]) => (q[0] - a[0]) * e[0] + (q[1] - a[1]) * e[1] + (q[2] + dz - a[2]) * e[2])))(cam.c), front = cam && side(cam.eye) > Math.max(0.1, side(eyeOf({ yaw: F.yaw, pitch: F.pitch })) + 0.15);
+  for (const [k, a, b, c, d] of F.things || []) if (!front || !["wall", "metal"].includes(k === "bar" ? d : c)) put(m, [k, zz(a), k === "bar" ? zz(b) : b, c, d], col);
+  if (F.gear) { const G = F.gear(s, p); let q = seenOf.get(F); if (!q || q.n !== G.length) seenOf.set(F, q = { n: G.length, k: [], loose: new Set() }); G.forEach((g, i) => put(m, g, col, i, q)); }
+  const w = col.weight, db = (c, ax, l = 0.075) => { m.bar(add(c, ax, -l), add(c, ax, l), 0.014, col.metal); for (const g of [1, -1]) put(m, ["bar", add(c, ax, g * l), add(c, ax, g * (l + 0.075)), 0.052, "weight", 14], col); };
   if (F.hold === "db") for (const i of F.holdI || [0, 1]) db(s.gr[i], s.Rh[i][2]);
   // the dumbbell stands upright, its upper head between both hands (on the heels of the palms, the fingers up around it)
   if (F.hold === "goblet") { const up = s.Rc.slice(3, 6), c = add(add(add(s.wr[0], add(s.wr[1], s.wr[0], -1), 0.5), s.Rc.slice(0, 3), 0.012), up, 0.030), R = 0.078, H = 0.09, B = 0.15; m.bar(add(c, up, -B), c, 0.016, col.metal); m.bar(c, add(c, up, H), R, w, 16); m.bar(add(c, up, -B - H), add(c, up, -B), R, w, 16); }
   if (F.hold === "hip") db(onBody(s, [...p.db, 0], "pelvis"), [0, 0, 1], 0.12);
-  if (F.hold === "kb") { const c = add(s.gr[0], add(s.gr[1], s.gr[0], -1), 0.5), d = [0, 1, 2].map(i => (s.gr[0][i] + s.gr[1][i]) / 2 - (s.el[0][i] + s.el[1][i]) / 2), l = Math.hypot(...d), u = d.map(x => x / l), sd = [0, 0, 1], e = 0.090; m.bar(add(c, sd, -e + 0.012), add(c, sd, e - 0.012), 0.0155, w, 10); for (const g of [1, -1]) { m.ball(add(add(c, sd, (e - 0.012) * g), u, 0.004), 0.016, w); m.bar(add(add(c, sd, (e - 0.012) * g), u, 0.004), add(add(c, sd, 0.062 * g), u, 0.10), 0.0155, w, 10); } m.ball(add(c, u, 0.16), 0.098, w); }
+  if (F.hold === "kb") { const c = add(s.gr[0], add(s.gr[1], s.gr[0], -1), 0.5), d = [0, 1, 2].map(i => (s.gr[0][i] + s.gr[1][i]) / 2 - (s.el[0][i] + s.el[1][i]) / 2), l = Math.hypot(...d), u = d.map(x => x / l), sd = [0, 0, 1], e = 0.090, kb = (k, a, b, r) => put(m, k === "bar" ? [k, a, b, r, "bell"] : [k, a, b, "bell"], col); kb("bar", add(c, sd, -e + 0.012), add(c, sd, e - 0.012), 0.0155); for (const g of [1, -1]) { kb("ball", add(add(c, sd, (e - 0.012) * g), u, 0.004), 0.016); kb("bar", add(add(c, sd, (e - 0.012) * g), u, 0.004), add(add(c, sd, 0.062 * g), u, 0.10), 0.0155); } kb("ball", add(c, u, 0.16), 0.098); }
   const T = F.tie; if (T) { const r = T.k === "band" ? 0.009 : 0.013, q = col[T.k], ln = (a, b) => m.bar(a, b, r, q, 8);
     // a loop band, after photos (StrengthLog, BarBend): flat, folded double, the fists hold it at the side of the thumbs, the end of the loop hangs out at the little finger
     const flat = (Q, w) => Q.slice(1).forEach((b, i) => { const a = Q[i], d = b.map((v, n) => v - a[n]), o = (x, y) => [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]], one = x => { const l = Math.hypot(...x) || 1; return x.map(v => v / l); }, h = one(o(o(d, w), d)).map(v => v * 0.011), n = one(o(h, d)); part(m, ["bar", a, b, 0.004, "band", [h, h, n, n]], col); });
@@ -76,27 +80,40 @@ function things(F, s, col, p) {
   return m;
 }
 const cams = {};
-export function camera(id, look) {
-  if (cams[id]) return cams[id];
-  const F = FIGS3[id], cam = { yaw: F.yaw, pitch: F.pitch, floor: true }, n = poseCount(id), pts = [];
+const ptsMade = new Map(); // everything that has to fit into the picture, at every moment of the exercise
+function ptsOf(id) {
+  if (ptsMade.has(id)) return ptsMade.get(id); const F = FIGS3[id], n = poseCount(id), pts = [];
   for (let i = 0; i < n; i++) for (const k of n < 2 ? [0] : typeof F.poses === "function" ? [0, 0.25, 0.5, 0.75] : [0, 0.5]) pts.push(...points(solve(poseAt3(id, i, (i + 1) % n, k))));
   if (F.fit) for (const q of F.fit) pts.push(q);
   // the whole machine is in the picture, at every moment
   if (F.gear) for (let i = 0; i < baseCount(id); i++) { const q = one3(id, i, i, 0), c = "cable"; for (const [k, a, b, r, d] of F.gear(solve(q), q)) { if (k === "ball") pts.push([...a, b]); else if (k === "bar") { if (d !== c) pts.push([...a, r], [...b, r]); } else { const R = turn(d) || [1, 0, 0, 0, 1, 0, 0, 0, 1]; for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) pts.push([0, 1, 2].map(n => a[n] + R[n] * x * b[0] / 2 + R[3 + n] * y * b[1] / 2 + R[6 + n] * z * b[2] / 2)); } } }
   const dz = F.shiftZ || 0; for (const [k, a, b, c, d] of F.things || []) { if (NOFIT.has(k === "box" || k === "ball" ? c : d)) continue; if (k === "box") for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) pts.push([a[0] + x * b[0] / 2, a[1] + y * b[1] / 2, a[2] + z * b[2] / 2 + dz]); }
-  const zs = pts.map(p => p[0]); cam.box = bounds(pts, cam, 0.05); if (F.dx) { cam.box[0] += F.dx; cam.box[1] += F.dx; } return (cams[id] = cam); // dx = the person stands further left (room for the magnifier)
+  ptsMade.set(id, pts); return pts;
+}
+export function camera(id, look) {
+  if (cams[id]) return cams[id]; const F = FIGS3[id], cam = { yaw: F.yaw, pitch: F.pitch, floor: true };
+  cam.box = bounds(ptsOf(id), cam, 0.05); if (F.dx) { cam.box[0] += F.dx; cam.box[1] += F.dx; } return (cams[id] = cam); // dx = the person stands further left (room for the magnifier)
+}
+// The big picture people turn with a finger (Michael, Dec 25). v = { yaw, pitch: degrees away from the usual view, zoom, x, y: moved by
+// (metres) }. The size never depends on how far it is turned, so nothing grows or shrinks on the way around
+const eyeOf = cam => [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(v => project(cam, v)[2]); // the direction to the eye
+const TURN = new Map(); export const PITCH = [0, 88];
+export function turned(id, v, flip) {
+  let q = TURN.get(id); if (!q) { const F = FIGS3[id], P = [...ptsOf(id), ...((F.view2 || {}).fit || [])], c = [0, 1, 2].map(i => (Math.min(...P.map(p => p[i] - (p[3] || 0))) + Math.max(...P.map(p => p[i] + (p[3] || 0)))) / 2); for (let n = 1; n < 400; n++) { let f = P[0], m = -1; for (const p of P) { const d = Math.hypot(p[0] - c[0], p[2] - c[2]) + (p[3] || 0); if (d > m) { m = d; f = p; } } c[0] += (f[0] - c[0]) / (n + 1); c[2] += (f[2] - c[2]) / (n + 1); } /* the middle of the smallest circle around everything */ TURN.set(id, q = { c, r: Math.max(...P.map(p => Math.hypot(p[0] - c[0], p[2] - c[2]) + (p[3] || 0))), h: Math.max(...P.map(p => Math.abs(p[1] - c[1]) + (p[3] || 0))) }); }
+  const F = FIGS3[id], pitch = Math.max(PITCH[0], Math.min(PITCH[1], F.pitch + v.pitch)), g = flip ? -1 : 1, cam = { yaw: F.yaw + v.yaw * g, pitch, free: 1 }, o = project(cam, q.c), a = pitch * RAD, z = v.zoom || 1, w = (q.r + 0.04) / z, h = (q.h * Math.cos(a) + q.r * Math.sin(a) + 0.04) / z, x = o[0] - (v.x || 0) * g, y = o[1] - (v.y || 0);
+  cam.box = [x - w, x + w, y - h, y + h]; cam.w = q.r + 0.04; cam.h = h * z; cam.eye = eyeOf(cam); cam.c = q.c; return cam;
 }
 // On a machine the other side is not a walk around it but a cut like in a video: the picture fades and comes back mirrored
 // (p.flip, p.fade 0…1, `turns` in gym3d.js), so the working side is always the near one and the machine never hides it.
 let cutCv = null;
-export function drawFigure(cv, id, i, j, k, look, mus) {
-  const F = FIGS3[id], p = poseAt3(id, i, j, k); if (!p.flip && (p.fade ?? 1) >= 1) return drawScene(cv, id, F, p, look, mus);
-  cutCv = cutCv || document.createElement("canvas"); if (cutCv.width !== cv.width || cutCv.height !== cv.height) { cutCv.width = cv.width; cutCv.height = cv.height; } const ok = drawScene(cutCv, id, F, p, look, mus), c = cv.getContext("2d"), W = cv.width, H = cv.height, whole = p.flip && !F.view2; if (!ok) return ok;
+export function drawFigure(cv, id, i, j, k, look, mus, view) { // view = turned by a finger (`turned`)
+  const F = FIGS3[id], p = poseAt3(id, i, j, k); if (!p.flip && (p.fade ?? 1) >= 1) return drawScene(cv, id, F, p, look, mus, view);
+  cutCv = cutCv || document.createElement("canvas"); if (cutCv.width !== cv.width || cutCv.height !== cv.height) { cutCv.width = cv.width; cutCv.height = cv.height; } const ok = drawScene(cutCv, id, F, p, look, mus, view), c = cv.getContext("2d"), W = cv.width, H = cv.height, whole = p.flip && (view || !F.view2); if (!ok) return ok;
   c.clearRect(0, 0, W, H); c.save(); c.globalAlpha = p.fade ?? 1; if (whole) { c.translate(W, 0); c.scale(-1, 1); } c.drawImage(cutCv, 0, 0); c.restore(); return ok;
 }
-function drawScene(cv, id, F, p, look, mus) {
-  const s = solve(p), cam = camera(id), m = things(F, s, look, p); if (F.view2) return twoViews(cv, id, F, s, cam, look, mus, m, p.flip); const ok = draw3(cv, s, cam, look, mus, m); if (!ok) return ok;
-  if (F.line) bodyLine(cv, s, cam, p.bad); if (F.lens) lensOver(cv, id, F, look, mus); return ok;
+function drawScene(cv, id, F, p, look, mus, view) {
+  const s = solve(p), cam = view ? turned(id, view, p.flip) : camera(id), m = things(F, s, look, p, view && cam); if (F.view2 && !view) return twoViews(cv, id, F, s, cam, look, mus, m, p.flip); const ok = draw3(cv, s, cam, look, mus, m); if (!ok) return ok;
+  if (F.line) bodyLine(cv, s, cam, p.bad); if (F.lens && !view) lensOver(cv, id, F, look, mus); return ok;
 }
 // the same moment from a second side, next to the first one (Michael, Dec 24: the Pallof press "also from above", so it is
 // clear that the band pulls from the side). F.view2 = { yaw, pitch, fit: more points that must be seen }

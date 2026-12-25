@@ -51,6 +51,7 @@ const bubble = async p => { await p.waitForSelector("[data-tour-bubble]", { time
     if (last) break;
   }
   const all = seen.join("\n---\n");
+  T.ok(all.includes("you can turn them all the way around"), "bubble: a tap on a picture opens the 3D person");
   T.ok(all.includes("With weights, set the kg here"), "kg bubble on a weighted exercise");
   T.ok(all.includes("Notes: write how it went"), "notes bubble");
   T.ok(all.includes("Not tired yet? Add another exercise here"), "add-exercise bubble");

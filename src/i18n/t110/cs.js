@@ -335,7 +335,7 @@ export default {
     ["Vedený strečink", "Čtyři polohy, každá měla vlastní Start a žádný obrázek.", "Jedno ťuknutí spustí všechny čtyři: zaujmi polohu, 30 s, zvuk a další. Zahřátí i strečink mají figury."],
   ],
   news1_11_more: [
-    "Nepřečtené chaty vyniknou jako na Instagramu: jméno a poslední zpráva jsou tučné a bílé, čas je hned za zprávou a na konci řádku svítí červená tečka; přečtené chaty jsou tlumené a šedé.",
+    "Otoč si postavu: klepni na obrázek cviku a 3D postava se otevře na celou obrazovku. Jedním prstem ji otočíš dokola, dvěma přiblížíš a jsou tam tlačítka Reset pohledu a Zpět. Na PC to jde myší i šipkami.", "Popisy cviků říkají už jen to, jak se cvik dělá (kam se zapisuje váha, ukáže průvodce), a popis mají i zahřívací cviky.", "Nepřečtené chaty vyniknou jako na Instagramu: jméno a poslední zpráva jsou tučné a bílé, čas je hned za zprávou a na konci řádku svítí červená tečka; přečtené chaty jsou tlumené a šedé.",
     "Velikosti písma uklizené: appka měla asi 30 různých velikostí, teď má pár jasných úrovní (drobné poznámky, vedlejší text, běžný text, nadpisy), takže to důležité vynikne.",
     "Postup nikdy nezačíná od nuly: lišta nastavení má první dílek už plný (appku máš) a bubliny průvodce mají tenkou lištu vyplněnou po krok, na kterém jsi. Ve stylu Liquid jsou rohy plynulé jako na iPhonu, kde to telefon podporuje.",
     "Muscle Deck běží plynuleji, hlavně s lesklými kartami jako Obsidián: stůl se překresluje asi čtyřikrát méně (lesk přeběhne jednou a odpočine si, světlo v pozadí se už pořád nehýbe).",

@@ -20,7 +20,7 @@ function part(a, b, k) {
   let ax = [r[5] - r[7], r[6] - r[2], r[1] - r[3]]; if (len(ax) < 1e-4) return a; return mm(rot(nrm(ax), an * k), a);
 }
 // the frame whose first axis is a and whose second axis is as near b as possible
-const frame = (a, b) => { const x = nrm(a); let y = sub(b, mul(x, dot(b, x))); if (len(y) < 1e-4) y = cross(x, [0.3, 0.9, 0.31]); y = nrm(y); return [...x, ...y, ...cross(x, y)]; };
+export const frame = (a, b) => { const x = nrm(a); let y = sub(b, mul(x, dot(b, x))); if (len(y) < 1e-4) y = cross(x, [0.3, 0.9, 0.31]); y = nrm(y); return [...x, ...y, ...cross(x, y)]; };
 const turn = (a0, b0, a1, b1) => mm(frame(a1, b1), T3(frame(a0, b0)));
 
 const J = BODY.joints, mz = v => [v[0], v[1], -v[2]], JS = s => k => (s ? mz(J[k]) : J[k]);
@@ -147,6 +147,23 @@ const VPB = `attribute vec3 p;attribute vec4 b;attribute vec4 w;attribute vec3 c
 vec3 at(float i){int k=int(i+.5)*3;vec4 q=vec4(b.w>199.5?mix(vec3(${J.sh[0].toFixed(4)},${J.sh[1].toFixed(4)},b.w>200.5?-${J.sh[2].toFixed(4)}:${J.sh[2].toFixed(4)}),p,b.w>200.5?A.y:A.x):p,1.);return vec3(dot(M[k],q),dot(M[k+1],q),dot(M[k+2],q));}
 vec3 tn(float i){int k=int(i+.5)*3;return vec3(dot(M[k].xyz,n),dot(M[k+1].xyz,n),dot(M[k+2].xyz,n));}
 void main(){vec3 o=at(b.x)*w.x;if(w.y>0.)o+=at(b.y)*w.y;if(w.z>0.)o+=at(b.z)*w.z;if(w.w>0.)o+=at(b.w)*w.w;N=tn(e.x)*f.x;if(f.y>0.)N+=tn(e.y)*f.y;if(f.z>0.)N+=tn(e.z)*f.z;if(f.w>0.)N+=tn(e.w)*f.w;K=c;if(S.w>.5){o.xz-=(o.y-S.z)*S.xy;o.y=S.z+.002;}P=o;gl_Position=V*vec4(o,1.);}`;
+// the parts of a machine on the graphics chip: every part keeps its shape there and the processor only sends where it is now, one
+// matrix each (1.11.0, Michael, Dec 25: "some animations had more FPS than others": a machine made anew for every picture cost 20–38 ms,
+// a figure without one 0.1 ms). NP = how many parts one draw takes
+const VPM = n => `attribute vec3 p;attribute vec4 n;attribute vec3 c;uniform vec4 M[${n * 3}];uniform mat4 V;uniform vec4 S;varying vec3 N;varying vec3 K;varying vec3 P;void main(){int k=int(n.w+.5)*3;vec4 q=vec4(p,1.);vec3 o=vec3(dot(M[k],q),dot(M[k+1],q),dot(M[k+2],q));N=vec3(dot(M[k].xyz,n.xyz),dot(M[k+1].xyz,n.xyz),dot(M[k+2].xyz,n.xyz));K=c;if(S.w>.5){o.xz-=(o.y-S.z)*S.xy;o.y=S.z+.002;}P=o;gl_Position=V*vec4(o,1.);}`;
+// the shapes of a machine in one piece of memory of the chip, made once and kept for the last few machines
+function batchOf(gl, F, parts) {
+  let hit = -1; for (let i = 0; i < F.sets.length && hit < 0; i++) { const q = F.sets[i].geo; if (q.length === parts.length && q.every((g, n) => g === parts[n].geo)) hit = i; }
+  if (hit >= 0) { const b = F.sets[hit]; if (hit) { F.sets.splice(hit, 1); F.sets.unshift(b); } return b; }
+  let n = 0; for (const p of parts) n += p.geo.length / 9; const B = new ArrayBuffer(n * 20), f = new Float32Array(B), I = new Int8Array(B), U = new Uint8Array(B), runs = []; let v = 0;
+  parts.forEach((p, i) => { if (i % F.np === 0) runs.push([i, v, 0]); const g = p.geo; for (let k = 0; k < g.length; k += 9, v++) { f[v * 5] = g[k]; f[v * 5 + 1] = g[k + 1]; f[v * 5 + 2] = g[k + 2]; for (let e = 0; e < 3; e++) { I[v * 20 + 12 + e] = Math.round(g[k + 3 + e] * 127); U[v * 20 + 16 + e] = Math.round(g[k + 6 + e] * 255); } I[v * 20 + 15] = i % F.np; } runs[runs.length - 1][2] = v; });
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, B, gl.STATIC_DRAW); const b = { geo: parts.map(p => p.geo), buf, runs }; F.sets.unshift(b); F.made++; while (F.sets.length > 12) gl.deleteBuffer(F.sets.pop().buf); return b;
+}
+// the same parts as plain triangles in their places (for chips that can't do the above, and for the magnifier)
+export function flatten(props) {
+  const ps = props.parts || []; if (!ps.length) return props.v; let n = props.v.length; for (const p of ps) n += p.geo.length; const o = new Float32Array(n); o.set(props.v); let q = props.v.length;
+  for (const { geo: g, M } of ps) for (let k = 0; k < g.length; k += 9) { for (let r = 0; r < 3; r++) { o[q + r] = M[r * 4] * g[k] + M[r * 4 + 1] * g[k + 1] + M[r * 4 + 2] * g[k + 2] + M[r * 4 + 3]; o[q + 3 + r] = M[r * 4] * g[k + 3] + M[r * 4 + 1] * g[k + 4] + M[r * 4 + 2] * g[k + 5]; o[q + 6 + r] = g[k + 6 + r]; } q += 9; } return o;
+}
 let B0 = null;
 function body() { // the model unpacked
   if (B0) return B0; const raw = Uint8Array.from(atob(BODY.data), c => c.charCodeAt(0)), n = BODY.n, t = BODY.t, i16 = new Int16Array(raw.buffer.slice(0, n * 6)), ix = new Uint16Array(raw.buffer.slice(n * 6, n * 6 + t * 6)), o1 = n * 6 + t * 6, pos = new Float32Array(n * 3);
@@ -171,6 +188,7 @@ function init() {
         if (g.fa[t * 2 + 1] & 32) { /* the fold of the armpit is inside out while the arm hangs: its light comes from the place on the ribs */ const cb = BI.chest; N.fill(0); for (let j = 0; j < n * 3; j++) { const v = g.ix[t * 3 + j]; if (!/^arm/.test(BODY.bones[g.bi[v * 4]])) { N[0] += g.pos[v * 3] + 0.02; N[2] += (Math.abs(g.pos[v * 3 + 2]) - 0.128) * 2.5 * Math.sign(g.pos[v * 3 + 2]); } } for (const b in W) delete W[b]; W[cb] = 1; }
         const nn = nrm(N), top = Object.entries(W).sort((a, b) => b[1] - a[1]).slice(0, 4), sum = top.reduce((a, x) => a + x[1], 0); for (let j = 0; j < n * 3; j++) { const o = (t * 3 + j) * 32; for (let k = 0; k < 3; k++) I[o + 20 + k] = Math.round(nn[k] * 127); top.forEach(([b, w], k) => { U[o + 24 + k] = +b; U[o + 28 + k] = Math.round(w / sum * 255); }); } t += n - 1; }
       const q = prog(VPB, FSP, ["p", "b", "w", "c", "n", "e", "f"]), st = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, st); gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW); G.fast = { q, st, cols: new Map(), M: new Float32Array(NB * 12) };
+      const np = Math.min(80, Math.floor((gl.getParameter(gl.MAX_VERTEX_UNIFORM_VECTORS) - 12) / 3)); G.fast.gear = { q: prog(VPM(np), FSP, ["p", "n", "c"]), np, sets: [], made: 0, M: new Float32Array(np * 12) };
     } catch (e) { if (typeof console !== "undefined") console.warn("3D body on the processor:", e && e.message); }
     cv.addEventListener("webglcontextlost", e => { e.preventDefault(); G = null; });
   } catch (e) { dead = true; G = null; if (typeof console !== "undefined") console.warn("3D figures off:", e && e.message); }
@@ -240,16 +258,19 @@ export function draw3(out, s, cam, look, mus, props, keep = false, alpha = 1) {
   const P = fast ? null : skinned(g, s); if (!fast) for (let f = 0; f < g.t; f++) { const a = ix[f * 3] * 3, b = ix[f * 3 + 1] * 3, c = ix[f * 3 + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2]; if (cam.cut && !cut[g.bi[ix[f * 3] * 4]]) { lx = 0; ly = 1; lz = 0; continue; } const pr2 = fa[f * 2 + 1] & 16; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; if (pr2) { const a2 = ix[f * 3 + 3] * 3, b2 = ix[f * 3 + 4] * 3, c2 = ix[f * 3 + 5] * 3, x1 = P[b2] - P[a2], y1 = P[b2 + 1] - P[a2 + 1], z1 = P[b2 + 2] - P[a2 + 2], x2 = P[c2] - P[a2], y2 = P[c2 + 1] - P[a2 + 1], z2 = P[c2 + 2] - P[a2 + 2]; nx += y1 * z2 - z1 * y2; ny += z1 * x2 - x1 * z2; nz += x1 * y2 - y1 * x2; } const l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; if (f && fa[f * 2 - 1] & 16) { nx = lx; ny = ly; nz = lz; } else { nx /= l; ny /= l; nz /= l; } lx = nx; ly = ny; lz = nz;
     const K = kind(f), nr = near ? near[g.bi[ix[f * 3] * 4]] : 0; for (let e = 0; e < 3; e++) { const p = e === 0 ? a : e === 1 ? b : c; o[q++] = P[p] + E[0] * nr; o[q++] = P[p + 1] + E[1] * nr; o[q++] = P[p + 2] + E[2] * nr; o[q++] = nx; o[q++] = ny; o[q++] = nz; o[q++] = K[0]; o[q++] = K[1]; o[q++] = K[2]; } }
   const at = (i, n, of) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 36, of); }, light = pr => { gl.uniformMatrix4fv(pr.u.V, false, VM); gl.uniform4f(pr.u.L, ...Lw, look.light ? 0.35 : 0.12); gl.uniform3f(pr.u.E, ...E); }, pass = (pr, sh, op) => { gl.uniform4f(pr.u.S, 0.22, -0.10, 0, sh ? 1 : 0); gl.uniform4f(pr.u.H, 0, 0, 0, sh ? 1 : 0); gl.uniform1f(pr.u.O, op); };
-  const pn = props ? props.v.length : 0; let pv = null, bc = null;
+  const gear = fast && props && props.parts && props.parts.length ? fast.gear : null, set = gear && batchOf(gl, gear, props.parts), loose = !props ? null : gear ? props.v : flatten(props); // the parts of a machine: on the chip, or with the rest
+  const pn = loose ? loose.length : 0; let pv = null, bc = null;
   if (fast) { // the colours of the muscles stay the same for a whole exercise: made once, kept for the last few
     const key = [...mc, ...wc, ...base].map(c => c.map(v => Math.round(v * 255)).join()).join(";"); bc = fast.cols.get(key);
     if (!bc) { if (fast.cols.size > 23) { const [k0, b0] = fast.cols.entries().next().value; gl.deleteBuffer(b0); fast.cols.delete(k0); } const C = new Uint8Array(g.t * 12); for (let f = 0; f < g.t; f++) { const K = kind(f); for (let e = 0; e < 3; e++) for (let k = 0; k < 3; k++) C[f * 12 + e * 4 + k] = Math.round(K[k] * 255); } bc = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bc); gl.bufferData(gl.ARRAY_BUFFER, C, gl.STATIC_DRAW); fast.cols.set(key, bc); }
     s.M.forEach(({ R, t }, i) => { for (let r = 0; r < 3; r++) { const k = i * 12 + r * 4; fast.M[k] = R[r]; fast.M[k + 1] = R[3 + r]; fast.M[k + 2] = R[6 + r]; fast.M[k + 3] = t[r]; } });
-    gl.useProgram(fast.q.q); light(fast.q); gl.uniform4fv(fast.q.u.M, fast.M); gl.uniform2f(fast.q.u.A, s.fo[0], s.fo[1]); if (pn) pv = new Float32Array(props.v);
-  } else { const bd = cam.cut ? o.subarray(0, q) : o; pv = bd; if (pn) { pv = new Float32Array(bd.length + pn); pv.set(bd); pv.set(props.v, bd.length); } }
+    gl.useProgram(fast.q.q); light(fast.q); if (set) { gl.useProgram(gear.q.q); light(gear.q); gl.useProgram(fast.q.q); } gl.uniform4fv(fast.q.u.M, fast.M); gl.uniform2f(fast.q.u.A, s.fo[0], s.fo[1]); if (pn) pv = new Float32Array(loose);
+  } else { const bd = cam.cut ? o.subarray(0, q) : o; pv = bd; if (pn) { pv = new Float32Array(bd.length + pn); pv.set(bd); pv.set(loose, bd.length); } }
   const pr = g.prop; if (pv) { gl.useProgram(pr.q); light(pr); gl.bindBuffer(gl.ARRAY_BUFFER, g.dyn); gl.bufferData(gl.ARRAY_BUFFER, pv, gl.DYNAMIC_DRAW); }
   const all = (sh, op) => {
     if (fast) { const F = fast.q; gl.useProgram(F.q); pass(F, sh, op); gl.bindBuffer(gl.ARRAY_BUFFER, fast.st); for (let i = 0; i < 7; i++) gl.enableVertexAttribArray(i); [[0, 3, gl.FLOAT, false, 0], [1, 4, gl.UNSIGNED_BYTE, false, 12], [2, 4, gl.UNSIGNED_BYTE, true, 16], [4, 3, gl.BYTE, true, 20], [5, 4, gl.UNSIGNED_BYTE, false, 24], [6, 4, gl.UNSIGNED_BYTE, true, 28]].forEach(([i, n, ty, no, of]) => gl.vertexAttribPointer(i, n, ty, no, 32, of)); gl.bindBuffer(gl.ARRAY_BUFFER, bc); gl.vertexAttribPointer(3, 3, gl.UNSIGNED_BYTE, true, 4, 0); gl.drawArrays(gl.TRIANGLES, 0, g.t * 3); for (let i = 3; i < 7; i++) gl.disableVertexAttribArray(i); }
+    if (set) { const Q = gear.q; gl.useProgram(Q.q); pass(Q, sh, op); gl.bindBuffer(gl.ARRAY_BUFFER, set.buf); for (let i = 0; i < 3; i++) gl.enableVertexAttribArray(i); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0); gl.vertexAttribPointer(1, 4, gl.BYTE, false, 20, 12); gl.vertexAttribPointer(2, 3, gl.UNSIGNED_BYTE, true, 20, 16);
+      for (const [i0, v0, v1] of set.runs) { const m = Math.min(gear.np, props.parts.length - i0); for (let i = 0; i < m; i++) gear.M.set(props.parts[i0 + i].M, i * 12); gl.uniform4fv(Q.u.M, gear.M); gl.drawArrays(gl.TRIANGLES, v0, v1 - v0); } }
     if (pv) { gl.useProgram(pr.q); pass(pr, sh, op); gl.bindBuffer(gl.ARRAY_BUFFER, g.dyn); for (let i = 0; i < 3; i++) at(i, 3, i * 12); gl.drawArrays(gl.TRIANGLES, 0, pv.length / 9); }
   };
   // the shadow on the floor: every spot is darkened once (stencil), however many limbs lie over it

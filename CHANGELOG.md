@@ -35,6 +35,8 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 
 ### Also in this update
 
+- Turn the person around: tap the picture of an exercise and the 3D person opens over the whole screen. One finger turns them all the way around, two fingers zoom, and there are buttons to reset the view and to go back. On a PC the mouse and the arrow keys do it.
+- Exercise descriptions say only how to do the exercise (the guide shows where to log the weight), and the warm-up exercises have a description now too.
 - Unread chats stand out like on Instagram: the name and the last message are bold and white, the time follows the message and a red dot sits at the end of the row; read chats are quiet and grey.
 - Text sizes tidied up: the app used about 30 different sizes, now a few clear levels (small notes, secondary text, normal text, titles), so what matters stands out.
 - Progress never starts at zero: the setup's bar has a first piece already full (you got the app), and the guide's bubbles show a thin bar filled up to the step you are on. In the Liquid look, corners are smooth Apple-style curves where the phone supports them.

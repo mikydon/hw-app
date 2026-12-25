@@ -335,7 +335,7 @@ export default {
     ["Vezetett nyújtás", "Négy nyújtás, mindegyikhez külön Start, kép nélkül.", "Egy koppintás végigviszi mind a négyet: helyezkedj el, 30 mp, hang, és jön a következő. A bemelegítés és a nyújtás is kapott figurákat."],
   ],
   news1_11_more: [
-    "Az olvasatlan csevegések kiemelkednek, mint az Instagramon: a név és az utolsó üzenet félkövér és fehér, az idő közvetlenül az üzenet után áll, a sor végén piros pötty világít; az olvasottak halványak és szürkék.",
+    "Forgasd körbe az alakot: koppints egy gyakorlat képére, és a 3D alak teljes képernyőn nyílik meg. Egy ujjal körbeforgatod, kettővel nagyítasz, és van gomb a nézet visszaállítására és a visszalépésre. PC-n az egér és a nyilak is működnek.", "A gyakorlatok leírása már csak azt mondja el, hogyan kell csinálni (hogy hova írd a súlyt, az útmutató mutatja meg), és a bemelegítő gyakorlatoknak is van leírásuk.", "Az olvasatlan csevegések kiemelkednek, mint az Instagramon: a név és az utolsó üzenet félkövér és fehér, az idő közvetlenül az üzenet után áll, a sor végén piros pötty világít; az olvasottak halványak és szürkék.",
     "Rendbe tett betűméretek: az appban kb. 30 különböző méret volt, most néhány világos szint (apró megjegyzés, mellékszöveg, normál szöveg, címek), így kiemelkedik, ami fontos.",
     "A haladás sosem indul nulláról: a beállítás sávjának első darabja már tele van (megvan az app), a súgó buborékjaiban pedig egy vékony sáv addig telik, ahol tartasz. A Liquid stílusban a sarkok iPhone-szerűen simák, ahol a telefon támogatja.",
     "A Muscle Deck gördülékenyebben fut, főleg fényes kártyákkal, mint az Obszidián: az asztal nagyjából négyszer kevesebbet rajzol (a csillogás egyszer végigfut és pihen, a háttérfény már nem mozog folyton).",
