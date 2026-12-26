@@ -60,15 +60,15 @@ p{margin-top:18px;font:600 38px/1.2 Fig,'Noto Sans','Noto Sans CJK SC',sans-seri
 // recommends to avoid device pictures here (not a must), he knows.
 // Needs the tall screens in store/out/tall/en: MORE=1 LANGS=en W=390 H=844 DPR=1.5 ONLY=02_3d,04_profile OUT=store/out/tall/ node tools/store/shots.mjs
 const phone = (shot, w, style) => `<div class="ph" style="width:${w}px;--u:${w / 100}px;${style}"><i class="b1"></i><i class="b2"></i><div class="in"><img src="${img(`${S}tall/en/${shot}.png`)}"><u></u></div></div>`;
-// FV=cards (default: phones): the same screens without a phone around them, the 3D person steps out of the picture (Google recommends no device pictures)
-const FV = process.env.FV || "phones";
+// FV=cards (default; FV=phones = with two phones): the same screens without a phone around them, the 3D person steps out of the picture (Google recommends no device pictures)
+const FV = process.env.FV || "cards";
 const card = (shot, w, h, style, more = "") => `<div class="card" style="width:${w}px;height:${h}px;${style}"><div class="cin"><img src="${img(`${S}tall/en/${shot}.png`)}"></div>${more}</div>`;
 const cards = () => card("04_profile", 226, 560, "left:772px;top:62px;transform:rotate(5deg)")
   + card("02_3d", 300, 640, "left:506px;top:28px;transform:rotate(-4deg)", `<div class="hole"></div><img class="per" src="${img(`${S}persons/k1_80.png`)}">`);
 const featurePage = l => `<!doctype html><html lang="${l}"><meta charset="utf-8"><style>${fonts}
 *{box-sizing:border-box;margin:0}body{width:1024px;height:500px;overflow:hidden;position:relative;background:radial-gradient(520px 420px at 76% 46%,#fff0ad,transparent 72%),linear-gradient(135deg,#ffdc5c 0%,#ffd23f 45%,#ffb62e 100%);font-family:Fig,sans-serif}
 .left{position:absolute;left:72px;top:0;bottom:0;width:440px;display:flex;flex-direction:column;justify-content:center;z-index:5}
-.brand{display:flex;align-items:center;gap:14px;margin-bottom:20px}.brand svg{width:64px;height:64px;border-radius:16px;box-shadow:0 6px 18px #0003}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:24px}.brand svg{width:64px;height:64px;border-radius:16px;box-shadow:0 6px 18px #0003}
 .name{font:900 50px/1 BSD,Osw,sans-serif;color:#141414;letter-spacing:.5px}
 h1{font:900 76px/0.94 BSD,Osw,'Noto Sans CJK SC',sans-serif;text-transform:uppercase;color:#141414}
 p{margin-top:16px;font:700 23px/1.3 Fig,'Noto Sans',sans-serif;color:#3d3212}
@@ -78,7 +78,7 @@ p{margin-top:16px;font:700 23px/1.3 Fig,'Noto Sans',sans-serif;color:#3d3212}
 .ph .in{position:relative;border-radius:calc(var(--u)*12.6);overflow:hidden;background:#000;padding-top:calc(var(--u)*7)}
 .ph img{display:block;width:100%}.ph u{position:absolute;left:50%;top:calc(var(--u)*2.6);width:calc(var(--u)*4);height:calc(var(--u)*4);margin-left:calc(var(--u)*-2);border-radius:50%;background:#08090b;box-shadow:0 0 0 1px #23262d}
 .ph i{position:absolute;right:calc(var(--u)*-1);width:calc(var(--u)*1.4);border-radius:0 2px 2px 0;background:#23262c}.b1{top:24%;height:9%}.b2{top:37%;height:5.5%}
-</style><div class="left"><div class="brand">${mark}<div class="name">HW APP</div></div><h1>${CAPS[l][8][0]}</h1><p>${CAPS[l][8][1]}</p></div>
+</style><div class="left"><div class="brand">${mark}<div class="name">HW APP</div></div><h1>${CAPS[l][8][0]}</h1></div>
 ${FV === "cards" ? cards() : phone("04_profile", 236, "left:752px;top:58px;transform:rotate(7deg)") + phone("02_3d", 262, "left:519px;top:26px;transform:rotate(-5deg)")}
 </html>`;
 const b = await chromium.launch();
