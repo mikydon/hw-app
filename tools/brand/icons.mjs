@@ -2,8 +2,8 @@
 // the same mark on black, to go with the black default theme). The old render scripts lived in /tmp and were lost.
 //   node tools/brand/icons.mjs            → root PNGs, Android legacy icons + launch pictures, the wordmark PNG
 //   OUT=<folder> node tools/brand/icons.mjs → also the 512 px Play Store icon (full square, Play rounds it itself)
-// The adaptive launcher icon (Android 8+) is ic_launcher_foreground.png (unchanged, transparent) over the colour
-// ic_launcher_background in res/values (black since this change).
+// 1.11.1 (Michael, Dec 26, 2026): the black mark on yellow. The adaptive launcher icon (Android 8+) and the launch screen
+// of Android 12+ are vectors with the same numbers as mark.svg: drawable/ic_launcher_fg, ic_launcher_bg, ic_splash.
 import { createRequire } from "node:module"; const { chromium } = createRequire(new URL("../../tests/harness.mjs", import.meta.url))("playwright");
 import fs from "node:fs";
 import path from "node:path";
@@ -11,8 +11,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), RES = path.join(ROOT, "android/app/src/main/res/"), F = path.join(ROOT, "fonts/");
 const BG = "#000000";
 const mark = fs.readFileSync(path.join(ROOT, "assets/mark.svg"), "utf8");
-const glyph = mark.replace(/<rect width="512" height="512" rx="116" fill="#[0-9a-f]{6}"\/>/, ""); // the mark without its tile
-if (glyph === mark) throw new Error("assets/mark.svg: the tile rect was not found");
+if (!mark.includes('rx="116"')) throw new Error("assets/mark.svg: the tile rect was not found");
 const tile = rx => mark.replace('rx="116"', `rx="${rx}"`);
 const b = await chromium.launch();
 const p = await b.newPage({ deviceScaleFactor: 1 });
@@ -34,10 +33,10 @@ for (const [d, s] of [["mdpi", 48], ["hdpi", 72], ["xhdpi", 96], ["xxhdpi", 144]
   await shot(`${RES}mipmap-${d}/ic_launcher.png`, s, s, sized(mark, s), true);
   await shot(`${RES}mipmap-${d}/ic_launcher_round.png`, s, s, sized(tile(256), s), true);
 }
-// launch picture before Android 12 (12+ draws the icon on hw_window_bg itself): the mark alone in the middle
+// launch picture before Android 12 (12+ draws the icon on hw_window_bg itself): the yellow tile in the middle
 const SPL = [["drawable", 480, 320], ["drawable-land-mdpi", 480, 320], ["drawable-land-hdpi", 800, 480], ["drawable-land-xhdpi", 1280, 720], ["drawable-land-xxhdpi", 1600, 960], ["drawable-land-xxxhdpi", 1920, 1280],
   ["drawable-port-mdpi", 320, 480], ["drawable-port-hdpi", 480, 800], ["drawable-port-xhdpi", 720, 1280], ["drawable-port-xxhdpi", 960, 1600], ["drawable-port-xxxhdpi", 1280, 1920]];
-for (const [d, w, h] of SPL) { const s = Math.round(Math.min(w, h) * 0.44); await shot(`${RES}${d}/splash.png`, w, h, `<div style="width:${w}px;height:${h}px;display:grid;place-items:center">${sized(glyph, s)}</div>`); }
+for (const [d, w, h] of SPL) { const s = Math.round(Math.min(w, h) * 0.36); await shot(`${RES}${d}/splash.png`, w, h, `<div style="width:${w}px;height:${h}px;display:grid;place-items:center">${sized(mark, s)}</div>`); }
 // the wordmark (README) with the app's real fonts
 const ff = (fam, file, wt) => `@font-face{font-family:'${fam}';font-weight:${wt};src:url(data:font/woff2;base64,${fs.readFileSync(F + file).toString("base64")}) format('woff2')}`;
 const wm = fs.readFileSync(path.join(ROOT, "assets/logo-wordmark.svg"), "utf8");

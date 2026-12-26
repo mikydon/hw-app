@@ -65,7 +65,7 @@ const THEMES = {
   slate:  { ink: "#15181d", panel: "#1f242b", panelHi: "#2a313a", line: "#3a434f", chalk: "#f1f4f8", dim: "#9aa6b4", edge: "#0e1115" },
   coffee: { ink: "#1c140f", panel: "#2a1f17", panelHi: "#382a20", line: "#4d3a2c", chalk: "#fbf3ec", dim: "#b8a291", edge: "#130d09" },
 };
-const APP_VERSION = "1.11.0";
+const APP_VERSION = "1.11.1";
 // Big Shoulders has no Cyrillic, so Oswald (also condensed) covers Ukrainian. The browser only
 // downloads the Oswald unicode ranges a page actually uses.
 // 1.7.0: 'HW Emoji' = the app's own emoji (Fluent 3D, fonts/hw-emoji.ttf) for the emoji the app shows; BODY_SYS
@@ -1597,10 +1597,10 @@ function fitSize(text, base, maxChars = 10) {
 // HW App mark: a house roof over a dumbbell (same drawing as icon.svg).
 function Logo({ size = 40 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 512 512" aria-hidden="true" style={{ display: "block", flexShrink: 0 }}>
-      <rect width="512" height="512" rx="116" fill={C.panelHi} />
-      <path d="M120 248 L256 130 L392 248" fill="none" stroke={C.signal} strokeWidth="44" strokeLinecap="round" strokeLinejoin="round" />
-      <g fill={C.chalk}>
+    <svg width={size} height={size} viewBox="0 0 512 512" aria-hidden="true" data-logo data-keep-color style={{ display: "block", flexShrink: 0 }}>
+      <rect width="512" height="512" rx="116" fill={C.signal} />
+      <g fill={C.signalInk} transform="translate(256 256) scale(1.13) translate(-256 -255)">
+        <path d="M120 248 L256 130 L392 248" fill="none" stroke={C.signalInk} strokeWidth="44" strokeLinecap="round" strokeLinejoin="round" />
         <rect x="172" y="324" width="168" height="30" rx="15" />
         <rect x="130" y="276" width="40" height="126" rx="16" />
         <rect x="342" y="276" width="40" height="126" rx="16" />
@@ -15657,6 +15657,14 @@ function AppMain() {
   // ─── 1.7.6: the guide (Tour) ───
   const [tourRun, setTourRun] = useState(null); // {ch, i}
   const [tourSheet, setTourSheet] = useState(false);
+  const [tourAsk, setTourAsk] = useState(false);
+  const [tourAskDue, setTourAskDue] = useState(false);
+  // 1.10.0 (idea 7): a plan opened from a share link: shown over whatever is open (save a copy or try it)
+  const [linkPlan, setLinkPlan] = useState(() => { try { const q = sessionStorage.getItem("hw-plan"); if (!q) return null; sessionStorage.removeItem("hw-plan"); return planFromSearch(q); } catch (_) { return null; } });
+  // 1.11.1 (Michael, Dec 26: "What's new opened and the guide started on top of it"): the guide never starts by itself
+  // while something else is open (What's new, the question, a shared plan) or before the app knows whether What's new
+  // will open; it starts when that window is closed.
+  const tourWaits = !newsChecked || newsOpen || tourAsk || !!linkPlan;
   const profRef = useRef(profile); profRef.current = profile;
   const uiRef = useRef(ui); uiRef.current = ui;
   const tourDone = tourDoneSet(profile);
@@ -15681,30 +15689,32 @@ function AppMain() {
   const endTour = skipped => { setTourRun(null); if (skipped) { setMenuOpen(false); setUi({ ...uiRef.current, tourOff: true }); } }; // finishing Home leaves the ☰ menu open
   // the workout chapter starts with a workout (after the guide was started, or when switched on in the chapter list)
   useEffect(() => {
-    if (tourOff() || tourRun || !session || !sessionOpen || session.phase !== "warmup") return;
+    if (tourWaits || tourOff() || tourRun || !session || !sessionOpen || session.phase !== "warmup") return;
     const seen = tourSeen();
     if (!(ui.tour3 || (seen.size > 0 && !ui.tourOff && !seen.has(3)))) return;
     const t = setTimeout(() => setTourRun({ ch: 3, i: 0 }), 600);
     return () => clearTimeout(t);
-  }, [session && session.phase, sessionOpen, tourRun, tourDone.size, ui.tour3, ui.tourOff]);
+  }, [session && session.phase, sessionOpen, tourRun, tourDone.size, ui.tour3, ui.tourOff, tourWaits]);
   // everyone who hasn't seen the guide gets it offered once on Home (new users get chapter 1 after the setup)
   const tourOffer = !tourOff() && profLoaded && tourDone.size === 0 && !ui.tourOff && !tourRun && history.length > 0;
   // 1.8.1: the first visit of a screen shows its chapter by itself (once the Home chapter was done, until skipped)
   useEffect(() => {
-    if (tourRun || onboard !== null || !profLoaded || tourOff() || uiRef.current.tourOff) return;
+    if (tourWaits || tourRun || onboard !== null || !profLoaded || tourOff() || uiRef.current.tourOff) return;
     if (session && sessionOpen) return;
     const done = tourSeen();
     // 1.11.0: Home's chapter itself can be marked to show again (the bell), so "has seen Home once" also counts
     if (!done.has(1) && !tourDoneSet(profRef.current).has(1)) return;
     const q = (TOUR_SCREEN[screen] || []).filter(c => !done.has(c));
     if (!q.length) return;
-    const t = setTimeout(() => setTourRun(r => r || { ch: q[0], i: 0, queue: q.slice(1), auto: true }), 650);
+    const t = setTimeout(() => {
+      setTourRun(r => r || { ch: q[0], i: 0, queue: q.slice(1), auto: true });
+      // 1.11.1: right after an update the changed chapter comes by itself, so "take the guide again?" is not asked after it
+      if (tourAskDue) { setTourAskDue(false); setUi({ ...uiRef.current, tourAskV: APP_VERSION }); }
+    }, 650);
     return () => clearTimeout(t);
-  }, [screen, tourRun, onboard, profLoaded, sessionOpen, ui.tourAuto]);
+  }, [screen, tourRun, onboard, profLoaded, sessionOpen, ui.tourAuto, tourWaits, tourAskDue]);
   // 1.8.1 (Michael): the first start after an update asks in the middle of the screen whether to do the guide again
   // (not on a new install, not during the setup, a workout, What's new or a running guide; once per version)
-  const [tourAsk, setTourAsk] = useState(false);
-  const [tourAskDue, setTourAskDue] = useState(false);
   useEffect(() => {
     if (!tourAskDue || tourAsk || tourRun || newsOpen || onboard !== null || !profLoaded || (session && sessionOpen)) return;
     if (tourOff() || uiRef.current.tourAskV === APP_VERSION) { setTourAskDue(false); return; }
@@ -15729,8 +15739,6 @@ function AppMain() {
   // 1.6.5 (Michael, Oct 17: a friend's link opened the website): the app owns …/hw-app/add/ links (App Links,
   // assetlinks.json on mikydon.github.io), so a tapped link opens the app on Friends with the code filled in.
   const [addSeq, setAddSeq] = useState(0);
-  // 1.10.0 (idea 7): a plan opened from a share link: shown over whatever is open (save a copy or try it)
-  const [linkPlan, setLinkPlan] = useState(() => { try { const q = sessionStorage.getItem("hw-plan"); if (!q) return null; sessionStorage.removeItem("hw-plan"); return planFromSearch(q); } catch (_) { return null; } });
   useEffect(() => onAppUrl(u => {
     const pl = planFromUrl(u);
     if (pl) { setTourRun(null); setMenuOpen(false); setLinkPlan(pl); return; }

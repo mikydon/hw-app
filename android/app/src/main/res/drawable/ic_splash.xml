@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launch screen (1.11.1): the yellow icon on black. Android shows only a circle of 192 dp in the middle of 288 dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="288dp" android:height="288dp" android:viewportWidth="288" android:viewportHeight="288">
+    <path android:pathData="M105.72,74.00h76.56a31.72,31.72 0 0 1 31.72,31.72v76.56a31.72,31.72 0 0 1 -31.72,31.72h-76.56a31.72,31.72 0 0 1 -31.72,-31.72v-76.56a31.72,31.72 0 0 1 31.72,-31.72z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="74.0" android:startY="74.0" android:endX="214.0" android:endY="214.0">
+                <item android:offset="0" android:color="#FFE06A"/>
+                <item android:offset="1" android:color="#FFB81F"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <group android:scaleX="0.30898" android:scaleY="0.30898" android:translateX="64.9000" android:translateY="65.2090">
+        <path android:pathData="M120,248 L256,130 L392,248" android:strokeColor="#101218" android:strokeWidth="44"
+            android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"/>
+        <path android:fillColor="#101218" android:pathData="M187,324h138a15,15 0 0 1 15,15v0a15,15 0 0 1 -15,15h-138a15,15 0 0 1 -15,-15v-0a15,15 0 0 1 15,-15zM146,276h8a16,16 0 0 1 16,16v94a16,16 0 0 1 -16,16h-8a16,16 0 0 1 -16,-16v-94a16,16 0 0 1 16,-16zM358,276h8a16,16 0 0 1 16,16v94a16,16 0 0 1 -16,16h-8a16,16 0 0 1 -16,-16v-94a16,16 0 0 1 16,-16zM109,302h4a13,13 0 0 1 13,13v48a13,13 0 0 1 -13,13h-4a13,13 0 0 1 -13,-13v-48a13,13 0 0 1 13,-13zM399,302h4a13,13 0 0 1 13,13v48a13,13 0 0 1 -13,13h-4a13,13 0 0 1 -13,-13v-48a13,13 0 0 1 13,-13z"/>
+    </group>
+</vector>

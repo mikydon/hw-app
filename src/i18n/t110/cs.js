@@ -318,6 +318,10 @@ export default {
     "Hotovo: {name}. Dobrá práce, teď si odpočiň.",
     "Zapsáno: {name}. Další cihla ve zdi.",
   ],
+  news1_11_1: [
+    "Průvodce: po aktualizaci se už nespustí přes okno Co je nového. Počká, až ho zavřeš, a když skončí, neptá se hned, jestli ho chceš projít znovu.",
+    "📱 Nová ikona: černý domek s činkou na žluté. Dostaneš ji s verzí z Google Play nebo s novým APK, aktualizace přímo v aplikaci ikonu změnit neumí.",
+  ],
   news1_11: [
     ["3D panáček ti ukáže, jak na to", "Cviky byly dva nebo tři nehybné obrázky, a to jen v návodu.", "3D panáček cvičí ve správném tempu: v návodu, během cvičení, o pauze před dalším cvikem, v zahřátí i ve strečinku. Svaly, které pracují, svítí. Kde musí záda zůstat rovná, je to napsané pod obrázkem."],
     ["Tvoje tělo ve 3D", "V profilu byly svaly jen nakreslené naplocho.", "Dva panáčci v kulturistických pózách, jeden zepředu a jeden zezadu, mají svaly v kovech tvých ranků. Ťukni na část těla a přiblíží se."],

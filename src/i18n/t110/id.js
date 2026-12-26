@@ -318,6 +318,10 @@ export default {
     "Selesai: {name}. Kerja bagus, sekarang istirahatlah.",
     "Tersimpan: {name}. Satu bata lagi di dinding.",
   ],
+  news1_11_1: [
+    "Panduan: setelah pembaruan, panduan tidak lagi mulai di atas jendela Yang baru. Panduan menunggu sampai kamu menutupnya, dan setelah selesai tidak langsung bertanya apakah mau diulang.",
+    "📱 Ikon baru: rumah hitam dengan dumbel di atas kuning. Kamu mendapatkannya lewat versi Google Play atau APK baru; pembaruan di dalam aplikasi tidak bisa mengubah ikon.",
+  ],
   news1_11: [
     ["Orang 3D memperagakan caranya", "Latihan hanya punya dua atau tiga gambar diam, dan cuma di panduan.", "Orang 3D melakukan latihan dengan tempo sebenarnya: di panduan, saat latihan, saat istirahat sebelum latihan berikutnya, di pemanasan dan peregangan. Otot yang bekerja menyala. Kalau punggung harus tetap lurus, itu tertulis di bawah gambar."],
     ["Tubuhmu dalam 3D", "Di profil hanya ada gambar otot yang datar.", "Dua orang berpose binaragawan, satu dari depan dan satu dari belakang, memakai logam peringkatmu. Ketuk satu bagian dan bagian itu mendekat."],

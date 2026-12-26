@@ -318,6 +318,10 @@ export default {
     "Kész: {name}. Szép munka, most pihenj.",
     "Elmentve: {name}. Újabb tégla a falban.",
   ],
+  news1_11_1: [
+    "Útmutató: frissítés után már nem indul el az Újdonságok ablak fölött. Megvárja, amíg bezárod, és a végén nem kérdezi meg rögtön, hogy végigmennél-e rajta újra.",
+    "📱 Új ikon: fekete házikó súlyzóval, sárga alapon. A Google Play-es verzióval vagy új APK-val kapod meg, az alkalmazáson belüli frissítés nem tudja lecserélni az ikont.",
+  ],
   news1_11: [
     ["Egy 3D alak megmutatja, hogyan kell", "A gyakorlatok két-három állóképből álltak, csak az útmutatóban.", "A 3D alak a valódi tempóban végzi a gyakorlatot: az útmutatóban, edzés közben, a következő gyakorlat előtti pihenőben, a bemelegítésben és a nyújtásban. A dolgozó izmok világítanak. Ahol a hátnak egyenesnek kell maradnia, ott a kép alatt oda is van írva."],
     ["A tested 3D-ben", "A profilban csak lapos rajz volt az izmokról.", "Két alak testépítő pózban, egy elölről és egy hátulról, a rangjaid fémeit viseli. Koppints egy testrészre, és közelebb jön."],

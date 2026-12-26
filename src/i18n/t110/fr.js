@@ -318,6 +318,10 @@ export default {
     "Terminé : {name}. Beau travail, maintenant repose-toi.",
     "Enregistré : {name}. Encore une brique dans le mur.",
   ],
+  news1_11_1: [
+    "Guide : après une mise à jour, il ne démarre plus par-dessus la fenêtre des nouveautés. Il attend que tu la fermes et, une fois fini, il ne propose pas aussitôt de recommencer.",
+    "📱 Nouvelle icône : la maison noire avec un haltère sur fond jaune. Elle arrive avec la version de Google Play ou un nouvel APK ; une mise à jour dans l'appli ne peut pas changer l'icône.",
+  ],
   news1_11: [
     ["Un personnage 3D te montre comment faire", "Les exercices avaient deux ou trois images fixes, seulement dans le guide.", "Un personnage 3D fait l'exercice à son vrai rythme : dans le guide, pendant l'entraînement, pendant le repos avant le suivant, à l'échauffement et aux étirements. Les muscles qui travaillent s'allument. Quand le dos doit rester droit, c'est écrit sous l'image."],
     ["Ton corps en 3D", "Le profil avait un dessin plat des muscles.", "Deux personnages en poses de bodybuilder, un de face et un de dos, portent les métaux de tes rangs. Touche une partie et elle se rapproche."],

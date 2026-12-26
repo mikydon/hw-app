@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- HW App mark: a house roof over a dumbbell = home workout. -->
-  <rect width="512" height="512" fill="#000000"/>
-  <path d="M120 248 L256 130 L392 248" fill="none" stroke="#ffd23f" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
-  <g fill="#eef2ff">
+  <!-- HW App mark: a house roof over a dumbbell = home workout. Black on yellow since 1.11.1. -->
+  <defs><linearGradient id="hwy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe06a"/><stop offset="1" stop-color="#ffb81f"/></linearGradient></defs>
+  <rect width="512" height="512" fill="url(#hwy)"/>
+  <g transform="translate(256 256) scale(1.13) translate(-256 -255)" fill="#101218">
+    <path d="M120 248 L256 130 L392 248" fill="none" stroke="#101218" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
     <rect x="172" y="324" width="168" height="30" rx="15"/>
     <rect x="130" y="276" width="40" height="126" rx="16"/>
     <rect x="342" y="276" width="40" height="126" rx="16"/>
