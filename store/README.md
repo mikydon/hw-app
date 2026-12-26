@@ -11,3 +11,4 @@
 - README animation `docs/screens/moves.webp`: `T=9000 N=165 IDS=k1,n1,row1 node tools/store/persons.mjs`, then `python3 tools/store/moves.py`.
 - Headings in the full description: emoji + `<b>Sentence case</b>` (Play renders `<b>`, `<i>`, `<u>` in the full description only; Google's metadata policy: no emoji in the title, no ALL CAPS or special characters to game search, "improper formatting" can be a violation). After an upload, check the live store page once: if `<b>` ever shows as text, drop the tags.
 - Keep the texts true: when ads or purchases arrive, change "No ads" in every language; the world leaderboard is off, so it is not mentioned.
+- Play "What's new" of a version: `release-notes/<version>.txt`, one block per language (`<en-US>` … `</en-US>`, at most 500 characters each); the whole file goes into the release notes field. Import the listing texts first: Play shows a language there only when the listing has it.
