@@ -231,14 +231,7 @@ def storm():
     sun_from((-.3, -.6, .5), .8, "#9fb4e8"); persp((0, -60, 24), (0, 130, 40), 32); fog("#6b7ba2", (160, 440), .55)
 def sunset():
     go([(0, "#5a2a55"), (.5, "#fff0a8"), (.515, "#ffc26a"), (.55, "#ff8a5c"), (.62, "#e85a78"), (.75, "#8a4a9c"), (1, "#3a2f78")], 1.0); m = mat("sea", "#5a2f5e", 0, .16, spec=.8, bump=.5, bscale=.35); f = lambda x, y: .32 * sin(y * .42 + 1.6 * noise.noise(Vector((x * .035, y * .06, 0)))) + .16 * sin(y * 1.1 + x * .05 + 2 * noise.noise(Vector((x * .08, y * .1, 5)))); land(f, -160, 160, -50, 160, 260, 320, m, True); land(lambda x, y: .5 * sin(y * .2 + 2 * noise.noise(Vector((x * .02, y * .03, 0)))), -900, 900, 160, 900, 120, 500, m)
-    ball((96, 880, 30), 42, glow("sun", "#fff0b0", 1.7)); pm = mat("pal", "#2a1830", 0, .9, spec=0); sun_from((.11, .98, .06), 1.6, "#ffb27a", .05)
-    land(lambda x, y: 7 * max(0, 1 - math.hypot((x - 60) / 40, (y - 100) / 20)) ** .7 - 1.2, 10, 110, 76, 126, 50, 24, pm, True)
-    for x, y, h, b in ((58, 100, 30, -7), (70, 103, 23, 6)):
-        P = [Vector((x + b * (i / 10) ** 1.8, y, 4 + h * i / 10)) for i in range(11)]; tube(P, [1.05 - .5 * i / 10 for i in range(11)], pm, 8); lf = leaf("pl", pm, 15, 1.9, 1.6, 2.6)
-        for k in range(9): a = tau * k / 9 + x; obj(lf, Matrix.Translation(P[-1]) @ Matrix.Rotation(a, 4, "Z") @ Matrix.Rotation(.28, 4, "X"))
-    cl = mat("cl", "#ff9c8a", 0, 1, spec=0, emit="#ff7a7a", es=.3); b = bm_mesh("cb", lambda bm: bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1), cl)
-    for q, (cx, cz, n) in enumerate(((-190, 120, 26), (60, 150, 20), (260, 112, 18))):
-        for i in range(n): obj(b, Matrix.Translation((cx + (rnd(i + q * 40) - .5) * 150, 640, cz + rnd(i + q * 60) * 10)) @ Matrix.Diagonal((2.2, 1, .55, 1)) @ Matrix.Scale(9 + 9 * rnd(i + q * 80), 4))
+    ball((96, 880, 30), 42, glow("sun", "#fff0b0", 1.7)); sun_from((.11, .98, .06), 1.6, "#ffb27a", .05)
     persp((0, -44, 11), (0, 150, 21), 32)
 # new
 def planet():
@@ -298,6 +291,6 @@ FN = dict(desert=desert, peaks=peaks, snow=snow, ocean=ocean, forest=forest, moo
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if x in FN]
     for n in (a or FN):
-        try: FN[n](); render(OUT + "b_%s.png" % n)
+        try: FN[n](); render(OUT + ("raw_%s.png" if n == "sunset" else "b_%s.png") % n)
         except Exception as e:
             import traceback; print("ERR", n); traceback.print_exc()

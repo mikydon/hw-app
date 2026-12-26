@@ -4,8 +4,8 @@
 import fs from "fs";
 import { start, entry, T } from "./harness.mjs";
 const src = fs.readFileSync(new URL("../src/App.jsx", import.meta.url), "utf8"), dir = new URL("../looks/", import.meta.url), have = new Set(fs.readdirSync(dir));
-const pics = src.match(/const LK_PIC = new Set\("([^"]+)"/)[1].split(" "), spr = Object.fromEntries([...src.match(/const LK_SPR = \{([^}]+)\}/)[1].matchAll(/(\w+): (\d+)/g)].map(m => [m[1], +m[2]]));
-const files = [...pics.flatMap(p => (p === "f_flame" ? ["f_flame0", "f_flame1"] : [p])), ...Object.keys(spr).map(k => "s_" + k), "s_cloud"].map(n => n + ".webp");
+const pics = src.match(/const LK_PIC = new Set\("([^"]+)"/)[1].split(" "), things = src.match(/const LK_S = new Set\("([^"]+)"/)[1].split(" ");
+const files = [...pics.flatMap(p => (p === "f_flame" ? ["f_flame0", "f_flame1"] : [p])), ...things.map(k => "s_" + k)].map(n => n + ".webp");
 T.ok(files.every(f => have.has(f)), "every picture the app asks for is in looks/ " + files.filter(f => !have.has(f)));
 T.ok([...have].every(f => files.includes(f)), "no picture in looks/ that nothing uses " + [...have].filter(f => !files.includes(f)));
 const kb = [...have].reduce((a, f) => a + fs.statSync(new URL(f, dir)).size, 0) / 1024; T.ok(kb < 1100, `all pictures together ${kb.toFixed(0)} KB (under 1100)`);
@@ -19,7 +19,7 @@ const lum = `(r,g,b)=>{const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.0
 const contrast = async (theme, bgs) => { for (const bg of bgs) {
   const h = await run(theme, { bg }), p = h.page; await go(p);
   await p.waitForFunction(() => { const i = document.querySelector("[data-pf-banner] [data-lk-pic]"); return i && i.complete && i.naturalWidth > 0; });
-  await p.addStyleTag({ content: "[data-ptabs]{display:none!important}*,*::before,*::after{animation:none!important;transition:none!important}.lkCol,[data-look-fx]{display:none!important}" });
+  await p.addStyleTag({ content: "[data-ptabs]{display:none!important}*,*::before,*::after{animation:none!important;transition:none!important}.lkCol,[data-look-fx],[data-look-fx-back],[data-lk-field]{display:none!important}" });
   await p.locator("[data-pf-hero]").scrollIntoViewIfNeeded(); await p.waitForTimeout(250);
   const m = async (sel, big) => { // the text's own colour = the most different pixel of the picture with it; behind it = the picture without it
     const el = p.locator(sel).first(), box = await el.boundingBox(), clip = big ? { ...box, width: Math.min(box.width, 90) } : { x: box.x + 9, y: box.y + 9, width: box.width - 18, height: box.height - 18 };
@@ -36,5 +36,12 @@ const broken = async () => { // no pictures at all (the website without a connec
   const h = await run("navy", { bg: "b_ocean", frame: "f_crown", fx: "fx_hearts" }), p = h.page; await h.ctx.route("**/looks/*", r => r.abort()); await go(p); await p.waitForTimeout(900);
   const r = await p.evaluate(() => { const q = s => document.querySelector("[data-pf-hero] " + s); return { svg: !!q("svg[data-look-frame]"), ban: !!q("[data-pf-banner] svg"), pic: !!q("[data-lk-pic]") }; });
   T.ok(r.svg && r.ban && !r.pic, "without the pictures the old drawings are there: " + JSON.stringify(r)); await h.close(); };
-await Promise.all([contrast("navy", bgs.slice(0, half)), contrast("navy", bgs.slice(half)), contrast("light", bgs), broken()]);
+const centre = async () => { // Michael, Dec 26: "make sure everything is centred on the photo": the inner edge is the same circle all around
+  const h = await run("navy", { frame: "f_thorn", fx: "fx_lightning" }), p = h.page; await go(p); await p.waitForTimeout(500);
+  const r = await p.evaluate(async list => { const out = {}; for (const n of list) { const i = new Image(); i.src = `looks/${n}.webp`; await i.decode(); const z = i.naturalWidth, c = document.createElement("canvas"); c.width = c.height = z; const x = c.getContext("2d"); x.drawImage(i, 0, 0); const A = x.getImageData(0, 0, z, z).data, R = [];
+    for (let k = 0; k < 72; k++) { const a = (k * Math.PI) / 36; for (let q = 30; q < 60; q += 0.18) { const X = Math.round(z / 2 - 0.5 + (Math.cos(a) * q * z) / 136), Y = Math.round(z / 2 - 0.5 + (Math.sin(a) * q * z) / 136); if (A[(Y * z + X) * 4 + 3] > 110) { R.push(q); break; } } } out[n] = [R.length, Math.min(...R), Math.max(...R)]; } return out; }, pics.filter(n => n.startsWith("f_")).flatMap(n => (n === "f_flame" ? ["f_flame0", "f_flame1"] : [n])));
+  const off = Object.entries(r).filter(([, v]) => v[0] < 72 || v[1] < 38 || v[2] > 42.6); T.eq(off, [], `${Object.keys(r).length} frame pictures: one even circle around the photo (radius 42), no gap on any side (the dragon's head and the barbell's plates reach 3 over the edge)`);
+  const d = await p.evaluate(() => { const f = document.querySelector("[data-pf-hero] [data-look-frame]").getBoundingClientRect(), a = [...document.querySelectorAll("[data-pf-photo] *, [data-pf-hero] button *")].map(e => e.getBoundingClientRect()).find(q => q.width === 80 && q.height === 80); return a ? [f.x + f.width / 2 - a.x - 40, f.y + f.height / 2 - a.y - 40] : null; });
+  T.ok(d && Math.hypot(...d) < 0.3, "on the profile the frame's middle is the photo's middle " + d); await h.close(); };
+await Promise.all([centre(), contrast("navy", bgs.slice(0, half)), contrast("navy", bgs.slice(half)), contrast("light", bgs), broken()]);
 T.done();

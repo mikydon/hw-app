@@ -23,6 +23,7 @@ import * as GM from "./game/engine.js";
 import { fairStats } from "./fair.js";
 import EN from "./i18n/en.js";
 import * as EC from "./economy.js";
+import { field as fxField, frames as fxFrames } from "./lookfx.js";
 import { L, LANG, t as T, tp as TP, fmt, setLang, detectLang, LANGS, fmtLong, fmtShortDM, fmtMonthYear, fmtWith, weekdaysShort, capFirst, locale } from "./i18n/index.js";
 
 // ─── DESIGN TOKENS ──────────────────────────────────────────────────────────
@@ -7265,10 +7266,11 @@ function HeroBadges({ list, onAll, still, own }) {
 function ProfileHero({ m, own, onPhoto, onEditProfile, onLooks, onStreak, extra, preview, badges, onAllBadges, ed }) {
   const lv = levelInfo(m.xp), lr = RANKS[lvRank(m.lvl)], lk = m.look || {};
   return (
-        <Sect {...(preview ? { "data-look-preview": true } : { "data-pf-hero": true })} style={{ marginTop: 0, padding: LOOK === "flat" ? 0 : "16px 16px 14px", position: "relative", overflow: "hidden" }}>
+        <Sect {...(preview ? { "data-look-preview": true } : { "data-pf-hero": true })} style={{ marginTop: 0, padding: LOOK === "flat" ? 0 : `${lk.fx === "fx_lightning" ? 34 : 16}px 16px 14px`, position: "relative", overflow: "hidden" }}>
           <LookFx id={lk.fx} />
           {lk.bg ? <div data-pf-banner={lk.bg} aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 190, pointerEvents: "none", WebkitMaskImage: "linear-gradient(180deg, #000 45%, transparent 100%)", maskImage: "linear-gradient(180deg, #000 45%, transparent 100%)" }}><LookBanner id={lk.bg} />{LK_PIC.has(lk.bg) && <div data-pf-veil style={{ position: "absolute", inset: 0, background: `linear-gradient(90deg, ${C.panel}26 0%, ${C.panel}a6 32%, ${C.panel}94 62%, ${C.panel}1f 100%)` }} />}</div>
             : <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: `radial-gradient(80% 70% at 0% 0%, ${lr.color}26, transparent 60%)`, pointerEvents: "none" }} />}
+          <LookFx id={lk.fx} back />
           <div style={{ position: "relative", display: "flex", alignItems: "center", gap: lk.frame ? 18 : 14 }}>
             <button type="button" {...(ed ? { "data-pf-photo": true } : {})} onClick={ed ? ed.onPhoto : own && !preview ? onPhoto : undefined} disabled={!ed && (!own || preview)} aria-label={own ? T("changePhoto") : undefined} className="cardIn" style={{ ...btnBase, background: "transparent", padding: 0, borderRadius: 99, position: "relative", flexShrink: 0, cursor: ed || (own && !preview) ? "pointer" : "default", margin: lk.frame ? "12px 0 12px 12px" : 0 }}>
               {own ? <BdayHalo size={80}><Avatar profile={{ name: m.nick, pfp: m.pfp }} size={80} /></BdayHalo> : <Avatar profile={{ name: m.nick, pfp: m.pfp }} size={80} />}
@@ -11446,12 +11448,84 @@ function LkPic({ n, back = null, after = null, ...rest }) {
   if (bad) return back;
   return <><img key={n} data-lk-pic={n} src={lkSrc(n)} alt="" draggable={false} decoding="async" onError={() => { LK_BAD.add(n); setBad(true); }} {...rest} />{after}</>;
 }
-// Falling things of the effects: a strip of pictures of one turn, stepped through with a transform (no redraw).
-const LK_SPR = { petal: 30, maple1: 30, maple2: 30, maple3: 30, feather: 30, dumbbell: 30, note1: 30, note2: 30, note3: 30, card1: 30, card2: 30, rock: 24, butterfly: 16, heart: 18, flake: 18, plate1: 18, plate2: 18, plate3: 18, plate4: 18, gem1: 8, gem2: 8, gem3: 8, lantern: 8 };
-function Spr({ n, s = 20, d = 2, delay = 0, cls, back = null, style }) { // s = size, d = seconds for one round of the strip
-  const [bad, setBad] = useState(() => LK_BAD.has("s_" + n)), k = LK_SPR[n];
-  if (bad) return back;
-  return <span data-spr={n} data-keep-color="" className={cls} style={{ display: "block", width: s, height: s, marginLeft: -s / 2, overflow: "hidden", ...style }}><img src={lkSrc("s_" + n)} alt="" draggable={false} decoding="async" onError={() => { LK_BAD.add("s_" + n); setBad(true); }} className="lkStrip" style={{ width: s * k, height: s, animationDuration: `${d.toFixed(2)}s`, animationTimingFunction: `steps(${k})`, animationDelay: `${delay.toFixed(2)}s` }} /></span>;
+// The things of the effects (looks/s_*.webp): one still picture of each, turned and moved by LkField.
+const LK_S = new Set("flake petal maple1 maple2 maple3 feather dumbbell note1 note2 note3 card1a card1b card2a card2b rock bfbody bfwings heart plate1 plate2 plate3 plate4 gem1 gem2 gem3 lantern cloud storm1 storm2".split(" "));
+function LkS({ n, s, h = s, cls, style }) { // centred on its parent's point
+  const [bad, setBad] = useState(() => LK_BAD.has("s_" + n));
+  if (bad || !LK_S.has(n)) return null;
+  return <img src={lkSrc("s_" + n)} alt="" draggable={false} decoding="async" className={cls} onError={() => { LK_BAD.add("s_" + n); setBad(true); }} style={{ position: "absolute", left: -s / 2, top: -h / 2, width: s, height: h, maxWidth: "none", display: "block", ...style }} />;
+}
+// 1.11.0 (Michael, Dec 26: "some have more fps, some are stuck; random, but thought through, not three lanterns inside
+// each other"): plays the paths of src/lookfx.js. Every thing is one Web Animation (transform, opacity) on the graphics
+// chip, so all effects move with every frame of the screen; when a thing has left, it gets a new free path. Off the
+// screen, in a card that is switched off and with "reduce motion" nothing moves.
+function LkField({ id, few, style }) {
+  const ref = useRef(null), [sz, setSz] = useState(null);
+  useLayoutEffect(() => {
+    const el = ref.current; if (!el) return;
+    const read = () => { const w = el.clientWidth, h = el.clientHeight; if (w > 8 && h > 8) setSz(o => (o && Math.abs(o[0] - w) < 5 && Math.abs(o[1] - h) < 5 ? o : [w, h])); };
+    read(); if (typeof ResizeObserver === "undefined") return; const ro = new ResizeObserver(read); ro.observe(el); return () => ro.disconnect();
+  }, []);
+  const F = useMemo(() => (sz ? fxField(id, sz[0], sz[1], { few }) : null), [id, sz, few]);
+  useLayoutEffect(() => {
+    const box = ref.current; if (!F || !box) return;
+    const els = [...box.children], an = [], line = () => document.timeline.currentTime || 0; let lost = 0, held = null, seen = true;
+    const now = () => ((held ?? line()) - lost) / 1000, still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const play = (i, first) => {
+      const { P, t0 } = F.next(i, now(), first), el = els[i], S = P.s / P.g.s[1]; if (!el) return;
+      if (still || !el.animate) { const k = fxFrames(P, S), q = k[Math.max(0, Math.min(k.length - 1, Math.round(((now() - t0) / P.dur) * (k.length - 1))))]; el.style.transform = q.transform; el.style.opacity = t0 > now() ? 0 : q.opacity ?? 1; return; }
+      const old = an[i], a = (an[i] = el.animate(fxFrames(P, S), { duration: P.dur * 1000, delay: (t0 - now()) * 1000, fill: "both", easing: "linear" }));
+      a.onfinish = () => { if (an[i] === a) play(i); }; if (old) old.cancel(); if (held != null) a.pause();
+    };
+    els.forEach((_, i) => play(i, true));
+    if (still) return;
+    const tell = () => { const go = seen && !box.closest(".lkOff"); if (go === (held == null)) return;
+      if (go) { lost += line() - held; held = null; an.forEach(a => a.play()); } else { held = line(); an.forEach(a => a.pause()); } };
+    const io = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; tell(); }, { rootMargin: "40px 0px" }); if (io) io.observe(box);
+    const iv = setInterval(tell, 400);
+    return () => { clearInterval(iv); if (io) io.disconnect(); an.forEach(a => { a.onfinish = null; a.cancel(); }); };
+  }, [F]);
+  return <span ref={ref} data-lk-field={id} style={{ position: "absolute", inset: 0, overflow: "hidden", borderRadius: "inherit", ...style }}>{F && F.list.map(({ g, j }, i) => <span key={id + i} data-lk-thing={g.k} style={{ position: "absolute", left: 0, top: 0, width: 0, height: 0, display: "block", ...(g.k === "card" ? { transformStyle: "preserve-3d" } : {}) }}>{lkThing(g.k, j, g.s[1])}</span>)}</span>;
+}
+const lkDot = (s, bg, o) => <span style={{ position: "absolute", left: -s / 2, top: -s / 2, width: s, height: s, borderRadius: 99, background: bg, ...o }} />;
+const lkBar = (w, h, bg, o) => <span style={{ position: "absolute", left: -w / 2, top: -h / 2, width: w, height: h, borderRadius: 9, background: bg, ...o }} />;
+const lkStar4 = (s, fill, o) => <svg viewBox="-6 -6 12 12" width={s} height={s} style={{ position: "absolute", left: -s / 2, top: -s / 2, display: "block" }} {...o}><path d={LK_SPARK} fill={fill} /></svg>;
+function lkThing(k, i, s) { // what one thing looks like, s = its biggest size
+  const cs = [C.signal, LK_PINK, C.sky, C.mint, LK_VIOLET];
+  switch (k) {
+    case "flake": case "petal": case "heart": case "feather": case "dumbbell": return <LkS n={k} s={s} />;
+    case "maple": return <LkS n={"maple" + (1 + (i % 3))} s={s} />;
+    case "plate": return <LkS n={"plate" + (1 + (i % 4))} s={s} />;
+    case "note": return <LkS n={"note" + (1 + (i % 3))} s={s} />;
+    case "gem": return <LkS n={"gem" + (1 + (i % 3))} s={s} />;
+    case "cloud": return <LkS n="cloud" s={s} h={s * 0.458} style={{ opacity: 0.44 + (i % 3) * 0.12 }} />;
+    case "card": return [0, 1].map(b => <LkS key={b} n={`card${1 + (i % 2)}${b ? "b" : "a"}`} s={s} style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", transform: b ? "rotateY(180deg)" : "rotateY(0deg)" }} />);
+    case "lantern": return <><span style={{ position: "absolute", left: -s * 0.8, top: -s * 0.8, width: s * 1.6, height: s * 1.6, borderRadius: 99, background: "radial-gradient(circle, #ff9a2e66, transparent 68%)" }} /><LkS n="lantern" s={s} /></>;
+    case "butterfly": { const t = { animationDuration: `${(0.2 + (i % 3) * 0.035).toFixed(3)}s`, animationDelay: `${(-i * 0.07).toFixed(2)}s` }, w = { position: "absolute", top: -s / 2, width: s / 2, height: s, overflow: "hidden" };
+      return <><span className="lkWingL" style={{ ...w, left: -s / 2, transformOrigin: "100% 50%", ...t }}><LkS n="bfwings" s={s} style={{ left: 0, top: 0 }} /></span><span className="lkWingR" style={{ ...w, left: 0, transformOrigin: "0% 50%", ...t }}><LkS n="bfwings" s={s} style={{ left: -s / 2, top: 0 }} /></span><LkS n="bfbody" s={s} /></>; }
+    case "meteor": return <>{lkBar(s, 5, "linear-gradient(90deg, #fff3c4, #ffb347 14%, #ff6a2f 40%, rgba(255,70,20,0))", { boxShadow: "-6px 0 10px #ff6a2f66" })}<span className="lkRoll" style={{ position: "absolute", left: -s / 2 + 5, top: 0, width: 0, height: 0, animationDuration: `${(1.6 + i * 0.35).toFixed(2)}s` }}><LkS n="rock" s={14} /></span></>;
+    case "shoot": return lkBar(s, 1.6, "linear-gradient(90deg, #fff, rgba(255,255,255,0))");
+    case "comet": { const c = i ? LK_PINK : C.sky; return <>{lkBar(s, 4, `linear-gradient(90deg, #fff, ${c}cc 25%, rgba(255,255,255,0))`)}<span style={{ position: "absolute", left: -s / 2 - 4, top: -5, width: 10, height: 10, borderRadius: 99, background: `radial-gradient(circle, #fff 30%, ${c}88 55%, transparent 72%)` }} /></>; }
+    case "dot": return lkDot(s, "#d6ecff", { opacity: 0.9 });
+    case "dotw": return lkDot(s, "#fff", { opacity: 0.85 });
+    case "ember": return lkDot(s, i % 3 ? "#ffb347" : "#ff6a2f", { boxShadow: "0 0 6px #ff7a1a" });
+    case "mote": return lkDot(s, C.signal, { boxShadow: `0 0 8px ${C.signal}` });
+    case "dust": return lkDot(s, "#ffe9a8", { boxShadow: "0 0 5px #ffd76a" });
+    case "firefly": return lkDot(s, "#efffa8", { boxShadow: "0 0 8px 2px #c8f542" });
+    case "star": return lkDot(s, "#fff");
+    case "bokeh": return lkDot(s, `radial-gradient(circle, ${cs[i % 4]}66, ${cs[i % 4]}00 70%)`);
+    case "ring": return lkDot(s, "transparent", { boxSizing: "border-box", border: `2px solid ${[C.sky, C.signal, LK_PINK, C.mint][i % 4]}` });
+    case "bubble": return lkDot(s, "radial-gradient(circle at 32% 28%, rgba(255,255,255,.5), rgba(255,255,255,.06) 55%)", { boxSizing: "border-box", border: "1.5px solid rgba(255,255,255,.7)" });
+    case "bubblec": return lkDot(s, "radial-gradient(circle at 30% 30%, #fff6, transparent 60%)", { boxSizing: "border-box", border: `1.5px solid ${C.sky}99` });
+    case "confetti": return <span style={{ position: "absolute", left: -3, top: -4.5, width: 6, height: 9, borderRadius: 1.5, background: cs[i % 5] }} />;
+    case "drop": return lkBar(1.5, s, "linear-gradient(transparent, #a9d0ff)", { opacity: 0.45 + (i % 4) * 0.12 });
+    case "code": return lkBar(2, s, "linear-gradient(transparent, #3dff8f)", { opacity: 0.4 + (i % 4) * 0.14, boxShadow: "0 8px 6px -4px #3dff8f" });
+    case "spark": return lkStar4(s, i % 3 ? "#fff" : C.signal);
+    case "goldspark": return lkStar4(s, "#ffe28a");
+    case "icespark": return lkStar4(s, "#bfe4ff", { "data-keep-color": "" });
+    case "frostk": return <svg viewBox="-6 -6 12 12" width={s} height={s} style={{ position: "absolute", left: -s / 2, top: -s / 2, display: "block", overflow: "visible" }}><path d="M0 -5.5V5.5M-4.8 -2.75L4.8 2.75M-4.8 2.75L4.8 -2.75" stroke="#e6f7ff" strokeWidth="1.2" strokeLinecap="round" /></svg>;
+    default: return null;
+  }
 }
 // what moves on a frame: `spin` = the whole ring turns slowly, `tw` = small sparks at these spots [angle, size],
 // `glow` = light behind the ring that breathes
@@ -11480,9 +11554,9 @@ function LookFrameSvg({ id, size, style }) {
 // 1.11.0: landscapes rendered in Blender; what moves (stars, falling petals, lightning) is drawn over them.
 function LookBanner({ id }) {
   if (!LK_PIC.has(id)) return <LookBannerDraw id={id} />;
-  const fill = { position: "absolute", inset: 0 }, spr = (n, k, sz, cls) => Array.from({ length: k }, (_, i) => <span key={i} className={"lkCol " + cls} onAnimationIteration={lkReX} style={{ left: `${(lkRnd(i + 5) * 100).toFixed(1)}%`, animationDuration: `${(9 + lkRnd(i + 25) * 6).toFixed(1)}s`, animationDelay: `${(-lkRnd(i + 45) * 14).toFixed(1)}s` }}><Spr n={n} s={sz + Math.round(lkRnd(i + 9) * 5)} d={2.2 + lkRnd(i + 3)} /></span>);
-  return <LkPic n={id} back={<LookBannerDraw id={id} />} data-keep-color="" style={{ ...fill, width: "100%", height: "100%", objectFit: "cover", objectPosition: "72% 50%", display: "block" }} after={id === "b_sakura" || id === "b_cherry" ? <div data-keep-color="" style={{ ...fill, overflow: "hidden" }}>{spr("petal", 7, 10, "lkDown")}</div>
-    : id === "b_snow" ? <div data-keep-color="" style={{ ...fill, overflow: "hidden" }}>{Array.from({ length: 16 }, (_, i) => <span key={i} className="lkCol lkDown" onAnimationIteration={lkReX} style={{ left: `${(lkRnd(i + 5) * 100).toFixed(1)}%`, animationDuration: `${(8 + lkRnd(i + 25) * 7).toFixed(1)}s`, animationDelay: `${(-lkRnd(i + 45) * 14).toFixed(1)}s` }}><span style={{ display: "block", width: 2 + (i % 3), height: 2 + (i % 3), borderRadius: 99, background: "#fff", opacity: 0.85 }} /></span>)}</div>
+  const fill = { position: "absolute", inset: 0 };
+  return <LkPic n={id} back={<LookBannerDraw id={id} />} data-keep-color="" style={{ ...fill, width: "100%", height: "100%", objectFit: "cover", objectPosition: "72% 50%", display: "block" }} after={id === "b_sakura" || id === "b_cherry" ? <div data-keep-color="" style={fill}><LkField id="b_petals" /></div>
+    : id === "b_snow" ? <div data-keep-color="" style={fill}><LkField id="b_flakes" /></div>
     : id === "b_storm" ? <div data-keep-color="" className="lkFlash" style={{ ...fill, background: "#dfe8ff", animationDuration: "6s" }} />
     : id === "b_lava" ? <div data-keep-color="" className="lkPulse" style={{ ...fill, animationDuration: "3.4s", background: "radial-gradient(40% 60% at 72% 30%, #ff7a1f55, transparent 70%)" }} />
     : id === "b_aurora" ? <div data-keep-color="" className="lkAura" style={{ ...fill, animationDuration: "5s", background: "radial-gradient(60% 50% at 50% 45%, #3dffb044, transparent 70%)" }} />
@@ -11508,7 +11582,7 @@ function LookBannerDraw({ id }) {
     const wv = (y, a, ph) => { let d = `M0 ${y}`; for (let x = 0; x <= 400; x += 10) d += ` L${x} ${(y + Math.sin(x / 45 + ph) * a).toFixed(1)}`; return d + " V148 H0z"; };
     return <><div style={{ ...fill, background: `linear-gradient(180deg, ${C.panelHi}, ${C.panel})` }} /><svg viewBox="0 0 400 148" preserveAspectRatio="none" style={{ ...fill, width: "100%", height: "100%" }}><path d={wv(52, 9, 0)} fill={C.sky} opacity=".22" /><path d={wv(76, 8, 2)} fill={C.sky} opacity=".3" /><path d={wv(100, 7, 4)} fill={C.signal} opacity=".28" /><path d={wv(52, 9, 0).split(" V")[0]} fill="none" stroke={C.sky} strokeOpacity=".7" strokeWidth="1.5" /></svg></>;
   }
-  if (id === "b_bubbles") return <><div style={{ ...fill, background: `linear-gradient(180deg, ${C.panelHi}, ${C.panel})` }} /><div style={{ ...fill, overflow: "hidden" }}>{Array.from({ length: 14 }, (_, i) => { const r = lkRnd(i + 3), sz = 6 + Math.round(lkRnd(i + 40) * 14); return <span key={i} className="lkCol lkUp" onAnimationIteration={lkReX} style={{ left: `${(r * 100).toFixed(1)}%`, animationDuration: `${(7 + lkRnd(i + 9) * 7).toFixed(1)}s`, animationDelay: `${(-lkRnd(i + 17) * 12).toFixed(1)}s` }}><span style={{ display: "block", width: sz, height: sz, borderRadius: 99, border: `1.5px solid ${C.sky}99`, background: `radial-gradient(circle at 30% 30%, #fff6, transparent 60%)` }} /></span>; })}</div></>;
+  if (id === "b_bubbles") return <><div style={{ ...fill, background: `linear-gradient(180deg, ${C.panelHi}, ${C.panel})` }} /><LkField id="b_bubbles" /></>;
   if (id === "b_city") {
     let w = "", x = 0, k = 0;
     while (x < 400) { const bw = 22 + Math.round(lkRnd(k) * 26), bh = 40 + Math.round(lkRnd(k + 50) * 70); w += `<rect x="${x}" y="${148 - bh}" width="${bw - 3}" height="${bh}" fill="#0a0e1f"/>`; for (let yy = 148 - bh + 6; yy < 144; yy += 9) for (let xx = x + 4; xx < x + bw - 7; xx += 7) if (lkRnd(xx * 3 + yy) > 0.55) w += `<rect x="${xx}" y="${yy}" width="3" height="4" fill="${C.signal}" opacity="${(0.5 + lkRnd(xx + yy * 7) * 0.5).toFixed(2)}"${lkRnd(xx + yy) > 0.9 ? ' class="lkTw"' : ""}/>`; x += bw; k++; }
@@ -11571,12 +11645,12 @@ function LookBannerDraw({ id }) {
     w += `<path d="M282 58H392M282 94H392M288 50V112M386 50V112" stroke="#5b6474" stroke-width="3.500"/>` + db(306, 50, 0.9, "#3b82f6") + db(346, 50, 0.9, "#ffd23f") + db(306, 86, 0.9, "#2fbf8a") + db(346, 86, 0.9, "#e5484d") + pl(262, 26, "#3b82f6");
     return <><div style={{ ...fill, background: "linear-gradient(180deg, #232936, #1a1e28)" }} /><svg viewBox="0 0 400 148" preserveAspectRatio="xMidYMax slice" style={{ ...fill, width: "100%", height: "100%" }} dangerouslySetInnerHTML={{ __html: w }} /></>;
   }
-  if (id === "b_snow") return <><div style={{ ...fill, background: "linear-gradient(180deg, #2a4a7a 0%, #7fa6d6 60%, #d8e8f7 100%)" }} /><svg viewBox="0 0 400 148" preserveAspectRatio="xMidYMax slice" style={{ ...fill, width: "100%", height: "100%" }}><path d="M-10 126 L58 52 L116 108 L170 92 L286 26 L352 92 L372 78 L410 118 V148 H-10z" fill="#4c6b9c" /></svg><svg data-keep-color="" viewBox="0 0 400 148" preserveAspectRatio="xMidYMax slice" style={{ ...fill, width: "100%", height: "100%" }}><path d="M58 52 L38 74 L50 70 L59 79 L68 70 L80 74z M286 26 L254 45 L268 46 L280 58 L292 48 L304 56 L314 54z" fill="#fff" /></svg><svg viewBox="0 0 400 148" preserveAspectRatio="xMidYMax slice" style={{ ...fill, width: "100%", height: "100%" }}><path d="M0 122 C70 104 130 128 200 116 C270 104 330 126 400 112 V148 H0z" fill="#eef5fc" />{[24, 52, 300, 340, 372].map((x, i) => <path key={x} d={`M${x} ${126 + (i % 2) * 6} l-9 0 l6 -9 h-4 l7 -14 l7 14 h-4 l6 9z`} fill="#2f5c50" />)}</svg><div data-keep-color="" style={{ ...fill, overflow: "hidden" }}>{Array.from({ length: 16 }, (_, i) => <span key={i} className="lkCol lkDown" onAnimationIteration={lkReX} style={{ left: `${(lkRnd(i + 11) * 100).toFixed(1)}%`, animationDuration: `${(6 + lkRnd(i + 31) * 6).toFixed(1)}s`, animationDelay: `${(-lkRnd(i + 51) * 12).toFixed(1)}s` }}><span style={{ display: "block", width: 3 + (i % 3), height: 3 + (i % 3), borderRadius: 99, background: "#fff" }} /></span>)}</div></>;
+  if (id === "b_snow") return <><div style={{ ...fill, background: "linear-gradient(180deg, #2a4a7a 0%, #7fa6d6 60%, #d8e8f7 100%)" }} /><svg viewBox="0 0 400 148" preserveAspectRatio="xMidYMax slice" style={{ ...fill, width: "100%", height: "100%" }}><path d="M-10 126 L58 52 L116 108 L170 92 L286 26 L352 92 L372 78 L410 118 V148 H-10z" fill="#4c6b9c" /></svg><svg data-keep-color="" viewBox="0 0 400 148" preserveAspectRatio="xMidYMax slice" style={{ ...fill, width: "100%", height: "100%" }}><path d="M58 52 L38 74 L50 70 L59 79 L68 70 L80 74z M286 26 L254 45 L268 46 L280 58 L292 48 L304 56 L314 54z" fill="#fff" /></svg><svg viewBox="0 0 400 148" preserveAspectRatio="xMidYMax slice" style={{ ...fill, width: "100%", height: "100%" }}><path d="M0 122 C70 104 130 128 200 116 C270 104 330 126 400 112 V148 H0z" fill="#eef5fc" />{[24, 52, 300, 340, 372].map((x, i) => <path key={x} d={`M${x} ${126 + (i % 2) * 6} l-9 0 l6 -9 h-4 l7 -14 l7 14 h-4 l6 9z`} fill="#2f5c50" />)}</svg><div data-keep-color="" style={fill}><LkField id="b_flakes" /></div></>;
   if (id === "b_sakura") {
     let w = `<path d="M-6 30 C60 34 90 14 150 22 M60 26 C90 44 120 42 140 54 M400 8 C350 26 320 16 282 34 M340 18 C330 40 312 46 300 62" fill="none" stroke="#5a3440" stroke-width="5" stroke-linecap="round"/>`;
     const pts = [[18, 30], [44, 26], [70, 34], [92, 20], [112, 42], [128, 20], [142, 54], [152, 24], [86, 42], [388, 12], [364, 20], [340, 22], [318, 22], [296, 32], [334, 42], [304, 60], [318, 50], [282, 36]];
     pts.forEach(([x, y], k) => { const z = 5 + lkRnd(k + 2) * 3; for (let j = 0; j < 5; j++) w += `<ellipse cx="${x}" cy="${(y - z * 0.75).toFixed(1)}" rx="${(z * 0.48).toFixed(1)}" ry="${(z * 0.75).toFixed(1)}" fill="${k % 3 ? "#ffc4da" : "#ffe3ee"}" transform="rotate(${j * 72 + k * 20} ${x} ${y})"/>`; w += `<circle cx="${x}" cy="${y}" r="1.500" fill="#e0557f"/>`; });
-    return <><div style={{ ...fill, background: "linear-gradient(180deg, #7a4a86 0%, #d97f9f 60%, #f7c3b8 100%)" }} /><svg viewBox="0 0 400 148" preserveAspectRatio="xMidYMin slice" style={{ ...fill, width: "100%", height: "100%" }} dangerouslySetInnerHTML={{ __html: `<path d="M0 128 C90 108 150 124 220 114 C290 104 340 122 400 110 V148 H0z" fill="#8d4f79" opacity=".75"/>` }} /><svg data-keep-color="" viewBox="0 0 400 148" preserveAspectRatio="xMidYMin slice" style={{ ...fill, width: "100%", height: "100%" }} dangerouslySetInnerHTML={{ __html: `<circle cx="296" cy="44" r="20" fill="#fff2dc" opacity=".8"/>` + w }} /><div data-keep-color="" style={{ ...fill, overflow: "hidden" }}>{Array.from({ length: 10 }, (_, i) => <span key={i} className="lkCol lkDown" onAnimationIteration={lkReX} style={{ left: `${(lkRnd(i + 5) * 100).toFixed(1)}%`, animationDuration: `${(8 + lkRnd(i + 25) * 6).toFixed(1)}s`, animationDelay: `${(-lkRnd(i + 45) * 14).toFixed(1)}s` }}><span className="lkSway" style={{ display: "block", width: 8, height: 5, borderRadius: "60% 40% 60% 40%", background: "#ffe3ee" }} /></span>)}</div></>;
+    return <><div style={{ ...fill, background: "linear-gradient(180deg, #7a4a86 0%, #d97f9f 60%, #f7c3b8 100%)" }} /><svg viewBox="0 0 400 148" preserveAspectRatio="xMidYMin slice" style={{ ...fill, width: "100%", height: "100%" }} dangerouslySetInnerHTML={{ __html: `<path d="M0 128 C90 108 150 124 220 114 C290 104 340 122 400 110 V148 H0z" fill="#8d4f79" opacity=".75"/>` }} /><svg data-keep-color="" viewBox="0 0 400 148" preserveAspectRatio="xMidYMin slice" style={{ ...fill, width: "100%", height: "100%" }} dangerouslySetInnerHTML={{ __html: `<circle cx="296" cy="44" r="20" fill="#fff2dc" opacity=".8"/>` + w }} /><div data-keep-color="" style={fill}><LkField id="b_petals" /></div></>;
   }
   if (id === "b_warp") {
     let w = "";
@@ -11678,14 +11752,8 @@ function LookTitle({ id, small }) {
 // Profile effects (Discord-like): drawn over the whole profile card, never catching taps. A fixed pseudo-random spread,
 // so the same effect looks the same everywhere; only transform/opacity animate.
 const lkRnd = k => { const x = Math.sin(k * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
-// Michael (Oct 25): "they're not random, fireworks just repeat": every particle starts at a random place and, each
-// time its loop ends (animationiteration, when it is out of sight), jumps to a new random place, set on the element
-// itself (no re-render). Fireworks also change colour and spot every burst; lightning strikes somewhere else each time.
+// 1.11.0 (Dec 26): what moves in them is planned by src/lookfx.js and played by LkField.
 const lkPct = (lo, hi) => `${(lo + Math.random() * (hi - lo)).toFixed(1)}%`;
-const lkReX = e => { if (e.target === e.currentTarget) e.currentTarget.style.left = lkPct(0, 100); };
-// a spot where the whole element is inside its box (1.8.2: sparkles near the bottom edge were cut in half)
-const lkIn = (p, size, pad = 0) => `calc(${(p * 100).toFixed(1)}% - ${(p * (size + 2 * pad) - pad).toFixed(1)}px)`; // pad: room for a turned shape
-const lkReXY = e => { const el = e.currentTarget; if (e.target !== el) return; const w = (el.width && el.width.baseVal && el.width.baseVal.value) || 12; el.style.left = lkIn(Math.random(), w, w * 0.22); el.style.top = lkIn(Math.random(), w, w * 0.22); };
 // 1.8.2 (Michael: "sometimes a small firework only appears and never bursts into a ring"): the bursts were placed in
 // percent with a fixed radius, so near an edge (or in a small box) most of the ring was cut off and only a flash
 // showed. Now every burst is placed in pixels inside its box with the whole ring in view, its radius fits the box,
@@ -11695,8 +11763,12 @@ function fwPlace(el, rnd = Math.random) {
   const box = el && el.parentElement; if (!box) return;
   const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
   const r = Math.max(8, Math.min(18 + rnd() * 20, Math.min(w, h) / 2 - 10)), m = r + 8;
-  el.style.left = `${Math.round(m + rnd() * Math.max(0, w - 2 * m))}px`;
-  el.style.top = `${Math.round(m + rnd() * Math.max(0, h - 2 * m))}px`;
+  // 1.11.0 (Dec 26): never into another burst: of 30 spots the first free one, else the one furthest from the others
+  const rest = [...box.querySelectorAll("[data-fw-burst]")].filter(e => e !== el && e.style.left.endsWith("px")).map(e => [parseFloat(e.style.left), parseFloat(e.style.top), (parseFloat(e.style.getPropertyValue("--r")) || 24) + 8]);
+  let at = null, far = -1e9;
+  for (let c = 0; c < 30 && far < 4; c++) { const q = c ? Math.random : rnd, x = m + q() * Math.max(0, w - 2 * m), y = m + q() * Math.max(0, h - 2 * m), d = rest.reduce((a, o) => Math.min(a, Math.hypot(o[0] - x, o[1] - y) - o[2] - m), 1e9); if (d > far) { far = d; at = [x, y]; } }
+  el.style.left = `${Math.round(at[0])}px`;
+  el.style.top = `${Math.round(at[1])}px`;
   el.style.setProperty("--r", `${Math.round(r)}px`);
   const cs = FW_COLS(); el.style.setProperty("--c", cs[Math.floor(rnd() * cs.length)]);
 }
@@ -11724,77 +11796,34 @@ const FROST_D = (() => {
   [[0.12, 58], [0.42, 44], [0.78, 66], [1.12, 46], [1.45, 56]].forEach(([a, L]) => arm(a, L, [-1, 1]));
   return d;
 })();
-function LookFx({ id, thumb }) {
-  const rs = useMemo(() => Array.from({ length: 120 }, () => Math.random()), [id]);
-  if (!id || !EC.LOOKS[id]) return null;
-  const n = (c, f) => Array.from({ length: c }, (_, i) => f(i, rs[i % 40], rs[(i % 40) + 40], rs[(i % 40) + 80]));
-  const col = (x, dur, delay, kids, cls = "lkDown") => <span className={"lkCol " + cls} onAnimationIteration={lkReX} style={{ left: `${(x * 100).toFixed(1)}%`, animationDuration: `${dur.toFixed(1)}s`, animationDelay: `${(-delay).toFixed(1)}s` }}>{kids}</span>;
-  let body = null;
-  if (id === "fx_snow") body = n(20, (i, a, b, c) => <Fragment key={i}>{col(a, 6 + b * 6, c * 12, i % 2 ? <span data-keep-color="" style={{ display: "block", width: 2 + Math.round(b * 3), height: 2 + Math.round(b * 3), borderRadius: 99, background: "#d6ecff", opacity: 0.9 }} /> : <Spr n="flake" s={10 + Math.round(b * 9)} d={2.6 + c * 2} delay={-b * 4} />)}</Fragment>);
-  if (id === "fx_sparkle") body = n(14, (i, a, b, c) => <svg key={i} viewBox="-6 -6 12 12" width={8 + b * 10} height={8 + b * 10} className="lkTwk" onAnimationIteration={lkReXY} style={{ position: "absolute", left: lkIn(a, 8 + b * 10, (8 + b * 10) * 0.22), top: lkIn(c, 8 + b * 10, (8 + b * 10) * 0.22), animationDelay: `${(b * 2.4).toFixed(2)}s`, animationDuration: `${(1.8 + c * 1.6).toFixed(1)}s` }}><path d="M0 -6 L1.4 -1.4 L6 0 L1.4 1.4 L0 6 L-1.4 1.4 L-6 0 L-1.4 -1.4 Z" fill={i % 3 ? "#fff" : C.signal} /></svg>);
-  if (id === "fx_petals") body = n(12, (i, a, b, c) => <Fragment key={i}>{col(a, 8 + b * 6, c * 14, <span className="lkSway" style={{ display: "block", animationDelay: `${(-b * 3).toFixed(1)}s` }}><Spr n="petal" s={12 + Math.round(b * 8)} d={2 + c * 1.6} delay={-b * 3} /></span>)}</Fragment>);
-  if (id === "fx_embers") body = n(18, (i, a, b, c) => <Fragment key={i}>{col(a, 4 + b * 4, c * 8, <span style={{ display: "block", width: 3 + Math.round(b * 2), height: 3 + Math.round(b * 2), borderRadius: 99, background: i % 3 ? "#ffb347" : "#ff6a2f", boxShadow: "0 0 6px #ff7a1a" }} />, "lkUp lkFade")}</Fragment>);
-  if (id === "fx_confetti") { const cs = [C.signal, LK_PINK, C.sky, C.mint, LK_VIOLET]; body = n(20, (i, a, b, c) => <Fragment key={i}>{col(a, 5 + b * 5, c * 10, <span className="lkSpinC" style={{ display: "block", width: 6, height: 9, borderRadius: 1.5, background: cs[i % cs.length], animationDuration: `${(0.8 + b).toFixed(2)}s` }} />)}</Fragment>); }
-  // 1.11.0: a real storm: dark clouds and rain all the time, the lightning strikes through them (before, the picture was empty between two strikes)
-  if (id === "fx_lightning") body = <>
-    {[0, 1, 2, 3].map(k => <img key={"c" + k} data-keep-color="" src={lkSrc("s_cloud")} alt="" draggable={false} style={{ position: "absolute", left: `${k * 27 - 12}%`, top: `${k % 2 ? -14 : -6}%`, width: "42%", height: "auto", filter: "brightness(.38) saturate(1.8)", opacity: 0.82 }} />)}
-    <span style={{ position: "absolute", inset: "0 0 auto 0", height: "46%", background: "radial-gradient(38% 80% at 18% 0%, rgba(74,84,116,.62), transparent 72%), radial-gradient(42% 90% at 55% -6%, rgba(58,66,96,.62), transparent 72%), radial-gradient(38% 78% at 90% 0%, rgba(78,88,122,.62), transparent 72%)" }} />
-    {n(12, (i, a, b, c) => <Fragment key={i}>{col(a, 0.8 + b * 0.6, c * 2, <span style={{ display: "block", width: 1.5, height: 9 + Math.round(b * 8), borderRadius: 2, background: "linear-gradient(transparent, #b9d4ff)", opacity: 0.35 + b * 0.35, transform: "rotate(12deg)" }} />)}</Fragment>)}
-    <div className="lkFlash" style={{ position: "absolute", inset: 0, background: "#dfe6ff" }} />
-    <svg className={thumb ? "lkPulse" : "lkBolt"} onAnimationIteration={thumb ? undefined : e => { e.currentTarget.style.left = lkPct(8, 82); e.currentTarget.style.transform = Math.random() < 0.5 ? "scaleX(-1)" : "none"; }} viewBox="0 0 60 120" style={{ position: "absolute", left: thumb ? "42%" : "70%", top: "8%", height: "72%", overflow: "visible", filter: `drop-shadow(0 0 7px ${C.signal})` }}><path d="M34 0 L16 52 L31 52 L18 104 L48 42 L32 42 L44 0 Z" fill="#fffbe0" stroke={C.signal} strokeWidth="1.500" strokeLinejoin="round" /><path d="M30 54 L46 74 L42 76 L54 96" fill="none" stroke="#fffbe0" strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round" /></svg>
-  </>;
+// `back` = the part that belongs behind the photo and the name (the storm's clouds, rain and lightning; Michael, Dec 26:
+// "the clouds must not cover the photo; the whole top full of clouds, some a little lower, the rain comes from them").
+function LookFx({ id, thumb, back }) {
+  const rs = useMemo(() => Array.from({ length: 12 }, () => Math.random()), [id]);
+  if (!id || !EC.LOOKS[id] || (back && id !== "fx_lightning")) return null;
+  const aura = st => <span className="lkAura" style={{ position: "absolute", inset: 0, borderRadius: "inherit", ...st }} />;
+  let body = <LkField id={id} few={thumb} />;
+  if (id === "fx_lightning") {
+    const storm = <>
+      <LkField id={id} few={thumb} />
+      <svg className={thumb ? "lkPulse" : "lkBolt"} onAnimationIteration={thumb ? undefined : e => { e.currentTarget.style.left = lkPct(26, 80); e.currentTarget.style.transform = Math.random() < 0.5 ? "scaleX(-1)" : "none"; }} viewBox="0 0 60 120" style={{ position: "absolute", left: thumb ? "42%" : "70%", top: "9%", height: "72%", overflow: "visible", filter: `drop-shadow(0 0 7px ${C.signal})` }}><path d="M34 0 L16 52 L31 52 L18 104 L48 42 L32 42 L44 0 Z" fill="#fffbe0" stroke={C.signal} strokeWidth="1.500" strokeLinejoin="round" /><path d="M30 54 L46 74 L42 76 L54 96" fill="none" stroke="#fffbe0" strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      {[[2, 7.5, -20], [1, 9.5, -18]].map(([n, d, up]) => <span key={n} data-storm-cloud={n} style={{ position: "absolute", left: thumb ? "-60%" : "-6%", top: 0, width: thumb ? "250%" : "112%", aspectRatio: "900 / 198", transform: `translateY(${up}%)` }}><img className="lkBob" src={lkSrc("s_storm" + n)} alt="" draggable={false} style={{ width: "100%", display: "block", animationDuration: `${d}s`, animationDelay: `${-n * 3}s` }} /></span>)}
+    </>, flash = <div className="lkFlash" style={{ position: "absolute", inset: 0, background: "#dfe6ff" }} />;
+    if (back) return <div data-look-fx-back={id} aria-hidden="true" style={{ position: "absolute", inset: 0, pointerEvents: "none", overflow: "hidden", borderRadius: "inherit" }}>{storm}</div>;
+    body = thumb ? <>{storm}{flash}</> : flash;
+  }
   if (id === "fx_frost") {
     const corner = (k, x, y) => <svg key={k} data-frost-corner={k} viewBox="0 0 70 70" className="lkPulse" style={{ position: "absolute", [y]: 0, [x]: 0, height: thumb ? "48%" : "min(42%, 84px)", width: "auto", aspectRatio: "1", transform: `scale(${x === "right" ? -1 : 1}, ${y === "bottom" ? -1 : 1})`, overflow: "visible", animationDelay: `${k * 0.45}s` }}><path d={FROST_D} fill="none" stroke="#dff5ff" strokeWidth={thumb ? 2.4 : 1.6} strokeLinecap="round" /></svg>;
     body = <><span style={{ position: "absolute", inset: 0, borderRadius: "inherit", boxShadow: "inset 0 0 0 1px rgba(214,240,255,.28), inset 0 0 22px rgba(190,230,255,.28), inset 0 0 6px rgba(235,248,255,.35)" }} />
       {corner(0, "left", "top")}{corner(1, "right", "top")}{corner(2, "left", "bottom")}{corner(3, "right", "bottom")}
-      {!thumb && n(8, (i, a, b, c) => <Fragment key={i}>{col(a, 9 + b * 5, c * 12, <svg viewBox="-6 -6 12 12" width={9 + Math.round(b * 6)} height={9 + Math.round(b * 6)} style={{ display: "block", overflow: "visible" }}><path d="M0 -5.5V5.5M-4.8 -2.75L4.8 2.75M-4.8 2.75L4.8 -2.75" stroke="#e6f7ff" strokeWidth="1.2" strokeLinecap="round" /></svg>)}</Fragment>)}</>;
+      {!thumb && body}</>;
   }
   if (id === "fx_fireworks") body = [0, 1, 2].map(k => <FwBurst key={k} k={k} rs={rs} />);
-  // 1.10.0: five more
-  if (id === "fx_rain") body = n(18, (i, a, b, c) => <Fragment key={i}>{col(a, 0.9 + b * 0.8, c * 2, <span style={{ display: "block", width: 1.5, height: 10 + Math.round(b * 8), borderRadius: 2, background: "linear-gradient(transparent, #9fd3ff)", opacity: 0.45 + b * 0.4, transform: "rotate(10deg)" }} />)}</Fragment>);
-  if (id === "fx_bubbles") body = n(12, (i, a, b, c) => <Fragment key={i}>{col(a, 6 + b * 6, c * 12, <span className="lkBob" style={{ display: "block", width: 6 + Math.round(b * 9), height: 6 + Math.round(b * 9), marginLeft: -6, borderRadius: 99, border: "1.5px solid rgba(255,255,255,.7)", background: "radial-gradient(circle at 32% 28%, rgba(255,255,255,.5), rgba(255,255,255,.06) 55%)", boxSizing: "border-box", animationDelay: `${(-c * 2).toFixed(1)}s`, animationDuration: `${(1.8 + b).toFixed(1)}s` }} />, "lkUp")}</Fragment>);
-  if (id === "fx_hearts") body = n(10, (i, a, b, c) => <Fragment key={i}>{col(a, 5 + b * 4, c * 9, <span className="lkBob" style={{ display: "block", animationDelay: `${(-c * 2).toFixed(1)}s` }}><Spr n="heart" s={14 + Math.round(b * 11)} d={1.8 + c * 1.4} delay={-b * 2} /></span>, "lkUp lkFade")}</Fragment>);
-  if (id === "fx_leaves") body = n(11, (i, a, b, c) => <Fragment key={i}>{col(a, 6 + b * 4, c * 10, <span className="lkBob" style={{ display: "block", animationDelay: `${(-c * 3).toFixed(1)}s`, animationDuration: `${(2.4 + b * 1.6).toFixed(1)}s` }}><Spr n={"maple" + (1 + (i % 3))} s={17 + Math.round(b * 11)} d={2.2 + c * 1.6} delay={-b * 3} /></span>)}</Fragment>);
-  if (id === "fx_code") body = n(16, (i, a, b, c) => <Fragment key={i}>{col(a, 1.8 + b * 2.2, c * 4, <span style={{ display: "block", width: 2, height: 22 + Math.round(b * 26), marginLeft: -1, borderRadius: 2, background: "linear-gradient(transparent, #3dff8f)", opacity: 0.35 + b * 0.5, boxShadow: "0 8px 6px -4px #3dff8f" }} />)}</Fragment>);
-  if (id === "fx_aura") body = <>
-    <span className="lkAura" style={{ position: "absolute", inset: 0, borderRadius: "inherit", boxShadow: `inset 0 0 26px ${C.signal}aa, inset 0 0 60px ${C.signal}44` }} />
-    {n(12, (i, a, b, c) => <Fragment key={i}>{col(a, 3.5 + b * 3, c * 7, <span style={{ display: "block", width: 3 + Math.round(b * 2), height: 3 + Math.round(b * 2), borderRadius: 99, background: C.signal, boxShadow: `0 0 8px ${C.signal}` }} />, "lkUp lkFade")}</Fragment>)}
-  </>;
-  if (id === "fx_fireflies") body = n(12, (i, a, b, c) => <span key={i} className="lkFly" onAnimationIteration={lkReXY} style={{ position: "absolute", left: lkIn(a, 12), top: lkIn(c, 12), width: 4, height: 4, borderRadius: 99, background: "#efffa8", boxShadow: "0 0 8px 2px #c8f542", "--fx": `${Math.round((a - 0.5) * 28)}px`, "--fy": `${Math.round((b - 0.5) * 22)}px`, animationDelay: `${(b * 4).toFixed(2)}s`, animationDuration: `${(3 + c * 2.5).toFixed(1)}s` }} />);
-  if (id === "fx_stars") body = <>
-    {n(7, (i, a, b, c) => <span key={i} className="lkTwk" style={{ position: "absolute", left: lkIn(a, 4), top: lkIn(c * 0.7, 4), width: 2 + Math.round(b * 2), height: 2 + Math.round(b * 2), borderRadius: 99, background: "#fff", animationDelay: `${(b * 3).toFixed(2)}s`, animationDuration: `${(2.4 + c * 2).toFixed(1)}s` }} />)}
-    {[0, 1, 2].map(k => <span key={"s" + k} className="lkShoot" onAnimationIteration={e => { e.currentTarget.style.left = lkPct(40, 96); e.currentTarget.style.top = lkPct(0, 42); }} style={{ position: "absolute", left: `${45 + rs[k] * 50}%`, top: `${rs[k + 3] * 40}%`, width: 38, height: 1.5, borderRadius: 2, transformOrigin: "left center", background: "linear-gradient(90deg, #fff, rgba(255,255,255,0))", animationDuration: `${(3.6 + k * 1.3).toFixed(1)}s`, animationDelay: `${(-k * 1.7 - rs[k + 6]).toFixed(1)}s` }} />)}
-  </>;
-  // 1.11.0: five more (transform/opacity only, like the rest)
-  if (id === "fx_bokeh") { const cs = [C.signal, LK_PINK, C.sky, C.mint]; body = n(10, (i, a, b, c) => { const sz = 14 + Math.round(b * 22); return <span key={i} className="lkFly" onAnimationIteration={lkReXY} style={{ position: "absolute", left: lkIn(a, sz), top: lkIn(c, sz), width: sz, height: sz, borderRadius: 99, background: `radial-gradient(circle, ${cs[i % 4]}66, ${cs[i % 4]}00 70%)`, "--fx": `${Math.round((b - 0.5) * 30)}px`, "--fy": `${Math.round((c - 0.5) * 24)}px`, animationDuration: `${(5 + b * 4).toFixed(1)}s`, animationDelay: `${(-c * 6).toFixed(1)}s` }} />; }); }
-  if (id === "fx_clouds") body = n(4, (i, a, b, c) => <img key={i} data-keep-color="" src={lkSrc("s_cloud")} alt="" draggable={false} width={66 + Math.round(b * 46)} className="lkDriftX" style={{ position: "absolute", left: 0, top: `${(6 + ((i * 25 + c * 14) % 78)).toFixed(0)}%`, height: "auto", opacity: 0.4 + b * 0.28, animationDuration: `${(26 + b * 18).toFixed(0)}s`, animationDelay: `${(-((i + a) / 4) * 40).toFixed(1)}s` }} />);
-  if (id === "fx_rings") body = n(4, (i, a, b, c) => <span key={i} className="lkRing" onAnimationIteration={lkReXY} style={{ position: "absolute", left: lkIn(a, 70), top: lkIn(c, 70), width: 70, height: 70, borderRadius: 99, border: `2px solid ${[C.sky, C.signal, LK_PINK, C.mint][i]}`, animationDuration: `${(3.2 + b * 1.6).toFixed(1)}s`, animationDelay: `${(-i * 1.1).toFixed(1)}s` }} />);
-  if (id === "fx_comet") body = [0, 1].map(k => <span key={k} className="lkShoot" onAnimationIteration={e => { e.currentTarget.style.left = lkPct(45, 98); e.currentTarget.style.top = lkPct(0, 50); }} style={{ position: "absolute", left: `${50 + rs[k] * 45}%`, top: `${rs[k + 3] * 45}%`, width: 70, height: 4, borderRadius: 4, transformOrigin: "left center", background: `linear-gradient(90deg, #fff, ${k ? LK_PINK : C.sky}cc 25%, rgba(255,255,255,0))`, boxShadow: `0 0 10px ${k ? LK_PINK : C.sky}`, animationDuration: `${(4.2 + k * 1.8).toFixed(1)}s`, animationDelay: `${(-k * 2.3).toFixed(1)}s` }} />);
-  if (id === "fx_shine") body = <>
-    <span className="lkSweepFx" style={{ position: "absolute", top: "-20%", bottom: "-20%", left: 0, width: "60%", background: "linear-gradient(110deg, transparent 20%, rgba(255,226,140,.0) 30%, rgba(255,226,140,.38) 50%, rgba(255,226,140,0) 70%, transparent 80%)" }} />
-    {n(8, (i, a, b, c) => <svg key={i} viewBox="-6 -6 12 12" width={7 + b * 8} height={7 + b * 8} className="lkTwk" onAnimationIteration={lkReXY} style={{ position: "absolute", left: lkIn(a, 7 + b * 8, 3), top: lkIn(c, 7 + b * 8, 3), animationDelay: `${(b * 2.4).toFixed(2)}s` }}><path d="M0 -6 L1.4 -1.4 L6 0 L1.4 1.4 L0 6 L-1.4 1.4 L-6 0 L-1.4 -1.4Z" fill="#ffe28a" /></svg>)}
-  </>;
-  // 1.11.0: five more
-  if (id === "fx_plates") body = n(10, (i, a, b, c) => <Fragment key={i}>{col(a, 4.5 + b * 4, c * 9, <Spr n={"plate" + (1 + (i % 4))} s={19 + Math.round(b * 12)} d={1.3 + c * 0.9} delay={-b * 2} />)}</Fragment>);
-  if (id === "fx_notes") body = n(10, (i, a, b, c) => <Fragment key={i}>{col(a, 5 + b * 4, c * 9, <span className="lkBob" style={{ display: "block", animationDelay: `${(-c * 2).toFixed(1)}s` }}><Spr n={"note" + (1 + (i % 3))} s={19 + Math.round(b * 10)} d={2.6 + c * 1.6} delay={-b * 3} /></span>, "lkUp lkFade")}</Fragment>);
-  if (id === "fx_rays") body = <>
-    <span className="lkAura" style={{ position: "absolute", inset: 0, borderRadius: "inherit", background: "linear-gradient(118deg, rgba(255,226,140,.42) 0 7%, transparent 13% 19%, rgba(255,226,140,.32) 24% 31%, transparent 38% 45%, rgba(255,226,140,.2) 50% 56%, transparent 64%)" }} />
-    {n(16, (i, a, b, c) => <span key={i} className="lkFly" onAnimationIteration={lkReXY} style={{ position: "absolute", left: lkIn(a, 12), top: lkIn(c, 12), width: 2 + (i % 3), height: 2 + (i % 3), borderRadius: 99, background: "#ffe9a8", boxShadow: "0 0 5px #ffd76a", "--fx": `${Math.round((a - 0.5) * 24)}px`, "--fy": `${Math.round(-6 - b * 14)}px`, animationDelay: `${(b * 4).toFixed(2)}s`, animationDuration: `${(4 + c * 3).toFixed(1)}s` }} />)}
-  </>;
-  if (id === "fx_feathers") body = n(8, (i, a, b, c) => <Fragment key={i}>{col(a, 9 + b * 6, c * 15, <span className="lkLeaf" style={{ display: "block", animationDelay: `${(-c * 3).toFixed(1)}s`, animationDuration: `${(3.4 + b * 2).toFixed(1)}s` }}><Spr n="feather" s={24 + Math.round(b * 14)} d={4.5 + c * 2} delay={-b * 4} /></span>)}</Fragment>);
-  if (id === "fx_meteors") body = <>
-    <span className="lkAura" style={{ position: "absolute", inset: 0, borderRadius: "inherit", boxShadow: "inset 0 -26px 40px -18px #ff6a2fcc" }} />
-    {[0, 1, 2, 3, 4].map(k => <span key={k} className="lkMeteor" onAnimationIteration={e => { e.currentTarget.style.left = lkPct(20, 110); }} style={{ position: "absolute", left: `${20 + rs[k] * 90}%`, top: 0, animationDuration: `${(2.2 + k * 0.5).toFixed(1)}s`, animationDelay: `${(-k * 0.6 - rs[k + 6]).toFixed(1)}s` }}><span style={{ display: "block", width: 54, height: 5, borderRadius: 9, transformOrigin: "left center", transform: "rotate(-52deg)", background: "linear-gradient(90deg, #fff3c4, #ffb347 14%, #ff6a2f 40%, rgba(255,70,20,0))", boxShadow: "0 0 10px #ff6a2f66" }} /><Spr n="rock" s={13} d={1.3 + rs[k]} style={{ position: "absolute", left: 1, top: -4, filter: "drop-shadow(0 0 3px #ff8a2a)" }} /></span>)}
-    {n(10, (i, a, b, c) => <Fragment key={"e" + i}>{col(a, 3 + b * 3, c * 6, <span style={{ display: "block", width: 3, height: 3, borderRadius: 99, background: "#ffb347", boxShadow: "0 0 6px #ff7a1a" }} />, "lkUp lkFade")}</Fragment>)}
-  </>;
-  // 1.11.0, Dec 25: five new ones from Blender
-  if (id === "fx_lanterns") body = <><span className="lkAura" style={{ position: "absolute", inset: 0, borderRadius: "inherit", boxShadow: "inset 0 -30px 44px -20px #ff8a2a88" }} />
-    {n(9, (i, a, b, c) => { const z = 13 + Math.round(b * 17); return <Fragment key={i}>{col(a, 15 - b * 5, c * 15, <span className="lkBob" style={{ display: "block", animationDuration: `${(3 + c * 2).toFixed(1)}s`, animationDelay: `${(-c * 3).toFixed(1)}s`, opacity: 0.6 + b * 0.4 }}><span style={{ position: "absolute", left: -z * 0.8, top: -z * 0.3, width: z * 1.6, height: z * 1.6, borderRadius: 99, background: "radial-gradient(circle, #ff9a2e66, transparent 68%)" }} /><Spr n="lantern" s={z} d={3 + c * 2} style={{ position: "relative" }} /></span>, "lkUp")}</Fragment>; })}</>;
-  if (id === "fx_gems") body = <>{n(10, (i, a, b, c) => <Fragment key={i}>{col(a, 4.5 + b * 4, c * 9, <Spr n={"gem" + (1 + (i % 3))} s={14 + Math.round(b * 11)} d={0.7 + c * 0.6} delay={-b} />)}</Fragment>)}
-    {n(7, (i, a, b, c) => <svg key={"t" + i} data-keep-color="" viewBox="-6 -6 12 12" width={7 + b * 7} height={7 + b * 7} className="lkTwk" onAnimationIteration={lkReXY} style={{ position: "absolute", left: lkIn(c, 14, 3), top: lkIn(a, 14, 3), animationDelay: `${(b * 2.4).toFixed(2)}s` }}><path d={LK_SPARK} fill="#bfe4ff" /></svg>)}</>;
-  if (id === "fx_butterflies") body = n(6, (i, a, b, c) => <span key={i} className="lkFly" onAnimationIteration={lkReXY} style={{ position: "absolute", left: lkIn(a, 30), top: lkIn(c, 26), "--fx": `${Math.round((a - 0.5) * 90)}px`, "--fy": `${Math.round(-10 - b * 24)}px`, animationDuration: `${(5 + c * 3).toFixed(1)}s`, animationDelay: `${(-b * 6).toFixed(1)}s` }}><Spr n="butterfly" s={18 + Math.round(b * 13)} d={0.55 + c * 0.35} style={{ marginLeft: 0, transform: `rotate(${Math.round((a - 0.5) * 70)}deg)` }} /></span>);
-  if (id === "fx_dumbbells") body = n(9, (i, a, b, c) => <Fragment key={i}>{col(a, 4.5 + b * 4, c * 9, <Spr n="dumbbell" s={21 + Math.round(b * 12)} d={1.8 + c * 1.2} delay={-b * 2} />)}</Fragment>);
-  if (id === "fx_cards") body = n(10, (i, a, b, c) => <Fragment key={i}>{col(a, 5 + b * 4, c * 10, <span className="lkBob" style={{ display: "block", animationDelay: `${(-c * 2).toFixed(1)}s` }}><Spr n={"card" + (1 + (i % 2))} s={20 + Math.round(b * 10)} d={1.8 + c * 1.4} delay={-b * 2} /></span>)}</Fragment>);
+  if (id === "fx_aura") body = <>{aura({ boxShadow: `inset 0 0 26px ${C.signal}aa, inset 0 0 60px ${C.signal}44` })}{body}</>;
+  if (id === "fx_shine") body = <><span className="lkSweepFx" style={{ position: "absolute", top: "-20%", bottom: "-20%", left: 0, width: "60%", background: "linear-gradient(110deg, transparent 20%, rgba(255,226,140,.0) 30%, rgba(255,226,140,.38) 50%, rgba(255,226,140,0) 70%, transparent 80%)" }} />{body}</>;
+  if (id === "fx_rays") body = <>{aura({ background: "linear-gradient(118deg, rgba(255,226,140,.42) 0 7%, transparent 13% 19%, rgba(255,226,140,.32) 24% 31%, transparent 38% 45%, rgba(255,226,140,.2) 50% 56%, transparent 64%)" })}{body}</>;
+  if (id === "fx_meteors") body = <>{aura({ boxShadow: "inset 0 -26px 40px -18px #ff6a2fcc" })}{body}</>;
+  if (id === "fx_lanterns") body = <>{aura({ boxShadow: "inset 0 -30px 44px -20px #ff8a2a88" })}{body}</>;
   return <div data-look-fx={id} aria-hidden="true" style={{ position: "absolute", inset: 0, pointerEvents: "none", overflow: "hidden", zIndex: 3, borderRadius: "inherit" }}>{body}</div>;
 }
 // A look as a small picture for the shop and the list.
@@ -11836,7 +11865,7 @@ function CardFan({ sk, w = 30, n = 3 }) {
 }
 function LookThumb({ id, size = 56 }) {
   const k = EC.LOOKS[id] && EC.LOOKS[id].kind, box = { width: size, height: size, borderRadius: Math.round(size * 0.28), flexShrink: 0, position: "relative", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", background: SOFT() };
-  if (k === "frame") return <span aria-hidden="true" style={{ ...box, overflow: "visible", background: "transparent" }}><span style={{ width: size * 0.7, height: size * 0.7, borderRadius: 99, background: `radial-gradient(circle at 35% 30%, ${C.signal}, ${C.signal}99)` }} /><LookFrame id={id} size={size} style={{ left: 0, top: 0 }} /></span>;
+  if (k === "frame") return <span aria-hidden="true" style={{ ...box, overflow: "visible", background: "transparent" }}><span style={{ width: size * 0.724, height: size * 0.724, borderRadius: 99, background: `radial-gradient(circle at 35% 30%, ${C.signal}, ${C.signal}99)` }} /><LookFrame id={id} size={size} style={{ left: 0, top: 0 }} /></span>;
   if (k === "bg") return <span aria-hidden="true" style={box}><LookBanner id={id} /></span>;
   if (k === "card") return <span aria-hidden="true" style={{ ...box, overflow: "visible", background: "transparent" }}><PlayCard c={12} w={Math.round(size * 0.62)} still sk={id} /></span>;
   if (k === "title") { const st = TITLE_ST()[id] || {}; return <span aria-hidden="true" style={{ ...box, background: st.bg, border: `1.5px ${st.dash ? "dashed" : "solid"} ${st.bd}`, boxSizing: "border-box", color: st.fg }}><svg viewBox="0 0 24 24" width={size * 0.5} height={size * 0.5} style={{ fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", filter: st.glow ? `drop-shadow(0 0 4px ${st.glow})` : "none" }} dangerouslySetInnerHTML={{ __html: st.ic }} /></span>; }
@@ -11889,8 +11918,8 @@ function LookDemo({ id, h = 124, on, r = 16 }) { // r: 11 in the shop card (1.11
   return (
     <span ref={ref} data-look-demo={id} aria-hidden="true" style={{ display: "block", position: "relative", height: h, borderRadius: r, overflow: "hidden", background: `linear-gradient(160deg, ${C.panelHi}, ${C.ink})`, border: `1px solid ${C.line}`, boxSizing: "border-box", isolation: "isolate" }}>
       {kind === "bg" && <span style={{ position: "absolute", left: 0, right: 0, top: 0, height: h * 1.05, WebkitMaskImage: "linear-gradient(180deg, #000 50%, transparent 100%)", maskImage: "linear-gradient(180deg, #000 50%, transparent 100%)" }}><LookBanner id={id} /></span>}
-      {kind === "fx" && seen && <LookFx id={id} />}
-      <span style={{ position: "relative", display: "flex", alignItems: "center", gap: kind === "frame" ? 20 : 14, padding: kind === "frame" ? "21px 14px 0 27px" : "16px 14px 0 16px" }}>
+      {kind === "fx" && seen && <><LookFx id={id} back /><LookFx id={id} /></>}
+      <span style={{ position: "relative", display: "flex", alignItems: "center", gap: kind === "frame" ? 20 : 14, padding: kind === "frame" ? "21px 14px 0 27px" : id === "fx_lightning" ? "26px 14px 0 16px" : "16px 14px 0 16px" }}>
         <span style={{ position: "relative", width: av, height: av, flexShrink: 0 }}>
           <span style={{ position: "absolute", inset: 0, borderRadius: 99, background: `${C.chalk}24`, overflow: "hidden" }}>
             <svg viewBox="0 0 58 58" width={av} height={av} style={{ display: "block" }}><circle cx="29" cy="23" r="10" fill={`${C.chalk}40`} /><path d="M9 58c2-12 10-18 20-18s18 6 20 18z" fill={`${C.chalk}40`} /></svg>
@@ -15876,36 +15905,24 @@ function AppMain() {
         .lkAur{animation:lkAur 9s ease-in-out infinite}.lkAur2{animation-duration:13s;animation-direction:reverse}@keyframes lkAur{0%,100%{transform:translateX(-10%) skewX(-8deg)}50%{transform:translateX(10%) skewX(8deg)}}
         @keyframes lkFoil{from{background-position:120% 0}to{background-position:-120% 0}}
         @keyframes lkGlitch{0%,86%,100%{text-shadow:2px 0 #ff3d6e,-2px 0 #3df2ff;transform:none}88%{text-shadow:-3px 0 #ff3d6e,3px 0 #3df2ff;transform:translateX(1px)}91%{text-shadow:3px 1px #ff3d6e,-3px -1px #3df2ff;transform:translateX(-1px) skewX(-6deg)}94%{text-shadow:-1px 0 #ff3d6e,1px 0 #3df2ff;transform:none}}
-        .lkLeaf{animation:lkLeaf 3s ease-in-out infinite alternate}@keyframes lkLeaf{from{transform:translateX(-9px) rotate(-50deg)}to{transform:translateX(9px) rotate(60deg)}}
         .lkAura{animation:lkAura 3.2s ease-in-out infinite}@keyframes lkAura{0%,100%{opacity:.45}50%{opacity:1}}
         .lkSpinSlow{transform-box:view-box;transform-origin:58px 58px;animation:lkSpin 40s linear infinite}.lkNeb{animation:lkSpin 90s linear infinite}
-        .lkCol{position:absolute;top:0;height:100%;width:0;display:block}
-        .lkDown{animation:lkDown 8s linear infinite}@keyframes lkDown{from{transform:translateY(-12%)}to{transform:translateY(108%)}}
-        .lkUp{animation:lkUp 8s linear infinite}@keyframes lkUp{from{transform:translateY(108%)}to{transform:translateY(-12%)}}
-        .lkUp.lkFade{animation-name:lkUp,lkFadeK}@keyframes lkFadeK{0%,30%{opacity:1}100%{opacity:0}}
-        .lkSway{animation:lkSway 2.6s ease-in-out infinite alternate}@keyframes lkSway{from{transform:translateX(-8px) rotate(-30deg)}to{transform:translateX(8px) rotate(40deg)}}
         .lkTwk{animation:lkTwk 2.4s ease-in-out infinite}@keyframes lkTwk{0%,100%{transform:scale(0);opacity:0}50%{transform:scale(1) rotate(45deg);opacity:1}}
-        .lkStrip{display:block;max-width:none;animation:lkStrip 2s steps(12) infinite}@keyframes lkStrip{to{transform:translateX(-100%)}}
         .lkTurn{animation:lkRoll 60s linear infinite}
         .lkFlA{animation:lkFlA 1.7s ease-in-out infinite}.lkFlB{animation:lkFlA 1.7s ease-in-out -.85s infinite}@keyframes lkFlA{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(1.03)}}
-        .lkSpinC{animation:lkSpinC 1s linear infinite}@keyframes lkSpinC{to{transform:rotate(360deg) rotateX(180deg)}}
         .lkFlash{opacity:0;animation:lkFlash 5s linear infinite}@keyframes lkFlash{0%,88%,100%{opacity:0}89%{opacity:.32}90%{opacity:0}91.5%{opacity:.22}93%{opacity:0}}
         .lkBolt{opacity:0;animation:lkBoltK 5s linear infinite}.lkBolt2{animation-delay:.12s}@keyframes lkBoltK{0%,88%,96%,100%{opacity:0}89%,94%{opacity:1}}
         .lkBurst{opacity:0;animation:lkBurst 2.7s ease-out infinite}@keyframes lkBurst{0%,16%{transform:rotate(var(--a)) translateX(0) scale(1);opacity:0}20%{opacity:1}64%{transform:rotate(var(--a)) translateX(var(--r,30px)) scale(.8);opacity:1}82%,100%{transform:rotate(var(--a)) translateX(calc(var(--r,30px) + 6px)) scale(.3);opacity:0}}
         .lkRocket{opacity:0;animation:lkRocket 2.7s ease-out infinite}@keyframes lkRocket{0%,6%{transform:translateY(calc(var(--r,30px) * 1.7));opacity:0}8%{opacity:.9}16%{transform:translateY(0);opacity:.9}18%,100%{transform:translateY(0);opacity:0}}
         .lkBob{animation:lkBob 2.2s ease-in-out infinite alternate}@keyframes lkBob{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
-        .lkFly{opacity:0;animation:lkFly 4s ease-in-out infinite}@keyframes lkFly{0%,100%{opacity:0;transform:translate(0,0)}25%,70%{opacity:1}55%{transform:translate(var(--fx,10px),var(--fy,-8px))}}
         .lkRoll{animation:lkRoll 3s linear infinite}@keyframes lkRoll{to{transform:rotate(360deg)}}
-        .lkMeteor{opacity:0;animation:lkMeteor 2.6s linear infinite}@keyframes lkMeteor{0%{opacity:0;transform:translate(90px,-60px)}12%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(-150px,250px)}}
-        .lkShoot{opacity:0;animation:lkShoot 5s linear infinite}@keyframes lkShoot{0%,70%{opacity:0;transform:rotate(-27deg) translateX(0)}73%{opacity:1}92%,100%{opacity:0;transform:rotate(-27deg) translateX(-110px)}}
-        .lkDriftX{animation:lkDriftX 30s linear infinite}@keyframes lkDriftX{from{transform:translateX(-120%)}to{transform:translateX(480px)}}
-        .lkRing{opacity:0;animation:lkRing 3.6s ease-out infinite}@keyframes lkRing{0%{opacity:0;transform:scale(.2)}15%{opacity:.8}100%{opacity:0;transform:scale(1.4)}}
         .lkSweepFx{animation:lkSweepFx 6s ease-in-out infinite}@keyframes lkSweepFx{0%{transform:translateX(-120%)}35%,100%{transform:translateX(260%)}}
-        [data-look-fx]{transition:opacity .3s}.lkOff [data-look-fx]{opacity:0}
+        [data-look-fx],[data-look-fx-back]{transition:opacity .3s}.lkOff :is([data-look-fx],[data-look-fx-back]){opacity:0}
+        .lkWingL{animation:lkWingL .2s ease-in-out infinite alternate}@keyframes lkWingL{from{transform:perspective(160px) rotateY(6deg)}to{transform:perspective(160px) rotateY(66deg)}}.lkWingR{animation:lkWingR .2s ease-in-out infinite alternate}@keyframes lkWingR{from{transform:perspective(160px) rotateY(-6deg)}to{transform:perspective(160px) rotateY(-66deg)}}
         .lkFlickI{animation:lkFlickI 1s ease-in-out infinite alternate}@keyframes lkFlickI{from{transform:scale(1)}to{transform:scale(1.15,.9)}}
         @keyframes lkFireT{from{background-position:0 0}to{background-position:0 100%}}
         .shRcpt{animation:shRcpt .5s ${MO.spring} both}@keyframes shRcpt{from{transform:scale(.4);opacity:0}}
-        @media (prefers-reduced-motion: reduce){.lkStrip,.lkTurn,.lkFlA,.lkFlB,.lkDriftX,.lkRing,.lkSweepFx,.lkPulse,.lkSpin,.lkSpinSlow,.lkNeb,.lkFlick,.lkTw,.lkAur,.lkDown,.lkUp,.lkSway,.lkTwk,.lkSpinC,.lkFlash,.lkBolt,.lkBurst,.lkRocket,.lkBob,.lkFly,.lkShoot,.lkMeteor,.lkRoll,.lkLeaf,.lkAura,.lkFlickI{animation:none}}
+        @media (prefers-reduced-motion: reduce){.lkWingL,.lkWingR,.lkTurn,.lkFlA,.lkFlB,.lkSweepFx,.lkPulse,.lkSpin,.lkSpinSlow,.lkNeb,.lkFlick,.lkTw,.lkAur,.lkTwk,.lkFlash,.lkBolt,.lkBurst,.lkRocket,.lkBob,.lkRoll,.lkAura,.lkFlickI{animation:none}}
         .nearPulse{animation:nearPulse 3s ease-in-out infinite}
         @keyframes nearPulse{0%,34%,100%{opacity:1}12%{opacity:.55}} /* 1.11.0 (Michael: badges felt laggy): one blink, then rest, so nothing is redrawn between blinks */
         .pop{animation:pop ${MO.t3} ${MO.spring} both}
