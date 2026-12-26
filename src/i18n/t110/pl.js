@@ -28,7 +28,7 @@ export default {
     hint_rest: "Przerwa to 30 s między ćwiczeniami i 60 s między rundami: tyle, by dać radę, i tak krótko, by nie ostygnąć.",
     inboxT: "Powiadomienia",
     guideNote: "Obrazek i opis to tylko wskazówka, a nie porada medyczna. Jeśli coś boli, przerwij. Przy kontuzji lub problemach ze zdrowiem najpierw zapytaj lekarza.",
-    madeAi: "Tworzę HW App samodzielnie z pomocą AI: kod, teksty, tłumaczenia i grafikę. To ja decyduję, co się w niej znajdzie, i sam ją testuję.",
+    madeAi: "Tworzę HW App samodzielnie z pomocą AI: kod, teksty, tłumaczenia i grafikę.",
     inboxNone: "Nic nowego. Tu pojawiają się wiadomości, aktualizacje, rzeczy do dokończenia, skrzynie i podsumowanie tygodnia.",
     tourPfEdit: "Tu zmienisz imię, zdjęcie, wygląd (ramki, banery, tytuły, efekty) i kto widzi twój profil.",
     tourBell: "Dzwonek: tu czekają wiadomości, aktualizacje, rzeczy do dokończenia, skrzynie i podsumowanie tygodnia. Jest na górze każdego ekranu, a liczba pokazuje, ile jest nowych.",

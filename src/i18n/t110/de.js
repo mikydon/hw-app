@@ -28,7 +28,7 @@ export default {
     hint_rest: "Pause ist 30 s zwischen Übungen und 60 s zwischen Runden: genug zum Weitermachen, kurz genug, um warm zu bleiben.",
     inboxT: "Mitteilungen",
     guideNote: "Bild und Text sind nur eine Anleitung, kein medizinischer Rat. Wenn etwas wehtut, hör auf. Bei einer Verletzung oder einem Gesundheitsproblem frag zuerst einen Arzt.",
-    madeAi: "Ich mache HW App allein mit Hilfe von KI: Code, Texte, Übersetzungen und Grafik. Ich entscheide, was hineinkommt, und teste es selbst.",
+    madeAi: "Ich mache HW App allein mit Hilfe von KI: Code, Texte, Übersetzungen und Grafik.",
     inboxNone: "Nichts Neues. Hier erscheinen Nachrichten, Updates, Dinge zum Abschließen, Truhen und dein Wochenrückblick.",
     tourPfEdit: "Hier änderst du Namen, Foto, Look (Rahmen, Banner, Titel, Effekte) und wer dein Profil sieht.",
     tourBell: "Die Glocke: Hier warten Nachrichten, Updates, Dinge zum Abschließen, Truhen und dein Wochenrückblick. Sie ist oben auf jeder Seite, und die Zahl zeigt, wie viele neu sind.",

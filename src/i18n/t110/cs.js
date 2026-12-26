@@ -28,7 +28,7 @@ export default {
     hint_rest: "Pauza je 30 s mezi cviky a 60 s mezi koly: dost na to, abys vydržel, a krátce, abys nevychladl.",
     inboxT: "Upozornění",
     guideNote: "Obrázek a popis jsou jen ukázka, ne lékařská rada. Když tě něco bolí, přestaň. Máš-li zranění nebo zdravotní problém, nejdřív se poraď s lékařem.",
-    madeAi: "HW App dělám sám s pomocí AI: kód, texty, překlady i grafiku. O tom, co v ní bude, rozhoduju já a sám to testuju.",
+    madeAi: "HW App dělám sám s pomocí AI: kód, texty, překlady i grafiku.",
     inboxNone: "Nic nového. Sem přijdou zprávy, aktualizace, věci k dokončení, truhly a přehled týdne.",
     tourPfEdit: "Tady změníš jméno, fotku, vzhled (rámečky, bannery, tituly, efekty) a kdo vidí tvůj profil.",
     tourBell: "Zvoneček: tady čekají zprávy, aktualizace, věci k dokončení, truhly a přehled týdne. Je nahoře na každé obrazovce a číslo ukazuje, kolik je nových.",

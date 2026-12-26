@@ -40,4 +40,4 @@ Latihan di rumah 19 menit, rencana sendiri, rank, runtutan, dan teman.
 • Figur 3D dan deskripsi hanya menunjukkan cara melakukan latihan. Itu panduan dan tidak menggantikan pelatih.
 • HW App bukan alat medis dan tidak mendiagnosis, mengobati, menyembuhkan, atau mencegah kondisi medis apa pun. Untuk nasihat, diagnosis, atau perawatan medis, tanyakan ke tenaga kesehatan; kalau punya cedera atau masalah kesehatan, lakukan sebelum mulai berlatih.
 
-HW App dibuat oleh satu pengembang dengan bantuan AI: kode, teks, terjemahan, dan grafis. Dia yang menentukan isinya dan mengujinya sendiri. Ide dan laporan bug diterima di GitHub: github.com/mikydon/hw-app
+HW App dibuat oleh satu pengembang dengan bantuan AI: kode, teks, terjemahan, dan grafis. Ide dan laporan bug diterima di GitHub: github.com/mikydon/hw-app

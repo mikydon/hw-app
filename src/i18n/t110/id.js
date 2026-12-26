@@ -28,7 +28,7 @@ export default {
     hint_rest: "Istirahat 30 dtk antar gerakan dan 60 dtk antar ronde: cukup untuk lanjut, cukup singkat agar tetap hangat.",
     inboxT: "Notifikasi",
     guideNote: "Gambar dan teks hanya panduan, bukan nasihat medis. Kalau ada yang sakit, berhenti. Kalau punya cedera atau masalah kesehatan, tanyakan dulu ke dokter.",
-    madeAi: "Aku membuat HW App sendiri dengan bantuan AI: kode, teks, terjemahan, dan grafis. Aku yang menentukan isinya dan mengujinya sendiri.",
+    madeAi: "Aku membuat HW App sendiri dengan bantuan AI: kode, teks, terjemahan, dan grafis.",
     inboxNone: "Tidak ada yang baru. Pesan, pembaruan, hal yang perlu diselesaikan, peti, dan ringkasan mingguan muncul di sini.",
     tourPfEdit: "Ubah nama, foto, tampilan (bingkai, banner, gelar, efek) dan siapa yang bisa melihat profilmu di sini.",
     tourBell: "Lonceng: pesan, pembaruan, hal yang perlu diselesaikan, peti, dan ringkasan mingguan menunggu di sini. Letaknya di atas setiap layar, dan angkanya menunjukkan berapa yang baru.",

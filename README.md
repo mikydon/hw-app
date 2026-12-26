@@ -100,7 +100,7 @@ English, Slovenčina, Čeština, Polski, Magyar, Українська, Deutsch, 
 
 ## 💬 Ideas and bugs
 
-HW App is made by one developer with the help of AI: code, texts, translations and graphics. The developer decides what goes in and tests it. Found a bug or have an idea? [Open an issue](https://github.com/mikydon/hw-app/issues) or write to hwapp.support@gmail.com.
+HW App is made by one developer with the help of AI: code, texts, translations and graphics. Found a bug or have an idea? [Open an issue](https://github.com/mikydon/hw-app/issues) or write to hwapp.support@gmail.com.
 
 <details>
 <summary><b>🛠️ For developers</b></summary>

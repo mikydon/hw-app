@@ -668,7 +668,7 @@ const en = {
     openProfile: "Open profile",
     inboxT: "Notifications",
     guideNote: "The picture and the text are only a guide, not medical advice. If something hurts, stop. If you have an injury or a health problem, ask a doctor first.",
-    madeAi: "I make HW App on my own with the help of AI: code, texts, translations and graphics. I decide what goes in and test it myself.",
+    madeAi: "I make HW App on my own with the help of AI: code, texts, translations and graphics.",
     inboxNone: "Nothing new. Messages, updates, things to finish, chests and your weekly recap show up here.",
     tourPfEdit: "Change your name, photo, looks (frames, banners, titles, effects) and who can see your profile here.",
     tourBell: "The bell: messages, updates, things to finish, chests and your weekly recap wait here. It's at the top of every screen, and the number shows how many are new.",

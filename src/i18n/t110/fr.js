@@ -28,7 +28,7 @@ export default {
     hint_rest: "Le repos est de 30 s entre les exercices et 60 s entre les tours : assez pour continuer, assez court pour rester chaud.",
     inboxT: "Notifications",
     guideNote: "L'image et le texte ne sont qu'un guide, pas un avis médical. Si quelque chose fait mal, arrête. En cas de blessure ou de problème de santé, demande d'abord à un médecin.",
-    madeAi: "Je crée HW App seul, avec l'aide de l'IA : code, textes, traductions et graphismes. C'est moi qui décide de ce qu'elle contient et qui la teste.",
+    madeAi: "Je crée HW App seul, avec l'aide de l'IA : code, textes, traductions et graphismes.",
     inboxNone: "Rien de nouveau. Les messages, les mises à jour, les choses à terminer, les coffres et ton récap de la semaine arrivent ici.",
     tourPfEdit: "Ici, tu changes ton nom, ta photo, ton look (cadres, bannières, titres, effets) et qui voit ton profil.",
     tourBell: "La cloche : les messages, les mises à jour, les choses à terminer, les coffres et ton récap de la semaine t'attendent ici. Elle est en haut de chaque écran, et le nombre indique combien de choses sont nouvelles.",

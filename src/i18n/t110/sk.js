@@ -28,7 +28,7 @@ export default {
     hint_rest: "Pauza je 30 s medzi cvikmi a 60 s medzi kolami: dosť na to, aby si vládal, a krátko, aby si nevychladol.",
     inboxT: "Upozornenia",
     guideNote: "Obrázok a popis sú len ukážka, nie lekárska rada. Ak ťa niečo bolí, prestaň. Ak máš zranenie alebo zdravotný problém, najprv sa poraď s lekárom.",
-    madeAi: "HW App robím sám s pomocou AI: kód, texty, preklady aj grafiku. Čo v nej bude, rozhodujem ja a sám to testujem.",
+    madeAi: "HW App robím sám s pomocou AI: kód, texty, preklady aj grafiku.",
     inboxNone: "Nič nové. Sem prídu správy, aktualizácie, veci na dokončenie, truhlice a prehľad týždňa.",
     tourPfEdit: "Tu zmeníš meno, fotku, vzhľad (rámiky, bannery, tituly, efekty) a kto vidí tvoj profil.",
     tourBell: "Zvonček: tu čakajú správy, aktualizácie, veci na dokončenie, truhlice a prehľad týždňa. Je hore na každej obrazovke a číslo ukazuje, koľko je nových.",
