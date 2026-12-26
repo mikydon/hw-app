@@ -40,4 +40,4 @@ Sport à la maison en 19 min, tes programmes, rangs, flammes et amis.
 • Les personnages 3D et les descriptions montrent seulement comment faire un exercice. C'est un guide, qui ne remplace pas un coach.
 • HW App n'est pas un dispositif médical et ne diagnostique, ne traite, ne guérit ni ne prévient aucune maladie. Pour un avis médical, un diagnostic ou un traitement, consulte un professionnel de santé ; en cas de blessure ou de problème de santé, fais-le avant de commencer.
 
-HW App est créée par un seul développeur. Idées et signalements de bugs bienvenus sur GitHub : github.com/mikydon/hw-app
+HW App est créée par un seul développeur avec l'aide de l'IA : code, textes, traductions et graphismes. C'est lui qui décide de ce qu'elle contient et qui la teste. Idées et signalements de bugs bienvenus sur GitHub : github.com/mikydon/hw-app

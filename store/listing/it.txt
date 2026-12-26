@@ -40,4 +40,4 @@ Allenamento a casa in 19 min, schede tue, ranghi, strisce e amici.
 • Le figure 3D e le descrizioni mostrano solo come si fa un esercizio. Sono una guida e non sostituiscono un allenatore.
 • HW App non è un dispositivo medico e non diagnostica, tratta, cura o previene alcuna patologia. Per pareri medici, diagnosi o cure rivolgiti a un medico; se hai un infortunio o un problema di salute, fallo prima di iniziare.
 
-HW App è creata da un solo sviluppatore. Idee e segnalazioni di bug sono benvenute su GitHub: github.com/mikydon/hw-app
+HW App è creata da un solo sviluppatore con l'aiuto dell'IA: codice, testi, traduzioni e grafica. È lui a decidere cosa inserire e a testarla. Idee e segnalazioni di bug sono benvenute su GitHub: github.com/mikydon/hw-app

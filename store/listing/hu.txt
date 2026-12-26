@@ -40,4 +40,4 @@ Otthoni edzés 19 perc alatt, saját tervek, rangok, sorozat és barátok.
 • A 3D-s figurák és a leírások csak megmutatják, hogyan kell végezni egy gyakorlatot. Útmutatók, nem helyettesítik az edzőt.
 • A HW App nem orvostechnikai eszköz, és nem diagnosztizál, nem kezel, nem gyógyít és nem előz meg semmilyen betegséget. Orvosi tanácsért, diagnózisért vagy kezelésért fordulj orvoshoz, sérülés vagy egészségügyi gond esetén még az edzés megkezdése előtt.
 
-A HW App-ot egyetlen fejlesztő készíti. Ötleteket és hibákat a GitHubon küldhetsz: github.com/mikydon/hw-app
+A HW App-ot egyetlen fejlesztő készíti AI segítségével: a kódot, a szövegeket, a fordításokat és a grafikát is. Ő dönti el, mi kerül bele, és ő maga teszteli. Ötleteket és hibákat a GitHubon küldhetsz: github.com/mikydon/hw-app

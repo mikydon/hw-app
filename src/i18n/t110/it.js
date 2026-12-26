@@ -28,6 +28,7 @@ export default {
     hint_rest: "Il recupero è di 30 s tra gli esercizi e 60 s tra i giri: abbastanza per continuare, poco per non raffreddarti.",
     inboxT: "Notifiche",
     guideNote: "L'immagine e il testo sono solo una guida, non un parere medico. Se qualcosa fa male, fermati. Se hai un infortunio o un problema di salute, chiedi prima a un medico.",
+    madeAi: "Creo HW App da solo con l'aiuto dell'IA: codice, testi, traduzioni e grafica. Sono io a decidere cosa inserire e a testarla.",
     inboxNone: "Niente di nuovo. Qui arrivano messaggi, aggiornamenti, cose da finire, forzieri e il riepilogo della settimana.",
     tourPfEdit: "Qui cambi nome, foto, look (cornici, banner, titoli, effetti) e chi vede il tuo profilo.",
     tourBell: "La campanella: qui ti aspettano messaggi, aggiornamenti, cose da finire, forzieri e il riepilogo della settimana. È in alto in ogni schermata e il numero indica quante novità ci sono.",

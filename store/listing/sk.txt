@@ -40,4 +40,4 @@ Domáci tréning za 19 minút, vlastné plány, ranky, séria a priatelia.
 • 3D postavičky a popisy len ukazujú, ako sa cvik robí. Sú to ukážky a nenahrádzajú trénera.
 • HW App nie je zdravotnícka pomôcka a nediagnostikuje, nelieči ani nepredchádza žiadnemu ochoreniu. S lekárskou radou, diagnózou alebo liečbou sa obráť na lekára, a ak máš zranenie alebo zdravotný problém, tak ešte predtým, než začneš cvičiť.
 
-HW App robí jeden vývojár. Nápady a chyby môžeš poslať na GitHube: github.com/mikydon/hw-app
+HW App robí jeden vývojár s pomocou AI: kód, texty, preklady aj grafiku. Čo v nej bude, rozhoduje on a sám to testuje. Nápady a chyby môžeš poslať na GitHube: github.com/mikydon/hw-app

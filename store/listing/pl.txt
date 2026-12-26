@@ -40,4 +40,4 @@ Trening w domu w 19 min, własne plany, rangi, seria i znajomi.
 • Postacie 3D i opisy pokazują tylko, jak wykonać ćwiczenie. To wskazówki, które nie zastępują trenera.
 • HW App nie jest wyrobem medycznym i nie diagnozuje, nie leczy ani nie zapobiega żadnym schorzeniom. W sprawie porady medycznej, diagnozy lub leczenia zwróć się do lekarza, a przy kontuzji lub problemach ze zdrowiem zrób to, zanim zaczniesz ćwiczyć.
 
-HW App tworzy jeden programista. Pomysły i błędy możesz zgłaszać na GitHubie: github.com/mikydon/hw-app
+HW App tworzy jeden programista z pomocą AI: kod, teksty, tłumaczenia i grafikę. To on decyduje, co się w niej znajdzie, i sam ją testuje. Pomysły i błędy możesz zgłaszać na GitHubie: github.com/mikydon/hw-app

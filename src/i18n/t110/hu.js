@@ -28,6 +28,7 @@ export default {
     hint_rest: "A pihenő 30 mp a gyakorlatok és 60 mp a körök között: elég a folytatáshoz, de rövid, hogy ne hűlj ki.",
     inboxT: "Értesítések",
     guideNote: "A kép és a leírás csak útmutató, nem orvosi tanács. Ha valami fáj, hagyd abba. Sérülés vagy egészségügyi gond esetén előbb kérdezz meg egy orvost.",
+    madeAi: "A HW App-ot egyedül készítem AI segítségével: a kódot, a szövegeket, a fordításokat és a grafikát is. Én döntöm el, mi kerül bele, és én magam tesztelem.",
     inboxNone: "Nincs újdonság. Ide érkeznek az üzenetek, a frissítések, a befejezendő dolgok, a ládák és a heti összefoglaló.",
     tourPfEdit: "Itt módosíthatod a neved, a fotód, a kinézeted (keretek, bannerek, címek, effektek) és hogy ki látja a profilodat.",
     tourBell: "A csengő: itt várnak az üzenetek, a frissítések, a befejezendő dolgok, a ládák és a heti összefoglaló. Minden képernyő tetején ott van, a szám mutatja, hány új van.",

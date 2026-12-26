@@ -28,6 +28,7 @@ export default {
     hint_rest: "El descanso es de 30 s entre ejercicios y 60 s entre rondas: suficiente para seguir y corto para no enfriarte.",
     inboxT: "Notificaciones",
     guideNote: "La imagen y el texto son solo una guía, no un consejo médico. Si algo te duele, para. Si tienes una lesión o un problema de salud, consulta antes a un médico.",
+    madeAi: "Hago HW App yo solo con ayuda de la IA: código, textos, traducciones y gráficos. Yo decido qué se incluye y lo pruebo.",
     inboxNone: "Nada nuevo. Aquí aparecen los mensajes, las actualizaciones, cosas por terminar, cofres y tu resumen semanal.",
     tourPfEdit: "Aquí cambias tu nombre, foto, estilo (marcos, banners, títulos, efectos) y quién ve tu perfil.",
     tourBell: "La campana: aquí esperan los mensajes, las actualizaciones, cosas por terminar, cofres y tu resumen semanal. Está arriba en todas las pantallas y el número muestra cuántas novedades hay.",

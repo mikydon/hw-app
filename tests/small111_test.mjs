@@ -16,4 +16,13 @@ import { start, entry, T } from "./harness.mjs";
   const r = await p.evaluate(() => { const n = document.querySelector('[data-joker="form"] span[lang]').firstChild, R = document.createRange(); R.setStart(n, 0); R.setEnd(n, 7); return [n.data, new Set([...R.getClientRects()].map(q => Math.round(q.top))).size]; });
   T.eq(r, ["Správna technika", 1], "a word that fits is not split"); T.eq(h.errors, [], "no errors"); await h.close();
 }
+// 3) the sentence about AI: in the store text and README, and whole at the bottom of Settings in every language
+{
+  const fs = await import("node:fs"), L = "en sk cs pl hu uk de es fr it pt zh ja ko id".split(" "), AI = { uk: "ШІ", de: "KI", es: "IA", fr: "IA", it: "IA", pt: "IA" }, rd = f => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8");
+  T.eq(L.filter(l => !rd(`store/listing/${l}.txt`).includes(AI[l] || "AI")), [], "store texts say AI helps to make the app"); T.ok(rd("README.md").includes("with the help of AI"), "README says it too");
+  const one = async l => { const h = await start({ lang: l, viewport: { width: 320, height: 700 }, seed: { profile: { name: "Alex", tourDone: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] } } }), p = h.page; await p.click("[data-menu-btn]"); await p.click('[data-screen="settings"]'); await p.waitForSelector("[data-made-ai]");
+    const r = await p.evaluate(() => { const e = document.querySelector("[data-made-ai]"), b = e.getBoundingClientRect(); return [e.textContent, b.left >= 10 && b.right <= innerWidth - 10 && e.scrollWidth <= e.clientWidth + 1]; }); if (!r[0].includes(AI[l] || "AI") || !r[1] || h.errors.length) bad.push([l, r]); await h.close(); }, bad = [];
+  for (let i = 0; i < L.length; i += 3) await Promise.all(L.slice(i, i + 3).map(one));
+  T.eq(bad, [], "Settings: the sentence fits on a 320 px phone in 15 languages");
+}
 T.done();
