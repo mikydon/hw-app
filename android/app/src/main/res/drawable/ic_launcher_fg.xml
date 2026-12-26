@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon, front layer (1.11.1): the black mark (assets/mark.svg), inside the 66 dp safe circle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.14778" android:scaleY="0.14778" android:translateX="16.1676" android:translateY="15.8720">
+        <path android:pathData="M120,248 L256,130 L392,248" android:strokeColor="#101218" android:strokeWidth="44"
+            android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"/>
+        <path android:fillColor="#101218" android:pathData="M187,324h138a15,15 0 0 1 15,15v0a15,15 0 0 1 -15,15h-138a15,15 0 0 1 -15,-15v-0a15,15 0 0 1 15,-15zM146,276h8a16,16 0 0 1 16,16v94a16,16 0 0 1 -16,16h-8a16,16 0 0 1 -16,-16v-94a16,16 0 0 1 16,-16zM358,276h8a16,16 0 0 1 16,16v94a16,16 0 0 1 -16,16h-8a16,16 0 0 1 -16,-16v-94a16,16 0 0 1 16,-16zM109,302h4a13,13 0 0 1 13,13v48a13,13 0 0 1 -13,13h-4a13,13 0 0 1 -13,-13v-48a13,13 0 0 1 13,-13zM399,302h4a13,13 0 0 1 13,13v48a13,13 0 0 1 -13,13h-4a13,13 0 0 1 -13,-13v-48a13,13 0 0 1 13,-13z"/>
+    </group>
+</vector>

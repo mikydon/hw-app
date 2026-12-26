@@ -318,6 +318,10 @@ export default {
     "Fatto: {name}. Ottimo lavoro, ora riposati.",
     "Salvato: {name}. Un altro mattone nel muro.",
   ],
+  news1_11_1: [
+    "Guida: dopo un aggiornamento non parte più sopra la finestra delle novità. Aspetta che tu la chiuda e, quando finisce, non chiede subito se vuoi rifarla.",
+    "📱 Nuova icona: la casa nera con un manubrio su sfondo giallo. Arriva con la versione di Google Play o con un nuovo APK; un aggiornamento dentro l'app non può cambiare l'icona.",
+  ],
   news1_11: [
     ["Una persona 3D ti mostra come si fa", "Gli esercizi avevano due o tre immagini ferme, solo nella guida.", "Una persona 3D fa l'esercizio al suo vero ritmo: nella guida, durante l'allenamento, nel recupero prima del prossimo, nel riscaldamento e nello stretching. I muscoli che lavorano si illuminano. Quando la schiena deve restare dritta, è scritto sotto l'immagine."],
     ["Il tuo corpo in 3D", "Nel profilo c'era un disegno piatto dei muscoli.", "Due persone in pose da bodybuilder, una di fronte e una di spalle, portano i metalli dei tuoi gradi. Tocca una parte e si avvicina."],

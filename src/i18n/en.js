@@ -2077,6 +2077,10 @@ const en = {
     "Done: {name}. Good work, now take it easy.",
     "Saved: {name}. Another brick in the wall.",
   ],
+  news1_11_1: [
+    "Guide: after an update it no longer starts on top of What's new. It waits until you close it, and it doesn't ask to be repeated right after it ends.",
+    "📱 New icon: the black house with a dumbbell on yellow. You get it with the version from Google Play or a new APK; an update inside the app can't change the icon.",
+  ],
   news1_11: [
     ["A 3D person shows you how", "Exercises were two or three still pictures, only in the how-to.", "A 3D person does the exercise in its real tempo: in the how-to, during the workout, in the rest before the next one, in the warm-up and the stretches. The muscles that work are lit up. Where the back has to stay straight, it says so under the picture."],
     ["Your body in 3D", "Profile had a flat drawing of the muscles.", "Two people in bodybuilder poses, one from the front and one from the back, wear the metals of your ranks. Tap a part and it comes closer."],

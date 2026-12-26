@@ -44,7 +44,7 @@ const ff = (fam, file, w) => fs.existsSync(F + file) ? `@font-face{font-family:'
 const fonts = ["latin", "latin-ext"].map(s => ff("BSD", `big-shoulders-display-${s}-900-normal.woff2`, 900) + ff("Fig", `figtree-${s}-600-normal.woff2`, 600) + ff("Fig", `figtree-${s}-700-normal.woff2`, 700)).join("")
   + ["latin", "latin-ext", "cyrillic"].map(s => ff("Osw", `oswald-${s}-700-normal.woff2`, 700)).join("");
 const img = p => "data:image/png;base64," + fs.readFileSync(p).toString("base64");
-const mark = fs.readFileSync(path.join(ROOT, "assets/mark.svg"), "utf8");
+const mark = fs.readFileSync(path.join(ROOT, "assets/mark.svg"), "utf8").replace(/<rect width="512"[^>]*>/, "").replace('viewBox="0 0 512 512"', 'viewBox="64 76 384 360"'); // 1.11.1: the black mark straight on the yellow
 const GLOW = ["#ffd23f", "#74b9ff", "#ffd23f", "#b78cff", "#74b9ff", "#4ade80", "#4ade80", "#ffd23f"]; // a soft light behind the screen
 const shotPage = (l, i) => `<!doctype html><html lang="${l}"><meta charset="utf-8"><style>${fonts}
 *{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#000;position:relative;font-family:Fig,'Noto Sans','Noto Sans CJK SC',sans-serif}
@@ -68,7 +68,7 @@ const cards = () => card("04_profile", 226, 560, "left:772px;top:62px;transform:
 const featurePage = l => `<!doctype html><html lang="${l}"><meta charset="utf-8"><style>${fonts}
 *{box-sizing:border-box;margin:0}body{width:1024px;height:500px;overflow:hidden;position:relative;background:radial-gradient(520px 420px at 76% 46%,#fff0ad,transparent 72%),linear-gradient(135deg,#ffdc5c 0%,#ffd23f 45%,#ffb62e 100%);font-family:Fig,sans-serif}
 .left{position:absolute;left:72px;top:0;bottom:0;width:440px;display:flex;flex-direction:column;justify-content:center;z-index:5}
-.brand{display:flex;align-items:center;gap:14px;margin-bottom:24px}.brand svg{width:64px;height:64px;border-radius:16px;box-shadow:0 6px 18px #0003}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:24px}.brand svg{width:72px;height:68px}
 .name{font:900 50px/1 BSD,Osw,sans-serif;color:#141414;letter-spacing:.5px}
 h1{font:900 76px/0.94 BSD,Osw,'Noto Sans CJK SC',sans-serif;text-transform:uppercase;color:#141414}
 p{margin-top:16px;font:700 23px/1.3 Fig,'Noto Sans',sans-serif;color:#3d3212}

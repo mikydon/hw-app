@@ -318,6 +318,10 @@ export default {
     "Gotowe: {name}. Dobra robota, teraz odpocznij.",
     "Zapisane: {name}. Kolejna cegła w murze.",
   ],
+  news1_11_1: [
+    "Przewodnik: po aktualizacji nie włącza się już na oknie Co nowego. Czeka, aż je zamkniesz, a gdy się skończy, nie pyta od razu, czy przejść go jeszcze raz.",
+    "📱 Nowa ikona: czarny domek z hantlem na żółtym tle. Dostaniesz ją z wersją z Google Play albo z nowym APK, aktualizacja w samej aplikacji nie może zmienić ikony.",
+  ],
   news1_11: [
     ["Postać 3D pokazuje, jak ćwiczyć", "Ćwiczenia miały dwa lub trzy nieruchome obrazki, tylko w instrukcji.", "Postać 3D ćwiczy w prawdziwym tempie: w instrukcji, podczas treningu, w przerwie przed kolejnym ćwiczeniem, w rozgrzewce i rozciąganiu. Pracujące mięśnie świecą. Gdy plecy muszą pozostać proste, jest to napisane pod obrazkiem."],
     ["Twoje ciało w 3D", "W profilu był płaski rysunek mięśni.", "Dwie postacie w pozach kulturystycznych, jedna z przodu, druga z tyłu, noszą metale twoich rang. Dotknij partii, a się przybliży."],

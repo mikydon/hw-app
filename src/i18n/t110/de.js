@@ -318,6 +318,10 @@ export default {
     "Erledigt: {name}. Gute Arbeit, jetzt ruh dich aus.",
     "Gespeichert: {name}. Noch ein Stein in der Mauer.",
   ],
+  news1_11_1: [
+    "Anleitung: Nach einem Update startet sie nicht mehr über dem Fenster „Neu“. Sie wartet, bis du es schließt, und fragt danach nicht gleich, ob du sie wiederholen willst.",
+    "📱 Neues Symbol: das schwarze Haus mit Hantel auf Gelb. Du bekommst es mit der Version aus Google Play oder einer neuen APK, ein Update in der App kann das Symbol nicht ändern.",
+  ],
   news1_11: [
     ["Eine 3D-Figur zeigt dir, wie es geht", "Übungen waren zwei oder drei Standbilder, nur in der Anleitung.", "Eine 3D-Figur macht die Übung im echten Tempo: in der Anleitung, beim Training, in der Pause vor der nächsten Übung, beim Aufwärmen und beim Dehnen. Die arbeitenden Muskeln leuchten. Wo der Rücken gerade bleiben muss, steht es unter dem Bild."],
     ["Dein Körper in 3D", "Im Profil war nur eine flache Zeichnung der Muskeln.", "Zwei Figuren in Bodybuilder-Posen, eine von vorn und eine von hinten, tragen die Metalle deiner Ränge. Tippe auf einen Bereich und er kommt näher."],
