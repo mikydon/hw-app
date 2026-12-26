@@ -24,6 +24,7 @@ import { fairStats } from "./fair.js";
 import EN from "./i18n/en.js";
 import * as EC from "./economy.js";
 import { field as fxField, frames as fxFrames } from "./lookfx.js";
+import { water, waveForce } from "./water.js";
 import { L, LANG, t as T, tp as TP, fmt, setLang, detectLang, LANGS, fmtLong, fmtShortDM, fmtMonthYear, fmtWith, weekdaysShort, capFirst, locale } from "./i18n/index.js";
 
 // ─── DESIGN TOKENS ──────────────────────────────────────────────────────────
@@ -11455,21 +11456,33 @@ function LkS({ n, s, h = s, cls, style }) { // centred on its parent's point
   if (bad || !LK_S.has(n)) return null;
   return <img src={lkSrc("s_" + n)} alt="" draggable={false} decoding="async" className={cls} onError={() => { LK_BAD.add("s_" + n); setBad(true); }} style={{ position: "absolute", left: -s / 2, top: -h / 2, width: s, height: h, maxWidth: "none", display: "block", ...style }} />;
 }
-// 1.11.0 (Michael, Dec 26: "some have more fps, some are stuck; random, but thought through, not three lanterns inside
-// each other"): plays the paths of src/lookfx.js. Every thing is one Web Animation (transform, opacity) on the graphics
-// chip, so all effects move with every frame of the screen; when a thing has left, it gets a new free path. Off the
-// screen, in a card that is switched off and with "reduce motion" nothing moves.
-function LkField({ id, few, style }) {
-  const ref = useRef(null), [sz, setSz] = useState(null);
+function useBoxSize(ref) {
+  const [sz, setSz] = useState(null);
   useLayoutEffect(() => {
     const el = ref.current; if (!el) return;
     const read = () => { const w = el.clientWidth, h = el.clientHeight; if (w > 8 && h > 8) setSz(o => (o && Math.abs(o[0] - w) < 5 && Math.abs(o[1] - h) < 5 ? o : [w, h])); };
     read(); if (typeof ResizeObserver === "undefined") return; const ro = new ResizeObserver(read); ro.observe(el); return () => ro.disconnect();
   }, []);
+  return sz;
+}
+// tells `fn` when an effect should stop (off the screen, a card that is switched off) and go on again
+function lkWatch(box, fn) {
+  let seen = true, on = true;
+  const tell = () => { const go = seen && !box.closest(".lkOff"); if (go !== on) fn((on = go)); };
+  const io = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; tell(); }, { rootMargin: "40px 0px" }); if (io) io.observe(box);
+  const iv = setInterval(tell, 400);
+  return () => { clearInterval(iv); if (io) io.disconnect(); };
+}
+// 1.11.0 (Michael, Dec 26: "some have more fps, some are stuck; random, but thought through, not three lanterns inside
+// each other"): plays the paths of src/lookfx.js. Every thing is one Web Animation (transform, opacity) on the graphics
+// chip, so all effects move with every frame of the screen; when a thing has left, it gets a new free path. Off the
+// screen, in a card that is switched off and with "reduce motion" nothing moves.
+function LkField({ id, few, style }) {
+  const ref = useRef(null), sz = useBoxSize(ref);
   const F = useMemo(() => (sz ? fxField(id, sz[0], sz[1], { few }) : null), [id, sz, few]);
   useLayoutEffect(() => {
     const box = ref.current; if (!F || !box) return;
-    const els = [...box.children], an = [], line = () => document.timeline.currentTime || 0; let lost = 0, held = null, seen = true;
+    const els = [...box.children], an = [], line = () => document.timeline.currentTime || 0; let lost = 0, held = null;
     const now = () => ((held ?? line()) - lost) / 1000, still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const play = (i, first) => {
       const { P, t0 } = F.next(i, now(), first), el = els[i], S = P.s / P.g.s[1]; if (!el) return;
@@ -11479,13 +11492,32 @@ function LkField({ id, few, style }) {
     };
     els.forEach((_, i) => play(i, true));
     if (still) return;
-    const tell = () => { const go = seen && !box.closest(".lkOff"); if (go === (held == null)) return;
-      if (go) { lost += line() - held; held = null; an.forEach(a => a.play()); } else { held = line(); an.forEach(a => a.pause()); } };
-    const io = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; tell(); }, { rootMargin: "40px 0px" }); if (io) io.observe(box);
-    const iv = setInterval(tell, 400);
-    return () => { clearInterval(iv); if (io) io.disconnect(); an.forEach(a => { a.onfinish = null; a.cancel(); }); };
+    const off = lkWatch(box, go => { if (go) { lost += line() - held; held = null; an.forEach(a => a.play()); } else { held = line(); an.forEach(a => a.pause()); } });
+    return () => { off(); an.forEach(a => { a.onfinish = null; a.cancel(); }); };
   }, [F]);
   return <span ref={ref} data-lk-field={id} style={{ position: "absolute", inset: 0, overflow: "hidden", borderRadius: "inherit", ...style }}>{F && F.list.map(({ g, j }, i) => <span key={id + i} data-lk-thing={g.k} style={{ position: "absolute", left: 0, top: 0, width: 0, height: 0, display: "block", ...(g.k === "card" ? { transformStyle: "preserve-3d" } : {}) }}>{lkThing(g.k, j, g.s[1])}</span>)}</span>;
+}
+// Rings on water: real waves, drawn by the graphics chip (src/water.js); where and when the drops fall is planned like
+// everything else. Without WebGL the rings of LkField are shown instead.
+function LkWater({ few }) {
+  const ref = useRef(null), cv = useRef(null), sz = useBoxSize(ref), [no, setNo] = useState(false);
+  useEffect(() => {
+    const box = ref.current; if (!sz || !box || no) return;
+    const F = fxField("fx_rings", sz[0], sz[1], { few }), [W, H] = sz, el = cv.current, line = () => document.timeline.currentTime || performance.now(), still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let G = null, dead = false, raf = 0, lost = 0, held = null, last = 0, gaps = [], res = Math.min(2, window.devicePixelRatio || 1);
+    const now = () => ((held ?? line()) - lost) / 1000, D = F.list.map((_, i) => F.next(i, now(), true));
+    const draw = () => { const t = now(), L = [];
+      D.forEach((o, i) => { if (t > o.t0 + o.P.dur) o = D[i] = F.next(i, t); const e = (t - o.t0) / o.P.dur; if (e > 0 && e < 1) { const a = o.P.at(0); L.push([a.x, a.y, e, waveForce(e)]); } });
+      return G.draw(W, H, F.k, L, res); };
+    const go = ts => { raf = 0; if (dead || held != null) return; const d = ts - last; last = ts;
+      if (d > 0 && d < 200) { gaps.push(d); if (gaps.length > 40) { gaps.sort((x, y) => x - y); if (gaps[20] > 21 && res > 0.8) res = Math.max(0.75, res * 0.7); gaps = []; } } // a slow phone draws fewer points, not fewer pictures
+      if (draw()) raf = requestAnimationFrame(go); else setNo(true); };
+    water(el).then(g => { if (dead) { if (g) g.end(); return; } if (!g) { setNo(true); return; } G = g; if (still || held != null) draw(); else raf = requestAnimationFrame(go); });
+    const off = still ? () => {} : lkWatch(box, on => { if (on) { lost += line() - held; held = null; last = 0; if (G && !raf) raf = requestAnimationFrame(go); } else held = line(); });
+    return () => { dead = true; cancelAnimationFrame(raf); off(); if (G) G.end(); };
+  }, [sz, few, no]);
+  if (no) return <LkField id="fx_rings" few={few} />;
+  return <span ref={ref} data-lk-water="" style={{ position: "absolute", inset: 0, overflow: "hidden", borderRadius: "inherit" }}><canvas key={sz ? sz.join() : 0} ref={cv} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block" }} /></span>;
 }
 const lkDot = (s, bg, o) => <span style={{ position: "absolute", left: -s / 2, top: -s / 2, width: s, height: s, borderRadius: 99, background: bg, ...o }} />;
 const lkBar = (w, h, bg, o) => <span style={{ position: "absolute", left: -w / 2, top: -h / 2, width: w, height: h, borderRadius: 9, background: bg, ...o }} />;
@@ -11514,7 +11546,7 @@ function lkThing(k, i, s) { // what one thing looks like, s = its biggest size
     case "firefly": return lkDot(s, "#efffa8", { boxShadow: "0 0 8px 2px #c8f542" });
     case "star": return lkDot(s, "#fff");
     case "bokeh": return lkDot(s, `radial-gradient(circle, ${cs[i % 4]}66, ${cs[i % 4]}00 70%)`);
-    case "ring": return lkDot(s, "transparent", { boxSizing: "border-box", border: `2px solid ${[C.sky, C.signal, LK_PINK, C.mint][i % 4]}` });
+    case "ring": return lkDot(s, "radial-gradient(closest-side, transparent 52%, rgba(255,255,255,.2) 60%, rgba(0,0,0,.2) 66%, rgba(255,255,255,.5) 74%, rgba(0,0,0,.28) 81%, rgba(255,255,255,.34) 88%, rgba(0,0,0,.12) 94%, transparent)", { height: s * 0.5, top: -s / 4 });
     case "bubble": return lkDot(s, "radial-gradient(circle at 32% 28%, rgba(255,255,255,.5), rgba(255,255,255,.06) 55%)", { boxSizing: "border-box", border: "1.5px solid rgba(255,255,255,.7)" });
     case "bubblec": return lkDot(s, "radial-gradient(circle at 30% 30%, #fff6, transparent 60%)", { boxSizing: "border-box", border: `1.5px solid ${C.sky}99` });
     case "confetti": return <span style={{ position: "absolute", left: -3, top: -4.5, width: 6, height: 9, borderRadius: 1.5, background: cs[i % 5] }} />;
@@ -11818,6 +11850,7 @@ function LookFx({ id, thumb, back }) {
       {corner(0, "left", "top")}{corner(1, "right", "top")}{corner(2, "left", "bottom")}{corner(3, "right", "bottom")}
       {!thumb && body}</>;
   }
+  if (id === "fx_rings") body = <LkWater few={thumb} />;
   if (id === "fx_fireworks") body = [0, 1, 2].map(k => <FwBurst key={k} k={k} rs={rs} />);
   if (id === "fx_aura") body = <>{aura({ boxShadow: `inset 0 0 26px ${C.signal}aa, inset 0 0 60px ${C.signal}44` })}{body}</>;
   if (id === "fx_shine") body = <><span className="lkSweepFx" style={{ position: "absolute", top: "-20%", bottom: "-20%", left: 0, width: "60%", background: "linear-gradient(110deg, transparent 20%, rgba(255,226,140,.0) 30%, rgba(255,226,140,.38) 50%, rgba(255,226,140,0) 70%, transparent 80%)" }} />{body}</>;

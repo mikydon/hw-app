@@ -53,4 +53,24 @@ for (const id of Object.keys(FX)) {
   await h.page.emulateMedia({ reducedMotion: "reduce" }); await h.page.click("[data-menu-btn]"); await h.page.click('[data-screen="profile"]'); await h.page.waitForTimeout(900);
   T.eq(await h.page.evaluate(() => { const c = [...document.querySelector("[data-pf-hero] [data-lk-field]").children]; return [c.some(e => e.getAnimations().length), c.filter(e => e.style.transform).length === c.length]; }), [false, true], "reduce motion: the lanterns stand still, spread out"); await h.close();
 }
+// rings on water (Michael, Dec 26: "realistic, like circles on water, and no colour"): drawn waves, white and black only, several
+// behind each other, moving in every picture; off = still; without WebGL and with "reduce motion" there is something to see too
+{
+  const open = async o => { const h = await start({ viewport: { width: 412, height: 900 }, ...o, seed: { profile: { name: "Michael", shop: { buys: [{ i: "l0", w: "fx_rings", p: 0, ts: 1 }] }, look: { fx: "fx_rings" } } } }); if (o && o.still) await h.page.emulateMedia({ reducedMotion: "reduce" }); await h.page.click("[data-menu-btn]"); await h.page.click('[data-screen="profile"]'); await h.page.waitForTimeout(1500); return h; };
+  const h = await open(), r = await h.page.evaluate(async () => {
+    const cv = document.querySelector("[data-pf-hero] [data-lk-water] canvas"), t = document.createElement("canvas"), x = t.getContext("2d", { willReadFrequently: true }), grab = () => new Promise(q => requestAnimationFrame(() => { t.width = cv.width; t.height = cv.height; x.drawImage(cv, 0, 0); q(x.getImageData(0, 0, t.width, t.height).data); }));
+    let col = 0, lit = 0, dark = 0, waves = 0, same = 0, last = null, n = 0, top = 0; const t0 = performance.now();
+    while (performance.now() - t0 < 6000) { const d = await grab(); n++; let sum = 0;
+      for (let i = 0; i < d.length; i += 4) { const a = d[i + 3]; sum = (sum * 31 + a) | 0; if (a < 8) continue; top = Math.max(top, a); if (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 40 && a > 40) col++; if (d[i] > 128) lit++; else dark++; }
+      for (let y = 4; y < t.height; y += 9) { let c = 0, was = 0; for (let k = 0; k < t.width; k++) { const i = (y * t.width + k) * 4, v = d[i + 3] < 14 ? 0 : d[i] > 128 ? 1 : -1; if (v && v !== was) { c++; was = v; } } waves = Math.max(waves, c); }
+      if (sum === last) same++; last = sum; await new Promise(q => setTimeout(q, 120)); }
+    const w = q => new Promise(e => setTimeout(e, q)), F = cv.closest("[data-look-fx]"), pic = async () => { await grab(); return t.toDataURL().length; }; F.classList.add("lkOff"); await w(700); const calls = []; const o = WebGLRenderingContext.prototype.drawArrays; WebGLRenderingContext.prototype.drawArrays = function (...a) { calls.push(1); return o.apply(this, a); }; await w(500); const off = calls.length; F.classList.remove("lkOff"); await w(1200);
+    return { n, col, lit, dark, waves, same, top, off, on: calls.length };
+  });
+  T.ok(!r.col && r.lit > 500 && r.dark > 500, `water: only white and black, ${r.lit} bright and ${r.dark} dark points, coloured ${r.col}`);
+  T.ok(r.waves >= 8, `water: many waves behind each other (${r.waves} changes of light and dark in one row)`); T.ok(r.top <= 165, `water never covers what is under it (strongest ${(r.top / 2.55).toFixed(0)} %)`);
+  T.ok(r.same <= 1, `water moves in every picture (${r.n - r.same} of ${r.n})`); T.ok(r.off === 0 && r.on > 3, `water off = stands still (${r.off}), on = goes on (${r.on})`); T.eq(h.errors, [], "water: no errors"); await h.close();
+  const b = await open({ init: () => { window.__hwNoWater = 1; } }); T.eq(await b.page.locator('[data-pf-hero] [data-lk-field="fx_rings"] [data-lk-thing="ring"]').count() > 0, true, "without WebGL: simple rings"); T.eq(b.errors, [], "no errors without WebGL"); await b.close();
+  const st = await open({ still: true }); T.eq(await st.page.evaluate(async () => { const o = WebGLRenderingContext.prototype.drawArrays; let n = 0; WebGLRenderingContext.prototype.drawArrays = function (...a) { n++; return o.apply(this, a); }; await new Promise(q => setTimeout(q, 600)); return [n, document.querySelector("[data-lk-water] canvas").width > 100]; }), [0, true], "reduce motion: the water stands still"); await st.close();
+}
 T.done();

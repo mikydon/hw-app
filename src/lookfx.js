@@ -30,7 +30,7 @@ export const FX = {
   fx_stars: [{ k: "star", n: 12, mv: "spot", s: [2.5, 5], l: [2.4, 4.6], wait: 1.5, top: 0.75, gap: 14 }, { k: "shoot", n: 2, mv: "dive", s: [44, 44], ang: 27, v: [230, 300], wait: 4 }],
   fx_bokeh: [{ k: "bokeh", n: 7, mv: "roam", s: [16, 36], l: [6, 10], wait: 2, sw: [6, 14], gap: 2 }],
   fx_clouds: [{ k: "cloud", n: 4, mv: "drift", s: [66, 112], a: [0.5, 0.23], v: [7, 13], gap: 4 }],
-  fx_rings: [{ k: "ring", n: 4, mv: "spot", s: [64, 88], l: [3.2, 4.8], wait: 1.2, grow: 1, gap: 2 }],
+  fx_rings: [{ k: "ring", n: 4, mv: "spot", s: [96, 130], a: [0.5, 0.25], l: [3.6, 4.4], wait: 1.4, grow: 1, gap: 2 }],
   fx_comet: [{ k: "comet", n: 3, mv: "dive", s: [74, 74], ang: 27, v: [150, 210], wait: 1.4 }],
   fx_shine: [{ k: "goldspark", n: 8, mv: "spot", s: [7, 15], l: [2, 3.4], wait: 1.5, open: 1 }],
   fx_plates: [{ k: "plate", n: 8, mv: "fall", s: [19, 31], v: [34, 56], sw: [2, 6], T: [3, 5], r: "roll" }],

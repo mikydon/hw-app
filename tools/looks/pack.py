@@ -4,8 +4,8 @@
 import glob, os
 from PIL import Image
 O = os.environ.get("LOOKS_OUT", "/tmp/hw-looks/"); A = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../looks"); os.makedirs(A, exist_ok=True); tot = 0
-for f in glob.glob(A + "/*.webp"):  # only what was rendered stays
-    if not os.path.exists(O + os.path.basename(f)[:-5] + ".png"): os.remove(f)
+for f in glob.glob(A + "/*.webp"):  # only what was rendered stays (s_wave comes from water.py)
+    if not f.endswith("s_wave.webp") and not os.path.exists(O + os.path.basename(f)[:-5] + ".png"): os.remove(f)
 for f in sorted(g for g in glob.glob(O + "*.png") if not os.path.basename(g).startswith("raw_")):
     n = os.path.basename(f)[:-4]; im = Image.open(f); im = im.convert("RGB") if n.startswith("b_") else im.convert("RGBA"); im.save(f"{A}/{n}.webp", quality=76 if n.startswith("b_") else 84, alpha_quality=90, method=6)
     k = os.path.getsize(f"{A}/{n}.webp"); tot += k; print(n, k // 1024, "KB")
