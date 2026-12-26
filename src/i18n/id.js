@@ -210,6 +210,7 @@ const L = {
     accent_cyan: "Toska",
     accent_orange: "Oranye",
     accent_coral: "Koral",
+    look_poster: "Poster",
     look_cards: "Kotak",
     look_tiles: "Ubin",
     look_flat: "Terbuka",

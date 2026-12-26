@@ -210,6 +210,7 @@ const L = {
     accent_cyan: "Tyrkysová",
     accent_orange: "Oranžová",
     accent_coral: "Koralová",
+    look_poster: "Plagát",
     look_cards: "Rámčeky",
     look_tiles: "Dlaždice",
     look_flat: "Otvorené",

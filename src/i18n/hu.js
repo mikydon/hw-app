@@ -210,6 +210,7 @@ const L = {
     accent_cyan: "Türkiz",
     accent_orange: "Narancs",
     accent_coral: "Korall",
+    look_poster: "Plakát",
     look_cards: "Keretek",
     look_tiles: "Csempék",
     look_flat: "Nyitott",

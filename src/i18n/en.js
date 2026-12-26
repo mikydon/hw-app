@@ -235,6 +235,7 @@ const en = {
     accent_cyan: "Turquoise",
     accent_orange: "Orange",
     accent_coral: "Coral",
+    look_poster: "Poster",
     look_cards: "Boxes",
     look_tiles: "Tiles",
     look_flat: "Open",

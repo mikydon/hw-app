@@ -210,6 +210,7 @@ const L = {
     accent_cyan: "Бірюзовий",
     accent_orange: "Помаранчевий",
     accent_coral: "Кораловий",
+    look_poster: "Плакат",
     look_cards: "Рамки",
     look_tiles: "Плитки",
     look_flat: "Відкритий",

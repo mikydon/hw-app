@@ -210,6 +210,7 @@ const L = {
     accent_cyan: "ターコイズ",
     accent_orange: "オレンジ",
     accent_coral: "コーラル",
+    look_poster: "ポスター",
     look_cards: "ボックス",
     look_tiles: "タイル",
     look_flat: "オープン",

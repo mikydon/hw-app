@@ -210,6 +210,7 @@ const L = {
     accent_cyan: "青绿色",
     accent_orange: "橙色",
     accent_coral: "珊瑚色",
+    look_poster: "海报",
     look_cards: "卡片",
     look_tiles: "方块",
     look_flat: "开放",

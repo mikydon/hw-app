@@ -210,6 +210,7 @@ const L = {
     accent_cyan: "청록",
     accent_orange: "주황",
     accent_coral: "코랄",
+    look_poster: "포스터",
     look_cards: "박스",
     look_tiles: "타일",
     look_flat: "오픈",
