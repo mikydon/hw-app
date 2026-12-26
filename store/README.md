@@ -1,5 +1,6 @@
 # Google Play listing
 
+- PICTURES ONLY IN ENGLISH, TEXTS IN ALL 15 LANGUAGES (Michael, Dec 26, 2026): phone, tablet and feature graphic go only into the English (default) listing; every other language keeps "Grafika" empty, so Play shows the English ones there. His package has no Slovak pictures.
 - `listing/<lang>.txt`: line 1 = app name (≤ 30), line 2 = short description (≤ 80), the rest = full description (≤ 4000). Uploaded through Play Console → Hlavný záznam v obchode → "Import prekladov pomocou umelej inteligencie" as ONE file with all languages: `node tools/store/onefile.mjs` writes it (`store/out/listing-all.txt`, blocks `=== <Language> – <code> ===` with App name / Short description / Full description, and it checks the three limits). Michael wants the texts only as this one file (his folder: `Play Store Description Text\<next number>.txt`).
 - README screenshots (`docs/screens/`, 585×1266): `MORE=1 LANGS=en W=390 H=844 DPR=1.5 ONLY=01_home,02_3d,03_workout,04_profile,05_library,08_deck OUT=<dir>/ node tools/store/shots.mjs` (`MORE=1` adds History and the Shop's Looks page).
 - Screenshots: `node tools/store/shots.mjs` (8 per language, 1080×1921 → crop to 1080×1920; `LANGS=sk,en`, `ONLY=01_home`), output in `store/out/shots/` (not committed).
