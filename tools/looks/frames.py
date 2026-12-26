@@ -313,9 +313,17 @@ def dragon():
             o = tube([(2.4, sd * 1.9, 3.7), (4.6, sd * 3.1, 3.7), (6.4, sd * 2.7, 2.6)], [.55, .6, .2], g, 8); o.matrix_world = M; obj(bm_mesh("nz", lambda bm: bmesh.ops.create_icosphere(bm, subdivisions=2, radius=.42), D.materials["bk"]), M @ Matrix.Translation((10.4, sd * 1.1, 1.1)))
             for x in (6.4, 8, 9.6): obj(bm_mesh("th", lambda bm: bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=.42, radius2=.03, depth=1.7), hn), M @ Matrix.Translation((x, sd * (2.9 - .2 * (x - 5)), -1.6)) @ Matrix.Rotation(pi, 4, "X"))
 FN = dict(iron=iron, laurel=laurel, chain=chain, crown=crown, gear=gear, thorn=thorn, petal=petal, ice=ice, amethyst=amethyst, obsidian=obsidian, vine=vine, plate=plate, stars=stars, sun=sunf, diamond=diamond, bolt=bolt, halo=halo, barbell=barbell, magma=magma, dragon=dragon)
+def turned(n):
+    """sun and gear go round on the profile, but their light must stay above them (Michael wants real things): pictures 1-3 are the
+    thing turned by 90, 180, 270 degrees under the same light and pack.py turns the picture back; the app fades from one to the next"""
+    top = [o for o in D.objects if o.type not in ("LIGHT", "CAMERA") and not o.parent]
+    e = D.objects.new("turn", None); bpy.context.scene.collection.objects.link(e)
+    for o in top: o.parent = e
+    for k in (1, 2, 3):
+        e.rotation_euler.z = -k * pi / 2; render(OUT + "f_%s%d.png" % (n, k))
 if __name__ == "__main__":
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     for n in (a or FN):
-        try: start(first=n == "petal", n=n); FN[n](); render(OUT + "f_%s.png" % n)
+        try: start(first=n == "petal", n=n); FN[n](); render(OUT + "f_%s.png" % n); turned(n) if n in ("sun", "gear") else None
         except Exception as e:
             import traceback; print("ERR", n); traceback.print_exc()

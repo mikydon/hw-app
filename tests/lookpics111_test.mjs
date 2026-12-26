@@ -5,7 +5,7 @@ import fs from "fs";
 import { start, entry, T } from "./harness.mjs";
 const src = fs.readFileSync(new URL("../src/App.jsx", import.meta.url), "utf8"), dir = new URL("../looks/", import.meta.url), have = new Set(fs.readdirSync(dir));
 const pics = src.match(/const LK_PIC = new Set\("([^"]+)"/)[1].split(" "), things = src.match(/const LK_S = new Set\("([^"]+)"/)[1].split(" ");
-const files = [...pics.flatMap(p => (p === "f_flame" ? ["f_flame0", "f_flame1"] : [p])), ...things.map(k => "s_" + k), "s_wave"].map(n => n + ".webp");
+const files = [...pics.flatMap(p => (p === "f_flame" ? ["f_flame0", "f_flame1"] : p === "f_sun" || p === "f_gear" ? [p, p + 1, p + 2, p + 3] : [p])), ...things.map(k => "s_" + k), "s_wave"].map(n => n + ".webp");
 T.ok(files.every(f => have.has(f)), "every picture the app asks for is in looks/ " + files.filter(f => !have.has(f)));
 T.ok([...have].every(f => files.includes(f)), "no picture in looks/ that nothing uses " + [...have].filter(f => !files.includes(f)));
 const kb = [...have].reduce((a, f) => a + fs.statSync(new URL(f, dir)).size, 0) / 1024; T.ok(kb < 1100, `all pictures together ${kb.toFixed(0)} KB (under 1100)`);
@@ -44,4 +44,18 @@ const centre = async () => { // Michael, Dec 26: "make sure everything is centre
   const d = await p.evaluate(() => { const f = document.querySelector("[data-pf-hero] [data-look-frame]").getBoundingClientRect(), a = [...document.querySelectorAll("[data-pf-photo] *, [data-pf-hero] button *")].map(e => e.getBoundingClientRect()).find(q => q.width === 80 && q.height === 80); return a ? [f.x + f.width / 2 - a.x - 40, f.y + f.height / 2 - a.y - 40] : null; });
   T.ok(d && Math.hypot(...d) < 0.3, "on the profile the frame's middle is the photo's middle " + d); await h.close(); };
 await Promise.all([centre(), contrast("navy", bgs.slice(0, half)), contrast("navy", bgs.slice(half)), contrast("light", bgs), broken()]);
+// sun and gear go round, their light stays above them: four pictures fade into each other in step with the turning
+await Promise.all(["f_sun", "f_gear"].map(async fr => {
+  const h = await start({ viewport: { width: 412, height: 900 }, seed: { profile: { name: "Michael", shop: { buys: [{ i: "l0", w: fr, p: 0, ts: 1 }] }, look: { frame: fr } } } });
+  await h.page.click("[data-menu-btn]"); await h.page.click('[data-screen="profile"]'); await h.page.waitForSelector("[data-pf-hero] [data-lk-turn] img"); await h.page.waitForTimeout(600);
+  const r = await h.page.evaluate(async () => {
+    const W = document.querySelector("[data-pf-hero] [data-lk-turn]"), im = [...W.children]; await Promise.all(im.map(e => e.decode())); const an = W.getAnimations({ subtree: true }), n = 240, z = n * 1.5, out = []; an.forEach(a => a.pause());
+    for (let d = 0; d < 360; d += 15) { an.forEach(a => (a.currentTime = (d / 360) * 60000)); const m = new DOMMatrix(getComputedStyle(W).transform), g = (Math.atan2(m.b, m.a) * 180) / Math.PI, c = document.createElement("canvas"); c.width = c.height = z; const x = c.getContext("2d");
+      x.translate(z / 2, z / 2); x.rotate((g * Math.PI) / 180); for (const e of im) { x.globalAlpha = +getComputedStyle(e).opacity; x.drawImage(e, -n / 2, -n / 2, n, n); }
+      const q = x.getImageData(0, 0, z, z).data, s = [0, 0], k = [0, 0]; for (let i = 0; i < q.length; i += 4) { const Y = Math.floor(i / 4 / z) - z / 2, X = ((i / 4) % z) - z / 2; if (q[i + 3] < 200 || Math.abs(Y) < Math.abs(X)) continue; const w = Y < 0 ? 0 : 1; s[w] += q[i] * 0.3 + q[i + 1] * 0.59 + q[i + 2] * 0.11; k[w]++; } out.push([d, +(((g % 360) + 360) % 360).toFixed(0), +(s[0] / k[0] / (s[1] / k[1])).toFixed(2)]); }
+    return { n: im.length, an: an.length, out };
+  });
+  T.eq([r.n, r.an, r.out.filter(([d, g]) => Math.abs(d - g) > 1).length], [4, 4, 0], fr + ": four pictures, one turning"); const l = r.out.map(o => o[2]);
+  T.ok(Math.min(...l) > 1.05, `${fr}: lit from above in every position (top against bottom ${Math.min(...l)} to ${Math.max(...l)})`); T.eq(h.errors, [], fr + ": no errors"); await h.close();
+}));
 T.done();

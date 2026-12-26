@@ -11572,7 +11572,7 @@ function LookFrame({ id, size, style }) {
   return (
     <span data-look-frame={id} data-keep-color="" aria-hidden="true" style={{ position: "absolute", width: size, height: size, pointerEvents: "none", ...style }}>
       {fx.glow && <span className="lkAura" style={{ position: "absolute", inset: "2%", borderRadius: 999, boxShadow: `0 0 ${Math.round(size * 0.13)}px ${fx.glow}cc, inset 0 0 ${Math.round(size * 0.1)}px ${fx.glow}99` }} />}
-      {id === "f_flame" ? [pic("f_flame0", "lkFlA"), pic("f_flame1", "lkFlB")] : pic(id, fx.spin ? "lkTurn" : undefined)}
+      {id === "f_flame" ? [pic("f_flame0", "lkFlA"), pic("f_flame1", "lkFlB")] : fx.spin ? <span className="lkTurn" data-lk-turn="" style={{ position: "absolute", inset: 0 }}>{[id, id + 1, id + 2, id + 3].map((n, k) => pic(n, k ? "lkLit lkLit" + k : undefined))}</span> : pic(id)}
       {(fx.tw || []).map(([a, z], i) => { const w = (z * size) / 100, x = 50 + Math.cos((a * Math.PI) / 180) * 43, y = 50 - Math.sin((a * Math.PI) / 180) * 43; return <svg key={i} viewBox="-6 -6 12 12" width={w} height={w} className="lkTwk" style={{ position: "absolute", left: `calc(${x.toFixed(1)}% - ${(w / 2).toFixed(1)}px)`, top: `calc(${y.toFixed(1)}% - ${(w / 2).toFixed(1)}px)`, animationDelay: `${(i * 0.7).toFixed(1)}s`, animationDuration: "3.4s" }}><path d={LK_SPARK} fill="#fff" /></svg>; })}
     </span>
   );
@@ -15942,6 +15942,9 @@ function AppMain() {
         .lkSpinSlow{transform-box:view-box;transform-origin:58px 58px;animation:lkSpin 40s linear infinite}.lkNeb{animation:lkSpin 90s linear infinite}
         .lkTwk{animation:lkTwk 2.4s ease-in-out infinite}@keyframes lkTwk{0%,100%{transform:scale(0);opacity:0}50%{transform:scale(1) rotate(45deg);opacity:1}}
         .lkTurn{animation:lkRoll 60s linear infinite}
+        /* the light stays above a thing that goes round: pictures 1-3 were lit when it was turned by 90, 180, 270 degrees; each fades in over the one below it */
+        .lkLit{opacity:0;animation:60s linear infinite}.lkLit1{animation-name:lkLit1}.lkLit2{animation-name:lkLit2}.lkLit3{animation-name:lkLit3}
+        @keyframes lkLit1{0%{opacity:0}25%,75%{opacity:1}75.01%,100%{opacity:0}}@keyframes lkLit2{0%,25%{opacity:0}50%,75%{opacity:1}75.01%,100%{opacity:0}}@keyframes lkLit3{0%,50%{opacity:0}75%{opacity:1}100%{opacity:0}}
         .lkFlA{animation:lkFlA 1.7s ease-in-out infinite}.lkFlB{animation:lkFlA 1.7s ease-in-out -.85s infinite}@keyframes lkFlA{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(1.03)}}
         .lkFlash{opacity:0;animation:lkFlash 5s linear infinite}@keyframes lkFlash{0%,88%,100%{opacity:0}89%{opacity:.32}90%{opacity:0}91.5%{opacity:.22}93%{opacity:0}}
         .lkBolt{opacity:0;animation:lkBoltK 5s linear infinite}.lkBolt2{animation-delay:.12s}@keyframes lkBoltK{0%,88%,96%,100%{opacity:0}89%,94%{opacity:1}}
@@ -15955,7 +15958,7 @@ function AppMain() {
         .lkFlickI{animation:lkFlickI 1s ease-in-out infinite alternate}@keyframes lkFlickI{from{transform:scale(1)}to{transform:scale(1.15,.9)}}
         @keyframes lkFireT{from{background-position:0 0}to{background-position:0 100%}}
         .shRcpt{animation:shRcpt .5s ${MO.spring} both}@keyframes shRcpt{from{transform:scale(.4);opacity:0}}
-        @media (prefers-reduced-motion: reduce){.lkWingL,.lkWingR,.lkTurn,.lkFlA,.lkFlB,.lkSweepFx,.lkPulse,.lkSpin,.lkSpinSlow,.lkNeb,.lkFlick,.lkTw,.lkAur,.lkTwk,.lkFlash,.lkBolt,.lkBurst,.lkRocket,.lkBob,.lkRoll,.lkAura,.lkFlickI{animation:none}}
+        @media (prefers-reduced-motion: reduce){.lkWingL,.lkWingR,.lkTurn,.lkLit,.lkFlA,.lkFlB,.lkSweepFx,.lkPulse,.lkSpin,.lkSpinSlow,.lkNeb,.lkFlick,.lkTw,.lkAur,.lkTwk,.lkFlash,.lkBolt,.lkBurst,.lkRocket,.lkBob,.lkRoll,.lkAura,.lkFlickI{animation:none}}
         .nearPulse{animation:nearPulse 3s ease-in-out infinite}
         @keyframes nearPulse{0%,34%,100%{opacity:1}12%{opacity:.55}} /* 1.11.0 (Michael: badges felt laggy): one blink, then rest, so nothing is redrawn between blinks */
         .pop{animation:pop ${MO.t3} ${MO.spring} both}
