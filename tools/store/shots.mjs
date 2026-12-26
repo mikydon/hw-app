@@ -37,7 +37,7 @@ const kcLogOf = lang => { const f = FOOD[lang] || ["", "", "", ""], r = {};
   for (let i = 0; i < 20; i++) { const at = (h, m) => new Date(2026, 10, 7 - i, h, m).getTime(), e = (ts, kcal, note) => ({ ts, kcal, note });
     r[key(new Date(NOW - i * 864e5))] = [e(at(7, 40), 420, f[0]), e(at(12, 30), 690, f[1]), e(at(16, 10), 210, f[2]), ...(i ? [e(at(19, 15), 560 + ((i * 137) % 480), f[3])] : [])]; }
   return r; };
-const seed = { history: hist, profile: { name: "Alex", birth: { y: 1998 }, tourDone: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], plans, look: { frame: "f_neon", title: "t_rookie" }, shop: { buys: [{ i: "f_neon", w: "look", p: 0, ts: 1 }, { i: "t_rookie", w: "look", p: 0, ts: 1 }] } },
+const seed = { history: hist, profile: { name: "Alex", birth: { y: 1998 }, tourDone: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], plans, look: { frame: "f_laurel", bg: "b_peaks", title: "t_rookie" }, shop: { buys: [{ i: "f_laurel", w: "f_laurel", p: 0, ts: 1 }, { i: "b_peaks", w: "b_peaks", p: 0, ts: 1 }, { i: "t_rookie", w: "t_rookie", p: 0, ts: 1 }] } },
   kcal: { sex: "m", weight: 78, height: 182, activity: "light", goal: { type: "maintain" }, log: {} } };
 // Muscle Deck save: a blind with jokers and drill levels
 let gst = null, gmoves = [], gopts = null;
@@ -80,7 +80,7 @@ const SHOTS = [
   // 1.10.0: the Library (other people's plans + HW App's own) and Together replace My plans and Stats
   ["05_library", async p => { await menu(p, "plans"); await p.click('[data-plans-seg="store"]', { timeout: 1500 }).catch(() => {}); await p.waitForTimeout(3000);
     // wide screens show the plan, the week and the Library on one page: scroll to the Library
-    await p.evaluate(() => { const q = document.querySelector("[data-store-tile], [data-store-list]"); scrollTo(0, 0); if (innerWidth >= 760 && q) scrollTo(0, Math.max(0, q.getBoundingClientRect().top - 190)); }); await p.waitForTimeout(500); }],
+    await p.evaluate(() => { scrollTo(0, 0); const q = [...document.querySelectorAll("input")].map(e => e.closest("div")).filter(e => e.offsetWidth)[0]; if (innerWidth >= 760 && q) scrollTo(0, Math.max(0, q.getBoundingClientRect().top - 92)); }); await p.waitForTimeout(500); }],
   ["04_profile", async p => { await menu(p, "profile"); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(700); }],
   ["06_together", async p => { await menu(p, "friends"); await p.click('[data-seg="together"]', { timeout: 1500 }).catch(() => {}); await p.waitForTimeout(1600); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400); }],
   ["07_calories", async p => { await menu(p, "calories"); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(900); }],

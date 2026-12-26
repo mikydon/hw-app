@@ -5029,7 +5029,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
                         {rankAt(x.id) && <div style={{ marginTop: 5 }}><RankBadge id={x.id} best={b} small /></div>}
                       </div>
                       <div style={{ textAlign: "right", flexShrink: 0, maxWidth: "45%" }}>
-                        <div style={{ fontFamily: DISPLAY, fontSize: 16, fontWeight: 800, color: l ? C.chalk : C.dim, overflowWrap: "anywhere" }}>{l ? l.res.map((r, k) => fmtSet(x.id, r, l.kg && l.kg[k], "")).join(" / ") : T("newEx")}</div>
+                        <div style={{ fontFamily: DISPLAY, fontSize: 16, fontWeight: 800, color: l ? C.chalk : C.dim, overflowWrap: "anywhere" }}>{l ? l.res.map((r, k) => fmtSet(x.id, r, l.kg && l.kg[k], "").replace(/ /g, "\u00a0")).join("\u00a0/ ") : T("newEx")}</div>
                         <div style={{ fontSize: 11, color: C.dim, fontWeight: 500 }}>{l ? T("lastTime") : T("tapInfo")}</div>
                       </div>
                     </button>
@@ -10587,7 +10587,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
 
   const best = bestFor(history, item.id);
   const lvl = levelUpFor(history, item.id);
-  const lastLine = last ? T("lastLine", { date: fmtDate(last.date), res: last.res.map((r, i) => fmtSet(item.id, r, last.kg && last.kg[i], ex.unit)).join(" / ") }) : T("newExHint");
+  const lastLine = last ? T("lastLine", { date: fmtDate(last.date), res: last.res.map((r, i) => fmtSet(item.id, r, last.kg && last.kg[i], ex.unit).replace(/ /g, "\u00a0")).join("\u00a0/ ") }) : T("newExHint");
 
   // 1.11.0 (Michael, Dec 23: "people should be able to train on notebooks and tablets"): on a wide screen the figure is big
   // on the left with how it is done under it, the numbers and the button are on the right (.wkW, .wkL, .wkR)
@@ -11255,6 +11255,8 @@ const fmtM = m => (Number.isInteger(m) ? String(m) : m.toFixed(2).replace(/0$/, 
 // ones shine). Own look; nothing copied from any other game.
 // the name's size: a long single word ("Momentum") gets smaller instead of breaking in the middle (1.9.1)
 const jkFs = (id, w) => { const lw = Math.max(1, ...String(jName(id)).split(/\s+/).map(x => x.length)); return Math.max(8, Math.min(Math.round(w * 0.155), Math.floor((w - 10) / (lw * 0.74)))); };
+// a name whose words all fit is never hyphenated: evening out the two lines gave "Sprá-vna technika"
+const jkFit = (id, w) => Math.max(...String(jName(id)).split(/\s+/).map(x => x.length)) * jkFs(id, w) * 0.66 <= w * 0.88 - 4;
 function JokerCard({ id, w = 62, onClick, glow, sellP, still, pop, dim }) {
   const r = GM.JOKERS[id] ? GM.JOKERS[id].r : 0, col = RAR_COL()[r], h = Math.round(w * 1.42), rr = Math.round(w * 0.16), Tag = still ? "span" : "button";
   return (
@@ -11267,7 +11269,7 @@ function JokerCard({ id, w = 62, onClick, glow, sellP, still, pop, dim }) {
         </span>
         <span style={{ position: "absolute", left: 0, right: 0, top: Math.round(h * (w < 52 ? 0.22 : 0.15)), height: Math.round(h * (w < 52 ? 0.56 : 0.46)), display: "flex", alignItems: "center", justifyContent: "center", filter: `drop-shadow(0 0 ${Math.round(w * 0.08)}px ${col}aa)` }}><JkIco id={id} size={Math.round(w * 0.44)} /></span>
         {w >= 52 && <span style={{ position: "absolute", left: 0, right: 0, bottom: 0, minHeight: Math.round(h * 0.33), padding: `${Math.round(w * 0.04)}px ${Math.round(w * 0.06)}px`, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,.34)", borderTop: `1px solid ${col}55` }}>
-          <span lang={LANG} style={{ fontSize: jkFs(id, w), fontWeight: 800, lineHeight: 1.08, textAlign: "center", hyphens: "auto", WebkitHyphens: "auto", overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", color: C.chalk }}>{jName(id)}</span>
+          <span lang={LANG} style={{ fontSize: jkFs(id, w), fontWeight: 800, lineHeight: 1.08, textAlign: "center", hyphens: jkFit(id, w) ? "manual" : "auto", WebkitHyphens: jkFit(id, w) ? "manual" : "auto", overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", color: C.chalk }}>{jName(id)}</span>
         </span>}
       </span>
       {sellP ? <span aria-hidden="true" style={{ position: "absolute", right: 3, top: 3, padding: "1px 6px", borderRadius: 99, background: "rgba(0,0,0,.55)", color: C.signal, fontSize: 11, fontWeight: 900, lineHeight: 1.5 }}>+<KSign />{sellP}</span> : null}
