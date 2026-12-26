@@ -7,7 +7,7 @@
 //  - at least four screenshots of 1080 px or more to be shown in recommendations;
 //  - taglines should be translated for each listing language (CAPS below; a language without texts is skipped);
 //  - tablets / large screens: no added text, so those keep the plain screenshots;
-//  - feature graphic: no device pictures, not pure black / white / dark grey, nothing important near the edges.
+//  - feature graphic: they recommend no device pictures (ours has a plain phone since Dec 26, Michael's choice), not pure black / white / dark grey, nothing important near the edges.
 import { createRequire } from "node:module"; const { chromium } = createRequire(new URL("../../tests/harness.mjs", import.meta.url))("playwright");
 import fs from "node:fs";
 import path from "node:path";
@@ -56,19 +56,23 @@ p{margin-top:18px;font:600 38px/1.2 Fig,'Noto Sans','Noto Sans CJK SC',sans-seri
 .scr img{display:block;width:100%}
 </style><div class="glow"></div><div class="cap"><h1>${CAPS[l][i][0]}</h1><p>${CAPS[l][i][1]}</p></div>
 <div class="scr"><img src="${img(S + "shots/" + l + "/" + SHOTS[i] + ".png")}"></div></html>`;
-// 1.11.0: the 3D person instead of pieces of screenshots (T=9000 N=165 node tools/store/persons.mjs first: store/out/persons/; look at the frames, their numbers can shift)
-const per = (id, k, w, style) => `<img class="per" src="${img(`${S}persons/${id}_${String(k).padStart(2, "0")}.png`)}" style="width:${w}px;${style}">`;
+// 1.11.0, Dec 26 (Michael: "it should show it on a phone"): a plain phone without a brand with the real app in it. Google only
+// recommends to avoid device pictures here (not a must), he knows.
+// Needs the tall screens in store/out/tall/en: MORE=1 LANGS=en W=390 H=844 DPR=1.5 ONLY=02_3d,04_profile OUT=store/out/tall/ node tools/store/shots.mjs
+const phone = (shot, w, style) => `<div class="ph" style="width:${w}px;--u:${w / 100}px;${style}"><i class="b1"></i><i class="b2"></i><div class="in"><img src="${img(`${S}tall/en/${shot}.png`)}"><u></u></div></div>`;
 const featurePage = l => `<!doctype html><html lang="${l}"><meta charset="utf-8"><style>${fonts}
-*{box-sizing:border-box;margin:0}body{width:1024px;height:500px;overflow:hidden;position:relative;background:linear-gradient(135deg,#ffdc5c 0%,#ffd23f 45%,#ffb62e 100%);font-family:Fig,sans-serif}
-.left{position:absolute;left:72px;top:0;bottom:0;width:440px;display:flex;flex-direction:column;justify-content:center}
+*{box-sizing:border-box;margin:0}body{width:1024px;height:500px;overflow:hidden;position:relative;background:radial-gradient(520px 420px at 76% 46%,#fff0ad,transparent 72%),linear-gradient(135deg,#ffdc5c 0%,#ffd23f 45%,#ffb62e 100%);font-family:Fig,sans-serif}
+.left{position:absolute;left:72px;top:0;bottom:0;width:440px;display:flex;flex-direction:column;justify-content:center;z-index:5}
 .brand{display:flex;align-items:center;gap:14px;margin-bottom:20px}.brand svg{width:64px;height:64px;border-radius:16px;box-shadow:0 6px 18px #0003}
 .name{font:900 50px/1 BSD,Osw,sans-serif;color:#141414;letter-spacing:.5px}
 h1{font:900 76px/0.94 BSD,Osw,'Noto Sans CJK SC',sans-serif;text-transform:uppercase;color:#141414}
 p{margin-top:16px;font:700 23px/1.3 Fig,'Noto Sans',sans-serif;color:#3d3212}
-.stage{position:absolute;left:512px;top:-60px;width:640px;height:620px;border-radius:120px 0 0 120px;background:radial-gradient(420px 320px at 46% 58%,#2b3a63,#141b30 78%);box-shadow:0 0 60px #5a3d0055;transform:skewX(-6deg)}
-.per{position:absolute;display:block}
-</style><div class="stage"></div><div class="left"><div class="brand">${mark}<div class="name">HW APP</div></div><h1>${CAPS[l][8][0]}</h1><p>${CAPS[l][8][1]}</p></div>
-${per("n1", 25, 540, "left:478px;top:-62px")}${per("k1", 80, 470, "left:540px;top:176px")}
+.ph{position:absolute;border-radius:calc(var(--u)*15);padding:calc(var(--u)*2.6);background:linear-gradient(125deg,#5b606b,#1b1d22 22%,#0b0c0e 60%,#3a3e47);box-shadow:inset 0 0 0 calc(var(--u)*.5) #8a909c66,inset 0 0 calc(var(--u)*1.4) #000,0 26px 50px #6b430066,0 8px 16px #4a2f0055}
+.ph .in{position:relative;border-radius:calc(var(--u)*12.6);overflow:hidden;background:#000;padding-top:calc(var(--u)*7)}
+.ph img{display:block;width:100%}.ph u{position:absolute;left:50%;top:calc(var(--u)*2.6);width:calc(var(--u)*4);height:calc(var(--u)*4);margin-left:calc(var(--u)*-2);border-radius:50%;background:#08090b;box-shadow:0 0 0 1px #23262d}
+.ph i{position:absolute;right:calc(var(--u)*-1);width:calc(var(--u)*1.4);border-radius:0 2px 2px 0;background:#23262c}.b1{top:24%;height:9%}.b2{top:37%;height:5.5%}
+</style><div class="left"><div class="brand">${mark}<div class="name">HW APP</div></div><h1>${CAPS[l][8][0]}</h1><p>${CAPS[l][8][1]}</p></div>
+${phone("04_profile", 236, "left:752px;top:58px;transform:rotate(7deg)") + phone("02_3d", 262, "left:519px;top:26px;transform:rotate(-5deg)")}
 </html>`;
 const b = await chromium.launch();
 for (const l of LANGS) {
