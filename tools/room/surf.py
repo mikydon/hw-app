@@ -2,8 +2,9 @@
 #   surf.py table|cork|fridge d|n → r/surf_*.png  a repeating tile, 780 × 780 units at 2× (the end joins the beginning)
 #   surf.py shelf d|n             → r/shelf3_*.png  the wall with one shelf, 780 × 330 units; the cups are laid on it by the app
 #   surf.py cup|coin 0…8 (rank), coin x (not earned yet), pin 0…3 → r/cup_*.png …  with their own shadow, transparent
-import sys; from bl import *; import bmesh
-kind,arg=sys.argv[1],sys.argv[2]; NI=arg=='n'; S=2; random.seed(7)
+import sys,os; from bl import *; import bmesh
+kind,arg=sys.argv[1],sys.argv[2]; NI=arg=='n'; WL=os.environ.get('ROOM_WALL',''); SX='_'+WL if WL else ''; # ROOM_WALL=w: the wine-red wall
+S=2; random.seed(7)
 RANK=['#8c8279','#e0955a','#cfd8ea','#ffd23f','#6fe3d8','#3ddc84','#b77bff','#9fd8ff','#ff5c8a']
 def new(P,F,ms,idx=None,loc=(0,0,0),smooth=False):
     me=bpy.data.meshes.new('m'); me.from_pydata(P,[],F); [me.materials.append(m) for m in ms]
@@ -35,9 +36,9 @@ if kind in('table','cork','wall'): # seen from straight above / in front: x righ
             for k in range(-2,3): box((-L/2+(j+.5)*h,q+(k+.5)*L,-.03),(h-.014,L-.014,.06),wood[(j+a)%4],.014)
         box((0,0,-.09),(12,16,.05),mat('gap','#24150b',1),0)
     if kind=='wall': # painted boards on the wall
-        pn=[mat('p%d'%i,c,.8) for i,c in enumerate(['#2f6158','#32665d','#2e5e55','#346960'])]; h=L/8
+        pn=[mat('p%d'%i,c,.8) for i,c in enumerate({'':['#2f6158','#32665d','#2e5e55','#346960'],'w':['#5a2636','#602a3b','#562433','#642d3f']}[WL])]; h=L/8
         for j in range(8): box((-L/2+(j+.5)*h,0,-.03),(h-.01,L*3,.06),pn[(j*3)%4],.012)
-        box((0,0,-.09),(12,16,.05),mat('gap','#17332c',1),0)
+        box((0,0,-.09),(12,16,.05),mat('gap',{'':'#17332c','w':'#2b0f18'}[WL],1),0)
     if kind=='cork':
         cols=[mat('c%d'%i,c,.95) for i,c in enumerate(['#9c7147','#a4794f','#966b43','#ab8157','#8d643d'])]; nx=ny=30; d=L/nx; J=[[(random.uniform(-.045,.045),random.uniform(-.045,.045),random.uniform(0,.03)) for i in range(nx+3)] for j in range(ny)]; COL=[random.choice((0,0,1,1,2,2,3,4)) for _ in range(nx*2*ny*4)]
         P=[];F=[];C=[]
@@ -48,7 +49,7 @@ if kind in('table','cork','wall'): # seen from straight above / in front: x righ
             for i in range(W-1):
                 a=jj*W+i; q=(a,a+1,a+W+1,a+W); F+=[(q[0],q[1],q[2]),(q[0],q[2],q[3])] if (i+j)%2 else [(q[0],q[1],q[3]),(q[1],q[2],q[3])]; k=((j%ny)*W+i)*2; C+=[COL[k],COL[k+1]]
         new(P,F,cols,C)
-    light(); cam(0,90,(0,0,0),L); o=bpy.context.scene.camera; o.rotation_euler=(0,0,0); o.location=(0,0,20); render(f'{D}r/surf_{kind}_{arg}.png')
+    light(); cam(0,90,(0,0,0),L); o=bpy.context.scene.camera; o.rotation_euler=(0,0,0); o.location=(0,0,20); render(f'{D}r/surf_{kind}_{arg}{SX}.png')
 if kind=='fridge':
     reset(780*S,330*S,32,False); m=mat('f','#8fcdb9',.5); ch=mat('c','#dfe5ea',.35,metal=.7); z=.42
     box((0,-.06,z+3.02),(5.4,.12,6),m,.05); box((0,-.06,z-3.02),(5.4,.12,6),m,.05); box((0,.1,0),(12,.1,12),mat('g','#1d3a35',1),0)
@@ -56,12 +57,12 @@ if kind=='fridge':
     else: world('#ffe9d2',.8); sun((-.6,-1.2,.9),2.7,'#ffe3bd',.03)
     cam(0,0,(0,0,0),780/U); render(f'{D}r/surf_fridge_{arg}.png')
 if kind=='shelf':
-    reset(780*S,330*S,40,False); oak=mat('oak','#c8955c',.55); box((0,.1,0),(12,.2,12),mat('w','#3f7f78',.95),0); box((0,-.25,-.045),(12,.5,.09),oak,.01)
+    reset(780*S,330*S,40,False); oak=mat('oak','#c8955c',.55); box((0,.1,0),(12,.2,12),mat('w',{'':'#3f7f78','w':'#5b2c42' if NI else '#692a3d'}[WL],.95),0); box((0,-.25,-.045),(12,.5,.09),oak,.01)
     if NI: world('#8fa0ff',.25); sun((-.6,-1,1.1),1.7,'#ffc68c',.03)
     else: world('#ffe9d2',.75); sun((-.7,-1,.9),3.1,'#ffdcae',.03)
-    cam(0,9,(0,0,.52),780/U); render(f'{D}r/shelf3_{arg}.png')
+    cam(0,9,(0,0,.52),780/U); render(f'{D}r/shelf3_{arg}{SX}.png')
 if kind=='cup': # 220 × 210 units, its foot 30 units above the lower edge
-    k=int(arg); reset(220*3,210*3,48,True); m=mat('m',RANK[k],.3,metal=.75); dk=mat('d','#26302f',.6); w=box((0,.1,0),(6,.2,6),mat('w','#3f7f78',.95),0); catcher(w); s=box((0,-.25,-.045),(6,.5,.09),mat('o','#c8955c',.55),0); catcher(s); y=-.27; N=10
+    k=int(arg); reset(220*3,210*3,48,True); m=mat('m',RANK[k],.3,metal=.75); dk=mat('d','#26302f',.6); w=box((0,.1,0),(6,.2,6),mat('w',{'':'#3f7f78','w':'#5b2c42' if NI else '#692a3d'}[WL],.95),0); catcher(w); s=box((0,-.25,-.045),(6,.5,.09),mat('o','#c8955c',.55),0); catcher(s); y=-.27; N=10
     box((0,y,.055),(.26,.2,.11),dk,.012); lathe([(.105,.11),(.105,.135),(.045,.165),(.034,.27),(.06,.3)],m,N,(0,y,0)); lathe([(.06,.3),(.15,.38),(.2,.52),(.205,.66),(.215,.675),(.185,.675),(.17,.52),(.08,.4)],m,N,(0,y,0))
     for g in(-1,1): # handles of flat pieces
         Q=[(.19,.62),(.29,.64),(.315,.56),(.27,.46),(.165,.42)]
@@ -71,7 +72,7 @@ if kind=='cup': # 220 × 210 units, its foot 30 units above the lower edge
     world('#ffe9d2',.95); sun((-.7,-1,.9),3.3,'#ffe6c4',.03); l=bpy.data.lights.new('a','AREA'); l.energy=40; l.size=1.5; o=link(bpy.data.objects.new('a',l)); o.location=(.9,-2.4,1.2); o.rotation_euler=(Vector((0,0,.4))-o.location).to_track_quat('-Z','Y').to_euler()
     cam(0,9,(0,-.27,0),220/U); c=bpy.context.scene.camera; c.data.shift_y=(105-30)/220; c.data.shift_x=20/220; render(f'{D}r/cup_{arg}.png')
 if kind=='kb': # a competition kettlebell in the colour of the rank, from photos: 21 cm wide, 28 cm high, flat foot, painted horns, steel handle, a round mark in front; 170 × 190 units, its foot 24 units above the lower edge
-    k=int(arg); reset(170*3,190*3,48,True); m=mat('m',RANK[k],.38,metal=.25); st=mat('s','#c3cad2',.28,metal=.9); w=box((0,.1,0),(6,.2,6),mat('w','#3f7f78',.95),0); catcher(w); s=box((0,-.25,-.045),(6,.5,.09),mat('o','#c8955c',.55),0); catcher(s); y=-.26; Z=2.35; r=.105*Z; cz=.098*Z
+    k=int(arg); reset(170*3,190*3,48,True); m=mat('m',RANK[k],.38,metal=.25); st=mat('s','#c3cad2',.28,metal=.9); w=box((0,.1,0),(6,.2,6),mat('w',{'':'#3f7f78','w':'#5b2c42' if NI else '#692a3d'}[WL],.95),0); catcher(w); s=box((0,-.25,-.045),(6,.5,.09),mat('o','#c8955c',.55),0); catcher(s); y=-.26; Z=2.35; r=.105*Z; cz=.098*Z
     prof=[(r*math.cos(a),cz+r*math.sin(a)) for a in [math.radians(v) for v in(-69,-48,-26,-4,20,44,66,82)]]; lathe([(prof[0][0]-.01,.0)]+prof,m,14,(0,y,0))
     def tube(Q,t,mm,N=8): # a bent bar: rings across the way
         P=[];F=[]

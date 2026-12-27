@@ -327,7 +327,7 @@ export default {
     ["Profil és barátok", "Egy hosszú oldal sötét kártyákkal.", "Tükör előtt állsz, és elölről-hátulról látod az izmaidat, a rangjaid kettlebellek a polcon, a barátaid pedig ugyanarra a hegyre másznak veled."],
     ["Bolt", "Sötét kártyák sorai apró ikonokkal.", "Polc a falon: a szériavédő egy láng a jégkockában, az XP-boost egy doboz ital, köztük pedig a heti láda áll. A kinézetek bekeretezett képek a polcokon."],
     ["Muscle Deck", "Sötét képernyők világító dobozokkal.", "Egy faasztalon, kártyaszőnyegen játszol. A blindok súlytárcsák, a J, Q és K magát a gyakorlatot mutatja, a bolt egy polc fóliás csomagokkal, a paklid alatt pedig ott az összes joker, azok is, amelyeket még csak feloldasz. Elfordított telefonon most az egész kéz kifér."],
-    ["Menü, csengő és Beállítások", "Sötét panelek kis ikonokkal.", "A menü egy útjelző tábla az ösvényen, a csengő egy parafatábla feltűzött cetlikkel, a Beállítások pedig szerszámos falon lógnak. A Beállításokban a szobát mindig nappali vagy esti fényben is hagyhatod. Az első indítás már a szobában kérdez."],
+    ["Menü, csengő és Beállítások", "Sötét panelek kis ikonokkal.", "A menü egy útjelző tábla az ösvényen, a csengő egy parafatábla feltűzött cetlikkel, a Beállítások pedig szerszámos falon lógnak. A Beállításokban a szobát mindig nappali vagy esti fényben is hagyhatod. A fal zöld vagy borvörös; akinél a Bor téma volt beállítva, annál rögtön borvörös. Az első indítás már a szobában kérdez."],
   ],
   news1_11_2: [
     "Görgetés: minden képernyő tetején simább, leginkább a Folyékony üveg megjelenésnél. A felső sáv alakváltás közben a gombokkal együtt folyton újrarajzolódott.",

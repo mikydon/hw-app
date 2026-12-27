@@ -1,4 +1,4 @@
-import sys; from bl import *; import bmesh
+import sys,os; from bl import *; import bmesh
 which,S=sys.argv[1],float(sys.argv[2]); W,H=int(390*S),int(844*S)
 reset(W,H,int(sys.argv[3]),False); bpy.context.scene.render.threads=2; bpy.context.scene.view_settings.view_transform='AgX'
 night=sys.argv[4]=='n'
@@ -15,7 +15,8 @@ def ball(c,r,m,sc=(1,1,1),sub=3):
     me=bpy.data.meshes.new('s'); b=bmesh.new(); bmesh.ops.create_icosphere(b,subdivisions=sub,radius=r); b.to_mesh(me); b.free(); o=link(bpy.data.objects.new('s',me)); o.location=c; o.scale=sc; me.materials.append(m)
     for p in me.polygons: p.use_smooth=sub>1
     return o
-wall=mat('wall','#3f7f78',.95); wall2=mat('wall2','#4a8f86',.95); white=mat('white','#f3efe6',.6); wood=[mat('w%d'%i,c,.55) for i,c in enumerate(['#b98a5a','#c2935f','#b08150','#bb8c5c'])]; dark=mat('dark','#23282e',.5); oak=mat('oak','#d3a36c',.5); yel=mat('yel','#ffd23f',.75); red=mat('red','#e2563c',.6); green=mat('green','#5f9f4a',.7); green2=mat('green2','#4a8540',.7); gold=mat('gold','#f2b632',.25,metal=1); silver=mat('sil','#cfd6de',.25,metal=1); bronze=mat('bro','#c17a45',.3,metal=1); blue=mat('blue','#5b7fd6',.8); cream=mat('cream','#efe3cd',.9); pot=mat('pot','#e8e2d6',.6)
+WL=os.environ.get('ROOM_WALL',''); WC={'':('#3f7f78','#4a8f86'),'w':('#672b45','#6f314d') if sys.argv[4]=='n' else ('#803248','#8d3c53')}[WL]; wall=mat('wall',WC[0],.95); wall2=mat('wall2',WC[1],.95); # ROOM_WALL=w: the wine-red wall (files end in _w); the warm lamp turns it bright red, so the evening has a deeper, cooler one
+white=mat('white','#f3efe6',.6); wood=[mat('w%d'%i,c,.55) for i,c in enumerate(['#b98a5a','#c2935f','#b08150','#bb8c5c'])]; dark=mat('dark','#23282e',.5); oak=mat('oak','#d3a36c',.5); yel=mat('yel','#ffd23f',.75); red=mat('red','#e2563c',.6); green=mat('green','#5f9f4a',.7); green2=mat('green2','#4a8540',.7); gold=mat('gold','#f2b632',.25,metal=1); silver=mat('sil','#cfd6de',.25,metal=1); bronze=mat('bro','#c17a45',.3,metal=1); blue=mat('blue','#5b7fd6',.8); cream=mat('cream','#efe3cd',.9); pot=mat('pot','#e8e2d6',.6)
 X0,Y1,Hh=-2.05,1.9,3.6
 random.seed(4); PF=which=='profile'
 y=-16.2 if PF else -9.0; i=0
@@ -96,4 +97,4 @@ P=[tl,tl+R*hw,tl+R*hw-U*hh,tl-U*hh]; me=bpy.data.meshes.new('view'); me.from_pyd
 for k,(a,b) in enumerate([(0,1),(1,1),(1,0),(0,0)]): uv.data[k].uv=(a,b)
 me.materials.append(m); o=link(bpy.data.objects.new('view',me)); o.visible_shadow=False; o.visible_diffuse=False; o.visible_glossy=False
 if not night: b=flat('fill','#ffe2b0'); 
-render(f'{D}r/s_{which}_{sys.argv[4]}.png')
+render(f"{D}r/s_{which}_{sys.argv[4]}{'_'+WL if WL else ''}.png")

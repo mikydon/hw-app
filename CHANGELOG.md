@@ -23,9 +23,9 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 | Profile and friends | One long page of dark boxes. | You stand in front of a mirror and see your muscles from the front and the back, your ranks are kettlebells on a rack, and your friends climb one mountain with you. |
 | Shop | Rows of dark cards with small icons. | A rack on the wall: a streak freeze is a flame in a block of ice, an XP boost is a can, and the weekly chest stands between them. Looks are framed pictures on the shelves. |
 | Muscle Deck | Dark screens with glowing boxes. | You play on a card mat on a wooden table. Blinds are weight plates, J, Q and K show the exercise itself, the shop is a shelf with foil packs, and under your deck lie all the jokers, also the ones you have yet to unlock. On its side, a phone now fits the whole hand. |
-| Menu, bell and Settings | Dark panels with small icons. | The menu is a signpost on the trail, the bell is a cork board with pinned notes and Settings hang on a pegboard with tools. In Settings you can also keep the room in day or evening light. The first start asks its questions right in the room. |
+| Menu, bell and Settings | Dark panels with small icons. | The menu is a signpost on the trail, the bell is a cork board with pinned notes and Settings hang on a pegboard with tools. In Settings you can also keep the room in day or evening light. The wall is green or wine red; if you had the Wine theme, yours is wine red. The first start asks its questions right in the room. |
 
-- Themes and the Appearance page are gone: the room has its own colours. The main colour, the text size and the light of the room (by the clock, day or evening) are right in Settings.
+- Themes and the Appearance page are gone: the room has its own colours. The main colour, the text size, the colour of the wall (green or wine red) and the light of the room (by the clock, day or evening) are right in Settings.
 - Guide: every chapter fits the new screens, and people who already saw the old ones get them once more, each on the next visit to its screen.
 
 ## 1.11.2 (2026-12-27)

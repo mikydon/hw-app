@@ -327,7 +327,7 @@ export default {
     ["Profil a přátelé", "Jedna dlouhá stránka tmavých karet.", "Stojíš před zrcadlem a vidíš své svaly zepředu i zezadu, ranky jsou kettlebelly na regálu a přátelé šlapou s tebou na jednu horu."],
     ["Obchod", "Řádky tmavých karet s malými ikonami.", "Regál na stěně: zmrazení šňůry je plamen v kostce ledu, XP boost je plechovka a mezi nimi stojí týdenní truhla. Vzhledy jsou zarámované obrázky na poličkách."],
     ["Muscle Deck", "Tmavé obrazovky se zářícími rámečky.", "Hraješ na podložce na dřevěném stole. Blindy jsou kotouče na činku, J, Q a K ukazují samotný cvik, obchod je police s balíčky ve fólii a pod tvým balíčkem leží všichni jokeři, i ti, které teprve odemkneš. Na telefonu naležato se teď vejde celá ruka."],
-    ["Menu, zvonek a Nastavení", "Tmavé panely s malými ikonami.", "Menu je rozcestník na cestě, zvonek je nástěnka s připnutými lístky a Nastavení visí na stěně s nářadím. V Nastavení si můžeš pokoj nechat i stále v denním nebo večerním světle. První spuštění se ptá přímo v pokoji."],
+    ["Menu, zvonek a Nastavení", "Tmavé panely s malými ikonami.", "Menu je rozcestník na cestě, zvonek je nástěnka s připnutými lístky a Nastavení visí na stěně s nářadím. V Nastavení si můžeš pokoj nechat i stále v denním nebo večerním světle. Zeď je zelená nebo vínová; kdo měl motiv Víno, má ji rovnou vínovou. První spuštění se ptá přímo v pokoji."],
   ],
   news1_11_2: [
     "Posouvání: nahoře na každé obrazovce je plynulejší, nejvíc ve vzhledu Tekuté sklo. Horní lišta se při změně tvaru kreslila pořád znovu i s tlačítky.",

@@ -327,7 +327,7 @@ export default {
     ["Profil i znajomi", "Jedna długa strona ciemnych kart.", "Stoisz przed lustrem i widzisz swoje mięśnie z przodu i z tyłu, rangi to kettlebelle na regale, a znajomi wspinają się z tobą na jedną górę."],
     ["Sklep", "Rzędy ciemnych kart z małymi ikonami.", "Regał na ścianie: zamrożenie passy to płomień w kostce lodu, boost XP to puszka, a między nimi stoi cotygodniowa skrzynia. Wyglądy to obrazki w ramach na półkach."],
     ["Muscle Deck", "Ciemne ekrany ze świecącymi ramkami.", "Grasz na macie na drewnianym stole. Blindy to talerze do sztangi, J, Q i K pokazują samo ćwiczenie, sklep to półka z foliowymi paczkami, a pod twoją talią leżą wszystkie jokery, także te, które dopiero odblokujesz. W telefonie trzymanym poziomo mieści się teraz cała ręka."],
-    ["Menu, dzwonek i Ustawienia", "Ciemne panele z małymi ikonami.", "Menu to drogowskaz na szlaku, dzwonek to tablica korkowa z przypiętymi kartkami, a Ustawienia wiszą na ścianie z narzędziami. W Ustawieniach możesz też zostawić pokój zawsze w świetle dnia albo wieczoru. Pierwsze uruchomienie pyta od razu w pokoju."],
+    ["Menu, dzwonek i Ustawienia", "Ciemne panele z małymi ikonami.", "Menu to drogowskaz na szlaku, dzwonek to tablica korkowa z przypiętymi kartkami, a Ustawienia wiszą na ścianie z narzędziami. W Ustawieniach możesz też zostawić pokój zawsze w świetle dnia albo wieczoru. Ściana jest zielona albo bordowa; kto miał motyw Wino, od razu ma bordową. Pierwsze uruchomienie pyta od razu w pokoju."],
   ],
   news1_11_2: [
     "Przewijanie: płynniejsze u góry każdego ekranu, najbardziej w wyglądzie Płynne szkło. Górny pasek podczas zmiany kształtu rysował się ciągle od nowa razem z przyciskami.",

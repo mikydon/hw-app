@@ -327,7 +327,7 @@ export default {
     ["Profil a priatelia", "Jedna dlhá strana tmavých kariet.", "Stojíš pred zrkadlom a vidíš svoje svaly spredu aj zozadu, ranky sú kettlebelly na regáli a kamaráti šliapu s tebou na jednu horu."],
     ["Obchod", "Riadky tmavých kariet s malými ikonami.", "Regál na stene: zamrazenie série je plameň v kocke ľadu, XP boost je plechovka a medzi nimi stojí týždenná truhlica. Vzhľady sú zarámované obrázky na poličkách."],
     ["Muscle Deck", "Tmavé obrazovky so svietiacimi rámčekmi.", "Hráš na podložke na drevenom stole. Blindy sú kotúče na činku, J, Q a K ukazujú samotný cvik, obchod je polica s balíčkami vo fólii a pod tvojím balíčkom ležia všetci jokeri, aj tí, ktorých ešte len odomkneš. Na telefóne naležato sa teraz zmestí celá ruka."],
-    ["Menu, zvonček a Nastavenia", "Tmavé panely s malými ikonami.", "Menu je rázcestník na ceste, zvonček je nástenka s pripnutými lístkami a Nastavenia visia na stene s náradím. V Nastaveniach si môžeš izbu nechať aj stále v dennom alebo večernom svetle. Prvé spustenie sa pýta rovno v izbe."],
+    ["Menu, zvonček a Nastavenia", "Tmavé panely s malými ikonami.", "Menu je rázcestník na ceste, zvonček je nástenka s pripnutými lístkami a Nastavenia visia na stene s náradím. V Nastaveniach si môžeš izbu nechať aj stále v dennom alebo večernom svetle. Stena je zelená alebo vínová; kto mal tému Víno, má ju rovno vínovú. Prvé spustenie sa pýta rovno v izbe."],
   ],
   news1_11_2: [
     "Posúvanie: hore na každej obrazovke je plynulejšie, najviac vo vzhľade Tekuté sklo. Horná lišta sa pri zmene tvaru kreslila stále nanovo aj s tlačidlami.",

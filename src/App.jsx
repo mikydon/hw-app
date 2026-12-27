@@ -86,7 +86,13 @@ let BODY_SYS = "'Figtree', -apple-system, 'Segoe UI', sans-serif";
 // settings.design "classic"). It has one font (Gabarito; Rubik for Cyrillic) and colours of its own, taken from the room's walls,
 // wood and paper; the main colour is still the user's choice.
 let ROOM = false;
+// The colour of the wall (Settings → Appearance; Michael, Dec 27, 2026). WALL "" = green, "_w" = wine red: pictures of its own
+// (room/*_w.webp, tools/room/wine.sh), the windows and boards take the surfaces of the Wine theme, and who had that theme gets it by itself.
+let WALL = "", SHADE = "#0f2a24";
+const wallOf = s => (s && (s.wall === "wine" || s.wall === "green") ? s.wall : s && (s.theme === "wine" || (s.theme === "auto" && s.darkTheme === "wine")) ? "wine" : "green");
+const setWall = w => { WALL = w === "wine" ? "_w" : ""; SHADE = WALL ? "#2a0d16" : "#0f2a24"; };
 const ROOM_PAL = { ink: "#12251f", panel: "#1a342c", panelHi: "#25463c", line: "#32564a", chalk: "#fbf3e2", dim: "#b5c4b4", edge: "#0b1813" };
+const ROOM_WINE = { ...ROOM_PAL, ink: "#22090f", panel: "#34111b", panelHi: "#461a26", line: "#622637", dim: "#d3b3ba", edge: "#18060b" };
 const FACES = [[DISPLAY, BODY, BODY_SYS], [`'Gabarito', 'Rubik', ${EMO_F}-apple-system, 'Segoe UI', sans-serif`, `'Gabarito', 'Rubik', ${EMO_F}-apple-system, 'Segoe UI', sans-serif`, "'Gabarito', 'Rubik', -apple-system, 'Segoe UI', sans-serif"]];
 function applyDesign(room) { ROOM = !!room; [DISPLAY, BODY, BODY_SYS] = FACES[ROOM ? 1 : 0]; btnBase.fontFamily = BODY; }
 // Chinese, Japanese and Korean glyphs are full width (the display font is condensed Latin), so a few big titles get smaller.
@@ -1501,7 +1507,8 @@ function RankBadge({ id, best, small }) {
 let ROOM_LIGHT = null; // Settings: always day / always evening (settings.roomLight)
 let ROOM_LAMP = null; // the lamp switched by hand (ui.roomLamp), see room.js
 function useNight() { const [, f] = useState(0); useEffect(() => { const t = setInterval(() => f(x => x + 1), 30000); return () => clearInterval(t); }, []); return isNight(ROOM_LAMP, undefined, ROOM_LIGHT); }
-const roomPic = (k, night) => `room/${k}_${night ? "n" : "d"}.webp`;
+const WALLED = ["home", "work", "rest", "profile", "surf_wall", "shelf3"]; // the pictures with the wall in them
+const roomPic = (k, night) => `room/${k}_${night ? "n" : "d"}${WALLED.includes(k) ? WALL : ""}.webp`;
 const useSplit = () => useMQ("(min-width: 760px) and (orientation: landscape), (min-width: 560px) and (max-height: 480px) and (orientation: landscape)"); // also a small phone on its side
 // day ↔ evening: the new picture fades in over the old one, which is then taken away
 // The person of the Profile in front of the mirror: he goes from pose to pose; between two poses nothing is drawn.
@@ -1590,8 +1597,8 @@ function RoomStage({ k, id, at, sit, night, cheer, under, top, deck, tail = 56, 
       {geo && <RoomPic k={k} night={night} style={{ left: geo.ox, top: geo.y, width: PW * geo.s, height: PH * geo.s }} />}
       {geo && <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: geo.y + PH * geo.s - 1, bottom: 0, background: out ? "#173a2f" : "#2b1a0c" }} />}
       {geo && under && under((x, y) => [geo.ox + x * geo.s, geo.y + y * geo.s], geo)}
-      {geo && !(out && !top) && shade("top", split ? 120 : Math.max(130, geo.a + 46), split ? (out ? "linear-gradient(#0f2a24f2, #0f2a24b8 45%, #0f2a2400)" : "linear-gradient(#0f2a24d9, #0f2a2400)") : `linear-gradient(#0f2a24f5, #0f2a24e0 ${Math.round(geo.a > 90 ? 100 * (geo.a - 24) / (geo.a + 46) : 45)}%, #0f2a2400)`)}
-      {geo && !split && shade("bottom", geo.H - geo.b + 70, `linear-gradient(${out ? "#0f2a2400, #12302ae6" : "#24140600, #211509e8"} ${Math.round(9000 / Math.max(1, geo.H - geo.b + 70))}%, ${out ? "#122b25f5" : "#1b1a10f5"} 82%, ${C.ink})`)}
+      {geo && !(out && !top) && shade("top", split ? 120 : Math.max(130, geo.a + 46), split ? (out ? `linear-gradient(${SHADE}f2, ${SHADE}b8 45%, ${SHADE}00)` : `linear-gradient(${SHADE}d9, ${SHADE}00)`) : `linear-gradient(${SHADE}f5, ${SHADE}e0 ${Math.round(geo.a > 90 ? 100 * (geo.a - 24) / (geo.a + 46) : 45)}%, ${SHADE}00)`)}
+      {geo && !split && shade("bottom", geo.H - geo.b + 70, `linear-gradient(${out ? `${SHADE}00, #12302ae6` : "#24140600, #211509e8"} ${Math.round(9000 / Math.max(1, geo.H - geo.b + 70))}%, ${out ? "#122b25f5" : "#1b1a10f5"} 82%, ${C.ink})`)}
       {geo && geo.g && mirror && <MirrorFig k={k} night={night} g={geo.g} st={st} mus={mirror.mus} />}
       {geo && geo.g && !mirror && <RoomFig k={k} id={id} sit={sit} night={night} g={geo.g} st={st} tempo={tempo} />}
       {geo && id && !geo.g && <div style={{ position: "absolute", left: 0, right: 0, top: geo.a, height: geo.b - geo.a, zIndex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>{hasFig(id) ? <Fig2 id={id} style={{ width: "auto", height: "100%", maxWidth: "100%" }} /> : <MuscleIcons id={id} size={110} gap={4} />}</div>}
@@ -1644,7 +1651,7 @@ function RoomSteps({ list, done, at, onGo, name, data = {} }) {
 // 2.0.0, part 8: a wooden frame (its four sides lit from the top left, corners cut at 45°), what covers the room behind a window,
 // and a board of a signpost (from a photo of one in the Tatras: boards with a tip nailed to a post)
 const FRAME = (w = 7, r = 14) => ({ borderWidth: w > 5 ? `min(${w}px, 1.6vw)` : w, borderStyle: "solid", borderColor: "#d3a56e #ab784b #8a5d38 #c08f5a", borderRadius: r, boxShadow: "0 18px 44px #06100c99, 0 3px 0 #06100c66" });
-const SCRIM = (a, old) => (ROOM ? `rgba(8,20,16,${a})` : old);
+const SCRIM = (a, old) => (ROOM ? `rgba(${WALL ? "20,7,11" : "8,20,16"},${a})` : old);
 function SignBoard({ col = "#efdcb4", ink = "#6b4a2c" }) {
   const lt = mixHex(col, "#ffffff", 0.16), dk = mixHex(col, ink, 0.13), low = mixHex(col, "#2a1a0c", 0.52), P = (pts, f) => <polygon points={pts} fill={f} stroke={f} strokeWidth=".15" />;
   return <svg data-sign aria-hidden="true" viewBox="0 0 100 24" preserveAspectRatio="none" style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "calc(100% + 4px)", pointerEvents: "none", filter: "drop-shadow(0 3px 3px #06100c59)" }}>
@@ -1666,7 +1673,7 @@ function RoomHow({ id, def, sub, onClose }) {
 const roomTitle = t => ({ fontFamily: DISPLAY, fontSize: `min(${fitFont(t, String(t).length > 24 ? 32 : 40, 15)}, 6.4vh)`, fontWeight: 800, lineHeight: 1.04, letterSpacing: "-.02em", color: C.chalk, hyphens: "auto", overflowWrap: "break-word", textWrap: "balance" });
 const roomInfo = () => <span aria-hidden="true" style={{ display: "inline-flex", verticalAlign: "0.12em", marginLeft: 9, color: `${C.chalk}b3` }}><Ico n="info" size={20} sw={2} /></span>;
 const roomQuiet = () => ({ ...btnBase, display: "block", margin: "2px auto 0", minHeight: 48, padding: "8px 16px", background: "transparent", color: C.chalk, fontSize: 16, fontWeight: 600 });
-const roomTag = () => ({ ...btnBase, position: "absolute", zIndex: 3, minHeight: 34, padding: "0 12px", borderRadius: 10, background: "#12251fe8", color: C.chalk, fontSize: "calc(15px / var(--ts, 1))", fontWeight: 600, whiteSpace: "nowrap" });
+const roomTag = () => ({ ...btnBase, position: "absolute", zIndex: 3, minHeight: 34, padding: "0 12px", borderRadius: 10, background: `${C.ink}e8`, color: C.chalk, fontSize: "calc(15px / var(--ts, 1))", fontWeight: 600, whiteSpace: "nowrap" });
 
 // ─── SHARED UI ──────────────────────────────────────────────────────────────
 const btnBase = { border: "none", cursor: "pointer", fontFamily: BODY, fontWeight: 700, borderRadius: 14 };
@@ -1714,7 +1721,7 @@ function mixHex(a, b, k) {
   return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, "0")).join("");
 }
 function applyTheme(id, accent) {
-  const t = ROOM ? ROOM_PAL : THEMES[id] || THEMES.black;
+  const t = ROOM ? (WALL ? ROOM_WINE : ROOM_PAL) : THEMES[id] || THEMES.black;
   Object.keys(t).forEach(k => { if (k !== "edge") C[k] = t[k]; });
   const a = ACCENTS[accent] || ACCENTS.yellow, m = a.mint || ["#5fe3a1", "#2b9e66"], k = a.kc || ["#ff8c1a", "#ffd98a"];
   C.signal = a.c[0]; C.signalInk = a.c[1]; EDGE[a.c[0]] = a.c[2];
@@ -3390,7 +3397,7 @@ function TabIcon({ name, active, ink }) {
 }
 
 // Slide-in drawer from the right with everything in the app. Rendered into <body> (like Sheet).
-const MenuTop = ({ children }) => <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "12px 14px 4px 18px" }}><span style={{ display: "inline-flex", alignItems: "center", gap: 9, height: 42, padding: "0 14px 0 8px", borderRadius: 12, background: "#12251fd9", color: C.chalk, fontFamily: DISPLAY, fontSize: 18, fontWeight: 800 }}><Logo size={28} />HW App</span>{children}</div>;
+const MenuTop = ({ children }) => <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "12px 14px 4px 18px" }}><span style={{ display: "inline-flex", alignItems: "center", gap: 9, height: 42, padding: "0 14px 0 8px", borderRadius: 12, background: `${C.ink}d9`, color: C.chalk, fontFamily: DISPLAY, fontSize: 18, fontWeight: 800 }}><Logo size={28} />HW App</span>{children}</div>;
 function MenuDrawer({ open, screen, history, profile, session, onGo, onResume, onClose, onNews, gh, dl, badge, apk, busy, claimN, chestN, onTour, tourN }) {
   const [shown, setShown] = useState(open);
   useEffect(() => { if (open) setShown(true); else { const t = setTimeout(() => setShown(false), 260); return () => clearTimeout(t); } }, [open]);
@@ -3468,11 +3475,11 @@ function NavRows({ items, screen, onGo }) {
   };
   return (
     <div data-nav-box data-nav-edit={edit ? 1 : 0} style={{ position: "relative", margin: "6px 14px 12px", padding: "4px", background: RAISE, border: `1px solid ${C.line}`, borderRadius: 18, ...(ROOM ? { margin: "0 0 4px", padding: 0, background: "transparent", border: "none" } : {}), ...(LOOK === "liquid" ? { ...LIQUID_PILL(), borderRadius: 20 } : {}) }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 6px 2px 10px", ...(ROOM ? { position: "relative", minHeight: 40, boxSizing: "border-box", ...(edit ? { background: "#12251feb", borderRadius: "12px 12px 0 0", marginTop: 8 } : { justifyContent: "flex-end", padding: "4px 0 2px" }) } : {}) }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 6px 2px 10px", ...(ROOM ? { position: "relative", minHeight: 40, boxSizing: "border-box", ...(edit ? { background: `${C.ink}eb`, borderRadius: "12px 12px 0 0", marginTop: 8 } : { justifyContent: "flex-end", padding: "4px 0 2px" }) } : {}) }}>
         <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.9, textTransform: "uppercase", color: C.dim, ...(ROOM ? { fontSize: 15, letterSpacing: 0, textTransform: "none", color: C.chalk } : {}) }}>{edit ? T("menuOrderT") : ""}</span>
-        <button data-nav-pencil aria-pressed={edit} aria-label={T(edit ? "noteDone" : "menuOrderT")} onClick={() => { sfxTap(); setEdit(!edit); }} style={{ ...btnBase, padding: "6px 8px", borderRadius: 10, background: edit ? SYS.bgOn : ROOM ? "#12251fd9" : "transparent", color: edit ? SYS.fg : ROOM ? C.chalk : SYS.dim, display: "inline-flex", alignItems: "center", gap: 5, fontSize: 13, ...(ROOM && !edit ? { padding: 9 } : {}) }}>{edit ? <><Ico n="check" size={16} />{T("noteDone")}</> : <Ico n="pencil" size={16} />}</button>
+        <button data-nav-pencil aria-pressed={edit} aria-label={T(edit ? "noteDone" : "menuOrderT")} onClick={() => { sfxTap(); setEdit(!edit); }} style={{ ...btnBase, padding: "6px 8px", borderRadius: 10, background: edit ? SYS.bgOn : ROOM ? `${C.ink}d9` : "transparent", color: edit ? SYS.fg : ROOM ? C.chalk : SYS.dim, display: "inline-flex", alignItems: "center", gap: 5, fontSize: 13, ...(ROOM && !edit ? { padding: 9 } : {}) }}>{edit ? <><Ico n="check" size={16} />{T("noteDone")}</> : <Ico n="pencil" size={16} />}</button>
       </div>
-      {edit && <div data-nav-start-hint style={{ fontSize: 13, color: C.dim, padding: "0 10px 6px", lineHeight: 1.4, ...(ROOM ? { position: "relative", background: "#12251feb", borderRadius: "0 0 12px 12px", padding: "0 10px 10px", marginBottom: 4 } : {}) }}>{T("menuOrderD")}</div>}
+      {edit && <div data-nav-start-hint style={{ fontSize: 13, color: C.dim, padding: "0 10px 6px", lineHeight: 1.4, ...(ROOM ? { position: "relative", background: `${C.ink}eb`, borderRadius: "0 0 12px 12px", padding: "0 10px 10px", marginBottom: 4 } : {}) }}>{T("menuOrderD")}</div>}
       {items.map((it, i) => {
         const on = it.id === screen, dragging = drag && drag.from === i;
         if (ROOM) {
@@ -6982,13 +6989,14 @@ const HistoryView = p => (ROOM ? <TrailTab {...p} /> : <HistoryTab {...p} />);
 // A screen with many things = a surface that goes on for as long as the list is: a table (badges), a cork board (plans), the
 // fridge door (calories). The best or newest stand on top, the others lie or hang under them. Papers = cream sheets with dark
 // letters for what you read; loose words straight on it take `--on` / `--on2` (dark by day, light in the evening); the app's cards become small boards in a wooden frame (`[data-surf]` in the CSS).
+const surfBg = k => (WALL && k === "wall" ? ["#784041", "#431f2c"] : SURF[k]);
 const INKP = "#12251f", INKD = "#12251fc7", SURF = { table: ["#7b5636", "#33241d"], cork: ["#d1a87a", "#5c4238"], fridge: ["#aedbad", "#667c7d"], wall: ["#4f7d66", "#1f3a37"], peg: ["#d6b68a", "#78594c"] };
 function Surface({ k, children, pad = 78, style, ...rest }) {
   const night = useNight(), n = night ? "n" : "d";
   return (
-    <div data-surf={k} data-surf-night={night ? 1 : 0} {...rest} style={{ "--on": night || k === "table" || k === "wall" ? C.chalk : INKP, "--on2": night || k === "table" || k === "wall" ? `${C.chalk}d9` : INKD, position: "relative", minHeight: "100dvh", boxSizing: "border-box", padding: `calc(${pad}px + var(--sat)) 0 124px`, background: k === "fridge" ? SURF[k][night ? 1 : 0] : `url(room/surf_${k}_${n}.webp) 50% 0 / 780px 780px repeat ${SURF[k][night ? 1 : 0]}`, ...style }}>
+    <div data-surf={k} data-surf-night={night ? 1 : 0} {...rest} style={{ "--on": night || k === "table" || k === "wall" ? C.chalk : INKP, "--on2": night || k === "table" || k === "wall" ? `${C.chalk}d9` : INKD, position: "relative", minHeight: "100dvh", boxSizing: "border-box", padding: `calc(${pad}px + var(--sat)) 0 124px`, background: k === "fridge" ? surfBg(k)[night ? 1 : 0] : `url(${roomPic("surf_" + k, night)}) 50% 0 / 780px 780px repeat ${surfBg(k)[night ? 1 : 0]}`, ...style }}>
       {k === "fridge" && <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 330, background: `url(room/surf_fridge_${n}.webp) 50% 0 / auto 330px repeat-x`, WebkitMaskImage: "linear-gradient(#000 60%, transparent)", maskImage: "linear-gradient(#000 60%, transparent)", pointerEvents: "none" }} />}
-      <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 150, background: "linear-gradient(#0f2a24f5, #0f2a24e0 58%, #0f2a2400)", pointerEvents: "none" }} />
+      <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 150, background: `linear-gradient(${SHADE}f5, ${SHADE}e0 58%, ${SHADE}00)`, pointerEvents: "none" }} />
       <div style={{ position: "relative" }}>{children}</div>
     </div>
   );
@@ -6997,9 +7005,9 @@ function Surface({ k, children, pad = 78, style, ...rest }) {
 function SurfPage({ k, wide, full, children, style, ...rest }) {
   const night = useNight(), n = night ? "n" : "d";
   return (
-    <div data-surf={k} data-surf-night={night ? 1 : 0} {...rest} style={{ "--on": C.chalk, "--on2": `${C.chalk}d9`, position: "relative", boxSizing: "border-box", minHeight: wide || full ? undefined : "100dvh", padding: wide ? "16px 14px 18px" : full ? "26px 18px 124px" : `calc(${ROOM_PAD + 10}px + var(--sat)) 18px 124px`, background: `url(room/surf_${k}_${n}.webp) 50% 0 / 780px 780px repeat ${SURF[k][night ? 1 : 0]}`, ...(wide ? { borderRadius: 20, overflow: "hidden" } : {}), ...style }}>
+    <div data-surf={k} data-surf-night={night ? 1 : 0} {...rest} style={{ "--on": C.chalk, "--on2": `${C.chalk}d9`, position: "relative", boxSizing: "border-box", minHeight: wide || full ? undefined : "100dvh", padding: wide ? "16px 14px 18px" : full ? "26px 18px 124px" : `calc(${ROOM_PAD + 10}px + var(--sat)) 18px 124px`, background: `url(${roomPic("surf_" + k, night)}) 50% 0 / 780px 780px repeat ${surfBg(k)[night ? 1 : 0]}`, ...(wide ? { borderRadius: 20, overflow: "hidden" } : {}), ...style }}>
       {full && !wide && <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 70, background: `linear-gradient(${C.ink}, ${C.ink}00)`, pointerEvents: "none" }} />}
-      {!wide && !full && <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: "calc(190px + var(--sat))", background: "linear-gradient(#0f2a24f5, #0f2a24e0 58%, #0f2a2400)", pointerEvents: "none" }} />}
+      {!wide && !full && <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: "calc(190px + var(--sat))", background: `linear-gradient(${SHADE}f5, ${SHADE}e0 58%, ${SHADE}00)`, pointerEvents: "none" }} />}
       <div style={{ position: "relative" }}>{children}</div>
     </div>
   );
@@ -7017,7 +7025,7 @@ function Paper({ as: Tag = "div", pin, tilt = 0, children, style, ...rest }) {
 // the tabs of a room screen: under the top bar, always in sight (a wide screen shows the pages side by side, without tabs)
 function RoomTabs({ name, items, active, onPick, extra = {}, light }) {
   return (
-    <div role="tablist" {...{ [`data-${name}-tabs`]: 1 }} style={{ display: "flex", gap: 4, padding: 4, borderRadius: 18, background: light ? "#fbf3e21f" : "#12251f", pointerEvents: "auto" }}>
+    <div role="tablist" {...{ [`data-${name}-tabs`]: 1 }} style={{ display: "flex", gap: 4, padding: 4, borderRadius: 18, background: light ? "#fbf3e21f" : C.ink, pointerEvents: "auto" }}>
       {items.map((it, i) => <button key={i} type="button" role="tab" {...{ [`data-${name}-tab`]: it.data !== undefined ? it.data : i }} aria-selected={active === i} {...(extra.btn ? extra.btn(i) : {})} onClick={e => { if (extra.cancel && extra.cancel()) return; onPick(i, e); }}
         style={{ ...btnBase, position: "relative", flex: "1 1 auto", minWidth: 0, minHeight: 44, padding: "0 4px", borderRadius: 14, background: active === i ? C.chalk : "transparent", color: active === i ? C.ink : C.chalk, fontSize: items.length > 3 ? 15 : "min(16px, 4.1vw)", fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{it.label}{it.badge > 0 && <span data-badge={it.badge} style={{ marginLeft: 5, display: "inline-block", width: 8, height: 8, borderRadius: 9, background: SYS.alert, verticalAlign: "2px" }} />}</button>)}
     </div>
@@ -7027,7 +7035,7 @@ function RoomTabs({ name, items, active, onPick, extra = {}, light }) {
 const Screen = ({ k, tabs, children, ...rest }) => (ROOM ? <Surface k={k} pad={tabs ? 78 + 52 + 4 : 92} {...rest}><div style={{ padding: "0 18px", maxWidth: "var(--colMax)", margin: "0 auto" }}>{children}</div></Surface> : <div className="scr" style={SCR_STYLE} {...rest}>{children}</div>);
 // loose things (a name field, chips) on a surface get a small board of their own
 const Boarded = ({ children, style }) => (ROOM ? <Sect style={{ padding: "8px 14px 14px", ...style }}>{children}</Sect> : children);
-const TopTabs = p => createPortal(<div data-ftabs={p.name} style={{ position: "fixed", zIndex: 39, left: "var(--side, 0px)", right: 0, top: "calc(78px + var(--sat))", padding: "0 min(20px, 4.4vw)", pointerEvents: "none" }}><div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: -14, bottom: -16, background: "linear-gradient(#0f2a24, #0f2a24 66%, #0f2a2400)", zIndex: -1 }} /><div style={{ maxWidth: 600, margin: "0 auto" }}><RoomTabs {...p} onPick={(i, e) => { sfxTap(); p.onPick(i, e); }} /></div></div>, document.body);
+const TopTabs = p => createPortal(<div data-ftabs={p.name} style={{ position: "fixed", zIndex: 39, left: "var(--side, 0px)", right: 0, top: "calc(78px + var(--sat))", padding: "0 min(20px, 4.4vw)", pointerEvents: "none" }}><div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: -14, bottom: -16, background: `linear-gradient(${SHADE}, ${SHADE} 66%, ${SHADE}00)`, zIndex: -1 }} /><div style={{ maxWidth: 600, margin: "0 auto" }}><RoomTabs {...p} onPick={(i, e) => { sfxTap(); p.onPick(i, e); }} /></div></div>, document.body);
 // ─── 2.0.0: YOUR TRAIL (the history behind the window) ─────────────────────────────────────────────────────
 // Week = he stands on today's stone, under it the calendar; History = one stone for every workout, the newest on top, the trail
 // goes on for as long as you train; Level = the mountain, its top is the next ten levels, under it the totals and the charts.
@@ -7066,12 +7074,12 @@ function WayList({ history, night, open, onPick, onAdd, scroller }) {
     const side = g => (right ? { right: W - x + g * s, maxWidth: x - g * s - 12 } : { left: x + g * s, maxWidth: W - x - g * s - 12 });
     if (r.k === "gap") continue; // room for his head under the title
     if (r.k === "now") { out.push(stone("now"), <span key="now" data-way-now style={{ ...roomTag(), cursor: "default", display: "flex", alignItems: "center", minHeight: 34, top: y - 17, ...side(38), background: C.signal, color: C.signalInk, fontWeight: 700 }}>{T(doneToday ? "noteDone" : "homeToday")}</span>); if (can3()) out.push(<RoomFig key="man" k="trail" night={night} g={{ x: x - 2 * ppm, y: y - 2.3 * ppm, w: 4 * ppm, h: 2.8 * ppm, ox: 2 * ppm, oy: 2.3 * ppm, ppm }} />); continue; }
-    if (r.k === "month") { const d = parseKey(r.q + "-01"); out.push(<div key={r.q} data-way-month={r.q} style={{ position: "absolute", zIndex: 2, left: 0, right: 0, top: y - 26, display: "flex", justifyContent: "center", pointerEvents: "none" }}><div style={{ background: "#12251fe8", color: C.chalk, borderRadius: 14, padding: "9px 18px 10px", textAlign: "center" }}><div style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, lineHeight: 1.15 }}>{capFirst(fmtMonthYear(d))}</div><div style={{ fontSize: 13, fontWeight: 500, color: `${C.chalk}cc`, marginTop: 1 }}>{TP("workouts", r.n)}</div></div></div>); continue; }
+    if (r.k === "month") { const d = parseKey(r.q + "-01"); out.push(<div key={r.q} data-way-month={r.q} style={{ position: "absolute", zIndex: 2, left: 0, right: 0, top: y - 26, display: "flex", justifyContent: "center", pointerEvents: "none" }}><div style={{ background: `${C.ink}e8`, color: C.chalk, borderRadius: 14, padding: "9px 18px 10px", textAlign: "center" }}><div style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, lineHeight: 1.15 }}>{capFirst(fmtMonthYear(d))}</div><div style={{ fontSize: 13, fontWeight: 500, color: `${C.chalk}cc`, marginTop: 1 }}>{TP("workouts", r.n)}</div></div></div>); continue; }
     const e = history[r.i], mins = e.dur ? Math.max(1, Math.round(e.dur / 60)) : 0, pr = (e.prs && e.prs.length) || 0;
     if (night) out.push(<span key={"g" + n} aria-hidden="true" style={{ position: "absolute", left: x - 70 * s, top: y - 46 * s, width: 140 * s, height: 92 * s, background: "radial-gradient(closest-side, #ffd98a66, #ffd98a00)", pointerEvents: "none" }} />);
     out.push(stone("done"), <span key={"t" + n} aria-hidden="true" style={{ position: "absolute", left: x - 11 * s, top: y - 14 * s, color: "#1d3a30", pointerEvents: "none", transform: "scaleY(.8)", display: "flex" }}><Tick size={22 * s} /></span>,
       <button type="button" key={"b" + n} data-way-open={e.date} onClick={() => onPick(r.i)} style={{ ...btnBase, position: "absolute", zIndex: 2, top: y - 29, minHeight: 58, ...side(-28), background: "transparent", padding: 0, display: "flex", flexDirection: right ? "row" : "row-reverse", alignItems: "center", textAlign: "left" }}>
-        <span style={{ background: "#fbf3e2", color: "#12251f", borderRadius: 14, padding: "8px 14px 9px", minWidth: 0, boxShadow: "0 2px 0 #0f2a2433" }}>
+        <span style={{ background: "#fbf3e2", color: "#12251f", borderRadius: 14, padding: "8px 14px 9px", minWidth: 0, boxShadow: `0 2px 0 ${SHADE}33` }}>
           <span style={{ display: "block", fontSize: 16, fontWeight: 700, lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{capFirst(fmtWith(parseKey(e.date), { weekday: "long", day: "numeric", month: "numeric" }))}</span>
           <span data-hist-title style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 15, fontWeight: 500, lineHeight: 1.3, color: "#12251fd9" }}><span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{entryTitle(e)}{mins ? `, ${fmtHM(mins)}` : ""}</span>{pr > 0 && <span aria-label={`${T("tilePRs")}: ${pr}`} style={{ display: "inline-flex", alignItems: "center", gap: 2, color: "#8a5a00", fontWeight: 700, flexShrink: 0 }}><Ico n="trophy" size={14} sw={2.5} />{pr}</span>}</span>
         </span>
@@ -7081,7 +7089,7 @@ function WayList({ history, night, open, onPick, onAdd, scroller }) {
   return (
     <div data-way={rows.length} data-way-night={night ? 1 : 0} style={{ position: "relative", background: `url(room/way_${night ? "n" : "d"}.webp) 50% ${pad}px / ${780 * s}px ${WAY_H * s}px repeat ${night ? "#2c5a48" : "#7cc267"}`, paddingTop: pad }}>
       <div ref={box} style={{ position: "relative", height: Math.max(rows.length * rowH + 40, scroller ? 0 : window.innerHeight - 240) }}>{out}</div>
-      <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 150, background: `linear-gradient(#12251f00, ${C.ink})`, pointerEvents: "none" }} />
+      <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 150, background: `linear-gradient(${C.ink}00, ${C.ink})`, pointerEvents: "none" }} />
     </div>
   );
 }
@@ -7128,14 +7136,14 @@ function TrailTab({ history, profile = {}, onDelete, onSaveEntry, editDate, onEd
       </RoomStage>}
       {page === 1 && (split
         ? <div data-room="way" data-room-split style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", alignItems: "start", position: "relative" }}>
-            <div aria-hidden="true" style={{ position: "fixed", top: 0, left: "var(--side, 0px)", width: "calc((100vw - var(--side, 0px)) / 2)", height: 120, background: "linear-gradient(#0f2a24f2, #0f2a24b8 45%, #0f2a2400)", zIndex: 1, pointerEvents: "none" }} />
+            <div aria-hidden="true" style={{ position: "fixed", top: 0, left: "var(--side, 0px)", width: "calc((100vw - var(--side, 0px)) / 2)", height: 120, background: `linear-gradient(${SHADE}f2, ${SHADE}b8 45%, ${SHADE}00)`, zIndex: 1, pointerEvents: "none" }} />
             <section ref={roll} style={{ position: "sticky", top: 0, height: "100dvh", overflowY: "auto", scrollbarWidth: "none", background: "#17332c" }}><WayList history={history} night={night} onPick={i => { sfxTap(); setShow(i); }} scroller={roll} /></section>
             <div style={{ boxSizing: "border-box", padding: "calc(78px + var(--sat)) 28px 40px", maxWidth: 640, width: "100%", margin: "0 auto" }}>{tabs}<div data-trail-title style={{ ...title, marginTop: 18 }}>{TP("workouts", all.n)}</div><div style={{ margin: "14px 0" }}>{addBtn}</div>{cal}</div>
           </div>
         : <div data-room="way">
             <div style={{ position: "sticky", zIndex: 6, top: "calc(78px + var(--sat))", height: 0 }}><div style={{ padding: "0 20px", maxWidth: 600, margin: "0 auto" }}>{tabs}</div></div>
-            <div style={{ background: `linear-gradient(#0f2a24f5, #0f2a24d9 60%, #0f2a2400), url(room/way_${night ? "n" : "d"}.webp) 50% 100% / ${780 * Math.min(1.25, window.innerWidth / 390)}px auto ${night ? "#2c5a48" : "#7cc267"}`, height: "calc(var(--sat) + 206px)", display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "0 20px 8px", maxWidth: 600, width: "100%", boxSizing: "border-box", margin: "0 auto" }}><div data-trail-title style={{ ...title, fontSize: 28, flex: 1, minWidth: 0 }}>{TP("workouts", all.n)}</div><button type="button" data-add-workout aria-label={T("addWorkout")} title={T("addWorkout")} onClick={() => add()} style={{ ...btnBase, width: 52, height: 52, borderRadius: 18, background: "#12251fe8", color: C.chalk, display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}><Ico n="plus" size={22} sw={2.6} /></button></div>
+            <div style={{ background: `linear-gradient(${SHADE}f5, ${SHADE}d9 60%, ${SHADE}00), url(room/way_${night ? "n" : "d"}.webp) 50% 100% / ${780 * Math.min(1.25, window.innerWidth / 390)}px auto ${night ? "#2c5a48" : "#7cc267"}`, height: "calc(var(--sat) + 206px)", display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "0 20px 8px", maxWidth: 600, width: "100%", boxSizing: "border-box", margin: "0 auto" }}><div data-trail-title style={{ ...title, fontSize: 28, flex: 1, minWidth: 0 }}>{TP("workouts", all.n)}</div><button type="button" data-add-workout aria-label={T("addWorkout")} title={T("addWorkout")} onClick={() => add()} style={{ ...btnBase, width: 52, height: 52, borderRadius: 18, background: `${C.ink}e8`, color: C.chalk, display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}><Ico n="plus" size={22} sw={2.6} /></button></div>
             </div>
             <WayList history={history} night={night} onPick={i => { sfxTap(); setShow(i); }} />
           </div>)}
@@ -7453,8 +7461,8 @@ function BadgesList({ m, focus, claim }) {
 // that goes on for as long as the list is; a badge not earned yet = a wooden coin, its place is waiting.
 const badgeRank = a => (a.step ? a.tier - 1 : -1);
 // the wall over a shelf (`room/shelf3`) that starts under the top bar and the tabs
-const SHELF_TOP = ["#56856c", "#2f4749"];
-const shelfTop = (night, wide, h) => ({ position: "relative", height: wide ? h : `calc(${h + ROOM_PAD - 40}px + var(--sat))`, background: `${wide ? "" : "linear-gradient(#0f2a24f5, #0f2a24e0 60px, #0f2a2400 calc(190px + var(--sat))), "}url(room/shelf3_${night ? "n" : "d"}.webp) 50% 100% / auto 330px repeat-x ${SHELF_TOP[night ? 1 : 0]}`, overflow: "hidden" });
+const shelfBg = () => (WALL ? ["#80393c", "#401b2a"] : ["#56856c", "#2f4749"]);
+const shelfTop = (night, wide, h) => ({ position: "relative", height: wide ? h : `calc(${h + ROOM_PAD - 40}px + var(--sat))`, background: `${wide ? "" : `linear-gradient(${SHADE}f5, ${SHADE}e0 60px, ${SHADE}00 calc(190px + var(--sat))), `}url(${roomPic("shelf3", night)}) 50% 100% / auto 330px repeat-x ${shelfBg()[night ? 1 : 0]}`, overflow: "hidden" });
 // 2.0.0: Ranks = kettlebells in the colours of the ranks: the best three on the top shelf, the others on shelves under it, three on each
 function RankRack({ m, ids, hid, claim, focus, setOpen, lv, left }) {
   const wide = useWide(), night = useNight(), vis = ids.filter(id => !hid(id)), W = "33.333%", rows = []; for (let i = 0; i < vis.length; i += 3) rows.push(vis.slice(i, i + 3)); if (rows[0] && rows[0].length > 1) rows[0] = [rows[0][1], rows[0][0], rows[0][2]].filter(Boolean);
@@ -7465,7 +7473,7 @@ function RankRack({ m, ids, hid, claim, focus, setOpen, lv, left }) {
       <img src={`room/kb_${ri}.webp`} alt="" loading="lazy" draggable={false} style={{ position: "absolute", left: "50%", bottom: big ? 12 : 18, width: 170 * z, height: 190 * z, marginLeft: -75 * z, pointerEvents: "none" }} />
       <span aria-hidden="true" style={{ position: "absolute", left: "50%", bottom: (big ? 12 : 18) + 61 * z, transform: "translate(-50%, 50%)", display: "flex" }}>{mark(id, big ? 26 : 20)}</span>
     </button>); };
-  const board = (row, k) => <div key={"b" + k} style={{ display: "flex", justifyContent: "center", position: "relative", zIndex: 1, marginTop: -32, padding: "10px 4px 14px", background: night ? "#1a2b26" : "#24463c", boxShadow: "0 6px 0 #00000038" }}>{row.map(id => { const { b, ri, next, p, near } = info(id); return (
+  const board = (row, k) => <div key={"b" + k} style={{ display: "flex", justifyContent: "center", position: "relative", zIndex: 1, marginTop: -32, padding: "10px 4px 14px", background: shelfBoard()[night ? 1 : 0], boxShadow: "0 6px 0 #00000038" }}>{row.map(id => { const { b, ri, next, p, near } = info(id); return (
     <div key={id} data-rank-name={id} style={{ width: W, padding: "0 5px", boxSizing: "border-box", textAlign: "center", color: C.chalk }}>
       <div style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.18, overflowWrap: "break-word", hyphens: "auto" }}>{EX[id].name}</div>
       <div style={{ fontSize: 13, fontWeight: 600, marginTop: 3 }}>{RANKS[ri].name}</div>
@@ -7473,15 +7481,15 @@ function RankRack({ m, ids, hid, claim, focus, setOpen, lv, left }) {
       {next !== null && <span aria-hidden="true" style={{ display: "block", height: 5, width: 68, maxWidth: "80%", margin: "5px auto 0", borderRadius: 3, background: "#00000059", overflow: "hidden" }}><span style={{ display: "block", height: 5, borderRadius: 3, background: near ? C.signal : C.chalk, transformOrigin: "0 0", transform: `scaleX(${p})` }} /></span>}
     </div>); })}</div>;
   return (
-    <div data-pf-ranks data-rank-rack={vis.length} data-night={night ? 1 : 0} style={{ background: SHELF_TOP[night ? 1 : 0], minHeight: wide ? undefined : "100dvh", boxSizing: "border-box", paddingBottom: wide ? 0 : 124, ...(wide ? { borderRadius: 20, overflow: "hidden" } : {}) }}>
+    <div data-pf-ranks data-rank-rack={vis.length} data-night={night ? 1 : 0} style={{ background: shelfBg()[night ? 1 : 0], minHeight: wide ? undefined : "100dvh", boxSizing: "border-box", paddingBottom: wide ? 0 : 124, ...(wide ? { borderRadius: 20, overflow: "hidden" } : {}) }}>
       <div style={shelfTop(night, wide, rows.length ? 330 : 150)}>
         <div style={{ position: "absolute", left: 20, right: 20, top: wide ? 18 : `calc(${ROOM_PAD + 6}px + var(--sat))`, textAlign: "center", textShadow: "0 1px 2px #0009" }}><div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 800, lineHeight: 1.1, color: C.chalk }}>{T("ranksTitle")}</div><div style={{ fontSize: 15, fontWeight: 500, color: C.chalk, marginTop: 2 }}>{T("achTiers", { n: lv, max: RANKED_IDS.filter(id => rankAt(id)).length * RANKS.length })}</div></div>
         {rows[0] && <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, display: "flex", justifyContent: "center" }}>{rows[0].map(id => bell(id, true))}</div>}
       </div>
       {rows[0] && board(rows[0], 0)}
       {ids.some(hid) && <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "18px 18px 6px", position: "relative" }}>{ids.filter(hid).map(id => <ClaimRow key={id} it={claim.items.get("rank:" + id)} onOpen={claim.open} />)}</div>}
-      {rows.slice(1).map((row, k) => <div key={k} style={{ display: "contents" }}><div style={{ height: 186, display: "flex", justifyContent: row.length < 3 ? "flex-start" : "center", alignItems: "flex-end", background: `url(room/shelf3_${night ? "n" : "d"}.webp) 50% 100% / auto 330px repeat-x` }}>{row.map(id => bell(id))}</div>{(() => { const b = board(row, k + 1); return row.length < 3 ? { ...b, props: { ...b.props, style: { ...b.props.style, justifyContent: "flex-start" } } } : b; })()}</div>)}
-      {m.own && left > 0 && <div data-ranks-left={left} style={{ display: "flex", alignItems: "center", gap: 10, margin: "24px 18px 18px", padding: "12px 14px", borderRadius: 14, background: "#12251fb3", color: C.chalk, fontSize: 15, lineHeight: 1.4 }}><Ico n="help" size={22} /><span>{TP("ranksLeft", left)}</span></div>}
+      {rows.slice(1).map((row, k) => <div key={k} style={{ display: "contents" }}><div style={{ height: 186, display: "flex", justifyContent: row.length < 3 ? "flex-start" : "center", alignItems: "flex-end", background: `url(${roomPic("shelf3", night)}) 50% 100% / auto 330px repeat-x` }}>{row.map(id => bell(id))}</div>{(() => { const b = board(row, k + 1); return row.length < 3 ? { ...b, props: { ...b.props, style: { ...b.props.style, justifyContent: "flex-start" } } } : b; })()}</div>)}
+      {m.own && left > 0 && <div data-ranks-left={left} style={{ display: "flex", alignItems: "center", gap: 10, margin: "24px 18px 18px", padding: "12px 14px", borderRadius: 14, background: `${C.ink}b3`, color: C.chalk, fontSize: 15, lineHeight: 1.4 }}><Ico n="help" size={22} /><span>{TP("ranksLeft", left)}</span></div>}
       {!ids.length && !m.own && <div style={{ fontSize: 15, color: C.chalk, padding: "0 20px" }}>{T("pfNoResult")}</div>}
     </div>
   );
@@ -7505,7 +7513,7 @@ function BadgeTable({ m, focus, claim, list, hid, inTier, val, secretLeft, setOp
       </div>
       <div style={{ position: "relative", padding: "0 14px" }}>
         {/* the front of the shelf holds the names, then the table begins */}
-        {cups.length > 0 && <div data-cup-names style={{ display: "flex", justifyContent: "center", position: "relative", margin: "-32px -14px 0", padding: "10px 6px 12px", background: night ? "#1a2b26" : "#24463c", boxShadow: "0 6px 0 #00000038" }}>{cups.map(a => <div key={a.k} style={{ width: W, padding: "0 4px", boxSizing: "border-box", textAlign: "center" }}><div style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.2, color: C.chalk, overflowWrap: "break-word", hyphens: "auto" }}>{a.name}</div><div style={{ fontSize: 13, fontWeight: 600, color: C.chalk, marginTop: 2 }}>{a.single ? rarityName(a) : RANKS[a.tier - 1].name}</div></div>)}</div>}
+        {cups.length > 0 && <div data-cup-names style={{ display: "flex", justifyContent: "center", position: "relative", margin: "-32px -14px 0", padding: "10px 6px 12px", background: shelfBoard()[night ? 1 : 0], boxShadow: "0 6px 0 #00000038" }}>{cups.map(a => <div key={a.k} style={{ width: W, padding: "0 4px", boxSizing: "border-box", textAlign: "center" }}><div style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.2, color: C.chalk, overflowWrap: "break-word", hyphens: "auto" }}>{a.name}</div><div style={{ fontSize: 13, fontWeight: 600, color: C.chalk, marginTop: 2 }}>{a.single ? rarityName(a) : RANKS[a.tier - 1].name}</div></div>)}</div>}
         {rest.some(hid) && <div style={{ display: "flex", flexDirection: "column", gap: 8, margin: "14px 4px 0" }}>{rest.filter(hid).map(a => <ClaimRow key={a.k} it={claim.items.get("ach:" + a.k)} onOpen={claim.open} />)}</div>}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(104px, 1fr))", gap: "18px 6px", marginTop: 18, alignItems: "start" }}>
           {rest.filter(a => !hid(a)).map(a => { const r = badgeRank(a), near = !a.single && a.next !== null && inTier(a) >= 0.8, p = a.single ? 0 : inTier(a); return (
@@ -7517,7 +7525,7 @@ function BadgeTable({ m, focus, claim, list, hid, inTier, val, secretLeft, setOp
               {m.own && CARD_HIDE.includes(a.k) && <span data-only-you style={{ display: "block", fontSize: 11, color: `${C.chalk}cc`, marginTop: 2 }}>{T("pfOnlyYou")}</span>}
             </button>); })}
         </div>
-        {secretLeft > 0 && <div data-secret-left={secretLeft} style={{ display: "flex", alignItems: "center", gap: 10, margin: "22px 6px 0", padding: "12px 14px", borderRadius: 14, background: "#12251fb3", color: C.chalk, fontSize: 15, lineHeight: 1.4 }}><Ico n="help" size={22} /><span>{TP("secretLeft", secretLeft)}</span></div>}
+        {secretLeft > 0 && <div data-secret-left={secretLeft} style={{ display: "flex", alignItems: "center", gap: 10, margin: "22px 6px 0", padding: "12px 14px", borderRadius: 14, background: `${C.ink}b3`, color: C.chalk, fontSize: 15, lineHeight: 1.4 }}><Ico n="help" size={22} /><span>{TP("secretLeft", secretLeft)}</span></div>}
       </div>
     </div>
   );
@@ -7945,7 +7953,7 @@ function HeroBadges({ list, onAll, still, own }) {
 function ProfileHero({ m, own, onPhoto, onEditProfile, onLooks, onStreak, extra, preview, badges, onAllBadges, ed }) {
   const lv = levelInfo(m.xp), lr = RANKS[lvRank(m.lvl)], lk = m.look || {};
   return (
-        <Sect {...(preview ? { "data-look-preview": true } : { "data-pf-hero": true })} style={{ marginTop: 0, padding: LOOK === "flat" ? 0 : `${lk.fx === "fx_lightning" ? 34 : 16}px 16px 14px`, position: "relative", overflow: "hidden", ...(ROOM && !preview ? { background: lk.bg ? C.panel : "#12251fd9", border: "none", boxShadow: "none", borderRadius: 22 } : {}) }}>
+        <Sect {...(preview ? { "data-look-preview": true } : { "data-pf-hero": true })} style={{ marginTop: 0, padding: LOOK === "flat" ? 0 : `${lk.fx === "fx_lightning" ? 34 : 16}px 16px 14px`, position: "relative", overflow: "hidden", ...(ROOM && !preview ? { background: lk.bg ? C.panel : `${C.ink}d9`, border: "none", boxShadow: "none", borderRadius: 22 } : {}) }}>
           <LookFx id={lk.fx} />
           {lk.bg ? <div data-pf-banner={lk.bg} aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 190, pointerEvents: "none", WebkitMaskImage: "linear-gradient(180deg, #000 45%, transparent 100%)", maskImage: "linear-gradient(180deg, #000 45%, transparent 100%)" }}><LookBanner id={lk.bg} />{LK_PIC.has(lk.bg) && <div data-pf-veil style={{ position: "absolute", inset: 0, background: `linear-gradient(90deg, ${C.panel}26 0%, ${C.panel}a6 32%, ${C.panel}94 62%, ${C.panel}1f 100%)` }} />}</div>
             : <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: `${ROOM ? "none" : `radial-gradient(80% 70% at 0% 0%, ${lr.color}26, transparent 60%)`}`, pointerEvents: "none" }} />}
@@ -9631,7 +9639,7 @@ function FriendsHill({ board, me, boxed, onPick }) {
         ? <span key={x.uid} data-hill-me={board.indexOf(x) + 1} style={{ ...roomTag(), pointerEvents: "none", display: "flex", alignItems: "center", minHeight: 32, fontWeight: 700, background: C.signal, color: C.signalInk, top: Y - 40 * geo.s, ...(l ? { right: geo.W - X + 26 * geo.s } : { left: X + 26 * geo.s }) }}>{T("trYou")}</span>
         : <button key={x.uid} type="button" data-hill={x.uid} onClick={() => onPick(x)} style={{ ...btnBase, position: "absolute", zIndex: 3, left: l ? undefined : X - z / 2, right: l ? geo.W - X - z / 2 : undefined, top: Y - z - 5, maxWidth: geo.W * 0.5, padding: 0, background: "transparent", color: C.chalk, display: "flex", flexDirection: l ? "row-reverse" : "row", alignItems: "center", gap: 6 }}>
             <span style={{ position: "relative", width: z, height: z, flexShrink: 0, borderRadius: 99, boxShadow: `0 0 0 3px ${C.chalk}, 0 5px 0 3px #1f150d38` }}><PersonAvatar p={x} size={z} /></span>
-            <span style={{ minWidth: 0, padding: "6px 10px", borderRadius: 10, background: "#12251fe8", fontSize: "calc(15px / var(--ts, 1))", fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{x.nick}</span></button>; })}
+            <span style={{ minWidth: 0, padding: "6px 10px", borderRadius: 10, background: `${C.ink}e8`, fontSize: "calc(15px / var(--ts, 1))", fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{x.nick}</span></button>; })}
       deck={<div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}><div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 800, color: C.chalk, lineHeight: 1.1, textShadow: "0 1px 3px #0009" }}>{T("frBoard")}</div>{n > 0 && <div data-hill-place style={{ fontSize: 18, fontWeight: 700, color: C.chalk, whiteSpace: "nowrap", textShadow: "0 1px 3px #0009" }}>{n}. / {board.length}</div>}</div>} /></div>
   );
 }
@@ -10188,7 +10196,7 @@ function MsgMenu({ at, m, mine, me, other, th, onClose, onReply, onCopy, onEdit,
     document.body
   );
 }
-function ChatWall({ children }) { const night = useNight(); return ROOM ? <div data-chat-wall={night ? 1 : 0} style={{ minHeight: "100dvh", background: `linear-gradient(#0f2a2499, #0f2a2499), url(room/surf_wall_${night ? "n" : "d"}.webp) 50% 0 / 780px 780px repeat ${SURF.wall[night ? 1 : 0]}` }}>{children}</div> : children; }
+function ChatWall({ children }) { const night = useNight(); return ROOM ? <div data-chat-wall={night ? 1 : 0} style={{ minHeight: "100dvh", background: `linear-gradient(${SHADE}99, ${SHADE}99), url(${roomPic("surf_wall", night)}) 50% 0 / 780px 780px repeat ${surfBg("wall")[night ? 1 : 0]}` }}>{children}</div> : children; }
 function ChatView({ me, other, canWrite, onBack, onOpen, onMenu, onReport, onBlock, sheet, th: thSaved, setTopHead, fs }) {
   const [msgs, setMsgs] = useState(null);
   const [repOffer, setRepOffer] = useState(false);
@@ -10334,7 +10342,7 @@ function ChatView({ me, other, canWrite, onBack, onOpen, onMenu, onReport, onBlo
       {err && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", marginTop: 8 }}>{err}</div>}
       {canWrite ? (
         // the input sits on a strip of the background, so messages scrolling under it never show around it
-        <div data-chat-dock style={{ position: "sticky", bottom: 0, marginTop: 4, marginLeft: -14, marginRight: -14, padding: "12px 14px calc(10px + var(--sab))", zIndex: 2, background: ROOM ? "linear-gradient(#0f2a2400, #0f2a24 14px)" : `linear-gradient(to bottom, ${C.ink}00, ${C.ink} 12px)` }}>
+        <div data-chat-dock style={{ position: "sticky", bottom: 0, marginTop: 4, marginLeft: -14, marginRight: -14, padding: "12px 14px calc(10px + var(--sab))", zIndex: 2, background: ROOM ? `linear-gradient(${SHADE}00, ${SHADE} 14px)` : `linear-gradient(to bottom, ${C.ink}00, ${C.ink} 12px)` }}>
           {unseen > 0 && (
             <button data-chat-new onClick={() => { sfxTap(); setUnseen(0); toBottom(true); }} style={{ ...btnBase, position: "absolute", bottom: "calc(100% + 2px)", left: "50%", transform: "translateX(-50%)", display: "flex", alignItems: "center", gap: 6, padding: "8px 14px", borderRadius: 99, background: C.chalk, color: C.ink, fontSize: 13, fontWeight: 800, boxShadow: "0 8px 22px rgba(0,0,0,.4)", whiteSpace: "nowrap" }}>
               ↓ {T("chNewMsgs")}
@@ -11053,6 +11061,8 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
       {ROOM ? <Sect title={T("appearance")} data-set-look flatTitle>
         <div style={{ fontSize: 13, color: C.chalk, fontWeight: 800, margin: "2px 0 8px" }}>{T("roomLightT")}</div>
         <div data-room-light><Seg label={T("roomLightT")} value={settings.roomLight || "auto"} items={[["auto", T("roomLightAuto"), { "data-light": "auto" }], ["day", T("roomLightDay"), { "data-light": "day" }], ["night", T("roomLightNight"), { "data-light": "night" }]]} onPick={v => { sfxTap(); set("roomLight", v); setLight && setLight(); }} /></div>
+        <div style={{ fontSize: 13, color: C.chalk, fontWeight: 800, margin: "16px 0 8px" }}>{T("wallT")}</div>
+        <div data-room-wall><Seg label={T("wallT")} value={wallOf(settings)} items={[["green", T("wallGreen"), { "data-wall": "green" }], ["wine", T("wallWine"), { "data-wall": "wine" }]]} onPick={v => { sfxTap(); set("wall", v); }} /></div>
         <div style={{ height: 14 }} />
         {accents}
         {textZoomSupported() && <div style={{ marginTop: 12, borderRadius: 14, background: SOFT(), overflow: "hidden" }}><TextSizeRow settings={settings} set={set} first /></div>}
@@ -12212,7 +12222,7 @@ function JokerRow({ g, w = 60, onTap, hit, hitTxt: ht, hitCol, hitK, sell, label
       </div>}
       <div data-gm-jokers style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 4, paddingTop: 2, scrollbarWidth: "none" }}>
         {g.jokers.map((j, k) => <span key={j.id + k} style={{ position: "relative", flexShrink: 0 }}><JokerCard id={j.id} w={w} glow={hit === j.id} sellP={sell ? Math.max(1, Math.floor(j.cost / 2)) : 0} onClick={() => { sfxTap(); onTap(k); }} />
-          {hit === j.id && ht && <span key={hitK} data-gm-float className="gmFloat" style={{ position: "absolute", left: "50%", top: "45%", pointerEvents: "none", fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, whiteSpace: "nowrap", color: hitCol || C.signal, textShadow: "0 2px 8px rgba(0,0,0,.7)", ...(ROOM ? { background: "#12251f", borderRadius: 8, padding: "2px 7px", fontSize: 18, textShadow: "none", zIndex: 2 } : {}) }}>{ht}</span>}</span>)}
+          {hit === j.id && ht && <span key={hitK} data-gm-float className="gmFloat" style={{ position: "absolute", left: "50%", top: "45%", pointerEvents: "none", fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, whiteSpace: "nowrap", color: hitCol || C.signal, textShadow: "0 2px 8px rgba(0,0,0,.7)", ...(ROOM ? { background: C.ink, borderRadius: 8, padding: "2px 7px", fontSize: 18, textShadow: "none", zIndex: 2 } : {}) }}>{ht}</span>}</span>)}
         {Array.from({ length: empty }, (_, k) => <span key={"e" + k} aria-hidden="true" data-gm-slot style={{ width: w, height: Math.round(w * 1.42), flexShrink: 0, borderRadius: Math.round(w * 0.16), border: ROOM ? `2px dashed ${C.chalk}45` : `1.5px dashed ${C.chalk}26`, background: `${C.chalk}05`, boxSizing: "border-box" }} />)}
       </div>
     </div>
@@ -12233,7 +12243,7 @@ function JokerInspect({ g, i, canSell, ask, onSell, onClose }) {
   const btn = { ...btnBase, flex: 1, minWidth: 0, padding: "12px 12px", borderRadius: 14, fontSize: 15, fontWeight: 800 };
   return createPortal(
     <div data-gm-inspect={j.id} data-state={step} onClick={e => { if (e.target === e.currentTarget) { sfxTap(); close(); } }}
-      style={{ position: "fixed", inset: 0, zIndex: 106, display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + var(--sat, 0px)) 16px calc(16px + var(--sab, 0px))", background: ROOM ? (on ? "#0d1c17e0" : "#0d1c1700") : on ? "rgba(3,6,14,.88)" : "rgba(3,6,14,0)", transition: `background ${MO.t2}`, fontFamily: BODY, color: C.chalk }}>
+      style={{ position: "fixed", inset: 0, zIndex: 106, display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + var(--sat, 0px)) 16px calc(16px + var(--sab, 0px))", background: ROOM ? (WALL ? (on ? "#1a070ce0" : "#1a070c00") : on ? "#0d1c17e0" : "#0d1c1700") : on ? "rgba(3,6,14,.88)" : "rgba(3,6,14,0)", transition: `background ${MO.t2}`, fontFamily: BODY, color: C.chalk }}>
       <div style={{ width: "min(100%, 340px)", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", opacity: on ? 1 : 0, transform: on ? "none" : "translateY(18px) scale(.94)", transition: `opacity ${MO.t1}, transform ${MO.t3} ${MO.pop}` }}>
         <div style={{ position: "relative", zIndex: 1 }}>
           {!ROOM && <span aria-hidden="true" style={{ position: "absolute", inset: -40, background: `radial-gradient(closest-side, ${col}55, transparent)`, pointerEvents: "none" }} />}
@@ -13497,13 +13507,13 @@ function CodeSheet({ profile, onDone, onClose }) {
 }
 // 2.0.0: the Shop is a rack on the wall. A shelf = its picture, the board in front of it with names and prices, and the
 // goods: every ShelfCol is one thing from its picture down to its price, so a tap (and the guide) takes all of it.
-const SHELF_BOARD = ["#24463c", "#1a2b26"];
+const shelfBoard = () => (WALL ? ["#4a1c2a", "#2a161c"] : ["#24463c", "#1a2b26"]);
 function ShelfRow({ h, first, wide, night, left, children, ...rest }) {
-  const st = first ? shelfTop(night, wide, h) : { position: "relative", height: h, background: `url(room/shelf3_${night ? "n" : "d"}.webp) 50% 100% / auto 330px repeat-x ${SHELF_TOP[night ? 1 : 0]}` }, H = typeof st.height === "number" ? st.height + "px" : st.height;
+  const st = first ? shelfTop(night, wide, h) : { position: "relative", height: h, background: `url(${roomPic("shelf3", night)}) 50% 100% / auto 330px repeat-x ${shelfBg()[night ? 1 : 0]}` }, H = typeof st.height === "number" ? st.height + "px" : st.height;
   return (
     <div {...rest} style={{ position: "relative", "--rk": `calc(${H} - 32px)` }}>
       <div aria-hidden="true" style={{ ...st, position: "absolute", left: 0, right: 0, top: 0 }} />
-      <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: "var(--rk)", bottom: 0, background: SHELF_BOARD[night ? 1 : 0], boxShadow: "0 6px 0 #00000038" }} />
+      <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: "var(--rk)", bottom: 0, background: shelfBoard()[night ? 1 : 0], boxShadow: "0 6px 0 #00000038" }} />
       <div style={{ position: "relative", display: "flex", justifyContent: left ? "flex-start" : "center" }}>{children}</div>
     </div>
   );
@@ -13558,7 +13568,7 @@ function LookRack({ title, meta, ids, wide, night, render, empty, ...rest }) {
   const box = useRef(null), W = useWidth(box) || 390, per = W >= 680 ? 4 : W >= 500 ? 3 : 2, rows = [];
   const [top, ...rest2] = ids; for (let i = 0; i < rest2.length; i += per) rows.push(rest2.slice(i, i + per));
   return (
-    <div ref={box} {...rest} data-look-rack={ids.length} data-night={night ? 1 : 0} style={{ background: SHELF_TOP[night ? 1 : 0], minHeight: wide ? undefined : "100dvh", boxSizing: "border-box", paddingBottom: wide ? 0 : 124, ...(wide ? { borderRadius: 20, overflow: "hidden" } : {}) }}>
+    <div ref={box} {...rest} data-look-rack={ids.length} data-night={night ? 1 : 0} style={{ background: shelfBg()[night ? 1 : 0], minHeight: wide ? undefined : "100dvh", boxSizing: "border-box", paddingBottom: wide ? 0 : 124, ...(wide ? { borderRadius: 20, overflow: "hidden" } : {}) }}>
       <div style={{ position: "relative" }}>
         <div data-rack-head style={{ position: "absolute", zIndex: 1, left: 20, right: 20, top: wide ? 18 : `calc(${ROOM_PAD + 6}px + var(--sat))`, textAlign: "center", textShadow: "0 1px 2px #0009" }}><div style={{ fontFamily: DISPLAY, fontSize: Math.max(18, Math.min(28, (W - 32) / (title.length * 0.57))), fontWeight: 800, lineHeight: 1.1, color: C.chalk }}>{title}</div><div style={{ fontSize: 15, fontWeight: 500, color: C.chalk, marginTop: 2 }}>{meta}</div></div>
         <ShelfRow first h={top ? (wide ? 278 : 300) : 150} wide={wide} night={night}>{top && render(top, "min(100%, 340px)", Math.min(340, W), true)}</ShelfRow>
@@ -13629,8 +13639,8 @@ function ShopTab({ history, profile, setProfile, onGo }) {
         <span data-soon style={{ marginTop: "auto", display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", fontSize: 13, color: `${C.chalk}e0` }}><span style={{ display: "inline-flex", alignItems: "center", gap: 4, whiteSpace: "nowrap" }}><Ico n="lock" size={13} sw={2.4} />{soon}</span>{info && <InfoQ title={title} text={info} />}</span>
       </ShelfCol>);
     const shopPage = (
-      <div ref={boxRef} data-shop-rack data-night={night ? 1 : 0} style={{ background: SHELF_TOP[night ? 1 : 0], minHeight: wide ? undefined : "100dvh", boxSizing: "border-box", paddingBottom: wide ? (two ? 0 : 18) : 124, ...(wide ? { borderRadius: 20, overflow: "hidden" } : {}), ...(two ? { display: "grid", gridTemplateColumns: "1fr 1fr" } : {}) }}>
-        <div style={{ position: "relative", ...(two ? { display: "flex", flexDirection: "column", background: SHELF_BOARD[night ? 1 : 0] } : {}) }}>
+      <div ref={boxRef} data-shop-rack data-night={night ? 1 : 0} style={{ background: shelfBg()[night ? 1 : 0], minHeight: wide ? undefined : "100dvh", boxSizing: "border-box", paddingBottom: wide ? (two ? 0 : 18) : 124, ...(wide ? { borderRadius: 20, overflow: "hidden" } : {}), ...(two ? { display: "grid", gridTemplateColumns: "1fr 1fr" } : {}) }}>
+        <div style={{ position: "relative", ...(two ? { display: "flex", flexDirection: "column", background: shelfBoard()[night ? 1 : 0] } : {}) }}>
           <div data-shop-bal={bal} style={{ position: "absolute", zIndex: 1, left: "50%", transform: "translateX(-50%)", top: wide ? 14 : `calc(${ROOM_PAD + 2}px + var(--sat))`, display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", textShadow: "0 1px 2px #0009", color: C.chalk }}>
             <img src="room/sh_gem.webp" alt="" aria-hidden="true" draggable={false} style={{ width: 84, height: 80, flexShrink: 0 }} />
             <span><span data-shop-num style={{ fontFamily: DISPLAY, fontSize: roomNum(44), fontWeight: 800, display: "block", lineHeight: 1 }}><RollNum n={bal} /></span><span style={{ display: "block", fontSize: 15, fontWeight: 600 }}>{T("shDia")}</span></span>
@@ -13665,7 +13675,7 @@ function ShopTab({ history, profile, setProfile, onGo }) {
           <Paper as="button" type="button" pin={1} data-shop-code onClick={() => { sfxTap(); setCodeOpen(true); }} style={{ display: "flex", alignItems: "center", gap: 12, padding: "18px 16px 16px" }}>
             <Ico n="gift" size={24} color={INKP} /><span style={{ flex: 1, minWidth: 0, fontSize: 18, fontWeight: 700 }}>{T("codeTitle")}</span><Arrow style={{ color: INKD }} />
           </Paper>
-          <div data-shop-soon="suggest" aria-disabled="true" style={{ display: "flex", alignItems: "center", gap: 12, padding: "13px 16px", borderRadius: 14, background: "#12251fb3", color: C.chalk, fontSize: 15 }}><Ico n="bulb" size={22} /><span style={{ flex: 1, minWidth: 0, fontWeight: 600 }}>{T("shSuggestT")}</span><span data-soon style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 13, whiteSpace: "nowrap" }}><Ico n="lock" size={13} sw={2.4} />{soon}</span></div>
+          <div data-shop-soon="suggest" aria-disabled="true" style={{ display: "flex", alignItems: "center", gap: 12, padding: "13px 16px", borderRadius: 14, background: `${C.ink}b3`, color: C.chalk, fontSize: 15 }}><Ico n="bulb" size={22} /><span style={{ flex: 1, minWidth: 0, fontWeight: 600 }}>{T("shSuggestT")}</span><span data-soon style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 13, whiteSpace: "nowrap" }}><Ico n="lock" size={13} sw={2.4} />{soon}</span></div>
         </div>
         </div>
       </div>);
@@ -13790,7 +13800,7 @@ function ShopTab({ history, profile, setProfile, onGo }) {
 // Lobby = the wooden table: your deck on a card player's mat, the perks as tokens, all jokers under it. The game = the same mat,
 // the blinds are weight plates. The game's shop = a shelf on the wall. A pack is opened on the table, the end = a cup.
 const GM_PAPER = () => ({ color: INKP, background: "linear-gradient(170deg, #fdf7ea, #f5ead2)", border: "none", borderRadius: 14, boxShadow: "3px 6px 0 #0000004d" });
-const PAPER_BTN = () => ({ background: "#12251f1f", border: "none", boxShadow: "none", color: INKP });
+const PAPER_BTN = () => ({ background: `${C.ink}1f`, border: "none", boxShadow: "none", color: INKP });
 const rarChip = (r, col) => (ROOM ? { color: INKP, background: RAR_ROOM[r], borderRadius: 6, padding: "2px 8px", textTransform: "none", letterSpacing: 0, fontWeight: 700, fontSize: 13 } : { color: col, border: `1px solid ${col}88`, borderRadius: 99, padding: "1px 8px" });
 // the mat: cloth of flat triangles with a sewn edge; it lies behind whatever stands on it
 function MatBox({ children, style, ...rest }) {
@@ -13923,7 +13933,7 @@ function GameTab({ history, profile, setProfile, acct, onPlay }) {
         {saved ? <button type="button" data-gm-continue onClick={() => { sfxTap(); onPlay(saved); }} className="b3d" style={{ ...roomMain(), marginTop: 14 }}>{T("gmContinue")}</button>
           : <button type="button" data-gm-mode="run" onClick={() => { sfxTap(); setPick("run"); }} className="b3d" style={{ ...roomMain(), marginTop: 14 }}><Ico n="cards" size={22} color={C.signalInk} sw={2.3} />{T("gmRun")}</button>}
         {modes.filter(m => m.id === "ranked").map(m => (
-          <button key={m.id} type="button" data-gm-mode={m.id} data-soon={m.soon ? 1 : undefined} disabled={m.off || !!saved} onClick={() => { sfxTap(); setPick(m.id); }} style={{ ...roomSoft(), background: "#12251fd9", width: "100%", minHeight: 60, marginTop: 14, padding: "10px 16px", gap: 12, textAlign: "left", justifyContent: "flex-start", borderRadius: 18 }}>
+          <button key={m.id} type="button" data-gm-mode={m.id} data-soon={m.soon ? 1 : undefined} disabled={m.off || !!saved} onClick={() => { sfxTap(); setPick(m.id); }} style={{ ...roomSoft(), background: `${C.ink}d9`, width: "100%", minHeight: 60, marginTop: 14, padding: "10px 16px", gap: 12, textAlign: "left", justifyContent: "flex-start", borderRadius: 18 }}>
             <Ico n={m.off ? "lock" : m.icon} size={24} color={m.off || saved ? `${C.chalk}b3` : C.signal} />
             <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, lineHeight: 1.15 }}>{m.name}</span>{m.desc && <span style={{ display: "block", fontSize: 13, fontWeight: 500, color: `${C.chalk}d9`, marginTop: 2, lineHeight: 1.35 }}>{m.desc}</span>}</span>
             {!m.off && !saved && <Arrow />}
@@ -13936,7 +13946,7 @@ function GameTab({ history, profile, setProfile, acct, onPlay }) {
           <div style={{ height: 10, borderRadius: 5, background: "#00000059", overflow: "hidden" }}><div style={{ width: `${Math.round((gl.into / gl.need) * 100)}%`, height: "100%", background: C.signal, borderRadius: 5 }} /></div>
           <div data-gm-xp-line style={{ fontSize: 13, color: C.dim, marginTop: 7, fontVariantNumeric: "tabular-nums" }}>{nf(gl.into)} / {nf(gl.need)} XP</div>
         </Sect>
-        <button type="button" data-gm-rules onClick={() => { sfxTap(); setRules(true); }} style={{ ...roomSoft(), background: "#12251fd9", width: "100%", minHeight: 50, marginTop: 14, padding: "10px 16px", gap: 9, fontSize: 15, fontWeight: 600, borderRadius: 16 }}><Ico n="cap" size={19} color={SYS.fg} />{T("gmRulesBtn")}</button>
+        <button type="button" data-gm-rules onClick={() => { sfxTap(); setRules(true); }} style={{ ...roomSoft(), background: `${C.ink}d9`, width: "100%", minHeight: 50, marginTop: 14, padding: "10px 16px", gap: 9, fontSize: 15, fontWeight: 600, borderRadius: 16 }}><Ico n="cap" size={19} color={SYS.fg} />{T("gmRulesBtn")}</button>
         {signed && RANKED_ON && <Sect data-gm-top title={T("gmTop")} style={{ marginTop: 16, padding: "16px 0 6px" }} titlePad="0 16px">{topRows}</Sect>}
       </>} />
       <JokerBook lvl={gl.lvl} />
@@ -14255,7 +14265,7 @@ function PackOpen({ g, onMove, onSell }) {
     <div data-gm-pack-open={pk.id} style={{ position: "fixed", inset: 0, zIndex: 92, background: ROOM ? tableBg(night) : "rgba(4,7,16,.96)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "safe center", overflowY: "auto", gap: 14, padding: "calc(var(--sat, 0px) + 20px) 16px calc(var(--sab, 0px) + 20px)", fontFamily: BODY, color: C.chalk }}>
       {ROOM ? <div className="gmPop" aria-hidden="true" style={{ position: "relative", width: 126, height: 152, margin: "0 0 -8px", flexShrink: 0 }}><PackPic id={pk.id} style={{ position: "absolute", left: -6, top: -4, width: 150, height: 190, transform: "scale(.88)", transformOrigin: "0 0" }} /></div> : <div className="gmPop" aria-hidden="true"><Ico n={PACK_ICON[pk.id]} size={52} color={jp ? "#b78cff" : C.signal} sw={1.8} /></div>}
       <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900 }}>{T("gmPackT")}</div>
-      {full && <div data-gm-pack-full style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700, color: "#ff8a80", textAlign: "center", maxWidth: 360, ...(ROOM ? { background: "#12251fe8", borderRadius: 10, padding: "6px 12px", fontSize: 15 } : {}) }}><Ico n="lock" size={15} color="#ff8a80" sw={2.4} />{T("gmPackFull2")}</div>}
+      {full && <div data-gm-pack-full style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700, color: "#ff8a80", textAlign: "center", maxWidth: 360, ...(ROOM ? { background: `${C.ink}e8`, borderRadius: 10, padding: "6px 12px", fontSize: 15 } : {}) }}><Ico n="lock" size={15} color="#ff8a80" sw={2.4} />{T("gmPackFull2")}</div>}
       {/* 1.9.0 (Michael, Nov 1: with full slots the paid pack was lost): your jokers right here, sell one to free a slot */}
       {full && onSell && <div data-gm-pack-own style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", width: "min(100%, 420px)" }}>
         {g.jokers.map((j, i) => <button key={j.id} type="button" data-gm-pack-sell={i} aria-label={`${jName(j.id)}: ${T("gmSell", { n: Math.max(1, Math.floor(j.cost / 2)) }).replace("$", COIN + " ")}`} onClick={() => { sfxTap(); onSell(i); }} style={{ ...btnBase, background: "transparent", padding: 0 }}><JokerCard id={j.id} w={56} still sellP={Math.max(1, Math.floor(j.cost / 2))} /></button>)}
@@ -14271,7 +14281,7 @@ function PackOpen({ g, onMove, onSell }) {
             </span>
           </button>); })}
       </div>
-      <button type="button" data-gm-pack-skip onClick={() => onMove({ t: "skip" })} style={ROOM ? { ...roomSoft(), background: "#12251fe0", minHeight: 48, padding: "10px 28px", fontSize: 16, fontWeight: 600 } : { ...ghostBtn, color: C.chalk, padding: "12px 26px", fontSize: 15 }}>{T("gmPackSkip")}</button>
+      <button type="button" data-gm-pack-skip onClick={() => onMove({ t: "skip" })} style={ROOM ? { ...roomSoft(), background: `${C.ink}e0`, minHeight: 48, padding: "10px 28px", fontSize: 16, fontWeight: 600 } : { ...ghostBtn, color: C.chalk, padding: "12px 26px", fontSize: 15 }}>{T("gmPackSkip")}</button>
     </div>,
     document.body
   );
@@ -14361,10 +14371,10 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
   // 1.10.0: in the shop of a Run or a Duel, leaving is the bar's "Save and quit" (no ✕ on top)
   const barQuit = g.phase === "shop" && !tut && (saved.mode === "run" || saved.mode === "duel");
   const bcol = [C.sky, C.signal, "#ff6b6b"][g.blind];
-  const night = useNight(), board = { background: "#12251fe8", border: "none", borderRadius: 14 }, onWall = g.phase === "shop" && !anim;
-  const gmPill = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5, padding: "4px 10px", borderRadius: 99, border: "1px solid", background: `${C.chalk}08`, fontFamily: DISPLAY, fontSize: 16, fontWeight: 900, lineHeight: 1.1, flexShrink: 0, ...(ROOM ? { background: "#12251fe8", border: "none", borderRadius: 10, padding: "6px 11px" } : {}) };
+  const night = useNight(), board = { background: `${C.ink}e8`, border: "none", borderRadius: 14 }, onWall = g.phase === "shop" && !anim;
+  const gmPill = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5, padding: "4px 10px", borderRadius: 99, border: "1px solid", background: `${C.chalk}08`, fontFamily: DISPLAY, fontSize: 16, fontWeight: 900, lineHeight: 1.1, flexShrink: 0, ...(ROOM ? { background: `${C.ink}e8`, border: "none", borderRadius: 10, padding: "6px 11px" } : {}) };
   return createPortal(
-    <div data-game={g.phase} data-gm-mode={saved.mode} className={"gmTable" + (fx ? " gmShake" : "")} style={{ position: "fixed", inset: 0, zIndex: 90, background: `radial-gradient(120% 60% at 50% 0%, ${hexMix(C.panelHi, C.signal, 0.06)}, transparent 70%), radial-gradient(90% 50% at 50% 100%, ${hexMix(C.panel, C.sky, 0.1)}, transparent 75%), repeating-linear-gradient(135deg, ${C.chalk}05 0 1px, transparent 1px 9px), ${C.ink}`, ...(ROOM ? { background: onWall ? `url(room/surf_wall_${night ? "n" : "d"}.webp) 50% 0 / 780px 780px repeat ${SURF.wall[night ? 1 : 0]}` : tableBg(night) } : {}), color: C.chalk, fontFamily: BODY, display: "flex", flexDirection: "column", padding: "calc(var(--sat, 0px) + 10px) 14px calc(var(--sab, 0px) + 12px)", boxSizing: "border-box", overflowY: "auto", overscrollBehavior: "contain", ...(big ? { display: "grid", gridTemplateColumns: `${SIDE_W}px minmax(0, 1fr)`, columnGap: low ? 16 : 28, alignItems: "stretch" } : {}) }} data-gm-wide={big ? 1 : 0}>
+    <div data-game={g.phase} data-gm-mode={saved.mode} className={"gmTable" + (fx ? " gmShake" : "")} style={{ position: "fixed", inset: 0, zIndex: 90, background: `radial-gradient(120% 60% at 50% 0%, ${hexMix(C.panelHi, C.signal, 0.06)}, transparent 70%), radial-gradient(90% 50% at 50% 100%, ${hexMix(C.panel, C.sky, 0.1)}, transparent 75%), repeating-linear-gradient(135deg, ${C.chalk}05 0 1px, transparent 1px 9px), ${C.ink}`, ...(ROOM ? { background: onWall ? `url(${roomPic("surf_wall", night)}) 50% 0 / 780px 780px repeat ${surfBg("wall")[night ? 1 : 0]}` : tableBg(night) } : {}), color: C.chalk, fontFamily: BODY, display: "flex", flexDirection: "column", padding: "calc(var(--sat, 0px) + 10px) 14px calc(var(--sab, 0px) + 12px)", boxSizing: "border-box", overflowY: "auto", overscrollBehavior: "contain", ...(big ? { display: "grid", gridTemplateColumns: `${SIDE_W}px minmax(0, 1fr)`, columnGap: low ? 16 : 28, alignItems: "stretch" } : {}) }} data-gm-wide={big ? 1 : 0}>
       {/* a slow glow drifting over the table (Michael: "more dynamic"); behind everything, no taps */}
       {!ROOM && <div aria-hidden="true" className="gmAmb" style={{ position: "fixed", inset: 0, zIndex: -1, pointerEvents: "none", background: `radial-gradient(30% 22% at 30% 35%, ${C.signal}14, transparent 70%), radial-gradient(28% 20% at 72% 62%, ${C.sky}16, transparent 70%)` }} />}
       <div data-gm-side style={big ? { display: "flex", flexDirection: "column", minWidth: 0, minHeight: 0, ...(low ? { position: "sticky", top: 0, alignSelf: "start", maxHeight: "calc(100dvh - 22px)", overflowY: "auto", scrollbarWidth: "none" } : {}) } : { display: "contents" }}>
@@ -14381,7 +14391,7 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
         </div>
         <div data-gm-money className={moneyT !== g.money ? "gmMoneyUp" : undefined} style={{ display: "flex", alignItems: "center", padding: "0 12px", borderRadius: 16, background: `${C.signal}14`, border: `1px solid ${C.signal}55`, fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.signal, flexShrink: 0, ...(ROOM ? { background: "#f5ead2", border: "none", color: INKP, borderRadius: 14 } : {}) }}><KSign />{moneyT}</div>
       </div>
-      <div style={{ height: ROOM ? 10 : 6, borderRadius: ROOM ? 5 : 99, background: ROOM ? "#12251fd9" : `${C.chalk}12`, marginTop: 8, overflow: "hidden", flexShrink: 0 }}><div data-gm-bar style={{ width: `${pct}%`, height: "100%", background: pct >= 100 ? C.mint : ROOM ? C.signal : `linear-gradient(90deg, ${hexMix(C.signal, C.ink, 0.25)}, ${C.signal})`, borderRadius: ROOM ? 5 : 99, boxShadow: ROOM ? "none" : `0 0 10px ${pct >= 100 ? C.mint : C.signal}88`, transition: `width ${MO.t3} ${MO.ease}` }} /></div>
+      <div style={{ height: ROOM ? 10 : 6, borderRadius: ROOM ? 5 : 99, background: ROOM ? `${C.ink}d9` : `${C.chalk}12`, marginTop: 8, overflow: "hidden", flexShrink: 0 }}><div data-gm-bar style={{ width: `${pct}%`, height: "100%", background: pct >= 100 ? C.mint : ROOM ? C.signal : `linear-gradient(90deg, ${hexMix(C.signal, C.ink, 0.25)}, ${C.signal})`, borderRadius: ROOM ? 5 : 99, boxShadow: ROOM ? "none" : `0 0 10px ${pct >= 100 ? C.mint : C.signal}88`, transition: `width ${MO.t3} ${MO.ease}` }} /></div>
       <div data-gm-stats style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8 }}>
         <span data-gm-hands={g.handsLeft} title={T("gmPlay")} style={{ ...gmPill, color: C.sky, borderColor: `${C.sky}55` }}><Ico n="hand" size={15} color={C.sky} />{g.handsLeft}</span>
         <span data-gm-discards={g.discardsLeft} title={T("gmDiscard")} style={{ ...gmPill, color: "#ff8a65", borderColor: "#ff8a6555" }}><Ico n="eraser" size={15} color="#ff8a65" />{g.discardsLeft}</span>
@@ -14422,7 +14432,7 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
               <>
                 <div key={"h" + preview.hand} data-gm-hand-name className="gmPop" style={{ fontFamily: DISPLAY, fontSize: snug ? 24 : 32, fontWeight: 900, lineHeight: 1.05, textAlign: "center" }}>{handName(preview.hand)}{(g.levels || {})[preview.hand] ? <span style={{ fontSize: 15, color: C.dim }}> · {T("gmLv", { n: (g.levels[preview.hand] || 0) + 1 })}</span> : null}</div>
                 <ScoreMeter snug={snug} chips={preview.chips} mult={preview.mult} />
-                <button type="button" data-gm-why onClick={() => { sfxTap(); setWhy(true); }} style={{ ...btnBase, background: ROOM ? "#12251f80" : "transparent", borderRadius: 10, minHeight: snug ? 32 : ROOM ? 38 : undefined, color: ROOM ? C.chalk : C.signal, fontSize: 15, padding: "4px 10px", display: "flex", alignItems: "center", gap: 4 }}>
+                <button type="button" data-gm-why onClick={() => { sfxTap(); setWhy(true); }} style={{ ...btnBase, background: ROOM ? `${C.ink}80` : "transparent", borderRadius: 10, minHeight: snug ? 32 : ROOM ? 38 : undefined, color: ROOM ? C.chalk : C.signal, fontSize: 15, padding: "4px 10px", display: "flex", alignItems: "center", gap: 4 }}>
                   {preview.scored.length < sel.length ? T("gmCounts", { n: preview.scored.length, m: sel.length }) + " · " : ""}{T("gmWhy")}<Arrow />
                 </button>
               </>
@@ -14456,7 +14466,7 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
       {fx === "win" && <Confetti count={45} />}
       {why && sel.length > 0 && <ScoreWhy g={g} cards={sel.map(i => g.hand[i])} bests={bests} onClose={() => setWhy(false)} />}
       {hands && <HandsSheet g={g} onClose={() => setHands(false)} />}
-      {lvPop && createPortal(<div key={lvPop.k} data-gm-lvup={lvPop.h} aria-live="polite" className="gmLvUp" style={{ position: "fixed", left: "50%", top: "38%", zIndex: 104, pointerEvents: "none", display: "flex", alignItems: "center", gap: 10, padding: "12px 18px", borderRadius: 18, background: C.panel, border: `1.5px solid ${C.signal}`, boxShadow: `0 16px 40px rgba(0,0,0,.5), 0 0 24px ${C.signal}55`, color: C.chalk, fontFamily: BODY, whiteSpace: "nowrap", ...(ROOM ? { ...board, background: "#12251f", boxShadow: "4px 6px 0 #0000004d" } : {}) }}>
+      {lvPop && createPortal(<div key={lvPop.k} data-gm-lvup={lvPop.h} aria-live="polite" className="gmLvUp" style={{ position: "fixed", left: "50%", top: "38%", zIndex: 104, pointerEvents: "none", display: "flex", alignItems: "center", gap: 10, padding: "12px 18px", borderRadius: 18, background: C.panel, border: `1.5px solid ${C.signal}`, boxShadow: `0 16px 40px rgba(0,0,0,.5), 0 0 24px ${C.signal}55`, color: C.chalk, fontFamily: BODY, whiteSpace: "nowrap", ...(ROOM ? { ...board, background: C.ink, boxShadow: "4px 6px 0 #0000004d" } : {}) }}>
         <Ico n="dumbbell" size={22} color={C.signal} /><span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900 }}>{handName(lvPop.h)}</span><Arrow style={{ color: C.dim }} /><span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.signal }}>{T("gmLv", { n: lvPop.lv })}</span>
       </div>, document.body)}
       {insp && g.jokers[insp.i] && <JokerInspect key={insp.i + (insp.ask ? "a" : "v")} g={g} i={insp.i} ask={!!insp.ask} canSell={canSell} onSell={sellNow} onClose={() => setInsp(null)} />}
@@ -14578,7 +14588,7 @@ function ShopArt({ it, w, g }) {
     </span>
   );
 }
-const GmBoard = ({ children }) => (ROOM ? <div style={{ background: "#12251fe8", borderRadius: 14, padding: "9px 10px 10px" }}>{children}</div> : <>{children}</>);
+const GmBoard = ({ children }) => (ROOM ? <div style={{ background: `${C.ink}e8`, borderRadius: 14, padding: "9px 10px 10px" }}>{children}</div> : <>{children}</>);
 function GameShop({ g, tut, W = 412, onMove, onMoves, onTap, onSell, onHands, onQuit }) {
   const sh = g.shop, pay = sh.pay ?? ((g.last && g.last.pay) || 0);
   // 1.8.0 (Michael, Oct 25: "let me swap them if I like another one more"): with all joker slots taken, Buy becomes
@@ -14586,7 +14596,7 @@ function GameShop({ g, tut, W = 412, onMove, onMoves, onTap, onSell, onHands, on
   const full = g.jokers.length >= GM.jokerSlots(g), sellOf = j => Math.max(1, Math.floor(j.cost / 2));
   const [swap, setSwap] = useState(null); // index of the shop item being swapped in
   const [open, setOpen] = useState(null); // the item whose full text is open
-  const cw = Math.min(84, Math.floor((W - 28 - 10) / 2 * 0.5)), night = useNight(), board = { background: "#12251fe8", border: "none", borderRadius: 14 };
+  const cw = Math.min(84, Math.floor((W - 28 - 10) / 2 * 0.5)), night = useNight(), board = { background: `${C.ink}e8`, border: "none", borderRadius: 14 };
   const goods = sh.items.filter(it => it.k !== "voucher"), per = W >= 620 ? Math.min(4, goods.length) : 2, shelves = []; for (let i = 0; i < goods.length; i += per) shelves.push(goods.slice(i, i + per));
   return (
     <div data-gm-shop style={{ flex: 1, display: "flex", flexDirection: "column", gap: 12, marginTop: 10 }}>
@@ -14701,8 +14711,8 @@ function GameShop({ g, tut, W = 412, onMove, onMoves, onTap, onSell, onHands, on
       {!tut && (
         <div data-gm-shopbar style={{ position: "sticky", bottom: "calc(var(--sab, 0px) + 12px)", marginTop: "auto", zIndex: 5, paddingTop: 18 }}>
           {!(ROOM && W >= 620) && <div aria-hidden="true" style={{ position: "absolute", left: -14, right: -14, top: 0, bottom: `calc(-1 * (var(--sab, 0px) + ${ROOM ? 24 : 12}px))`, background: `linear-gradient(180deg, ${C.ink}00, ${C.ink}e6 38%, ${C.ink})`, pointerEvents: "none" }} />}
-          <div style={{ position: "relative", display: "flex", gap: 6, padding: 6, borderRadius: 24, background: `${C.ink}f5`, border: `1px solid ${C.line}`, boxShadow: "0 12px 34px rgba(0,0,0,.5)", ...(ROOM ? { background: "transparent", border: "none", boxShadow: "none", padding: 0, gap: 10, ...(W >= 620 ? { ...board, background: "#12251f", borderRadius: 24, padding: 8, boxShadow: "4px 6px 0 #0000004d" } : {}) } : {}), ...(LOOK === "liquid" ? { ...LIQUID_FLOAT(), borderRadius: 24 } : LOOK === "glass" ? { ...GLASS(), borderRadius: 24 } : {}) }}>
-            {onQuit && <button type="button" data-gm-save-quit onClick={() => { sfxTap(); onQuit(); }} style={{ ...btnBase, flex: 1, minWidth: 0, padding: "12px 10px", borderRadius: 18, ...(ROOM ? { background: "#35524a" } : SUNK()), color: C.chalk, fontSize: 15, lineHeight: 1.2, display: "flex", alignItems: "center", justifyContent: "center", gap: 7 }}><Ico n="logout" size={17} color={C.dim} /><span style={{ minWidth: 0 }}>{T("gmSaveQuit")}</span></button>}
+          <div style={{ position: "relative", display: "flex", gap: 6, padding: 6, borderRadius: 24, background: `${C.ink}f5`, border: `1px solid ${C.line}`, boxShadow: "0 12px 34px rgba(0,0,0,.5)", ...(ROOM ? { background: "transparent", border: "none", boxShadow: "none", padding: 0, gap: 10, ...(W >= 620 ? { ...board, background: C.ink, borderRadius: 24, padding: 8, boxShadow: "4px 6px 0 #0000004d" } : {}) } : {}), ...(LOOK === "liquid" ? { ...LIQUID_FLOAT(), borderRadius: 24 } : LOOK === "glass" ? { ...GLASS(), borderRadius: 24 } : {}) }}>
+            {onQuit && <button type="button" data-gm-save-quit onClick={() => { sfxTap(); onQuit(); }} style={{ ...btnBase, flex: 1, minWidth: 0, padding: "12px 10px", borderRadius: 18, ...(ROOM ? { background: WALL ? "#5a2c3a" : "#35524a" } : SUNK()), color: C.chalk, fontSize: 15, lineHeight: 1.2, display: "flex", alignItems: "center", justifyContent: "center", gap: 7 }}><Ico n="logout" size={17} color={C.dim} /><span style={{ minWidth: 0 }}>{T("gmSaveQuit")}</span></button>}
             <button type="button" data-gm-next onClick={() => onMove({ t: "next" })} className="b3d" style={{ ...(ROOM ? roomMain() : bigBtn(C.signal, C.signalInk)), width: "auto", flex: 1.5, minWidth: 0, padding: "16px 12px", borderRadius: 18, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>{T("gmNext")}<Arrow style={{ color: C.signalInk }} /></button>
           </div>
         </div>
@@ -14735,7 +14745,7 @@ function GameEnd({ res, onClose, onAgain }) {
         {lvlUp && <div data-gm-levelup className="gmPop" style={{ fontSize: 16, fontWeight: 700 }}>{T("gmLevelUp", { n: lvlUp })}</div>}
       </Paper>
       <div style={{ display: "flex", gap: 10, width: "100%", maxWidth: 380, marginTop: 20, flexShrink: 0 }}>
-        <button type="button" data-gm-close onClick={() => { sfxTap(); onClose(); }} style={{ ...roomSoft(), background: "#12251fe0", flex: 1, padding: 12, fontSize: 16, fontWeight: 600, borderRadius: 18 }}>{T("gmBack")}</button>
+        <button type="button" data-gm-close onClick={() => { sfxTap(); onClose(); }} style={{ ...roomSoft(), background: `${C.ink}e0`, flex: 1, padding: 12, fontSize: 16, fontWeight: 600, borderRadius: 18 }}>{T("gmBack")}</button>
         {won !== null && <button type="button" data-gm-again onClick={() => { sfxTap(); onAgain(); }} className="b3d" style={{ ...roomMain(), flex: 1.3, width: "auto" }}>{T("gmAgain")}</button>}
       </div>
     </div>,
@@ -15405,7 +15415,7 @@ function RewardReveal({ items, onDone }) {
   const kindLabel = it.unlock ? T("revUnlock") : T({ pr: "revRecord", ach: "revBadge", rank: "revRank", lvl: "revLevel" }[it.kind]);
   return createPortal(
     <div data-reveal={items.length} className={open && r >= 5 ? "revShake" : undefined} onClick={flip}
-      style={{ position: "fixed", inset: 0, zIndex: 95, background: `radial-gradient(70% 50% at 50% 45%, ${col}${open ? "40" : "22"}, transparent 70%), ${ROOM ? "#0f2019fa" : "rgba(4,7,16,.97)"}`, transition: `background ${MO.t3}`, display: "flex", flexDirection: low ? "row" : "column", alignItems: "center", justifyContent: "center", padding: "calc(var(--sat, 0px) + 18px) 20px calc(var(--sab, 0px) + 26px)", boxSizing: "border-box", fontFamily: BODY, color: C.chalk, cursor: open ? "default" : "pointer", userSelect: "none", overflow: "hidden" }}>
+      style={{ position: "fixed", inset: 0, zIndex: 95, background: `radial-gradient(70% 50% at 50% 45%, ${col}${open ? "40" : "22"}, transparent 70%), ${ROOM ? (WALL ? "#1c080dfa" : "#0f2019fa") : "rgba(4,7,16,.97)"}`, transition: `background ${MO.t3}`, display: "flex", flexDirection: low ? "row" : "column", alignItems: "center", justifyContent: "center", padding: "calc(var(--sat, 0px) + 18px) 20px calc(var(--sab, 0px) + 26px)", boxSizing: "border-box", fontFamily: BODY, color: C.chalk, cursor: open ? "default" : "pointer", userSelect: "none", overflow: "hidden" }}>
       <div style={{ position: "absolute", top: "calc(var(--sat, 0px) + 16px)", left: 18, right: 18, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <span data-reveal-count style={{ fontSize: 13, fontWeight: 800, color: C.dim, letterSpacing: 0.5 }}>{items.length > 1 ? T("revOf", { n: i + 1, max: items.length }) : ""}</span>
         {!last && <button type="button" data-reveal-skip onClick={e => { e.stopPropagation(); sfxTap(); onDone(); }} style={{ ...btnBase, background: "transparent", color: C.dim, fontSize: 13, fontWeight: 700, padding: "8px 4px" }}>{T("revSkip")}</button>}
@@ -15467,7 +15477,7 @@ function StreakCelebration({ n, history, entry, onDone }) {
   const [line] = useState(() => pick(L.celebLines));
   const names = weekdaysShort(), low = ROOM && window.innerHeight < 480 && window.innerWidth > 600; // a phone on its side: the fire on the left, the rest on the right
   return createPortal(
-    <div data-celeb={n} onClick={() => step >= 2 && onDone()} style={{ position: "fixed", inset: 0, zIndex: 96, overflow: "hidden", background: ROOM ? `linear-gradient(#1a2747, #12251f 62%)` : `radial-gradient(80% 55% at 50% 32%, #ff8a1a2e, transparent 70%), ${C.ink}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6, padding: "calc(var(--sat, 0px) + 20px) 22px calc(var(--sab, 0px) + 26px)", fontFamily: BODY, color: C.chalk, textAlign: "center", ...(low ? { display: "grid", gridTemplateColumns: "auto minmax(0, 340px)", justifyContent: "center", alignContent: "center", justifyItems: "center", columnGap: 44, rowGap: 0, padding: "10px 22px" } : {}) }}>
+    <div data-celeb={n} onClick={() => step >= 2 && onDone()} style={{ position: "fixed", inset: 0, zIndex: 96, overflow: "hidden", background: ROOM ? `linear-gradient(#1a2747, ${C.ink} 62%)` : `radial-gradient(80% 55% at 50% 32%, #ff8a1a2e, transparent 70%), ${C.ink}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6, padding: "calc(var(--sat, 0px) + 20px) 22px calc(var(--sab, 0px) + 26px)", fontFamily: BODY, color: C.chalk, textAlign: "center", ...(low ? { display: "grid", gridTemplateColumns: "auto minmax(0, 340px)", justifyContent: "center", alignContent: "center", justifyItems: "center", columnGap: 44, rowGap: 0, padding: "10px 22px" } : {}) }}>
       {ROOM ? <FireCamp style={low ? { gridRow: "1 / span 4", gridColumn: 1 } : undefined} w={low ? 300 : Math.min(390, window.innerWidth - 24, Math.max(200, window.innerHeight * (window.innerHeight < 700 ? 0.37 : 0.46)))} /> : <div className="celFlame" aria-hidden="true" style={{ position: "relative", width: 132, height: 150 }}>
         <svg viewBox="0 0 120 140" width="132" height="150" style={{ overflow: "visible", filter: "drop-shadow(0 0 22px #ff9a1f99)" }}>
           <ellipse cx="60" cy="128" rx="34" ry="8" fill="#000" opacity=".25" />
@@ -15879,7 +15889,7 @@ function Stones({ p, geo, night, history, today, next, onPick, open }) {
     if (e && i > 0) out.push(<span key={"t" + i} aria-hidden="true" style={{ position: "absolute", left: x - 11 * geo.s, top: y - 14 * geo.s, color: "#1d3a30", pointerEvents: "none", transform: "scaleY(.8)", display: "flex" }}><Tick size={22 * geo.s} /></span>);
     if (onPick && e && y < geo.b) out.push(<button type="button" key={"b" + i} data-stone-open={d} tabIndex={-1} aria-hidden="true" onClick={() => onPick(ix[d])} style={{ ...btnBase, position: "absolute", zIndex: 2, background: "transparent", left: x - 28, top: y - 26, width: 56, height: 52, borderRadius: 26 }} />);
     const Tag = onPick && e ? "button" : "span";
-    if (!hide && (i === 0 || e || goal)) out.push(<Tag key={"l" + i} {...(onPick && e ? { type: "button", onClick: () => onPick(ix[d]) } : {})} data-stone-tag={i === 0 ? "now" : goal ? "next" : "past"} className={i === 0 ? "stPop" : undefined} style={{ ...roomTag(), cursor: onPick && e ? "pointer" : "default", display: "flex", alignItems: "center", pointerEvents: onPick && e ? "auto" : "none", minHeight: 32, top: y - 17, ...(r ? { right: geo.W - x + 30 * geo.s } : { left: x + (i === 0 ? 38 : goal ? 56 : 30) * geo.s }), ...(i === 0 ? { background: C.signal, color: C.signalInk, fontWeight: 700 } : goal ? { background: "#12251f99" } : {}) }}>{i === 0 ? T(open ? "homeToday" : "noteDone") : goal ? `${wd}, ${next}` : e.day ? `${wd}, ${e.day}` : wd}</Tag>);
+    if (!hide && (i === 0 || e || goal)) out.push(<Tag key={"l" + i} {...(onPick && e ? { type: "button", onClick: () => onPick(ix[d]) } : {})} data-stone-tag={i === 0 ? "now" : goal ? "next" : "past"} className={i === 0 ? "stPop" : undefined} style={{ ...roomTag(), cursor: onPick && e ? "pointer" : "default", display: "flex", alignItems: "center", pointerEvents: onPick && e ? "auto" : "none", minHeight: 32, top: y - 17, ...(r ? { right: geo.W - x + 30 * geo.s } : { left: x + (i === 0 ? 38 : goal ? 56 : 30) * geo.s }), ...(i === 0 ? { background: C.signal, color: C.signalInk, fontWeight: 700 } : goal ? { background: `${C.ink}99` } : {}) }}>{i === 0 ? T(open ? "homeToday" : "noteDone") : goal ? `${wd}, ${next}` : e.day ? `${wd}, ${e.day}` : wd}</Tag>);
   }
   return out;
 }
@@ -16288,11 +16298,13 @@ function AppMain() {
   { const cs = profile.look && profile.look.card; CARD_SKIN = cs && EC.LOOKS[cs] && EC.LOOKS[cs].kind === "card" ? cs : null; } // 1.10.0 card style
   META = { kcal, skips: profile.skips || {}, freezeDays: profile.freezeDays || [], streakResetTs: profile.streakResetTs || 0, boosts: EC.shopOf(profile).boosts, bonusFreezes: (profile.bdayGifts || []).length + EC.shopOf(profile).fz, giftThisYear: (profile.bdayGifts || []).includes(parseKey(dateKey()).getFullYear()), birth: profile.birth || null };
   window._wset = settings;
-  applyDesign(settings.design !== "classic");
+  applyDesign(settings.design !== "classic"); setWall(ROOM ? wallOf(settings) : "green");
   const thNow = ROOM ? { id: "black", light: false } : themeNow(settings, themeHour);
   setLightMode(thNow.light);
   applyTheme(thNow.id, settings.accent);
   LOOK = ROOM ? "cards" : settings.look || "cards";
+  const wineWall = ROOM && !!WALL; // on the website the wine pictures are not among the files saved at the first visit: fetched once, so they are there offline too
+  useEffect(() => { if (!wineWall || isNative) return; const t = setTimeout(() => { for (const k of WALLED) for (const n of "dn") fetch(`room/${k}_${n}_w.webp`).catch(() => {}); }, 4000); return () => clearTimeout(t); }, [wineWall]);
   ROOM_LAMP = ui.roomLamp || null; ROOM_LIGHT = settings.roomLight || null;
   try { document.body.dataset.uiLook = LOOK; document.body.dataset.design = ROOM ? "room" : "classic"; } catch (_) {} // 1.11.0: CSS per look (Liquid: squircle corners)
   if (LOOK === "tiles") card = { background: C.panelHi, border: `1px solid ${C.panelHi}`, borderRadius: 16 };
@@ -17261,9 +17273,9 @@ function AppMain() {
         :root{--sat:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sab:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));--colMax:460px}
         @media (min-width: 760px){:root{--colMax:1180px}.sheetWrap{align-items:center!important}}
         .heroPop{animation:heroPop ${MO.t2} ${MO.pop} backwards}@keyframes heroPop{from{opacity:0;transform:translateY(6px) scale(.94)}}
-        [data-surf] :is([data-plan-back],[data-store-tiles-back]){background:#12251f!important;color:${C.chalk}!important}
+        [data-surf] :is([data-plan-back],[data-store-tiles-back]){background:${C.ink}!important;color:${C.chalk}!important}
         body[data-design="room"] [style*="uppercase"]:not([data-look-name]){text-transform:none!important;letter-spacing:0!important}
-        [data-surf] [data-sub-back]{background:#12251f!important;color:${C.chalk}!important;border-color:transparent!important}
+        [data-surf] [data-sub-back]{background:${C.ink}!important;color:${C.chalk}!important;border-color:transparent!important}
         .ibBox[data-ib-cork] [data-inbox]>*:not([data-inbox-soc]),.ibBox[data-ib-cork] [data-inbox-soc]>button{position:relative;background:${C.panel}!important;border-color:transparent!important;border-radius:10px!important;box-shadow:2px 5px 8px #1f150d59!important;margin-top:8px}
         .ibBox[data-ib-cork] [data-inbox]>*:not([data-inbox-soc]):not([data-inbox-none])::after,.ibBox[data-ib-cork] [data-inbox-soc]>button::after{content:"";position:absolute;left:50%;top:-20px;width:40px;height:40px;margin-left:-20px;background:url(room/pin_0.webp) 0 0/100% 100%;pointer-events:none}
         .ibBox[data-ib-cork] [data-inbox]>*:nth-child(2n)::after{background-image:url(room/pin_1.webp)!important}
