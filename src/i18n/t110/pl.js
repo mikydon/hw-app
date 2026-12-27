@@ -320,6 +320,7 @@ export default {
   ],
   news1_11_1: [
     "Przewodnik: po aktualizacji nie włącza się już na oknie Co nowego. Czeka, aż je zamkniesz, a gdy się skończy, nie pyta od razu, czy przejść go jeszcze raz.",
+    "Profil: odznaki, rangi i statystyki przewijają się płynniej. Po szybkim przewijaniu karty mogły zostać ucięte lub puste, aż do przewinięcia dalej i z powrotem.",
     "📱 Nowa ikona: czarny domek z hantlem na żółtym tle. Dostaniesz ją z wersją z Google Play albo z nowym APK, aktualizacja w samej aplikacji nie może zmienić ikony.",
   ],
   news1_11: [

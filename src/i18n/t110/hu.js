@@ -320,6 +320,7 @@ export default {
   ],
   news1_11_1: [
     "Útmutató: frissítés után már nem indul el az Újdonságok ablak fölött. Megvárja, amíg bezárod, és a végén nem kérdezi meg rögtön, hogy végigmennél-e rajta újra.",
+    "Profil: a jelvények, a rangok és a statisztikák simábban görgethetők. Gyors görgetés után a kártyák levágva vagy üresen maradhattak, amíg el nem görgettél és vissza.",
     "📱 Új ikon: fekete házikó súlyzóval, sárga alapon. A Google Play-es verzióval vagy új APK-val kapod meg, az alkalmazáson belüli frissítés nem tudja lecserélni az ikont.",
   ],
   news1_11: [

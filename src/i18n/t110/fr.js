@@ -320,6 +320,7 @@ export default {
   ],
   news1_11_1: [
     "Guide : après une mise à jour, il ne démarre plus par-dessus la fenêtre des nouveautés. Il attend que tu la fermes et, une fois fini, il ne propose pas aussitôt de recommencer.",
+    "Profil : les badges, les rangs et les statistiques défilent mieux. Après un défilement rapide, des cartes pouvaient rester coupées ou vides jusqu'à ce qu'on s'éloigne et revienne.",
     "📱 Nouvelle icône : la maison noire avec un haltère sur fond jaune. Elle arrive avec la version de Google Play ou un nouvel APK ; une mise à jour dans l'appli ne peut pas changer l'icône.",
   ],
   news1_11: [

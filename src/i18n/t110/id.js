@@ -320,6 +320,7 @@ export default {
   ],
   news1_11_1: [
     "Panduan: setelah pembaruan, panduan tidak lagi mulai di atas jendela Yang baru. Panduan menunggu sampai kamu menutupnya, dan setelah selesai tidak langsung bertanya apakah mau diulang.",
+    "Profil: lencana, peringkat, dan statistik bergulir lebih mulus. Setelah gulir cepat, kartu bisa tetap terpotong atau kosong sampai kamu menggulir pergi dan kembali.",
     "📱 Ikon baru: rumah hitam dengan dumbel di atas kuning. Kamu mendapatkannya lewat versi Google Play atau APK baru; pembaruan di dalam aplikasi tidak bisa mengubah ikon.",
   ],
   news1_11: [
