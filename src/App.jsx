@@ -1590,7 +1590,7 @@ function RoomStage({ k, id, at, sit, night, cheer, under, top, deck, tail = 56, 
       {geo && <RoomPic k={k} night={night} style={{ left: geo.ox, top: geo.y, width: PW * geo.s, height: PH * geo.s }} />}
       {geo && <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: geo.y + PH * geo.s - 1, bottom: 0, background: out ? "#173a2f" : "#2b1a0c" }} />}
       {geo && under && under((x, y) => [geo.ox + x * geo.s, geo.y + y * geo.s], geo)}
-      {geo && !(out && !top) && shade("top", split ? 120 : Math.max(130, geo.a + 46), split ? "linear-gradient(#0f2a24d9, #0f2a2400)" : `linear-gradient(#0f2a24f5, #0f2a24e0 ${Math.round(geo.a > 90 ? 100 * (geo.a - 24) / (geo.a + 46) : 45)}%, #0f2a2400)`)}
+      {geo && !(out && !top) && shade("top", split ? 120 : Math.max(130, geo.a + 46), split ? (out ? "linear-gradient(#0f2a24f2, #0f2a24b8 45%, #0f2a2400)" : "linear-gradient(#0f2a24d9, #0f2a2400)") : `linear-gradient(#0f2a24f5, #0f2a24e0 ${Math.round(geo.a > 90 ? 100 * (geo.a - 24) / (geo.a + 46) : 45)}%, #0f2a2400)`)}
       {geo && !split && shade("bottom", geo.H - geo.b + 70, `linear-gradient(${out ? "#0f2a2400, #12302ae6" : "#24140600, #211509e8"} ${Math.round(9000 / Math.max(1, geo.H - geo.b + 70))}%, ${out ? "#122b25f5" : "#1b1a10f5"} 82%, ${C.ink})`)}
       {geo && geo.g && mirror && <MirrorFig k={k} night={night} g={geo.g} st={st} mus={mirror.mus} />}
       {geo && geo.g && !mirror && <RoomFig k={k} id={id} sit={sit} night={night} g={geo.g} st={st} tempo={tempo} />}
@@ -2484,7 +2484,7 @@ function Sect({ title, meta, children, style, titlePad, accent, flatTitle, onHea
   // onHead (1.7.0): the title row is a button (e.g. Profile → Badges opens all badges with the progress), with a ›
   const head = st0 => {
     if (!title) return null;
-    const st = ROOM ? { ...st0, fontFamily: DISPLAY, fontSize: 18, fontWeight: 700, letterSpacing: 0, textTransform: "none", color: C.chalk, opacity: 1 } : st0; // no small capitals in the room
+    const st = ROOM ? { ...st0, fontFamily: DISPLAY, fontSize: 18, fontWeight: 700, letterSpacing: 0, textTransform: "none", color: C.chalk, opacity: 1, flexWrap: "wrap", rowGap: 4 } : st0; // no small capitals in the room; a long title sends its note to the next line
     if (!onHead) return <div style={{ ...st, ...SECT_HEAD }}><span style={{ display: "inline-flex", alignItems: "center", minWidth: 0, lineHeight: 1 }}>{title}</span>{sectMeta(meta)}</div>;
     return (
       <button type="button" onClick={() => { sfxTap(); onHead(); }} data-sect-open aria-haspopup="dialog" aria-label={headLabel}
@@ -7127,7 +7127,8 @@ function TrailTab({ history, profile = {}, onDelete, onSaveEntry, editDate, onEd
         <div style={{ paddingTop: 14 }}>{cal}</div>
       </RoomStage>}
       {page === 1 && (split
-        ? <div data-room="way" data-room-split style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", alignItems: "start" }}>
+        ? <div data-room="way" data-room-split style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", alignItems: "start", position: "relative" }}>
+            <div aria-hidden="true" style={{ position: "fixed", top: 0, left: "var(--side, 0px)", width: "calc((100vw - var(--side, 0px)) / 2)", height: 120, background: "linear-gradient(#0f2a24f2, #0f2a24b8 45%, #0f2a2400)", zIndex: 1, pointerEvents: "none" }} />
             <section ref={roll} style={{ position: "sticky", top: 0, height: "100dvh", overflowY: "auto", scrollbarWidth: "none", background: "#17332c" }}><WayList history={history} night={night} onPick={i => { sfxTap(); setShow(i); }} scroller={roll} /></section>
             <div style={{ boxSizing: "border-box", padding: "calc(78px + var(--sat)) 28px 40px", maxWidth: 640, width: "100%", margin: "0 auto" }}>{tabs}<div data-trail-title style={{ ...title, marginTop: 18 }}>{TP("workouts", all.n)}</div><div style={{ margin: "14px 0" }}>{addBtn}</div>{cal}</div>
           </div>
