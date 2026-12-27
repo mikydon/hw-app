@@ -321,6 +321,7 @@ export default {
   news1_11_1: [
     "Guia: depois de uma atualização, ele não começa mais por cima da janela de novidades. Espera você fechá-la e, quando termina, não pergunta logo se você quer repetir.",
     "Perfil: medalhas, ranks e estatísticas rolam com mais fluidez. Depois de rolar rápido, os cartões podiam ficar cortados ou vazios até você rolar para longe e voltar.",
+    "“O que você treina hoje?”: uma data longa não empurra mais a linha para fora da janela.",
     "📱 Novo ícone: a casa preta com um halter no fundo amarelo. Ele vem com a versão do Google Play ou com um novo APK; uma atualização dentro do app não consegue trocar o ícone.",
   ],
   news1_11: [

@@ -321,6 +321,7 @@ export default {
   news1_11_1: [
     "Guía: tras una actualización ya no empieza encima de la ventana de novedades. Espera a que la cierres y, al terminar, no pregunta enseguida si quieres repetirla.",
     "Perfil: las insignias, los rangos y las estadísticas se desplazan con más fluidez. Tras un desplazamiento rápido, las tarjetas podían quedar cortadas o vacías hasta alejarte y volver.",
+    "«¿Qué entrenas hoy?»: una fecha larga ya no saca la fila fuera de la ventana.",
     "📱 Icono nuevo: la casa negra con una mancuerna sobre amarillo. Llega con la versión de Google Play o con un APK nuevo; una actualización dentro de la app no puede cambiar el icono.",
   ],
   news1_11: [

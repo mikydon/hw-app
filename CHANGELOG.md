@@ -14,6 +14,7 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 
 - Guide after an update: it started on top of What's new, so two windows covered each other. Now it waits until What's new is closed, and once the changed chapter is over the app doesn't ask "Take the guide again?" right after it. The guide also waits for a plan opened from a link.
 - Profile (Badges, Ranks, Stats): after fast scrolling, cards could stay cut off or empty until you scrolled away and back. Finished animations and the light that goes over every card each kept a picture of their own in the phone's memory, over 200 at once; now it is about 15, and scrolling is smoother.
+- "What do you train today?": with a long date the row of the recommended plan ran over the edge of the window and its name broke in two; the date is now under the text.
 - New icon: the black house with a dumbbell on yellow, instead of yellow and white on black (launcher, launch screen, website, the logo in the app). *(Android app only: an update inside the app can't change the launcher icon; it comes with the version from Google Play or when you install this APK.)*
 
 ## 1.11.0 (2026-12-26)

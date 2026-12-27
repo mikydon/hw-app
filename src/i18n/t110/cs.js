@@ -321,6 +321,7 @@ export default {
   news1_11_1: [
     "Průvodce: po aktualizaci se už nespustí přes okno Co je nového. Počká, až ho zavřeš, a když skončí, neptá se hned, jestli ho chceš projít znovu.",
     "Profil: Odznaky, Ranky a Statistiky se posouvají plynuleji. Po rychlém posouvání mohly karty zůstat useknuté nebo prázdné, dokud jsi neposunul stránku pryč a zpátky.",
+    "„Co dnes cvičíš?“: dlouhé datum už nevytlačí řádek přes okraj okna.",
     "📱 Nová ikona: černý domek s činkou na žluté. Dostaneš ji s verzí z Google Play nebo s novým APK, aktualizace přímo v aplikaci ikonu změnit neumí.",
   ],
   news1_11: [
