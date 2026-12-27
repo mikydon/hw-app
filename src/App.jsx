@@ -2394,7 +2394,7 @@ function useInbox() {
 // 1.11.0 (Michael: "Profile lags"): decoration that loops forever (card shine and holo, foil, rank sweep, the "almost
 // there" pulse) runs only while it is on the screen; off the screen it gets data-off (an attribute React doesn't own,
 // so a re-render never drops it) and CSS pauses it. Browsers keep ticking such animations off the screen otherwise.
-const DECO = ".cdShine, .foil, .rkSweep, .nearPulse";
+const DECO = ".cdShine, .foil, .nearPulse";
 let decoOn = false;
 function startDecoWatch() {
   if (decoOn || typeof IntersectionObserver === "undefined" || typeof MutationObserver === "undefined") return;
@@ -6539,9 +6539,9 @@ function HistoryTab({ history, profile = {}, onDelete, onSaveEntry, editDate, on
   );
   return (
     <div className="scr" style={{ padding: "16px 0 124px", maxWidth: "var(--colMax)", margin: "0 auto" }}>
-      <style>{`.hsInR{animation:hsInR ${MO.t2} ${MO.ease} both}.hsInL{animation:hsInL ${MO.t2} ${MO.ease} both}@keyframes hsInR{from{opacity:0;transform:translateX(14px)}}@keyframes hsInL{from{opacity:0;transform:translateX(-14px)}}
-.hsRow{animation:hsRow ${MO.t2} ${MO.ease} both}@keyframes hsRow{from{opacity:0;transform:translateY(8px)}}
-.stDraw{stroke-dasharray:1;stroke-dashoffset:0;animation:stDraw .9s ${MO.ease} both}.stFade{animation:stFade .9s ease both}@keyframes stDraw{from{stroke-dashoffset:1}}@keyframes stFade{from{opacity:0}}
+      <style>{`.hsInR{animation:hsInR ${MO.t2} ${MO.ease} backwards}.hsInL{animation:hsInL ${MO.t2} ${MO.ease} backwards}@keyframes hsInR{from{opacity:0;transform:translateX(14px)}}@keyframes hsInL{from{opacity:0;transform:translateX(-14px)}}
+.hsRow{animation:hsRow ${MO.t2} ${MO.ease} backwards}@keyframes hsRow{from{opacity:0;transform:translateY(8px)}}
+.stDraw{stroke-dasharray:1;stroke-dashoffset:0;animation:stDraw .9s ${MO.ease} backwards}.stFade{animation:stFade .9s ease backwards}@keyframes stDraw{from{stroke-dashoffset:1}}@keyframes stFade{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.hsInR,.hsInL,.hsRow,.stDraw,.stFade{animation:none}}`}</style>
       {confirmDel !== null && <ConfirmBox icon="trash" danger title={T("cfDelWorkoutT")} text={T("cfDelWorkoutD")} yes={T("deleteWorkout")} yesData={{ "data-del-workout-yes": true }} onNo={() => setConfirmDel(null)} onYes={() => { const i = confirmDel; setConfirmDel(null); onDelete(i); }} />}
       {editing !== null && (
@@ -6752,8 +6752,42 @@ function rankRow(cur, next, p, k = 0, single = false) {
   const sweep = single ? (cur >= 0 ? `linear-gradient(105deg, transparent 32%, ${c}aa 50%, transparent 68%)` : null) : cur >= 1 ? `linear-gradient(105deg, transparent 32%, ${RANKS.slice(0, cur + 1).map((r, i) => `${r.color}${i === cur ? "aa" : "77"} ${Math.round(38 + (24 * i) / Math.max(1, cur))}%`).join(", ")}, transparent 68%)` : null;
   return {
     cls: "rkRow" + (k < 7 ? " rkFillIn" : "") + (sweep ? " rkSweep" : ""), // 1.11.0 (Michael: badges felt laggy): only the rows you see first fill in; the rest are drawn full at once
-    style: { ...card, ...tileR(), background: `${tint}, ${bg}`, border: `1.5px solid ${cur >= 0 ? c + (next === null ? "dd" : "99") : C.line}`, "--fill": `${Math.round(p * 100)}%`, ...(sweep ? { "--sweep": sweep, "--sd": `${(k % 10) * 0.12}s` } : {}), ...(next === null && cur >= 0 ? { boxShadow: `0 0 16px ${c}33` } : {}) },
+    style: { ...card, ...tileR(), background: `${tint}, ${bg}`, border: `1.5px solid ${cur >= 0 ? c + (next === null ? "dd" : "99") : C.line}`, "--fill": `${Math.round(p * 100)}%`, ...(sweep ? { "--sweep": sweep } : {}), ...(next === null && cur >= 0 ? { boxShadow: `0 0 16px ${c}33` } : {}) },
   };
+}
+// The light that goes over the rows (the rank colours, one row after the other). 1.11.1 (Michael, Nothing Phone 2a: cards of
+// Badges stayed cut off after fast scrolling): every row used to have its own endless animation, so the phone kept each row
+// as a picture of its own (over 200 with the finished ones) and ran out of room for them. Now the rows are one picture and the light is
+// a few boxes at the end of the list, over the rows on the screen, there only while it moves; it never starts while you scroll.
+function RowLight() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const box = ref.current, list = box && box.parentElement;
+    if (!list || !box.animate || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    let last = 0, dead = false;
+    const onScroll = () => { last = performance.now(); };
+    const wave = () => {
+      const page = list.closest(".swPage");
+      if (dead || document.hidden || box.firstChild || performance.now() - last < 700 || (page && page.getAttribute("aria-hidden") === "true") || [...document.querySelectorAll(".sheetWrap")].some(x => !x.contains(list))) return;
+      const o = list.getBoundingClientRect(), H = window.innerHeight;
+      if (!o.width) return;
+      const rows = [...list.querySelectorAll(".rkSweep")].map(el => [el, el.getBoundingClientRect()]).filter(([, q]) => q.bottom > 0 && q.top < H);
+      let left = rows.length;
+      rows.forEach(([el, q], k) => {
+        const d = document.createElement("div"), b = document.createElement("i"), cs = getComputedStyle(el);
+        d.className = "rkLight";
+        d.style.cssText = `left:${q.left - o.left}px;top:${q.top - o.top}px;width:${q.width}px;height:${q.height}px;border-radius:${cs.borderRadius}`;
+        b.style.background = el.style.getPropertyValue("--sweep");
+        d.appendChild(b); box.appendChild(d);
+        b.animate([{ transform: "translateX(-130%)" }, { transform: "translateX(130%)" }], { duration: 1960, delay: k * 120, easing: "ease-in-out", fill: "backwards" })
+          .finished.catch(() => {}).then(() => { if (--left === 0) box.replaceChildren(); });
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true, capture: true });
+    const t0 = setTimeout(wave, 1600), t = setInterval(wave, 7000);
+    return () => { dead = true; clearTimeout(t0); clearInterval(t); window.removeEventListener("scroll", onScroll, { capture: true }); box.replaceChildren(); };
+  }, []);
+  return <div ref={ref} aria-hidden="true" data-row-light style={{ position: "absolute", inset: 0, pointerEvents: "none" }} />;
 }
 // The levels of a badge or an exercise as one track (1.11.0; before: dots plus a painted card): a piece for every level in
 // its rank colour, the next one fills up as you get closer.
@@ -6793,7 +6827,7 @@ function BadgesList({ m, focus, claim }) {
     <div data-pf-badges>
       {openA && <BadgeSheet a={openA} share={!!m.own} onClose={() => setOpen(null)} />}
       <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.5, margin: "0 2px 10px" }}>{T("achCount", { n: won, max: all.length })} · {T("achTiers", { n: ach.reduce((x, a) => x + (hid(a) ? 0 : a.step), 0), max: all.reduce((x, a) => x + a.at.length, 0) })}</div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: 8 }}>
         {list.filter(a => !idle(a)).map((a, k) => {
           if (hid(a)) return <ClaimRow key={a.k} it={claim.items.get("ach:" + a.k)} onOpen={claim.open} />;
           const r = a.tier ? RANKS[a.tier - 1] : null, nr = a.next === null ? null : RANKS[a.nextRank];
@@ -6843,6 +6877,7 @@ function BadgesList({ m, focus, claim }) {
             <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45 }}>{TP("secretLeft", secretLeft)}</div>
           </div>
         )}
+        <RowLight />
       </div>
     </div>
   );
@@ -6963,7 +6998,7 @@ function RanksList({ m, onPick, focus, claim }) {
     <div data-pf-ranks>
       {open && <RankSheet id={open} best={m.rk[open]} onClose={() => setOpen(null)} onHowTo={onPick ? id => { setOpen(null); onPick(id); } : null} />}
       <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.5, margin: "0 2px 10px" }}>{T("achTiers", { n: lv, max: RANKED_IDS.filter(id => rankAt(id)).length * RANKS.length })}</div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: 8 }}>
         {ids.map((id, k) => {
           if (hid(id)) return <ClaimRow key={id} it={claim.items.get("rank:" + id)} onOpen={claim.open} />;
           const b = m.rk[id], ri = rankIdx(id, b), r = RANKS[ri], at = rankAt(id);
@@ -6997,6 +7032,7 @@ function RanksList({ m, onPick, focus, claim }) {
           </div>
         )}
         {!ids.length && !m.own && <div style={{ fontSize: 13, color: C.dim }}>{T("pfNoResult")}</div>}
+        <RowLight />
       </div>
     </div>
   );
@@ -7195,8 +7231,8 @@ function OwnStats({ history, onKcal }) {
   const today = dateKey(), days = useMemo(() => statDays(history), [history]);
   return (
     <div data-st-own>
-      <style>{`.stDraw{stroke-dasharray:1;stroke-dashoffset:0;animation:stDraw .9s ${MO.ease} both}.stFade{animation:stFade .9s ease both}.stGrow{transform-origin:bottom;animation:stGrow .55s ${MO.ease} both}.stRing{animation:stRing .9s ${MO.ease} both}
-.stPop{animation:stPop .45s ${MO.pop || MO.ease} both}@keyframes stPop{from{transform:scale(0)}}@keyframes stDraw{from{stroke-dashoffset:1}}@keyframes stFade{from{opacity:0}}@keyframes stGrow{from{transform:scaleY(0)}}@keyframes stRing{from{stroke-dasharray:0 999}}
+      <style>{`.stDraw{stroke-dasharray:1;stroke-dashoffset:0;animation:stDraw .9s ${MO.ease} backwards}.stFade{animation:stFade .9s ease backwards}.stGrow{transform-origin:bottom;animation:stGrow .55s ${MO.ease} backwards}.stRing{animation:stRing .9s ${MO.ease} backwards}
+.stPop{animation:stPop .45s ${MO.pop || MO.ease} backwards}@keyframes stPop{from{transform:scale(0)}}@keyframes stDraw{from{stroke-dashoffset:1}}@keyframes stFade{from{opacity:0}}@keyframes stGrow{from{transform:scaleY(0)}}@keyframes stRing{from{stroke-dasharray:0 999}}
 @media (prefers-reduced-motion: reduce){.stDraw,.stFade,.stGrow,.stRing,.stPop{animation:none}}`}</style>
       <StHeat days={days} today={today} />
       <StWeeks days={days} today={today} />
@@ -7447,9 +7483,9 @@ function BodyRanks({ m, onPick }) {
   return (
     <Sect data-body-ranks title={<>{T("bodyTitle")}<InfoQ title={T("bodyTitle")} text={T("bodyD")} /></>} meta={br.all >= 0 ? <RankTag r={br.all} size={15} /> : null} style={{ marginTop: 0, marginBottom: 14 }}>
       <style>{`[data-body-ranks] [data-fam]{transition:filter ${MO.t1};cursor:pointer} [data-body-ranks] [data-fam]:hover{filter:brightness(1.18)}
-.bdFig{animation:bdFig .6s ${MO.ease} both}@keyframes bdFig{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.bdFig{animation:bdFig .6s ${MO.ease} backwards}@keyframes bdFig{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 .bdP{animation:bdPlate .7s ${MO.ease} backwards}@keyframes bdPlate{from{opacity:0;filter:brightness(2.4)}60%{opacity:1}to{opacity:1;filter:none}}
-.bdTile{animation:bdTile .42s ${MO.ease} both}@keyframes bdTile{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+.bdTile{animation:bdTile .42s ${MO.ease} backwards}@keyframes bdTile{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.bdFig,.bdP,.bdTile{animation:none}}`}</style>
       {d3 ? <div data-body-figs data-body-3d={open || "both"} style={{ position: "relative", height: "clamp(230px, 62vw, 320px)", margin: "0 -6px" }}>
         <FlexStage fam={br.fam} part={open} onPart={k => { if (k === undefined) { sfxTap(); setMore(!more); } else setOpen(k); }} />
@@ -15902,7 +15938,8 @@ function AppMain() {
         @media (prefers-reduced-motion:reduce){.cdShine::before,.cdHolo::before{animation:none}}
         /* 1.11.0: decoration that loops forever stops on a swipe page that is not shown (it ran on the main thread there) */
         [data-off],[data-off]::before,[data-off]::after{animation-play-state:paused}
-        .swPage[aria-hidden="true"] .nearPulse,.swPage[aria-hidden="true"] .cdShine::before,.swPage[aria-hidden="true"] .foil::after,.swPage[aria-hidden="true"] .rkSweep::after{animation-play-state:paused}
+        /* 1.11.1: off, not only paused: a paused animation still keeps its own picture in the phone's memory */
+        .swPage[aria-hidden="true"] .nearPulse{animation:none}.swPage[aria-hidden="true"] .cdShine::before,.swPage[aria-hidden="true"] .foil::after{display:none}
         .gmFlipIn{animation:gmFlipIn .5s ${MO.spring} both}@keyframes gmFlipIn{from{transform:perspective(600px) rotateY(90deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
         .gmWobble{animation:gmWobble 2.4s ease-in-out infinite}@keyframes gmWobble{0%,80%,100%{transform:none}86%{transform:rotate(-8deg) scale(1.08)}92%{transform:rotate(7deg) scale(1.08)}}
         .gmGlowCard::after{content:"";position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 3px ${C.signal}, 0 0 22px ${C.signal}aa;opacity:.35;animation:gmGlowCard 1.1s ease-in-out infinite alternate}
@@ -15929,12 +15966,11 @@ function AppMain() {
         @keyframes revHue{to{filter:hue-rotate(360deg)}}
         @keyframes revShake{0%,100%{transform:translate(0,0)}15%{transform:translate(-7px,3px)}30%{transform:translate(6px,-4px)}45%{transform:translate(-5px,-2px)}60%{transform:translate(4px,3px)}80%{transform:translate(-2px,1px)}}
         @property --fill{syntax:"<percentage>";inherits:false;initial-value:0%}
-        .rkRow{position:relative;overflow:hidden} .rkFillIn{animation:rkFill .9s ${MO.ease} both}
+        .rkRow{position:relative;overflow:hidden} .rkFillIn{animation:rkFill .9s ${MO.ease} backwards}
         @keyframes rkFill{from{--fill:0%}}
-        .rkSeg{animation:rkSeg .5s ${MO.ease} both;transform-origin:0 50%}@keyframes rkSeg{from{transform:scaleX(0)}}
-        .rkSweep::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:var(--sweep);opacity:.55;transform:translateX(-130%);animation:rkSweep 7s ease-in-out infinite;animation-delay:var(--sd,0s)}
-        @keyframes rkSweep{0%,72%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
-        @media (prefers-reduced-motion: reduce){.rkSeg,.rkSweep::after{animation:none}}
+        .rkSeg{animation:rkSeg .5s ${MO.ease} backwards;transform-origin:0 50%}@keyframes rkSeg{from{transform:scaleX(0)}}
+        .rkLight{position:absolute;overflow:hidden;pointer-events:none;box-sizing:border-box}.rkLight>i{position:absolute;inset:0;opacity:.55;transform:translateX(-130%)}
+        @media (prefers-reduced-motion: reduce){.rkSeg{animation:none}}
         .foil{position:relative;overflow:hidden}.foil::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.16) 46%,rgba(255,255,255,.32) 50%,rgba(255,255,255,.16) 54%,transparent 62%);transform:translateX(-120%);animation:foil 3.4s ease-in-out infinite}
         @keyframes foil{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}.revFace.foil{position:absolute}
         .chShake{animation:chShake .75s cubic-bezier(.36,.07,.19,.97) both}@keyframes chShake{10%,90%{transform:translateX(-2px) rotate(-2deg)}20%,80%{transform:translateX(4px) rotate(3deg)}30%,50%,70%{transform:translateX(-7px) rotate(-5deg) scale(1.04)}40%,60%{transform:translateX(7px) rotate(5deg) scale(1.06)}}
@@ -15970,11 +16006,11 @@ function AppMain() {
         @keyframes lkFireT{from{background-position:0 0}to{background-position:0 100%}}
         .shRcpt{animation:shRcpt .5s ${MO.spring} both}@keyframes shRcpt{from{transform:scale(.4);opacity:0}}
         @media (prefers-reduced-motion: reduce){.lkWingL,.lkWingR,.lkTurn,.lkLit,.lkFlA,.lkFlB,.lkSweepFx,.lkPulse,.lkSpin,.lkSpinSlow,.lkNeb,.lkFlick,.lkTw,.lkAur,.lkTwk,.lkFlash,.lkBolt,.lkBurst,.lkRocket,.lkBob,.lkRoll,.lkAura,.lkFlickI{animation:none}}
-        .nearPulse{animation:nearPulse 3s ease-in-out infinite}
+        .nearPulse{animation:nearPulse 3s ease-in-out 2} /* 1.11.1: two blinks when you see it, then it rests (an endless one keeps its own picture in memory) */
         @keyframes nearPulse{0%,34%,100%{opacity:1}12%{opacity:.55}} /* 1.11.0 (Michael: badges felt laggy): one blink, then rest, so nothing is redrawn between blinks */
         .pop{animation:pop ${MO.t3} ${MO.spring} both}
-        @keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}} .cardIn{animation:cardIn ${MO.t3} ${MO.pop} both}
-        @keyframes barIn{from{transform:scaleX(0)}to{transform:none}} .pvBar{transform-origin:left;animation:barIn ${MO.fill} ${MO.ease} .15s both}
+        @keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}} .cardIn{animation:cardIn ${MO.t3} ${MO.pop} backwards}
+        @keyframes barIn{from{transform:scaleX(0)}to{transform:none}} .pvBar{transform-origin:left;animation:barIn ${MO.fill} ${MO.ease} .15s backwards}
         @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
         .pulse{animation:pulse .5s ease-in-out infinite}
         @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
@@ -15992,7 +16028,7 @@ function AppMain() {
         @keyframes halo{0%,100%{transform:translateY(0) rotate(0) scale(1)}50%{transform:translateY(-5px) rotate(12deg) scale(1.15)}}
         .haloBit{animation:halo 1.8s ease-in-out var(--d) infinite}
         @keyframes titleIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-        .titleIn{animation:titleIn ${MO.t2} ${MO.ease} both}
+        .titleIn{animation:titleIn ${MO.t2} ${MO.ease} backwards}
         .liveN{transform:translateY(calc(-100% - 20px - var(--sat)));opacity:0;transition:transform ${MO.out} ${MO.exit},opacity ${MO.out} ease}.liveN.on{transform:none;opacity:1;transition:transform ${MO.t3} ${MO.pop},opacity ${MO.t1} ease}
         .tbOut{position:sticky;top:0;z-index:20;display:flow-root;pointer-events:none;padding:calc(var(--sat) + 6px) 10px 2px}
         .tbOut::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--sat) + 22px);background:linear-gradient(180deg,var(--tbFade) var(--sat),transparent);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s}

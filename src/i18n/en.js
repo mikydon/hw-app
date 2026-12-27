@@ -2078,6 +2078,7 @@ const en = {
   ],
   news1_11_1: [
     "Guide: after an update it no longer starts on top of What's new. It waits until you close it, and it doesn't ask to be repeated right after it ends.",
+    "Profile: Badges, Ranks and Stats scroll more smoothly. After fast scrolling, cards could stay cut off or empty until you scrolled away and back.",
     "📱 New icon: the black house with a dumbbell on yellow. You get it with the version from Google Play or a new APK; an update inside the app can't change the icon.",
   ],
   news1_11: [

@@ -320,6 +320,7 @@ export default {
   ],
   news1_11_1: [
     "Anleitung: Nach einem Update startet sie nicht mehr über dem Fenster „Neu“. Sie wartet, bis du es schließt, und fragt danach nicht gleich, ob du sie wiederholen willst.",
+    "Profil: Abzeichen, Ränge und Statistik scrollen flüssiger. Nach schnellem Scrollen konnten Karten abgeschnitten oder leer bleiben, bis man weg und wieder zurück scrollte.",
     "📱 Neues Symbol: das schwarze Haus mit Hantel auf Gelb. Du bekommst es mit der Version aus Google Play oder einer neuen APK, ein Update in der App kann das Symbol nicht ändern.",
   ],
   news1_11: [

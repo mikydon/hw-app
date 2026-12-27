@@ -1,17 +1,18 @@
 <en-US>
 • New icon
 • Fixed: the guide no longer opens over What's new
+• Profile scrolls more smoothly
 • A 3D person shows all 140 exercises. Tap the picture to turn them around.
 • Your ranks on a 3D body in your Profile
 • Tablet and PC: a big figure with the numbers next to it
 • A bell on every screen for updates, chests, messages and friend requests
 • Calories: a weight chart and your usual food in one tap
 • 6 new exercises, among them crunch, Russian twist and burpee
-• 76 new looks in the Shop, gear for your cards in Muscle Deck
 </en-US>
 <sk>
 • Nová ikona
 • Opravené: návod sa už neotvorí cez Čo je nové
+• Profil sa posúva plynulejšie
 • 3D panáčik ukazuje všetkých 140 cvikov. Ťukni na obrázok a otočíš si ho.
 • Tvoje ranky na 3D tele v Profile
 • Tablet a PC: veľká postavička a čísla vedľa nej
@@ -23,6 +24,7 @@
 <cs-CZ>
 • Nová ikona
 • Opraveno: průvodce se už neotevře přes Co je nového
+• Profil se posouvá plynuleji
 • 3D panáček ukazuje všech 140 cviků. Ťukni na obrázek a otočíš si ho.
 • Tvoje ranky na 3D těle v Profilu
 • Tablet a PC: velká postavička a čísla vedle ní
@@ -34,17 +36,18 @@
 <pl-PL>
 • Nowa ikona
 • Poprawka: przewodnik nie otwiera się już na oknie nowości
+• Profil przewija się płynniej
 • Postać 3D pokazuje wszystkie 140 ćwiczeń. Dotknij obrazka, żeby ją obrócić.
 • Twoje rangi na ciele 3D w Profilu
 • Tablet i PC: duża postać, a liczby obok niej
 • Dzwonek na każdym ekranie: aktualizacje, skrzynie, wiadomości i zaproszenia
 • Kalorie: wykres wagi i typowe posiłki jednym dotknięciem
 • 6 nowych ćwiczeń, m.in. brzuszki, russian twist i burpee
-• 76 nowych rzeczy w Sklepie, wyposażenie kart w Muscle Deck
 </pl-PL>
 <hu-HU>
 • Új ikon
 • Javítva: az útmutató már nem nyílik meg az Újdonságok fölött
+• A profil simábban görgethető
 • Egy 3D-s figura mutatja mind a 140 gyakorlatot. Koppints a képre, és körbeforgathatod.
 • A rangjaid egy 3D-s testen a Profilban
 • Tablet és PC: nagy figura, mellette a számok
@@ -55,17 +58,18 @@
 <uk>
 • Нова іконка
 • Виправлено: посібник більше не відкривається поверх новин
+• Профіль гортається плавніше
 • 3D-фігурка показує всі 140 вправ. Торкнися малюнка, щоб її обертати.
 • Твої ранги на 3D-тілі в Профілі
 • Планшет і ПК: велика фігурка, а числа поруч
 • Дзвіночок на кожному екрані: оновлення, скрині, повідомлення й запити
 • Калорії: графік ваги та звична їжа одним дотиком
 • 6 нових вправ, зокрема скручування, російський твіст і берпі
-• 76 нових речей у Крамниці, спорядження для карт у Muscle Deck
 </uk>
 <de-DE>
 • Neues Symbol
 • Behoben: Die Anleitung öffnet sich nicht mehr über den Neuigkeiten
+• Das Profil scrollt flüssiger
 • Eine 3D-Figur zeigt alle 140 Übungen. Tippe auf das Bild, um sie zu drehen.
 • Deine Ränge auf einem 3D-Körper im Profil
 • Tablet und PC: große Figur, die Zahlen daneben
@@ -76,17 +80,18 @@
 <es-ES>
 • Icono nuevo
 • Corregido: la guía ya no se abre encima de las novedades
+• El perfil se desplaza con más fluidez
 • Una figura 3D muestra los 140 ejercicios. Toca la imagen para girarla.
 • Tus rangos en un cuerpo 3D en el Perfil
 • Tableta y PC: figura grande y los números al lado
 • Una campana en cada pantalla: novedades, cofres, mensajes y solicitudes
 • Calorías: gráfico de peso y tu comida habitual con un toque
 • 6 ejercicios nuevos, como crunch, giro ruso y burpee
-• 76 novedades en la Tienda, equipo para tus cartas en Muscle Deck
 </es-ES>
 <fr-FR>
 • Nouvelle icône
 • Corrigé : le guide ne s'ouvre plus par-dessus les nouveautés
+• Le profil défile mieux
 • Un personnage 3D montre les 140 exercices. Touche l'image pour le faire tourner.
 • Tes rangs sur un corps 3D dans le Profil
 • Tablette et PC : grande figure, chiffres à côté
@@ -97,28 +102,29 @@
 <it-IT>
 • Nuova icona
 • Corretto: la guida non si apre più sopra le novità
+• Il profilo scorre in modo più fluido
 • Una figura 3D mostra tutti i 140 esercizi. Tocca l'immagine per girarla.
 • I tuoi ranghi su un corpo 3D nel Profilo
 • Tablet e PC: figura grande e numeri accanto
 • Una campanella in ogni schermata: aggiornamenti, forzieri, messaggi e richieste
 • Calorie: grafico del peso e il tuo cibo abituale con un tocco
 • 6 nuovi esercizi, tra cui crunch, russian twist e burpee
-• 76 novità nel Negozio, attrezzi per le carte in Muscle Deck
 </it-IT>
 <pt-BR>
 • Novo ícone
 • Corrigido: o guia não abre mais por cima das novidades
+• O perfil rola com mais fluidez
 • Uma figura 3D mostra os 140 exercícios. Toque na imagem para girá-la.
 • Suas patentes em um corpo 3D no Perfil
 • Tablet e PC: figura grande e os números ao lado
 • Um sino em cada tela: atualizações, baús, mensagens e pedidos
 • Calorias: gráfico de peso e sua comida de sempre com um toque
 • 6 exercícios novos, como abdominal, giro russo e burpee
-• 76 novidades na Loja, equipamento para as cartas no Muscle Deck
 </pt-BR>
 <zh-CN>
 • 新图标
 • 修复：引导不再盖在新功能窗口上
+• 个人资料滚动更流畅
 • 3D 人物演示全部 140 个动作，点一下图片就能转动查看
 • 个人资料里的 3D 身体显示你的段位
 • 平板和电脑：人物更大，数字就在旁边
@@ -131,6 +137,7 @@
 <ja-JP>
 • 新しいアイコン
 • 修正：ガイドが新機能の画面の上に開かなくなりました
+• プロフィールのスクロールがなめらかに
 • 3Dの人物が全140種目を実演。画像をタップすると回して見られます
 • プロフィールの3Dの体にランクを表示
 • タブレットとPC：大きな人物の横に数字
@@ -143,6 +150,7 @@
 <ko-KR>
 • 새 아이콘
 • 수정: 가이드가 새로운 기능 창 위에 열리지 않아요
+• 프로필 스크롤이 더 부드러워요
 • 3D 인물이 140가지 동작을 모두 보여줘요. 그림을 누르면 돌려볼 수 있어요.
 • 프로필의 3D 몸에 표시되는 랭크
 • 태블릿과 PC: 큰 인물 옆에 숫자
@@ -155,6 +163,7 @@
 <id>
 • Ikon baru
 • Diperbaiki: panduan tidak lagi terbuka di atas jendela Yang baru
+• Profil bergulir lebih mulus
 • Figur 3D memperagakan semua 140 latihan. Ketuk gambar untuk memutarnya.
 • Rank-mu pada tubuh 3D di Profil
 • Tablet dan PC: figur besar dengan angka di sampingnya
