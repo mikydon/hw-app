@@ -28,8 +28,8 @@ await Promise.all([
   })(),
   (async () => {
     const h = await start({ init: hooks, seed: { history: [entry("2026-12-19", "A", [{ id: "k1", name: "k1", unit: "", res: [12, 11] }])] } }); const p = h.page;
-    await p.click("[data-fstart-go]"); await p.click("[data-warmup-go]"); await p.waitForSelector("[data-work-fig]");
-    T.eq(await p.locator("[data-work-fig] [data-fig-run='1']").count(), 1, "workout: the figure moves next to the name");
+    await p.click("[data-fstart-go]"); await p.click("[data-warmup-go]"); await p.waitForSelector("[data-work-name]");
+    T.eq(await p.locator("[data-room-fig]").count(), 1, "workout: the person does it in the room");
     await shot(p, "fig111_work");
     const name = await p.locator("[data-work-name]").innerText();
     await p.click("[data-work-fig]"); await p.waitForSelector(".sheetBox"); T.ok((await p.locator(".sheetBox").innerText()).toLowerCase().includes(name.toLowerCase().slice(0, 5)), "a tap opens the how-to"); await p.keyboard.press("Escape"); 
@@ -37,7 +37,7 @@ await Promise.all([
     await p.click("[data-work-swap]"); await p.waitForTimeout(400); T.ok(await p.locator(".sheetBox").isVisible(), "Swap still opens the list"); await p.locator(".sheetBox button[aria-label]").first().click(); await p.waitForTimeout(450);
     if (await p.locator("[data-side-next]").count()) await p.click("[data-side-next]");
     await p.click("[data-done-btn]"); await p.waitForSelector("[data-rest-timer]"); await p.waitForTimeout(400);
-    T.eq(await p.locator("[data-rest-next] [data-rest-fig], [data-rest-fig]").count(), 1, "rest: the next exercise shows itself");
+    T.eq(await p.locator("[data-rest-next]").count(), 1, "rest: the next exercise is named, a tap shows how");
     await shot(p, "fig111_rest"); T.eq(h.errors, [], "no page errors (workout)"); await h.close();
   })(),
   (async () => { // the guide
@@ -45,7 +45,7 @@ await Promise.all([
     await p.waitForTimeout(800);
     const ui = await p.evaluate(() => JSON.parse(localStorage.getItem("domaci-trening-v1-ui")));
     T.ok(ui.tour111 === 1 && !ui.tourAuto.includes(3) && ui.tourAuto.includes(2), "people who saw the Workout chapter get it once more");
-    await p.waitForSelector("[data-tour-bubble]", { timeout: 9000 }); T.ok(/HOME/.test(await p.locator("[data-tour-bubble]").innerText()), "Home's chapter comes first"); await h.close();
+    await p.waitForSelector("[data-tour-bubble]", { timeout: 9000 }); T.ok(/home/i.test(await p.locator("[data-tour-bubble]").innerText()), "Home's chapter comes first"); await h.close();
   })(),
   (async () => { // the guide: the Workout chapter
     const h = await start({ seed: { tour: true, ui: { tour3: true, tourPl3: 1, tour110: 1, tour111: 1, tourAuto: [1, 2, 4, 5, 6, 7, 8, 9, 10] }, profile: { tourDone: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] } } }); const p = h.page; await p.waitForTimeout(800);

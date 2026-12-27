@@ -1,22 +1,15 @@
-// 1.9.1 (Michael, Nov 7, screenshot): at start the top bar's plate covered only the status bar and the title sat under
-// it until a scroll. The phone's safe-area inset (--sat) arrives after the first frame; it only makes the plate's shape
-// layer taller, so the shape must be redrawn then too.
+// 1.9.1 (Michael, Nov 7, screenshot): the phone's safe-area inset (--sat) arrives after the first frame; the top bar, the tabs
+// under it and the screen must follow it then (2.0.0: the bar is a still board, nothing is redrawn by hand).
 import { start, T } from "./harness.mjs";
-const h = await start({ viewport: { width: 412, height: 860 } });
-const p = h.page;
-const bottomOf = () => p.evaluate(() => {
-  const g = document.querySelector("[data-topbar-goo]");
-  // the plate is the first shape: "… V a A r r 0 0 1 x <bottom> H …"
-  const m = g.style.clipPath.match(/V [\d.]+ A [\d.]+ [\d.]+ 0 0 1 [\d.]+ ([\d.]+) H/);
-  return { H: g.offsetHeight, maxY: m ? Number(m[1]) : -1 };
-});
+const h = await start({ viewport: { width: 412, height: 860 } }), p = h.page;
 await p.waitForTimeout(800);
-const a = await bottomOf();
-T.ok(Math.abs(a.maxY - a.H) < 2, `plate shape reaches the bottom at start (${a.maxY} / ${a.H})`);
-await p.evaluate(() => document.documentElement.style.setProperty("--safe-area-inset-top", "40px"));
-await p.waitForTimeout(400);
-const b = await bottomOf();
-T.ok(b.H >= a.H + 39, `the inset arrives later: the layer grows (${a.H} → ${b.H})`);
-T.ok(Math.abs(b.maxY - b.H) < 2, `…and the plate is redrawn to its new bottom (${b.maxY} / ${b.H})`);
+const at = () => p.evaluate(() => ({ bar: document.querySelector("[data-topbar]").getBoundingClientRect().bottom, menu: document.querySelector("[data-menu-btn]").getBoundingClientRect().top, tabs: document.querySelector("[data-ftabs] [role=tab]")?.getBoundingClientRect().top || 0 }));
+const inset = v => p.evaluate(v => document.documentElement.style.setProperty("--safe-area-inset-top", v), v);
+for (const s of ["train", "profile"]) {
+  if (s !== "train") { await p.click("[data-menu-btn]"); await p.click(`[data-nav-box] [data-screen="${s}"]`); await p.waitForTimeout(800); }
+  await inset("0px"); await p.waitForTimeout(300); const a = await at(); await inset("40px"); await p.waitForTimeout(400); const b = await at();
+  T.ok(b.menu - a.menu === 40, `${s}: the inset arrives later: the buttons move down (${a.menu} → ${b.menu})`);
+  if (s === "profile") T.ok(b.tabs - a.tabs === 40 && b.tabs > b.menu + 40, `the tabs stay under the bar (${a.tabs} → ${b.tabs})`);
+}
 T.eq(h.errors, [], "no page errors"); await h.close();
 T.done();

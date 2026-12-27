@@ -4,7 +4,7 @@ import { start, T, entry } from "./harness.mjs";
 const hist = [entry("2026-12-19", "A", [{ id: "k1", name: "k1", unit: "", res: [12, 11] }])];
 await Promise.all(["yellow", "pink", "cyan"].map(async accent => {
   const h = await start({ init: () => { window.__hwTestHooks = 1; }, seed: { history: hist, settings: { accent } } }), p = h.page, col = sel => p.locator(sel).first().evaluate(e => getComputedStyle(e).color), bad = [];
-  const grey = async (sel, what) => { const m = (await col(sel)).match(/\d+/g).map(Number); if (Math.max(...m.slice(0, 3)) - Math.min(...m.slice(0, 3)) > 22) bad.push(`${what} ${m}`); };
+  const grey = async (sel, what) => { const m = (await col(sel)).match(/\d+/g).map(Number); if (m.slice(0, 3).join() === "251,243,226") return; /* the room's cream */ if (Math.max(...m.slice(0, 3)) - Math.min(...m.slice(0, 3)) > 22) bad.push(`${what} ${m}`); };
   const blue = () => p.evaluate(() => [...document.querySelectorAll("button")].filter(b => b.offsetParent && b.innerText.trim() && getComputedStyle(b).color === "rgb(124, 196, 255)" && !b.matches("[data-chip]")).map(b => b.innerText.trim().slice(0, 30)));
   const seen = []; seen.push(...await blue());
   await p.evaluate(() => window.__hwHowTo("k1")); await p.waitForTimeout(500); await grey("[data-fig-toggle]", "show positions"); seen.push(...await blue()); await p.evaluate(() => window.__hwHowTo(null)); await p.waitForTimeout(400);

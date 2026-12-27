@@ -43,11 +43,11 @@ await Promise.all([["black", "sk"], ["light", "de"]].map(async ([theme, lang]) =
     await p.click("[data-fig-toggle]"); await p.waitForTimeout(300); T.eq(await p.locator('[data-fig="stills"] canvas').count(), 2, id + ": two still pictures"); T.ok((await p.locator('[data-fig="stills"]').innerText()).match(/1\. \S+[\s\S]*2\. \S+/), id + ": with a word under each"); if (id === "mx_cable_kickback") await shot(p, `gym3d_${theme}_stills`);
     await p.evaluate(() => window.__hwHowTo(null)); await p.waitForTimeout(380); }
   await work(p); T.eq(await p.locator('[data-work-fig] canvas[data-fig3="mc_lat_pulldown"], canvas[data-fig3="mc_lat_pulldown"]').count(), 1, theme + ": the machine is there during the set"); await shot(p, `gym3d_${theme}_work`);
-  await p.click("[data-done-btn]"); await p.waitForTimeout(600); T.ok(await p.locator("[data-rest-fig] canvas").count() > 0, theme + ": and in the rest before the next one"); await shot(p, `gym3d_${theme}_rest`);
+  await p.click("[data-done-btn]"); await p.waitForTimeout(600); T.ok(await p.locator("[data-rest-next]").count() > 0, theme + ": and the rest names the next one"); await shot(p, `gym3d_${theme}_rest`);
   T.eq(h.errors, [], theme + ": no page errors"); await h.close();
 }).concat((async () => {
   const h = await start({ init: () => { window.__hwTestHooks = 1; window.__hwNo3d = 1; }, seed: { history: hist, profile: wplan("mc_lat_pulldown") } }), p = h.page;
   await p.evaluate(() => window.__hwHowTo("mc_leg_press")); await p.waitForTimeout(500); T.eq(await p.locator(".sheetBox [data-fig], .sheetBox canvas").count(), 0, "without 3D: the text of a machine exercise, no empty picture"); await p.evaluate(() => window.__hwHowTo(null)); await p.waitForTimeout(400);
-  await work(p); T.ok(await p.locator("[data-muscle-icons]").count() > 0, "and its muscles during the set"); await p.click("[data-done-btn]"); await p.waitForTimeout(500); T.eq(await p.locator("[data-rest-fig]").count(), 0, "no empty box in the rest"); T.eq(h.errors, [], "without 3D: no page errors"); await h.close();
+  await work(p); T.ok(await p.locator("[data-muscle-icons]").count() > 0, "and its muscles during the set"); await p.click("[data-done-btn]"); await p.waitForTimeout(500); T.ok((await p.locator("[data-rest-next]").innerText()).trim().length > 3, "the rest names the next one, no empty box"); T.eq(h.errors, [], "without 3D: no page errors"); await h.close();
 })()));
 T.done();

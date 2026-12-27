@@ -8,9 +8,9 @@ const history = [entry("2026-11-09", "A", [{ id: "k1", name: "Push-up", unit: ""
 async function one(lang) {
   const h = await start({ lang, viewport: { width: 360, height: 760 }, seed: { history } });
   const p = h.page; await p.waitForSelector("[data-bell]");
-  await p.evaluate(() => document.querySelector('[data-home-tab="1"]').click()); await p.waitForTimeout(700);
+  await p.evaluate(() => document.querySelector("[data-room-day]").click()); await p.waitForTimeout(700);
   await p.evaluate(() => document.querySelector('[data-home-ex="0"]').click()); await p.waitForSelector("[data-guide-note]", { timeout: 6000 });
-  const n = p.locator(".sheetBox [data-guide-note]").first(); await n.scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
+  const n = p.locator(".sheetBox [data-guide-note]").last(); await n.scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   const b = await n.boundingBox(), txt = await n.innerText();
   T.ok(txt.length > 30 && b.x >= 0 && b.x + b.width <= 360 && b.y + b.height <= 760, `${lang}: the note is under the how-to and on the screen (${txt.length} characters)`);
   if (lang !== "en") T.ok(!/only a guide/.test(txt), `${lang}: in its own language`);

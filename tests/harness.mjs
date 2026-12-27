@@ -32,8 +32,8 @@ function serve() {
   });
 }
 
-// 2.0.0: the old tests run in the old design (settings.design "classic"), which only they can switch on; tests of the new one
-// seed `settings: { design: "room" }`. HW_DESIGN=room runs any test in the new design.
+// 2.0.0: every test runs in the new design. Only what has no place in the room any more (the old looks and themes) seeds
+// `settings: { design: "classic" }`; that part of the app and its tests go away together.
 // seed: { history, profile, settings, ui, kcal, extra: {key: value}, onboard, reveal, tour, celeb, autofz, repcheck, fresh }
 export async function start(o = {}) {
   const srv = await serve();
@@ -46,8 +46,8 @@ export async function start(o = {}) {
   if (!s.fresh) {
     store["domaci-trening-v1"] = JSON.stringify({ history: s.history || [], session: s.session || null });
     store["domaci-trening-v1-profile"] = JSON.stringify({ name: "Tester", ...(s.profile || {}) });
-    store["domaci-trening-v1-settings"] = JSON.stringify({ lang: o.lang || "en", onboarded: !s.onboard, seenVersion: APP_VERSION, seenApp: true, design: process.env.HW_DESIGN || "classic", ...(s.settings || {}) });
-    store["domaci-trening-v1-ui"] = JSON.stringify({ welcomeHidden: true, tour111: 1, ...(s.ui || {}) }); // tour111: Home's 1.11.0 repeat (bell) already seen, unless a test sets it to 0
+    store["domaci-trening-v1-settings"] = JSON.stringify({ lang: o.lang || "en", onboarded: !s.onboard, seenVersion: APP_VERSION, seenApp: true, design: process.env.HW_DESIGN || "room", ...(s.settings || {}) });
+    store["domaci-trening-v1-ui"] = JSON.stringify({ welcomeHidden: true, tour111: 1, tour200: 1, ...(s.ui || {}) }); // tour111: Home's 1.11.0 repeat (bell) already seen, unless a test sets it to 0
     if (s.kcal) store["domaci-trening-v1-kcal"] = JSON.stringify(s.kcal);
     Object.entries(s.extra || {}).forEach(([k, v]) => { store[k] = typeof v === "string" ? v : JSON.stringify(v); });
   }
@@ -76,6 +76,13 @@ export async function start(o = {}) {
   const close = async () => { await browser.close(); srv.close(); };
   return { page, ctx, browser, port, errors, close, url: `http://127.0.0.1:${port}/index.html` };
 }
+
+// 2.0.0: Your trail → History → the n-th newest workout (a stone); it opens in a sheet with [data-workout-row]
+export async function openStone(p, n = 0) {
+  if (!(await p.locator("[data-way]").count())) { await p.click('[data-hist-tab="1"]'); await p.waitForTimeout(700); }
+  await p.locator("[data-way-open]").nth(n).click(); await p.waitForSelector("[data-workout-row]"); await p.waitForTimeout(400);
+}
+export const closeSheet = async p => { await p.keyboard.press("Escape"); await p.waitForTimeout(500); };
 
 // Tiny assertion helpers that print one line per check and a summary.
 let pass = 0, fail = 0;

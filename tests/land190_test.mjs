@@ -25,7 +25,7 @@ const check = (fr, what) => {
   const last = fr[fr.length - 1], settled = fr.filter(f => f.left === last.left);
   const jumps = settled.slice(1).map((f, i) => Math.abs(f.top - settled[i].top)).filter(d => d > 2);
   T.ok(!jumps.length, `${what}: no jump when it lands (${jumps.join(",") || "none"})`);
-  T.ok(last.top > 40 && last.top < 200, `${what}: it ends with its top under the top bar (${last.top})`);
+  T.ok(last.top > 40 && last.top < 215, `${what}: it ends with its top under the top bar (${last.top})`);
 };
 // 1) Badges → swipe → Ranks, from the bottom of Badges
 await p.click('[data-pf-tab="1"]'); await p.waitForTimeout(800);

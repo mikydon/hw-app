@@ -10,7 +10,7 @@ const titles = await p.evaluate(() => Object.fromEntries([...document.querySelec
 for (const [c, t] of Object.entries(want)) if (titles[c] !== t) console.log("   note:", c, "tabHistory is", JSON.stringify(titles[c]));
 T.ok(Object.keys(want).every(c => typeof titles[c] === "string" && titles[c].length > 0 && titles[c] !== "History"), "every block parses and has its own texts");
 await p.click("[data-menu-btn]"); await p.waitForTimeout(300);
-T.ok((await p.locator("[data-nav-box]").innerText()).includes("História"), "Slovak at start (from its block)");
+T.ok((await p.locator("[data-nav-box]").innerText()).includes("Tvoja cesta"), "Slovak at start (from its block)");
 await p.click('[data-nav-box] [data-screen="settings"]'); await p.waitForTimeout(500);
 const pick = async code => { await p.locator('button[aria-haspopup="dialog"][aria-label*=":"]').first().click(); await p.waitForTimeout(350); await p.locator(`button[role="option"][lang="${code}"]`).click(); await p.waitForTimeout(500); };
 await pick("uk");

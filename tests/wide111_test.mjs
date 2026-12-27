@@ -28,7 +28,7 @@ await Promise.all([[960, 540], [1280, 720], [820, 1180], [844, 390]].map(async (
 }));
 { // the keyboard
   const h = await start({ viewport: { width: 1366, height: 768 }, seed }), p = h.page, key = async k => { await p.keyboard.press(k); await p.waitForTimeout(150); };
-  await p.click("[data-fstart-go]"); await p.waitForTimeout(800); await key("Space"); await p.waitForTimeout(700);
+  await p.click("[data-fstart-go]"); await p.waitForTimeout(800); for (let i = 0; i < 4; i++) { await key("Space"); await p.waitForTimeout(700); } // 2.0.0: one warm-up exercise at a time
   T.ok(await p.locator("[data-done-btn]").count() === 1, "Space leaves the warm-up");
   const reps = async () => +(await p.locator("[data-reps]").getAttribute("aria-label")).split(".")[0], a = await reps();
   await key("ArrowUp"); await key("ArrowUp"); await key("ArrowDown"); T.eq(await reps(), a + 1, "↑ ↑ ↓ = one more");
@@ -45,13 +45,13 @@ await Promise.all([[1366, 768], [820, 1180], [844, 390]].map(async ([w, hh]) => 
   const h = await start({ viewport: { width: w, height: hh }, seed }), p = h.page; await p.click("[data-fstart-go]");
   for (let i = 0; i < 220 && !await p.locator("[data-cool-go]").count(); i++) { const b = p.locator("[data-key-main]:not([data-cool-go])").first(); if (await b.count()) await b.click({ timeout: 700 }).catch(() => {}); await p.waitForTimeout(250); }
   await p.click("[data-cool-go]"); await p.waitForTimeout(900);
-  T.ok(await p.evaluate(() => ["[data-cool-left]", "[data-cool-pause]", "[data-cool-run] svg, [data-cool-run] canvas"].every(q => { const r = document.querySelector(q).getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })), `${w}x${hh}: stretching: the figure, the countdown and pause on the screen`);
+  T.ok(await p.evaluate(() => ["[data-cool-left]", "[data-cool-pause]"].every(q => { const r = document.querySelector(q).getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }) && (() => { const r = document.querySelector("[data-room-fig]").getBoundingClientRect(); return r.height > 120 && (r.top + r.bottom) / 2 > 0 && (r.top + r.bottom) / 2 < innerHeight; })()), `${w}x${hh}: stretching: the figure, the countdown and pause on the screen`);
   T.eq(h.errors, [], `${w}x${hh}: no page errors (whole workout)`); await h.close();
 }));
-{ // a phone keeps the old layout
+{ // a phone has no keyboard
   const h = await start({ viewport: { width: 390, height: 800 }, mobile: true, seed }), p = h.page;
   await p.click("[data-fstart-go]"); await p.click("[data-warmup-go]"); await p.waitForTimeout(500);
-  T.ok(await p.locator("[data-work-wide]").count() === 0 && (await p.locator("[data-work-fig]").boundingBox()).width < 150 && await p.locator("[data-keys-hint]").count() === 0, "phone: small figure next to the name, no hint about keys");
+  T.ok(await p.locator("[data-keys-hint]").count() === 0, "phone: no hint about keys");
   await h.close();
 }
 T.done();

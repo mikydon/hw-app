@@ -1,5 +1,5 @@
-// 1.11.0: the crash screen, damaged saved data, the Library without an account, an empty month in History, the rest
-// screen on a small phone, the flag in Light, the number tiles and the offline copy (sw.js).
+// 1.11.0: the crash screen, damaged saved data, the Library without an account, the rest
+// screen on a small phone, the number tiles and the offline copy (sw.js).
 import { start, T, shot, entry, APP_VERSION } from "./harness.mjs";
 const it = (id, res) => ({ id, name: id, unit: "", res });
 const NOW = new Date(2026, 11, 23, 17, 30).getTime();
@@ -69,17 +69,6 @@ const parts = {
     T.eq(await p.locator("[data-store-signin]:visible").count(), 0, "the sign-in row opens Friends");
     T.ok(/sign in/i.test(await p.evaluate(() => document.body.innerText)), "where the sign-in is"); T.eq(h.errors, [], "no page errors"); await h.close();
   },
-  async history() {
-    let h = await start({ clock: NOW, seed: { history: hist } }), p = h.page;
-    await go(p, "history");
-    T.ok(/Last workout: .*6/.test(await p.textContent("[data-hist-none]")), "empty December: a button to the last workout: " + await p.textContent("[data-hist-none]"));
-    await shot(p, "history_empty_month");
-    await p.click("[data-hist-none] [data-empty-act]"); await p.waitForTimeout(500);
-    T.eq(await p.$$eval("[data-workout-row]", e => e.map(x => x.dataset.date)), ["2026-11-06"], "the button opens its month");
-    T.eq(h.errors, [], "history: no page errors"); await h.close();
-    h = await start({ clock: NOW }); p = h.page; await go(p, "history");
-    T.eq(await p.textContent("[data-hist-none] [data-empty-act]"), "Add a workout", "no workouts at all: add one"); await h.close();
-  },
   async rest() {
     for (const [w, hh, lang] of [[360, 640, "de"], [360, 740, "sk"], [412, 860, "en"]]) {
       const h = await start({ clock: NOW, lang, viewport: { width: w, height: hh }, mobile: true, seed: { history: hist } }), p = h.page;
@@ -93,10 +82,9 @@ const parts = {
     }
   },
   async looks() {
-    let h = await start({ clock: NOW, lang: "sk", seed: { history: hist, settings: { theme: "light" } } }), p = h.page; await go(p, "settings");
-    T.ok((await p.evaluate(() => getComputedStyle(document.querySelector("[data-set-lang] [data-row-ico] span")).filter)).includes("invert(1)"), "Light: the flag is turned back to its colours"); await h.close();
+    let h, p;
     for (const lang of ["hu", "de", "uk", "fr", "id"]) {
-      h = await start({ clock: NOW, lang, viewport: { width: 360, height: 740 }, seed: { history: hist } }); p = h.page; await go(p, "history");
+      h = await start({ clock: NOW, lang, viewport: { width: 360, height: 740 }, seed: { history: hist } }); p = h.page; await go(p, "history"); await p.click('[data-hist-tab="2"]'); await p.waitForTimeout(700); T.ok(await p.locator("[data-stat-label]").count() === 3, `${lang}: the tiles are there`);
       const cut = await p.evaluate(() => [...document.querySelectorAll("[data-stat-label]")].filter(e => e.offsetParent).filter(e => { const r = document.createRange(), t = e.firstChild, s = t.data; let y = null; for (let i = 0; i < s.length; i++) { r.setStart(t, i); r.setEnd(t, i + 1); const b = r.getBoundingClientRect(); if (y !== null && b.top > y + 3 && /\S/.test(s[i - 1]) && /[^\s-]/.test(s[i]) && s[i - 1] !== "-") return true; y = b.top; } return false; }).map(e => e.textContent));
       T.eq(cut, [], `${lang} 360 px: no tile label is cut inside a word`); await h.close();
     }

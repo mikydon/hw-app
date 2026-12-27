@@ -1,7 +1,7 @@
 // 1.10.0 text size (Michael approved, Nov 15): Settings → Appearance → Text size 100 / 115 / 130 % in the app (the
 // WebView's text zoom through HwBuild.setTextZoom; the phone's own font size still never applies). Website: no row.
 import { start, T, shot } from "./harness.mjs";
-const open = async p => { await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click('[data-nav-box] [data-screen="settings"]'); await p.waitForTimeout(700); await p.click("[data-set-look-open]"); await p.waitForTimeout(600); };
+const open = async p => { await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click('[data-nav-box] [data-screen="settings"]'); await p.waitForTimeout(700); };
 {
   const h = await start({ viewport: { width: 380, height: 820 }, seed: { profile: { name: "Michael" } } });
   await open(h.page);

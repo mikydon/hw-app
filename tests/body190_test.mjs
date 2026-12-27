@@ -9,17 +9,12 @@ const hist = [
 const h = await start({ init: () => { window.__hwNo3d = 1; }, /* the drawn body (no WebGL); the 3D one: flex111 */ clock: new Date(2026, 10, 4, 18).getTime(), seed: { history: hist, profile: { name: "Michael" }, kcal: { sex: "m", weight: 80, height: 180, activity: "light" } } });
 const p = h.page;
 await p.click("[data-menu-btn]"); await p.click('[data-screen="profile"]');
-await p.waitForSelector("[data-body-ranks]");
+await p.waitForSelector("[data-body-drawn]");
+T.eq(await p.locator("[data-body-ranks]").count(), 0, "only the body at first");
+await p.click("[data-body-more]"); await p.waitForSelector(".sheetBox [data-body-ranks]"); await p.waitForTimeout(500); // 2.0.0: the parts open in a sheet
 T.ok(await p.locator("[data-body-ranks] [data-body-side]").count() === 2, "front + back figures");
-const box = await p.locator("[data-body-ranks]").boundingBox(), hero = await p.locator("[data-body-ranks] ~ *").first().boundingBox();
-T.ok(box && hero && box.y < hero.y, "body ranks are the first box of the Profile page");
-// 1.10.0 (Michael, Nov 15): only the body at first; a tap on it unrolls the nine parts (metal colours on the drawing)
-T.eq(await p.locator("[data-body-all]").count(), 0, "only the body at first");
 T.ok((await p.locator('[data-body-side="front"] [data-fam="chest"]').first().getAttribute("fill")).startsWith("url(#hwbm"), "a ranked muscle is drawn as metal (gradient)");
 T.ok(await p.locator('[data-body-side="front"] linearGradient').count() >= 9, "nine rank metals");
-await p.locator('[data-body-side="front"]').click({ position: { x: 30, y: 60 } });
-await p.waitForSelector("[data-body-all]"); await p.waitForTimeout(900);
-T.eq(await p.getAttribute("[data-body-toggle]", "aria-expanded"), "true", "a tap on the body unrolls the parts");
 T.eq(await p.locator("[data-body-all] [data-body-fam]").count(), 9, "nine part tiles");
 T.eq(await p.getAttribute('[data-body-fam="back"]', "data-rank"), "-1", "back not trained = grey");
 const chest = Number(await p.getAttribute('[data-body-fam="chest"]', "data-rank"));
@@ -38,9 +33,10 @@ await p.locator('[data-body-side="back"] [data-fam="glutes"]').first().click({ f
 T.ok(await p.waitForSelector("[data-body-sheet=glutes]", { timeout: 3000 }).then(() => true, () => false), "tap on the drawing opens that part");
 await p.click(`[data-body-sheet] >> xpath=ancestor::*[contains(@class,"sheetBox")]//button[@aria-label="Close"]`); await p.waitForTimeout(500);
 await shot(p, "body_profile");
+await p.keyboard.press("Escape"); await p.waitForTimeout(500);
 // muscle icons instead of the muscle texts on Home → Exercises (recommended day A)
 await p.click("[data-menu-btn]"); await p.click('[data-screen="train"]');
-await p.waitForTimeout(500);
+await p.waitForTimeout(500); await p.click("[data-room-day]"); await p.waitForTimeout(500);
 T.ok(await p.locator("[data-muscle-icons]").count() > 0, "exercise rows show muscle icons");
 const lbl = await p.getAttribute("[data-muscle-icons]", "aria-label");
 T.ok(lbl && lbl.length > 3, "icons carry the muscle names for screen readers: " + lbl);

@@ -13,7 +13,7 @@ T.eq(list(await deadGaps(p)), [], "menu: no dead gaps between the screens");
 // a tap 1 px under a menu row opens that row's screen
 const r = await p.locator('[data-nav-box] [data-screen="history"]').boundingBox();
 await p.touchscreen.tap(r.x + r.width / 2, r.y + r.height + 0.5); await p.waitForTimeout(1200);
-T.ok(await p.locator("[data-hist-none], [data-hist-title]").count() > 0, "menu: a tap into the upper half of the gap under History opens History");
+T.ok(await p.locator("[data-hist-tab]").count() > 0, "menu: a tap into the upper half of the gap under History opens History");
 for (const scr of ["train", "plans", "calories", "history", "profile", "friends", "game", "shop", "settings"]) {
   await p.tap("[data-menu-btn]"); await p.waitForTimeout(500);
   await p.tap(`[data-nav-box] [data-screen="${scr}"]`); await p.waitForTimeout(1200);

@@ -9,7 +9,7 @@ const p = h.page;
 const cdp = await h.ctx.newCDPSession(p);
 const swipe = async (sel, dx) => {
   const b = await p.locator(sel).boundingBox();
-  await cdp.send("Input.synthesizeScrollGesture", { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + Math.min(120, b.height / 2)), xDistance: dx, yDistance: 0, gestureSourceType: "mouse", speed: 1600 });
+  await cdp.send("Input.synthesizeScrollGesture", { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + Math.min(330, b.height / 2)), xDistance: dx, yDistance: 0, gestureSourceType: "mouse", speed: 1600 });
   await p.waitForTimeout(700);
 };
 const knobX = name => p.evaluate(n => { const k = document.querySelector(`[data-ftabs=${n}] [data-ftabs-knob]`) || document.querySelector(`[data-${n}-tabs] [data-ftabs-knob]`); return k ? new DOMMatrix(getComputedStyle(k).transform).m41 : null; }, name);
@@ -31,26 +31,16 @@ const checkGlide = (fr, what) => {
   T.ok(moving >= 14, `${what}: the tap glides over ${moving} frames`);
   T.ok(mono, `${what}: never moves back`);
   const ks = fr.map(f => f[1]), kMoving = ks.filter((x, i) => i && Math.abs(x - ks[i - 1]) > 0.5).length;
-  T.ok(kMoving >= 10, `${what}: the lit pill slides with it (${kMoving} frames)`);
+  T.eq(kMoving, 0, `${what}: no pill any more (2.0.0: tabs under the top bar)`);
 };
-
-// Home: the pill in the Start bar slides with a tap
-checkGlide(await glide("home", 1), "Home");
-T.eq(await p.getAttribute('[data-home-tab="1"]', "aria-selected"), "true", "Home: Exercises lit");
-await swipe("[data-home-pager]", 300); // finger to the right = back to the first page
-T.eq(await p.getAttribute('[data-home-tab="0"]', "aria-selected"), "true", "Home: swipe back works");
 
 // Friends: swipe with a finger
 await p.click("[data-menu-btn]"); await p.click('[data-screen="friends"]');
 await p.waitForSelector("[data-fr-pager]", { timeout: 8000 });
-T.ok(await p.locator('[data-fr-view="friends"]').count() === 1 && await p.locator('[data-fr-view="together"]').count() === 1, "Friends: both views are pages");
-const fb = await p.locator("[data-ftabs=fr] [role=tablist]").boundingBox();
-T.ok(fb.height <= 58 && fb.width <= 170, `Friends: small bar (${Math.round(fb.width)}×${Math.round(fb.height)})`);
-T.ok(await p.locator("[data-ftabs=fr] [data-ftabs-label]").count() === 2, "Friends: tiny names under the icons");
+await p.waitForTimeout(900); T.eq(await p.locator("[data-fr-pager] > *").count(), 2, "Friends: both views are pages");
 await shot(p, "swipe_friends");
 await swipe("[data-fr-pager]", -300);
 T.eq(await p.getAttribute('[data-seg="together"]', "aria-selected"), "true", "Friends: a swipe opens Together");
-T.ok(await knobX("fr") > 20, "Friends: the pill moved to the second tab");
 checkGlide(await glide("fr", 0), "Friends");
 T.eq(await p.getAttribute('[data-seg="friends"]', "aria-selected"), "true", "Friends: tap back to friends");
 
@@ -64,8 +54,6 @@ checkGlide(await glide("plans", 0), "Plans");
 
 // Profile and Calories keep working
 await p.click("[data-menu-btn]"); await p.click('[data-screen="profile"]'); await p.waitForTimeout(600);
-const pb = await p.locator("[data-ftabs=pf] [role=tablist]").boundingBox();
-T.ok(pb.height <= 58 && pb.width <= 300, `Profile: small bar (${Math.round(pb.width)}×${Math.round(pb.height)})`);
 checkGlide(await glide("pf", 2), "Profile");
 await shot(p, "swipe_profile");
 T.eq(h.errors, [], "no page errors"); await h.close();

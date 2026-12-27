@@ -5,7 +5,7 @@
 import { start, T, entry } from "./harness.mjs";
 const ids = ["k1", "r1", "s1", "c1"], hist = [], d0 = new Date(2026, 8, 20);
 for (let i = 0; i < 48; i++) hist.push(entry(new Date(d0.getTime() + i * 2 * 864e5).toISOString().slice(0, 10), "ABC"[i % 3], ids.map(id => ({ id, name: id, unit: "", res: [8 + (i % 9), 9, 7] })), { dur: 1100 }));
-const h = await start({ viewport: { width: 412, height: 919 }, dpr: 2, mobile: true, seed: { history: hist, settings: { look: "glass", theme: "black" } } });
+const h = await start({ viewport: { width: 412, height: 919 }, dpr: 2, mobile: true, seed: { history: hist } });
 const p = h.page; await p.waitForTimeout(700);
 const c = await p.context().newCDPSession(p); let L = [];
 await c.send("DOM.enable"); c.on("LayerTree.layerTreeDidChange", e => { if (e.layers) L = e.layers; }); await c.send("LayerTree.enable");
@@ -17,7 +17,7 @@ for (const [i, name] of [[0, "Profile"], [1, "Badges"], [2, "Ranks"], [3, "Stats
   for (let k = 0; k < 40; k++) { await p.waitForTimeout(220); if (i === 1 || i === 2) { const l = await lights(); if (l.length > (seen || []).length) { seen = l; if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}-${name}.png` }); } most = Math.max(most, l.length); } if (k > 12 && !(i === 1 || i === 2)) break; if (seen && !(await lights()).length) break; }
   const n = L.filter(l => l.drawsContent).length;
   T.ok(n > 0 && n <= 26, `${name}: few pictures in memory (${n}, it was about 200)`);
-  if (i === 1 || i === 2) { if (process.env.HW_DESIGN !== "room") T.ok(seen && seen.length > 1 && seen.every(Boolean), `${name}: the light lies exactly over the rows on the screen (${most})`); T.eq((await lights()).length, 0, `${name}: and is gone when it has passed`); }
+  if (i === 1 || i === 2) T.eq((await lights()).length, 0, `${name}: no light runs over the rows (2.0.0: medals and kettlebells stand still)`);
 }
 // it never starts while the page scrolls
 await p.locator("[data-ftabs] [role=tab]").nth(1).tap(); await p.waitForTimeout(400);

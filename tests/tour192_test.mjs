@@ -27,15 +27,10 @@ async function run(seedProfile, tag) {
 }
 
 const week = await run({ plans: plans({ 1: "pA", 3: "pB", 5: "pA" }) }, "week");
-T.ok(week.includes("This is today's workout from My week"), "week: hero bubble talks about My week");
-T.ok(week.includes("Pick another day of the week"), "week: weekday picker bubble");
+T.ok(week.includes("Today's workout. Tap it"), "week: the bubble of today's workout");
 T.ok(week.includes("Start begins today's plan") && week.includes("\"Train something else\""), "week: Start bubble with the picker");
-T.ok(!week.includes("3 workout days") && !week.includes("Choose the length"), "week: no A/B/C or rounds texts");
-
 const own = await run({ plans: plans({}) }, "own");
-T.ok(own.includes("3 workout days: A, B and C"), "plans without a week: Home shows A/B/C, so does the guide");
-T.ok(own.includes("Start begins today's plan") && !own.includes("Choose the length"), "plans without a week: Start opens the picker, the guide says so");
-
+T.ok(own.includes("Start begins today's plan"), "plans without a week: Start opens the picker, the guide says so");
 const none = await run({}, "none");
-T.ok(none.includes("3 workout days") && none.includes("Choose the length") && !none.includes("Start begins"), "no plans: as before");
+T.ok(none.includes("This starts the workout") && !none.includes("Start begins"), "no plans: Start simply starts");
 T.done();

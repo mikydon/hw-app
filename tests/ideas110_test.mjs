@@ -1,5 +1,5 @@
 // 1.10.0 small ideas Michael approved (Nov 14, 21:33): filters remembered until the app closes (3), ...
-import { start, T, shot } from "./harness.mjs";
+import { start, openStone, T, shot } from "./harness.mjs";
 const allPlans = async p => { if (await p.locator("[data-store-all]").count()) { await p.click("[data-store-all]"); await p.waitForTimeout(300); } }; // 1.10.0: the Library opens on sections
 const pub = [
   { pid: "u1_p1", o: "u1", nick: "Zuzka", name: "Legs every day", items: [{ id: "n1", sets: 4 }], fam: ["legs"], eq: "none", n: 1, sv: 12, st: 0, sn: 0, avg: 0, ts: 3 },
@@ -35,8 +35,8 @@ const ids = p => p.$$eval("[data-store-plan]", e => e.map(x => x.getAttribute("d
   T.eq((await ids(p)).length, 2, "it clears the search");
   T.eq(await p.inputValue("[data-store-q]"), "", "the field is empty again");
   await go(p, "history");
-  T.ok(await p.locator('[data-empty-act="hist"]').isVisible(), "History, a month without workouts: Add a workout");
-  await p.click('[data-empty-act="hist"]'); await p.waitForSelector("[data-edit-row]", { timeout: 3000 });
+  T.ok(await p.locator("[data-add-workout]").first().isVisible(), "Your trail, no workouts yet: Add a workout");
+  await p.locator("[data-add-workout]").first().click(); await p.waitForSelector("[data-edit-row]", { timeout: 3000 });
   T.ok(true, "it opens the workout editor");
   T.eq(h.errors, [], "no page errors (4)");
   await h.close();
@@ -153,6 +153,7 @@ const ids = p => p.$$eval("[data-store-plan]", e => e.map(x => x.getAttribute("d
   await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
   await go(p, "history");
   const title = () => p.textContent("[data-cal-title]");
+  await p.locator("[data-cal-swipe]").scrollIntoViewIfNeeded(); await p.waitForTimeout(400); // 2.0.0: under the trail
   const box = await p.locator("[data-month-cal] [data-cal-swipe]").boundingBox();
   const y = box.y + box.height / 2;
   const swipe = async (x0, x1) => { await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x0, y }] }); for (let i = 1; i <= 6; i++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x0 + ((x1 - x0) * i) / 6, y: y + i }] }); await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await p.waitForTimeout(450); };
@@ -202,6 +203,7 @@ const ids = p => p.$$eval("[data-store-plan]", e => e.map(x => x.getAttribute("d
   T.ok(await p.evaluate(() => !document.activeElement || !document.activeElement.hasAttribute("data-store-q")), "a second Esc leaves the field");
   await go(p, "history");
   const title = () => p.textContent("[data-cal-title]");
+  await p.locator("[data-cal-swipe]").scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
   await p.keyboard.press("ArrowLeft"); await p.waitForTimeout(400);
   T.ok((await title()).includes("October"), "← = the month before");
   await p.keyboard.press("ArrowRight"); await p.waitForTimeout(400);
@@ -226,7 +228,7 @@ const ids = p => p.$$eval("[data-store-plan]", e => e.map(x => x.getAttribute("d
   await p.waitForSelector("[data-sum-home]"); await p.click("[data-sum-home]"); await p.waitForTimeout(700);
   T.eq((await p.textContent('[data-chip="streak"]')).replace(/\D/g, ""), "1", "the trial counts for the streak");
   await go(p, "history");
-  const row = p.locator("[data-workout-row]").first();
+  await openStone(p); const row = p.locator("[data-workout-row]").first();
   T.ok((await row.textContent()).includes("Legs every day"), "History shows the plan's name");
   T.eq(await p.getAttribute("[data-hist-open-plan]", "data-hist-open-plan"), "pub", "the open row offers the plan in the Library");
   await p.click("[data-hist-open-plan]"); await p.waitForSelector("[data-plan-peek]", { timeout: 5000 });

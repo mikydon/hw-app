@@ -5,7 +5,7 @@ const now = new Date(2026, 10, 4, 18, 0).getTime();
 const h = await start({ clock: now, seed: { history: [entry("2026-11-02", "C", [{ id: "k3", name: "Diamond push-up", unit: "", res: [10, 9] }])] } });
 const p = h.page;
 T.ok((await p.locator("[data-day-title]").innerText()).includes("A"), "next day after C is A");
-await p.click('[data-fround="2"]');
+await p.click("[data-room-day]"); await p.click('[data-rounds="2"]'); await p.keyboard.press("Escape"); await p.waitForTimeout(400); // 2.0.0: the length is on the day's sheet
 await p.click("[data-fstart-go]");
 await p.click("[data-warmup-go]");
 const ids = ["k1", "row1", "n1", "b5"];

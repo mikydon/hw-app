@@ -101,11 +101,11 @@ T.eq(await p.locator("[data-plan-card]").count(), 4, "plans kept after reload");
 
 // ─── Home with the week (today = Wednesday = Legs) ───
 await go("train");
-T.ok((await p.locator("[data-home-next]").innerText()).includes("Legs"), "Home: today's plan");
+T.ok((await p.locator("[data-day-title]").innerText()).includes("Legs"), "Home: today's plan");
 T.ok((await p.getAttribute("[data-fstart-go]", "data-start")) !== null, "Start bar");
 T.ok((await p.locator("[data-fstart-go]").innerText()).length > 0, "Start label");
 await p.click('[data-week-day="2026-11-07"]'); // Saturday: rest day
-T.ok((await p.locator("[data-home-next]").innerText()).toLowerCase().includes("rest"), "Saturday = rest day");
+T.ok((await p.locator("[data-day-title]").innerText()).toLowerCase().includes("rest"), "Saturday = rest day");
 await p.click("[data-fstart-go]");
 T.ok(await p.locator("[data-start-picker]").isVisible(), "rest day: Start opens the picker");
 T.eq(await p.locator("[data-pick-plan]").count(), 2, "plans with exercises are offered (Legs, Push day)");
@@ -125,8 +125,7 @@ await h.close();
   const hist = [entry("2026-11-02", "A", [{ id: "k1", name: "k1", unit: "", res: [10, 10] }]), entry("2026-11-03", null, [{ id: "k1", name: "k1", unit: "", res: [12, 12] }], { plan: { id: "pX", name: "Arms", wd: 2 } })];
   const g = await start({ clock: new Date(2026, 10, 4, 10, 0).getTime(), seed: { history: hist, profile: { plans: { v: 2, list: [plan], groups: [], seq: 1, del: {}, week: {}, wmts: 0, sort: "date", dir: "desc" } } } });
   const q = g.page;
-  await q.waitForSelector("[data-day-picker='hero']", { state: "attached", timeout: 5000 }).catch(() => {}); // 1.11.0: Home's second page is drawn a moment later
-  T.ok(await q.locator("[data-day-picker='hero']").count() === 1, "no week: Home shows the recommended A/B/C");
+  T.ok(/day a/i.test(await q.locator("[data-day-title]").innerText()) || /day b/i.test(await q.locator("[data-day-title]").innerText()), "no week: Home shows the recommended A/B/C");
   await q.click("[data-fstart-go]");
   T.ok(await q.locator("[data-start-picker]").isVisible(), "plans but no week: Start opens the picker");
   T.eq(await q.getAttribute("[data-pick-last]", "data-pick-last") !== null && await q.locator("[data-pick-plan='pX'] [data-pick-last]").count(), 1, "yesterday's plan is green");
@@ -138,7 +137,7 @@ await h.close();
 // ─── no plans at all: everything as before ───
 {
   const g = await start({ clock: new Date(2026, 10, 4, 10, 0).getTime() });
-  T.ok(await g.page.locator("[data-fround]").count() === 2, "no plans: the 19 / 13 min squares as before");
+  await g.page.click("[data-room-day]"); T.ok(await g.page.locator("[data-rounds]").count() === 2, "no plans: 19 / 13 min on the day's sheet");
   T.eq(await g.page.locator("[data-home-other]").count(), 0, "no 'train something else' without plans");
   await g.close();
 }

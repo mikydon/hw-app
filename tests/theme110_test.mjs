@@ -2,13 +2,14 @@
 // (html[data-light]); colours that mean something stay (data-keep-color: rank emblems, the body figure, cards, switch
 // knobs, the dark theme tiles). Automatic = light from 7:00 to 19:00, your last dark theme at night (settings.darkTheme),
 // and it switches on its own while the app is open.
+// 2.0.0: the room has its own light (menu200_test); this is the classic look, which goes away together with this test.
 import { start, T, shot, entry } from "./harness.mjs";
 const day = new Date(2026, 10, 15, 10, 0), eve = new Date(2026, 10, 15, 18, 58);
 const it = [{ id: "k1", name: "Push-up", unit: "", res: [12, 12] }];
 const st = p => p.evaluate(() => ({ light: document.documentElement.hasAttribute("data-light"), filter: getComputedStyle(document.documentElement).filter, meta: (document.querySelector('meta[name="theme-color"]') || {}).content, body: getComputedStyle(document.body).backgroundColor }));
 // ─── Light from the start ───
 {
-  const h = await start({ clock: day.getTime(), viewport: { width: 380, height: 820 }, seed: { settings: { theme: "light" }, history: [entry("2026-11-13", "A", it)], profile: { name: "Michael" } } });
+  const h = await start({ clock: day.getTime(), viewport: { width: 380, height: 820 }, seed: { settings: { design: "classic", theme: "light" }, history: [entry("2026-11-13", "A", it)], profile: { name: "Michael" } } });
   const p = h.page; await p.waitForTimeout(900);
   const s = await st(p);
   T.ok(s.light && s.filter.includes("invert"), "light: the page is inverted: " + s.filter);
@@ -34,7 +35,7 @@ const st = p => p.evaluate(() => ({ light: document.documentElement.hasAttribute
 }
 // ─── Automatic switches at 19:00 while the app is open, to the remembered dark theme ───
 {
-  const h = await start({ clock: eve.getTime(), viewport: { width: 380, height: 820 }, seed: { settings: { theme: "auto", darkTheme: "navy" }, profile: { name: "Michael" } } });
+  const h = await start({ clock: eve.getTime(), viewport: { width: 380, height: 820 }, seed: { settings: { design: "classic", theme: "auto", darkTheme: "navy" }, profile: { name: "Michael" } } });
   const p = h.page; await p.waitForTimeout(900);
   T.ok((await st(p)).light, "18:58: light");
   await p.clock.runFor(3 * 60000); await p.waitForTimeout(400);
@@ -46,7 +47,7 @@ const st = p => p.evaluate(() => ({ light: document.documentElement.hasAttribute
 }
 // ─── Rank emblems and the body keep their colours ───
 {
-  const h = await start({ init: () => { window.__hwNo3d = 1; }, clock: day.getTime(), viewport: { width: 380, height: 820 }, seed: { settings: { theme: "light" }, history: [entry("2026-11-13", "A", it)], profile: { name: "Michael" } } });
+  const h = await start({ init: () => { window.__hwNo3d = 1; }, clock: day.getTime(), viewport: { width: 380, height: 820 }, seed: { settings: { design: "classic", theme: "light" }, history: [entry("2026-11-13", "A", it)], profile: { name: "Michael" } } });
   const p = h.page; await p.waitForTimeout(800);
   await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click('[data-nav-box] [data-screen="profile"]'); await p.waitForTimeout(900);
   T.ok(await p.locator("[data-body-figs][data-keep-color]").count() === 1, "the body figure keeps its metals");
@@ -56,7 +57,7 @@ const st = p => p.evaluate(() => ({ light: document.documentElement.hasAttribute
 }
 // ─── Dark themes are untouched ───
 {
-  const h = await start({ clock: day.getTime(), viewport: { width: 380, height: 820 }, seed: { settings: { theme: "wine" }, profile: { name: "Michael" } } });
+  const h = await start({ clock: day.getTime(), viewport: { width: 380, height: 820 }, seed: { settings: { design: "classic", theme: "wine" }, profile: { name: "Michael" } } });
   const p = h.page; await p.waitForTimeout(800);
   const s = await st(p);
   T.ok(!s.light && s.filter === "none", "Wine: no filter");

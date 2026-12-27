@@ -21,7 +21,8 @@ const bubble = async p => { await p.waitForSelector("[data-tour-bubble]", { time
       T.ok(await p.locator("[data-nav-pencil]").isVisible(), "the menu stays open on the pencil step");
       await shot(p, "tour193_pencil");
       await p.click("[data-tour-next]");
-      T.ok((await bubble(p)).includes("That's Home"), "then the last bubble");
+      T.ok((await bubble(p)).includes("Day or evening"), "then Settings: the light of the room"); await p.click("[data-tour-next]");
+      T.ok((await p.locator("[data-tour-text]").textContent().catch(() => "")).length > 20 && await bubble(p), "then the last bubble");
       break;
     }
     await p.click("[data-tour-next]");
@@ -51,7 +52,7 @@ const bubble = async p => { await p.waitForSelector("[data-tour-bubble]", { time
     if (last) break;
   }
   const all = seen.join("\n---\n");
-  T.ok(all.includes("you can turn them all the way around"), "bubble: a tap on a picture opens the 3D person");
+  T.ok(all.includes("one finger turns it around"), "bubble: a tap on a picture opens the 3D person");
   T.ok(all.includes("With weights, set the kg here"), "kg bubble on a weighted exercise");
   T.ok(all.includes("Notes: write how it went"), "notes bubble");
   T.ok(all.includes("Not tired yet? Add another exercise here"), "add-exercise bubble");

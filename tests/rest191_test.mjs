@@ -22,7 +22,7 @@ for (const [name, beeps, front] of [["off screen, new APK", true, false], ["on s
   const p = h.page;
   await p.addInitScript(fake, ["granted", beeps]); await p.reload(); await p.waitForTimeout(800);
   await p.click("[data-fstart-go]"); await p.click("[data-warmup-go]");
-  await p.click("body"); // unlock the audio
+  await p.mouse.click(206, 4); // unlock the audio (a place where nothing is)
   await p.click("[data-done-btn]"); await p.waitForTimeout(300);
   const st = (await p.evaluate(() => window.__restLog)).find(x => x[0] === "start");
   T.ok(st && st[1].sound === true && st[1].buzz === true && st[1].vol > 0, `${name}: the service gets sound, vibration and volume`);

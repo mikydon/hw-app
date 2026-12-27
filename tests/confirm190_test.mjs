@@ -1,6 +1,6 @@
 // Nov 7 (Michael: "the things I delete, where it asks 'are you sure', make that a pop-up in the middle of the screen,
 // so it isn't just two taps but makes you think"): every delete/sign-out/restore confirmation is a ConfirmBox.
-import { start, T, shot, entry } from "./harness.mjs";
+import { start, T, shot, entry, openStone, closeSheet } from "./harness.mjs";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -9,11 +9,12 @@ const it = (id, res) => ({ id, name: id, unit: "", res });
 const dk = back => { const d = new Date(); d.setDate(Math.max(1, d.getDate() - back)); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const hist = [entry(dk(4), "A", [it("k1", [20, 18])]), entry(dk(2), "B", [it("k1", [21, 19])]), entry(dk(0), "C", [it("k1", [22, 20])])];
 const centred = async p => p.evaluate(() => { const b = document.querySelector("[data-confirm]").getBoundingClientRect(); return Math.abs((b.top + b.bottom) / 2 - innerHeight / 2) < 40 && Math.abs((b.left + b.right) / 2 - innerWidth / 2) < 4; });
-const openRow = async p => { if (!(await p.locator("[data-hist-delete]").count())) { await p.locator("[data-workout-head]").first().click(); await p.waitForTimeout(300); } };
+const openRow = async p => { if (!(await p.locator("[data-hist-delete]").count())) await openStone(p, 0); };
 let h = await start({ viewport: { width: 390, height: 844 }, seed: { history: hist, profile: { name: "Michael" } } });
 let p = h.page;
 await p.click("[data-menu-btn]"); await p.click('[data-screen="history"]'); await p.waitForTimeout(600);
-const n0 = await p.locator("[data-workout-row]").count();
+await p.click('[data-hist-tab="1"]'); await p.waitForTimeout(800);
+const n0 = await p.locator("[data-way-open]").count();
 // History list: the delete button opens the box, Cancel keeps the workout
 await openRow(p); await p.locator("[data-hist-delete]").first().click(); await p.waitForTimeout(400);
 T.ok(await p.locator("[data-confirm]").isVisible(), "list: delete opens the confirmation box");
@@ -22,18 +23,18 @@ T.ok((await p.textContent("[data-confirm-title]")).includes("Delete this workout
 await shot(p, "confirm_delete_workout");
 await p.click("[data-confirm-no]"); await p.waitForTimeout(300);
 T.eq(await p.locator("[data-confirm]").count(), 0, "Cancel closes it");
-T.eq(await p.locator("[data-workout-row]").count(), n0, "…and nothing was deleted");
+T.eq(await p.locator("[data-way-open]").count(), n0, "…and nothing was deleted");
 // a tap outside the box = cancel too
 await openRow(p); await p.locator("[data-hist-delete]").first().click(); await p.waitForTimeout(300);
 await p.mouse.click(10, 10); await p.waitForTimeout(300);
-T.eq(await p.locator("[data-workout-row]").count(), n0, "a tap outside keeps the workout");
+T.eq(await p.locator("[data-way-open]").count(), n0, "a tap outside keeps the workout");
 await openRow(p); await p.locator("[data-hist-delete]").first().click(); await p.waitForTimeout(300);
 await p.click("[data-del-workout-yes]"); await p.waitForTimeout(400);
-T.eq(await p.locator("[data-workout-row]").count(), n0 - 1, "Yes deletes the workout");
+T.eq(await p.locator("[data-way-open]").count(), n0 - 1, "Yes deletes the workout");
 T.eq((await p.evaluate(() => JSON.parse(localStorage.getItem("domaci-trening-v1")).history.length)), 2, "and it is gone from the saved data");
 // the editor sheet's delete button asks the same way
-{ const hd = p.locator("[data-workout-row] button[aria-expanded]").first(); if ((await hd.getAttribute("aria-expanded")) !== "true") await hd.click(); await p.waitForTimeout(300); } // 1.10.0: the newest row starts open and a tap closes it
-const edit = p.locator("[data-workout-row] button:has-text('Edit')").first();
+await openRow(p);
+const edit = p.locator("[data-workout-row] [data-hist-edit]");
 if (await edit.count()) {
   await edit.click(); await p.waitForTimeout(500);
   await p.click("[data-edit-delete]"); await p.waitForTimeout(400);
