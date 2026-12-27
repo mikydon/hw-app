@@ -1339,6 +1339,9 @@ const en = {
     tourPeak: "Level: every XP takes you higher up the mountain. The flag is ten levels away, and a new mountain waits behind it. Your totals and charts are under it.",
     tourNotes: "Older days hang below like notes. Tap one and the calendar opens on that day.",
     tourShelf: "Your three best badges stand on the shelf as cups. The others lie on the table below: coloured medals are yours, wooden ones are still waiting. Tap any of them to see what it is for.",
+    tourMirror: "That's you in front of the mirror, so you see your front and your back at once. Every muscle has the colour of its rank. Tap a muscle and it comes closer: you see which exercises count.",
+    tourRack: "Your ranks are kettlebells: the colour is the rank and the shape on the front is the kind of exercise. The three best stand on top. Tap one to see how far the next rank is.",
+    tourHill: "You and your friends on one mountain: the more XP, the higher you stand. Tap a friend to open their profile.",
     trWeek: "Week", trYou: "You are here", trLeft: "{n} XP to level {l}",
     tourRoomDay: "Today's workout. Tap it to see the exercises, pick another day or change the length.",
     tourRoomWeek: "Your week. A tick = you trained, yellow = today. The goal is 3–4 workouts a week.",
@@ -2100,6 +2103,7 @@ const en = {
     ["The look of the app", "Dark screens with boxes and small drawings.", "A low poly room you train in. Behind its window is a trail up a hill that shows how far you have come. Day and evening versions."],
     ["History", "A list of workouts under a calendar.", "Your trail: this week from stone to stone, all your workouts as one long trail, and your level as a mountain with a flag on top."],
     ["Calories, plans and badges", "Three screens of the same dark boxes.", "Calories hang on the fridge door, plans are pinned to a cork board, your three best badges are cups on a shelf and the rest are medals on the table below it."],
+    ["Profile and friends", "One long page of dark boxes.", "You stand in front of a mirror and see your muscles from the front and the back, your ranks are kettlebells on a rack, and your friends climb one mountain with you."],
   ],
   news1_11_2: [
     "Scrolling: smoother at the top of every screen, most of all in the Liquid glass look. The top bar was drawn again, buttons and all, in every picture while it changed its shape.",

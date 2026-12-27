@@ -17,8 +17,8 @@ def ball(c,r,m,sc=(1,1,1),sub=3):
     return o
 wall=mat('wall','#3f7f78',.95); wall2=mat('wall2','#4a8f86',.95); white=mat('white','#f3efe6',.6); wood=[mat('w%d'%i,c,.55) for i,c in enumerate(['#b98a5a','#c2935f','#b08150','#bb8c5c'])]; dark=mat('dark','#23282e',.5); oak=mat('oak','#d3a36c',.5); yel=mat('yel','#ffd23f',.75); red=mat('red','#e2563c',.6); green=mat('green','#5f9f4a',.7); green2=mat('green2','#4a8540',.7); gold=mat('gold','#f2b632',.25,metal=1); silver=mat('sil','#cfd6de',.25,metal=1); bronze=mat('bro','#c17a45',.3,metal=1); blue=mat('blue','#5b7fd6',.8); cream=mat('cream','#efe3cd',.9); pot=mat('pot','#e8e2d6',.6)
 X0,Y1,Hh=-2.05,1.9,3.6
-random.seed(4)
-y=-9.0; i=0
+random.seed(4); PF=which=='profile'
+y=-16.2 if PF else -9.0; i=0
 while y<Y1: # floor boards along x
     x=X0-random.random()*1.5
     while x<7: L=1.1+random.random()*.9; box((x+L/2,y+.09,-.02),(L-.004,.176,.04),wood[random.randrange(4)],.003); x+=L
@@ -32,12 +32,12 @@ for x in (wx0-.03,wx1+.03,(wx0+wx1)/2): box((x,Y1+.03,(wz0+wz1)/2),(.06,.1,wz1-w
 box(((wx0+wx1)/2,Y1+.03,1.95),(wx1-wx0,.05,.035),white)
 box(((wx0+wx1)/2,Y1-.06,wz0-.06),(wx1-wx0+.3,.26,.04),white)
 # left wall
-box((X0-.06,-3.5,6),(.12,11,12),wall2,0)
+box((X0-.06,-7 if PF else -3.5,6),(.12,18 if PF else 11,12),wall2,0)
 box((X0+.012,-3.5,.06),(.025,11,.12),white,.004); box((2,Y1-.012,.06),(8.2,.025,.12),white,.004)
 # mat
-box((.1,-.1,.012),(2.05,.72,.022),yel,.01)
+box((.36,.3,.012) if PF else (.1,-.1,.012),(2.05,.72,.022),yel,.01)
 # plant next to the window
-px,py=1.75,1.45; cyl((px,py,.2),.17,.4,pot,.21)
+px,py=(2.55,1.5) if PF else (1.75,1.45); cyl((px,py,.2),.17,.4,pot,.21)
 for k in range(13):
     a=k*2.4; t=.35+.5*((k*7)%13)/13; l=ball((px+math.cos(a)*.2*(1.2-t*.5),py+math.sin(a)*.18,.55+t*.95),.13,green if k%2 else green2,(.55,1,1.5),2); l.rotation_euler=(math.sin(a)*.7,math.cos(a)*.7,a)
 cyl((px,py,.6),.015,.5,green2)
@@ -62,12 +62,12 @@ bpy.ops.mesh.primitive_torus_add(location=(X0+.24,.5,.56+.235),rotation=(math.pi
 def db(x,y,z,c,r=0):
     for g in(-1,1): cyl((x+math.cos(r)*.1*g,y+math.sin(r)*.1*g,z),.06,.08,c,rot=(0,math.pi/2,r),seg=6)
     cyl((x,y,z),.014,.2,silver,rot=(0,math.pi/2,r))
-db(1.35,.55,.055,blue,.5); db(1.62,.75,.055,blue,.35)
+db(*((-.62,1.55,.055,blue,.1) if PF else (1.35,.55,.055,blue,.5))); db(*((-.3,1.6,.055,blue,-.1) if PF else (1.62,.75,.055,blue,.35)))
 cyl((-1.72,1.45,.02),.15,.03,dark); cyl((-1.72,1.45,.78),.014,1.5,dark); lampm=mat('lamp','#ffe3ae',.8,e=2.2 if night else .35); cyl((-1.72,1.45,1.62),.2,.26,lampm,.13,28)
 LOOK={'skin':'#c9d2e6','wear':'#2f3e74','shoe':'#f2f4f8','sole':'#8b97b5','hair':'#2b3350','hotwear':'#a8503a'}
 if which=='home':  T=(-.45,.2,1.0); wd=6.5; yaw,pit=31,19
 if which=='work':  T=(.52,.0,.12); wd=4.5; yaw,pit=30,15
-if which=='profile':  T=(-.72,.2,.78); wd=5.7; yaw,pit=34,14
+if which=='profile': T=(.98,.9,.98); wd=5.9; yaw,pit=24,9 # he stands with his back to a mirror on the wall (one glass 1.62 × 2.13 m in a thin oak frame), so his front and his back are seen at once
 if not night:
     world('#ffe9d2',.62); sun((.1,1.0,.95),8.5,'#ffc27a',.012); 
 else:
@@ -76,6 +76,11 @@ else:
     l=bpy.data.lights.new('a','AREA'); l.energy=130; l.size=1.6; l.color=lin('#ffd9ad')[:3]; o=link(bpy.data.objects.new('a',l)); o.location=(1.6,-2.4,3.1); o.rotation_euler=(Vector((-.3,0,1))-o.location).to_track_quat('-Z','Y').to_euler()
 if not night: l=bpy.data.lights.new('a','AREA'); l.energy=70; l.size=3; l.color=lin('#fff2e2')[:3]; o=link(bpy.data.objects.new('a',l)); o.location=(2.5,-4,3.2); o.rotation_euler=(Vector((0,0,.8))-o.location).to_track_quat('-Z','Y').to_euler()
 
+if which=='profile':
+    l=bpy.data.lights.new('pf','AREA'); l.energy=70 if night else 170; l.size=3; l.color=lin('#ffd9ad' if night else '#fff2e2')[:3]; o=link(bpy.data.objects.new('pf',l)); o.location=(1.4,-3.2,3); o.rotation_euler=(Vector((.9,1.9,1.1))-o.location).to_track_quat('-Z','Y').to_euler()
+    gl=mat('glass','#dfe9e6',.0,metal=1); x0,x1,z0,z1=MIR=(.36,1.98,.13,2.28); box(((x0+x1)/2,Y1-.012,(z0+z1)/2),(x1-x0,.012,z1-z0),gl,0)
+    for x in(x0-.02,x1+.02): box((x,Y1-.02,(z0+z1)/2),(.045,.04,z1-z0+.085),oak,.006)
+    for z in(z0-.02,z1+.02): box(((x0+x1)/2,Y1-.02,z),(x1-x0+.085,.04,.045),oak,.006)
 if which=='rest':
     sx,sy=.25,.55
     for dx in(-.13,.13):

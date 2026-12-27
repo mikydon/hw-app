@@ -7,3 +7,5 @@ wait; for k in d n; do $PY way.py $k; $PY trail2.py peak 2 32 "[]" 0.52 x $k; $P
 # part 4: table, cork board, fridge door, shelf, cups, medals, pins; pack4.py puts them into room/
 for a in "table d" "table n" "cork d" "cork n" "fridge d" "fridge n" "shelf d" "shelf n" "coin x" "pin 0" "pin 1" "pin 2" "pin 3"; do $PY surf.py $a; done >> lgG 2>&1; for i in 0 1 2 3 4 5 6 7 8; do $PY surf.py cup $i; $PY surf.py coin $i; done >> lgH 2>&1; python3 pack4.py
 grep -h "Error" lgG lgH; echo done
+# part 5: the mirror room, the wall, the kettlebells
+for t in d n; do $PY room2.py profile 2 40 $t; $PY surf.py wall $t; done; for i in 0 1 2 3 4 5 6 7 8; do $PY surf.py kb $i; done; python3 pack5.py

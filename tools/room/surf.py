@@ -25,7 +25,7 @@ def light(k=1): # the same light on every surface: from the top left; in the eve
     else: world('#ffe9d2',.8); sun((-.6,.7,1.1),2.9*k,'#ffe3bd',.03)
 def catcher(o): o.is_shadow_catcher=True
 U=195. # units of the picture in one metre of these models
-if kind in('table','cork'): # seen from straight above / in front: x right, y up, z to the eye
+if kind in('table','cork','wall'): # seen from straight above / in front: x right, y up, z to the eye
     reset(780*S,780*S,32,False); L=780/U; n=0
     if kind=='table':
         # long boards from top to bottom, each with one joint in the tile; dark enough for light letters
@@ -34,6 +34,10 @@ if kind in('table','cork'): # seen from straight above / in front: x right, y up
             q=random.uniform(-L/2,L/2); a,b=random.sample(range(4),2)
             for k in range(-2,3): box((-L/2+(j+.5)*h,q+(k+.5)*L,-.03),(h-.014,L-.014,.06),wood[(j+a)%4],.014)
         box((0,0,-.09),(12,16,.05),mat('gap','#24150b',1),0)
+    if kind=='wall': # painted boards on the wall
+        pn=[mat('p%d'%i,c,.8) for i,c in enumerate(['#2f6158','#32665d','#2e5e55','#346960'])]; h=L/8
+        for j in range(8): box((-L/2+(j+.5)*h,0,-.03),(h-.01,L*3,.06),pn[(j*3)%4],.012)
+        box((0,0,-.09),(12,16,.05),mat('gap','#17332c',1),0)
     if kind=='cork':
         cols=[mat('c%d'%i,c,.95) for i,c in enumerate(['#9c7147','#a4794f','#966b43','#ab8157','#8d643d'])]; nx=ny=30; d=L/nx; J=[[(random.uniform(-.045,.045),random.uniform(-.045,.045),random.uniform(0,.03)) for i in range(nx+3)] for j in range(ny)]; COL=[random.choice((0,0,1,1,2,2,3,4)) for _ in range(nx*2*ny*4)]
         P=[];F=[];C=[]
@@ -66,6 +70,23 @@ if kind=='cup': # 220 × 210 units, its foot 30 units above the lower edge
             c=lathe([(.02,0),(.02,1)],m,6); v=Vector((g*(b[0]-a[0]),0,b[1]-a[1])); c.location=(g*a[0],y,a[1]); c.scale=(1,1,v.length); c.rotation_euler=v.to_track_quat('Z','Y').to_euler()
     world('#ffe9d2',.95); sun((-.7,-1,.9),3.3,'#ffe6c4',.03); l=bpy.data.lights.new('a','AREA'); l.energy=40; l.size=1.5; o=link(bpy.data.objects.new('a',l)); o.location=(.9,-2.4,1.2); o.rotation_euler=(Vector((0,0,.4))-o.location).to_track_quat('-Z','Y').to_euler()
     cam(0,9,(0,-.27,0),220/U); c=bpy.context.scene.camera; c.data.shift_y=(105-30)/220; c.data.shift_x=20/220; render(f'{D}r/cup_{arg}.png')
+if kind=='kb': # a competition kettlebell in the colour of the rank, from photos: 21 cm wide, 28 cm high, flat foot, painted horns, steel handle, a round mark in front; 170 × 190 units, its foot 24 units above the lower edge
+    k=int(arg); reset(170*3,190*3,48,True); m=mat('m',RANK[k],.38,metal=.25); st=mat('s','#c3cad2',.28,metal=.9); w=box((0,.1,0),(6,.2,6),mat('w','#3f7f78',.95),0); catcher(w); s=box((0,-.25,-.045),(6,.5,.09),mat('o','#c8955c',.55),0); catcher(s); y=-.26; Z=2.35; r=.105*Z; cz=.098*Z
+    prof=[(r*math.cos(a),cz+r*math.sin(a)) for a in [math.radians(v) for v in(-69,-48,-26,-4,20,44,66,82)]]; lathe([(prof[0][0]-.01,.0)]+prof,m,14,(0,y,0))
+    def tube(Q,t,mm,N=8): # a bent bar: rings across the way
+        P=[];F=[]
+        for i,q in enumerate(Q):
+            a=Vector(Q[max(0,i-1)]); b=Vector(Q[min(len(Q)-1,i+1)]); d=(b-a).normalized(); n=Vector((0,1,0)); u=d.cross(n).normalized()
+            for j in range(N): v=(j+.5)/N*math.tau; P.append(tuple(Vector(q)+(u*math.cos(v)+n*math.sin(v))*t[i]))
+        for i in range(len(Q)-1):
+            for j in range(N): a=i*N+j; b=i*N+(j+1)%N; F.append((a,b,b+N,a+N))
+        F+=[tuple(range(N))[::-1],tuple((len(Q)-1)*N+j for j in range(N))]; return new(P,F,[mm])
+    X=.0765*Z; t=.0175*Z; H=.262*Z
+    for g in(-1,1): tube([(g*X*.94,y,.125*Z),(g*X*1.02,y,.17*Z),(g*X*1.02,y,.208*Z)],[t*1.75,t*1.3,t*1.06],m)
+    A=[(X*1.02,.206),(X*1.0,.228),(X*.86,.249),(X*.6,.26),(X*.25,.2635)]; tube([(-a,y,b*Z) for a,b in A]+[(a,y,b*Z) for a,b in A[::-1]],[t]*10,st)
+    q=lathe([(.043*Z,0),(.043*Z,.012),(.038*Z,.02),(.0001,.02)],mat('d','#efe6cf',.6),16); q.rotation_euler=(math.pi/2,0,0); q.location=(0,y-r*.985+.004,cz)
+    world('#ffe9d2',.62); sun((-.7,-1,.9),2.2,'#ffe6c4',.03); l=bpy.data.lights.new('a','AREA'); l.energy=16; l.size=1.5; o=link(bpy.data.objects.new('a',l)); o.location=(.9,-2.4,1.2); o.rotation_euler=(Vector((0,0,.3))-o.location).to_track_quat('-Z','Y').to_euler()
+    cam(0,9,(0,y,0),190/U); c=bpy.context.scene.camera; c.data.shift_y=(95-24)/190; c.data.shift_x=10/190; render(f'{D}r/kb_{arg}.png')
 if kind in('coin','pin'):
     reset(120*3,120*3,48,True); w=box((0,0,-.05),(6,6,.1),mat('w','#a9774a',.6),0); catcher(w)
     if kind=='coin':

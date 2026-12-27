@@ -48,7 +48,7 @@ const guide = async () => {
   const T = []; for (let i = 0; i < 16; i++) { const t = await p.evaluate(() => document.querySelector("[data-tour-text]")?.textContent || ""); if (t && T[T.length - 1] !== t) T.push(t); const more = await p.evaluate(() => { const b = document.querySelector("[data-tour-next]"); if (b) b.click(); return !!b; }); if (!more) { await tap(p, "[data-menu-btn]"); } await wait(p, 650); }
   console.log(T.map(x => "   · " + x.slice(0, 90)).join("\n")); for (const k of ["home gym", "The things in the room", "Your week. A tick", "Today's workout", "starts the workout"]) ok(T.some(t => t.includes(k)), `guide: “${k}”`);
   ok(!h.errors.length, "guide: no errors", h.errors); await h.close();
-  const g = await open(390, 844, "en", { seed: { ui: { tourAuto: [1, 3, 5, 4], tourPl3: 1, tour110: 1, tour111: 1 } } }); await wait(g.page, 800); const ui = await g.page.evaluate(() => JSON.parse(localStorage.getItem("domaci-trening-v1-ui"))); ok(ui.tour200 === 1 && ![1, 3, 5].some(c => ui.tourAuto.includes(c)) && ui.tourAuto.includes(4), "people who saw the guide get Home and the workout again", ui.tourAuto); await g.close();
+  const g = await open(390, 844, "en", { seed: { ui: { tourAuto: [1, 3, 4, 5, 8], tourPl3: 1, tour110: 1, tour111: 1 } } }); await wait(g.page, 800); const ui = await g.page.evaluate(() => JSON.parse(localStorage.getItem("domaci-trening-v1-ui"))); ok(ui.tour200 === 1 && ![1, 3, 4, 5].some(c => ui.tourAuto.includes(c)) && ui.tourAuto.includes(8), "people who saw the guide get Home and the workout again", ui.tourAuto); await g.close();
 };
 // Home in every state it can be in: a new user, trained today, a birthday, a plan with a long name today, a rest day, a workout put aside
 const states = async () => {

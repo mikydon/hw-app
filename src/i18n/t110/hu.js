@@ -322,6 +322,7 @@ export default {
     ["Az alkalmazás kinézete", "Sötét képernyők kártyákkal és kis rajzokkal.", "Egy low poly szoba, amelyben edzel. Az ablaka mögött egy hegyre vezető ösvény mutatja, meddig jutottál. Nappal és este másként néz ki."],
     ["Előzmények", "Edzések listája a naptár alatt.", "Az ösvényed: ez a hét kőről kőre, az összes edzésed egy hosszú ösvényen, a szinted pedig egy hegy, zászlóval a csúcsán."],
     ["Kalóriák, tervek és jelvények", "Három képernyő ugyanolyan sötét kártyákkal.", "A kalóriák a hűtő ajtaján lógnak, a tervek parafatáblára vannak tűzve, a három legjobb jelvényed kupa a polcon, a többi pedig érem az alatta lévő asztalon."],
+    ["Profil és barátok", "Egy hosszú oldal sötét kártyákkal.", "Tükör előtt állsz, és elölről-hátulról látod az izmaidat, a rangjaid kettlebellek a polcon, a barátaid pedig ugyanarra a hegyre másznak veled."],
   ],
   news1_11_2: [
     "Görgetés: minden képernyő tetején simább, leginkább a Folyékony üveg megjelenésnél. A felső sáv alakváltás közben a gombokkal együtt folyton újrarajzolódott.",

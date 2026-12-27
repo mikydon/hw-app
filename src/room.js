@@ -1,6 +1,6 @@
 // The room (2.0.0): pictures made in Blender (tools/room) and, in front of them, the app's own 3D person seen by the same camera
 // and lit by the same light. Metres: x to the right along the back wall, y away from you, z up; a picture is 390 × 844 units.
-import { solve, draw3, project } from "./fig3d.js";
+import { solve, draw3, project, pick3 } from "./fig3d.js";
 import { poseAt3 } from "./scene3d.js";
 import { FRONT, path } from "./flex3d.js";
 export const PW = 390, PH = 844;
@@ -9,6 +9,7 @@ export const ROOMS = {
   home: { yaw: 31, pitch: 19, T: [-0.45, 0.2, 1], wd: 6.5, at: [-0.05, -0.1, 0.022], rot: -28 },
   work: { yaw: 30, pitch: 15, T: [0.52, 0, 0.12], wd: 4.5, at: [0.1, -0.1, 0.022], rot: 0 },
   rest: { yaw: 24, pitch: 9, T: [0.05, 0.5, 1.02], wd: 4.6, at: [0.25, 0.55, 0], rot: -52 },
+  profile: { yaw: 24, pitch: 9, T: [0.98, 0.9, 0.98], wd: 5.9, at: [0.36, 0.3, 0.022], rot: -80, mir: { y: 1.88, x: [0.36, 1.98], z: [0.13, 2.28] } }, // his back to a mirror on the wall: front and back at once
   trail: { yaw: 0, pitch: 44, T: [0, -1.75, 0.75], wd: 7.7, at: [-0.901, -0.232, 0.849], rot: -40, out: true }, // behind the window: at = the stone of today, trailAt(NOW)
   peak: { yaw: 0, pitch: 24, T: [0, 0, 0.75], wd: 12.4, at: [0, 0, 0], rot: -24, mz: 0.66, out: true, sky: true }, // the mountain of the levels: peakAt(t), mz = how big he is on it
   fire: { yaw: 28, pitch: 16, T: [0, 0, 0.45], wd: 7.574, at: [-0.62, -0.05, 0], rot: -22, own: true }, // a camp by the trail, a small picture of its own (room/fire.webp, 390 × 340)
@@ -31,13 +32,15 @@ const LIGHTS = {
   outday: { sky: [0.98, 1.1, 1.25], sun: [1.15, 1.08, 0.94], world: [-0.75, 0.8, 0.45], cast: [-0.75, 0.8, 0.45] },
   outnight: { sky: [0.56, 0.64, 0.95], sun: [0.8, 0.76, 0.82], world: [-0.75, 0.8, 0.45], cast: [-0.75, 0.8, 0.45] },
   fire: { sky: [0.62, 0.56, 0.68], sun: [1.3, 0.86, 0.5], world: [0.85, 0.35, 0.3], cast: [0.5, 1.2, -0.25] },
+  profileday: { sky: [0.98, 0.95, 0.92], sun: [0.8, 0.75, 0.68], world: [0.45, -0.55, 0.85], cast: [0.1, 0.95, -1.0] },
+  profilenight: { sky: [0.74, 0.7, 0.74], sun: [0.95, 0.8, 0.62], world: [0.5, -0.5, 0.85], cast: [-0.6, 1.95, -0.9] },
   night: { sky: [0.72, 0.68, 0.72], sun: [1.12, 0.92, 0.68], world: [-0.25, 0.8, 0.6], cast: [-1.45, 1.95, -1.4] },
 };
 // a direction of the room as someone turned by `rot` degrees sees it
 const turn = (v, rot) => { const x = v[0], y = -v[2], c = Math.cos(-rot * RAD), s = Math.sin(-rot * RAD); return [x * c - y * s, v[1], -(x * s + y * c)]; };
 // the look of the person: light(true) = for the mirrored picture (the other side), so the shadow stays on the same side of the room
 export function lightOf(night, rot, cam, k) {
-  const L = LIGHTS[k === "fire" ? k : (ROOMS[k].out ? "out" : "") + (night ? "night" : "day")], X = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(v => project(cam, v)[0]), mir = v => { const d = v[0] * X[0] + v[1] * X[1] + v[2] * X[2]; return v.map((q, i) => q - 2 * d * X[i]); };
+  const L = LIGHTS[k === "fire" ? k : (ROOMS[k].out ? "out" : ROOMS[k].mir ? "profile" : "") + (night ? "night" : "day")], X = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(v => project(cam, v)[0]), mir = v => { const d = v[0] * X[0] + v[1] * X[1] + v[2] * X[2]; return v.map((q, i) => q - 2 * d * X[i]); };
   const one = f => { const w = f(turn(L.world, rot)), s = f(turn(L.cast, rot)); return { ...BASE, sky: L.sky, sun: L.sun, dir: w, shade: [s[0] / s[1], s[2] / s[1]] }; }, a = one(v => v), b = one(mir);
   return flip => (flip ? b : a);
 }
@@ -49,6 +52,22 @@ export function drawMan(cv, st, t, sit, light, cam) {
   return draw3(cv, solve(p), cam, light(false), null, null);
 }
 export const POSES = FRONT.length;
+// The person of the Profile and his picture in the mirror: the same pose seen from the other side and turned over. `g` = the
+// canvas (CSS units, ox/oy = where he stands on it, ppm), mus = colours of the muscles. Poses that look good from both sides:
+export const MIRROR_POSES = [0, 1, 4, 5];
+export const mirrorPose = (n, k) => path(0, FRONT[MIRROR_POSES[n]], ease(k));
+function mirrorCams(k, g) {
+  const R = ROOMS[k], a = R.yaw * RAD, b = R.pitch * RAD, D = 2 * (R.mir.y - R.at[1]), dx = D * Math.sin(a) * g.ppm, up = D * Math.cos(a) * Math.sin(b) * g.ppm, box = (x, y) => [-x / g.ppm, (g.w - x) / g.ppm, -(g.h - y) / g.ppm, y / g.ppm];
+  return [{ yaw: R.yaw - R.rot, pitch: R.pitch, box: box(g.ox, g.oy) }, { yaw: 180 - R.yaw - R.rot, pitch: R.pitch, box: box(g.w - g.ox - dx, g.oy - up) }];
+}
+export function drawMirror(cv, k, p, light, mus, g) {
+  const R = ROOMS[k], w = cv.width, h = cv.height, d = w / g.w, c = cv.getContext("2d"), s = solve(p), look = { ...light(false), skin: "#7d86a0" }, [front, back] = mirrorCams(k, g), o = spot(k, R.at), { x, y, z } = R.mir;
+  c.clearRect(0, 0, w, h); c.save(); c.beginPath(); [[x[0], z[0]], [x[1], z[0]], [x[1], z[1]], [x[0], z[1]]].forEach(([u, v], i) => { const q = spot(k, [u, y, v]), f = g.ppm / o.ppm; c[i ? "lineTo" : "moveTo"]((g.ox + (q.x - o.x) * f) * d, (g.oy + (q.y - o.y) * f) * d); }); c.closePath(); c.clip();
+  c.translate(w, 0); c.scale(-1, 1); const ok = draw3(cv, s, back, { ...look, dark: 0.18 }, mus, null, true, 0.93); c.restore();
+  return ok && draw3(cv, s, front, look, mus, null, true);
+}
+// what is under a finger (canvas units): the person first, then his picture in the mirror
+export function pickMirror(k, p, g, x, y) { const s = solve(p), [front, back] = mirrorCams(k, g); return pick3(s, front, g.w, g.h, x, y) || pick3(s, back, g.w, g.h, g.w - x, y); }
 // day or evening: by the clock, until someone switches the lamp (that lasts until the next change from day to evening or back)
 export const isEvening = (d = new Date()) => { const h = d.getHours(); return h >= 18 || h < 7; };
 export const lampKey = (d = new Date()) => { const e = isEvening(d), q = new Date(d.getTime() - (d.getHours() < 7 ? 864e5 : 0)); return `${q.getFullYear()}-${q.getMonth() + 1}-${q.getDate()}${e ? "n" : "d"}`; };

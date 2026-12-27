@@ -18,6 +18,7 @@
     onUser: cb => { return () => {}; },
     getProfile: () => ok(F.prof),
     watchRequests: watch("reqs"), watchFriends: watch("friends"), watchChats: watch("chats"),
+    watchMsgs: (other, cb) => { setTimeout(() => cb((F.msgs || {})[other] || []), 0); return () => {}; }, // 2.0.0: {uid: [{id, from, text, ts, rx, re}]}
     watchBlocks: cb => { setTimeout(() => cb([]), 0); return () => {}; },
     watchChatMem: cb => { setTimeout(() => cb({}), 0); return () => {}; },
     watchFStreaks: watch("fstreaks"),
