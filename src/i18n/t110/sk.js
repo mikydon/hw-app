@@ -320,6 +320,7 @@ export default {
   ],
   news20: [
     ["Vzhľad apky", "Tmavé obrazovky s kartami a malými obrázkami.", "Low poly izba, v ktorej cvičíš. Za oknom je cesta do kopca a na nej vidíš, kam si sa už dostal. Cez deň vyzerá inak ako večer."],
+    ["História", "Zoznam tréningov pod kalendárom.", "Tvoja cesta: tento týždeň od kameňa ku kameňu, všetky tréningy ako jeden dlhý chodník a tvoj level ako hora s vlajkou na vrchole."],
   ],
   news1_11_2: [
     "Posúvanie: hore na každej obrazovke je plynulejšie, najviac vo vzhľade Tekuté sklo. Horná lišta sa pri zmene tvaru kreslila stále nanovo aj s tlačidlami.",

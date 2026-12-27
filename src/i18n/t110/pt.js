@@ -320,6 +320,7 @@ export default {
   ],
   news20: [
     ["Aparência do app", "Telas escuras com cartões e desenhos pequenos.", "Um quarto low poly onde você treina. Atrás da janela há uma trilha morro acima que mostra até onde você já chegou. De dia é diferente da noite."],
+    ["Histórico", "Uma lista de treinos embaixo do calendário.", "Sua trilha: esta semana de pedra em pedra, todos os treinos como uma longa trilha e seu nível como uma montanha com uma bandeira no topo."],
   ],
   news1_11_2: [
     "Rolagem: mais suave no topo de cada tela, principalmente no visual Vidro líquido. A barra superior era redesenhada sem parar, com os botões, enquanto mudava de forma.",

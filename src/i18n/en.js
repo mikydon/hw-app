@@ -1334,6 +1334,10 @@ const en = {
     tourRoomWarm: "The warm-up, one exercise after another. Do it and tap Done. The numbers take you back to any of them.",
     tourRoomHow: "Tap the name or the person to see how it's done. Tap the picture there and it opens large, one finger turns it around.",
     tourRoomSkip: "Already warmed up? Skip it here.",
+    tourTrail: "Your trail. You stand on today's stone, the workouts of this week are the stones behind you. Tap one to see what you did.",
+    tourWay: "History: every workout is a stone on the trail, the newest one on top. Tap one to see it, change it or delete it.",
+    tourPeak: "Level: every XP takes you higher up the mountain. The flag is ten levels away, and a new mountain waits behind it. Your totals and charts are under it.",
+    trWeek: "Week", trYou: "You are here", trLeft: "{n} XP to level {l}",
     tourRoomDay: "Today's workout. Tap it to see the exercises, pick another day or change the length.",
     tourRoomWeek: "Your week. A tick = you trained, yellow = today. The goal is 3–4 workouts a week.",
     tourRoomStart: "This starts the workout. The app takes you through it step by step.",
@@ -2092,6 +2096,7 @@ const en = {
   ],
   news20: [
     ["The look of the app", "Dark screens with boxes and small drawings.", "A low poly room you train in. Behind its window is a trail up a hill that shows how far you have come. Day and evening versions."],
+    ["History", "A list of workouts under a calendar.", "Your trail: this week from stone to stone, all your workouts as one long trail, and your level as a mountain with a flag on top."],
   ],
   news1_11_2: [
     "Scrolling: smoother at the top of every screen, most of all in the Liquid glass look. The top bar was drawn again, buttons and all, in every picture while it changed its shape.",

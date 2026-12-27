@@ -320,6 +320,7 @@ export default {
   ],
   news20: [
     ["L'aspetto dell'app", "Schermate scure con riquadri e piccoli disegni.", "Una stanza low poly in cui ti alleni. Dietro la finestra c'è un sentiero in salita che mostra quanta strada hai fatto. Di giorno è diversa dalla sera."],
+    ["Cronologia", "Un elenco di allenamenti sotto il calendario.", "Il tuo sentiero: questa settimana di pietra in pietra, tutti gli allenamenti come un unico lungo sentiero e il tuo livello come una montagna con la bandiera in cima."],
   ],
   news1_11_2: [
     "Scorrimento: più fluido in cima a ogni schermata, soprattutto con l'aspetto Vetro liquido. La barra in alto si ridisegnava di continuo, pulsanti compresi, mentre cambiava forma.",

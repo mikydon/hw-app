@@ -10,11 +10,17 @@ export const ROOMS = {
   work: { yaw: 30, pitch: 15, T: [0.52, 0, 0.12], wd: 4.5, at: [0.1, -0.1, 0.022], rot: 0 },
   rest: { yaw: 24, pitch: 9, T: [0.05, 0.5, 1.02], wd: 4.6, at: [0.25, 0.55, 0], rot: -52 },
   trail: { yaw: 0, pitch: 44, T: [0, -1.75, 0.75], wd: 7.7, at: [-0.901, -0.232, 0.849], rot: -40, out: true }, // behind the window: at = the stone of today, trailAt(NOW)
+  peak: { yaw: 0, pitch: 24, T: [0, 0, 0.75], wd: 12.4, at: [0, 0, 0], rot: -24, mz: 0.66, out: true, sky: true }, // the mountain of the levels: peakAt(t), mz = how big he is on it
   fire: { yaw: 28, pitch: 16, T: [0, 0, 0.45], wd: 7.574, at: [-0.62, -0.05, 0], rot: -22, own: true }, // a camp by the trail, a small picture of its own (room/fire.webp, 390 × 340)
 };
 // a stone on the trail: t = 0 … 1 from the bottom of the picture up, one day = DAY (the path of tools/room/trail2.py)
 export const NOW = 0.52, DAY = 0.1;
 export const trailAt = t => { const y = -4.6 + t * 8.4; return [1.18 * Math.sin(t * Math.PI * 2.1 + 0.5), y, 0.16 * (y + 4.6) + 0.04]; };
+// the way up the mountain: t = 0 (its foot) … 1 (the flag); `full` in tools/room/trail2.py
+export const peakAt = t => { const y = -4.6 + t * 9.2, x = 1.75 * (1 - t * 0.62) * Math.sin(t * Math.PI * 3.4 + 0.5) + 0.15 * t, z = 1.05 * t + 3.6 * Math.max(t - 0.25, 0) ** 1.55 - (Math.abs(x) * 0.62) ** 2 * (0.15 + t * 1.25) - 2.6 * Math.max(0, y - 4.75) - 0.9 * Math.max(0, t - 0.6) * Math.max(0, Math.abs(x - 0.1) - 0.5); return [x, y, z + 0.04]; };
+// the endless trail of the history (tools/room/way.py): a picture 780 × WAY_H units that repeats, WAY_N stones on it; wayX = how far
+// from the middle the trail is, y units under the top of the picture
+export const WAY_H = 938, WAY_N = 8, wayX = y => 104.1 * Math.sin(0.6 - (4 * Math.PI * y) / WAY_H);
 const RAD = Math.PI / 180;
 // a point of the room → its place on the picture; ppm = units in one metre
 export function spot(k, p) { const { yaw, pitch, T, wd } = ROOMS[k], a = yaw * RAD, b = pitch * RAD, d = p.map((v, i) => v - T[i]), ppm = PH / wd; return { x: PW / 2 + (d[0] * Math.cos(a) + d[1] * Math.sin(a)) * ppm, y: PH / 2 - (-d[0] * Math.sin(a) * Math.sin(b) + d[1] * Math.cos(a) * Math.sin(b) + d[2] * Math.cos(b)) * ppm, ppm }; }
@@ -31,7 +37,7 @@ const LIGHTS = {
 const turn = (v, rot) => { const x = v[0], y = -v[2], c = Math.cos(-rot * RAD), s = Math.sin(-rot * RAD); return [x * c - y * s, v[1], -(x * s + y * c)]; };
 // the look of the person: light(true) = for the mirrored picture (the other side), so the shadow stays on the same side of the room
 export function lightOf(night, rot, cam, k) {
-  const L = LIGHTS[k === "fire" ? k : (k === "trail" ? "out" : "") + (night ? "night" : "day")], X = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(v => project(cam, v)[0]), mir = v => { const d = v[0] * X[0] + v[1] * X[1] + v[2] * X[2]; return v.map((q, i) => q - 2 * d * X[i]); };
+  const L = LIGHTS[k === "fire" ? k : (ROOMS[k].out ? "out" : "") + (night ? "night" : "day")], X = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(v => project(cam, v)[0]), mir = v => { const d = v[0] * X[0] + v[1] * X[1] + v[2] * X[2]; return v.map((q, i) => q - 2 * d * X[i]); };
   const one = f => { const w = f(turn(L.world, rot)), s = f(turn(L.cast, rot)); return { ...BASE, sky: L.sky, sun: L.sun, dir: w, shade: [s[0] / s[1], s[2] / s[1]] }; }, a = one(v => v), b = one(mir);
   return flip => (flip ? b : a);
 }

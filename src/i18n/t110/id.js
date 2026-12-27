@@ -320,6 +320,7 @@ export default {
   ],
   news20: [
     ["Tampilan aplikasi", "Layar gelap dengan kartu dan gambar kecil.", "Ruangan low poly tempat kamu berlatih. Di balik jendelanya ada jalan setapak menanjak yang menunjukkan sejauh mana kamu sudah melangkah. Siang dan malam tampilannya berbeda."],
+    ["Riwayat", "Daftar latihan di bawah kalender.", "Jalurmu: minggu ini dari batu ke batu, semua latihan sebagai satu jalur panjang, dan levelmu sebagai gunung dengan bendera di puncaknya."],
   ],
   news1_11_2: [
     "Gulir: lebih mulus di bagian atas setiap layar, terutama pada tampilan Kaca cair. Bilah atas dulu terus digambar ulang bersama tombolnya saat berubah bentuk.",

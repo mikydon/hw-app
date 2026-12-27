@@ -320,6 +320,7 @@ export default {
   ],
   news20: [
     ["Az alkalmazás kinézete", "Sötét képernyők kártyákkal és kis rajzokkal.", "Egy low poly szoba, amelyben edzel. Az ablaka mögött egy hegyre vezető ösvény mutatja, meddig jutottál. Nappal és este másként néz ki."],
+    ["Előzmények", "Edzések listája a naptár alatt.", "Az ösvényed: ez a hét kőről kőre, az összes edzésed egy hosszú ösvényen, a szinted pedig egy hegy, zászlóval a csúcsán."],
   ],
   news1_11_2: [
     "Görgetés: minden képernyő tetején simább, leginkább a Folyékony üveg megjelenésnél. A felső sáv alakváltás közben a gombokkal együtt folyton újrarajzolódott.",

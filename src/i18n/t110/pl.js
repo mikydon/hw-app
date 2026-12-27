@@ -320,6 +320,7 @@ export default {
   ],
   news20: [
     ["Wygląd aplikacji", "Ciemne ekrany z kartami i małymi obrazkami.", "Pokój w stylu low poly, w którym ćwiczysz. Za oknem jest szlak pod górę, który pokazuje, jak daleko już jesteś. W dzień wygląda inaczej niż wieczorem."],
+    ["Historia", "Lista treningów pod kalendarzem.", "Twój szlak: ten tydzień od kamienia do kamienia, wszystkie treningi jako jeden długi szlak, a twój poziom jako góra z flagą na szczycie."],
   ],
   news1_11_2: [
     "Przewijanie: płynniejsze u góry każdego ekranu, najbardziej w wyglądzie Płynne szkło. Górny pasek podczas zmiany kształtu rysował się ciągle od nowa razem z przyciskami.",
