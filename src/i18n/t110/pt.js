@@ -321,6 +321,7 @@ export default {
   ],
   news20: [
     ["Aparência do app", "Telas escuras com cartões e desenhos pequenos.", "Um quarto low poly onde você treina. Atrás da janela há uma trilha morro acima que mostra até onde você já chegou. De dia é diferente da noite."],
+    ["Treino", "Uma figura pequena ao lado do nome do exercício. O aquecimento e o alongamento eram listas.", "A figura faz o exercício em tamanho grande, no próprio quarto, e o número e o botão principal ficam sempre à vista, mesmo em celulares pequenos. O aquecimento e o alongamento vêm um exercício por vez, no mesmo quarto."],
     ["Histórico", "Uma lista de treinos embaixo do calendário.", "Sua trilha: esta semana de pedra em pedra, todos os treinos como uma longa trilha e seu nível como uma montanha com uma bandeira no topo."],
     ["Calorias, planos e medalhas", "Três telas com os mesmos cartões escuros.", "As calorias ficam na porta da geladeira, os planos presos em um quadro de cortiça, suas três melhores medalhas são troféus na prateleira e as outras estão na mesa embaixo."],
     ["Perfil e amigos", "Uma página longa de cartões escuros.", "Você fica na frente de um espelho e vê seus músculos de frente e de costas, suas patentes são kettlebells em uma estante e seus amigos sobem a mesma montanha com você."],

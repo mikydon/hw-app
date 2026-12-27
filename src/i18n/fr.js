@@ -122,7 +122,7 @@ const L = {
     hint_calories: "Tu surveilles ce que tu manges ? Menu → Calories calcule ton objectif du jour et tu y notes tes repas.",
     hint_minimize: "Pendant la séance, tu peux aller dans les réglages via ☰. La séance continue dans une petite fenêtre en bas.",
     hint_backup: "Fais une sauvegarde : Réglages → Enregistrer la sauvegarde. Si tu changes de téléphone ou désinstalles l'appli, tu ne perds pas tes données.",
-    hint_history: "Tu as oublié de noter une séance ? Historique → Ajouter une séance à la main.",
+    hint_history: "Tu as oublié de noter une séance ? Ton sentier → Ajouter une séance à la main.",
     hint_howto: "Touche un exercice dans la liste pour voir le dessin et les étapes.",
     hint_freeze: "Pas le temps aujourd'hui ? Un gel de flamme dans ton Profil sauve ta série.",
     hint_language: "L'appli parle 15 langues : Réglages → Langue.",

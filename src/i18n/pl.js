@@ -122,7 +122,7 @@ const L = {
     hint_calories: "Liczysz jedzenie? Menu → Kalorie obliczy twój dzienny cel i tam zapiszesz, co jesz.",
     hint_minimize: "W trakcie treningu możesz przez ☰ zajrzeć np. do ustawień. Trening trwa dalej w małym okienku na dole.",
     hint_backup: "Zapisz kopię: Ustawienia → Zapisz kopię. Gdy zmienisz telefon albo odinstalujesz aplikację, nie stracisz danych.",
-    hint_history: "Zapomniałeś zapisać trening? Historia → Dodaj trening ręcznie.",
+    hint_history: "Zapomniałeś zapisać trening? Twój szlak → Dodaj trening ręcznie.",
     hint_howto: "Stuknij ćwiczenie na liście, a zobaczysz rysunek i opis.",
     hint_freeze: "Nie masz dziś czasu? Zamrożenie passy w Profilu ją uratuje.",
     hint_language: "Aplikacja zna 15 języków: Ustawienia → Język.",

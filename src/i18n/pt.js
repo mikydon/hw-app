@@ -122,7 +122,7 @@ const L = {
     hint_calories: "Controla a comida? Menu → Calorias calcula sua meta diária e lá você anota o que come.",
     hint_minimize: "Durante o treino dá para ir pelo ☰ até os ajustes, por exemplo. O treino continua numa janelinha embaixo.",
     hint_backup: "Salve um backup: Ajustes → Salvar backup. Se trocar de celular ou desinstalar o app, você não perde seus dados.",
-    hint_history: "Esqueceu de anotar um treino? Histórico → Adicionar um treino manualmente.",
+    hint_history: "Esqueceu de anotar um treino? Sua trilha → Adicionar um treino manualmente.",
     hint_howto: "Toque num exercício da lista para ver o desenho e os passos.",
     hint_freeze: "Sem tempo hoje? Um congelamento no Perfil salva a sua sequência.",
     hint_language: "O app fala 15 idiomas: Ajustes → Idioma.",

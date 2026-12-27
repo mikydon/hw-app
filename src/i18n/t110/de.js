@@ -321,6 +321,7 @@ export default {
   ],
   news20: [
     ["Aussehen der App", "Dunkle Bildschirme mit Karten und kleinen Bildern.", "Ein Low-Poly-Zimmer, in dem du trainierst. Vor dem Fenster zeigt ein Weg den Hügel hinauf, wie weit du schon gekommen bist. Tagsüber sieht es anders aus als abends."],
+    ["Training", "Eine kleine Figur neben dem Namen der Übung. Aufwärmen und Dehnen waren Listen.", "Die Figur macht die Übung groß, direkt im Zimmer, und die Zahl mit dem Hauptknopf bleibt auch auf kleinen Handys immer zu sehen. Aufwärmen und Dehnen kommen Übung für Übung, im selben Zimmer."],
     ["Verlauf", "Eine Liste der Trainings unter dem Kalender.", "Dein Weg: diese Woche von Stein zu Stein, alle Trainings als ein langer Weg und dein Level als Berg mit einer Fahne auf dem Gipfel."],
     ["Kalorien, Pläne und Abzeichen", "Drei Bildschirme mit den gleichen dunklen Karten.", "Kalorien hängen an der Kühlschranktür, Pläne an einer Korkwand, deine drei besten Abzeichen sind Pokale im Regal und die übrigen Medaillen auf dem Tisch darunter."],
     ["Profil und Freunde", "Eine lange Seite mit dunklen Karten.", "Du stehst vor einem Spiegel und siehst deine Muskeln von vorne und hinten, deine Ränge sind Kettlebells im Regal, und deine Freunde steigen mit dir auf denselben Berg."],

@@ -125,7 +125,7 @@ const en = {
     hint_calories: "Tracking food? Menu → Calories works out your daily target and you log what you eat there.",
     hint_minimize: "During a workout you can pop over to Settings through ☰. The workout keeps running in a small window at the bottom.",
     hint_backup: "Save a backup: Settings → Save backup. If you change phones or uninstall the app, you won't lose your data.",
-    hint_history: "Forgot to log a workout? History → Add a workout manually.",
+    hint_history: "Forgot to log a workout? Your trail → Add a workout manually.",
     hint_howto: "Tap an exercise in the list to see a drawing and the steps.",
     hint_freeze: "No time to train today? A streak freeze in your Profile keeps your streak.",
     hint_language: "The app speaks 15 languages: Settings → Language.",
@@ -1804,7 +1804,7 @@ const en = {
 
   tour: {
     ch: ["Home", "Badges", "Workout", "Profile", "History", "Calories", "Friends", "Muscle Deck", "Shop", "Workout plans"],
-    c10: ["Tap {t}.", "The recommended plan: days A, B and C every other day, push, pull, legs and core, no equipment needed.", "Tap {t} to build your own.", "My week: tap a day and pick which plan you train then. Days without a plan are rest days. The bulb checks the whole week.", "Home then shows today's plan and the days you've trained in green. No week set? Start lets you pick a plan.", "{t} makes a new workout: you name it and add exercises from the app.", "Tap a plan to open it.", "Days in my week: tap the days you train this plan; they light up. A dot on a dark day means another plan is on it.", "Exercises: add them from the app's list (the search knows other names too), set the sets and your own hold time; the arrows change the order.", "The bulb gives tips for this workout, e.g. no legs or core. Only tips, nothing is forced."],
+    c10: ["Tap {t}.", "The recommended plan: days A, B and C every other day, push, pull, legs and core, no equipment needed.", "Tap {t} to build your own.", "My week: tap a day and pick which plan you train then. Days without a plan are rest days. The bulb checks the whole week.", "Home then shows today's plan and a tick on the days you've trained. No week set? Start lets you pick a plan.", "{t} makes a new workout: you name it and add exercises from the app.", "Tap a plan to open it.", "Days in my week: tap the days you train this plan; they light up. A dot on a dark day means another plan is on it.", "Exercises: add them from the app's list (the search knows other names too), set the sets and your own hold time; the arrows change the order.", "The bulb gives tips for this workout, e.g. no legs or core. Only tips, nothing is forced."],
     c8: ["Your cards come from your training: the higher your exercise ranks, the stronger the cards.", "New to Muscle Deck? Play the short tutorial game first.", "A Run: beat 8 rounds with bigger and bigger targets. Winning one earns diamonds.", "All the rules, with pictures.", "Have fun!"],
     c9: [
       "Diamonds: you earn them by training. Tap How to see where they come from.",
@@ -2105,6 +2105,7 @@ const en = {
   ],
   news20: [
     ["The look of the app", "Dark screens with boxes and small drawings.", "A low poly room you train in. Behind its window is a trail up a hill that shows how far you have come. Day and evening versions."],
+    ["Workout", "A small person next to the name of the exercise. The warm-up and the stretches were lists.", "The person does the exercise large, right in the room, and the number with the main button stays in sight on small phones too. Warm-up exercises and stretches come one at a time, in the same room."],
     ["History", "A list of workouts under a calendar.", "Your trail: this week from stone to stone, all your workouts as one long trail, and your level as a mountain with a flag on top."],
     ["Calories, plans and badges", "Three screens of the same dark boxes.", "Calories hang on the fridge door, plans are pinned to a cork board, your three best badges are cups on a shelf and the rest are medals on the table below it."],
     ["Profile and friends", "One long page of dark boxes.", "You stand in front of a mirror and see your muscles from the front and the back, your ranks are kettlebells on a rack, and your friends climb one mountain with you."],

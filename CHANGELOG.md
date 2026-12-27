@@ -10,6 +10,24 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 
 <!-- New version: add a "## x.y.z (date)" section on top (web-only history uses "## Browser beta x.y.z (date)"). On a push to main, .github/workflows/build.yml builds everything and .github/scripts/releases.sh creates/updates the releases (commit = the push, or the one in a commit comment). -->
 
+## 2.0.0 (unreleased)
+
+**A big update: a new APK** (download it in the app and tap Install; your data stays). The whole app has a new look: inside is a low poly room you train in, behind its window a trail that shows how far you have come. Compared with 1.11.2:
+
+| | Before (1.11.2) | Now (2.0.0) |
+|---|---|---|
+| The look of the app | Dark screens with boxes and small drawings. | A low poly room you train in. Behind its window is a trail up a hill that shows how far you have come. Day and evening versions. |
+| Workout | A small person next to the name of the exercise. The warm-up and the stretches were lists. | The person does the exercise large, right in the room, and the number with the main button stays in sight on small phones too. Warm-up exercises and stretches come one at a time, in the same room. |
+| History | A list of workouts under a calendar. | Your trail: this week from stone to stone, all your workouts as one long trail, and your level as a mountain with a flag on top. |
+| Calories, plans and badges | Three screens of the same dark boxes. | Calories hang on the fridge door, plans are pinned to a cork board, your three best badges are cups on a shelf and the rest are medals on the table below it. |
+| Profile and friends | One long page of dark boxes. | You stand in front of a mirror and see your muscles from the front and the back, your ranks are kettlebells on a rack, and your friends climb one mountain with you. |
+| Shop | Rows of dark cards with small icons. | A rack on the wall: a streak freeze is a flame in a block of ice, an XP boost is a can, and the weekly chest stands between them. Looks are framed pictures on the shelves. |
+| Muscle Deck | Dark screens with glowing boxes. | You play on a card mat on a wooden table. Blinds are weight plates, J, Q and K show the exercise itself, the shop is a shelf with foil packs, and under your deck lie all the jokers, also the ones you have yet to unlock. On its side, a phone now fits the whole hand. |
+| Menu, bell and Settings | Dark panels with small icons. | The menu is a signpost on the trail, the bell is a cork board with pinned notes and Settings hang on a pegboard with tools. In Settings you can also keep the room in day or evening light. The first start asks its questions right in the room. |
+
+- Themes and the Appearance page are gone: the room has its own colours. The main colour, the text size and the light of the room (by the clock, day or evening) are right in Settings.
+- Guide: every chapter fits the new screens, and people who already saw the old ones get them once more, each on the next visit to its screen.
+
 ## 1.11.2 (2026-12-27)
 
 - Scrolling: smoother at the top of every screen, most of all in the Liquid glass look. While the top bar changes its shape (about 0.7 s each time you leave or reach the top), all of it was drawn again in every picture, buttons included. Now only the shape itself is: the drawing work is about 60 % lower in Liquid glass and in Cards, about 40 % in Glass (measured in a browser). It looks the same.

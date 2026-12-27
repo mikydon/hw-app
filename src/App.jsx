@@ -2471,7 +2471,7 @@ const glassGrad = () => `radial-gradient(70% 45% at 0% 0%, ${C.sky}40, transpare
 // The − / + buttons of the rep counter: theme colours (and glass in the liquid look), never a fixed navy edge.
 // 2.0.0: last time and today's goal as plain words on the wall of the room
 const roomGoal = hit => ({ display: "flex", alignItems: "center", gap: 7, marginTop: 7, color: hit ? C.mint : C.chalk, fontWeight: hit ? 700 : 500 });
-const stepBtn = () => ROOM ? { ...roomSoft(), width: "min(74px, 19vw, 16vh)", height: "min(74px, 19vw, 16vh)", minHeight: 48, minWidth: 48, padding: 0, fontSize: 34, fontWeight: 600, lineHeight: 1, flexShrink: 0, "--e": "transparent" } : ({ ...btnBase, width: 64, height: 64, borderRadius: 99, background: C.panelHi, color: C.chalk, fontSize: 32, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, "--e": EDGE[C.panelHi], ...(LOOK === "liquid" ? LIQUID_PILL() : {}) });
+const stepBtn = () => ROOM ? { ...roomSoft(), width: "min(74px, 19vw, 14vh)", height: "min(74px, 19vw, 14vh)", minHeight: 48, minWidth: 48, padding: 0, fontSize: 34, fontWeight: 600, lineHeight: 1, flexShrink: 0, "--e": "transparent" } : ({ ...btnBase, width: 64, height: 64, borderRadius: 99, background: C.panelHi, color: C.chalk, fontSize: 32, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, "--e": EDGE[C.panelHi], ...(LOOK === "liquid" ? LIQUID_PILL() : {}) });
 // Section title row: the title on the left, an optional quiet count/chip on the right (same on every screen).
 const SECT_HEAD = { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 };
 const sectMeta = meta => meta ? <span style={{ fontSize: 13, fontWeight: 600, letterSpacing: 0, textTransform: "none", color: C.dim, opacity: 1, whiteSpace: "nowrap" }}>{meta}</span> : null;
@@ -11517,11 +11517,11 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
               {carry && <KgField id={item.id} value={kg} onChange={setKg} low={low} />}
               <div style={{ display: "flex", gap: ROOM ? 3 : 8, justifyContent: "center", flexWrap: "wrap", marginTop: ROOM ? 0 : 24 }}>
                 {[...ex.durs, 0].map(d => (
-                  <button key={d} data-dur={d} onClick={() => setDur(d)} aria-pressed={dur === d} style={{ ...btnBase, padding: ROOM ? (low ? "8px 6px" : "10px 8px") : "10px 12px", fontSize: 15, background: dur === d ? C.chalk : "transparent", color: dur === d ? C.ink : ROOM ? C.chalk : C.dim, border: `1.5px solid ${dur === d ? C.chalk : ROOM ? "transparent" : C.line}` }}>{d ? `${d} s` : T("holdMax")}</button>
+                  <button key={d} data-dur={d} onClick={() => setDur(d)} aria-pressed={dur === d} style={{ ...btnBase, padding: ROOM ? (tiny && carry ? "4px 6px" : low ? "8px 6px" : "10px 8px") : "10px 12px", fontSize: 15, background: dur === d ? C.chalk : "transparent", color: dur === d ? C.ink : ROOM ? C.chalk : C.dim, border: `1.5px solid ${dur === d ? C.chalk : ROOM ? "transparent" : C.line}` }}>{d ? `${d} s` : T("holdMax")}</button>
                 ))}
               </div>
               {/* 1.9.0 (Michael): the time can be changed during the workout too, in 5 s steps (e.g. 1:00 → 1:15) */}
-              <div data-dur-row style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14, marginTop: ROOM ? 6 : 20, ...(ROOM ? { justifyContent: "space-between" } : {}) }}>
+              <div data-dur-row style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14, marginTop: ROOM ? (tiny && carry ? 2 : 6) : 20, ...(ROOM ? { justifyContent: "space-between" } : {}) }}>
                 {dur > 0 && <button data-key-less data-dur-minus className={LOOK === "liquid" ? "" : "b3d"} onClick={() => { sfxTap(); setDur(Math.max(5, dur - 5)); }} aria-label="−5 s" style={{ ...stepBtn(), ...(ROOM ? { fontSize: 24 } : { width: 48, height: 48, fontSize: 18 }) }}>−5</button>}
                 <div data-dur-value={dur} style={{ fontFamily: DISPLAY, fontSize: ROOM ? roomNum(low ? 76 : dur >= 100 ? 92 : 116) : dur >= 100 ? 104 : 132, letterSpacing: ROOM ? "-.04em" : undefined, fontWeight: ROOM ? 800 : 900, lineHeight: ROOM ? 0.98 : 0.85, color: C.chalk, textAlign: "center", minWidth: 120, flex: ROOM ? 1 : undefined }}>{dur || "∞"}</div>
                 {dur > 0 && <button data-key-more data-dur-plus className={LOOK === "liquid" ? "" : "b3d"} onClick={() => { sfxTap(); setDur(Math.min(1800, dur + 5)); }} aria-label="+5 s" style={{ ...stepBtn(), ...(ROOM ? { fontSize: 24 } : { width: 48, height: 48, fontSize: 18 }) }}>+5</button>}
@@ -11556,7 +11556,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
       {modals}
       <RoomStage k="work" id={item.id} night={night} tail={52} minMid={low && wt ? "min(150px, 19vh)" : wt || carry ? "min(170px, 24vh)" : "min(200px, 27vh)"} padTop={96} data-work-room={item.id} data-work-low={low ? 1 : 0} tempo={tempoOn} onFig={() => { sfxTap(); setHow(true); }} fig={{ "data-work-fig": 1, "aria-label": `${T("howTo")}: ${ex.name}` }}
         top={<>
-          <div data-work-name style={{ fontFamily: DISPLAY, fontSize: `min(${fitFont(ex.name, (String(ex.name).length > 24 ? (tiny ? 28 : 34) : 42) * (tiny ? 0.68 : low ? 0.8 : 1), 15)}, 7vh)`, fontWeight: 800, lineHeight: 1.02, letterSpacing: "-.02em", color: C.chalk, hyphens: "auto", overflowWrap: "break-word", textWrap: "balance" }}>{ex.name}<span aria-hidden="true" style={{ display: "inline-flex", verticalAlign: "0.12em", marginLeft: 9, color: `${C.chalk}b3` }}><Ico n="info" size={22} sw={2} /></span></div>
+          <div data-work-name style={{ fontFamily: DISPLAY, fontSize: `min(${fitFont(ex.name, (String(ex.name).length > 24 ? (tiny ? 28 : 34) : 42) * (tiny ? (carry || (wt && ex.unit) ? 0.52 : 0.68) : low ? 0.8 : 1), 15)}, 7vh)`, fontWeight: 800, lineHeight: 1.02, letterSpacing: "-.02em", color: C.chalk, hyphens: "auto", overflowWrap: "break-word", textWrap: "balance" }}>{ex.name}<span aria-hidden="true" style={{ display: "inline-flex", verticalAlign: "0.12em", marginLeft: 9, color: `${C.chalk}b3` }}><Ico n="info" size={22} sw={2} /></span></div>
           {isLastRound && <div data-work-lastround style={{ fontSize: 16, fontWeight: 600, color: C.signal, marginTop: 7, lineHeight: 1.3 }}>{T("lastRoundS")}</div>}
           {goalOf(tiny)}
           {prevVal === null && !tiny && <div data-work-last={0} style={{ fontSize: 16, color: C.chalk, marginTop: 7, lineHeight: 1.3 }}>{lastLine}</div>}
@@ -14805,7 +14805,8 @@ function tourPageOf(e) {
 // goes on below); the bubble then floats at the bottom over it.
 // 1.8.1 (Michael, 23:34: the Shop box was put right under the top bar and its top got cut): the space for the guide
 // starts under the real top bar (status bar included); the box and its bubble are centred in it.
-const tourTopGap = () => { const b = document.querySelector("[data-topbar]"); const y = b ? b.getBoundingClientRect().bottom : 0; return Math.max(56, Math.min(innerHeight * 0.3, y)) + 8; };
+// 2.0.0: the tabs under the bar are fixed too: a lit box starts under them
+const tourTopGap = () => { const b = document.querySelector("[data-topbar]"), q = [...document.querySelectorAll("[data-ftabs] [role=tab]")].map(e => e.getBoundingClientRect()).filter(r => r.height && r.top < innerHeight / 3).map(r => r.bottom); const y = Math.max(b ? b.getBoundingClientRect().bottom : 0, ...q); return Math.max(56, Math.min(innerHeight * 0.3, y)) + 8; };
 // the bubble's height, guessed from its text (it isn't drawn yet when the page is scrolled): ~7.6 px a character
 const tourBubH = (text, done) => { const w = Math.min(innerWidth - 24, 400) - 32; return 104 + Math.max(1, Math.ceil(((text || "").length * 7.6) / w)) * 22.5 + (done ? 56 : 0); };
 // too tall to show together with its bubble: lit from its top on down, the bubble floats at the bottom
@@ -15089,7 +15090,7 @@ function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart }) {
         const fine = r.top >= TB && r.bottom <= innerHeight - 12 && (innerHeight - r.bottom - 12 >= bub + 14 || r.top - TB >= bub + 14);
         if (!fine) want = TB + Math.max(0, (avail - (r.height + 14 + bub)) / 2); // the box and its bubble in the middle
       }
-      if (e.closest("[data-topbar], .drawerPanel, [data-side-nav]")) want = null; // fixed places: nothing to scroll
+      if (e.closest("[data-topbar], [data-ftabs], .drawerPanel, [data-side-nav]")) want = null; // fixed places: nothing to scroll
       { const box = e.closest(".drawerPanel, [data-side-nav]"); if (box && (r.bottom > innerHeight - 12 || r.top < 8)) { e.scrollIntoView({ block: "center" }); await tourWait(60); } } // 2.0.0: on a small phone the menu itself scrolls
       if (want !== null && Math.abs(r.top - want) > 4) { window.scrollBy(0, r.top - want); await tourWait(60); }
       if (dead) return;
@@ -17181,7 +17182,7 @@ function AppMain() {
     if (!u.tourPl3 && seen.has(10)) drop.push(10);
     if (!u.tour110) for (const c of [4, 5, 7, 8, 9, 10]) if (seen.has(c)) drop.push(c); // 1.10.0: Profile (plans), History, Friends (Together), Muscle Deck (Ranked), Shop, Workout plans (share)
     if (!u.tour111) for (const c of TOUR_111) if (seen.has(c)) drop.push(c);
-    if (ROOM && !u.tour200) for (const c of [1, 2, 3, 4, 5, 6, 7, 8, 9]) if (seen.has(c) && !drop.includes(c)) drop.push(c); // 2.0.0: Home, the workout, the trail, badges, calories, the profile, friends, the Shop and Muscle Deck are new
+    if (ROOM && !u.tour200) for (const c of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) if (seen.has(c) && !drop.includes(c)) drop.push(c); // 2.0.0: Home, the workout, the trail, badges, calories, the profile, friends, the Shop and Muscle Deck, plans are new
     setUi({ ...u, tourPl3: 1, tour110: 1, tour111: 1, ...(ROOM ? { tour200: 1 } : {}), ...(drop.length ? { tourAuto: [...seen].filter(c => !drop.includes(c)) } : {}) });
   }, [profLoaded]);
   const tourAskNo = () => { setTourAsk(false); setTourAskDue(false); setUi({ ...uiRef.current, tourAskV: APP_VERSION }); };

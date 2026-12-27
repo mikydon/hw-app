@@ -122,7 +122,7 @@ const L = {
     hint_calories: "Mencatat makanan? Menu → Kalori menghitung target harianmu dan kamu mencatat makananmu di sana.",
     hint_minimize: "Saat latihan kamu bisa membuka Pengaturan lewat ☰. Latihan tetap berjalan di jendela kecil di bawah.",
     hint_backup: "Simpan cadangan: Pengaturan → Simpan cadangan. Kalau kamu ganti ponsel atau menghapus aplikasi, datamu tidak hilang.",
-    hint_history: "Lupa mencatat latihan? Riwayat → Tambah latihan secara manual.",
+    hint_history: "Lupa mencatat latihan? Jalurmu → Tambah latihan secara manual.",
     hint_howto: "Ketuk gerakan di daftar untuk melihat gambar dan langkah-langkahnya.",
     hint_freeze: "Tidak sempat latihan hari ini? Pembeku runtutan di Profil menjaga runtutanmu.",
     hint_language: "Aplikasi ini tersedia dalam 15 bahasa: Pengaturan → Bahasa.",

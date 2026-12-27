@@ -122,7 +122,7 @@ const L = {
     hint_calories: "Achtest du aufs Essen? Menü → Kalorien berechnet dein Tagesziel, dort trägst du ein, was du isst.",
     hint_minimize: "Während des Trainings kannst du über ☰ z. B. in die Einstellungen. Das Training läuft unten in einem kleinen Fenster weiter.",
     hint_backup: "Mach ein Backup: Einstellungen → Backup speichern. Wenn du das Handy wechselst oder die App deinstallierst, sind deine Daten nicht weg.",
-    hint_history: "Ein Training vergessen? Verlauf → Training von Hand hinzufügen.",
+    hint_history: "Ein Training vergessen? Dein Weg → Training von Hand hinzufügen.",
     hint_howto: "Tipp in der Liste auf eine Übung: Zeichnung und Anleitung.",
     hint_freeze: "Heute keine Zeit? Ein Serienschutz im Profil rettet deine Serie.",
     hint_language: "Die App spricht 15 Sprachen: Einstellungen → Sprache.",

@@ -122,7 +122,7 @@ const L = {
     hint_calories: "Figyeled, mit eszel? Menü → Kalóriák kiszámolja a napi célod, és ott írod be, mit ettél.",
     hint_minimize: "Edzés közben a ☰ gombbal átnézhetsz pl. a beállításokba. Az edzés lent egy kis ablakban fut tovább.",
     hint_backup: "Ments biztonsági másolatot: Beállítások → Mentés. Ha telefont cserélsz vagy törlöd az appot, nem veszítesz adatot.",
-    hint_history: "Elfelejtettél beírni egy edzést? Előzmények → Edzés hozzáadása kézzel.",
+    hint_history: "Elfelejtettél beírni egy edzést? Az ösvényed → Edzés hozzáadása kézzel.",
     hint_howto: "Koppints egy gyakorlatra a listában: rajz és leírás.",
     hint_freeze: "Ma nincs időd edzeni? A Profilban a szériavédő megmenti a sorozatod.",
     hint_language: "Az app 15 nyelven tud: Beállítások → Nyelv.",

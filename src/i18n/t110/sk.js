@@ -321,6 +321,7 @@ export default {
   ],
   news20: [
     ["Vzhľad apky", "Tmavé obrazovky s kartami a malými obrázkami.", "Low poly izba, v ktorej cvičíš. Za oknom je cesta do kopca a na nej vidíš, kam si sa už dostal. Cez deň vyzerá inak ako večer."],
+    ["Tréning", "Malá postavička vedľa názvu cviku. Zahriatie a strečing boli zoznamy.", "Postavička cvičí vo veľkom priamo v izbe a číslo s hlavným tlačidlom vidno stále, aj na malom telefóne. Zahriatie a strečing idú po jednom cviku v tej istej izbe."],
     ["História", "Zoznam tréningov pod kalendárom.", "Tvoja cesta: tento týždeň od kameňa ku kameňu, všetky tréningy ako jeden dlhý chodník a tvoj level ako hora s vlajkou na vrchole."],
     ["Kalórie, plány a odznaky", "Tri obrazovky s rovnakými tmavými kartami.", "Kalórie visia na dverách chladničky, plány sú pripnuté na nástenke, tvoje tri najlepšie odznaky sú poháre na poličke a ostatné sú medaily na stole pod ňou."],
     ["Profil a priatelia", "Jedna dlhá strana tmavých kariet.", "Stojíš pred zrkadlom a vidíš svoje svaly spredu aj zozadu, ranky sú kettlebelly na regáli a kamaráti šliapu s tebou na jednu horu."],

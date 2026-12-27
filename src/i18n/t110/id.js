@@ -321,6 +321,7 @@ export default {
   ],
   news20: [
     ["Tampilan aplikasi", "Layar gelap dengan kartu dan gambar kecil.", "Ruangan low poly tempat kamu berlatih. Di balik jendelanya ada jalan setapak menanjak yang menunjukkan sejauh mana kamu sudah melangkah. Siang dan malam tampilannya berbeda."],
+    ["Latihan", "Sosok kecil di samping nama gerakan. Pemanasan dan peregangan berupa daftar.", "Sosoknya melakukan gerakan dalam ukuran besar, langsung di ruangan, dan angka serta tombol utama selalu terlihat, juga di ponsel kecil. Pemanasan dan peregangan muncul satu per satu, di ruangan yang sama."],
     ["Riwayat", "Daftar latihan di bawah kalender.", "Jalurmu: minggu ini dari batu ke batu, semua latihan sebagai satu jalur panjang, dan levelmu sebagai gunung dengan bendera di puncaknya."],
     ["Kalori, rencana, dan lencana", "Tiga layar dengan kartu gelap yang sama.", "Kalori tergantung di pintu kulkas, rencana ditempel di papan gabus, tiga lencana terbaikmu menjadi piala di rak, dan sisanya medali di meja di bawahnya."],
     ["Profil dan teman", "Satu halaman panjang berisi kartu gelap.", "Kamu berdiri di depan cermin dan melihat ototmu dari depan dan belakang, rank menjadi kettlebell di rak, dan teman-temanmu mendaki gunung yang sama."],

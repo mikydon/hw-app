@@ -321,6 +321,7 @@ export default {
   ],
   news20: [
     ["Aspecto de la app", "Pantallas oscuras con tarjetas y dibujos pequeños.", "Una habitación low poly en la que entrenas. Tras la ventana hay un sendero cuesta arriba que muestra hasta dónde has llegado. De día se ve distinta que de noche."],
+    ["Entrenamiento", "Una figura pequeña junto al nombre del ejercicio. El calentamiento y los estiramientos eran listas.", "La figura hace el ejercicio en grande, en la propia habitación, y el número y el botón principal siempre se ven, también en móviles pequeños. El calentamiento y los estiramientos van de uno en uno, en la misma habitación."],
     ["Historial", "Una lista de entrenamientos bajo el calendario.", "Tu camino: esta semana de piedra en piedra, todos tus entrenamientos como un largo camino y tu nivel como una montaña con una bandera en la cima."],
     ["Calorías, planes e insignias", "Tres pantallas con las mismas tarjetas oscuras.", "Las calorías cuelgan en la puerta de la nevera, los planes están clavados en un tablero de corcho, tus tres mejores insignias son copas en un estante y las demás son medallas en la mesa de abajo."],
     ["Perfil y amigos", "Una página larga de tarjetas oscuras.", "Estás frente a un espejo y ves tus músculos por delante y por detrás, tus rangos son kettlebells en un estante y tus amigos suben contigo la misma montaña."],

@@ -122,7 +122,7 @@ const L = {
     hint_calories: "Tieni d'occhio il cibo? Menu → Calorie calcola il tuo obiettivo e lì segni cosa mangi.",
     hint_minimize: "Durante l'allenamento puoi andare con ☰ ad esempio nelle impostazioni. L'allenamento continua in una finestrella in basso.",
     hint_backup: "Salva un backup: Impostazioni → Salva backup. Se cambi telefono o disinstalli l'app, non perdi i dati.",
-    hint_history: "Hai dimenticato di segnare un allenamento? Storico → Aggiungi un allenamento a mano.",
+    hint_history: "Hai dimenticato di segnare un allenamento? Il tuo sentiero → Aggiungi un allenamento a mano.",
     hint_howto: "Tocca un esercizio nella lista per vedere disegno e passaggi.",
     hint_freeze: "Oggi non hai tempo? Un congelamento nel Profilo salva la tua serie.",
     hint_language: "L'app parla 15 lingue: Impostazioni → Lingua.",

@@ -122,7 +122,7 @@ const L = {
     hint_calories: "Sleduješ jedlo? Menu → Kalórie ti vypočíta denný cieľ a zapíšeš si tam, čo zješ.",
     hint_minimize: "Počas tréningu môžeš cez ☰ odbehnúť napríklad do nastavení. Tréning beží ďalej v malom okienku dole.",
     hint_backup: "Ulož si zálohu: Nastavenia → Uložiť zálohu. Keď zmeníš telefón alebo appku odinštaluješ, dáta nestratíš.",
-    hint_history: "Zabudol si zapísať tréning? História → Pridať tréning ručne.",
+    hint_history: "Zabudol si zapísať tréning? Tvoja cesta → Pridať tréning ručne.",
     hint_howto: "Ťukni na cvik v zozname a uvidíš obrázok aj postup.",
     hint_freeze: "Nestíhaš dnes cvičiť? Zamrazenie série v Profile ťa ochráni.",
     hint_language: "Appka vie 15 jazykov: Nastavenia → Jazyk.",

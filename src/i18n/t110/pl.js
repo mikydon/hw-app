@@ -321,6 +321,7 @@ export default {
   ],
   news20: [
     ["Wygląd aplikacji", "Ciemne ekrany z kartami i małymi obrazkami.", "Pokój w stylu low poly, w którym ćwiczysz. Za oknem jest szlak pod górę, który pokazuje, jak daleko już jesteś. W dzień wygląda inaczej niż wieczorem."],
+    ["Trening", "Mała postać obok nazwy ćwiczenia. Rozgrzewka i rozciąganie były listami.", "Duża postać ćwiczy prosto w pokoju, a liczba i główny przycisk są zawsze widoczne, także na małym telefonie. Rozgrzewka i rozciąganie idą po jednym ćwiczeniu, w tym samym pokoju."],
     ["Historia", "Lista treningów pod kalendarzem.", "Twój szlak: ten tydzień od kamienia do kamienia, wszystkie treningi jako jeden długi szlak, a twój poziom jako góra z flagą na szczycie."],
     ["Kalorie, plany i odznaki", "Trzy ekrany z takimi samymi ciemnymi kartami.", "Kalorie wiszą na drzwiach lodówki, plany są przypięte do tablicy korkowej, trzy najlepsze odznaki to puchary na półce, a reszta to medale na stole pod nią."],
     ["Profil i znajomi", "Jedna długa strona ciemnych kart.", "Stoisz przed lustrem i widzisz swoje mięśnie z przodu i z tyłu, rangi to kettlebelle na regale, a znajomi wspinają się z tobą na jedną górę."],

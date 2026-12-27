@@ -321,6 +321,7 @@ export default {
   ],
   news20: [
     ["L'aspetto dell'app", "Schermate scure con riquadri e piccoli disegni.", "Una stanza low poly in cui ti alleni. Dietro la finestra c'è un sentiero in salita che mostra quanta strada hai fatto. Di giorno è diversa dalla sera."],
+    ["Allenamento", "Una piccola figura accanto al nome dell'esercizio. Riscaldamento e stretching erano elenchi.", "La figura fa l'esercizio in grande, proprio nella stanza, e il numero e il pulsante principale restano sempre visibili, anche sui telefoni piccoli. Riscaldamento e stretching vanno un esercizio alla volta, nella stessa stanza."],
     ["Cronologia", "Un elenco di allenamenti sotto il calendario.", "Il tuo sentiero: questa settimana di pietra in pietra, tutti gli allenamenti come un unico lungo sentiero e il tuo livello come una montagna con la bandiera in cima."],
     ["Calorie, schede e medaglie", "Tre schermate con le stesse schede scure.", "Le calorie sono sulla porta del frigo, le schede appuntate su una bacheca di sughero, le tue tre medaglie migliori sono coppe su una mensola e le altre sono sul tavolo sotto."],
     ["Profilo e amici", "Una lunga pagina di schede scure.", "Sei davanti a uno specchio e vedi i tuoi muscoli davanti e dietro, i ranghi sono kettlebell su uno scaffale e i tuoi amici salgono con te sulla stessa montagna."],

@@ -321,6 +321,7 @@ export default {
   ],
   news20: [
     ["L'apparence de l'appli", "Des écrans sombres avec des cartes et de petits dessins.", "Une pièce low poly où tu t'entraînes. Derrière la fenêtre, un sentier qui monte montre le chemin parcouru. Elle change entre le jour et le soir."],
+    ["Séance", "Un petit personnage à côté du nom de l'exercice. L'échauffement et les étirements étaient des listes.", "Le personnage fait l'exercice en grand, dans la pièce même, et le nombre et le bouton principal restent visibles, même sur un petit téléphone. L'échauffement et les étirements viennent un par un, dans la même pièce."],
     ["Historique", "Une liste de séances sous le calendrier.", "Ton sentier : cette semaine de pierre en pierre, toutes tes séances sur un long sentier et ton niveau comme une montagne avec un drapeau au sommet."],
     ["Calories, programmes et badges", "Trois écrans avec les mêmes cartes sombres.", "Les calories sont sur la porte du frigo, les programmes épinglés sur un tableau en liège, tes trois meilleurs badges sont des coupes sur une étagère et les autres des médailles sur la table dessous."],
     ["Profil et amis", "Une longue page de cartes sombres.", "Tu es devant un miroir et tu vois tes muscles de face et de dos, tes rangs sont des kettlebells sur une étagère et tes amis grimpent la même montagne que toi."],
