@@ -318,6 +318,9 @@ export default {
     "Erledigt: {name}. Gute Arbeit, jetzt ruh dich aus.",
     "Gespeichert: {name}. Noch ein Stein in der Mauer.",
   ],
+  news1_11_2: [
+    "Scrollen: oben auf jedem Bildschirm flüssiger, vor allem im Look Flüssigglas. Die obere Leiste wurde beim Verformen samt Knöpfen immer wieder neu gezeichnet.",
+  ],
   news1_11_1: [
     "Anleitung: Nach einem Update startet sie nicht mehr über dem Fenster „Neu“. Sie wartet, bis du es schließt, und fragt danach nicht gleich, ob du sie wiederholen willst.",
     "Profil: Abzeichen, Ränge und Statistik scrollen flüssiger. Nach schnellem Scrollen konnten Karten abgeschnitten oder leer bleiben, bis man weg und wieder zurück scrollte.",

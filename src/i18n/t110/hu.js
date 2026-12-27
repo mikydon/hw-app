@@ -318,6 +318,9 @@ export default {
     "Kész: {name}. Szép munka, most pihenj.",
     "Elmentve: {name}. Újabb tégla a falban.",
   ],
+  news1_11_2: [
+    "Görgetés: minden képernyő tetején simább, leginkább a Folyékony üveg megjelenésnél. A felső sáv alakváltás közben a gombokkal együtt folyton újrarajzolódott.",
+  ],
   news1_11_1: [
     "Útmutató: frissítés után már nem indul el az Újdonságok ablak fölött. Megvárja, amíg bezárod, és a végén nem kérdezi meg rögtön, hogy végigmennél-e rajta újra.",
     "Profil: a jelvények, a rangok és a statisztikák simábban görgethetők. Gyors görgetés után a kártyák levágva vagy üresen maradhattak, amíg el nem görgettél és vissza.",

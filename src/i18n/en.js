@@ -2077,6 +2077,9 @@ const en = {
     "Done: {name}. Good work, now take it easy.",
     "Saved: {name}. Another brick in the wall.",
   ],
+  news1_11_2: [
+    "Scrolling: smoother at the top of every screen, most of all in the Liquid glass look. The top bar was drawn again, buttons and all, in every picture while it changed its shape.",
+  ],
   news1_11_1: [
     "Guide: after an update it no longer starts on top of What's new. It waits until you close it, and it doesn't ask to be repeated right after it ends.",
     "Profile: Badges, Ranks and Stats scroll more smoothly. After fast scrolling, cards could stay cut off or empty until you scrolled away and back.",

@@ -318,6 +318,9 @@ export default {
     "Selesai: {name}. Kerja bagus, sekarang istirahatlah.",
     "Tersimpan: {name}. Satu bata lagi di dinding.",
   ],
+  news1_11_2: [
+    "Gulir: lebih mulus di bagian atas setiap layar, terutama pada tampilan Kaca cair. Bilah atas dulu terus digambar ulang bersama tombolnya saat berubah bentuk.",
+  ],
   news1_11_1: [
     "Panduan: setelah pembaruan, panduan tidak lagi mulai di atas jendela Yang baru. Panduan menunggu sampai kamu menutupnya, dan setelah selesai tidak langsung bertanya apakah mau diulang.",
     "Profil: lencana, peringkat, dan statistik bergulir lebih mulus. Setelah gulir cepat, kartu bisa tetap terpotong atau kosong sampai kamu menggulir pergi dan kembali.",

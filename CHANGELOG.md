@@ -10,6 +10,10 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 
 <!-- New version: add a "## x.y.z (date)" section on top (web-only history uses "## Browser beta x.y.z (date)"). On a push to main, .github/workflows/build.yml builds everything and .github/scripts/releases.sh creates/updates the releases (commit = the push, or the one in a commit comment). -->
 
+## 1.11.2 (2026-12-27)
+
+- Scrolling: smoother at the top of every screen, most of all in the Liquid glass look. While the top bar changes its shape (about 0.7 s each time you leave or reach the top), all of it was drawn again in every picture, buttons included. Now only the shape itself is: the drawing work is about 60 % lower in Liquid glass and in Cards, about 40 % in Glass (measured in a browser). It looks the same.
+
 ## 1.11.1 (2026-12-27)
 
 - Guide after an update: it started on top of What's new, so two windows covered each other. Now it waits until What's new is closed, and once the changed chapter is over the app doesn't ask "Take the guide again?" right after it. The guide also waits for a plan opened from a link.

@@ -318,6 +318,9 @@ export default {
     "Hecho: {name}. Buen trabajo, ahora descansa.",
     "Guardado: {name}. Otro ladrillo en el muro.",
   ],
+  news1_11_2: [
+    "Desplazamiento: más fluido en la parte de arriba de cada pantalla, sobre todo con el aspecto Cristal líquido. La barra superior se dibujaba de nuevo una y otra vez, con sus botones, mientras cambiaba de forma.",
+  ],
   news1_11_1: [
     "Guía: tras una actualización ya no empieza encima de la ventana de novedades. Espera a que la cierres y, al terminar, no pregunta enseguida si quieres repetirla.",
     "Perfil: las insignias, los rangos y las estadísticas se desplazan con más fluidez. Tras un desplazamiento rápido, las tarjetas podían quedar cortadas o vacías hasta alejarte y volver.",

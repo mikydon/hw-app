@@ -72,7 +72,7 @@ const THEMES = {
   slate:  { ink: "#15181d", panel: "#1f242b", panelHi: "#2a313a", line: "#3a434f", chalk: "#f1f4f8", dim: "#9aa6b4", edge: "#0e1115" },
   coffee: { ink: "#1c140f", panel: "#2a1f17", panelHi: "#382a20", line: "#4d3a2c", chalk: "#fbf3ec", dim: "#b8a291", edge: "#130d09" },
 };
-const APP_VERSION = "1.11.1";
+const APP_VERSION = "1.11.2";
 // Big Shoulders has no Cyrillic, so Oswald (also condensed) covers Ukrainian. The browser only
 // downloads the Oswald unicode ranges a page actually uses.
 // 1.7.0: 'HW Emoji' = the app's own emoji (Fluent 3D, fonts/hw-emoji.ttf) for the emoji the app shows; BODY_SYS
@@ -3077,7 +3077,7 @@ function TopBar({ screen, history, menuOpen, onMenu, onGo, dlPct, badge, head, s
   return (
     <div ref={outRef} data-topbar data-topbar-float={fl ? 1 : 0} className={"tbOut" + (fl ? " fl" : "")} style={{ "--tbFade": po ? "transparent" : C.ink }}>
       <div ref={wrapRef} className="tbWrap">
-        <div aria-hidden="true" ref={gooRef} data-topbar-goo data-topbar-plate className="tbGoo" style={{ background: box.background, ...(po ? { display: "none" } : {}) }} />
+        <div aria-hidden="true" className="tbGooL"><div ref={gooRef} data-topbar-goo data-topbar-plate className="tbGoo" style={{ background: box.background, ...(po ? { display: "none" } : {}) }} /></div>
         <div aria-hidden="true" className="tbPill" style={{ ...box, ...(PO() ? { borderRadius: 0 } : {}), boxShadow: `${liquid ? GLASS_EDGE + ", " : ""}0 10px 26px rgba(0,0,0,.3)` }} />
         <div data-topbar-box className="tbBox">
         {head ? head : <>
@@ -16513,7 +16513,9 @@ function AppMain() {
         .tbBox{pointer-events:auto;position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding:11px 13px 11px 19px}
         .tbPill{position:absolute;z-index:2;inset:0;border-radius:24px;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s .22s}
         .tbOut.fl:not([data-goo]) .tbPill{opacity:1;visibility:visible;transition:opacity .22s ease}
-        .tbGoo{position:absolute;z-index:1;pointer-events:none;left:calc(-1 * var(--tbExt, 10px));right:calc(-1 * var(--tbExt, 10px));bottom:0;top:calc(-6px - var(--sat));visibility:hidden}
+        /* 1.11.2 (Michael: "Liquid glass slows it down too"): the changing shape has a picture of its own, so its repaint in every frame doesn't take the chips, buttons and the box with it. The clip-path must stay on the inner element: on the layer itself the browser adds a mask */
+        .tbGooL{position:absolute;z-index:1;pointer-events:none;left:calc(-1 * var(--tbExt, 10px));right:calc(-1 * var(--tbExt, 10px));bottom:0;top:calc(-6px - var(--sat));will-change:transform}
+        .tbGoo{position:absolute;inset:0;visibility:hidden}
         @media (max-width: 380px){.tbOut{padding-left:6px;padding-right:6px}.tbBox{padding:11px 9px 11px 13px;gap:6px}}
         @media (prefers-reduced-motion: reduce){.tbOut::before,.tbOut.fl::before,.tbPill,.tbOut.fl .tbPill{transition:none}}
         .sysEmo,.sysEmo *{font-family:${BODY_SYS}!important}
