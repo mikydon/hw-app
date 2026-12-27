@@ -928,6 +928,8 @@ const L = {
     tourTrail: "Jalurmu. Kamu berdiri di batu hari ini, latihan minggu ini adalah batu-batu di belakangmu. Ketuk salah satu untuk melihat latihannya.",
     tourWay: "Riwayat: setiap latihan adalah batu di jalur, yang terbaru di paling atas. Ketuk untuk melihat, mengubah, atau menghapusnya.",
     tourPeak: "Level: setiap XP membawamu lebih tinggi di gunung. Benderanya ada di setiap level kesepuluh, dan di baliknya menunggu gunung baru. Di bawahnya ada total dan grafikmu.",
+    tourNotes: "Hari-hari sebelumnya tergantung di bawah seperti catatan. Ketuk salah satu dan kalender terbuka pada hari itu.",
+    tourShelf: "Tiga lencana terbaikmu berdiri di rak sebagai piala. Sisanya ada di meja di bawahnya: medali berwarna sudah milikmu, yang dari kayu masih menunggu. Ketuk mana saja untuk melihat cara mendapatkannya.",
     trWeek: "Minggu", trYou: "Kamu di sini", trLeft: "{n} XP lagi ke level {l}",
     tourRoomDay: "Latihan hari ini. Ketuk untuk melihat gerakan, memilih hari lain, atau mengubah durasi.",
     tourRoomWeek: "Minggumu. Centang = sudah latihan, kuning = hari ini. Targetnya 3–4 latihan seminggu.",
@@ -1571,7 +1573,7 @@ const L = {
     ],
     c6: [
       "Isi jenis kelamin, umur, tinggi, berat, dan aktivitasmu. Aplikasi menghitung berapa kalori sehari yang kamu butuhkan untuk menurunkan, mempertahankan, atau menaikkan berat.",
-      "Minggumu dalam kalori: garis terang = dicatat, penuh = sesuai target (±10 %).",
+      "Minggumu dalam kalori: cincin = dicatat, lingkaran penuh bercentang = sesuai target (±10 %).",
       "Target hari ini dan berapa yang sudah kamu makan. Latihan dari aplikasi ditambahkan ke target sendiri.",
       "Hubungkan Health Connect: langkah, berat, dan makanan dari aplikasi lain dimuat sendiri.",
       "Di sini kamu mencatat makananmu secara manual. Kalau kamu tidak menghubungkan Health Connect, kalorimu dimasukkan di sini: angkanya dan, kalau mau, catatan.",

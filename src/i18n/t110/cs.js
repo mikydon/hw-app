@@ -321,6 +321,7 @@ export default {
   news20: [
     ["Vzhled aplikace", "Tmavé obrazovky s kartami a malými obrázky.", "Low poly pokoj, ve kterém cvičíš. Za oknem je cesta do kopce a na ní vidíš, kam až ses dostal. Přes den vypadá jinak než večer."],
     ["Historie", "Seznam tréninků pod kalendářem.", "Tvoje cesta: tento týden od kamene ke kameni, všechny tréninky jako jedna dlouhá cesta a tvůj level jako hora s vlajkou na vrcholu."],
+    ["Kalorie, plány a odznaky", "Tři obrazovky se stejnými tmavými kartami.", "Kalorie visí na dveřích lednice, plány jsou připnuté na nástěnce, tvoje tři nejlepší odznaky jsou poháry na poličce a ostatní jsou medaile na stole pod ní."],
   ],
   news1_11_2: [
     "Posouvání: nahoře na každé obrazovce je plynulejší, nejvíc ve vzhledu Tekuté sklo. Horní lišta se při změně tvaru kreslila pořád znovu i s tlačítky.",

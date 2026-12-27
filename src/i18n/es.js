@@ -928,6 +928,8 @@ const L = {
     tourTrail: "Tu camino. Estás en la piedra de hoy, los entrenamientos de esta semana son las piedras que dejas atrás. Toca una para ver qué hiciste.",
     tourWay: "Historial: cada entrenamiento es una piedra del camino, el más reciente está arriba. Tócalo para verlo, cambiarlo o borrarlo.",
     tourPeak: "Nivel: cada XP te lleva más arriba en la montaña. La bandera está cada diez niveles y detrás espera otra montaña. Debajo tienes tus totales y gráficos.",
+    tourNotes: "Los días anteriores cuelgan debajo como notas. Toca uno y el calendario se abre en ese día.",
+    tourShelf: "Tus tres mejores insignias están en el estante como copas. Las demás están en la mesa de abajo: las medallas de color son tuyas, las de madera aún esperan. Toca cualquiera para ver por qué se consigue.",
     trWeek: "Semana", trYou: "Estás aquí", trLeft: "Faltan {n} XP para el nivel {l}",
     tourRoomDay: "El entrenamiento de hoy. Tócalo para ver los ejercicios, elegir otro día o cambiar la duración.",
     tourRoomWeek: "Tu semana. Marca = entrenaste, amarillo = hoy. El objetivo son 3–4 entrenamientos por semana.",
@@ -1571,7 +1573,7 @@ const L = {
     ],
     c6: [
       "Indica tu sexo, edad, altura, peso y actividad. La app calcula cuántas calorías al día necesitas para adelgazar, mantener tu peso o ganarlo.",
-      "Tu semana en calorías: línea clara = anotado, llena = en el objetivo (±10 %).",
+      "Tu semana en calorías: anillo = anotado, círculo lleno con una marca = en el objetivo (±10 %).",
       "El objetivo de hoy y cuánto has comido. Los entrenamientos de la app se suman al objetivo solos.",
       "Conecta Health Connect: pasos, peso y comida de otras apps se cargan solos.",
       "Aquí anotas a mano lo que has comido. Si no conectas Health Connect, tus calorías van aquí: el número y, si quieres, una nota.",

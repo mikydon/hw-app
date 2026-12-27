@@ -928,6 +928,8 @@ const L = {
     tourTrail: "Dein Weg. Du stehst auf dem Stein von heute, die Trainings dieser Woche sind die Steine hinter dir. Tippe auf einen und du siehst, was du gemacht hast.",
     tourWay: "Verlauf: Jedes Training ist ein Stein auf dem Weg, das neueste oben. Tippe darauf, um es anzusehen, zu ändern oder zu löschen.",
     tourPeak: "Level: Jedes XP bringt dich höher auf den Berg. Die Fahne steht auf jedem zehnten Level, dahinter wartet der nächste Berg. Darunter findest du Summen und Diagramme.",
+    tourNotes: "Ältere Tage hängen darunter wie Zettel. Tippe auf einen, und der Kalender öffnet sich an diesem Tag.",
+    tourShelf: "Deine drei besten Abzeichen stehen als Pokale im Regal. Die anderen liegen auf dem Tisch darunter: Farbige Medaillen gehören dir, die aus Holz warten noch. Tippe auf eine, um zu sehen, wofür sie ist.",
     trWeek: "Woche", trYou: "Hier bist du", trLeft: "Noch {n} XP bis Level {l}",
     tourRoomDay: "Das heutige Training. Tippe darauf, um die Übungen zu sehen, einen anderen Tag zu wählen oder die Länge zu ändern.",
     tourRoomWeek: "Deine Woche. Haken = trainiert, Gelb = heute. Das Ziel sind 3–4 Workouts pro Woche.",
@@ -1571,7 +1573,7 @@ const L = {
     ],
     c6: [
       "Gib Geschlecht, Alter, Größe, Gewicht und Aktivität an. Die App berechnet, wie viele Kalorien du am Tag brauchst, um abzunehmen, dein Gewicht zu halten oder zuzunehmen.",
-      "Deine Woche in Kalorien: heller Strich = eingetragen, voller = im Ziel (±10 %).",
+      "Deine Woche in Kalorien: Ring = eingetragen, voller Kreis mit Haken = im Ziel (±10 %).",
       "Das heutige Ziel und wie viel du gegessen hast. Trainings aus der App kommen von selbst zum Ziel dazu.",
       "Verbinde Health Connect: Schritte, Gewicht und Essen aus anderen Apps werden von selbst geladen.",
       "Hier trägst du von Hand ein, was du gegessen hast. Wenn du Health Connect nicht verbindest, kommen deine Kalorien hier hinein: die Zahl und, wenn du magst, eine Notiz.",

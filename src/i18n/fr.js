@@ -928,6 +928,8 @@ const L = {
     tourTrail: "Ton sentier. Tu es sur la pierre d'aujourd'hui, les séances de cette semaine sont les pierres derrière toi. Touche une pierre pour voir la séance.",
     tourWay: "Historique : chaque séance est une pierre sur le sentier, la plus récente en haut. Touche-la pour la voir, la modifier ou la supprimer.",
     tourPeak: "Niveau : chaque XP te fait monter plus haut sur la montagne. Le drapeau attend tous les dix niveaux, et derrière lui une nouvelle montagne. En dessous, tes totaux et tes graphiques.",
+    tourNotes: "Les jours passés sont accrochés dessous comme des petits mots. Touches-en un et le calendrier s'ouvre sur ce jour.",
+    tourShelf: "Tes trois meilleurs badges sont des coupes sur l'étagère. Les autres sont posés sur la table dessous : les médailles en couleur sont à toi, celles en bois t'attendent encore. Touche n'importe lequel pour voir à quoi il correspond.",
     trWeek: "Semaine", trYou: "Tu es ici", trLeft: "Encore {n} XP avant le niveau {l}",
     tourRoomDay: "La séance du jour. Touche-la pour voir les exercices, choisir un autre jour ou changer la durée.",
     tourRoomWeek: "Ta semaine. Coche = séance faite, jaune = aujourd'hui. L'objectif : 3 à 4 séances par semaine.",
@@ -1571,7 +1573,7 @@ const L = {
     ],
     c6: [
       "Indique ton sexe, ton âge, ta taille, ton poids et ton activité. L'appli calcule combien de calories par jour il te faut pour maigrir, garder ton poids ou prendre du poids.",
-      "Ta semaine en calories : trait clair = noté, plein = dans l'objectif (±10 %).",
+      "Ta semaine en calories : anneau = noté, rond plein avec une coche = dans l'objectif (±10 %).",
       "L'objectif du jour et ce que tu as mangé. Les séances de l'appli s'ajoutent toutes seules à l'objectif.",
       "Connecte Health Connect : les pas, le poids et les repas d'autres applis se chargent tout seuls.",
       "Ici, tu notes à la main ce que tu as mangé. Si tu ne connectes pas Health Connect, c'est ici que vont tes calories : le nombre et, si tu veux, une note.",

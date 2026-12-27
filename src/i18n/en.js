@@ -1337,6 +1337,8 @@ const en = {
     tourTrail: "Your trail. You stand on today's stone, the workouts of this week are the stones behind you. Tap one to see what you did.",
     tourWay: "History: every workout is a stone on the trail, the newest one on top. Tap one to see it, change it or delete it.",
     tourPeak: "Level: every XP takes you higher up the mountain. The flag is ten levels away, and a new mountain waits behind it. Your totals and charts are under it.",
+    tourNotes: "Older days hang below like notes. Tap one and the calendar opens on that day.",
+    tourShelf: "Your three best badges stand on the shelf as cups. The others lie on the table below: coloured medals are yours, wooden ones are still waiting. Tap any of them to see what it is for.",
     trWeek: "Week", trYou: "You are here", trLeft: "{n} XP to level {l}",
     tourRoomDay: "Today's workout. Tap it to see the exercises, pick another day or change the length.",
     tourRoomWeek: "Your week. A tick = you trained, yellow = today. The goal is 3–4 workouts a week.",
@@ -1856,7 +1858,7 @@ const en = {
     ],
     c6: [
       "Fill in your gender, age, height, weight and activity. The app works out how many calories a day you need to lose weight, keep it or gain.",
-      "Your week in calories: a light line = logged, a solid one = on target (±10 %).",
+      "Your week in calories: a ring = logged, a full circle with a tick = on target (±10 %).",
       "Today's target and how much you've eaten. Workouts from the app are added to the target by themselves.",
       "Connect Health Connect: steps, weight and food from other apps load by themselves.",
       "Here you log what you've eaten by hand. If you don't connect Health Connect, this is where your calories go: the number and, if you like, a note.",
@@ -2097,6 +2099,7 @@ const en = {
   news20: [
     ["The look of the app", "Dark screens with boxes and small drawings.", "A low poly room you train in. Behind its window is a trail up a hill that shows how far you have come. Day and evening versions."],
     ["History", "A list of workouts under a calendar.", "Your trail: this week from stone to stone, all your workouts as one long trail, and your level as a mountain with a flag on top."],
+    ["Calories, plans and badges", "Three screens of the same dark boxes.", "Calories hang on the fridge door, plans are pinned to a cork board, your three best badges are cups on a shelf and the rest are medals on the table below it."],
   ],
   news1_11_2: [
     "Scrolling: smoother at the top of every screen, most of all in the Liquid glass look. The top bar was drawn again, buttons and all, in every picture while it changed its shape.",

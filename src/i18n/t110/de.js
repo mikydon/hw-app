@@ -321,6 +321,7 @@ export default {
   news20: [
     ["Aussehen der App", "Dunkle Bildschirme mit Karten und kleinen Bildern.", "Ein Low-Poly-Zimmer, in dem du trainierst. Vor dem Fenster zeigt ein Weg den Hügel hinauf, wie weit du schon gekommen bist. Tagsüber sieht es anders aus als abends."],
     ["Verlauf", "Eine Liste der Trainings unter dem Kalender.", "Dein Weg: diese Woche von Stein zu Stein, alle Trainings als ein langer Weg und dein Level als Berg mit einer Fahne auf dem Gipfel."],
+    ["Kalorien, Pläne und Abzeichen", "Drei Bildschirme mit den gleichen dunklen Karten.", "Kalorien hängen an der Kühlschranktür, Pläne an einer Korkwand, deine drei besten Abzeichen sind Pokale im Regal und die übrigen Medaillen auf dem Tisch darunter."],
   ],
   news1_11_2: [
     "Scrollen: oben auf jedem Bildschirm flüssiger, vor allem im Look Flüssigglas. Die obere Leiste wurde beim Verformen samt Knöpfen immer wieder neu gezeichnet.",

@@ -928,6 +928,8 @@ const L = {
     tourTrail: "Az ösvényed. A mai kövön állsz, az e heti edzések a mögötted lévő kövek. Koppints egyre, és látod, mit csináltál.",
     tourWay: "Előzmények: minden edzés egy kő az ösvényen, a legújabb van felül. Koppints rá, hogy megnézd, módosítsd vagy töröld.",
     tourPeak: "Szint: minden XP feljebb visz a hegyen. A zászló minden tizedik szinten áll, mögötte új hegy vár. A hegy alatt vannak az összesítések és a grafikonok.",
+    tourNotes: "A régebbi napok alatta lógnak, mint a cetlik. Koppints az egyikre, és a naptár annál a napnál nyílik meg.",
+    tourShelf: "A három legjobb jelvényed kupaként áll a polcon. A többi az asztalon fekszik alatta: a színes érmek már a tieid, a fából készültek még várnak. Koppints bármelyikre, és látod, miért jár.",
     trWeek: "Hét", trYou: "Itt vagy", trLeft: "Még {n} XP a(z) {l}. szintig",
     tourRoomDay: "A mai edzés. Koppints rá a gyakorlatokért, másik naphoz vagy más hosszhoz.",
     tourRoomWeek: "A heted. Pipa = megvolt az edzés, sárga = ma. A cél heti 3–4 edzés.",
@@ -1571,7 +1573,7 @@ const L = {
     ],
     c6: [
       "Add meg a nemed, korod, magasságod, súlyod és aktivitásod. Az app kiszámolja, hány kalóriára van szükséged naponta a fogyáshoz, a súlyod megtartásához vagy a hízáshoz.",
-      "A heted kalóriákban: halvány vonal = beírva, teli = célban (±10 %).",
+      "A heted kalóriákban: karika = beírva, teli kör pipával = célban (±10 %).",
       "A mai cél és hogy mennyit ettél. Az appban végzett edzések maguktól hozzáadódnak a célhoz.",
       "Kapcsold össze a Health Connectet: a lépések, a súly és más appokból az étkezések maguktól betöltődnek.",
       "Ide írod be kézzel, amit ettél. Ha nem kapcsolod össze a Health Connectet, itt adod meg a kalóriákat: a számot és ha szeretnéd, egy megjegyzést.",

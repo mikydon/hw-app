@@ -3092,7 +3092,7 @@ function TopBar({ screen, history, menuOpen, onMenu, onGo, dlPct, badge, head, s
   useEffect(() => () => { const g = gs.current; if (g) { cancelAnimationFrame(g.raf); clearTimeout(g.t); } }, []);
   const box = liquid ? { ...LIQUID_FLOAT(), boxShadow: GLASS_EDGE } : LOOK === "glass" ? { ...GLASS(), borderRadius: undefined, boxShadow: "inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(255,255,255,.06)" } : { background: LOOK === "tiles" ? C.panelHi : C.panel, border: `1px solid ${C.line}` };
   return (
-    <div ref={outRef} data-topbar data-topbar-float={fl ? 1 : 0} className={"tbOut" + (fl ? " fl" : "") + (ROOM ? " tbRoom" : "")} style={{ "--tbFade": C.ink, ...(ROOM && (screen === "train" || screen === "history") ? { position: "fixed", left: "var(--side, 0px)", right: 0 } : {}) }}>
+    <div ref={outRef} data-topbar data-topbar-float={fl ? 1 : 0} className={"tbOut" + (fl ? " fl" : "") + (ROOM ? " tbRoom" : "")} style={{ "--tbFade": C.ink, ...(ROOM && ROOM_TOP.includes(screen) ? { position: "fixed", left: "var(--side, 0px)", right: 0 } : {}) }}>
       <div ref={wrapRef} className="tbWrap">
         {!ROOM && <div aria-hidden="true" className="tbGooL"><div ref={gooRef} data-topbar-goo data-topbar-plate className="tbGoo" style={{ background: box.background }} /></div>}
         {!ROOM && <div aria-hidden="true" className="tbPill" style={{ ...box, boxShadow: `${liquid ? GLASS_EDGE + ", " : ""}0 10px 26px rgba(0,0,0,.3)` }} />}
@@ -4676,7 +4676,7 @@ function usePager(name, n, lay, same, start) {
       extra: { btn: i => ({ ...holdProps(onHold), ...((items[i] && items[i].attrs) || {}) }), cancel: () => { if (holdT.current === "done") { holdT.current = null; return true; } return false; } },
     };
   };
-  const tabs = (labels, onHold) => { const t = tabItems(labels, onHold); return t && <FloatTabs {...t} />; };
+  const tabs = (labels, onHold, up) => { const t = tabItems(labels, onHold); return t && (ROOM && up ? <TopTabs {...t} /> : <FloatTabs {...t} />); };
   // one ref function for the hook's whole life: a new one on every render made React detach and re-attach the strip,
   // which restarted everything (and stopped a page move halfway)
   const refFn = useRef(null);
@@ -5864,27 +5864,28 @@ function hcAppName(x) {
 }
 // One day's food, oldest first: own entries (✕ to delete) and, when food is connected, every entry from Health Connect
 // with its time and the app it came from (Michael, Oct 10). Own entries are dimmed when only Health Connect counts that day.
-function DayEntries({ kcal, day, onRemove, pad = "8px 0" }) {
+function DayEntries({ kcal, day, onRemove, pad = "8px 0", paper }) {
+  const K = paper ? { chalk: INKP, dim: INKD, line: "#12251f33", hit: INKP, log: "#8a5a00" } : { chalk: C.chalk, dim: C.dim, line: C.line, hit: KC_HIT, log: KC_LOG };
   const hc = hcFood(kcal, day), items = hc > 0 ? ((kcal.foodItems || {})[day] || []) : [], ign = ownIgnored(kcal, day);
   const own = ((kcal.log || {})[day] || []).map(x => ({ ...x, own: true }));
   const rows = [...own, ...items.map(x => ({ ...x, hc: true }))].sort((a, b) => a.ts - b.ts);
   const time = ts => fmtWith(new Date(ts), HM);
   return (
     <div data-day-entries={day}>
-      {ign && own.length > 0 && <div data-own-ignored style={{ fontSize: 13, color: KC_HIT, lineHeight: 1.45, padding: "4px 0 2px" }}>{T("kcOwnIgnored")}</div>}
+      {ign && own.length > 0 && <div data-own-ignored style={{ fontSize: 13, color: K.hit, lineHeight: 1.45, padding: "4px 0 2px" }}>{T("kcOwnIgnored")}</div>}
       {rows.map((x, i) => (
-        <div key={(x.hc ? "h" : "o") + x.ts + "-" + i} data-entry={x.hc ? "hc" : "own"} style={{ display: "flex", alignItems: "center", gap: 8, padding: pad, borderTop: `1px solid ${C.line}`, opacity: x.own && ign ? 0.5 : 1 }}>
-          <span data-entry-time style={{ fontSize: 13, color: C.dim, minWidth: 44, flexShrink: 0, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{time(x.ts)}</span>
-          <span style={{ flex: 1, fontSize: 15, color: C.chalk, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{x.hc ? <><span aria-hidden="true"><IcoI n="plate" color={KC_LOG} /> </span><span data-entry-app style={{ color: C.dim }}>{hcAppName(x)}</span></> : x.note}</span>
-          <span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, color: x.hc ? KC_HIT : C.chalk, textDecoration: x.own && ign ? "line-through" : "none" }}>{nf(x.kcal)}</span>
-          {x.own ? <button onClick={() => onRemove(day, x.ts)} aria-label={T("kcDelete")} style={{ ...btnBase, background: "transparent", color: C.dim, padding: "4px 8px", fontSize: 15 }}>✕</button> : <span style={{ width: 31, flexShrink: 0 }} />}
+        <div key={(x.hc ? "h" : "o") + x.ts + "-" + i} data-entry={x.hc ? "hc" : "own"} style={{ display: "flex", alignItems: "center", gap: 8, padding: pad, borderTop: `1px solid ${K.line}`, opacity: x.own && ign ? 0.5 : 1 }}>
+          <span data-entry-time style={{ fontSize: 13, color: K.dim, minWidth: 44, flexShrink: 0, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{time(x.ts)}</span>
+          <span style={{ flex: 1, fontSize: 15, color: K.chalk, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{x.hc ? <><span aria-hidden="true"><IcoI n="plate" color={K.log} /> </span><span data-entry-app style={{ color: K.dim }}>{hcAppName(x)}</span></> : x.note}</span>
+          <span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, color: x.hc ? K.hit : K.chalk, textDecoration: x.own && ign ? "line-through" : "none" }}>{nf(x.kcal)}</span>
+          {x.own ? <button onClick={() => onRemove(day, x.ts)} aria-label={T("kcDelete")} style={{ ...btnBase, background: "transparent", color: K.dim, padding: "4px 8px", fontSize: 15 }}>✕</button> : <span style={{ width: 31, flexShrink: 0 }} />}
         </div>
       ))}
       {hc > 0 && !items.length && (
-        <div data-hc-food-row style={{ display: "flex", alignItems: "center", gap: 8, padding: pad, borderTop: `1px solid ${C.line}` }}>
-          <span style={{ width: 44, display: "flex", color: KC_LOG }} aria-hidden="true"><Ico n="plate" size={18} /></span>
-          <span style={{ flex: 1, fontSize: 15, color: C.chalk, minWidth: 0 }}>{T("hcFoodRow")}</span>
-          <span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, color: KC_HIT }}>{nf(hc)}</span>
+        <div data-hc-food-row style={{ display: "flex", alignItems: "center", gap: 8, padding: pad, borderTop: `1px solid ${K.line}` }}>
+          <span style={{ width: 44, display: "flex", color: K.log }} aria-hidden="true"><Ico n="plate" size={18} /></span>
+          <span style={{ flex: 1, fontSize: 15, color: K.chalk, minWidth: 0 }}>{T("hcFoodRow")}</span>
+          <span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, color: K.hit }}>{nf(hc)}</span>
           <span style={{ width: 31, flexShrink: 0 }} />
         </div>
       )}
@@ -5924,6 +5925,8 @@ function TargetBreakdown({ kcal, age, history, day, target }) {
   );
 }
 
+const KC_LEGEND = () => <div data-kc-legend style={{ display: "flex", flexWrap: "wrap", gap: "10px 16px", fontSize: 15, color: C.chalk }}>   {[[KC_LOG, T("calLegLog"), 0.6], ["#ff8a80", T("calLegOver"), 1], [KC_HIT, `${T("calLegHit")} (±10 %)`, 2]].map(([col, l, f]) => <span key={l} data-kc-leg={f} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={{ transform: "rotate(-90deg)", flexShrink: 0 }}><circle cx="8" cy="8" r="6" fill={f === 2 ? col : "none"} stroke={f === 2 ? col : C.line} strokeWidth="2" />{f < 2 && <circle cx="8" cy="8" r="6" fill="none" stroke={col} strokeWidth="2" strokeLinecap="round" strokeDasharray={`${f * 37.7} 37.7`} />}</svg>{l}</span>)} </div>;
 function Calories({ history, profile, setProfile, kcal, setKcal }) {
   const today = dateKey();
   const [editing, setEditing] = useState(false);
@@ -5942,7 +5945,9 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
     if (k.height !== o.height) Object.assign(n, { hTs: ts, hSrc: "me" });
     setKcal(n); setProfile({ ...profile, birth }); setEditing(false);
   };
-  const wrap = children => <div className="scr" style={{ padding: "16px 18px 124px", maxWidth: 460, margin: "0 auto" }}>{children}</div>;
+  const wrap = children => (ROOM ? <Surface k="fridge" pad={98}><div style={{ padding: "0 14px", maxWidth: 480, margin: "0 auto" }}><Boarded style={{ marginTop: 0, padding: "16px 14px 18px" }}>{children}</Boarded></div></Surface> : <div className="scr" style={{ padding: "16px 18px 124px", maxWidth: 460, margin: "0 auto" }}>{children}</div>);
+  const [food, setFood] = useState(false);
+  useEffect(() => { const f = () => setFood(false); window.addEventListener("hw-kc-close", f); return () => window.removeEventListener("hw-kc-close", f); }, []); // the guide closes the form it opened
   useBack(() => setEditing(false), !!(ready && editing));
   useBack(() => setChangingGoal(false), !!(ready && !editing && changingGoal));
 
@@ -6007,12 +6012,67 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
   // Health Connect and logging fold away; when food comes from Health Connect both start folded (nothing to type).
   // folded or not is decided when Calories opens (connecting food right here doesn't snap the box shut)
   const fold = k => (KC_FOLD[k] === undefined ? foldDef.current[k] : KC_FOLD[k]);
+  const weekT = <>{T("sec7d")}<InfoQ id="kcweek" title={T("sec7d")} text={KC_LEGEND()} /></>;
+  const logForm = <>
+            <div style={{ display: "flex", gap: 8 }}>
+              <input value={amount} onChange={e => setAmount(e.target.value.replace(/[^0-9]/g, "").slice(0, 4))} onKeyDown={e => { if (e.key === "Enter") add(); }} inputMode="numeric" placeholder="kcal" aria-label={T("kcAmount")} style={{ ...field, flex: 1 }} />
+              <input value={note} onChange={e => setNote(e.target.value)} onKeyDown={e => { if (e.key === "Enter") add(); }} placeholder={T("kcNote")} aria-label={T("kcNote")} style={{ ...field, flex: 1.6, minWidth: 0, textOverflow: "ellipsis" }} />
+            </div>
+            <QuickFood kcal={kcal} typed={note} onAdd={(n, t) => { addFood(n, t); if (ROOM) setTimeout(() => setFood(false), 450); }} />
+            <button data-kc-add onClick={() => { if (!Number(amount)) return; add(); setFood(false); }} disabled={!Number(amount)} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: ROOM ? 14 : 10, padding: 16, opacity: Number(amount) ? 1 : 0.5 }}>{Number(amount) ? T("kcAddBtn", { n: nf(Number(amount)) }) : T("kcAddBtn0")}</button>
+  </>;
+  const meCard = (
+          <Sect title={<>{T("kcSettings")}<InfoQ id="kc" title={T("kcSettings")} text={[T("kcAutoAge"), T("kcDisclaimer")]} /></>} data-kcsettings style={{ marginTop: 10 }}>
+            <div style={{ fontSize: 15, color: C.chalk, lineHeight: 1.6 }}>
+              {T("kcSummary", { sex: T(kcal.sex === "f" ? "kcFemale" : "kcMale"), age, h: kcal.height, w: fmtW0(kcal.weight) })}<br />
+              <span style={{ color: C.dim }}>{T("kcAct_" + kcal.activity)}</span>
+              {(kcal.wSrc === "hc" || kcal.hSrc === "hc") && <span data-kc-body-hc style={{ display: "block", fontSize: 13, color: C.mint, marginTop: 4 }}><IcoI n="scale" /> {T("hcBodyOn", { w: kcal.weight, h: kcal.height })}</span>}
+            </div>
+            <div style={{ fontSize: 15, color: C.chalk, lineHeight: 1.5, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${C.line}` }}>
+              <span style={{ display: "block", fontSize: 13, color: C.dim }}>{T("kcGoalNow")}</span>
+              <span data-kc-goal-name style={{ fontWeight: 800 }}>{goalName}</span>
+            </div>
+            <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+              <button onClick={() => { sfxTap(); setEditing(true); }} style={{ ...ghostBtn, flex: 1 }}>{T("kcEdit")}</button>
+              <button onClick={() => { sfxTap(); setChangingGoal(true); }} style={{ ...ghostBtn, flex: 1, color: SYS.fg, borderColor: SYS.line }}>{T("kcChangeGoal")}</button>
+            </div>
+          </Sect>
+  );
+  if (ROOM) return (
+    <Surface k="fridge" data-kc-room="" pad={pg.wide ? 92 : 78 + 52 + 4}>
+      {pg.tabs([[T("kcToday"), "plate"], [T("kcTabCal"), "calendar"], [T("kcTabMe"), "scale"]], undefined, true)}
+      <div {...pg.pagerProps}>
+        <div {...pg.pageProps(0)}>
+          <KcPaper kcal={kcal} age={age} history={history} today={today} target={target} eaten={eaten} left={left} pct={pct} over={over} wk={wk} goalName={goalName} onRemove={remove} onAdd={() => { sfxTap(); setFood(true); }} />
+          {(isNative || window.__hwHealthSim) && <div style={{ marginTop: 18 }}><HealthCard kcal={kcal} setKcal={setKcal} defOpen={fold("hc")} onToggle={v => (KC_FOLD.hc = v)} /></div>}
+          <Sect data-kc-streak-card title={weekT} meta={<KcalStreakChip history={history} small />} style={{ marginTop: 18 }}><KcalWeekDots history={history} full /></Sect>
+          {days.length > 0 && <div data-kc-notes={days.length} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 142px), 1fr))", gap: "26px 14px", marginTop: 34 }}>
+            {days.slice(0, 14).map((d, i) => { const tot = dayTotal(kcal, d), q = kcalNow(history, d), L = ((kcal.log || {})[d] || []).filter(x => x.note).slice(0, 2); return (
+              <Paper as="button" type="button" key={d} pin={i % 4} data-kc-note={d} onClick={() => { sfxTap(); setOpenDay(d); pg.goPage(1); }} style={{ padding: "20px 13px 12px" }}>
+                <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: INKD }}>{capFirst(fmtWith(parseKey(d), { weekday: "short", day: "numeric", month: "numeric" }))}</span>
+                <span style={{ display: "flex", alignItems: "center", gap: 6, fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.15 }}>{nf(tot)}{q && q.hit && <span style={{ color: "#1f7a4d", display: "flex" }}><Ico n="check" size={18} sw={3} /></span>}</span>
+                {L.map((x, k) => <span key={k} style={{ display: "flex", gap: 6, fontSize: 13, color: INKD, lineHeight: 1.4 }}><span style={{ flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{x.note}</span><span>{nf(x.kcal)}</span></span>)}
+              </Paper>); })}
+          </div>}
+        </div>
+        <div {...pg.pageProps(1)}>
+          {pg.show(1) && <KcalCalendar history={history} kcal={kcal} profile={profile} age={age} sel={openDay || today} onSel={d => { sfxTap(); setOpenDay(d); }} />}
+          {pg.show(1) && (() => { const d = openDay || today, tot = dayTotal(kcal, d), tg = kcalTarget(kcal, ageOn(profile.birth, d) ?? age, history, d), has = tot > 0 || ((kcal.log || {})[d] || []).length > 0; return (
+            <Paper pin={1} data-kc-day-detail={d} key={d} className="titleIn" style={{ marginTop: 30 }}>
+              <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, flexWrap: "wrap", marginBottom: 6 }}><span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800 }}>{capFirst(fmtDate(d, true))}</span><span style={{ fontSize: 15, fontWeight: 700 }}>{nf(tot)} / {nf(tg)}</span></div>
+              {has ? <DayEntries paper kcal={kcal} day={d} onRemove={remove} /> : <div style={{ fontSize: 15, color: INKD, lineHeight: 1.5 }}>{T("kcDayEmpty")}</div>}
+            </Paper>); })()}
+        </div>
+        <div {...pg.pageProps(2)}>{pg.show(2) && <WeightCard kcal={kcal} setKcal={setKcal} />}{meCard}</div>
+      </div>
+      {food && <Sheet title={T("kcAddTitle")} onClose={() => setFood(false)} short><div data-kc-log>{logForm}</div></Sheet>}
+    </Surface>
+  );
   return (
     <div className="scr" style={{ padding: "16px 0 124px", maxWidth: "var(--colMax)", margin: "0 auto" }}>
       <div style={{ padding: "0 18px" }}>
         {/* 1.8.2 (less text): the colour legend moved behind the "?" (the calendar keeps its own legend) */}
-        <Sect data-kc-streak-card title={<>{T("sec7d")}<InfoQ id="kcweek" title={T("sec7d")} text={<div data-kc-legend style={{ display: "flex", flexWrap: "wrap", gap: "10px 16px", fontSize: 15, color: C.chalk }}>   {[[KC_LOG, T("calLegLog"), 0.6], ["#ff8a80", T("calLegOver"), 1], [KC_HIT, `${T("calLegHit")} (±10 %)`, 2]].map(([col, l, f]) => <span key={l} data-kc-leg={f} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={{ transform: "rotate(-90deg)", flexShrink: 0 }}><circle cx="8" cy="8" r="6" fill={f === 2 ? col : "none"} stroke={f === 2 ? col : C.line} strokeWidth="2" />{f < 2 && <circle cx="8" cy="8" r="6" fill="none" stroke={col} strokeWidth="2" strokeLinecap="round" strokeDasharray={`${f * 37.7} 37.7`} />}</svg>{l}</span>)} </div>} /></>} meta={<KcalStreakChip history={history} small />} style={{ marginTop: 0, marginBottom: 12 }}>
+        <Sect data-kc-streak-card title={weekT} meta={<KcalStreakChip history={history} small />} style={{ marginTop: 0, marginBottom: 12 }}>
           <KcalWeekDots history={history} full />
         </Sect>
         {pg.tabs([[T("kcToday"), "plate"], [T("kcTabCal"), "calendar"], [T("kcTabMe"), "scale"]])}
@@ -6022,12 +6082,7 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
           <KcTodayRing kcal={kcal} age={age} history={history} today={today} target={target} eaten={eaten} left={left} pct={pct} over={over} wk={wk} goalName={goalName} />
           {(isNative || window.__hwHealthSim) && <HealthCard kcal={kcal} setKcal={setKcal} defOpen={fold("hc")} onToggle={v => (KC_FOLD.hc = v)} />}
           <FoldSect data-kc-log title={T("kcAddTitle")} defOpen={fold("log")} onToggle={v => (KC_FOLD.log = v)} style={{ marginTop: 10 }}>
-            <div style={{ display: "flex", gap: 8 }}>
-              <input value={amount} onChange={e => setAmount(e.target.value.replace(/[^0-9]/g, "").slice(0, 4))} onKeyDown={e => { if (e.key === "Enter") add(); }} inputMode="numeric" placeholder="kcal" aria-label={T("kcAmount")} style={{ ...field, flex: 1 }} />
-              <input value={note} onChange={e => setNote(e.target.value)} onKeyDown={e => { if (e.key === "Enter") add(); }} placeholder={T("kcNote")} aria-label={T("kcNote")} style={{ ...field, flex: 1.6, minWidth: 0, textOverflow: "ellipsis" }} />
-            </div>
-            <QuickFood kcal={kcal} typed={note} onAdd={addFood} />
-            <button onClick={add} disabled={!Number(amount)} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 10, padding: 16, opacity: Number(amount) ? 1 : 0.5 }}>{Number(amount) ? T("kcAddBtn", { n: nf(Number(amount)) }) : T("kcAddBtn0")}</button>
+            {logForm}
           </FoldSect>
           {(dayTotal(kcal, today) > 0 || ((kcal.log || {})[today] || []).length > 0) && (
             <Sect data-kc-today-list title={T("kcTodayList")} meta={`${nf(eaten)} kcal`} style={{ marginTop: 10 }}>
@@ -6051,21 +6106,7 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
         </div>
         <div {...pg.pageProps(2)}>
           {pg.show(2) && <WeightCard kcal={kcal} setKcal={setKcal} />}
-          <Sect title={<>{T("kcSettings")}<InfoQ id="kc" title={T("kcSettings")} text={[T("kcAutoAge"), T("kcDisclaimer")]} /></>} data-kcsettings style={{ marginTop: 10 }}>
-            <div style={{ fontSize: 15, color: C.chalk, lineHeight: 1.6 }}>
-              {T("kcSummary", { sex: T(kcal.sex === "f" ? "kcFemale" : "kcMale"), age, h: kcal.height, w: fmtW0(kcal.weight) })}<br />
-              <span style={{ color: C.dim }}>{T("kcAct_" + kcal.activity)}</span>
-              {(kcal.wSrc === "hc" || kcal.hSrc === "hc") && <span data-kc-body-hc style={{ display: "block", fontSize: 13, color: C.mint, marginTop: 4 }}><IcoI n="scale" /> {T("hcBodyOn", { w: kcal.weight, h: kcal.height })}</span>}
-            </div>
-            <div style={{ fontSize: 15, color: C.chalk, lineHeight: 1.5, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${C.line}` }}>
-              <span style={{ display: "block", fontSize: 13, color: C.dim }}>{T("kcGoalNow")}</span>
-              <span data-kc-goal-name style={{ fontWeight: 800 }}>{goalName}</span>
-            </div>
-            <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-              <button onClick={() => { sfxTap(); setEditing(true); }} style={{ ...ghostBtn, flex: 1 }}>{T("kcEdit")}</button>
-              <button onClick={() => { sfxTap(); setChangingGoal(true); }} style={{ ...ghostBtn, flex: 1, color: SYS.fg, borderColor: SYS.line }}>{T("kcChangeGoal")}</button>
-            </div>
-          </Sect>
+          {meCard}
         </div>
       </div>
     </div>
@@ -6190,6 +6231,24 @@ function WeightSheet({ kcal, setKcal, list, onClose }) {
         </div>}
       </div>
     </Sheet>
+  );
+}
+// today's sheet on the fridge: the number, how much is left, what you ate, the button (2.0.0)
+function KcPaper({ kcal, age, history, today, target, eaten, left, pct, over, wk, goalName, onRemove, onAdd }) {
+  const [how, setHow] = useState(false), has = dayTotal(kcal, today) > 0 || ((kcal.log || {})[today] || []).length > 0, st = stepsKcal(kcal, today), row = { fontSize: 15, color: INKD, lineHeight: 1.45 };
+  return (
+    <Paper pin={0} data-kctoday style={{ padding: "24px 20px 20px" }}>
+      <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "0 12px" }}><span key={eaten} className="bump" data-kc-eaten style={{ fontFamily: DISPLAY, fontSize: `calc(min(64px, 17vw) / var(--ts, 1))`, fontWeight: 800, lineHeight: 1, letterSpacing: "-.02em" }}>{nf(eaten)}</span><span style={{ fontSize: 16, fontWeight: 600, color: INKD }}>{T("kcOf", { n: nf(target) })}</span></div>
+      <div role="progressbar" aria-valuenow={eaten} aria-valuemax={target} style={{ height: 12, borderRadius: 6, background: "#12251f26", overflow: "hidden", margin: "12px 0 10px" }}><div style={{ height: 12, borderRadius: 6, background: over ? "#c23b2e" : "#2f8f5b", transformOrigin: "0 0", transform: `scaleX(${pct})`, transition: `transform ${MO.fill} ${MO.ease}` }} /></div>
+      <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.15, color: over ? "#a82a1f" : "#1f6b45" }}>{over ? T("kcOver", { n: nf(-left) }) : T("kcLeft", { n: nf(left) })}</div>
+      <div style={{ ...row, marginTop: 4 }}>{goalName}</div>
+      {wk > 0 && <div style={row}>{T("kcWorkoutToday", { n: nf(wk) })}</div>}
+      {st > 0 && <div data-steps-kcal style={row}>{T("hcStepsKcal", { n: nf(st) })}</div>}
+      <button type="button" data-kc-how onClick={() => { sfxTap(); setHow(true); }} aria-haspopup="dialog" style={{ ...btnBase, minHeight: 40, background: "transparent", color: INKP, fontSize: 15, fontWeight: 600, padding: 0, textAlign: "left", textWrap: "wrap", textDecoration: "underline", textUnderlineOffset: 3 }}>{T("kcHowTitle")}</button>
+      {has && <div data-kc-today-list style={{ marginTop: 4, marginBottom: 14 }}><DayEntries paper kcal={kcal} day={today} onRemove={onRemove} pad="10px 0" /></div>}
+      <button type="button" data-kc-open onClick={onAdd} className="b3d" style={{ ...roomMain(), marginTop: 6 }}>{T("kcAddTitle")}</button>
+      {how && <Sheet title={T("kcHowTitle")} onClose={() => setHow(false)} short><TargetBreakdown kcal={kcal} age={age} history={history} day={today} target={target} /></Sheet>}
+    </Paper>
   );
 }
 // The day's ring with "how is the target calculated?" under it; it keeps its own open state (1.5.6).
@@ -6816,10 +6875,49 @@ function HistoryTab({ history, profile = {}, onDelete, onSaveEntry, editDate, on
 }
 
 const HistoryView = p => (ROOM ? <TrailTab {...p} /> : <HistoryTab {...p} />);
+// ─── 2.0.0: SURFACES (part 4) ──────────────────────────────────────────────────────────────────────────────
+// A screen with many things = a surface that goes on for as long as the list is: a table (badges), a cork board (plans), the
+// fridge door (calories). The best or newest stand on top, the others lie or hang under them. Papers = cream sheets with dark
+// letters for what you read; loose words straight on it take `--on` / `--on2` (dark by day, light in the evening); the app's cards become small boards in a wooden frame (`[data-surf]` in the CSS).
+const INKP = "#12251f", INKD = "#12251fc7", SURF = { table: ["#7b5636", "#33241d"], cork: ["#d1a87a", "#5c4238"], fridge: ["#aedbad", "#667c7d"] };
+function Surface({ k, children, pad = 78, style, ...rest }) {
+  const night = useNight(), n = night ? "n" : "d";
+  return (
+    <div data-surf={k} data-surf-night={night ? 1 : 0} {...rest} style={{ "--on": night || k === "table" ? C.chalk : INKP, "--on2": night || k === "table" ? `${C.chalk}d9` : INKD, position: "relative", minHeight: "100dvh", boxSizing: "border-box", padding: `calc(${pad}px + var(--sat)) 0 124px`, background: k === "fridge" ? SURF[k][night ? 1 : 0] : `url(room/surf_${k}_${n}.webp) 50% 0 / 780px 780px repeat ${SURF[k][night ? 1 : 0]}`, ...style }}>
+      {k === "fridge" && <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 330, background: `url(room/surf_fridge_${n}.webp) 50% 0 / auto 330px repeat-x`, WebkitMaskImage: "linear-gradient(#000 60%, transparent)", maskImage: "linear-gradient(#000 60%, transparent)", pointerEvents: "none" }} />}
+      <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 150, background: "linear-gradient(#0f2a24f5, #0f2a24e0 58%, #0f2a2400)", pointerEvents: "none" }} />
+      <div style={{ position: "relative" }}>{children}</div>
+    </div>
+  );
+}
+// a sheet of paper on it: pin = 0…3 (red, yellow, blue, white), tilt in degrees (small ones only)
+function Paper({ as: Tag = "div", pin, tilt = 0, children, style, ...rest }) {
+  return (
+    <Tag data-paper="" {...rest} style={{ ...(Tag === "button" ? btnBase : {}), position: "relative", display: "block", width: "100%", boxSizing: "border-box", textAlign: "left", fontWeight: 500, color: INKP, background: "linear-gradient(170deg, #fdf7ea, #f5ead2)", borderRadius: 4, padding: "20px 18px 18px", boxShadow: "0 1px 0 #ffffff80 inset, 3px 5px 0 #1f150d30, 5px 9px 16px #1f150d38", ...(tilt ? { transform: `rotate(${tilt}deg)` } : {}), ...style }}>
+      {pin !== undefined && <img src={`room/pin_${pin}.webp`} alt="" aria-hidden="true" draggable={false} style={{ position: "absolute", left: "50%", top: -19, width: 44, height: 44, marginLeft: -22, pointerEvents: "none" }} />}
+      {children}
+    </Tag>
+  );
+}
+// the tabs of a room screen: under the top bar, always in sight (a wide screen shows the pages side by side, without tabs)
+function RoomTabs({ name, items, active, onPick, extra = {}, light }) {
+  return (
+    <div role="tablist" {...{ [`data-${name}-tabs`]: 1 }} style={{ display: "flex", gap: 4, padding: 4, borderRadius: 18, background: light ? "#fbf3e21f" : "#12251f", pointerEvents: "auto" }}>
+      {items.map((it, i) => <button key={i} type="button" role="tab" {...{ [`data-${name}-tab`]: it.data !== undefined ? it.data : i }} aria-selected={active === i} {...(extra.btn ? extra.btn(i) : {})} onClick={e => { if (extra.cancel && extra.cancel()) return; onPick(i, e); }}
+        style={{ ...btnBase, position: "relative", flex: "1 1 auto", minWidth: 0, minHeight: 44, padding: "0 4px", borderRadius: 14, background: active === i ? C.chalk : "transparent", color: active === i ? C.ink : C.chalk, fontSize: items.length > 3 ? 15 : "min(16px, 4.1vw)", fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{it.label}{it.badge > 0 && <span data-badge={it.badge} style={{ marginLeft: 5, display: "inline-block", width: 8, height: 8, borderRadius: 9, background: SYS.alert, verticalAlign: "2px" }} />}</button>)}
+    </div>
+  );
+}
+// a menu screen on a surface; in the classic look the plain screen it was
+const Screen = ({ k, tabs, children, ...rest }) => (ROOM ? <Surface k={k} pad={tabs ? 78 + 52 + 4 : 92} {...rest}><div style={{ padding: "0 18px", maxWidth: "var(--colMax)", margin: "0 auto" }}>{children}</div></Surface> : <div className="scr" style={SCR_STYLE} {...rest}>{children}</div>);
+// loose things (a name field, chips) on a surface get a small board of their own
+const Boarded = ({ children, style }) => (ROOM ? <Sect style={{ padding: "8px 14px 14px", ...style }}>{children}</Sect> : children);
+const TopTabs = p => createPortal(<div data-ftabs={p.name} style={{ position: "fixed", zIndex: 39, left: "var(--side, 0px)", right: 0, top: "calc(78px + var(--sat))", padding: "0 min(20px, 4.4vw)", pointerEvents: "none" }}><div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: -14, bottom: -16, background: "linear-gradient(#0f2a24, #0f2a24 66%, #0f2a2400)", zIndex: -1 }} /><div style={{ maxWidth: 600, margin: "0 auto" }}><RoomTabs {...p} onPick={(i, e) => { sfxTap(); p.onPick(i, e); }} /></div></div>, document.body);
 // ─── 2.0.0: YOUR TRAIL (the history behind the window) ─────────────────────────────────────────────────────
 // Week = he stands on today's stone, under it the calendar; History = one stone for every workout, the newest on top, the trail
 // goes on for as long as you train; Level = the mountain, its top is the next ten levels, under it the totals and the charts.
 const fmtHM = m => (m < 60 ? T("pvMin", { n: m }) : T("pvH", { n: Math.floor(m / 60) }) + (m % 60 ? " " + T("pvMin", { n: m % 60 }) : "")); // 1 h 19 min
+const ROOM_TOP = ["train", "history", "calories", "plans"]; // screens whose picture goes under the top bar
 const PEAK = 10;
 const peakT = f => 0.1 + 0.9 * f;
 function PeakMarks({ p, geo, lvl, frac, night }) {
@@ -6886,9 +6984,7 @@ function TrailTab({ history, profile = {}, onDelete, onSaveEntry, editDate, onEd
   const mon = addDays(today, -((parseKey(today).getDay() + 6) % 7)), wk = history.filter(e => e.date >= mon && e.date <= today), done = history.some(e => e.date === today);
   const sum = L => ({ n: L.length, sets: L.reduce((a, e) => a + setsIn(e), 0), min: Math.round(L.reduce((a, e) => a + (e.dur || 0), 0) / 60) }), w = sum(wk), all = useMemo(() => sum(history), [history]), prs = history.reduce((a, e) => a + ((e.prs && e.prs.length) || 0), 0);
   const tabs = (
-    <div role="tablist" style={{ display: "flex", gap: 4, padding: 4, borderRadius: 18, background: split ? "#fbf3e21f" : "#12251fd9", pointerEvents: "auto" }}>
-      {[T("trWeek"), T("tabHistory"), T("level")].map((t, i) => <button key={i} type="button" role="tab" data-hist-tab={i} aria-selected={page === i} onClick={() => go(i)} style={{ ...btnBase, flex: "1 1 auto", minWidth: 0, minHeight: 44, padding: "0 6px", borderRadius: 14, background: page === i ? C.chalk : "transparent", color: page === i ? C.ink : C.chalk, fontSize: 16, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{t}</button>)}
-    </div>
+    <RoomTabs name="hist" light={split} active={page} onPick={go} items={[T("trWeek"), T("tabHistory"), T("level")].map(label => ({ label }))} />
   );
   const bigN = { fontFamily: DISPLAY, fontSize: roomNum(36), fontWeight: 800, lineHeight: 1.05, letterSpacing: "-.02em", color: C.chalk, whiteSpace: "nowrap" }, small = { fontSize: 15, fontWeight: 500, lineHeight: 1.25, color: `${C.chalk}d9` }, title = { fontFamily: DISPLAY, fontSize: roomNum(42), fontWeight: 800, lineHeight: 1.06, letterSpacing: "-.02em", color: C.chalk };
   const stats = list => <div data-trail-stats style={{ display: "grid", gridTemplateColumns: `repeat(${list.length}, auto)`, justifyContent: "space-between", gap: 12, marginTop: "min(14px, 1.8vh)" }}>{list.map(([v, l]) => <div key={l} style={{ minWidth: 0 }}><div style={bigN}>{v}</div><div style={small}>{l}</div></div>)}</div>;
@@ -7176,6 +7272,7 @@ function BadgesList({ m, focus, claim }) {
   const idle = a => !hid(a) && !a.step && !(a.v > 0), far = list.filter(idle);
   const [open, setOpen] = useState(null);
   const openA = open && ach.find(a => a.k === open);
+  if (ROOM) return <BadgeTable {...{ m, focus, claim, list, hid, inTier, val, secretLeft, setOpen, all, won, ach }} sheet={openA && <BadgeSheet a={openA} share={!!m.own} onClose={() => setOpen(null)} />} />;
   return (
     <div data-pf-badges>
       {openA && <BadgeSheet a={openA} share={!!m.own} onClose={() => setOpen(null)} />}
@@ -7231,6 +7328,45 @@ function BadgesList({ m, focus, claim }) {
           </div>
         )}
         <RowLight />
+      </div>
+    </div>
+  );
+}
+// 2.0.0 (Michael, Dec 27: "the top 3 best on the shelf and the rest on the table under them"): cups on a shelf, medals on a table
+// that goes on for as long as the list is; a badge not earned yet = a wooden coin, its place is waiting.
+const badgeRank = a => (a.step ? a.tier - 1 : -1);
+function BadgeTable({ m, focus, claim, list, hid, inTier, val, secretLeft, setOpen, all, won, ach, sheet }) {
+  const wide = useWide(), night = useNight(), n = night ? "n" : "d", got = list.filter(a => !hid(a) && a.step), order = [...got].sort((a, b) => b.tier - a.tier || (b.single ? 1 : 0) - (a.single ? 1 : 0) || inTier(b) - inTier(a));
+  const top = order.slice(0, 3), cups = top.length > 1 ? [top[1], top[0], top[2]].filter(Boolean) : top, rest = list.filter(a => !top.includes(a)), W = "min(33.3%, 170px)";
+  const sub = a => (a.single ? rarityName(a) : a.next === null ? RANKS[a.tier - 1].name : `${val(a, a.v)} / ${val(a, a.next)}`), attrs = a => ({ "data-ach-row": a.k, "data-ach": a.k, "data-tier": a.tier, "data-single": a.single ? 1 : undefined, "data-pct": Math.round(inTier(a) * 100), className: focus && focus.k === a.k ? "achFlash" : undefined, onClick: () => { sfxTap(); setOpen(a.k); } });
+  return (
+    <div data-pf-badges data-badge-table={rest.length} data-night={night ? 1 : 0} style={{ margin: wide ? 0 : "0 -18px", ...(wide ? { borderRadius: 20, overflow: "hidden" } : {}), background: `url(room/surf_table_${n}.webp) 50% 0 / 780px 780px repeat ${SURF.table[night ? 1 : 0]}`, padding: wide ? "0 0 26px" : "0 0 124px", textShadow: "0 1px 2px #0009" }}>
+      {sheet}
+      <div data-badge-shelf={cups.length} style={{ position: "relative", height: cups.length ? 330 : 176, background: `url(room/shelf3_${n}.webp) 50% 100% / auto 330px repeat-x`, overflow: "hidden" }}>
+        <div style={{ position: "absolute", left: 20, right: 20, top: 18, textAlign: "center" }}><div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 800, lineHeight: 1.1, color: C.chalk }}>{T("achCount", { n: won, max: all.length })}</div><div style={{ fontSize: 15, fontWeight: 500, color: C.chalk, marginTop: 2 }}>{T("achTiers", { n: ach.reduce((x, a) => x + (hid(a) ? 0 : a.step), 0), max: all.reduce((x, a) => x + a.at.length, 0) })}</div></div>
+        <div style={{ position: "absolute", left: 6, right: 6, bottom: 0, display: "flex", justifyContent: "center" }}>
+          {cups.map(a => { const big = a === top[0]; return (
+            <button type="button" key={a.k} data-cup={a.tier} {...attrs(a)} style={{ ...btnBase, position: "relative", width: W, height: 262, padding: 0, background: "transparent", color: C.chalk }}>
+              <img src={`room/cup_${badgeRank(a)}.webp`} alt="" draggable={false} style={{ position: "absolute", left: "50%", bottom: 18, width: big ? 220 : 176, height: big ? 210 : 168, marginLeft: big ? -90 : -72, pointerEvents: "none", ...(big ? {} : { bottom: 24 }) }} />
+              <span aria-hidden="true" style={{ position: "absolute", left: "50%", bottom: big ? 128 : 112, transform: "translateX(-50%)", color: "#12251fd9", display: "flex" }}><Ico n={a.icon} size={big ? 36 : 28} sw={2.2} /></span>
+            </button>); })}
+        </div>
+      </div>
+      <div style={{ position: "relative", padding: "0 14px" }}>
+        {/* the front of the shelf holds the names, then the table begins */}
+        {cups.length > 0 && <div data-cup-names style={{ display: "flex", justifyContent: "center", position: "relative", margin: "-32px -14px 0", padding: "10px 6px 12px", background: night ? "#1a2b26" : "#24463c", boxShadow: "0 6px 0 #00000038" }}>{cups.map(a => <div key={a.k} style={{ width: W, padding: "0 4px", boxSizing: "border-box", textAlign: "center" }}><div style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.2, color: C.chalk, overflowWrap: "break-word", hyphens: "auto" }}>{a.name}</div><div style={{ fontSize: 13, fontWeight: 600, color: C.chalk, marginTop: 2 }}>{a.single ? rarityName(a) : RANKS[a.tier - 1].name}</div></div>)}</div>}
+        {rest.some(hid) && <div style={{ display: "flex", flexDirection: "column", gap: 8, margin: "14px 4px 0" }}>{rest.filter(hid).map(a => <ClaimRow key={a.k} it={claim.items.get("ach:" + a.k)} onOpen={claim.open} />)}</div>}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(104px, 1fr))", gap: "18px 6px", marginTop: 18, alignItems: "start" }}>
+          {rest.filter(a => !hid(a)).map(a => { const r = badgeRank(a), near = !a.single && a.next !== null && inTier(a) >= 0.8, p = a.single ? 0 : inTier(a); return (
+            <button type="button" key={a.k} {...attrs(a)} style={{ ...btnBase, background: "transparent", padding: "0 2px 6px", color: C.chalk, borderRadius: 16, minWidth: 0, display: "block", textAlign: "center" }}>
+              <span style={{ position: "relative", display: "block", width: 92, height: 92, margin: "0 auto" }}><img src={`room/coin_${r < 0 ? "x" : r}.webp`} alt="" loading="lazy" draggable={false} style={{ position: "absolute", inset: -4, width: 100, height: 100 }} /><span aria-hidden="true" style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", color: r < 0 ? "#2b1a0cb3" : "#12251fe0" }}><Ico n={a.icon} size={34} sw={2.2} /></span></span>
+              <span style={{ display: "block", fontSize: 15, fontWeight: 700, lineHeight: 1.18, overflowWrap: "break-word", hyphens: "auto" }}>{a.name}</span>
+              <span data-ach-num {...(near ? { "data-near": 1 } : {})} style={{ display: "block", fontSize: 13, fontWeight: near ? 700 : 500, color: near ? C.signal : `${C.chalk}e0`, marginTop: 2 }}>{sub(a)}</span>
+              {p > 0 && a.next !== null && <span aria-hidden="true" style={{ display: "block", height: 5, width: 68, margin: "5px auto 0", borderRadius: 3, background: "#00000059", overflow: "hidden" }}><span style={{ display: "block", height: 5, borderRadius: 3, background: near ? C.signal : C.chalk, transformOrigin: "0 0", transform: `scaleX(${p})` }} /></span>}
+              {m.own && CARD_HIDE.includes(a.k) && <span data-only-you style={{ display: "block", fontSize: 11, color: `${C.chalk}cc`, marginTop: 2 }}>{T("pfOnlyYou")}</span>}
+            </button>); })}
+        </div>
+        {secretLeft > 0 && <div data-secret-left={secretLeft} style={{ display: "flex", alignItems: "center", gap: 10, margin: "22px 6px 0", padding: "12px 14px", borderRadius: 14, background: "#12251fb3", color: C.chalk, fontSize: 15, lineHeight: 1.4 }}><Ico n="help" size={22} /><span>{TP("secretLeft", secretLeft)}</span></div>}
       </div>
     </div>
   );
@@ -8417,7 +8553,7 @@ function PlanStore({ on, signedIn, P, history, openPid, friendIds = [], onSignIn
           ))}
         </Sect>
       ))}
-      <button type="button" data-store-all onClick={() => openList("sv")} style={{ ...btnBase, ...card, display: "flex", alignItems: "center", gap: 10, padding: ROW_I, color: C.chalk, textAlign: "left" }}>
+      <button type="button" data-store-all data-sect onClick={() => openList("sv")} style={{ ...btnBase, ...card, display: "flex", alignItems: "center", gap: 10, padding: ROW_I, color: C.chalk, textAlign: "left" }}>
         <RowIco n="grid4" /><span style={{ flex: 1, fontSize: 15, fontWeight: 800 }}>{T("plStoreAllN", { n: nf(base.length) })}</span><Arrow />
       </button>
     </div>
@@ -8430,9 +8566,9 @@ function PlanStore({ on, signedIn, P, history, openPid, friendIds = [], onSignIn
       <FilterTags tags={[whoName && !local && [whoName, () => setWho(null), { "data-store-tag": "who" }], grp && [T("bg_" + grp), () => setGrp(null), { "data-store-tag": "grp" }], eqOn && [eq.map(k => T("eq_" + k)).join(" · "), () => setEq(ALL_EQ), { "data-store-tag": "eq" }]].filter(Boolean)} />
       {tiles}
       {!tilesOn && (
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, margin: "12px 4px 0", fontSize: 13, color: C.dim }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, margin: "12px 4px 0", fontSize: 13, color: ROOM ? "var(--on2)" : C.dim, fontWeight: ROOM ? 600 : undefined }}>
         <span data-store-count={shown.length}>{list ? T("plStoreN", { n: nf(shown.length) }) : ""}</span>
-        {!local && <button type="button" data-store-sort-open onClick={() => { sfxTap(); setFOpen(true); }} style={{ ...btnBase, background: "transparent", color: C.chalk, fontSize: 13, padding: "4px 2px", display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="sort" size={15} color={C.dim} />{SORTS.find(x => x[0] === sort)[1]}</button>}
+        {!local && <button type="button" data-store-sort-open onClick={() => { sfxTap(); setFOpen(true); }} style={{ ...btnBase, background: "transparent", color: ROOM ? "var(--on)" : C.chalk, fontSize: 13, padding: "4px 2px", display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="sort" size={15} color={ROOM ? "var(--on2)" : C.dim} />{SORTS.find(x => x[0] === sort)[1]}</button>}
       </div>)}
       {fOpen && <FilterSheet data="store" onClose={() => setFOpen(false)} show={T("plStoreShow", { n: nf(shown.length) })}
         resetOff={!nActive && (local || sort === "sv")} onReset={() => { setGrp(null); setEq(ALL_EQ); setSort("sv"); }}
@@ -8463,7 +8599,7 @@ function PlanStore({ on, signedIn, P, history, openPid, friendIds = [], onSignIn
             </button>
           ))}
       </Sect>}
-      {local && <button type="button" data-store-signin onClick={() => { sfxTap(); onSignIn && onSignIn(); }} style={{ ...btnBase, ...card, width: "100%", display: "flex", alignItems: "center", gap: 12, padding: ROW_I, marginTop: 12, color: C.chalk, textAlign: "left", fontWeight: 600 }}>
+      {local && <button type="button" data-store-signin data-sect onClick={() => { sfxTap(); onSignIn && onSignIn(); }} style={{ ...btnBase, ...card, width: "100%", display: "flex", alignItems: "center", gap: 12, padding: ROW_I, marginTop: 12, color: C.chalk, textAlign: "left", fontWeight: 600 }}>
         <RowIco n="globe" /><span style={{ flex: 1, minWidth: 0, fontSize: 15, lineHeight: 1.45 }}>{T("plStoreSignIn")}</span><Arrow />
       </button>}
       {peek && <PlanPeek plan={peek} by={peek.nick} uid={peek.o} store={peek} P={P} history={history} onClose={() => { setPeek(null); }} onStore={v => { setList(l => (l || []).map(x => (x.pid === peek.pid ? { ...x, ...v } : x))); if (STORE_CACHE) STORE_CACHE.list = STORE_CACHE.list.map(x => (x.pid === peek.pid ? { ...x, ...v } : x)); setPeek(p => ({ ...p, ...v })); }} />}
@@ -12821,9 +12957,9 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
   const newPlan = () => { sfxTap(); let id; setP(cur => { const r = PLN.addPlan(cur); id = r.plan.id; const g = grp && grp !== "-" ? grp : null; return g ? PLN.updatePlan(r.P, id, { grp: g }) : r.P; }); setEdit(id); window.scrollTo(0, 0); };
   const list = PLN.sortPlans(P.list.filter(p => (!grp || (grp === "-" ? !p.grp : p.grp === grp)) && (!pq || normTxt(planTitle(p)).includes(normTxt(pq)))), P.sort, P.dir, planTitle);
   return (
-    <div className="scr" style={SCR_STYLE} data-plans>
+    <Screen k="cork" tabs={!pg.wide} data-plans>
       <style>{`@keyframes plFlash{0%,100%{box-shadow:0 0 0 0 transparent}20%,60%{box-shadow:0 0 0 2px ${C.signal}}} .plFlash{animation:plFlash 1.8s ease .35s}`}</style>
-      {pg.tabs([{ label: T("plRec"), icon: "star", data: "rec", attrs: { "data-plans-seg": "rec", "aria-pressed": tab === "rec" } }, { label: T("plMine"), icon: "checklist", data: "mine", attrs: { "data-plans-seg": "mine", "aria-pressed": tab === "mine" } }, { label: T("plStore"), icon: "globe", data: "store", attrs: { "data-plans-seg": "store", "aria-pressed": tab === "store" } }])}
+      {pg.tabs([{ label: T("plRec"), icon: "star", data: "rec", attrs: { "data-plans-seg": "rec", "aria-pressed": tab === "rec" } }, { label: T("plMine"), icon: "checklist", data: "mine", attrs: { "data-plans-seg": "mine", "aria-pressed": tab === "mine" } }, { label: T("plStore"), icon: "globe", data: "store", attrs: { "data-plans-seg": "store", "aria-pressed": tab === "store" } }], undefined, true)}
       <div style={{ margin: "0 -18px" }}><div {...pg.pagerProps}><div {...pg.pageProps(0)}>
       {(
         <Sect title={T("plRecTitle")} data-plan-rec meta={!weekOn ? <span data-plan-inuse style={{ fontSize: 13, fontWeight: 800, color: C.mint }}>{T("plInUse")}</span> : null}>
@@ -12857,9 +12993,9 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
           <div style={{ marginTop: 18 }}>
             <FilterBar data="plans" q={pq} setQ={setPq} placeholder={T("plSearch")} n={grp ? 1 : 0} onOpen={() => setPf(true)} />
             <FilterTags tags={[grp && [grp === "-" ? T("plNoGroup") : ((P.groups.find(g => g.id === grp) || {}).name || ""), () => setGrp(""), { "data-plan-tag": "grp" }]].filter(Boolean)} />
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, margin: "12px 4px 0", fontSize: 13, color: C.dim }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, margin: "12px 4px 0", fontSize: 13, color: ROOM ? "var(--on2)" : C.dim, fontWeight: ROOM ? 600 : undefined }}>
               <span data-plans-count={list.length}>{T("plStoreN", { n: nf(list.length) })}</span>
-              <button type="button" data-plan-sort={P.sort} data-plan-dir={P.dir} onClick={() => { sfxTap(); setPf(true); }} style={{ ...btnBase, background: "transparent", color: C.chalk, fontSize: 13, padding: "4px 2px", display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="sort" size={15} color={C.dim} />{T(P.sort === "name" ? (P.dir === "asc" ? "plSortAZ" : "plSortZA") : (P.dir === "asc" ? "plSortOld" : "plSortNew"))}</button>
+              <button type="button" data-plan-sort={P.sort} data-plan-dir={P.dir} onClick={() => { sfxTap(); setPf(true); }} style={{ ...btnBase, background: "transparent", color: ROOM ? "var(--on)" : C.chalk, fontSize: 13, padding: "4px 2px", display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="sort" size={15} color={ROOM ? "var(--on2)" : C.dim} />{T(P.sort === "name" ? (P.dir === "asc" ? "plSortAZ" : "plSortZA") : (P.dir === "asc" ? "plSortOld" : "plSortNew"))}</button>
             </div>
           </div>
           {pf && <FilterSheet data="plans" onClose={() => setPf(false)} show={T("plStoreShow", { n: nf(list.length) })}
@@ -12874,8 +13010,15 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
             ]} />}
           </>}
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12 }}>
-            {list.map(p => {
+            {list.map((p, pi) => {
               const days = PLN.daysOf(P, p.id);
+              if (ROOM) return (
+                <Paper as="button" type="button" key={p.id} pin={pi % 4} data-plan-card={p.id} data-flash={flash === p.id ? 1 : undefined} className={flash === p.id ? "plFlash" : undefined} onClick={() => { sfxTap(); setEdit(p.id); window.scrollTo(0, 0); }} style={{ marginTop: pi ? 16 : 14 }}>
+                  <span style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.12, flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>{planTitle(p)}</span><Arrow style={{ color: INKD }} /></span>
+                  <span data-plan-sub style={{ display: "block", fontSize: 15, color: INKD, marginTop: 4 }}>{p.items.length ? [TP("exN", p.items.length), `~${planMinutes(p.items)} min`, groupName(P, p.grp)].filter(Boolean).join(", ") : [T("plNoEx"), groupName(P, p.grp)].filter(Boolean).join(", ")}</span>
+                  {days.length > 0 && <span data-plan-days={days.join(",")} style={{ display: "flex", gap: 5, flexWrap: "wrap", marginTop: 10 }}>{days.map(d => <span key={d} data-plan-wd={d} style={{ fontSize: 13, fontWeight: 700, padding: "4px 10px", borderRadius: 8, background: C.signal, color: C.signalInk }}>{wd[d - 1]}</span>)}</span>}
+                </Paper>
+              );
               return (
                 <button key={p.id} data-plan-card={p.id} data-flash={flash === p.id ? 1 : undefined} className={flash === p.id ? "plFlash" : undefined} onClick={() => { sfxTap(); setEdit(p.id); window.scrollTo(0, 0); }} style={{ ...btnBase, ...card, fontWeight: 400, textAlign: "left", padding: "14px 16px", display: "flex", flexDirection: "column", gap: 8, color: C.chalk }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, width: "100%" }}>
@@ -12894,14 +13037,14 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
             })}
             {!list.length && !P.list.length ? (
               // 1.10.0 (design pass): no plans yet = one card that says it and holds the button (was a loose grey line)
-              <div data-plans-empty style={{ ...card, padding: "22px 18px 18px", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 12 }}>
+              <div data-plans-empty data-sect style={{ ...card, padding: "22px 18px 18px", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 12 }}>
                 <IcoBox n="checklist" color={C.signal} />
                 <div style={{ fontSize: 15, color: C.dim, lineHeight: 1.45, maxWidth: 300 }}>{T("plEmpty")}</div>
                 <button data-plan-new onClick={newPlan} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), width: "100%", padding: 14, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Ico n="plus" size={18} sw={2.6} />{T("plNew")}</button>
               </div>
             ) : <>
               {!list.length && <div data-plans-empty><EmptyAct data="plans" pad="14px 4px" text={T("plEmpty")} label={T("emClear")} icon="eraser" onAct={grp || pq ? () => { setGrp(""); setPq(""); } : null} /></div>}
-              <button data-plan-new onClick={newPlan} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), padding: 14, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Ico n="plus" size={18} sw={2.6} />{T("plNew")}</button>
+              <button data-plan-new onClick={newPlan} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), ...(ROOM ? { marginTop: 14 } : {}), padding: 14, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Ico n="plus" size={18} sw={2.6} />{T("plNew")}</button>
             </>}
           </div>
         </>
@@ -12916,7 +13059,7 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
       )}
       {delG && <ConfirmBox icon="trash" danger title={T("plDelGroupQ", { name: delG.name })} text={T("plDelGroupD")} yes={T("plDelGroup")} yesData={{ "data-plan-delgrp-yes": true }} onNo={() => setDelG(null)} onYes={() => { setP(cur => PLN.delGroup(cur, delG.id)); if (grp === delG.id) setGrp(""); setDelG(null); }} />}
       {tips && <PlanHintsSheet P={P} onClose={() => setTips(false)} />}
-    </div>
+    </Screen>
   );
 }
 
@@ -12940,8 +13083,9 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
   const chipS = on => ({ ...btnBase, padding: "6px 12px", fontSize: 13, borderRadius: 99, whiteSpace: "nowrap", flexShrink: 0, ...(on ? { background: `${C.signal}22`, border: `1px solid ${C.signal}66`, color: C.signal } : { ...SUNK(), color: C.dim }) });
   const step = (on, label, data) => <button data-step={data} onClick={e => { e.stopPropagation(); sfxTap(); on(); }} aria-label={label} style={{ ...btnBase, width: 30, height: 30, padding: 0, borderRadius: 8, ...SUNK(), color: C.chalk, fontSize: 16, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>{data.endsWith("-") ? "−" : "+"}</button>;
   return (
-    <div className="scr" style={SCR_STYLE} data-plan-editor={plan.id}>
+    <Screen k="cork" data-plan-editor={plan.id}>
       <BackPill data-plan-back label={T("plBack")} onBack={onBack} />
+      <Boarded>
       <div style={{ display: "flex", alignItems: "flex-end", gap: 8, marginTop: 10 }}>
         <input data-plan-name value={name} maxLength={40} placeholder={T("planDefault", { n: plan.n })} aria-label={T("plName")}
           onChange={e => setName(e.target.value)} onBlur={() => { const v = name.trim(); if (v !== (plan.name || "")) upd(() => ({ name: v })); }}
@@ -12953,6 +13097,7 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
         <button data-plan-setgrp="" aria-pressed={!plan.grp} onClick={() => { sfxTap(); upd(() => ({ grp: null })); }} style={chipS(!plan.grp)}>{T("plNoGroup")}</button>
         {P.groups.map(g => <button key={g.id} data-plan-setgrp={g.id} aria-pressed={plan.grp === g.id} onClick={() => { sfxTap(); upd(() => ({ grp: g.id })); }} style={chipS(plan.grp === g.id)}>{g.name}</button>)}
       </div>
+      </Boarded>
       {/* the weekdays this plan is in your week (lit), another plan's day (dot), a rest day (empty) */}
       <Sect title={T("plDaysT")} data-plan-days-set style={{ marginTop: 16 }} meta={<InfoQ id="pldays" title={T("plDaysT")} text={[T("plDaysD")]} />}>
         <div style={{ display: "flex", gap: 4 }}>
@@ -13027,7 +13172,7 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
       )}
       {hints && <PlanHintsSheet plan={plan} P={P} onClose={() => setHints(false)} />}
       {del && <ConfirmBox icon="trash" danger title={T("plDeleteQ", { name: planTitle(plan) })} text={T("plDeleteD")} yes={T("plDelete")} yesData={{ "data-plan-del-yes": true }} onNo={() => setDel(false)} onYes={() => { setDel(false); setP(cur => PLN.delPlan(cur, plan.id)); onBack(); }} />}
-    </div>
+    </Screen>
   );
 }
 
@@ -14119,6 +14264,7 @@ function tourSteps(ch, x) {
     s('[data-claim-row="ach:guide"]', 0, { tap: true, opt: true, wait: 300, prep: screen("profile", ["pf", 1]) }),
     s('[data-ach-row="guide"]', 1, { opt: true, prep: async () => { if (!document.querySelector("[data-reveal], [data-claim-row]")) return; await tourWait(250); await tourWaitGone("[data-reveal]"); await tourWait(400); } }),
     s("[data-claim-row]", 2, { opt: true }),
+    ...(ROOM ? [s("[data-badge-shelf]", 2, { opt: true, t: T("tourShelf") })] : []), // 2.0.0
     { done: true, t: X[3] },
   ];
   if (ch === 3) return [
@@ -14177,8 +14323,14 @@ function tourSteps(ch, x) {
     s("[data-kc-streak-card]", 1, { opt: true, wait: 600 }),
     s("[data-kctoday]", 2, { opt: true, wait: 600 }),
     s("[data-health-card]", 3, { opt: true, wait: 400 }),
-    s("[data-kc-log]", isNative ? 4 : 5, { opt: true, wait: 400 }),
-    s("[data-quick-food]", 5, { opt: true, t: T("tourQuickFood") }), // 1.11.0: only when something was logged before
+    ...(ROOM ? [
+      s("[data-kc-open]", isNative ? 4 : 5, { opt: true, tap: true, wait: 400 }), // 2.0.0: today's sheet; its button opens the form
+      s("[data-quick-food]", 5, { opt: true, wait: 700, t: T("tourQuickFood") }),
+      s("[data-kc-notes]", 5, { opt: true, wait: 600, t: T("tourNotes"), prep: async () => { if (document.querySelector("[data-kc-log]")) { window.dispatchEvent(new CustomEvent("hw-kc-close")); await tourWait(450); } } }),
+    ] : [
+      s("[data-kc-log]", isNative ? 4 : 5, { opt: true, wait: 400 }),
+      s("[data-quick-food]", 5, { opt: true, t: T("tourQuickFood") }), // 1.11.0: only when something was logged before
+    ]),
     s('[data-kc-tab="1"]', 6, { tap: true, opt: true, wait: 400, t: tt(6, "kcTabCal") }),
     s("[data-kc-cal]", 7, { opt: true, wait: 800 }),
     s('[data-kc-tab="2"]', 8, { tap: true, opt: true, wait: 400, t: tt(8, "kcTabMe") }),
@@ -16432,7 +16584,7 @@ function AppMain() {
     if (!u.tourPl3 && seen.has(10)) drop.push(10);
     if (!u.tour110) for (const c of [4, 5, 7, 8, 9, 10]) if (seen.has(c)) drop.push(c); // 1.10.0: Profile (plans), History, Friends (Together), Muscle Deck (Ranked), Shop, Workout plans (share)
     if (!u.tour111) for (const c of TOUR_111) if (seen.has(c)) drop.push(c);
-    if (ROOM && !u.tour200) for (const c of [1, 3, 5]) if (seen.has(c) && !drop.includes(c)) drop.push(c); // 2.0.0: Home, the workout and the trail are new
+    if (ROOM && !u.tour200) for (const c of [1, 2, 3, 5, 6]) if (seen.has(c) && !drop.includes(c)) drop.push(c); // 2.0.0: Home, the workout, the trail, badges and calories are new
     setUi({ ...u, tourPl3: 1, tour110: 1, tour111: 1, ...(ROOM ? { tour200: 1 } : {}), ...(drop.length ? { tourAuto: [...seen].filter(c => !drop.includes(c)) } : {}) });
   }, [profLoaded]);
   const tourAskNo = () => { setTourAsk(false); setTourAskDue(false); setUi({ ...uiRef.current, tourAskV: APP_VERSION }); };
@@ -16511,6 +16663,12 @@ function AppMain() {
         :root{--sat:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sab:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));--colMax:460px}
         @media (min-width: 760px){:root{--colMax:1180px}.sheetWrap{align-items:center!important}}
         .heroPop{animation:heroPop ${MO.t2} ${MO.pop} backwards}@keyframes heroPop{from{opacity:0;transform:translateY(6px) scale(.94)}}
+        [data-surf] :is([data-plan-back],[data-store-tiles-back]){background:#12251f!important;color:${C.chalk}!important}
+        [data-surf] [data-empty]{background:${C.panel};border-radius:12px}
+        [data-surf] .swPager>.swPage{padding-top:22px}
+        .scr:has([data-badge-table]){padding-bottom:0!important}.scr:has([data-badge-table]) .swPage:not(:has([data-badge-table])){padding-bottom:124px}.swPage:has(>[data-badge-table]){padding-bottom:0!important}.scr:has([data-badge-table]) .swPager{margin-bottom:0;padding-bottom:0}
+        [data-surf] [data-sect]{border:3px solid #b98a5a!important;border-radius:12px!important;box-shadow:0 1px 0 #ffffff40 inset,3px 5px 0 #1f150d30,5px 9px 16px #1f150d38}
+        [data-surf-night="1"] [data-sect]{border-color:#7d5b3c!important}
         .swGrid{display:grid;align-items:start;padding:0 9px}.swGrid>.swPage{min-width:0;box-sizing:border-box;padding:0 9px 12px}
         .colsW{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px;align-items:start}.colsW>div{min-width:0}.colsW>div>:first-child,.swGrid>.swPage>:first-child{margin-top:0!important}
         @keyframes shIn{from{opacity:0;transform:translateY(48px)}to{opacity:1;transform:none}} @keyframes shOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(48px)}}

@@ -928,6 +928,8 @@ const L = {
     tourTrail: "Tvoja cesta. Stojíš na dnešnom kameni, tréningy z tohto týždňa sú kamene za tebou. Ťukni na kameň a uvidíš, čo si robil.",
     tourWay: "História: každý tréning je kameň na chodníku, najnovší je hore. Ťukni naň a uvidíš ho, upravíš alebo zmažeš.",
     tourPeak: "Level: každé XP ťa posunie vyššie na horu. Vlajka je na každom desiatom leveli a za ňou čaká ďalšia hora. Pod horou máš súčty a grafy.",
+    tourNotes: "Staršie dni visia pod tým ako lístočky. Ťukni na niektorý a otvorí sa kalendár na tom dni.",
+    tourShelf: "Tvoje tri najlepšie odznaky stoja na poličke ako poháre. Ostatné ležia na stole pod ňou: farebné medaily sú tvoje, drevené ešte len čakajú. Ťukni na ktorýkoľvek a uvidíš, za čo je.",
     trWeek: "Týždeň", trYou: "Tu si ty", trLeft: "Do levelu {l} chýba {n} XP",
     tourRoomDay: "Dnešný tréning. Ťukni sem a uvidíš cviky, vyberieš iný deň alebo zmeníš dĺžku.",
     tourRoomWeek: "Tvoj týždeň. Fajka = cvičil si, žltá = dnes. Cieľ sú 3–4 tréningy za týždeň.",
@@ -1571,7 +1573,7 @@ const L = {
     ],
     c6: [
       "Vyplň pohlavie, vek, výšku, váhu a aktivitu. Appka vypočíta, koľko kalórií denne potrebuješ, aby si chudol, udržal váhu alebo pribral.",
-      "Tvoj týždeň v kalóriách: svetlá čiarka = zapísané, plná = v cieli (±10 %).",
+      "Tvoj týždeň v kalóriách: krúžok = zapísané, plný kruh s fajkou = v cieli (±10 %).",
       "Dnešný cieľ a koľko si zjedol. Tréningy z appky sa k cieľu pripočítajú samy.",
       "Prepoj Health Connect: kroky, váha aj jedlo z iných appiek sa načítajú samy.",
       "Sem si zapisuješ zjedené jedlo ručne. Ak si neprepojíš Health Connect, kalórie zadávaš tu: číslo a ak chceš, aj poznámku.",

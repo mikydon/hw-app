@@ -321,6 +321,7 @@ export default {
   news20: [
     ["L'apparence de l'appli", "Des écrans sombres avec des cartes et de petits dessins.", "Une pièce low poly où tu t'entraînes. Derrière la fenêtre, un sentier qui monte montre le chemin parcouru. Elle change entre le jour et le soir."],
     ["Historique", "Une liste de séances sous le calendrier.", "Ton sentier : cette semaine de pierre en pierre, toutes tes séances sur un long sentier et ton niveau comme une montagne avec un drapeau au sommet."],
+    ["Calories, programmes et badges", "Trois écrans avec les mêmes cartes sombres.", "Les calories sont sur la porte du frigo, les programmes épinglés sur un tableau en liège, tes trois meilleurs badges sont des coupes sur une étagère et les autres des médailles sur la table dessous."],
   ],
   news1_11_2: [
     "Défilement : plus fluide en haut de chaque écran, surtout avec le style Verre liquide. La barre du haut se redessinait sans cesse, boutons compris, pendant qu'elle changeait de forme.",

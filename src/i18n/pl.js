@@ -928,6 +928,8 @@ const L = {
     tourTrail: "Twój szlak. Stoisz na dzisiejszym kamieniu, treningi z tego tygodnia to kamienie za tobą. Dotknij kamienia, żeby zobaczyć trening.",
     tourWay: "Historia: każdy trening to kamień na szlaku, najnowszy jest na górze. Dotknij go, żeby go zobaczyć, zmienić albo usunąć.",
     tourPeak: "Poziom: każde XP prowadzi cię wyżej na górę. Flaga stoi na co dziesiątym poziomie, a za nią czeka następna góra. Pod górą masz sumy i wykresy.",
+    tourNotes: "Starsze dni wiszą niżej jak karteczki. Stuknij jedną, a kalendarz otworzy się na tym dniu.",
+    tourShelf: "Twoje trzy najlepsze odznaki stoją na półce jako puchary. Pozostałe leżą na stole pod nią: kolorowe medale są twoje, drewniane jeszcze czekają. Stuknij dowolną, aby zobaczyć, za co jest.",
     trWeek: "Tydzień", trYou: "Tu jesteś", trLeft: "Do poziomu {l} brakuje {n} XP",
     tourRoomDay: "Dzisiejszy trening. Stuknij, by zobaczyć ćwiczenia, wybrać inny dzień lub zmienić długość.",
     tourRoomWeek: "Twój tydzień. Ptaszek = trening zrobiony, żółte = dziś. Cel to 3–4 treningi w tygodniu.",
@@ -1571,7 +1573,7 @@ const L = {
     ],
     c6: [
       "Podaj płeć, wiek, wzrost, wagę i aktywność. Aplikacja obliczy, ile kalorii dziennie potrzebujesz, aby schudnąć, utrzymać wagę albo przytyć.",
-      "Twój tydzień w kaloriach: jasna kreska = zapisane, pełna = w celu (±10 %).",
+      "Twój tydzień w kaloriach: pierścień = zapisane, pełne koło z ptaszkiem = w celu (±10 %).",
       "Dzisiejszy cel i ile zjadłeś. Treningi z aplikacji dodają się do celu same.",
       "Połącz Health Connect: kroki, waga i jedzenie z innych aplikacji wczytają się same.",
       "Tu zapisujesz zjedzone jedzenie ręcznie. Jeśli nie połączysz Health Connect, kalorie wpisujesz właśnie tutaj: liczbę i, jeśli chcesz, notatkę.",
