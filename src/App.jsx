@@ -3047,7 +3047,8 @@ function TopBar({ screen, history, menuOpen, onMenu, onGo, dlPct, badge, head, s
     cancelAnimationFrame(g.raf); clearTimeout(g.t); g.raf = 0;
     let reduce = false;
     try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) {}
-    if (reduce) { g.p = to; g.v = 0; out.removeAttribute("data-goo"); if (to) goo.style.visibility = "hidden"; else drawRest(); return; }
+    if (reduce || PO()) { // the poster has no changing shape: the bar gets its background at once
+      g.p = to; g.v = 0; out.removeAttribute("data-goo"); if (to) goo.style.visibility = "hidden"; else drawRest(); return; }
     out.setAttribute("data-goo", ""); // before measuring: the measurement applies styles, and the box must not start fading in
     const [W, H, S, ins] = gooDims();
     const dur = to ? 720 : 620;
