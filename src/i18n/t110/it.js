@@ -321,6 +321,7 @@ export default {
   news1_11_1: [
     "Guida: dopo un aggiornamento non parte più sopra la finestra delle novità. Aspetta che tu la chiuda e, quando finisce, non chiede subito se vuoi rifarla.",
     "Profilo: distintivi, ranghi e statistiche scorrono in modo più fluido. Dopo uno scorrimento veloce le schede potevano restare tagliate o vuote finché non ti spostavi e tornavi.",
+    "“Cosa alleni oggi?”: una data lunga non spinge più la riga fuori dalla finestra.",
     "📱 Nuova icona: la casa nera con un manubrio su sfondo giallo. Arriva con la versione di Google Play o con un nuovo APK; un aggiornamento dentro l'app non può cambiare l'icona.",
   ],
   news1_11: [

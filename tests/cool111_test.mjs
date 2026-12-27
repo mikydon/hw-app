@@ -17,7 +17,7 @@ await Promise.all([["sk", 360, "black"], ["de", 320, "light"], ["uk", 340, "navy
 }));
 // a workout from an own plan: name (a long one ends with …) on one line, "Set 1 of 4" and the time on the next, never "1 of" / "4" apart
 await Promise.all([["sk", 412, ""], ["uk", 360, ""], ["uk", 320, ""], ["de", 360, "Montag: schwere Beine, Rumpf und Schultern"]].map(async ([lang, width, name]) => {
-  const plan = { id: "pH", n: 2, name, grp: null, ts: 1, mts: 1, items: [{ id: "fw_goblet_squat", sets: 4 }], days: {}, ds: "{}" }, wd = new Date().getDay();
+  const plan = { id: "pH", n: 2, name, grp: null, ts: 1, mts: 1, items: [{ id: "fw_goblet_squat", sets: 4 }], days: {}, ds: "{}" }, wd = new Date().getDay() || 7;
   const g = await start({ lang, viewport: { width, height: 740 }, seed: { profile: { name: "Janko", plans: { v: 2, list: [plan], groups: [], seq: 2, del: {}, week: { [wd]: "pH" }, wmts: 1 } } } }), p = g.page;
   await p.click("[data-fstart-go]"); await p.click("[data-warmup-go]"); await p.waitForSelector("[data-ses-set]");
   const b = await p.evaluate(() => { const q = s => document.querySelector(s), l = e => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].filter(x => x.width > 1).map(x => Math.round((x.top + x.bottom) / 8))).size; }; return { h: q("[data-ses-head]").getBoundingClientRect().height, set: l(q("[data-ses-set] span")), time: !!q("[data-ses-set] [data-elapsed]"), cut: q("[data-ses-name]").scrollWidth > q("[data-ses-name]").clientWidth, w: document.documentElement.scrollWidth <= innerWidth }; });

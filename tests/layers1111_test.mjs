@@ -26,5 +26,27 @@ const during = await p.evaluate(async () => { let n = 0; for (let k = 0; k < 90;
 T.eq(during, 0, "no light starts while you scroll");
 const left = await p.evaluate(() => document.getAnimations().filter(a => a.playState === "finished" && ["both", "forwards"].includes(a.effect.getComputedTiming().fill) && a.effect.target.closest("[data-pf-pager]")).map(a => a.animationName));
 T.eq([...new Set(left)], [], "no finished animation in the Profile keeps its picture");
+// every other screen of the menu (Michael: "did you check the whole app for this?")
+const screens = await p.evaluate(() => { document.querySelector("[data-menu-btn]").click(); return new Promise(r => setTimeout(() => r([...document.querySelectorAll("[data-nav-box] [data-screen]")].map(x => x.dataset.screen)), 500)); });
+for (const s of screens.filter(x => x !== "profile")) {
+  await p.evaluate(s => { const q = `[data-nav-box] [data-screen="${s}"]`; const go = () => document.querySelector(q).click(); if (document.querySelector(q)) go(); else { document.querySelector("[data-menu-btn]").click(); return new Promise(r => setTimeout(() => { go(); r(); }, 500)); } }, s);
+  await p.waitForTimeout(2600);
+  const n = L.filter(l => l.drawsContent).length, max = s === "shop" ? 60 : 26; // the Shop shows moving looks: each is its own picture on purpose
+  T.ok(n > 0 && n <= max, `${s}: few pictures in memory (${n})`);
+}
+// endless animations may only move with transform/opacity (the Shop's Season Pass line changed its width: a repaint every frame)
+await p.evaluate(() => { const q = '[data-nav-box] [data-screen="shop"]'; document.querySelector("[data-menu-btn]").click(); return new Promise(r => setTimeout(() => { document.querySelector(q).click(); r(); }, 500)); }); await p.waitForTimeout(1500);
+T.eq(await p.evaluate(() => document.getAnimations().filter(a => a.animationName === "passGlow").flatMap(a => a.effect.getKeyframes().flatMap(k => Object.keys(k))).filter(k => k === "width")), [], "Shop: the Season Pass line glows without a repaint");
 T.eq(h.errors, [], "no page errors");
-await h.close(); T.done();
+await h.close();
+// 1.11.1: "What do you train today?" with a long date: nothing over the edge, the name of the row stays whole
+for (const [lang, width] of [["en", 412], ["de", 360], ["hu", 360], ["uk", 320], ["id", 320]]) {
+  const plan = { id: "pS", n: 3, name: "", grp: null, ts: 1, mts: 1, items: [{ id: "k1", sets: 1 }], days: {}, ds: "{}" };
+  const g = await start({ lang, viewport: { width, height: 800 }, mobile: true, clock: new Date(2026, 11, 27, 18).getTime(), seed: { history: [entry("2026-12-23", "A", [{ id: "k1", name: "k1", unit: "", res: [9] }])], profile: { plans: { list: [plan], groups: [], seq: 3, del: {}, v: 2, week: {}, wmts: 1 } } } });
+  await g.page.click("[data-fstart-go]"); await g.page.waitForSelector("[data-pick-last]"); await g.page.waitForTimeout(500);
+  const b = await g.page.evaluate(() => { const box = document.querySelector("[data-start-picker]").getBoundingClientRect(), rows = [...document.querySelectorAll("[data-start-picker]>*")].map(x => x.getBoundingClientRect()), nm = document.querySelector("[data-pick-rec] span span"), w = nm.textContent.trim().split(/\s+/), r = document.createRange(), t = nm.firstChild; let i = 0, broken = 0; for (const x of w) { i = t.data.indexOf(x, i); r.setStart(t, i); r.setEnd(t, i + x.length); if (new Set([...r.getClientRects()].map(q => Math.round(q.top))).size > 1) broken++; i += x.length; } return { over: Math.max(...rows.map(x => x.right - box.right)), broken }; });
+  T.ok(b.over < 1 && b.broken === 0, `${lang} ${width}px: the start window fits (${b.over.toFixed(0)} px over the edge, ${b.broken} broken words)`);
+  if (process.env.SHOT && lang === "en") await g.page.screenshot({ path: `${process.env.SHOT}-pick.png` });
+  await g.close();
+}
+T.done();

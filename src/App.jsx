@@ -12657,8 +12657,8 @@ function StartPicker({ P, history, recDay, onRec, onPlan, onFree, onClose }) {
   const plans = PLN.sortPlans(P.list.filter(p => p.items.length), P.sort, P.dir, planTitle).sort((a, b) => (b === todayPl) - (a === todayPl));
   const lastKey = [["rec", recLast], ...plans.map(p => [p.id, ld[p.id] || ""])].filter(x => x[1]).sort((a, b) => (a[1] < b[1] ? 1 : -1))[0];
   const rel = d => capFirst(d === today ? T("today") : d === yday ? T("yesterday") : fmtDate(d));
-  const lastChip = (key, d) => lastKey && lastKey[0] === key ? <span data-pick-last style={{ display: "inline-flex", alignItems: "center", gap: 4, flexShrink: 0, padding: "4px 8px", borderRadius: rd(99), background: `${C.mint}22`, color: C.mint, fontSize: 13, fontWeight: 800 }}><Ico n="check" size={13} sw={2.6} />{rel(d)}</span> : null;
-  const rowS = key => ({ ...btnBase, fontWeight: 400, width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "12px 12px", borderRadius: rd(14), textAlign: "left", color: C.chalk, background: C.panelHi, border: `1.5px solid ${lastKey && lastKey[0] === key ? C.mint : "transparent"}` });
+  const lastChip = (key, d) => lastKey && lastKey[0] === key ? <span data-pick-last style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 6, whiteSpace: "nowrap", padding: "4px 8px", borderRadius: rd(99), background: `${C.mint}22`, color: C.mint, fontSize: 13, fontWeight: 800 }}><Ico n="check" size={13} sw={2.6} />{rel(d)}</span> : null;
+  const rowS = key => ({ ...btnBase, boxSizing: "border-box", fontWeight: 400, width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "12px 12px", borderRadius: rd(14), textAlign: "left", color: C.chalk, background: C.panelHi, border: `1.5px solid ${lastKey && lastKey[0] === key ? C.mint : "transparent"}` });
   const sub = { display: "block", fontSize: 13, color: C.dim, marginTop: 2 };
   return (
     <Sheet title={T("plPick")} onClose={onClose}>
@@ -12668,18 +12668,19 @@ function StartPicker({ P, history, recDay, onRec, onPlan, onFree, onClose }) {
             <span style={{ flex: 1, minWidth: 0 }}>
               <span style={{ display: "block", fontSize: 16, fontWeight: 800, overflowWrap: "anywhere" }}>{planTitle(p)}</span>
               <span style={sub}>{[p === todayPl ? T("homeToday") : "", TP("exN", p.items.length), `~${planMinutes(p.items)} min`, groupName(P, p.grp)].filter(Boolean).join(" · ")}</span>
+              {lastChip(p.id, ld[p.id])}
             </span>
-            {lastChip(p.id, ld[p.id])}
             <TypeMarks items={p.items} size={15} />
           </button>
         ))}
-        <div data-pick-rec style={{ ...rowS("rec"), cursor: "default" }}>
-          <span style={{ flex: 1, minWidth: 0 }}>
+        <div data-pick-rec style={{ ...rowS("rec"), cursor: "default", flexWrap: "wrap" }}>
+          <span style={{ flex: "1 1 0", minWidth: "min-content" }}>
             <span style={{ display: "block", fontSize: 16, fontWeight: 800 }}>{T("plRecTitle")}</span>
             <span style={sub}>{`${T("dayN", { d: recDay.id })} · ${TP("exN", recDay.ids.length)}`}</span>
+            {/* 1.11.1: under the text (it stood next to it: a long date broke the name in two and the row ran out of the window) */}
+            {lastChip("rec", recLast)}
           </span>
-          {lastChip("rec", recLast)}
-          {[3, 2].map(n => <button key={n} data-pick-rec-rounds={n} onClick={() => { sfxTap(); onRec(n); }} aria-label={T("roundsBtn", { n, m: n === 2 ? 13 : 19 })} style={{ ...btnBase, width: 46, flexShrink: 0, padding: "8px 0", borderRadius: rd(12), background: n === 3 ? C.signal : C.ink, color: n === 3 ? C.signalInk : C.chalk, display: "flex", flexDirection: "column", alignItems: "center", lineHeight: 1 }}><span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 900 }}>{n === 2 ? 13 : 19}</span><span style={{ fontSize: 11, fontWeight: 800, marginTop: 2 }}>min</span></button>)}
+          <span style={{ display: "flex", gap: 10, flexShrink: 0, marginLeft: "auto" }}>{[3, 2].map(n => <button key={n} data-pick-rec-rounds={n} onClick={() => { sfxTap(); onRec(n); }} aria-label={T("roundsBtn", { n, m: n === 2 ? 13 : 19 })} style={{ ...btnBase, width: 46, flexShrink: 0, padding: "8px 0", borderRadius: rd(12), background: n === 3 ? C.signal : C.ink, color: n === 3 ? C.signalInk : C.chalk, display: "flex", flexDirection: "column", alignItems: "center", lineHeight: 1 }}><span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 900 }}>{n === 2 ? 13 : 19}</span><span style={{ fontSize: 11, fontWeight: 800, marginTop: 2 }}>min</span></button>)}</span>
         </div>
         <button data-pick-free onClick={() => { sfxTap(); onFree(); }} style={{ ...rowS("free"), background: "transparent", border: `1.5px dashed ${C.line}` }}>
           <Ico n="plus" size={18} color={C.sky} /><span style={{ flex: 1, fontSize: 15, fontWeight: 800 }}>{T("freeWorkout")}</span><span style={{ fontSize: 13, color: C.dim }}>{T("freePick")}</span>
@@ -13155,10 +13156,10 @@ function ShopTab({ history, profile, setProfile, onGo }) {
             <div style={{ fontSize: 15, color: C.dim, lineHeight: 1.45 }}>{T("shPassD")}</div>
             <div aria-hidden="true" data-pass-track style={{ position: "relative", display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 14 }}>
               <span style={{ position: "absolute", left: 18, right: 18, top: "50%", height: 4, marginTop: -2, borderRadius: 2, background: C.line }} />
-              <span className="passGlow" style={{ position: "absolute", left: 18, top: "50%", height: 4, marginTop: -2, borderRadius: 2, width: "22%", background: `linear-gradient(90deg, ${C.signal}, ${C.signal}00)` }} />
+              <span className="passGlow" style={{ position: "absolute", left: 18, top: "50%", height: 4, marginTop: -2, borderRadius: 2, width: "30%", transformOrigin: "0 50%", background: `linear-gradient(90deg, ${C.signal}, ${C.signal}00)` }} />
               {PASS_ICO.map((ic, i) => <span key={i} style={{ position: "relative", width: 38, height: 38, borderRadius: rd(12), background: i === 0 ? `${C.signal}26` : C.panelHi, border: `1.5px solid ${i === 0 ? C.signal : C.line}`, color: i === 0 ? C.signal : C.dim, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n={ic} size={18} /></span>)}
             </div>
-            <style>{`.passGlow{animation:passGlow 2.6s ${MO.ease} infinite alternate}@keyframes passGlow{from{opacity:.35;width:8%}to{opacity:1;width:30%}}@media (prefers-reduced-motion:reduce){.passGlow{animation:none}}`}</style>
+            <style>{`.passGlow{animation:passGlow 2.6s ${MO.ease} infinite alternate}@keyframes passGlow{from{opacity:.35;transform:scaleX(.27)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.passGlow{animation:none}}`}</style>
           </Sect>
           <ListSect data-shop-more title={T("shMoreT")}>
             {soonRow("ad", "playbox", C.mint, T("shAdT"), true)}
@@ -16328,7 +16329,7 @@ function AppMain() {
         .sheetDim{animation:dFadeIn ${MO.t2} ease both} .sheetWrap>.sheetBox{animation:shIn ${MO.t3} ${MO.pop} both}
         .sheetGhost>.sheetDim{animation:dFadeOut ${MO.out} ease-in both} .sheetGhost>.sheetGhostBox{box-sizing:border-box;animation:shOut ${MO.out} ${MO.exit} both}
         .appRoot{min-height:100vh;min-height:100dvh}
-        .swPager[data-pf-pager]>.swPage[aria-hidden="true"]{content-visibility:auto;contain-intrinsic-size:auto 900px}
+        .swPager:is([data-pf-pager],[data-shop-pager])>.swPage[aria-hidden="true"]{content-visibility:auto;contain-intrinsic-size:auto 900px}
         .bellHot svg{animation:bellRing 2.6s ease-in-out infinite;transform-origin:50% 12%} @keyframes bellRing{0%,72%,100%{transform:none}76%{transform:rotate(14deg)}81%{transform:rotate(-12deg)}86%{transform:rotate(8deg)}91%{transform:rotate(-4deg)}} @media (prefers-reduced-motion: reduce){.bellHot svg{animation:none}}
         .hitPad{position:relative} .hitPad::before{content:"";position:absolute;left:0;right:0;top:calc(var(--hp,4px) * -1);bottom:calc(var(--hp,4px) * -1)}
         .hwW{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start} .wkW{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:34px;align-items:start}.wkW .wkL,.wkW .wkR{min-width:0} .wkHow{font-size:15px;line-height:1.6;color:${C.chalk}d9;margin-top:16px}
@@ -16414,7 +16415,7 @@ function AppMain() {
         /* 1.11.0: decoration that loops forever stops on a swipe page that is not shown (it ran on the main thread there) */
         [data-off],[data-off]::before,[data-off]::after{animation-play-state:paused}
         /* 1.11.1: off, not only paused: a paused animation still keeps its own picture in the phone's memory */
-        .swPage[aria-hidden="true"] .nearPulse{animation:none}.swPage[aria-hidden="true"] .cdShine::before,.swPage[aria-hidden="true"] .foil::after{display:none}
+        .swPage[aria-hidden="true"] :is(.lkTwk,.lkPulse,.chBob,.passGlow),.swPage[aria-hidden="true"] .nearPulse,.swPage[aria-hidden="true"] .skel{animation:none}.swPage[aria-hidden="true"] .cdShine::before,.swPage[aria-hidden="true"] .foil::after{display:none}
         .gmFlipIn{animation:gmFlipIn .5s ${MO.spring} both}@keyframes gmFlipIn{from{transform:perspective(600px) rotateY(90deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
         .gmWobble{animation:gmWobble 2.4s ease-in-out infinite}@keyframes gmWobble{0%,80%,100%{transform:none}86%{transform:rotate(-8deg) scale(1.08)}92%{transform:rotate(7deg) scale(1.08)}}
         .gmGlowCard::after{content:"";position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 3px ${C.signal}, 0 0 22px ${C.signal}aa;opacity:.35;animation:gmGlowCard 1.1s ease-in-out infinite alternate}
@@ -16483,7 +16484,7 @@ function AppMain() {
         @media (prefers-reduced-motion: reduce){.lkWingL,.lkWingR,.lkTurn,.lkLit,.lkFlA,.lkFlB,.lkSweepFx,.lkPulse,.lkSpin,.lkSpinSlow,.lkNeb,.lkFlick,.lkTw,.lkAur,.lkTwk,.lkFlash,.lkBolt,.lkBurst,.lkRocket,.lkBob,.lkRoll,.lkAura,.lkFlickI{animation:none}}
         .nearPulse{animation:nearPulse 3s ease-in-out 2} /* 1.11.1: two blinks when you see it, then it rests (an endless one keeps its own picture in memory) */
         @keyframes nearPulse{0%,34%,100%{opacity:1}12%{opacity:.55}} /* 1.11.0 (Michael: badges felt laggy): one blink, then rest, so nothing is redrawn between blinks */
-        .pop{animation:pop ${MO.t3} ${MO.spring} both}
+        .pop{animation:pop ${MO.t3} ${MO.spring} backwards}
         @keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}} .cardIn{animation:cardIn ${MO.t3} ${MO.pop} backwards}
         @keyframes barIn{from{transform:scaleX(0)}to{transform:none}} .pvBar{transform-origin:left;animation:barIn ${MO.fill} ${MO.ease} .15s backwards}
         @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
