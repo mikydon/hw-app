@@ -318,6 +318,9 @@ export default {
     "Terminé : {name}. Beau travail, maintenant repose-toi.",
     "Enregistré : {name}. Encore une brique dans le mur.",
   ],
+  news20: [
+    ["L'apparence de l'appli", "Des écrans sombres avec des cartes et de petits dessins.", "Une pièce low poly où tu t'entraînes. Derrière la fenêtre, un sentier qui monte montre le chemin parcouru. Elle change entre le jour et le soir."],
+  ],
   news1_11_2: [
     "Défilement : plus fluide en haut de chaque écran, surtout avec le style Verre liquide. La barre du haut se redessinait sans cesse, boutons compris, pendant qu'elle changeait de forme.",
   ],

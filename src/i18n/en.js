@@ -1331,6 +1331,9 @@ const en = {
     tapMan: "Show a pose",
     tourRoom: "This is your room, your home gym. Tap yourself and you strike a pose, tap the lamp and it's evening.",
     tourRoomTags: "The things in the room take you further: the window to your trail, the shelf to your badges, the cabinet to your calories.",
+    tourRoomWarm: "The warm-up, one exercise after another. Do it and tap Done. The numbers take you back to any of them.",
+    tourRoomHow: "Tap the name or the person to see how it's done. Tap the picture there and it opens large, one finger turns it around.",
+    tourRoomSkip: "Already warmed up? Skip it here.",
     tourRoomDay: "Today's workout. Tap it to see the exercises, pick another day or change the length.",
     tourRoomWeek: "Your week. A tick = you trained, yellow = today. The goal is 3–4 workouts a week.",
     tourRoomStart: "This starts the workout. The app takes you through it step by step.",
@@ -2086,6 +2089,9 @@ const en = {
     "Done: {name}. Now eat and sleep, your muscles grow while you rest.",
     "Done: {name}. Good work, now take it easy.",
     "Saved: {name}. Another brick in the wall.",
+  ],
+  news20: [
+    ["The look of the app", "Dark screens with boxes and small drawings.", "A low poly room you train in. Behind its window is a trail up a hill that shows how far you have come. Day and evening versions."],
   ],
   news1_11_2: [
     "Scrolling: smoother at the top of every screen, most of all in the Liquid glass look. The top bar was drawn again, buttons and all, in every picture while it changed its shape.",

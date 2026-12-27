@@ -2,10 +2,10 @@
 // 1.10.2: only good answers are kept (an error page from the server could replace the saved app), a link with ?add= or
 // ?plan= uses the same saved copy (each one used to store the whole app again), and when the connection hangs for 4 s
 // the saved app opens instead of a white screen; the new version is still saved in the background for the next start.
-const CACHE = "hw-app-v65";
+const CACHE = "hw-app-v66";
 const WAIT = 4000;
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-192.png", "./icon-maskable-512.png", "./apple-touch-icon.png", // 2.0.0: the room, so that Home, the workout and the rest have their picture offline too
-  "./room/home_d.webp", "./room/home_n.webp", "./room/work_d.webp", "./room/work_n.webp", "./room/rest_d.webp", "./room/rest_n.webp"];
+  "./room/home_d.webp", "./room/home_n.webp", "./room/work_d.webp", "./room/work_n.webp", "./room/rest_d.webp", "./room/rest_n.webp", "./room/trail_d.webp", "./room/trail_n.webp", "./room/stone_now_d.webp", "./room/stone_now_n.webp", "./room/stone_done_d.webp", "./room/stone_done_n.webp", "./room/stone_rest_d.webp", "./room/stone_rest_n.webp", "./room/fire.webp", "./room/flame.webp"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))));

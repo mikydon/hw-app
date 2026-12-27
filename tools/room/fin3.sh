@@ -3,4 +3,5 @@ cd "$(dirname "$0")"; PY=${PY:-python3}; mkdir -p "${ROOM_OUT:-/tmp/room}/r" "${
 $PY trail2.py win 1.5 24 "$F" 0.52 ddfff d > lgG 2>&1 & $PY trail2.py win 1.5 24 "$F" 0.52 ddfff n > lgH 2>&1 & wait; python3 winsky.py
 (for k in home rest; do $PY room2.py $k 2 40 d; $PY room2.py $k 2 40 n; done; $PY trail2.py week 2 24 "$K" 0.52 rdrdrnr n; $PY trail2.py full 2 24 "$F" 0.52 ddfff d;  $PY trail2.py full 2 24 "$F" 0.52 ddfff n) >> lgG 2>&1 &
 ($PY trail2.py week 2 24 "$K" 0.52 rdrdrnr d; for k in work profile; do $PY room2.py $k 2 40 d; $PY room2.py $k 2 40 n; done; $PY props2.py hist 24; $PY props2.py hist 24 n) >> lgH 2>&1 &
-wait; grep -h "Error" lgG lgH; echo done
+wait; for k in d n; do $PY trail2.py trail 2 32 "[]" 0.52 x $k; for s in done now rest; do $PY discs.py $s $k; done; done >> lgG 2>&1
+grep -h "Error" lgG lgH; echo done

@@ -1,6 +1,6 @@
 import sys; from bl import *; from mathutils import noise; import bmesh, json
 from bpy_extras.object_utils import world_to_camera_view
-kind,S=sys.argv[1],float(sys.argv[2]); which='full' if kind=='win' else kind; W,H=int((780 if kind=='win' else 390)*S),int(844*S); NI=sys.argv[7]=='n'; random.seed(7)
+kind,S=sys.argv[1],float(sys.argv[2]); which={'win':'full','trail':'week'}.get(kind,kind); bare=kind=='trail'; W,H=int((780 if kind=='win' else 390)*S),int(844*S); NI=sys.argv[7]=='n'; random.seed(7)
 reset(W,H,int(sys.argv[3]),False); 
 sc=bpy.context.scene
 full=which=='full'
@@ -12,7 +12,7 @@ def base(x,y):
     if full: t=(y+4.6)/9.2; h=.35*max(t,0)**1.0*3+3.6*max(t-.25,0)**1.55; h-= (abs(x)*.62)**2*(.15+max(t,0)*1.25)+2.6*max(0,y-4.75)+.9*max(0,t-.6)*max(0,abs(x-.1)-.5)
     else: h=.16*(y+4.6)+.10*max(0,abs(x)-1.5)**2
     return h
-PT=[path((i/240 if full else -.12+1.34*i/240)) for i in range(241)]
+PT=[path((i/240 if full else (-.42+1.64*i/240 if bare else -.12+1.34*i/240))) for i in range(241)] # trail: the week without stops (the app lays them, discs.py), going on under the picture
 def dist(x,y): return min(math.hypot(x-a,y-b) for a,b in PT)
 def hgt(x,y):
     d=dist(x,y); k=min(1,max(0,(d-.22)/.5)); n=noise.noise(Vector((x*.9,y*.9,3)))*.42+noise.noise(Vector((x*2.1,y*2.1,9)))*.17; t=(y+4.6)/9.2

@@ -318,6 +318,9 @@ export default {
     "Hecho: {name}. Buen trabajo, ahora descansa.",
     "Guardado: {name}. Otro ladrillo en el muro.",
   ],
+  news20: [
+    ["Aspecto de la app", "Pantallas oscuras con tarjetas y dibujos pequeños.", "Una habitación low poly en la que entrenas. Tras la ventana hay un sendero cuesta arriba que muestra hasta dónde has llegado. De día se ve distinta que de noche."],
+  ],
   news1_11_2: [
     "Desplazamiento: más fluido en la parte de arriba de cada pantalla, sobre todo con el aspecto Cristal líquido. La barra superior se dibujaba de nuevo una y otra vez, con sus botones, mientras cambiaba de forma.",
   ],

@@ -318,6 +318,9 @@ export default {
     "Kész: {name}. Szép munka, most pihenj.",
     "Elmentve: {name}. Újabb tégla a falban.",
   ],
+  news20: [
+    ["Az alkalmazás kinézete", "Sötét képernyők kártyákkal és kis rajzokkal.", "Egy low poly szoba, amelyben edzel. Az ablaka mögött egy hegyre vezető ösvény mutatja, meddig jutottál. Nappal és este másként néz ki."],
+  ],
   news1_11_2: [
     "Görgetés: minden képernyő tetején simább, leginkább a Folyékony üveg megjelenésnél. A felső sáv alakváltás közben a gombokkal együtt folyton újrarajzolódott.",
   ],

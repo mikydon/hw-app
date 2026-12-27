@@ -1,7 +1,8 @@
 // 1.11.1 (Michael, Dec 26, 2026, after updating to 1.11.0: "What's new showed up and the guide started on top of it"):
 // the guide never starts by itself over What's new, a shared plan or its own question. It comes when they are closed,
 // and after the changed chapter the question "take the guide again?" is not asked any more.
-import { start, T, APP_VERSION } from "./harness.mjs";
+import { start as go0, T } from "./harness.mjs";
+const APP_VERSION = "1.11.2", start = o => go0({ version: APP_VERSION, ...o }); // what this test is about happened in 1.11.x
 const all = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const hist = [{ date: "2026-11-05", ts: new Date(2026, 10, 5, 17).getTime(), day: "A", rounds: 3, items: [{ id: "k1", name: "Kľuk", unit: "", res: [12, 11, 10] }], prs: [], rankUps: [], warm: true, cool: true }];
 const seed = (seen, ui) => ({ tour: true, history: hist, profile: { name: "M", tourDone: all }, settings: { seenVersion: seen, seenApp: true }, ui: { tourPl3: 1, tour110: 1, tour111: 0, tourAuto: all, ...ui } });

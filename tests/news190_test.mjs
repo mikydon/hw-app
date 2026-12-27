@@ -1,7 +1,7 @@
 // What's new opens once after a big update (here 1.10.1 → 1.11.0), lists the big update and the 1.10.x small updates;
 // app-only lines (📱) are hidden on the website. (Written for 1.9.0; follows the current big version since 1.10.0, now 1.11.0.)
 import { start, T, shot, entry } from "./harness.mjs";
-const h = await start({ seed: { history: [entry("2026-11-01", "A", [{ id: "k1", name: "Push-up", unit: "", res: [10, 10] }])], settings: { seenVersion: "1.10.1" } } });
+const h = await start({ version: "1.11.2", seed: { history: [entry("2026-11-01", "A", [{ id: "k1", name: "Push-up", unit: "", res: [10, 10] }])], settings: { seenVersion: "1.10.1" } } });
 const p = h.page; await p.waitForTimeout(1200);
 const txt = await p.locator(".sheetBox").first().innerText().catch(() => "");
 T.ok(txt.includes("Guided stretching") && txt.includes("Food in one tap"), "What's new 1.11.0 opened");

@@ -318,6 +318,9 @@ export default {
     "Fatto: {name}. Ottimo lavoro, ora riposati.",
     "Salvato: {name}. Un altro mattone nel muro.",
   ],
+  news20: [
+    ["L'aspetto dell'app", "Schermate scure con riquadri e piccoli disegni.", "Una stanza low poly in cui ti alleni. Dietro la finestra c'è un sentiero in salita che mostra quanta strada hai fatto. Di giorno è diversa dalla sera."],
+  ],
   news1_11_2: [
     "Scorrimento: più fluido in cima a ogni schermata, soprattutto con l'aspetto Vetro liquido. La barra in alto si ridisegnava di continuo, pulsanti compresi, mentre cambiava forma.",
   ],
