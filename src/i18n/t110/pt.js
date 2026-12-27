@@ -33,7 +33,6 @@ export default {
     tourPfEdit: "Aqui você muda seu nome, foto, visual (molduras, banners, títulos, efeitos) e quem vê seu perfil.",
     tourBell: "O sino: aqui esperam mensagens, atualizações, coisas para terminar, baús e seu resumo da semana. Ele fica no topo de todas as telas, e o número mostra quantas novidades há.",
     trainedYesterdayPlan: "Ontem: {name}. Hoje você pode descansar ou treinar de novo, como preferir.",
-    hint_themes: "Quer outro visual? Em Ajustes → Aparência há temas claros, escuros e automático, e 6 cores principais.",
     themeAutoD: "Claro das {a} às {b}, {t} à noite.",
     offT: "Offline",
     offD: "Sem internet agora. Treinos, calorias e todo o resto ficam salvos no celular e vão para a nuvem quando você voltar a ficar online. Amigos, Biblioteca e Ranked precisam de internet.",
@@ -327,6 +326,7 @@ export default {
     ["Perfil e amigos", "Uma página longa de cartões escuros.", "Você fica na frente de um espelho e vê seus músculos de frente e de costas, suas patentes são kettlebells em uma estante e seus amigos sobem a mesma montanha com você."],
     ["Loja", "Fileiras de cartões escuros com ícones pequenos.", "Uma estante na parede: o congelamento de sequência é uma chama em um bloco de gelo, o boost de XP é uma latinha e o baú semanal fica entre os dois. Os visuais são quadros emoldurados nas prateleiras."],
     ["Muscle Deck", "Telas escuras com caixas brilhantes.", "Você joga em um tapete sobre uma mesa de madeira. Os blinds são anilhas, J, Q e K mostram o próprio exercício, a loja é uma prateleira com pacotes metalizados e, embaixo do seu baralho, ficam todos os curingas, até os que você ainda vai desbloquear. Com o celular deitado, agora cabe a mão inteira."],
+    ["Menu, sino e Ajustes", "Painéis escuros com ícones pequenos.", "O menu é uma placa de trilha, o sino é um mural de cortiça com bilhetes presos e os Ajustes ficam num painel de ferramentas. Em Ajustes você também pode deixar o quarto sempre com luz de dia ou de noite. O primeiro início faz as perguntas direto no quarto."],
   ],
   news1_11_2: [
     "Rolagem: mais suave no topo de cada tela, principalmente no visual Vidro líquido. A barra superior era redesenhada sem parar, com os botões, enquanto mudava de forma.",

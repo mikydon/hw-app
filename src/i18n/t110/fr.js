@@ -33,7 +33,6 @@ export default {
     tourPfEdit: "Ici, tu changes ton nom, ta photo, ton look (cadres, bannières, titres, effets) et qui voit ton profil.",
     tourBell: "La cloche : les messages, les mises à jour, les choses à terminer, les coffres et ton récap de la semaine t'attendent ici. Elle est en haut de chaque écran, et le nombre indique combien de choses sont nouvelles.",
     trainedYesterdayPlan: "Hier : {name}. Aujourd'hui tu peux te reposer ou t'entraîner à nouveau, comme tu veux.",
-    hint_themes: "Envie d'un autre look ? Dans Réglages → Apparence, il y a des thèmes clairs, sombres et automatique, et 6 couleurs principales.",
     themeAutoD: "Clair de {a} à {b}, {t} la nuit.",
     offT: "Hors ligne",
     offD: "Pas d'internet pour l'instant. Séances, calories et tout le reste sont enregistrés sur le téléphone et partent dans le cloud dès que tu es de nouveau en ligne. Amis, Bibliothèque et Ranked ont besoin d'internet.",
@@ -327,6 +326,7 @@ export default {
     ["Profil et amis", "Une longue page de cartes sombres.", "Tu es devant un miroir et tu vois tes muscles de face et de dos, tes rangs sont des kettlebells sur une étagère et tes amis grimpent la même montagne que toi."],
     ["Boutique", "Des rangées de cartes sombres avec de petites icônes.", "Une étagère au mur : le gel de flamme est une flamme dans un bloc de glace, le boost d’XP est une canette et le coffre hebdo est entre les deux. Les looks sont des tableaux encadrés sur les étagères."],
     ["Muscle Deck", "Des écrans sombres avec des cadres lumineux.", "Tu joues sur un tapis posé sur une table en bois. Les blinds sont des disques de fonte, J, Q et K montrent l'exercice lui-même, la boutique est une étagère avec des paquets brillants, et sous ton deck se trouvent tous les jokers, même ceux qu'il te reste à débloquer. Téléphone à l'horizontale, toute la main tient maintenant à l'écran."],
+    ["Menu, cloche et Réglages", "Des panneaux sombres avec de petites icônes.", "Le menu est un poteau indicateur sur le sentier, la cloche un tableau en liège avec des notes épinglées, et les Réglages sont accrochés à un panneau à outils. Dans Réglages, tu peux aussi garder la pièce toujours en lumière du jour ou du soir. Le premier démarrage pose ses questions directement dans la pièce."],
   ],
   news1_11_2: [
     "Défilement : plus fluide en haut de chaque écran, surtout avec le style Verre liquide. La barre du haut se redessinait sans cesse, boutons compris, pendant qu'elle changeait de forme.",

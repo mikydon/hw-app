@@ -71,4 +71,4 @@ export function pickMirror(k, p, g, x, y) { const s = solve(p), [front, back] = 
 // day or evening: by the clock, until someone switches the lamp (that lasts until the next change from day to evening or back)
 export const isEvening = (d = new Date()) => { const h = d.getHours(); return h >= 18 || h < 7; };
 export const lampKey = (d = new Date()) => { const e = isEvening(d), q = new Date(d.getTime() - (d.getHours() < 7 ? 864e5 : 0)); return `${q.getFullYear()}-${q.getMonth() + 1}-${q.getDate()}${e ? "n" : "d"}`; };
-export const isNight = (lamp, d = new Date()) => (lamp && lamp.k === lampKey(d) ? !!lamp.n : isEvening(d));
+export const isNight = (lamp, d = new Date(), always) => (lamp && lamp.k === lampKey(d) ? !!lamp.n : always === "day" ? false : always === "night" ? true : isEvening(d)); // always = Settings → Appearance (the lamp still switches it until the next morning or evening)

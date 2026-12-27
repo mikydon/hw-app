@@ -1498,8 +1498,9 @@ function RankBadge({ id, best, small }) {
 // A painted low poly room (room/*.webp, made in Blender by tools/room), your 3D person in it, and the things to do in front.
 // `RoomStage` lays it out: `top` (words), a free place where the person is seen, `deck` (numbers and buttons); on a wide screen the
 // room is on the left and the rest on the right. The picture is moved so that the person's floor is right above the deck.
+let ROOM_LIGHT = null; // Settings: always day / always evening (settings.roomLight)
 let ROOM_LAMP = null; // the lamp switched by hand (ui.roomLamp), see room.js
-function useNight() { const [, f] = useState(0); useEffect(() => { const t = setInterval(() => f(x => x + 1), 30000); return () => clearInterval(t); }, []); return isNight(ROOM_LAMP); }
+function useNight() { const [, f] = useState(0); useEffect(() => { const t = setInterval(() => f(x => x + 1), 30000); return () => clearInterval(t); }, []); return isNight(ROOM_LAMP, undefined, ROOM_LIGHT); }
 const roomPic = (k, night) => `room/${k}_${night ? "n" : "d"}.webp`;
 const useSplit = () => useMQ("(min-width: 760px) and (orientation: landscape)");
 // day ↔ evening: the new picture fades in over the old one, which is then taken away
@@ -1552,7 +1553,7 @@ function RoomFig({ k, id, sit, night, g, st, tempo, onPose }) {
 }
 const can3 = id => (id ? is3(id) : !slow3 && !(typeof window !== "undefined" && window.__hwNo3d) && has3d());
 // tags(p) = what hangs on the things in the room: p(x, y) turns a place on the picture (390 × 844) into px of the stage
-function RoomStage({ k, id, at, sit, night, cheer, under, top, deck, tail = 56, minMid = 190, fig: figProps, onFig, tags, tempo, children, padTop = 0, mirror, boxed, ...rest }) {
+function RoomStage({ k, id, at, sit, night, cheer, under, top, deck, tail = 56, minMid = 190, fig: figProps, onFig, tags, tempo, children, padTop = 0, mirror, boxed, lift = 0.4, ...rest }) { // lift = how much of the part under him the picture may leave to plain colour (1 = all of it, for long steps)
   const split = useSplit() && !boxed, box = useRef(null), mid = useRef(null), st = useRef({ n: 0, k: 0, want: 0 }), [m, setM] = useState(null);
   useLayoutEffect(() => {
     const f = () => { const b = box.current, q = mid.current; if (!b || !q || !b.offsetWidth) return; const n = { W: b.offsetWidth, H: b.offsetHeight, a: q.offsetTop, b: q.offsetTop + q.offsetHeight }; setM(o => (o && o.W === n.W && o.H === n.H && o.a === n.a && o.b === n.b ? o : n)); };
@@ -1565,7 +1566,7 @@ function RoomStage({ k, id, at, sit, night, cheer, under, top, deck, tail = 56, 
   const out = !!ROOMS[k].out; // outside = green under the picture, not wood
   let geo = null;
   if (m) {
-    const s = Math.max(m.W / PW, m.H / PH), ox = (m.W - PW * s) / 2, q = spot(k, at || ROOMS[k].at), low = m.H - PH * s - (split ? 0 : (m.H - m.b) * 0.4), three = can3(id), lim = (v, a, b) => Math.max(a, Math.min(b, v)); let g = null, y;
+    const s = Math.max(m.W / PW, lift === 1 && !split ? 0 : m.H / PH), ox = (m.W - PW * s) / 2, q = spot(k, at || ROOMS[k].at), low = m.H - PH * s - (split ? 0 : (m.H - m.b) * lift), three = can3(id), lim = (v, a, b) => Math.max(a, Math.min(b, v)); let g = null, y;
     if (id) {
       if (three) {
         const cam = { yaw: yawOf(id), pitch: ROOMS[k].pitch }, B = roomBounds(id, cam), pad = 0.16, bw = B[1] - B[0] + 2 * pad, bh = B[3] - B[2] + 2 * pad, room = m.b - m.a, ppm = Math.min(q.ppm * s * 1.12, (m.W - 8) / bw, (room - 4) / bh);
@@ -1598,7 +1599,7 @@ function RoomStage({ k, id, at, sit, night, cheer, under, top, deck, tail = 56, 
       {geo && tags && tags((x, y) => [geo.ox + x * geo.s, geo.y + y * geo.s], geo)}
     </>
   );
-  const sect = { position: "relative", overflow: "hidden", background: "#17332c", display: "flex", flexDirection: "column" }, side = split ? 28 : 20;
+  const sect = { position: "relative", overflow: "clip" /* hidden could still be scrolled sideways by a focused field */, background: "#17332c", display: "flex", flexDirection: "column" }, side = split ? 28 : 20;
   if (split) return (
     <div data-room={k} data-room-night={night ? 1 : 0} data-room-split {...rest} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", alignItems: "start" }}>
       <section ref={box} style={{ ...sect, position: "sticky", top: 0, height: "100dvh" }}>{pics}<div ref={mid} style={{ position: "absolute", left: 0, right: 0, top: "8%", bottom: "4%" }} /></section>
@@ -1639,6 +1640,17 @@ const Tick = ({ size }) => <svg width={size} height={size} viewBox="0 0 24 24" a
 function RoomSteps({ list, done, at, onGo, name, data = {} }) {
   return <div {...data} style={{ display: "flex", gap: 8 }}>{list.map((x, i) => <button key={x.id} type="button" data-room-step={x.id} data-done={done[i] ? 1 : 0} aria-current={i === at || undefined} aria-label={`${name(x)}${done[i] ? " ✓" : ""}`} onClick={() => onGo(i)}
     style={{ ...roomSoft(), flex: 1, minWidth: 0, minHeight: "min(48px, 7.4vh)", padding: 0, borderRadius: 14, fontFamily: DISPLAY, fontSize: 18, fontWeight: 700, boxShadow: i === at ? `inset 0 0 0 2px ${C.signal}` : "none", ...(done[i] ? { background: C.chalk, color: C.ink } : {}) }}>{done[i] ? <Tick size={20} /> : i + 1}</button>)}</div>;
+}
+// 2.0.0, part 8: a wooden frame (its four sides lit from the top left, corners cut at 45°), what covers the room behind a window,
+// and a board of a signpost (from a photo of one in the Tatras: boards with a tip nailed to a post)
+const FRAME = (w = 7, r = 14) => ({ borderWidth: w > 5 ? `min(${w}px, 1.6vw)` : w, borderStyle: "solid", borderColor: "#d3a56e #ab784b #8a5d38 #c08f5a", borderRadius: r, boxShadow: "0 18px 44px #06100c99, 0 3px 0 #06100c66" });
+const SCRIM = (a, old) => (ROOM ? `rgba(8,20,16,${a})` : old);
+function SignBoard({ col = "#efdcb4", ink = "#6b4a2c" }) {
+  const lt = mixHex(col, "#ffffff", 0.16), dk = mixHex(col, ink, 0.13), low = mixHex(col, "#2a1a0c", 0.52), P = (pts, f) => <polygon points={pts} fill={f} stroke={f} strokeWidth=".15" />;
+  return <svg data-sign aria-hidden="true" viewBox="0 0 100 24" preserveAspectRatio="none" style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "calc(100% + 4px)", pointerEvents: "none", filter: "drop-shadow(0 3px 3px #06100c59)" }}>
+    {P("0,2 94,2 100,12 94,24 0,24 2,13", low)}
+    {P("0,0 94,0 100,11 94,22 0,22 2,11", col)}{P("0,0 44,0 24,11 2,11", lt)}{P("44,0 94,0 70,11 24,11", mixHex(col, lt, 0.45))}{P("2,11 24,11 52,22 0,22", mixHex(col, dk, 0.4))}{P("70,11 94,0 100,11", mixHex(col, lt, 0.7))}{P("70,11 100,11 94,22 52,22", dk)}
+  </svg>;
 }
 // everything about one of them: the person large, what to do, why, more on the web
 function RoomHow({ id, def, sub, onClose }) {
@@ -1829,8 +1841,8 @@ function Sheet({ title, onClose, children, short, sysEmo, wide }) { // wide = th
   useLayoutEffect(() => { const node = wrap.current; return () => { if (node && node.isConnected && !reducedMotion()) sheetGhost(node); }; }, []);
   return createPortal(
     <div ref={wrap} className="sheetWrap" onClick={close} style={{ position: "fixed", inset: 0, zIndex: 100, display: "flex", alignItems: "flex-end", justifyContent: "center", padding: "calc(12px + var(--sat)) 12px calc(12px + var(--sab))" }}>
-      <div className="sheetDim" aria-hidden="true" style={{ position: "absolute", inset: 0, background: LOOK === "liquid" ? "rgba(5,10,24,0.66)" : "rgba(5,10,24,0.82)" }} />
-      <div onClick={e => e.stopPropagation()} className="sheetBox" style={{ position: "relative", ...(short ? { maxHeight: "70dvh" } : {}), background: C.over, boxShadow: ELEV.pop, borderRadius: 20, padding: "22px 20px 26px", width: "100%", maxWidth: wide || 460, border: `1px solid ${C.line}`, overflowY: "auto", overscrollBehavior: "contain", fontFamily: BODY, ...(LOOK === "liquid" ? { background: `${C.panel}f2`, border: "1px solid rgba(255,255,255,.16)", borderRadius: 24, boxShadow: "inset 0 1px 0 rgba(255,255,255,.14), 0 20px 50px rgba(0,0,0,.4)" } : {}) }}>
+      <div className="sheetDim" aria-hidden="true" style={{ position: "absolute", inset: 0, background: LOOK === "liquid" ? "rgba(5,10,24,0.66)" : SCRIM(0.8, "rgba(5,10,24,0.82)") }} />
+      <div onClick={e => e.stopPropagation()} className="sheetBox" style={{ position: "relative", ...(short ? { maxHeight: "70dvh" } : {}), background: C.over, boxShadow: ELEV.pop, borderRadius: 20, padding: "22px 20px 26px", width: "100%", maxWidth: wide || 460, border: `1px solid ${C.line}`, overflowY: "auto", overscrollBehavior: "contain", fontFamily: BODY, ...(ROOM ? FRAME() : {}), ...(LOOK === "liquid" ? { background: `${C.panel}f2`, border: "1px solid rgba(255,255,255,.16)", borderRadius: 24, boxShadow: "inset 0 1px 0 rgba(255,255,255,.14), 0 20px 50px rgba(0,0,0,.4)" } : {}) }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 14 }}>
           <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 800, lineHeight: 1, color: C.chalk }}>{title}</div>
           <button onClick={close} aria-label={T("close")} style={{ ...btnBase, background: C.panelHi, color: C.dim, padding: "8px 12px", fontSize: 15 }}>✕</button>
@@ -1911,16 +1923,16 @@ function InfoPop({ info, onClose }) {
     window.addEventListener("resize", place); window.addEventListener("keydown", k);
     return () => { cancelAnimationFrame(t); window.removeEventListener("resize", place); window.removeEventListener("keydown", k); a.removeAttribute("data-info-on"); a.removeAttribute("aria-expanded"); };
   }, [info]);
-  const paras = (Array.isArray(info.text) ? info.text : [info.text]).filter(Boolean);
+  const paras = (Array.isArray(info.text) ? info.text : [info.text]).filter(Boolean), bg = ROOM ? "#fbf3e2" : C.panelHi, fg = ROOM ? INKP : C.chalk; // 2.0.0: a note of paper
   return createPortal(
     <div data-info-pop-wrap onPointerDown={e => { if (!box.current || !box.current.contains(e.target)) { e.preventDefault(); close(); } }} style={{ position: "fixed", inset: 0, zIndex: 120 }}>
       <div ref={box} role="dialog" aria-label={info.title} data-info-sheet data-info-pop className={out ? "ipOut" : "ipIn"}
         style={{ position: "absolute", left: pos ? pos.left : -9999, top: pos ? pos.top : 0, width: pos ? pos.w : 300, boxSizing: "border-box", borderRadius: 16, fontFamily: BODY, userSelect: "none",
-          background: C.panelHi, border: `1px solid ${C.chalk}1f`, boxShadow: "0 14px 40px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.35)", color: C.chalk, transformOrigin: pos ? `${pos.ax}px ${pos.below ? 0 : "100%"}` : "50% 0" }}>
-        {pos && <span aria-hidden="true" style={{ position: "absolute", left: pos.ax - 7, [pos.below ? "top" : "bottom"]: -7, width: 14, height: 14, background: C.panelHi, transform: "rotate(45deg)", borderRadius: 3, [pos.below ? "borderTop" : "borderBottom"]: `1px solid ${C.chalk}1f`, [pos.below ? "borderLeft" : "borderRight"]: `1px solid ${C.chalk}1f` }} />}
+          background: bg, border: ROOM ? "none" : `1px solid ${C.chalk}1f`, ...(ROOM ? { borderRadius: 10 } : {}), boxShadow: "0 14px 40px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.35)", color: fg, transformOrigin: pos ? `${pos.ax}px ${pos.below ? 0 : "100%"}` : "50% 0" }}>
+        {pos && <span aria-hidden="true" style={{ position: "absolute", left: pos.ax - 7, [pos.below ? "top" : "bottom"]: -7, width: 14, height: 14, background: bg, transform: "rotate(45deg)", borderRadius: 3, [pos.below ? "borderTop" : "borderBottom"]: `1px solid ${C.chalk}1f`, [pos.below ? "borderLeft" : "borderRight"]: `1px solid ${C.chalk}1f` }} />}
         <div style={{ position: "relative", maxHeight: "60dvh", overflowY: "auto", padding: "13px 16px 14px", borderRadius: 16 }}>
           <div style={{ fontSize: 15, fontWeight: 800, marginBottom: 4 }}>{info.title}</div>
-          <div style={{ fontSize: 15, lineHeight: 1.5, color: `${C.chalk}d9` }}>{paras.map((t, i) => <p key={i} style={{ margin: i ? "8px 0 0" : 0 }}>{emo(t)}</p>)}</div>
+          <div style={{ fontSize: 15, lineHeight: 1.5, color: `${fg}d9` }}>{paras.map((t, i) => <p key={i} style={{ margin: i ? "8px 0 0" : 0 }}>{emo(t)}</p>)}</div>
         </div>
       </div>
     </div>, document.body);
@@ -2744,10 +2756,10 @@ function ExitPrompt({ onStay, onLeave, history, session }) {
   const [on, setOn] = useState(false);
   useEffect(() => { const r = requestAnimationFrame(() => setOn(true)); return () => cancelAnimationFrame(r); }, []);
   // the same box as the day card on Home (opaque in every look, so nothing shows through)
-  const box = LOOK === "glass" ? GLASS() : LOOK === "liquid" ? { ...LIQUID_FLOAT(), borderRadius: 24 } : LOOK === "tiles" ? { ...card, borderRadius: 20, boxShadow: "0 22px 50px rgba(0,0,0,.5)" } : { background: C.over, border: `1px solid ${C.line}`, borderRadius: 20, boxShadow: ELEV.float };
+  const box = LOOK === "glass" ? GLASS() : LOOK === "liquid" ? { ...LIQUID_FLOAT(), borderRadius: 24 } : LOOK === "tiles" ? { ...card, borderRadius: 20, boxShadow: "0 22px 50px rgba(0,0,0,.5)" } : { background: C.over, border: `1px solid ${C.line}`, borderRadius: 20, boxShadow: ELEV.float, ...(ROOM ? FRAME() : {}) };
   const title = T("exitAskTitle");
   return createPortal(
-    <div data-exit-back onClick={onStay} style={{ position: "fixed", inset: 0, zIndex: 90, display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + var(--sat)) 16px calc(16px + var(--sab))", background: on ? "rgba(0,0,0,.55)" : "rgba(0,0,0,0)", transition: "background .25s", fontFamily: BODY }}>
+    <div data-exit-back onClick={onStay} style={{ position: "fixed", inset: 0, zIndex: 90, display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + var(--sat)) 16px calc(16px + var(--sab))", background: on ? SCRIM(0.72, "rgba(0,0,0,.55)") : SCRIM(0, "rgba(0,0,0,0)"), transition: "background .25s", fontFamily: BODY }}>
       <div data-exit-ask role="alertdialog" aria-modal="true" aria-label={title} onClick={e => e.stopPropagation()}
         style={{ ...box, width: "min(100%, 380px)", boxSizing: "border-box", padding: "20px 18px 18px", opacity: on ? 1 : 0, transform: on ? "scale(1)" : "scale(.92)", transition: `opacity ${MO.t1}, transform ${MO.t3} ${MO.pop}` }}>
         <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.9, textTransform: "uppercase", color: C.dim }}>HW App</div>
@@ -2842,7 +2854,7 @@ function AboutBox({ gh: gh0, dl, onNews, apk, busy }) {
     );
   }
   return (
-    <div data-about style={{ margin: "auto 14px 14px", background: RAISE, border: `1px solid ${C.line}`, borderRadius: 18, padding: "4px 14px", ...(LOOK === "liquid" ? { ...LIQUID_PILL(), borderRadius: 20 } : {}) }}>
+    <div data-about style={{ margin: "auto 14px 14px", background: RAISE, border: `1px solid ${C.line}`, borderRadius: 18, padding: "4px 14px", ...(ROOM ? { position: "relative", margin: "auto 0 14px", background: C.panel, ...FRAME(3, 12) } : {}), ...(LOOK === "liquid" ? { ...LIQUID_PILL(), borderRadius: 20 } : {}) }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "10px 0" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}><Logo size={30} /><span style={{ fontSize: 15, fontWeight: 800, color: C.chalk }}>HW App {APP_VERSION}</span></div>
         {onNews && <button onClick={onNews} data-news-btn style={{ ...btnBase, background: "transparent", color: SYS.fg, fontSize: 13, padding: "4px 0" }}>{T("newsLink")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>}
@@ -2945,7 +2957,7 @@ function useOnline() {
 // 1.11.0 (Michael: "in every app notifications show at the top, putting them at the bottom makes no sense"): the inbox
 // drops down from the top bar right under the bell, like a phone's notification shade (not a bottom sheet).
 function InboxPanel({ open, onClose, children }) {
-  const [shown, setShown] = useState(open);
+  const [shown, setShown] = useState(open), nb = useNight() ? 1 : 0;
   const [top, setTop] = useState(70);
   useEffect(() => { if (open) { setShown(true); return; } if (!shown) return; const t = setTimeout(() => setShown(false), 240); return () => clearTimeout(t); }, [open]);
   useBack(onClose, open);
@@ -2962,11 +2974,11 @@ function InboxPanel({ open, onClose, children }) {
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={T("inboxT")} data-inbox-panel className={open ? "ibOn" : "ibOff"} style={{ position: "fixed", inset: 0, zIndex: 58, fontFamily: BODY, pointerEvents: "none" }}>
       {/* the dimming starts under the top bar, so the lit bell stays bright and a tap on it closes the panel */}
-      <div className="ibBg" onClick={onClose} style={{ position: "absolute", left: 0, right: 0, bottom: 0, top: Math.max(0, top - 10), background: "rgba(3,8,20,.55)", pointerEvents: open ? "auto" : "none" }} />
-      <div className="ibBox" style={{ pointerEvents: open ? "auto" : "none", position: "absolute", top, right: 10, left: 10, marginLeft: "auto", maxWidth: 440, maxHeight: `calc(100dvh - ${top}px - 14px)`, overflowY: "auto", overscrollBehavior: "contain", boxSizing: "border-box", background: C.over, border: `1px solid ${C.line}`, borderRadius: 22, padding: "12px 12px 0", boxShadow: ELEV.float, transformOrigin: "calc(100% - 70px) 0", ...(LOOK === "liquid" ? { background: liquidGrad(), border: "1px solid rgba(255,255,255,.14)" } : {}) }}>
+      <div className="ibBg" onClick={onClose} style={{ position: "absolute", left: 0, right: 0, bottom: 0, top: Math.max(0, top - 10), background: SCRIM(0.62, "rgba(3,8,20,.55)"), pointerEvents: open ? "auto" : "none" }} />
+      <div className="ibBox" data-ib-cork={ROOM ? nb : undefined} style={{ pointerEvents: open ? "auto" : "none", position: "absolute", top, right: 10, left: 10, marginLeft: "auto", maxWidth: 440, maxHeight: `calc(100dvh - ${top}px - 14px)`, overflowY: "auto", overscrollBehavior: "contain", boxSizing: "border-box", background: C.over, border: `1px solid ${C.line}`, borderRadius: 22, padding: "12px 12px 0", boxShadow: ELEV.float, transformOrigin: "calc(100% - 70px) 0", ...(ROOM ? { ...FRAME(), background: `url(room/surf_cork_${nb ? "n" : "d"}.webp) 50% 0 / 780px 780px ${SURF.cork[nb]}`, padding: "10px 12px 4px" } : {}), ...(LOOK === "liquid" ? { background: liquidGrad(), border: "1px solid rgba(255,255,255,.14)" } : {}) }}>
         <div style={{ position: "relative", display: "flex", alignItems: "center", minHeight: 34, padding: "0 40px 8px 6px" }}>
-          <div data-inbox-title style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, color: C.chalk }}>{T("inboxT")}</div>
-          <CloseX onClick={onClose} />
+          <div data-inbox-title style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, color: ROOM && !nb ? INKP : C.chalk }}>{T("inboxT")}</div>
+          <CloseX onClick={onClose} color={ROOM ? (nb ? C.chalk : INKP) : undefined} />
         </div>
         {children}
       </div>
@@ -3362,8 +3374,8 @@ function BadgeIco({ n, col, size = 40, glow, well }) {
 function IcoBox({ n, color = C.signal, size = 40 }) {
   return <span aria-hidden="true" style={{ width: size, height: size, borderRadius: Math.round(size * 0.3), background: `${color}1f`, color, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ico n={n} size={Math.round(size * 0.58)} /></span>;
 }
-function TabIcon({ name, active }) {
-  const c = active ? C.signal : C.dim;
+function TabIcon({ name, active, ink }) {
+  const c = ink || (active ? C.signal : C.dim);
   const s = { fill: "none", stroke: c, strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round" };
   if (name === "train") return <svg width="26" height="26" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" {...s} /></svg>;
   if (name === "plans") return <svg width="26" height="26" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5" {...s} /><path d="M9 4V3h6v1M8.5 10h7M8.5 14h7M8.5 18h4" {...s} /></svg>;
@@ -3378,6 +3390,7 @@ function TabIcon({ name, active }) {
 }
 
 // Slide-in drawer from the right with everything in the app. Rendered into <body> (like Sheet).
+const MenuTop = ({ children }) => <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "12px 14px 4px 18px" }}><span style={{ display: "inline-flex", alignItems: "center", gap: 9, height: 42, padding: "0 14px 0 8px", borderRadius: 12, background: "#12251fd9", color: C.chalk, fontFamily: DISPLAY, fontSize: 18, fontWeight: 800 }}><Logo size={28} />HW App</span>{children}</div>;
 function MenuDrawer({ open, screen, history, profile, session, onGo, onResume, onClose, onNews, gh, dl, badge, apk, busy, claimN, chestN, onTour, tourN }) {
   const [shown, setShown] = useState(open);
   useEffect(() => { if (open) setShown(true); else { const t = setTimeout(() => setShown(false), 260); return () => clearTimeout(t); } }, [open]);
@@ -3393,15 +3406,16 @@ function MenuDrawer({ open, screen, history, profile, session, onGo, onResume, o
     return () => { clearTimeout(f); window.removeEventListener("keydown", k); document.body.style.overflow = prev; // give focus back to ☰ only for keyboards/mice; on touch it forced a layout right during the screen change (1.4.1)
       try { if (window.matchMedia && matchMedia("(pointer: fine)").matches) requestAnimationFrame(() => { const b = [...document.querySelectorAll("[data-menu-btn]")].find(el => el.offsetParent); (b || back) && (b || back).focus({ preventScroll: true }); }); } catch (_) {} };
   }, [open]);
+  const night = useNight();
   if (!shown) return null;
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={T("mainMenu")} className={open ? "drawerOn" : "drawerOff"} style={{ position: "fixed", inset: 0, zIndex: 60 }}>
-      <div onClick={onClose} className="drawerBg" style={{ position: "absolute", inset: 0, background: "rgba(3,8,20,.6)" }} />
-      <nav aria-label={T("mainMenu")} className="drawerPanel" style={{ fontFamily: BODY, position: "absolute", top: 0, right: 0, bottom: 0, width: "min(86vw, 340px)", background: C.over, borderLeft: `1px solid ${C.line}`, boxShadow: "inset 1px 0 0 rgba(var(--hl),.06), -24px 0 60px rgba(var(--shc),.55)", ...(LOOK === "liquid" ? { background: liquidGrad(), borderLeft: "1px solid rgba(255,255,255,.16)" } : LOOK === "glass" ? { background: glassGrad() } : {}), display: "flex", flexDirection: "column", paddingTop: "var(--sat)", paddingBottom: "var(--sab)", overflowY: "auto" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 14px 4px 18px" }}>
+      <div onClick={onClose} className="drawerBg" style={{ position: "absolute", inset: 0, background: SCRIM(0.66, "rgba(3,8,20,.6)") }} />
+      <nav aria-label={T("mainMenu")} className="drawerPanel" style={{ fontFamily: BODY, position: "absolute", top: 0, right: 0, bottom: 0, width: "min(86vw, 340px)", background: C.over, borderLeft: `1px solid ${C.line}`, boxShadow: "inset 1px 0 0 rgba(var(--hl),.06), -24px 0 60px rgba(var(--shc),.55)", ...(LOOK === "liquid" ? { background: liquidGrad(), borderLeft: "1px solid rgba(255,255,255,.16)" } : LOOK === "glass" ? { background: glassGrad() } : ROOM ? { background: signBg(night), borderLeft: "none" } : {}), display: "flex", flexDirection: "column", paddingTop: "var(--sat)", paddingBottom: "var(--sab)", overflowY: "auto" }}>
+        {ROOM ? <MenuTop><MenuButton open={true} onClick={onClose} btnRef={closeRef} /></MenuTop> : <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 14px 4px 18px" }}>
           <div style={{ fontFamily: DISPLAY, fontSize: 15, fontWeight: 800, color: C.dim, letterSpacing: 1 }}>HW APP</div>
           <MenuButton open={true} onClick={onClose} btnRef={closeRef} />
-        </div>
+        </div>}
         <MenuBody screen={screen} history={history} profile={profile} session={session} onGo={onGo} onResume={onResume} onNews={onNews} gh={gh} dl={dl} badge={badge} apk={apk} busy={busy} claimN={claimN} chestN={chestN} onTour={onTour} tourN={tourN} />
       </nav>
     </div>,
@@ -3415,7 +3429,7 @@ function MenuDrawer({ open, screen, history, profile, session, onGo, onResume, o
 let MENU_ORDER = SCREENS, setMenuOrderGlobal = null;
 const menuOrderOf = st => { const o = ((st && st.menuOrder) || []).filter(x => SCREENS.includes(x)); return [...new Set([...o, ...SCREENS])]; };
 function NavRows({ items, screen, onGo }) {
-  const [edit, setEdit] = useState(false);
+  const [edit, setEdit] = useState(false), night = useNight();
   const [drag, setDrag] = useState(null); // {from, to, dy, h}
   // 1.9.0 (Michael, Nov 7: "when I let go of the ≡ it jumps up, too far"): after a drop the rows take their new order at
   // once without a transition, and only the dropped row glides from where the finger left it into its new place
@@ -3432,7 +3446,7 @@ function NavRows({ items, screen, onGo }) {
   const startDrag = (e, i) => {
     e.preventDefault(); e.stopPropagation();
     const el = rowRefs.current[items[i].id]; if (!el) return;
-    const h = el.getBoundingClientRect().height + 4, y0 = e.clientY;
+    const h = el.getBoundingClientRect().height + (ROOM ? 0 : 4) /* the boards have their gap inside */, y0 = e.clientY;
     let st = { from: i, to: i, dy: 0, h };
     setDrag(st); vibrate([12]);
     const mv = ev => { const dy = ev.clientY - y0, to = Math.max(0, Math.min(items.length - 1, i + Math.round(dy / h))); if (to !== st.to) sfxTap(); st = { ...st, dy, to }; setDrag(st); };
@@ -3453,14 +3467,33 @@ function NavRows({ items, screen, onGo }) {
     return 0;
   };
   return (
-    <div data-nav-box data-nav-edit={edit ? 1 : 0} style={{ position: "relative", margin: "6px 14px 12px", padding: "4px", background: RAISE, border: `1px solid ${C.line}`, borderRadius: 18, ...(LOOK === "liquid" ? { ...LIQUID_PILL(), borderRadius: 20 } : {}) }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 6px 2px 10px" }}>
-        <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.9, textTransform: "uppercase", color: C.dim }}>{edit ? T("menuOrderT") : ""}</span>
-        <button data-nav-pencil aria-pressed={edit} aria-label={T(edit ? "noteDone" : "menuOrderT")} onClick={() => { sfxTap(); setEdit(!edit); }} style={{ ...btnBase, padding: "6px 8px", borderRadius: 10, background: edit ? SYS.bgOn : "transparent", color: edit ? SYS.fg : SYS.dim, display: "inline-flex", alignItems: "center", gap: 5, fontSize: 13 }}>{edit ? <><Ico n="check" size={16} />{T("noteDone")}</> : <Ico n="pencil" size={16} />}</button>
+    <div data-nav-box data-nav-edit={edit ? 1 : 0} style={{ position: "relative", margin: "6px 14px 12px", padding: "4px", background: RAISE, border: `1px solid ${C.line}`, borderRadius: 18, ...(ROOM ? { margin: "0 0 4px", padding: 0, background: "transparent", border: "none" } : {}), ...(LOOK === "liquid" ? { ...LIQUID_PILL(), borderRadius: 20 } : {}) }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 6px 2px 10px", ...(ROOM ? { position: "relative", minHeight: 40, boxSizing: "border-box", ...(edit ? { background: "#12251feb", borderRadius: "12px 12px 0 0", marginTop: 8 } : { justifyContent: "flex-end", padding: "4px 0 2px" }) } : {}) }}>
+        <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.9, textTransform: "uppercase", color: C.dim, ...(ROOM ? { fontSize: 15, letterSpacing: 0, textTransform: "none", color: C.chalk } : {}) }}>{edit ? T("menuOrderT") : ""}</span>
+        <button data-nav-pencil aria-pressed={edit} aria-label={T(edit ? "noteDone" : "menuOrderT")} onClick={() => { sfxTap(); setEdit(!edit); }} style={{ ...btnBase, padding: "6px 8px", borderRadius: 10, background: edit ? SYS.bgOn : ROOM ? "#12251fd9" : "transparent", color: edit ? SYS.fg : ROOM ? C.chalk : SYS.dim, display: "inline-flex", alignItems: "center", gap: 5, fontSize: 13, ...(ROOM && !edit ? { padding: 9 } : {}) }}>{edit ? <><Ico n="check" size={16} />{T("noteDone")}</> : <Ico n="pencil" size={16} />}</button>
       </div>
-      {edit && <div data-nav-start-hint style={{ fontSize: 13, color: C.dim, padding: "0 10px 6px", lineHeight: 1.4 }}>{T("menuOrderD")}</div>}
+      {edit && <div data-nav-start-hint style={{ fontSize: 13, color: C.dim, padding: "0 10px 6px", lineHeight: 1.4, ...(ROOM ? { position: "relative", background: "#12251feb", borderRadius: "0 0 12px 12px", padding: "0 10px 10px", marginBottom: 4 } : {}) }}>{T("menuOrderD")}</div>}
       {items.map((it, i) => {
         const on = it.id === screen, dragging = drag && drag.from === i;
+        if (ROOM) {
+          const lit = on && !edit, ink = lit ? C.signalInk : INKP;
+          return (
+            <div key={it.id} ref={el => { rowRefs.current[it.id] = el; }} data-nav-row={it.id} style={{ position: "relative", padding: "0 0 8px", transform: `translateY(${shift(i)}px)`, transition: dragging || drop ? "none" : `transform ${MO.t1} ${MO.ease}`, zIndex: dragging || (drop && drop.id === it.id) ? 2 : 1 }}>
+              <button onClick={() => !edit && onGo(it.id)} aria-current={on ? "page" : undefined} className="drawerItem hitPad" data-screen={it.id} tabIndex={edit ? -1 : 0}
+                style={{ ...btnBase, "--i": i + 2, "--hp": "4px", position: "relative", width: edit ? "100%" : `calc(100% - ${lit ? 0 : SIGN_W[i % SIGN_W.length]}px)`, minHeight: 46, display: "flex", alignItems: "center", gap: edit ? 8 : 12, padding: "5px 30px 5px 18px", borderRadius: 6, background: "transparent", color: ink, textAlign: "left" }}>
+                <SignBoard col={dragging ? "#fff4d8" : lit ? C.signal : night ? "#d6bf96" : "#efdcb4"} />
+                <span style={{ position: "relative", width: 26, height: 26, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><TabIcon name={it.id} active={lit} ink={ink} /></span>
+                <span data-sign-name style={{ position: "relative", minWidth: 0, fontSize: 17, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{it.label}</span>
+                {edit && i === 0 && <span data-nav-start style={{ position: "relative", fontSize: 11, fontWeight: 800, color: C.chalk, background: INKP, borderRadius: 99, padding: "2px 7px", flexShrink: 0, marginRight: 18 }}>{T("menuStart")}</span>}
+                {!edit && it.badge > 0 && <span style={{ position: "relative", marginLeft: "auto", minWidth: 20, height: 20, borderRadius: 10, padding: "0 6px", boxSizing: "border-box", background: SYS.alert, color: "#fff", fontSize: 13, fontWeight: 800, lineHeight: "20px", textAlign: "center" }}>{it.badge}</span>}
+              </button>
+              {edit && <span data-nav-handle={it.id} role="button" aria-label={T("plMove")} onPointerDown={e => startDrag(e, i)}
+                style={{ position: "absolute", right: 18, top: 1, width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center", color: INKP, touchAction: "none", cursor: "grab" }}>
+                <svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+              </span>}
+            </div>
+          );
+        }
         return (
           <div key={it.id} ref={el => { rowRefs.current[it.id] = el; }} data-nav-row={it.id} style={{ position: "relative", transform: `translateY(${shift(i)}px)`, transition: dragging || drop ? "none" : `transform ${MO.t1} ${MO.ease}`, zIndex: dragging || (drop && drop.id === it.id) ? 2 : 1 }}>
             <button onClick={() => !edit && onGo(it.id)} aria-current={on ? "page" : undefined} className="drawerItem hitPad" data-screen={it.id} tabIndex={edit ? -1 : 0}
@@ -3481,6 +3514,21 @@ function NavRows({ items, screen, onGo }) {
   );
 }
 
+// 2.0.0: the menu is a signpost by the trail: a post with a red roof (as in the Tatras), one board for each screen
+const SIGN_W = [0, 16, 6, 22, 10, 26, 4, 18, 12]; // how much shorter each board is
+const signBg = night => (night ? "url(room/peak_n.webp) 50% 100% / cover no-repeat, linear-gradient(#121b3a, #24346b 40%, #3a4d8a 72%, #1d4038 80%, #17332c)" : "url(room/peak_d.webp) 50% 100% / cover no-repeat, linear-gradient(#7fb8f5, #b9dcff 40%, #e2f1ff 72%, #6fae57 80%, #4f8f46)");
+function SignPost({ children }) {
+  const night = useNight();
+  return (
+    <div data-signpost={night ? "n" : "d"} style={{ position: "relative", padding: "0 14px", flex: "1 0 auto", display: "flex", flexDirection: "column" }}>
+      <div aria-hidden="true" style={{ position: "absolute", left: 36, top: 22, bottom: 0, width: 22, background: night ? "linear-gradient(90deg, #8a4a2c 0 34%, #6e3922 34% 72%, #502917 72%)" : "linear-gradient(90deg, #d9804a 0 34%, #bd6536 34% 72%, #934a26 72%)" }} />
+      <svg aria-hidden="true" viewBox="0 0 200 34" preserveAspectRatio="none" style={{ position: "relative", width: "64%", height: 32, marginLeft: -4, marginBottom: -7, zIndex: 1, filter: "drop-shadow(0 3px 2px #06100c4d)" }}>
+        <polygon points="14,0 186,0 200,26 0,26" fill={night ? "#a33f2c" : "#e2563c"} /><polygon points="14,0 60,0 40,26 0,26" fill={night ? "#b94c37" : "#f0705a"} /><polygon points="104,0 150,0 162,26 98,26" fill={night ? "#963624" : "#d24b32"} /><polygon points="0,26 200,26 198,33 2,33" fill={night ? "#6b2517" : "#a63622"} />
+      </svg>
+      {children}
+    </div>
+  );
+}
 // What the menu holds (profile, back to the workout, the screens, about): in the ☰ drawer, or on a wide screen in the
 // side panel that stays open (1.7.0).
 function MenuBody({ screen, history, profile, session, onGo, onResume, onNews, gh, dl, badge, apk, busy, claimN = 0, chestN = 0, onTour, tourN = 0 }) {
@@ -3488,6 +3536,26 @@ function MenuBody({ screen, history, profile, session, onGo, onResume, onNews, g
   const st = streakInfo(history, dateKey());
   // 1.8.2 (a tester: "too much text"): icon + name only; counts stay as the red badge (no description lines)
   const items = MENU_ORDER.map(id => ({ id, label: navTitle(id), badge: id === "friends" ? badge : id === "profile" ? claimN : id === "shop" ? chestN : 0 }));
+  if (ROOM) return (
+    <SignPost>
+      <button onClick={() => onGo("profile")} data-menu-me className="drawerItem" style={{ ...btnBase, "--i": 0, position: "relative", display: "flex", alignItems: "center", gap: 12, padding: "11px 14px 12px", borderRadius: 8, background: "linear-gradient(170deg, #fbf3e2, #efdcb4)", borderBottom: "4px solid #a98a5c", color: INKP, textAlign: "left", boxShadow: "0 4px 8px #06100c4d" }}>
+        <BdayHalo size={50}><Avatar profile={profile} size={50} /></BdayHalo>
+        <span style={{ minWidth: 0, display: "block" }}>
+          <span style={{ display: "block", fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.05, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{profile.name || T("defaultName")}</span>
+          <span style={{ display: "flex", gap: 12, fontSize: 15, fontWeight: 700, color: INKD, marginTop: 4 }}><span><IcoI n="bolt" /> {lv.lvl}</span><span><IcoI n="flame" /> {st.n}</span></span>
+        </span>
+      </button>
+      {session && <button onClick={onResume} className="drawerItem" data-resume style={{ ...btnBase, "--i": 1, position: "relative", marginTop: 8, minHeight: 50, padding: "8px 34px 8px 18px", background: "transparent", color: C.signalInk, display: "flex", alignItems: "center", gap: 10, fontSize: 16, textAlign: "left" }}><SignBoard col={C.signal} /><span style={{ position: "relative", display: "inline-flex", alignItems: "center", gap: 10 }}><Ico n="play" size={18} />{resumeLabel(session)}</span></button>}
+      <NavRows items={items} screen={session ? null : screen} onGo={onGo} />
+      {onTour && <button type="button" data-tour-open onClick={() => { sfxTap(); onTour(); }} className="drawerItem" style={{ ...btnBase, "--i": items.length + 2, position: "relative", minHeight: 46, marginBottom: 16, display: "flex", alignItems: "center", gap: 12, padding: "5px 30px 5px 18px", background: "transparent", color: C.chalk, textAlign: "left" }}>
+        <SignBoard col="#33604c" ink="#12251f" />
+        <span aria-hidden="true" style={{ position: "relative", width: 26, display: "flex", justifyContent: "center", flexShrink: 0 }}><Ico n="compass" size={23} /></span>
+        <span style={{ position: "relative", flex: 1, minWidth: 0, fontSize: 17, fontWeight: 700 }}>{T("tourTitle")}</span>
+        <span data-tour-n style={{ position: "relative", fontSize: 15, fontWeight: 700, flexShrink: 0 }}>{tourN}/{TOUR_N}</span>
+      </button>}
+      <AboutBox gh={gh} dl={dl} onNews={onNews} apk={apk} busy={busy} />
+    </SignPost>
+  );
   return (
     <>
           <button onClick={() => onGo("profile")} className="drawerItem" style={{ ...btnBase, "--i": 0, display: "flex", alignItems: "center", gap: 12, margin: "8px 14px 6px", padding: "12px", borderRadius: 18, background: C.panel, border: `1px solid ${C.line}`, color: C.chalk, textAlign: "left", ...(LOOK === "liquid" ? { ...LIQUID_PILL(), borderRadius: 20 } : {}) }}>
@@ -3517,12 +3585,13 @@ function MenuBody({ screen, history, profile, session, onGo, onResume, onNews, g
   );
 }
 function SideNav(props) {
+  const night = useNight();
   return (
-    <nav data-side-nav aria-label={T("mainMenu")} className="noBar" style={{ fontFamily: BODY, position: "fixed", zIndex: 30, top: 0, left: 0, bottom: 0, width: "var(--side)", boxSizing: "border-box", background: C.ink, borderRight: `1px solid ${C.line}`, ...(LOOK === "liquid" ? { background: liquidGrad(), borderRight: "1px solid rgba(255,255,255,.16)" } : LOOK === "glass" ? { background: glassGrad() } : {}), display: "flex", flexDirection: "column", paddingTop: "var(--sat)", paddingBottom: "var(--sab)", overflowY: "auto" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "18px 18px 4px" }}>
+    <nav data-side-nav aria-label={T("mainMenu")} className="noBar" style={{ fontFamily: BODY, position: "fixed", zIndex: 30, top: 0, left: 0, bottom: 0, width: "var(--side)", boxSizing: "border-box", background: C.ink, borderRight: `1px solid ${C.line}`, ...(LOOK === "liquid" ? { background: liquidGrad(), borderRight: "1px solid rgba(255,255,255,.16)" } : LOOK === "glass" ? { background: glassGrad() } : ROOM ? { background: signBg(night), borderRight: "none" } : {}), display: "flex", flexDirection: "column", paddingTop: "var(--sat)", paddingBottom: "var(--sab)", overflowY: "auto" }}>
+      {ROOM ? <MenuTop /> : <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "18px 18px 4px" }}>
         <Logo size={30} />
         <div style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 900, color: C.chalk, letterSpacing: 1 }}>HW APP</div>
-      </div>
+      </div>}
       <MenuBody {...props} />
     </nav>
   );
@@ -3561,7 +3630,7 @@ function MiniPlayer({ session, live, onOpen }) {
   const pct = typeof big === "number" && total ? big / total : 0;
   return createPortal(
     <button ref={mpRef} onClick={onOpen} className="miniIn" data-mini aria-label={T("miniOpen")}
-      style={{ ...btnBase, position: "fixed", left: "calc(50% + var(--side, 0px) / 2)", bottom: "calc(14px + var(--sab))", transform: "translateX(-50%)", zIndex: 40, width: "min(calc(100vw - 24px), 436px)", display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", borderRadius: 20, background: C.panelHi, border: `1.5px solid ${color}88`, boxShadow: "0 12px 34px rgba(0,0,0,.45)", color: C.chalk, textAlign: "left", ...(LOOK === "liquid" ? { ...LIQUID_FLOAT(), border: `1px solid ${color}aa`, borderRadius: 24 } : {}) }}>
+      style={{ ...btnBase, position: "fixed", left: "calc(50% + var(--side, 0px) / 2)", bottom: "calc(14px + var(--sab))", transform: "translateX(-50%)", zIndex: 40, width: "min(calc(100vw - 24px), 436px)", display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", borderRadius: 20, background: C.panelHi, border: `1.5px solid ${color}88`, boxShadow: "0 12px 34px rgba(0,0,0,.45)", color: C.chalk, textAlign: "left", ...(ROOM ? { ...FRAME(4), background: C.over } : {}), ...(LOOK === "liquid" ? { ...LIQUID_FLOAT(), border: `1px solid ${color}aa`, borderRadius: 24 } : {}) }}>
       <span style={{ position: "relative", width: 48, height: 48, flexShrink: 0 }}>
         <svg width="48" height="48" style={{ transform: "rotate(-90deg)" }}>
           <circle cx="24" cy="24" r="20" fill="none" stroke={C.line} strokeWidth="4" />
@@ -3856,7 +3925,7 @@ function WhatsNew({ onClose, at }) {
         ))}
       </div>
       {/* dots + button stay pinned to the bottom of the sheet, also while page 1 is scrolled */}
-      <div data-news-foot style={{ position: "sticky", bottom: -26, margin: "0 -20px -26px", padding: "2px 20px 22px", background: `linear-gradient(${C.over}00, ${C.over} 14px)`, zIndex: 1 }}>
+      <div data-news-foot style={{ position: "sticky", bottom: -26, margin: "0 -20px -26px", padding: "2px 20px 22px", background: `linear-gradient(${C.over}00, ${C.over} 14px)`, zIndex: 1, ...(ROOM ? { boxShadow: `0 8px 0 ${C.over}` } : {}) }}>
         {pages.length > 1 && <PageDots n={pages.length} prog={prog} />}
         <button onClick={onClose} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 12 }}>{T("newsOk")}</button>
       </div>
@@ -4274,6 +4343,7 @@ function DayGrid({ value, max, onChange }) {
     </div>
   );
 }
+const OB_LONG = ["acct", "birth", "activity", "goal", "hc"]; // steps with more under him
 function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acct = { st: "out" }, onSignIn, onCreate }) {
   const thisYear = parseKey(dateKey()).getFullYear();
   const k0 = kcal || {}, b0 = profile.birth || {};
@@ -4367,9 +4437,9 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
   };
   const age = ageOn(profile.birth, dateKey());
   const miss = missingSetup(profile, kcal).kcal;
-  const wrapS = { padding: "calc(14px + var(--sat)) 18px calc(30px + var(--sab))", maxWidth: 460, margin: "0 auto" };
-  const title = txt => <div style={{ fontFamily: DISPLAY, fontSize: 36, fontWeight: 900, lineHeight: 1, color: C.chalk }}>{txt}</div>;
-  const desc = txt => <div style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, margin: "8px 0 18px" }}>{txt}</div>;
+  const night = useNight(), wrapS = { padding: "calc(14px + var(--sat)) 18px calc(30px + var(--sab))", maxWidth: 460, margin: "0 auto" };
+  const title = txt => <div data-ob-title style={{ fontFamily: DISPLAY, fontSize: 36, fontWeight: 900, lineHeight: 1, color: C.chalk }}>{txt}</div>;
+  const desc = txt => <div data-ob-desc style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, margin: "8px 0 18px" }}>{txt}</div>;
   const bigField = { display: "block", width: "100%", boxSizing: "border-box", fontFamily: BODY, fontSize: 24, fontWeight: 800, padding: "14px 16px", borderRadius: 16, border: `1.5px solid ${C.line}`, background: C.panel, color: C.chalk, outline: "none" };
   const numField = (val, set, max, ph, unit, label) => (
     <div style={{ position: "relative" }}>
@@ -4379,21 +4449,20 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
       {unit && <span aria-hidden="true" style={{ position: "absolute", right: 18, top: "50%", transform: "translateY(-50%)", fontSize: 18, fontWeight: 800, color: C.dim }}>{unit}</span>}
     </div>
   );
-  const sub = { fontSize: 13, color: C.dim, fontWeight: 800, margin: "16px 0 7px", textTransform: "uppercase", letterSpacing: ".04em" };
+  const sub = { fontSize: 13, color: C.dim, fontWeight: 800, margin: "16px 0 7px", ...(ROOM ? { color: C.chalk } : { textTransform: "uppercase", letterSpacing: ".04em" }) };
   const chipS = { display: "inline-flex", alignItems: "center", gap: 6, margin: "10px 0 18px", padding: "6px 12px", borderRadius: 99, background: `${C.mint}1f`, border: `1px solid ${C.mint}66`, color: C.mint, fontSize: 13, fontWeight: 700 };
   const hcChip = <div data-ob-fromhc style={chipS}>✓ {T("obFromHc")}</div>;
   // filled in from the account: the chip takes the place of the step's explanation, like Health Connect's
   const cl = id => fromCloud.includes(id);
   const about = (step, txt) => (cl(step) ? <div data-ob-fromcloud={step} style={chipS}>✓ {T("obFromCloud")}</div> : desc(txt));
-  return (
-    <div data-onboard={step} data-ob-step={id} style={wrapS}>
-      {askDate && (
+  const ask = askDate && (
         <Sheet title={T("kcNoDateTitle")} onClose={() => setAskDate(false)}>
           <div style={{ fontSize: 15, color: C.chalk, lineHeight: 1.55 }}>{T("kcNoDateBody")}</div>
           <button onClick={() => setAskDate(false)} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 16 }}>{T("kcNoDateAdd")}</button>
           <button data-ob-yearonly onClick={() => { setAskDate(false); next(true); }} style={{ ...bigBtn("transparent", C.dim), marginTop: 8, border: `1.5px solid ${C.line}` }}>{T("kcNoDateSkip")}</button>
         </Sheet>
-      )}
+      );
+  const head = <>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6, minHeight: 34 }}>
         {step > 0 ? <button data-ob-back onClick={() => { sfxTap(); goTo(step - 1); }} aria-label={T("back")} style={{ ...btnBase, background: "transparent", color: C.chalk, fontSize: 15, padding: "6px 2px", flexShrink: 0 }}>‹ {T("back")}</button> : <span />}
         <span style={{ flex: 1 }} />
@@ -4406,6 +4475,8 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
         {steps.map((_, i) => <span key={i} data-ob-seg={i < step ? "done" : i === step ? "now" : "todo"} style={{ flex: 1, height: 5, borderRadius: 99, background: i < step ? C.signal : i === step ? `${C.signal}aa` : C.panelHi, transition: "background .3s" }} />)}
       </div>
       <div style={{ fontSize: 13, color: C.dim, fontWeight: 700, marginBottom: 18 }}>{T("obStep", { n: step + 1, m: steps.length })}</div>
+  </>;
+  const body = (
       <div key={id} className={dir > 0 ? "obIn" : "obBack"}>
         {id === "acct" && <>
           <Logo size={56} />
@@ -4504,6 +4575,19 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
             goTo(step + 1);
           }} style={{ ...ghostBtn, display: "block", margin: "12px auto 0" }}>{T("obSkip")}</button>}
       </div>
+  );
+  // 2.0.0: from the first moment you stand in the room; he strikes another pose with every step
+  if (ROOM) return (
+    <div data-onboard={step} data-ob-step={id}>
+      {ask}
+      <RoomStage k="home" night={night} tail={0} cheer={id} lift={OB_LONG.includes(id) ? 1 : 0.4} minMid={OB_LONG.includes(id) ? "min(60vw, 40vh)" : "min(330px, 38vh)"} padTop={14} top={<div style={{ pointerEvents: "auto" }}>{head}</div>} deck={body} />
+    </div>
+  );
+  return (
+    <div data-onboard={step} data-ob-step={id} style={wrapS}>
+      {ask}
+      {head}
+      {body}
     </div>
   );
 }
@@ -4517,13 +4601,13 @@ function SetupCard({ profile, kcal, onFix, onClose }) {
   else if (m.goal) lines.push(T("setupNoGoal"));
   const step = obStepFor(profile, kcal);
   return (
-    <div data-setup-card style={{ ...card, padding: "12px 14px", marginBottom: 12, borderColor: `${C.signal}88`, display: "flex", alignItems: "center", gap: 10 }}>
-      <div style={{ flex: 1, minWidth: 0 }}>
+    <div data-setup-card style={{ ...card, padding: "12px 14px", marginBottom: 12, borderColor: `${C.signal}88`, display: "flex", alignItems: "center", gap: 10, ...(ROOM ? { flexWrap: "wrap", position: "relative" } : {}) }}>
+      <div style={{ flex: ROOM ? "1 1 100%" : 1, minWidth: 0, ...(ROOM ? { paddingRight: 26, boxSizing: "border-box" } : {}) }}>
         <div style={{ fontSize: 15, fontWeight: 800, color: C.signal, display: "flex", gap: 6, alignItems: "center" }}><Ico n="gear" size={17} />{T("setupTitle")}</div>
         {lines.map((l, i) => <div key={i} style={{ fontSize: 13, color: C.chalk, lineHeight: 1.45, marginTop: 3 }}>{l}</div>)}
       </div>
-      <button data-setup-fix onClick={() => { sfxTap(); onFix(step); }} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "8px 12px", fontSize: 13, flexShrink: 0 }}>{T("setupFix")}</button>
-      <button onClick={onClose} aria-label={T("close")} style={{ ...btnBase, background: "transparent", color: C.dim, padding: "4px 6px", fontSize: 16, flexShrink: 0 }}>✕</button>
+      <button data-setup-fix onClick={() => { sfxTap(); onFix(step); }} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "8px 12px", fontSize: 13, flexShrink: 0, ...(ROOM ? { padding: "10px 16px", fontSize: 15 } : {}) }}>{T("setupFix")}</button>
+      <button onClick={onClose} aria-label={T("close")} style={{ ...btnBase, background: "transparent", color: C.dim, padding: "4px 6px", fontSize: 16, flexShrink: 0, ...(ROOM ? { position: "absolute", right: 6, top: 6, padding: "8px 10px" } : {}) }}>✕</button>
     </div>
   );
 }
@@ -4920,7 +5004,7 @@ function Inbox({ screen, history, ui, setUi, active, profile, kcal, onGo, upd, a
             {fresh && <span data-fresh-dot aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 99, background: SYS.alert }} />}
           </span>
         </button>); })}</div>}
-      {!inboxKeys.length && <div data-inbox-none style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, padding: "6px 2px 10px" }}>{T("inboxNone")}</div>}
+      {!inboxKeys.length && <div data-inbox-none style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, padding: ROOM ? "14px 14px" : "6px 2px 10px", ...(ROOM ? { borderRadius: 10, marginBottom: 12 } : {}) }}>{T("inboxNone")}</div>}
       <UpdateBanner dl={dl} busy={!!active} onClose={onDlClose} />
       {apk && <ApkUpdateCard info={apk.info} busy={!!active} onClose={apk.close} />}
       {has("setup") && <SetupCard profile={profile} kcal={kcal} onFix={onSetup} onClose={() => setUi({ ...ui, setupHidden: true })} />}
@@ -6728,7 +6812,7 @@ function WorkoutBody({ history, idx, profile, onEdit, onDel }) {
                               <div data-hist-ex={it.id} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 7, fontSize: 15, fontWeight: 600, color: C.chalk }}>
                                 {rankAt(it.id) && <span title={T("rankThen", { rank: r.name })} style={{ display: "inline-flex" }}><RankIcon r={RANKS.indexOf(r)} size={16} /></span>}
                                 {pr && <Ico n="trophy" size={14} color={C.signal} sw={2.4} />}
-                                <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{exName(it)}</span>{EX[it.id] && <ExQ id={it.id} />}
+                                <span style={{ minWidth: 0, overflowWrap: "anywhere", hyphens: "auto" }}>{exName(it)}</span>{EX[it.id] && <ExQ id={it.id} />}
                               </div>
                               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center", gap: 4, flexShrink: 0, maxWidth: "58%" }}>
                                 {done.map(([v, k]) => <span key={k} data-hist-set style={{ fontFamily: DISPLAY, fontSize: 15, fontWeight: 800, lineHeight: 1, color: C.chalk, background: C.panelHi, borderRadius: 8, padding: "6px 8px", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{isW(it.id) ? fmtSet(it.id, v, (it.kg || [])[k], "") : fmtRes(v, "")}</span>)}
@@ -6898,7 +6982,7 @@ const HistoryView = p => (ROOM ? <TrailTab {...p} /> : <HistoryTab {...p} />);
 // A screen with many things = a surface that goes on for as long as the list is: a table (badges), a cork board (plans), the
 // fridge door (calories). The best or newest stand on top, the others lie or hang under them. Papers = cream sheets with dark
 // letters for what you read; loose words straight on it take `--on` / `--on2` (dark by day, light in the evening); the app's cards become small boards in a wooden frame (`[data-surf]` in the CSS).
-const INKP = "#12251f", INKD = "#12251fc7", SURF = { table: ["#7b5636", "#33241d"], cork: ["#d1a87a", "#5c4238"], fridge: ["#aedbad", "#667c7d"], wall: ["#4f7d66", "#1f3a37"] };
+const INKP = "#12251f", INKD = "#12251fc7", SURF = { table: ["#7b5636", "#33241d"], cork: ["#d1a87a", "#5c4238"], fridge: ["#aedbad", "#667c7d"], wall: ["#4f7d66", "#1f3a37"], peg: ["#d6b68a", "#78594c"] };
 function Surface({ k, children, pad = 78, style, ...rest }) {
   const night = useNight(), n = night ? "n" : "d";
   return (
@@ -6948,7 +7032,7 @@ const TopTabs = p => createPortal(<div data-ftabs={p.name} style={{ position: "f
 // Week = he stands on today's stone, under it the calendar; History = one stone for every workout, the newest on top, the trail
 // goes on for as long as you train; Level = the mountain, its top is the next ten levels, under it the totals and the charts.
 const fmtHM = m => (m < 60 ? T("pvMin", { n: m }) : T("pvH", { n: Math.floor(m / 60) }) + (m % 60 ? " " + T("pvMin", { n: m % 60 }) : "")); // 1 h 19 min
-const ROOM_TOP = ["train", "history", "calories", "plans", "profile", "friends", "game", "shop"]; // screens whose picture goes under the top bar
+const ROOM_TOP = ["train", "history", "calories", "plans", "profile", "friends", "game", "shop", "settings"]; // screens whose picture goes under the top bar
 const PEAK = 10;
 const peakT = f => 0.1 + 0.9 * f;
 function PeakMarks({ p, geo, lvl, frac, night }) {
@@ -8327,7 +8411,7 @@ function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, hi
         )}
         {err && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", marginTop: 14, textAlign: "center" }}>{err}</div>}
         {/* Save at the bottom; the arrow puts back what is saved */}
-        <div style={{ position: "sticky", bottom: -26, zIndex: 2, display: "flex", gap: 8, margin: "18px -20px -26px", padding: "12px 20px 18px", borderRadius: "0 0 22px 22px", background: `linear-gradient(${C.over}00, ${C.over} 14px)` }}>
+        <div style={{ position: "sticky", bottom: -26, zIndex: 2, display: "flex", gap: 8, margin: "18px -20px -26px", padding: "12px 20px 18px", borderRadius: "0 0 22px 22px", background: `linear-gradient(${C.over}00, ${C.over} 14px)`, ...(ROOM ? { borderRadius: 0, boxShadow: `0 8px 0 ${C.over}` } : {}) }}>
           {changed && <button type="button" data-looks-undo aria-label={T("pfLooksUndo")} title={T("pfLooksUndo")} onClick={undo} style={{ ...btnBase, width: 54, flexShrink: 0, borderRadius: 16, ...SUNK(), color: C.chalk, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="undo" size={20} /></button>}
           <button type="button" data-pf-save data-looks-save data-saved={savedOk ? 1 : undefined} aria-label={T("save")} disabled={!changed || (busy && !savedOk)} onClick={save} className={"b3d" + (savedOk ? " saveOk" : "")} style={{ ...bigBtn(C.signal, C.signalInk), flex: 1, opacity: changed && (!busy || savedOk) ? 1 : 0.45 }}>{savedOk ? <SaveCheck /> : busy ? "…" : T("save")}</button>
         </div>
@@ -10079,7 +10163,7 @@ function MsgMenu({ at, m, mine, me, other, th, onClose, onReply, onCopy, onEdit,
   const side = mine ? { right: Math.max(8, window.innerWidth - at.right) } : { left: Math.max(8, at.left) };
   const myRx = (m.rx || {})[me];
   return createPortal(
-    <div data-msg-menu className="sysEmo" onClick={onClose} onContextMenu={e => e.preventDefault()} style={{ position: "fixed", inset: 0, zIndex: 80, userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none", background: on ? "rgba(0,0,0,.55)" : "rgba(0,0,0,0)", transition: "background .22s", fontFamily: BODY }}>
+    <div data-msg-menu className="sysEmo" onClick={onClose} onContextMenu={e => e.preventDefault()} style={{ position: "fixed", inset: 0, zIndex: 80, userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none", background: on ? SCRIM(0.72, "rgba(0,0,0,.55)") : SCRIM(0, "rgba(0,0,0,0)"), transition: "background .22s", fontFamily: BODY }}>
       <div data-rx-bar onClick={e => e.stopPropagation()} style={{ position: "absolute", top: stackTop, ...side, display: "flex", alignItems: "center", gap: 2, padding: "6px 6px", borderRadius: 99, background: C.panelHi, border: `1px solid ${C.line}`, boxShadow: "0 14px 34px rgba(0,0,0,.45)", opacity: on ? 1 : 0, transform: on ? "translateY(0) scale(1)" : "translateY(8px) scale(.9)", transformOrigin: mine ? "100% 100%" : "0 100%", transition: "opacity .2s, transform .3s cubic-bezier(.34,1.56,.64,1)" }}>
         {EMO_QUICK.map((e, i) => (
           <button key={e} data-rx-quick={e} onClick={() => onReact(myRx === e ? null : e)} aria-pressed={myRx === e}
@@ -10690,7 +10774,7 @@ function BackPill({ label, onBack, style, ...rest }) {
 function SubHead({ title, backLabel, onBack }) {
   return <>
     <BackPill data-sub-back label={backLabel || T("tabSettings")} onBack={onBack} style={{ marginTop: 10 }} />
-    <div data-sub-title style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, color: C.chalk, margin: "14px 0 10px" }}>{title}</div>
+    <div data-sub-title style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, color: C.chalk, margin: "14px 0 10px", ...(ROOM ? { background: C.panel, padding: "11px 14px", ...FRAME(3, 12) } : {}) }}>{title}</div>
   </>;
 }
 function ExercisesPage({ settings, set, history, onBack, backLabel }) {
@@ -10711,18 +10795,18 @@ function ExercisesPage({ settings, set, history, onBack, backLabel }) {
     <div>
       {howEx && <HowTo id={howEx} history={history} onClose={() => setHowEx(null)} />}
       <SubHead title={T("exTitle")} backLabel={backLabel} onBack={onBack} />
-      <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.55 }}>{T("exIntro")}</div>
+      <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.55, ...(ROOM ? { fontSize: 15, color: C.chalk, background: C.panel, padding: "12px 14px", ...FRAME(3, 12) } : {}) }}>{T("exIntro")}</div>
       <div className={wide ? "colsW" : undefined} data-ex-groups>{ALT_GROUPS.map((g, gi) => {
         const onN = g.filter(x => !off.has(x)).length;
         return (
-          <div key={gi} style={{ marginTop: 18 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, marginBottom: 8 }}>
+          <div key={gi} data-ex-group={gi} style={{ marginTop: 18, ...(ROOM ? { background: C.panel, padding: "12px 0 0", overflow: "hidden", ...FRAME(3, 12) } : {}) }}>
+            <div style={{ ...(ROOM ? { padding: "0 14px" } : {}), display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, marginBottom: 8 }}>
               <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.chalk }}>{T("grp_" + GROUP_KEYS[gi])}</div>
               <div style={{ fontSize: 13, fontWeight: 700, color: onN >= 2 ? C.mint : C.signal, whiteSpace: "nowrap" }}>{T("grpOn", { on: onN, n: g.length })}</div>
             </div>
-            {warn === gi && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", fontWeight: 600, marginBottom: 8, lineHeight: 1.45 }}>{T("grpLastLock")}</div>}
-            {warn !== gi && onN === 1 && <div style={{ fontSize: 13, color: C.signal, marginBottom: 8, lineHeight: 1.45 }}>{T("grpLast")}</div>}
-            <div style={card}>
+            {warn === gi && <div role="alert" style={{ ...(ROOM ? { padding: "0 14px" } : {}), fontSize: 13, color: "#ff8a80", fontWeight: 600, marginBottom: 8, lineHeight: 1.45 }}>{T("grpLastLock")}</div>}
+            {warn !== gi && onN === 1 && <div style={{ fontSize: 13, color: C.signal, marginBottom: 8, lineHeight: 1.45, ...(ROOM ? { padding: "0 14px" } : {}) }}>{T("grpLast")}</div>}
+            <div style={ROOM ? undefined : card}>
               {g.map((id, i) => {
                 const ex = EX[id];
                 const on = !off.has(id);
@@ -10757,9 +10841,11 @@ function ExercisesPage({ settings, set, history, onBack, backLabel }) {
   );
 }
 
-function SettingsTab({ initPage, ret, settings, setSettings, history, profile, setProfile, onImport, kcal, autoBk, onAutoBackup, acct, cloudBk, onAcctOpen, onCloudRestore, onCloudPoint, onCloudBackupNow, onSignOut, onDeleteAccount }) {
-  const wideSet = useWide(); // 1.10.0: before any early return (hooks keep their order)
-  const [page, setPage] = useState(initPage || null); // null | "exercises" | "look" (1.10.0: Appearance has its own page)
+// 2.0.0: Settings hang on a pegboard, the tools under them
+const PegPage = ({ max = "var(--colMax)", children, tools }) => (ROOM ? <Surface k="peg" pad={92}><div style={{ padding: "0 18px", maxWidth: max, margin: "0 auto" }}>{children}</div></Surface> : <div className="scr" style={{ padding: "6px 18px 124px", maxWidth: max, margin: "0 auto" }}>{children}</div>);
+function SettingsTab({ initPage, ret, settings, setSettings, history, profile, setProfile, onImport, kcal, autoBk, onAutoBackup, acct, cloudBk, onAcctOpen, onCloudRestore, onCloudPoint, onCloudBackupNow, onSignOut, onDeleteAccount, setLight }) {
+  const night = useNight(), wideSet = useWide(); // 1.10.0: before any early return (hooks keep their order)
+  const [page, setPage] = useState(ROOM && initPage === "look" ? null : initPage || null); // null | "exercises" | "look" (1.10.0: Appearance has its own page)
   // 1.10.0 (Michael, Nov 13): no "Support the app" row in any build (hidden on Google Play since 1.9.4): every build
   // is the same. Never add a Patreon / PayPal / Ko-fi link or "support us" wording back.
   // opened from somewhere else (Home → Exercises → workout settings): back goes back there, not to Settings
@@ -10813,6 +10899,18 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
   const rowBtn = (first) => ({ ...btnBase, width: "100%", background: "transparent", color: C.chalk, padding: "14px 16px", textAlign: "left", borderRadius: 0, borderTop: first ? "none" : `1px solid ${C.line}`, fontSize: 15 });
   const openPage = pg => { sfxTap(); setPage(pg); try { window.scrollTo(0, 0); } catch (_) {} };
 
+  const accents = (<>
+      <div style={{ fontSize: 13, color: C.chalk, fontWeight: 800, margin: ROOM ? "2px 0 8px" : "14px 0 8px" }}>{T("accentTitle")}</div>
+      <div role="radiogroup" aria-label={T("accentTitle")} data-accents style={{ display: "flex", justifyContent: "space-between", gap: 6 }}>
+        {Object.entries(ACCENTS).map(([id, { c: [col, ink] }]) => { const on = (settings.accent || "yellow") === id; return (
+          <button key={id} role="radio" aria-checked={on} aria-label={T("accent_" + id)} title={T("accent_" + id)} data-accent={id} onClick={() => { sfxTap(); set("accent", id); }}
+            style={{ ...btnBase, width: 44, height: 44, borderRadius: 99, padding: 0, flex: ROOM ? "0 1 44px" : "0 0 auto", minWidth: 0, background: "transparent", border: ROOM ? "none" : `2px solid ${on ? C.chalk : "transparent"}`, ...(ROOM ? { boxShadow: "none" } : {}), display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <span aria-hidden="true" style={{ width: 32, height: 32, borderRadius: 99, ...(ROOM && on ? { boxShadow: `0 0 0 3px ${C.panel}, 0 0 0 5px ${C.chalk}` } : {}), background: LIGHT && id === "yellow" ? "#bd8400" : col, display: "flex", alignItems: "center", justifyContent: "center", color: ink, fontSize: 16, fontWeight: 900 }}>{on ? "✓" : ""}</span>
+          </button>
+        ); })}
+      </div>
+      <div style={{ fontSize: 13, color: C.dim, marginTop: 6 }}>{T("accent_" + (ACCENTS[settings.accent] ? settings.accent : "yellow"))}</div>
+  </>);
   if (page === "look") {
     return (
       <div className="scr" key="look" style={{ padding: "6px 18px 124px", maxWidth: 460, margin: "0 auto" }}>
@@ -10847,16 +10945,7 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
           </button>); })}
       </div>
       {settings.theme === "auto" && <div data-theme-auto-d style={{ fontSize: 13, color: C.dim, marginTop: 8, lineHeight: 1.45 }}>{T("themeAutoD", { a: `${LIGHT_FROM}:00`, b: `${LIGHT_TO}:00`, t: L.themes[THEMES[settings.darkTheme] ? settings.darkTheme : "black"] })}</div>}</>}
-      <div style={{ fontSize: 13, color: C.chalk, fontWeight: 800, margin: ROOM ? "2px 0 8px" : "14px 0 8px" }}>{T("accentTitle")}</div>
-      <div role="radiogroup" aria-label={T("accentTitle")} data-accents style={{ display: "flex", justifyContent: "space-between", gap: 6 }}>
-        {Object.entries(ACCENTS).map(([id, { c: [col, ink] }]) => { const on = (settings.accent || "yellow") === id; return (
-          <button key={id} role="radio" aria-checked={on} aria-label={T("accent_" + id)} title={T("accent_" + id)} data-accent={id} onClick={() => { sfxTap(); set("accent", id); }}
-            style={{ ...btnBase, width: 44, height: 44, borderRadius: 99, padding: 0, flexShrink: 0, background: "transparent", border: `2px solid ${on ? C.chalk : "transparent"}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <span aria-hidden="true" style={{ width: 32, height: 32, borderRadius: 99, background: LIGHT && id === "yellow" ? "#bd8400" : col, display: "flex", alignItems: "center", justifyContent: "center", color: ink, fontSize: 16, fontWeight: 900 }}>{on ? "✓" : ""}</span>
-          </button>
-        ); })}
-      </div>
-      <div style={{ fontSize: 13, color: C.dim, marginTop: 6 }}>{T("accent_" + (ACCENTS[settings.accent] ? settings.accent : "yellow"))}</div>
+      {accents}
       {!ROOM && <><div style={{ fontSize: 13, color: C.chalk, fontWeight: 800, margin: "14px 0 8px" }}>{T("lookTitle")}<InfoQ id="look" title={T("lookTitle")} text={T("lookHint")} /></div>
       <div role="radiogroup" aria-label={T("lookTitle")} style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
         {["liquid", "cards", "tiles", "glass", "accent", "flat"].map(id => {
@@ -10884,9 +10973,9 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
   }
   if (page === "exercises") {
     return (
-      <div className="scr" key="ex" style={{ padding: "6px 18px 124px", maxWidth: wideSet ? 920 : 460, margin: "0 auto" }}>
+      <PegPage key="ex" max={wideSet ? 920 : 460}>
         <ExercisesPage settings={settings} set={set} history={history} backLabel={ret && initPage === "exercises" ? ret.label : null} onBack={() => (ret && initPage === "exercises" ? ret.go() : openPage(null))} />
-      </div>
+      </PegPage>
     );
   }
 
@@ -10922,7 +11011,7 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
 
   </>);
   return (
-    <div className="scr" key="main" style={{ padding: "6px 18px 124px", maxWidth: "var(--colMax)", margin: "0 auto" }}>
+    <PegPage key="main">
       <input ref={fileRef} type="file" accept="application/json,.json" onChange={readBackup} style={{ display: "none" }} />
       {bkOpen && <BackupsSheet onClose={() => setBkOpen(false)} onRestore={txt => { if (loadBackupText(txt)) setBkOpen(false); }} autoOn={!!settings.autoBackup} myId={String(cloudMem().owner || (acct.st === "in" ? acct.uid : "")).replace(/[^A-Za-z0-9]/g, "").slice(0, 8)} />}
 
@@ -10960,7 +11049,14 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
 
       {/* 1.10.0 (Michael: "make it one row"): Appearance is one row with a small preview; its own page holds the
           themes, main colour, layout and Home pages (a group of many settings = a sub-page, like Exercises) */}
-      <ListSect title={T("appearance")} data-set-look>
+      {ROOM ? <Sect title={T("appearance")} data-set-look flatTitle>
+        <div style={{ fontSize: 13, color: C.chalk, fontWeight: 800, margin: "2px 0 8px" }}>{T("roomLightT")}</div>
+        <div data-room-light><Seg label={T("roomLightT")} value={settings.roomLight || "auto"} items={[["auto", T("roomLightAuto"), { "data-light": "auto" }], ["day", T("roomLightDay"), { "data-light": "day" }], ["night", T("roomLightNight"), { "data-light": "night" }]]} onPick={v => { sfxTap(); set("roomLight", v); setLight && setLight(); }} /></div>
+        <div style={{ height: 14 }} />
+        {accents}
+        {textZoomSupported() && <div style={{ marginTop: 12, borderRadius: 14, background: SOFT(), overflow: "hidden" }}><TextSizeRow settings={settings} set={set} first /></div>}
+        {hzSupported() && <div style={{ marginTop: 12, borderRadius: 14, background: SOFT(), overflow: "hidden" }}><HzRow settings={settings} set={set} first /></div>}
+      </Sect> : <ListSect title={T("appearance")} data-set-look>
         <button data-set-look-open onClick={() => openPage("look")} aria-label={ROOM ? T("appearance") : `${T("appearance")}: ${L.themes[settings.theme] || ""}, ${T("accent_" + (ACCENTS[settings.accent] ? settings.accent : "yellow"))}, ${T("look_" + (settings.look || "cards"))}`}
           style={{ ...rowBtn(true), display: "flex", alignItems: "center", gap: 12, padding: ROW_I }}>
           <span aria-hidden="true" style={{ width: 32, height: 32, borderRadius: 10, flexShrink: 0, background: ROOM ? C.ink : (THEMES[settings.theme] || THEMES.black).ink, border: `1.5px solid ${ROOM ? C.line : (THEMES[settings.theme] || THEMES.black).line}`, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
@@ -10972,7 +11068,7 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
           </span>
           <Arrow />
         </button>
-      </ListSect>
+      </ListSect>}
       {wideSet && acctData}
       </>} right={<>
       <ListSect title={T("sounds")}>
@@ -11001,13 +11097,14 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
 
       {!wideSet && acctData}
       </>} />
-      <div style={{ fontSize: 13, color: C.dim, textAlign: "center", marginTop: 26, lineHeight: 1.6, display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+      {ROOM && <img src={`room/peg_tools_${night ? "n" : "d"}.webp`} alt="" aria-hidden="true" draggable={false} style={{ display: "block", width: "min(100%, 372px)", margin: "22px auto 0", pointerEvents: "none" }} />}
+      <div style={{ fontSize: 13, color: C.dim, textAlign: "center", marginTop: 26, lineHeight: 1.6, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, ...(ROOM ? { marginTop: 14, padding: "18px 16px 14px", background: C.panel, ...FRAME(3, 12), maxWidth: 420, marginLeft: "auto", marginRight: "auto", boxSizing: "border-box" } : {}) }}>
         <Logo size={44} />
         <div data-about style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>{T("about", { v: APP_VERSION })}<InfoQ id="privacy" title={T("privacyLink")} text={T("privacy")} /></div>
         <div data-made-ai style={{ maxWidth: 380, lineHeight: 1.5, textWrap: "balance", overflowWrap: "anywhere" }}>{T("madeAi")}</div>
         <button data-privacy onClick={() => { sfxTap(); openExternal(PRIVACY_URL); }} style={{ ...btnBase, background: "transparent", color: SYS.fg, textDecoration: "underline", textDecorationColor: SYS.line, textUnderlineOffset: 4, fontSize: 13, padding: "2px 0" }}>{T("privacyLink")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
       </div>
-    </div>
+    </PegPage>
   );
 }
 
@@ -14731,6 +14828,7 @@ function tourSteps(ch, x) {
     s("[data-tip-tile]", 4, { t: T("tourTip") }),
     s("[data-menu-btn]", 7, { tap: true, opt: true, prep: async () => { window.scrollTo(0, 0); await tourWait(150); } }),
     s("[data-nav-pencil]", 7, { opt: true, keepMenu: true, wait: 400, t: T("tourMenuOrder") }),
+    s('.drawerPanel [data-screen="settings"], [data-side-nav] [data-screen="settings"]', 7, { opt: true, keepMenu: true, wait: 200, t: T("tourRoomLight") }),
     { done: true, t: T("tourAutoD"), keepMenu: true },
   ];
   if (ch === 1) return [ // no welcome text: straight to what's on the screen (Michael)
@@ -14988,6 +15086,7 @@ function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart }) {
         if (!fine) want = TB + Math.max(0, (avail - (r.height + 14 + bub)) / 2); // the box and its bubble in the middle
       }
       if (e.closest("[data-topbar], .drawerPanel, [data-side-nav]")) want = null; // fixed places: nothing to scroll
+      { const box = e.closest(".drawerPanel, [data-side-nav]"); if (box && (r.bottom > innerHeight - 12 || r.top < 8)) { e.scrollIntoView({ block: "center" }); await tourWait(60); } } // 2.0.0: on a small phone the menu itself scrolls
       if (want !== null && Math.abs(r.top - want) > 4) { window.scrollBy(0, r.top - want); await tourWait(60); }
       if (dead) return;
       if (fin) return; // the watchdog moved on already
@@ -15039,7 +15138,7 @@ function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart }) {
   }, [ready, el, run.i]);
   if (hold) return null; // a reward card is open: it gets the taps
   // between steps (finding, scrolling, switching screens) nothing on the page can be tapped: one dim layer catches it
-  if (!step || !ready) return createPortal(<div data-tour-wait onClick={e => { e.stopPropagation(); e.preventDefault(); }} style={{ position: "fixed", inset: 0, zIndex: 110, background: "rgba(3,8,20,.72)", pointerEvents: "auto", fontFamily: BODY }}>
+  if (!step || !ready) return createPortal(<div data-tour-wait onClick={e => { e.stopPropagation(); e.preventDefault(); }} style={{ position: "fixed", inset: 0, zIndex: 110, background: SCRIM(0.72, "rgba(3,8,20,.72)"), pointerEvents: "auto", fontFamily: BODY }}>
     {slow && <button type="button" data-tour-skip data-tour-wait-skip onClick={e => { e.stopPropagation(); sfxTap(); onEnd(true); }} style={{ ...btnBase, position: "absolute", left: "50%", transform: "translateX(-50%)", bottom: "calc(24px + var(--sab, 0px))", background: C.panelHi, color: C.chalk, border: `1.5px solid ${C.signal}`, padding: "12px 20px", borderRadius: 999, fontSize: 15 }}>{T("tourSkip")}</button>}
     {slow && <div data-tour-why style={{ position: "absolute", left: 0, right: 0, bottom: "calc(6px + var(--sab, 0px))", textAlign: "center", fontSize: 11, color: "rgba(255,255,255,.45)" }}>{run.ch}.{run.i} {step ? phase.current : "none"}</div>}
   </div>, document.body);
@@ -15052,7 +15151,7 @@ function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart }) {
   const roomB = hole ? vh - hole.b - 8 : 0, roomA = hole ? hole.t - 12 : 0;
   const below = hole && roomB >= need && (roomA < need || (hole.t + hole.b) / 2 < vh * 0.55);
   const float = hole && !hole.open && roomB < need && roomA < need;
-  const dim = "rgba(3,8,20,.72)";
+  const dim = SCRIM(0.72, "rgba(3,8,20,.72)"), pap = ROOM, bg = pap ? "#fbf3e2" : C.panelHi, fg = pap ? INKP : C.chalk, soft = pap ? INKD : C.dim; // 2.0.0: a note of paper
   const block = e => { e.stopPropagation(); e.preventDefault(); };
   const nSteps = steps.filter(z => !z.done).length, pos = steps.slice(0, run.i + 1).filter(z => !z.done).length;
   const title = `${T("tourChN", { n: run.ch })} · ${tourName(run.ch)}`;
@@ -15071,24 +15170,24 @@ function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart }) {
         {!tap && <div onClick={block} data-tour-shield style={{ position: "absolute", left: hole.l, top: hole.t, width: hole.r - hole.l, height: hole.b - hole.t, pointerEvents: "auto" }} />}
         <div aria-hidden="true" className="tourRing" style={{ position: "absolute", left: hole.l, top: hole.t, width: hole.r - hole.l, height: hole.b - hole.t, borderRadius: 16, boxShadow: `0 0 0 2px ${C.signal}, 0 0 22px ${C.signal}88`, pointerEvents: "none" }} />
       </> : <div onClick={block} style={{ position: "absolute", inset: 0, background: dim, pointerEvents: "auto" }} />}
-      <div ref={bubRef} role="dialog" aria-live="polite" aria-label={title} data-tour-bubble data-tour-flt={flt ? 1 : undefined} className="tourIn" style={{ pointerEvents: "auto", position: "absolute", left: bl, width: bw, boxSizing: "border-box", ...bubblePos, background: C.panelHi, border: `1.5px solid ${C.signal}`, borderRadius: 18, padding: "14px 16px 12px", color: C.chalk, boxShadow: "0 18px 50px rgba(0,0,0,.55)" }}>
-        {hole && !hole.open && !float && !flt && <span aria-hidden="true" style={{ position: "absolute", left: arrowX - 8, [below ? "top" : "bottom"]: -9, width: 16, height: 16, background: C.panelHi, borderLeft: `1.5px solid ${C.signal}`, borderTop: `1.5px solid ${C.signal}`, transform: `rotate(${below ? 45 : 225}deg)` }} />}
-        <div style={{ display: "flex", alignItems: "baseline", gap: 8, fontSize: 11, fontWeight: 800, letterSpacing: 0.8, textTransform: "uppercase", color: C.signal }}>
+      <div ref={bubRef} role="dialog" aria-live="polite" aria-label={title} data-tour-bubble data-tour-flt={flt ? 1 : undefined} className="tourIn" style={{ pointerEvents: "auto", position: "absolute", left: bl, width: bw, boxSizing: "border-box", ...bubblePos, background: bg, border: pap ? "none" : `1.5px solid ${C.signal}`, borderRadius: pap ? 10 : 18, padding: "14px 16px 12px", color: fg, boxShadow: "0 18px 50px rgba(0,0,0,.55)" }}>
+        {hole && !hole.open && !float && !flt && <span aria-hidden="true" style={{ position: "absolute", left: arrowX - 8, [below ? "top" : "bottom"]: -9, width: 16, height: 16, background: bg, ...(pap ? {} : { borderLeft: `1.5px solid ${C.signal}`, borderTop: `1.5px solid ${C.signal}` }), transform: `rotate(${below ? 45 : 225}deg)` }} />}
+        <div style={{ display: "flex", alignItems: "baseline", gap: 8, fontSize: 11, fontWeight: 800, letterSpacing: 0.8, textTransform: "uppercase", color: C.signal, ...(pap ? { fontSize: 13, letterSpacing: 0, textTransform: "none", color: INKD } : {}) }}>
           <span style={{ flex: 1, minWidth: 0 }}>{title}</span>
-          {!step.done && <span data-tour-pos style={{ color: C.dim, flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{pos} / {nSteps}</span>}
+          {!step.done && <span data-tour-pos style={{ color: soft, flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{pos} / {nSteps}</span>}
         </div>
         {/* 1.11.0: a thin bar under the title, already filled for the step you are on (never 0 %); scaleX, no layout */}
-        {!step.done && nSteps > 1 && <div data-tour-bar aria-hidden="true" style={{ height: 3, borderRadius: 99, background: `${C.chalk}1a`, marginTop: 8, overflow: "hidden" }}><span style={{ display: "block", height: "100%", borderRadius: 99, background: C.signal, transformOrigin: "left center", transform: `scaleX(${Math.min(1, pos / nSteps)})`, transition: `transform .35s ${MO.ease}` }} /></div>}
+        {!step.done && nSteps > 1 && <div data-tour-bar aria-hidden="true" style={{ height: 3, borderRadius: 99, background: `${fg}1f`, marginTop: 8, overflow: "hidden" }}><span style={{ display: "block", height: "100%", borderRadius: 99, background: pap ? INKP : C.signal, transformOrigin: "left center", transform: `scaleX(${Math.min(1, pos / nSteps)})`, transition: `transform .35s ${MO.ease}` }} /></div>}
         {step.done && doneNow && (
           <div data-tour-badge={doneNow} style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10 }}>
             <IcoBox n="compass" size={46} />
-            <span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, lineHeight: 1.1, color: C.chalk }}>{doneNow >= TOUR_N ? T("tourAllDone") : T("tourChDone", { rank: RANKS[doneNow - 1].name })}</span>
+            <span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, lineHeight: 1.1, color: fg }}>{doneNow >= TOUR_N ? T("tourAllDone") : T("tourChDone", { rank: RANKS[doneNow - 1].name })}</span>
           </div>
         )}
         <div data-tour-text style={{ fontSize: 15, lineHeight: 1.5, marginTop: 8 }}>{emo(step.t || "")}</div>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 14 }}>
-          {step.done && <button type="button" data-tour-again onClick={() => { sfxTap(); onStart(run.ch, run.queue); }} aria-label={T("tourAgainBtn")} style={{ ...btnBase, background: "transparent", color: C.signal, padding: "8px 2px", fontSize: 13, fontWeight: 800, display: "inline-flex", alignItems: "center", gap: 5 }}><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>{T("tourAgainBtn")}</button>}
-          {(!step.done || nxt) && <button key={"sk" + nudge} type="button" data-tour-skip className={nudge ? "gmShake" : undefined} onClick={() => { sfxTap(); onEnd(!step.done); }} style={{ ...btnBase, background: "transparent", color: C.dim, padding: "8px 2px", fontSize: 13, fontWeight: 700 }}>{step.done ? T("tourLater") : T("tourSkip")}</button>}
+          {step.done && <button type="button" data-tour-again onClick={() => { sfxTap(); onStart(run.ch, run.queue); }} aria-label={T("tourAgainBtn")} style={{ ...btnBase, background: "transparent", color: pap ? INKP : C.signal, padding: "8px 2px", fontSize: 13, fontWeight: 800, display: "inline-flex", alignItems: "center", gap: 5 }}><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>{T("tourAgainBtn")}</button>}
+          {(!step.done || nxt) && <button key={"sk" + nudge} type="button" data-tour-skip className={nudge ? "gmShake" : undefined} onClick={() => { sfxTap(); onEnd(!step.done); }} style={{ ...btnBase, background: "transparent", color: soft, padding: "8px 2px", fontSize: 13, fontWeight: 700 }}>{step.done ? T("tourLater") : T("tourSkip")}</button>}
           <span style={{ flex: 1 }} />
           {step.done ? (
             nxt ? <button type="button" data-tour-next onClick={() => { sfxTap(); onStart(nxt, run.queue.filter(c => c !== nxt)); }} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 15 }}>{T("tourNextCh", { t: tourName(nxt) })} <Arrow size={16} style={{ color: C.signalInk, verticalAlign: "-0.05em" }} /></button>
@@ -15138,10 +15237,10 @@ function TourAsk({ onGo, onNo }) {
   const [on, setOn] = useState(false);
   useEffect(() => { const r = requestAnimationFrame(() => setOn(true)); return () => cancelAnimationFrame(r); }, []);
   useBack(onNo, true);
-  const box = LOOK === "glass" ? GLASS() : LOOK === "liquid" ? { ...LIQUID_FLOAT(), borderRadius: 24 } : LOOK === "tiles" ? { ...card, borderRadius: 20, boxShadow: "0 22px 50px rgba(0,0,0,.5)" } : { background: C.over, border: `1px solid ${C.line}`, borderRadius: 20, boxShadow: ELEV.float };
+  const box = LOOK === "glass" ? GLASS() : LOOK === "liquid" ? { ...LIQUID_FLOAT(), borderRadius: 24 } : LOOK === "tiles" ? { ...card, borderRadius: 20, boxShadow: "0 22px 50px rgba(0,0,0,.5)" } : { background: C.over, border: `1px solid ${C.line}`, borderRadius: 20, boxShadow: ELEV.float, ...(ROOM ? FRAME() : {}) };
   const title = T("tourAskT");
   return createPortal(
-    <div data-tour-ask-back style={{ position: "fixed", inset: 0, zIndex: 105, display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + var(--sat)) 16px calc(16px + var(--sab))", background: on ? "rgba(0,0,0,.6)" : "rgba(0,0,0,0)", transition: "background .25s", fontFamily: BODY }}>
+    <div data-tour-ask-back style={{ position: "fixed", inset: 0, zIndex: 105, display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + var(--sat)) 16px calc(16px + var(--sab))", background: on ? SCRIM(0.72, "rgba(0,0,0,.6)") : SCRIM(0, "rgba(0,0,0,0)"), transition: "background .25s", fontFamily: BODY }}>
       <div data-tour-ask role="alertdialog" aria-modal="true" aria-label={title}
         style={{ ...box, width: "min(100%, 380px)", boxSizing: "border-box", padding: "20px 18px 18px", textAlign: "center", opacity: on ? 1 : 0, transform: on ? "scale(1)" : "scale(.92)", transition: `opacity ${MO.t1}, transform ${MO.t3} ${MO.pop}` }}>
         <div style={{ display: "flex", justifyContent: "center" }}><IcoBox n="compass" size={54} /></div>
@@ -15167,9 +15266,9 @@ function ConfirmBox({ icon, title, text, yes, no, danger, onYes, onNo, onDismiss
   useEffect(() => { const r = requestAnimationFrame(() => setOn(true)); return () => cancelAnimationFrame(r); }, []);
   useBack(dismiss, true);
   const col = danger ? "#ff6b6b" : C.signal;
-  const box = LOOK === "glass" ? GLASS() : LOOK === "liquid" ? { ...LIQUID_FLOAT(), borderRadius: 24 } : LOOK === "tiles" ? { ...card, borderRadius: 20, boxShadow: ELEV.float } : { background: C.over, border: `1px solid ${C.line}`, borderRadius: 20, boxShadow: ELEV.float };
+  const box = LOOK === "glass" ? GLASS() : LOOK === "liquid" ? { ...LIQUID_FLOAT(), borderRadius: 24 } : LOOK === "tiles" ? { ...card, borderRadius: 20, boxShadow: ELEV.float } : { background: C.over, border: `1px solid ${C.line}`, borderRadius: 20, boxShadow: ELEV.float, ...(ROOM ? FRAME() : {}) };
   return createPortal(
-    <div data-confirm-back onClick={e => { if (e.target === e.currentTarget) { sfxTap(); dismiss(); } }} style={{ position: "fixed", inset: 0, zIndex: 106, display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + var(--sat)) 16px calc(16px + var(--sab))", background: on ? "rgba(0,0,0,.6)" : "rgba(0,0,0,0)", transition: "background .25s", fontFamily: BODY }}>
+    <div data-confirm-back onClick={e => { if (e.target === e.currentTarget) { sfxTap(); dismiss(); } }} style={{ position: "fixed", inset: 0, zIndex: 106, display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + var(--sat)) 16px calc(16px + var(--sab))", background: on ? SCRIM(0.72, "rgba(0,0,0,.6)") : SCRIM(0, "rgba(0,0,0,0)"), transition: "background .25s", fontFamily: BODY }}>
       <div data-confirm role="alertdialog" aria-modal="true" aria-label={title}
         style={{ ...box, width: "min(100%, 360px)", boxSizing: "border-box", padding: "22px 18px 18px", textAlign: "center", opacity: on ? 1 : 0, transform: on ? "scale(1)" : "scale(.92)", transition: `opacity ${MO.t1}, transform ${MO.t3} ${MO.pop}` }}>
         <div style={{ display: "flex", justifyContent: "center" }}><BadgeIco n={icon} col={col} size={56} /></div>
@@ -15573,7 +15672,7 @@ function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = []
               <div key={it.id} data-sum-row={it.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "12px 14px", borderTop: i ? `1px solid ${C.line}` : "none" }}>
                 <div style={{ fontSize: 15, fontWeight: 700, color: C.chalk, minWidth: 0, display: "flex", alignItems: "center", gap: 6 }}>
                   {pr && <Ico n="trophy" size={15} color={C.signal} sw={2.4} />}
-                  <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{exName(it)}</span>{EX[it.id] && <ExQ id={it.id} />}
+                  <span style={{ minWidth: 0, overflowWrap: "anywhere", hyphens: "auto" }}>{exName(it)}</span>{EX[it.id] && <ExQ id={it.id} />}
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center", gap: 4, flexShrink: 0, maxWidth: "55%" }}>
                   {sets.map(([r, j]) => (
@@ -15705,7 +15804,7 @@ function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = []
               <div key={it.id} data-sum-row={it.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "12px 14px", borderTop: i ? `1px solid ${C.line}` : "none" }}>
                 <div style={{ fontSize: 15, fontWeight: 700, color: C.chalk, minWidth: 0, display: "flex", alignItems: "center", gap: 6 }}>
                   {pr && <Ico n="trophy" size={15} color={C.signal} sw={2.4} />}
-                  <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{exName(it)}</span>{EX[it.id] && <ExQ id={it.id} />}
+                  <span style={{ minWidth: 0, overflowWrap: "anywhere", hyphens: "auto" }}>{exName(it)}</span>{EX[it.id] && <ExQ id={it.id} />}
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center", gap: 4, flexShrink: 0, maxWidth: "55%" }}>
                   {sets.map(([r, j]) => (
@@ -16189,7 +16288,7 @@ function AppMain() {
   setLightMode(thNow.light);
   applyTheme(thNow.id, settings.accent);
   LOOK = ROOM ? "cards" : settings.look || "cards";
-  ROOM_LAMP = ui.roomLamp || null;
+  ROOM_LAMP = ui.roomLamp || null; ROOM_LIGHT = settings.roomLight || null;
   try { document.body.dataset.uiLook = LOOK; document.body.dataset.design = ROOM ? "room" : "classic"; } catch (_) {} // 1.11.0: CSS per look (Liquid: squircle corners)
   if (LOOK === "tiles") card = { background: C.panelHi, border: `1px solid ${C.panelHi}`, borderRadius: 16 };
   if (LOOK === "glass") card = GLASS();
@@ -17158,6 +17257,11 @@ function AppMain() {
         @media (min-width: 760px){:root{--colMax:1180px}.sheetWrap{align-items:center!important}}
         .heroPop{animation:heroPop ${MO.t2} ${MO.pop} backwards}@keyframes heroPop{from{opacity:0;transform:translateY(6px) scale(.94)}}
         [data-surf] :is([data-plan-back],[data-store-tiles-back]){background:#12251f!important;color:${C.chalk}!important}
+        body[data-design="room"] [style*="uppercase"]:not([data-look-name]){text-transform:none!important;letter-spacing:0!important}
+        [data-surf] [data-sub-back]{background:#12251f!important;color:${C.chalk}!important;border-color:transparent!important}
+        .ibBox[data-ib-cork] [data-inbox]>*:not([data-inbox-soc]),.ibBox[data-ib-cork] [data-inbox-soc]>button{position:relative;background:${C.panel}!important;border-color:transparent!important;border-radius:10px!important;box-shadow:2px 5px 8px #1f150d59!important;margin-top:8px}
+        .ibBox[data-ib-cork] [data-inbox]>*:not([data-inbox-soc]):not([data-inbox-none])::after,.ibBox[data-ib-cork] [data-inbox-soc]>button::after{content:"";position:absolute;left:50%;top:-20px;width:40px;height:40px;margin-left:-20px;background:url(room/pin_0.webp) 0 0/100% 100%;pointer-events:none}
+        .ibBox[data-ib-cork] [data-inbox]>*:nth-child(2n)::after{background-image:url(room/pin_1.webp)!important}
         [data-surf] [data-empty]{background:${C.panel};border-radius:12px}
         :is([data-pf-room],[data-fr-room],[data-shop-room]).swPager>.swPage{padding:0!important}
         [data-surf] .swPager>.swPage{padding-top:22px}
@@ -17405,7 +17509,7 @@ function AppMain() {
                   onSaveEntry={(idx, entry) => editHistory(h => (idx === null ? [...h, entry] : h.map((e, i) => (i === idx ? entry : e))))} />}
                 {screen === "profile" && <ProfileTab jump={pfJump} history={history} profile={profile} setProfile={setProfile} onFreeze={applyFreeze} kcal={kcal} acct={acct} vis={myVis} onVis={setVis} onFriends={() => go("friends")} onShop={() => go("shop")} onKcal={() => go("calories")} plans={plib ? plib.plans : null} onPlans={pid => go("plans", pid ? { plan: pid } : { mine: true })} />}
                 {screen === "calories" && <Calories history={history} profile={profile} setProfile={setProfile} kcal={kcal} setKcal={setKcal} />}
-                {screen === "settings" && <SettingsTab initPage={setPage0} ret={setRet ? { label: navTitle(setRet.screen), go: () => { if (setRet.pager) PAGER_START[setRet.pager] = setRet.page; go(setRet.screen); } } : null} settings={settings} setSettings={setSettings} history={history} profile={profile} setProfile={setProfile}
+                {screen === "settings" && <SettingsTab setLight={() => ui.roomLamp && setUi({ ...ui, roomLamp: null })} initPage={setPage0} ret={setRet ? { label: navTitle(setRet.screen), go: () => { if (setRet.pager) PAGER_START[setRet.pager] = setRet.page; go(setRet.screen); } } : null} settings={settings} setSettings={setSettings} history={history} profile={profile} setProfile={setProfile}
                   kcal={kcal} autoBk={autoBk} onAutoBackup={runAutoBackup}
                   onImport={importAll} acct={acct} cloudBk={cloudBk} onAcctOpen={() => go("friends")} onCloudRestore={restoreFromCloud} onCloudPoint={restorePoint} onCloudBackupNow={cloudBackupNow} onSignOut={signOut} onDeleteAccount={deleteAccount} />}
                 {screen === "plans" && <PlansTab onSignIn={() => go("friends")} friendIds={(social.friends || []).map(f => f.uid)} profile={profile} setProfile={setProfile} history={history} open={plansOpen} onOpened={() => setPlansOpen(null)} shared={plib ? plib.plans.map(x => x.id) : []} onShare={sharePlan} pub={pubIds} onPub={publishPlan} signedIn={acct.st === "in" && !!acct.prof} />}

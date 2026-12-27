@@ -33,7 +33,6 @@ export default {
     tourPfEdit: "Aquí cambias tu nombre, foto, estilo (marcos, banners, títulos, efectos) y quién ve tu perfil.",
     tourBell: "La campana: aquí esperan los mensajes, las actualizaciones, cosas por terminar, cofres y tu resumen semanal. Está arriba en todas las pantallas y el número muestra cuántas novedades hay.",
     trainedYesterdayPlan: "Ayer: {name}. Hoy puedes descansar o volver a entrenar, como te venga mejor.",
-    hint_themes: "¿Quieres otro aspecto? En Ajustes → Apariencia hay temas claros, oscuros y automático, y 6 colores principales.",
     themeAutoD: "Claro de {a} a {b}, {t} por la noche.",
     offT: "Sin conexión",
     offD: "Ahora no hay internet. Los entrenos, las calorías y todo lo demás se guardan en el móvil y se suben a la nube cuando vuelvas a estar en línea. Amigos, la Biblioteca y Ranked necesitan internet.",
@@ -327,6 +326,7 @@ export default {
     ["Perfil y amigos", "Una página larga de tarjetas oscuras.", "Estás frente a un espejo y ves tus músculos por delante y por detrás, tus rangos son kettlebells en un estante y tus amigos suben contigo la misma montaña."],
     ["Tienda", "Filas de tarjetas oscuras con iconos pequeños.", "Una estantería en la pared: el protector de racha es una llama en un bloque de hielo, el boost de XP es una lata y entre los dos está el cofre semanal. Los estilos son cuadros enmarcados en los estantes."],
     ["Muscle Deck", "Pantallas oscuras con cajas brillantes.", "Juegas sobre un tapete en una mesa de madera. Las ciegas son discos de pesas, J, Q y K muestran el propio ejercicio, la tienda es un estante con sobres metalizados y bajo tu mazo están todos los comodines, también los que te faltan por desbloquear. Con el móvil en horizontal ahora cabe toda la mano."],
+    ["Menú, campana y Ajustes", "Paneles oscuros con iconos pequeños.", "El menú es un poste de señales en el camino, la campana es un corcho con notas clavadas y los Ajustes cuelgan de un panel de herramientas. En Ajustes también puedes dejar la habitación siempre con luz de día o de noche. El primer inicio pregunta directamente en la habitación."],
   ],
   news1_11_2: [
     "Desplazamiento: más fluido en la parte de arriba de cada pantalla, sobre todo con el aspecto Cristal líquido. La barra superior se dibujaba de nuevo una y otra vez, con sus botones, mientras cambiaba de forma.",

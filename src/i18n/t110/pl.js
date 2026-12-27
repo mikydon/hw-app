@@ -33,7 +33,6 @@ export default {
     tourPfEdit: "Tu zmienisz imię, zdjęcie, wygląd (ramki, banery, tytuły, efekty) i kto widzi twój profil.",
     tourBell: "Dzwonek: tu czekają wiadomości, aktualizacje, rzeczy do dokończenia, skrzynie i podsumowanie tygodnia. Jest na górze każdego ekranu, a liczba pokazuje, ile jest nowych.",
     trainedYesterdayPlan: "Wczoraj: {name}. Dziś możesz odpocząć albo znów ćwiczyć, jak ci pasuje.",
-    hint_themes: "Chcesz inny wygląd? W Ustawieniach → Wygląd są motywy jasne, ciemne i automatyczny oraz 6 głównych kolorów.",
     themeAutoD: "Jasny od {a} do {b}, nocą {t}.",
     offT: "Offline",
     offD: "Teraz nie masz internetu. Treningi, kalorie i wszystko inne zapisują się w telefonie i trafią do chmury, gdy wrócisz online. Znajomi, Biblioteka i Ranked potrzebują internetu.",
@@ -327,6 +326,7 @@ export default {
     ["Profil i znajomi", "Jedna długa strona ciemnych kart.", "Stoisz przed lustrem i widzisz swoje mięśnie z przodu i z tyłu, rangi to kettlebelle na regale, a znajomi wspinają się z tobą na jedną górę."],
     ["Sklep", "Rzędy ciemnych kart z małymi ikonami.", "Regał na ścianie: zamrożenie passy to płomień w kostce lodu, boost XP to puszka, a między nimi stoi cotygodniowa skrzynia. Wyglądy to obrazki w ramach na półkach."],
     ["Muscle Deck", "Ciemne ekrany ze świecącymi ramkami.", "Grasz na macie na drewnianym stole. Blindy to talerze do sztangi, J, Q i K pokazują samo ćwiczenie, sklep to półka z foliowymi paczkami, a pod twoją talią leżą wszystkie jokery, także te, które dopiero odblokujesz. W telefonie trzymanym poziomo mieści się teraz cała ręka."],
+    ["Menu, dzwonek i Ustawienia", "Ciemne panele z małymi ikonami.", "Menu to drogowskaz na szlaku, dzwonek to tablica korkowa z przypiętymi kartkami, a Ustawienia wiszą na ścianie z narzędziami. W Ustawieniach możesz też zostawić pokój zawsze w świetle dnia albo wieczoru. Pierwsze uruchomienie pyta od razu w pokoju."],
   ],
   news1_11_2: [
     "Przewijanie: płynniejsze u góry każdego ekranu, najbardziej w wyglądzie Płynne szkło. Górny pasek podczas zmiany kształtu rysował się ciągle od nowa razem z przyciskami.",

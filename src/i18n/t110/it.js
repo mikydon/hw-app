@@ -33,7 +33,6 @@ export default {
     tourPfEdit: "Qui cambi nome, foto, look (cornici, banner, titoli, effetti) e chi vede il tuo profilo.",
     tourBell: "La campanella: qui ti aspettano messaggi, aggiornamenti, cose da finire, forzieri e il riepilogo della settimana. È in alto in ogni schermata e il numero indica quante novità ci sono.",
     trainedYesterdayPlan: "Ieri: {name}. Oggi puoi riposare o allenarti di nuovo, come preferisci.",
-    hint_themes: "Vuoi un altro aspetto? In Impostazioni → Aspetto ci sono temi chiari, scuri e automatico, e 6 colori principali.",
     themeAutoD: "Chiaro dalle {a} alle {b}, {t} di notte.",
     offT: "Offline",
     offD: "Ora niente internet. Allenamenti, calorie e tutto il resto vengono salvati sul telefono e vanno nel cloud quando torni online. Amici, Libreria e Ranked richiedono internet.",
@@ -327,6 +326,7 @@ export default {
     ["Profilo e amici", "Una lunga pagina di schede scure.", "Sei davanti a uno specchio e vedi i tuoi muscoli davanti e dietro, i ranghi sono kettlebell su uno scaffale e i tuoi amici salgono con te sulla stessa montagna."],
     ["Negozio", "File di schede scure con piccole icone.", "Uno scaffale alla parete: il congelamento della striscia è una fiamma in un blocco di ghiaccio, il boost XP è una lattina e in mezzo c’è il forziere settimanale. I look sono quadri incorniciati sugli scaffali."],
     ["Muscle Deck", "Schermate scure con riquadri luminosi.", "Giochi su un tappetino sopra un tavolo di legno. I bui sono dischi da bilanciere, J, Q e K mostrano l'esercizio stesso, il negozio è uno scaffale con le bustine lucide e sotto il tuo mazzo ci sono tutti i jolly, anche quelli ancora da sbloccare. Con il telefono in orizzontale ora ci sta tutta la mano."],
+    ["Menu, campanella e Impostazioni", "Pannelli scuri con piccole icone.", "Il menu è un cartello sul sentiero, la campanella è una bacheca di sughero con i foglietti appuntati e le Impostazioni sono appese a un pannello con gli attrezzi. In Impostazioni puoi anche tenere la stanza sempre con la luce del giorno o della sera. Il primo avvio fa le domande direttamente nella stanza."],
   ],
   news1_11_2: [
     "Scorrimento: più fluido in cima a ogni schermata, soprattutto con l'aspetto Vetro liquido. La barra in alto si ridisegnava di continuo, pulsanti compresi, mentre cambiava forma.",

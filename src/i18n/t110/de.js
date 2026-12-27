@@ -33,7 +33,6 @@ export default {
     tourPfEdit: "Hier änderst du Namen, Foto, Look (Rahmen, Banner, Titel, Effekte) und wer dein Profil sieht.",
     tourBell: "Die Glocke: Hier warten Nachrichten, Updates, Dinge zum Abschließen, Truhen und dein Wochenrückblick. Sie ist oben auf jeder Seite, und die Zahl zeigt, wie viele neu sind.",
     trainedYesterdayPlan: "Gestern: {name}. Heute kannst du dich ausruhen oder wieder trainieren, wie es dir passt.",
-    hint_themes: "Lieber ein anderer Look? Unter Einstellungen → Darstellung gibt es helle, dunkle und automatische Themes und 6 Hauptfarben.",
     themeAutoD: "Hell von {a} bis {b}, nachts {t}.",
     offT: "Offline",
     offD: "Gerade kein Internet. Trainings, Kalorien und alles andere werden auf dem Handy gespeichert und gehen in die Cloud, sobald du wieder online bist. Freunde, Bibliothek und Ranked brauchen Internet.",
@@ -327,6 +326,7 @@ export default {
     ["Profil und Freunde", "Eine lange Seite mit dunklen Karten.", "Du stehst vor einem Spiegel und siehst deine Muskeln von vorne und hinten, deine Ränge sind Kettlebells im Regal, und deine Freunde steigen mit dir auf denselben Berg."],
     ["Shop", "Reihen dunkler Karten mit kleinen Symbolen.", "Ein Regal an der Wand: Der Serienschutz ist eine Flamme im Eisblock, der XP-Boost eine Dose, und dazwischen steht die Wochentruhe. Looks sind gerahmte Bilder auf den Regalböden."],
     ["Muscle Deck", "Dunkle Bildschirme mit leuchtenden Kästen.", "Du spielst auf einer Kartenmatte auf einem Holztisch. Die Blinds sind Hantelscheiben, J, Q und K zeigen die Übung selbst, der Shop ist ein Regal mit Folienpäckchen, und unter deinem Deck liegen alle Joker, auch die, die du noch freischaltest. Quer gehalten passt jetzt die ganze Hand aufs Handy."],
+    ["Menü, Glocke und Einstellungen", "Dunkle Flächen mit kleinen Symbolen.", "Das Menü ist ein Wegweiser am Weg, die Glocke eine Pinnwand mit angehefteten Zetteln, und die Einstellungen hängen an einer Werkzeugwand. Dort kannst du das Zimmer auch dauerhaft im Tag- oder Abendlicht lassen. Der erste Start fragt gleich im Zimmer."],
   ],
   news1_11_2: [
     "Scrollen: oben auf jedem Bildschirm flüssiger, vor allem im Look Flüssigglas. Die obere Leiste wurde beim Verformen samt Knöpfen immer wieder neu gezeichnet.",
