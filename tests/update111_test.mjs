@@ -116,7 +116,7 @@ const parts = {
     const h = await start({ seed: { history: hist } }), p = h.page, base = h.url.replace("index.html", "");
     await p.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller, null, { timeout: 15000 });
     for (const q of ["?add=ABC234", "?add=DEF567"]) { await p.goto(base + q); await p.waitForSelector("[data-topbar]"); }
-    const keys = () => p.evaluate(async () => { const n = await caches.keys(), c = await caches.open(n[0]); return [n.length, (await c.keys()).map(r => new URL(r.url).pathname + new URL(r.url).search).filter(u => !/font|png|svg|manifest/.test(u)).sort()]; });
+    const keys = () => p.evaluate(async () => { const n = await caches.keys(), c = await caches.open(n[0]); return [n.length, (await c.keys()).map(r => new URL(r.url).pathname + new URL(r.url).search).filter(u => !/font|png|svg|manifest|^\/room\//.test(u)).sort()]; });
     T.eq(await keys(), [1, ["/", "/index.html"]], "links with ?add= don't store the app again");
     await p.evaluate(() => fetch("./nothing-here.png").catch(() => {})); await p.waitForTimeout(300);
     T.eq(await p.evaluate(async () => !!(await caches.match("./nothing-here.png"))), false, "a 404 is not kept");

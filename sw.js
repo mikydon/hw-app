@@ -4,7 +4,8 @@
 // the saved app opens instead of a white screen; the new version is still saved in the background for the next start.
 const CACHE = "hw-app-v65";
 const WAIT = 4000;
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-192.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
+const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-192.png", "./icon-maskable-512.png", "./apple-touch-icon.png", // 2.0.0: the room, so that Home, the workout and the rest have their picture offline too
+  "./room/home_d.webp", "./room/home_n.webp", "./room/work_d.webp", "./room/work_n.webp", "./room/rest_d.webp", "./room/rest_n.webp"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))));

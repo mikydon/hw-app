@@ -1,0 +1,6 @@
+# renders every picture: ROOM_OUT = where to (default /tmp/room), PY = a Python with bpy
+cd "$(dirname "$0")"; PY=${PY:-python3}; mkdir -p "${ROOM_OUT:-/tmp/room}/r" "${ROOM_OUT:-/tmp/room}/proto/img"; F="[0.05,0.24,0.43,0.62,0.81]"; K="[0.02,0.12,0.22,0.32,0.42,0.52,0.62]"
+$PY trail2.py win 1.5 24 "$F" 0.52 ddfff d > lgG 2>&1 & $PY trail2.py win 1.5 24 "$F" 0.52 ddfff n > lgH 2>&1 & wait; python3 winsky.py
+(for k in home rest; do $PY room2.py $k 2 40 d; $PY room2.py $k 2 40 n; done; $PY trail2.py week 2 24 "$K" 0.52 rdrdrnr n; $PY trail2.py full 2 24 "$F" 0.52 ddfff d;  $PY trail2.py full 2 24 "$F" 0.52 ddfff n) >> lgG 2>&1 &
+($PY trail2.py week 2 24 "$K" 0.52 rdrdrnr d; for k in work profile; do $PY room2.py $k 2 40 d; $PY room2.py $k 2 40 n; done; $PY props2.py hist 24; $PY props2.py hist 24 n) >> lgH 2>&1 &
+wait; grep -h "Error" lgG lgH; echo done

@@ -131,10 +131,11 @@ export function mixLeg(a, b, h, k, more = 0, via) { const x = jointsOf(a).l[h], 
 export const mixBody = (a, b, k) => (k <= 0 ? a : k >= 1 ? b : { ...mixPose3(a, b, k), arms: [0, 1].map(h => mixArm(a, b, h, k)) });
 const quat = m => { const t = m[0] + m[4] + m[8]; let q; if (t > 0) { const k = Math.sqrt(t + 1) * 2; q = [(m[5] - m[7]) / k, (m[6] - m[2]) / k, (m[1] - m[3]) / k, k / 4]; } else if (m[0] > m[4] && m[0] > m[8]) { const k = Math.sqrt(1 + m[0] - m[4] - m[8]) * 2; q = [k / 4, (m[3] + m[1]) / k, (m[6] + m[2]) / k, (m[5] - m[7]) / k]; } else if (m[4] > m[8]) { const k = Math.sqrt(1 + m[4] - m[0] - m[8]) * 2; q = [(m[3] + m[1]) / k, k / 4, (m[7] + m[5]) / k, (m[6] - m[2]) / k]; } else { const k = Math.sqrt(1 + m[8] - m[0] - m[4]) * 2; q = [(m[6] + m[2]) / k, (m[7] + m[5]) / k, k / 4, (m[1] - m[3]) / k]; } return q; };
 // ── drawing ──
-let G = null, dead = false;
+let G = null, dead = false; const WHITE = [1, 1, 1], SHADE = [0.22, -0.10]; // SHADE = how far a shadow falls for every metre up
 const VP = `attribute vec3 p;attribute vec3 n;attribute vec3 c;uniform mat4 V;uniform vec4 S;varying vec3 N;varying vec3 K;varying vec3 P;void main(){vec3 o=p;N=n;K=c;if(S.w>.5){o.xz-=(o.y-S.z)*S.xy;o.y=S.z+.002;}P=o;gl_Position=V*vec4(o,1.);}`;
-const LIT = `vec3 lit(vec3 K){vec3 n=normalize(N),e=normalize(E),l=normalize(L.xyz);if(dot(n,e)<-.4)n=-n;float d=dot(n,l),k=smoothstep(-.45,1.,d),h=.5+.5*n.y;
-vec3 c=K*(.30+.16*h+.60*k);c+=vec3(.06)*pow(max(dot(n,normalize(l+e)),0.),22.);return c;}`;
+// Wa, Wb = the colour of the light from around and of the sun or lamp (2.0.0: the person stands in a painted room); white = as before
+const LIT = `uniform vec3 Wa;uniform vec3 Wb;vec3 lit(vec3 K){vec3 n=normalize(N),e=normalize(E),l=normalize(L.xyz);if(dot(n,e)<-.4)n=-n;float d=dot(n,l),k=smoothstep(-.45,1.,d),h=.5+.5*n.y;
+vec3 c=K*(Wa*(.30+.16*h)+Wb*.60*k);c+=Wb*.06*pow(max(dot(n,normalize(l+e)),0.),22.);return c;}`;
 const HD = `#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
@@ -246,7 +247,7 @@ export function draw3(out, s, cam, look, mus, props, keep = false, alpha = 1) {
   if (cv.width < w || cv.height < h) { cv.width = Math.max(cv.width, w); cv.height = Math.max(cv.height, h); }
   gl.viewport(0, 0, w, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.clearStencil(0); gl.stencilMask(255); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);
   const { sc, cx, cy } = fit(cam, w, h), a = 2 / (w * sc), b = 2 / (h * sc), V = view(cam), zc = -1 / 6;
-  const VM = [V[0] * a, V[1] * b, V[2] * zc, 0, V[3] * a, V[4] * b, V[5] * zc, 0, V[6] * a, V[7] * b, V[8] * zc, 0, -cx * a, -cy * b, 0, 1], E = app(T3(V), [0, 0, 1]), Lw = app(T3(V), [-0.45, 0.9, 0.75]);
+  const VM = [V[0] * a, V[1] * b, V[2] * zc, 0, V[3] * a, V[4] * b, V[5] * zc, 0, V[6] * a, V[7] * b, V[8] * zc, 0, -cx * a, -cy * b, 0, 1], E = app(T3(V), [0, 0, 1]), Lw = look.dir || app(T3(V), [-0.45, 0.9, 0.75]); // look.dir = where the light of the room comes from
 
   // the body: every point follows its bones, every face gets its own direction and one colour (low poly)
   const { ix, fa, out: o } = g, fast = !cam.cut && !window.__hwSlow3d && g.fast; let q = 0, lx = 0, ly = 0, lz = 0;
@@ -259,7 +260,7 @@ export function draw3(out, s, cam, look, mus, props, keep = false, alpha = 1) {
   const kind = f => { const w = fa[f * 2 + 1] & 15; return w === 0 ? mc[fa[f * 2]] : w === 1 ? wc[fa[f * 2]] : base[w]; };
   const P = fast ? null : skinned(g, s); if (!fast) for (let f = 0; f < g.t; f++) { const a = ix[f * 3] * 3, b = ix[f * 3 + 1] * 3, c = ix[f * 3 + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2]; if (cam.cut && !cut[g.bi[ix[f * 3] * 4]]) { lx = 0; ly = 1; lz = 0; continue; } const pr2 = fa[f * 2 + 1] & 16; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; if (pr2) { const a2 = ix[f * 3 + 3] * 3, b2 = ix[f * 3 + 4] * 3, c2 = ix[f * 3 + 5] * 3, x1 = P[b2] - P[a2], y1 = P[b2 + 1] - P[a2 + 1], z1 = P[b2 + 2] - P[a2 + 2], x2 = P[c2] - P[a2], y2 = P[c2 + 1] - P[a2 + 1], z2 = P[c2 + 2] - P[a2 + 2]; nx += y1 * z2 - z1 * y2; ny += z1 * x2 - x1 * z2; nz += x1 * y2 - y1 * x2; } const l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; if (f && fa[f * 2 - 1] & 16) { nx = lx; ny = ly; nz = lz; } else { nx /= l; ny /= l; nz /= l; } lx = nx; ly = ny; lz = nz;
     const K = kind(f), nr = near ? near[g.bi[ix[f * 3] * 4]] : 0; for (let e = 0; e < 3; e++) { const p = e === 0 ? a : e === 1 ? b : c; o[q++] = P[p] + E[0] * nr; o[q++] = P[p + 1] + E[1] * nr; o[q++] = P[p + 2] + E[2] * nr; o[q++] = nx; o[q++] = ny; o[q++] = nz; o[q++] = K[0]; o[q++] = K[1]; o[q++] = K[2]; } }
-  const at = (i, n, of) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 36, of); }, light = pr => { gl.uniformMatrix4fv(pr.u.V, false, VM); gl.uniform4f(pr.u.L, ...Lw, look.light ? 0.35 : 0.12); gl.uniform3f(pr.u.E, ...E); }, pass = (pr, sh, op) => { gl.uniform4f(pr.u.S, 0.22, -0.10, 0, sh ? 1 : 0); gl.uniform4f(pr.u.H, 0, 0, 0, sh ? 1 : 0); gl.uniform1f(pr.u.O, op); };
+  const at = (i, n, of) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 36, of); }, light = pr => { gl.uniformMatrix4fv(pr.u.V, false, VM); gl.uniform4f(pr.u.L, ...Lw, look.light ? 0.35 : 0.12); gl.uniform3f(pr.u.E, ...E); gl.uniform3f(pr.u.Wa, ...(look.sky || WHITE)); gl.uniform3f(pr.u.Wb, ...(look.sun || WHITE)); }, pass = (pr, sh, op) => { gl.uniform4f(pr.u.S, ...(look.shade || SHADE), 0, sh ? 1 : 0); gl.uniform4f(pr.u.H, 0, 0, 0, sh ? 1 : 0); gl.uniform1f(pr.u.O, op); };
   const gear = fast && props && props.parts && props.parts.length ? fast.gear : null, set = gear && batchOf(gl, gear, props.parts), loose = !props ? null : gear ? props.v : flatten(props); // the parts of a machine: on the chip, or with the rest
   const pn = loose ? loose.length : 0; let pv = null, bc = null;
   if (fast) { // the colours of the muscles stay the same for a whole exercise: made once, kept for the last few
@@ -276,7 +277,7 @@ export function draw3(out, s, cam, look, mus, props, keep = false, alpha = 1) {
     if (pv) { gl.useProgram(pr.q); pass(pr, sh, op); gl.bindBuffer(gl.ARRAY_BUFFER, g.dyn); for (let i = 0; i < 3; i++) at(i, 3, i * 12); gl.drawArrays(gl.TRIANGLES, 0, pv.length / 9); }
   };
   // the shadow on the floor: every spot is darkened once (stencil), however many limbs lie over it
-  const dark = look.light ? 0.13 : 0.34; gl.disable(gl.DEPTH_TEST); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR); all(true, dark);
+  const dark = look.dark ?? (look.light ? 0.13 : 0.34); gl.disable(gl.DEPTH_TEST); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR); all(true, dark);
   gl.disable(gl.STENCIL_TEST); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); all(false, 1);
   const c2 = out.getContext("2d"); if (!keep) c2.clearRect(0, 0, w, h); c2.globalAlpha = alpha; c2.drawImage(cv, 0, cv.height - h, w, h, 0, 0, w, h); c2.globalAlpha = 1;
   return true;

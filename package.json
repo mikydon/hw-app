@@ -28,7 +28,9 @@
     "@capacitor/cli": "^8.5.3",
     "@fontsource/big-shoulders-display": "^5.3.0",
     "@fontsource/figtree": "^5.3.0",
+    "@fontsource/gabarito": "^5.3.1",
     "@fontsource/oswald": "^5.3.0",
+    "@fontsource/rubik": "^5.3.1",
     "esbuild": "^0.24.0"
   }
 }

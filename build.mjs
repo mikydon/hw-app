@@ -13,7 +13,10 @@ const FONTS = {
   "big-shoulders-display": [700, 800, 900],
   figtree: [400, 500, 600, 700],
   oswald: [600, 700], // covers Ukrainian (Big Shoulders has no Cyrillic)
+  gabarito: [400, 500, 600, 700, 800, 900], // 2.0.0: the room and trail design
+  rubik: [500, 700, 800], // its Ukrainian (Gabarito has no Cyrillic)
 };
+const ONLY = { rubik: ["cyrillic", "cyrillic-ext"] };
 const SUBSETS = ["latin", "latin-ext", "cyrillic", "cyrillic-ext"];
 let fontCss = "";
 const fontFiles = [];
@@ -24,7 +27,7 @@ for (const [pkg, weights] of Object.entries(FONTS)) {
       const m = block.match(/^\/\* (\S+) \*\/\s*(@font-face\s*{[\s\S]*?})/);
       if (!m) continue;
       const subset = m[1].replace(`${pkg}-`, "").replace(/-\d+-normal$/, "");
-      if (!SUBSETS.includes(subset)) continue;
+      if (!(ONLY[pkg] || SUBSETS).includes(subset)) continue;
       let face = m[2].replace(/src:[^;]*;/, src => {
         const f = src.match(/files\/([^)]+\.woff2)/)[1];
         fontFiles.push([pkg, f]);
@@ -83,9 +86,10 @@ const cloudJs = cloudOut.outputFiles[0].text.replace(/<\/script/gi, "<\\/script"
 // The page's first paint uses the saved theme's background (template.html): the table comes from THEMES in App.jsx.
 const appSrc = readFileSync("src/App.jsx", "utf8");
 const inks = Object.fromEntries([...appSrc.slice(appSrc.indexOf("const THEMES = {"), appSrc.indexOf("const APP_VERSION")).matchAll(/^\s*(\w+):\s*\{\s*ink:\s*"(#[0-9a-fA-F]{6})"/gm)].map(m => [m[1], m[2]]));
+const roomInk = (appSrc.match(/const ROOM_PAL = \{ ink: "(#[0-9a-fA-F]{6})"/) || [])[1];
 const defTheme = (appSrc.match(/const DEFAULT_SETTINGS = \{ theme: "(\w+)"/) || [])[1];
-if (Object.keys(inks).length < 8 || !inks[defTheme]) throw new Error("build: could not read THEMES / the default theme from App.jsx");
-const html = readFileSync("template.html", "utf8").replace("/*INKS*/{}", () => JSON.stringify(inks)).replace('/*DEFTHEME*/""', () => JSON.stringify(defTheme)).replace("/*FONTS*/", () => fontCss).replace("/*APP*/", () => js).replace("/*CLOUD*/", () => cloudJs).replace("<!--LANGS-->", () => langBlocks);
+if (Object.keys(inks).length < 8 || !inks[defTheme] || !roomInk) throw new Error("build: could not read THEMES / the default theme from App.jsx");
+const html = readFileSync("template.html", "utf8").replace("/*INKS*/{}", () => JSON.stringify(inks)).replace('/*ROOMINK*/""', () => JSON.stringify(roomInk)).replace('/*DEFTHEME*/""', () => JSON.stringify(defTheme)).replace("/*FONTS*/", () => fontCss).replace("/*APP*/", () => js).replace("/*CLOUD*/", () => cloudJs).replace("<!--LANGS-->", () => langBlocks);
 writeFileSync("index.html", html);
 
 // Android app / live-update bundle
@@ -96,5 +100,9 @@ for (const f of readdirSync("fonts")) copyFileSync(path.join("fonts", f), path.j
 // 1.11.0: the Shop's pictures (tools/looks), files next to index.html, loaded only when shown
 mkdirSync("www/looks", { recursive: true });
 for (const f of readdirSync("looks")) copyFileSync(path.join("looks", f), path.join("www/looks", f));
+
+// 2.0.0: the painted rooms (tools/room), files too
+mkdirSync("www/room", { recursive: true });
+for (const f of readdirSync("room")) copyFileSync(path.join("room", f), path.join("www/room", f));
 
 console.log(`index.html written (${(html.length / 1024).toFixed(0)} KB), ${fontFiles.length} font files, www/ ready`);

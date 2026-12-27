@@ -15,7 +15,7 @@ import { createRequire } from "module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".woff2": "font/woff2", ".ttf": "font/ttf", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".woff2": "font/woff2", ".ttf": "font/ttf", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".webmanifest": "application/manifest+json" };
 export const APP_VERSION = (fs.readFileSync(path.join(ROOT, "src/App.jsx"), "utf8").match(/const APP_VERSION = "([^"]+)"/) || [])[1];
 
 function serve() {
@@ -32,6 +32,8 @@ function serve() {
   });
 }
 
+// 2.0.0: the old tests run in the old design (settings.design "classic"), which only they can switch on; tests of the new one
+// seed `settings: { design: "room" }`. HW_DESIGN=room runs any test in the new design.
 // seed: { history, profile, settings, ui, kcal, extra: {key: value}, onboard, reveal, tour, celeb, autofz, repcheck, fresh }
 export async function start(o = {}) {
   const srv = await serve();
@@ -44,7 +46,7 @@ export async function start(o = {}) {
   if (!s.fresh) {
     store["domaci-trening-v1"] = JSON.stringify({ history: s.history || [], session: s.session || null });
     store["domaci-trening-v1-profile"] = JSON.stringify({ name: "Tester", ...(s.profile || {}) });
-    store["domaci-trening-v1-settings"] = JSON.stringify({ lang: o.lang || "en", onboarded: !s.onboard, seenVersion: APP_VERSION, seenApp: true, ...(s.settings || {}) });
+    store["domaci-trening-v1-settings"] = JSON.stringify({ lang: o.lang || "en", onboarded: !s.onboard, seenVersion: APP_VERSION, seenApp: true, design: process.env.HW_DESIGN || "classic", ...(s.settings || {}) });
     store["domaci-trening-v1-ui"] = JSON.stringify({ welcomeHidden: true, tour111: 1, ...(s.ui || {}) }); // tour111: Home's 1.11.0 repeat (bell) already seen, unless a test sets it to 0
     if (s.kcal) store["domaci-trening-v1-kcal"] = JSON.stringify(s.kcal);
     Object.entries(s.extra || {}).forEach(([k, v]) => { store[k] = typeof v === "string" ? v : JSON.stringify(v); });
