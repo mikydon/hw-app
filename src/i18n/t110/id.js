@@ -88,6 +88,8 @@ export default {
     textSizeT: "Ukuran teks",
     textSizeD: "Huruf lebih besar agar mudah dibaca; layar ikut menyesuaikan.",
     tourGmRanked: "Ranked: dek yang sama untuk semua, melawan pemain berating mirip. 2 permainan di setiap hari kamu berlatih; rank naik turun sesuai rating.",
+    tourGmPerks: "Token ini adalah keistimewaan. Yang emas sudah kamu buka dengan latihan. Ketuk salah satu untuk melihat efeknya atau cara mendapatkannya.",
+    tourGmBook: "Semua joker di game ini. Level game membukanya; yang dari kayu masih menunggu. Ketuk salah satu untuk melihat efeknya.",
     gmRkTile: "{rank} · rating {r} · sisa {n} hari ini",
     gmRkResT: "Permainanmu yang menunggu",
     gmRkResWin: "{nick} memainkan bagianmu: kamu menang.",
@@ -324,6 +326,7 @@ export default {
     ["Kalori, rencana, dan lencana", "Tiga layar dengan kartu gelap yang sama.", "Kalori tergantung di pintu kulkas, rencana ditempel di papan gabus, tiga lencana terbaikmu menjadi piala di rak, dan sisanya medali di meja di bawahnya."],
     ["Profil dan teman", "Satu halaman panjang berisi kartu gelap.", "Kamu berdiri di depan cermin dan melihat ototmu dari depan dan belakang, rank menjadi kettlebell di rak, dan teman-temanmu mendaki gunung yang sama."],
     ["Toko", "Deretan kartu gelap dengan ikon kecil.", "Rak di dinding: pembeku runtutan adalah api di dalam balok es, boost XP adalah kaleng, dan peti mingguan berdiri di antaranya. Tampilan profil adalah gambar berbingkai di rak."],
+    ["Muscle Deck", "Layar gelap dengan kotak menyala.", "Kamu bermain di atas alas kartu di meja kayu. Blind berupa piringan beban, J, Q, dan K menampilkan gerakannya langsung, toko berupa rak dengan paket foil, dan di bawah dekmu ada semua joker, termasuk yang belum terbuka. Saat ponsel dimiringkan, seluruh kartu di tanganmu kini muat."],
   ],
   news1_11_2: [
     "Gulir: lebih mulus di bagian atas setiap layar, terutama pada tampilan Kaca cair. Bilah atas dulu terus digambar ulang bersama tombolnya saat berubah bentuk.",

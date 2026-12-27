@@ -898,6 +898,8 @@ const en = {
     textSizeT: "Text size",
     textSizeD: "Bigger letters for easier reading; the screens adjust to them.",
     tourGmRanked: "Ranked: the same deck for everyone, against players near your rating. 2 games on each day you train; your rank goes up and down with your rating.",
+    tourGmPerks: "These tokens are perks. The gold ones you have unlocked by training. Tap one to see what it does or how to get it.",
+    tourGmBook: "All the jokers in the game. Your game level opens them; the wooden ones are still waiting. Tap one to see what it does.",
     gmRkTile: "{rank} · rating {r} · {n} left today",
     gmRkResT: "Your waiting games",
     gmRkResWin: "{nick} played your deal: you won.",
@@ -2105,6 +2107,7 @@ const en = {
     ["Calories, plans and badges", "Three screens of the same dark boxes.", "Calories hang on the fridge door, plans are pinned to a cork board, your three best badges are cups on a shelf and the rest are medals on the table below it."],
     ["Profile and friends", "One long page of dark boxes.", "You stand in front of a mirror and see your muscles from the front and the back, your ranks are kettlebells on a rack, and your friends climb one mountain with you."],
     ["Shop", "Rows of dark cards with small icons.", "A rack on the wall: a streak freeze is a flame in a block of ice, an XP boost is a can, and the weekly chest stands between them. Looks are framed pictures on the shelves."],
+    ["Muscle Deck", "Dark screens with glowing boxes.", "You play on a card mat on a wooden table. Blinds are weight plates, J, Q and K show the exercise itself, the shop is a shelf with foil packs, and under your deck lie all the jokers, also the ones you have yet to unlock. On its side, a phone now fits the whole hand."],
   ],
   news1_11_2: [
     "Scrolling: smoother at the top of every screen, most of all in the Liquid glass look. The top bar was drawn again, buttons and all, in every picture while it changed its shape.",

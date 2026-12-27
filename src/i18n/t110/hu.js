@@ -88,6 +88,8 @@ export default {
     textSizeT: "Szövegméret",
     textSizeD: "Nagyobb betűk a könnyebb olvasásért; a képernyők alkalmazkodnak.",
     tourGmRanked: "Ranked: ugyanaz a pakli mindenkinek, hasonló pontszámú játékosok ellen. 2 játék minden edzésnapon; a rang a pontszámmal együtt nő és csökken.",
+    tourGmPerks: "Ezek a zsetonok a perkek. Az aranyakat már feloldottad edzéssel. Koppints egyre, és látod, mit tud, vagy hogyan szerezheted meg.",
+    tourGmBook: "A játék összes jokere. A játékszinted oldja fel őket, a fából készültek még várnak. Koppints egyre, és látod, mit tud.",
     gmRkTile: "{rank} · pontszám {r} · ma még {n}",
     gmRkResT: "Várakozó játékaid",
     gmRkResWin: "{nick} lejátszotta az osztásodat: nyertél.",
@@ -324,6 +326,7 @@ export default {
     ["Kalóriák, tervek és jelvények", "Három képernyő ugyanolyan sötét kártyákkal.", "A kalóriák a hűtő ajtaján lógnak, a tervek parafatáblára vannak tűzve, a három legjobb jelvényed kupa a polcon, a többi pedig érem az alatta lévő asztalon."],
     ["Profil és barátok", "Egy hosszú oldal sötét kártyákkal.", "Tükör előtt állsz, és elölről-hátulról látod az izmaidat, a rangjaid kettlebellek a polcon, a barátaid pedig ugyanarra a hegyre másznak veled."],
     ["Bolt", "Sötét kártyák sorai apró ikonokkal.", "Polc a falon: a szériavédő egy láng a jégkockában, az XP-boost egy doboz ital, köztük pedig a heti láda áll. A kinézetek bekeretezett képek a polcokon."],
+    ["Muscle Deck", "Sötét képernyők világító dobozokkal.", "Egy faasztalon, kártyaszőnyegen játszol. A blindok súlytárcsák, a J, Q és K magát a gyakorlatot mutatja, a bolt egy polc fóliás csomagokkal, a paklid alatt pedig ott az összes joker, azok is, amelyeket még csak feloldasz. Elfordított telefonon most az egész kéz kifér."],
   ],
   news1_11_2: [
     "Görgetés: minden képernyő tetején simább, leginkább a Folyékony üveg megjelenésnél. A felső sáv alakváltás közben a gombokkal együtt folyton újrarajzolódott.",

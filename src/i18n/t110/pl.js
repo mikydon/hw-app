@@ -88,6 +88,8 @@ export default {
     textSizeT: "Rozmiar tekstu",
     textSizeD: "Większe litery dla łatwiejszego czytania; ekrany się dopasują.",
     tourGmRanked: "Ranked: ta sama talia dla wszystkich, przeciw graczom o podobnym rankingu. 2 gry w każdy dzień z treningiem; ranga rośnie i spada razem z rankingiem.",
+    tourGmPerks: "Te żetony to perki. Złote masz już odblokowane treningiem. Dotknij żetonu, a zobaczysz, co robi albo jak go zdobyć.",
+    tourGmBook: "Wszystkie jokery w grze. Odblokowuje je twój poziom gry, drewniane jeszcze czekają. Dotknij jokera, a zobaczysz, co robi.",
     gmRkTile: "{rank} · ranking {r} · dziś jeszcze {n}",
     gmRkResT: "Twoje oczekujące gry",
     gmRkResWin: "{nick} zagrał twoje rozdanie: wygrałeś.",
@@ -324,6 +326,7 @@ export default {
     ["Kalorie, plany i odznaki", "Trzy ekrany z takimi samymi ciemnymi kartami.", "Kalorie wiszą na drzwiach lodówki, plany są przypięte do tablicy korkowej, trzy najlepsze odznaki to puchary na półce, a reszta to medale na stole pod nią."],
     ["Profil i znajomi", "Jedna długa strona ciemnych kart.", "Stoisz przed lustrem i widzisz swoje mięśnie z przodu i z tyłu, rangi to kettlebelle na regale, a znajomi wspinają się z tobą na jedną górę."],
     ["Sklep", "Rzędy ciemnych kart z małymi ikonami.", "Regał na ścianie: zamrożenie passy to płomień w kostce lodu, boost XP to puszka, a między nimi stoi cotygodniowa skrzynia. Wyglądy to obrazki w ramach na półkach."],
+    ["Muscle Deck", "Ciemne ekrany ze świecącymi ramkami.", "Grasz na macie na drewnianym stole. Blindy to talerze do sztangi, J, Q i K pokazują samo ćwiczenie, sklep to półka z foliowymi paczkami, a pod twoją talią leżą wszystkie jokery, także te, które dopiero odblokujesz. W telefonie trzymanym poziomo mieści się teraz cała ręka."],
   ],
   news1_11_2: [
     "Przewijanie: płynniejsze u góry każdego ekranu, najbardziej w wyglądzie Płynne szkło. Górny pasek podczas zmiany kształtu rysował się ciągle od nowa razem z przyciskami.",

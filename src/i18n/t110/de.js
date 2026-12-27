@@ -88,6 +88,8 @@ export default {
     textSizeT: "Textgröße",
     textSizeD: "Größere Buchstaben zum leichteren Lesen; die Seiten passen sich an.",
     tourGmRanked: "Ranked: dasselbe Deck für alle, gegen Spieler mit ähnlicher Wertung. 2 Spiele an jedem Trainingstag; dein Rang steigt und fällt mit der Wertung.",
+    tourGmPerks: "Diese Marken sind Perks. Die goldenen hast du durch Training freigeschaltet. Tippe auf eine, um zu sehen, was sie bringt oder wie du sie bekommst.",
+    tourGmBook: "Alle Joker im Spiel. Dein Spiellevel schaltet sie frei, die hölzernen warten noch. Tippe auf einen, um zu sehen, was er bewirkt.",
     gmRkTile: "{rank} · Wertung {r} · heute noch {n}",
     gmRkResT: "Deine wartenden Spiele",
     gmRkResWin: "{nick} hat dein Blatt gespielt: du hast gewonnen.",
@@ -324,6 +326,7 @@ export default {
     ["Kalorien, Pläne und Abzeichen", "Drei Bildschirme mit den gleichen dunklen Karten.", "Kalorien hängen an der Kühlschranktür, Pläne an einer Korkwand, deine drei besten Abzeichen sind Pokale im Regal und die übrigen Medaillen auf dem Tisch darunter."],
     ["Profil und Freunde", "Eine lange Seite mit dunklen Karten.", "Du stehst vor einem Spiegel und siehst deine Muskeln von vorne und hinten, deine Ränge sind Kettlebells im Regal, und deine Freunde steigen mit dir auf denselben Berg."],
     ["Shop", "Reihen dunkler Karten mit kleinen Symbolen.", "Ein Regal an der Wand: Der Serienschutz ist eine Flamme im Eisblock, der XP-Boost eine Dose, und dazwischen steht die Wochentruhe. Looks sind gerahmte Bilder auf den Regalböden."],
+    ["Muscle Deck", "Dunkle Bildschirme mit leuchtenden Kästen.", "Du spielst auf einer Kartenmatte auf einem Holztisch. Die Blinds sind Hantelscheiben, J, Q und K zeigen die Übung selbst, der Shop ist ein Regal mit Folienpäckchen, und unter deinem Deck liegen alle Joker, auch die, die du noch freischaltest. Quer gehalten passt jetzt die ganze Hand aufs Handy."],
   ],
   news1_11_2: [
     "Scrollen: oben auf jedem Bildschirm flüssiger, vor allem im Look Flüssigglas. Die obere Leiste wurde beim Verformen samt Knöpfen immer wieder neu gezeichnet.",

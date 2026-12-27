@@ -88,6 +88,8 @@ export default {
     textSizeT: "Veľkosť textu",
     textSizeD: "Väčšie písmená pre ľahšie čítanie; obrazovky sa im prispôsobia.",
     tourGmRanked: "Ranked: rovnaký balíček pre všetkých, proti hráčom s podobným ratingom. 2 hry v každý deň, keď cvičíš; rank stúpa aj klesá s ratingom.",
+    tourGmPerks: "Tieto žetóny sú perky. Zlaté máš odomknuté tréningom. Ťukni na žetón a uvidíš, čo robí alebo ako ho získaš.",
+    tourGmBook: "Všetci jokeri v hre. Odomyká ich tvoj herný level, drevení ešte čakajú. Ťukni na jokera a uvidíš, čo robí.",
     gmRkTile: "{rank} · rating {r} · dnes ešte {n}",
     gmRkResT: "Tvoje čakajúce hry",
     gmRkResWin: "{nick} hral tvoje rozdanie: vyhral si.",
@@ -324,6 +326,7 @@ export default {
     ["Kalórie, plány a odznaky", "Tri obrazovky s rovnakými tmavými kartami.", "Kalórie visia na dverách chladničky, plány sú pripnuté na nástenke, tvoje tri najlepšie odznaky sú poháre na poličke a ostatné sú medaily na stole pod ňou."],
     ["Profil a priatelia", "Jedna dlhá strana tmavých kariet.", "Stojíš pred zrkadlom a vidíš svoje svaly spredu aj zozadu, ranky sú kettlebelly na regáli a kamaráti šliapu s tebou na jednu horu."],
     ["Obchod", "Riadky tmavých kariet s malými ikonami.", "Regál na stene: zamrazenie série je plameň v kocke ľadu, XP boost je plechovka a medzi nimi stojí týždenná truhlica. Vzhľady sú zarámované obrázky na poličkách."],
+    ["Muscle Deck", "Tmavé obrazovky so svietiacimi rámčekmi.", "Hráš na podložke na drevenom stole. Blindy sú kotúče na činku, J, Q a K ukazujú samotný cvik, obchod je polica s balíčkami vo fólii a pod tvojím balíčkom ležia všetci jokeri, aj tí, ktorých ešte len odomkneš. Na telefóne naležato sa teraz zmestí celá ruka."],
   ],
   news1_11_2: [
     "Posúvanie: hore na každej obrazovke je plynulejšie, najviac vo vzhľade Tekuté sklo. Horná lišta sa pri zmene tvaru kreslila stále nanovo aj s tlačidlami.",

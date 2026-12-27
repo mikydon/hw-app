@@ -63,7 +63,7 @@ const open = async (h, extra) => {
   const di = await p.$$eval("[data-gm-buy]", els => { const b = els.find(e => e.closest('[data-gm-item="drill"]') && !e.disabled); return b ? b.getAttribute("data-gm-buy") : null; });
   if (di !== null) {
     const h = await p.getAttribute(`[data-gm-item="drill"]:has([data-gm-buy="${di}"])`, "data-gm-drill");
-    T.eq(await p.textContent(`[data-gm-item="drill"]:has([data-gm-buy="${di}"]) [data-gm-drill-lv]`), "1 → 2", "the drill card shows lv 1 → 2");
+    T.ok((await p.textContent(`[data-gm-item="drill"]:has([data-gm-buy="${di}"]) [data-gm-drill-lv]`)).includes("1 → 2"), "the drill card shows lv 1 → 2");
     await p.click(`[data-gm-buy="${di}"]`); await p.waitForSelector("[data-gm-lvup]");
     T.eq(await p.getAttribute("[data-gm-lvup]", "data-gm-lvup"), h, "the drill pops its hand going up a level");
     await p.waitForTimeout(400); await shot(p, "deck190_lvup");

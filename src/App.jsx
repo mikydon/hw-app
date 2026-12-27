@@ -1625,13 +1625,13 @@ const roomSoft = () => ({ ...btnBase, background: "#fbf3e226", color: C.chalk, b
 // a text of an exercise under its name: a few lines, a tap opens all of it
 const roomLines = n => ({ display: "-webkit-box", WebkitLineClamp: typeof window !== "undefined" && window.innerHeight < 620 ? Math.min(2, n) : typeof window !== "undefined" && window.innerHeight < 740 ? Math.min(3, n) : n, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "break-word" });
 // a surface of flat triangles in one colour, each a little lighter or darker (cards, plates); fills its positioned parent
-function Facets({ col, seed = 1, dark, nx = 6, ny = 8 }) {
+function Facets({ col, seed = 1, dark, nx = 6, ny = 8, soft }) { // soft = light triangles, dark letters stay readable on them
   const tri = useMemo(() => {
     let z = seed * 7919 + 13; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647, P = [], T = [];
     for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) P.push([i + (i && i < nx ? (rnd() - 0.5) * 0.7 : 0), j + (j && j < ny ? (rnd() - 0.5) * 0.7 : 0)]);
-    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, q = [a, a + 1, a + nx + 2, a + nx + 1]; for (const t of (i + j) % 2 ? [[0, 1, 2], [0, 2, 3]] : [[0, 1, 3], [1, 2, 3]]) { const k = rnd() * 0.3 + (1 - (i + j) / (nx + ny)) * 0.22; T.push([t.map(v => P[q[v]].map(n => n.toFixed(2)).join()).join(" "), dark ? mixHex(C.ink, col, 0.1 + k * 0.5) : mixHex(col, C.ink, 0.62 - k)]); } }
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, q = [a, a + 1, a + nx + 2, a + nx + 1]; for (const t of (i + j) % 2 ? [[0, 1, 2], [0, 2, 3]] : [[0, 1, 3], [1, 2, 3]]) { const k = rnd() * 0.3 + (1 - (i + j) / (nx + ny)) * 0.22; T.push([t.map(v => P[q[v]].map(n => n.toFixed(2)).join()).join(" "), dark ? mixHex(C.ink, col, 0.1 + k * 0.5) : soft ? mixHex(col, k > 0.26 ? "#ffffff" : C.ink, Math.abs(k - 0.26) * 0.85) : mixHex(col, C.ink, 0.62 - k)]); } }
     return T;
-  }, [col, seed, dark, nx, ny]);
+  }, [col, seed, dark, nx, ny, soft]);
   return <svg data-facets aria-hidden="true" viewBox={`0 0 ${nx} ${ny}`} preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", borderRadius: "inherit" }}>{tri.map((t, i) => <polygon key={i} points={t[0]} fill={t[1]} stroke={t[1]} strokeWidth=".02" />)}</svg>;
 }
 const Tick = ({ size }) => <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ display: "block" }}><path d="M4.5 12.8 10 18 19.5 7" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></svg>;
@@ -6948,7 +6948,7 @@ const TopTabs = p => createPortal(<div data-ftabs={p.name} style={{ position: "f
 // Week = he stands on today's stone, under it the calendar; History = one stone for every workout, the newest on top, the trail
 // goes on for as long as you train; Level = the mountain, its top is the next ten levels, under it the totals and the charts.
 const fmtHM = m => (m < 60 ? T("pvMin", { n: m }) : T("pvH", { n: Math.floor(m / 60) }) + (m % 60 ? " " + T("pvMin", { n: m % 60 }) : "")); // 1 h 19 min
-const ROOM_TOP = ["train", "history", "calories", "plans", "profile", "friends", "shop"]; // screens whose picture goes under the top bar
+const ROOM_TOP = ["train", "history", "calories", "plans", "profile", "friends", "game", "shop"]; // screens whose picture goes under the top bar
 const PEAK = 10;
 const peakT = f => 0.1 + 0.9 * f;
 function PeakMarks({ p, geo, lvl, frac, night }) {
@@ -11918,8 +11918,13 @@ function localLoadout(history, profile) {
   const st = fairStats(history, { today: dateKey(), freezeDays: (profile && profile.freezeDays) || [] });
   return GM.loadout({ bests: st.bests, streak: streakInfo(history, dateKey()).n, n: st.n });
 }
+// 2.0.0: the suits cut out of flat triangles, light from the top left ([light, points]; the ball is an octagon)
+const SUIT_POLY = { push: [[1, "12,2 2,20 12,14.5"], [-0.4, "12,2 22,20 12,14.5"], [-1, "2,20 22,20 12,14.5"]], pull: [[1, "2,4 22,4 12,10"], [0.2, "2,4 12,21 12,10"], [-1, "22,4 12,21 12,10"]], core: [[1, "12,1.5 1.5,12 12,12"], [0.2, "12,1.5 22.5,12 12,12"], [-0.4, "1.5,12 12,22.5 12,12"], [-1, "22.5,12 12,22.5 12,12"]],
+  legs: Array.from({ length: 8 }, (_, i) => { const p = k => { const a = (k + 0.5) * Math.PI / 4; return `${(12 + 10 * Math.cos(a)).toFixed(1)},${(12 + 10 * Math.sin(a)).toFixed(1)}`; }; return [-Math.sin((i + 1) * Math.PI / 4 + 0.6), `${p(i)} ${p(i + 1)} 12,12`]; }) };
+const tone = (c, l) => mixHex(c, l > 0 ? "#ffffff" : "#000000", Math.abs(l) * 0.26);
 function SuitIcon({ s, size = 14, col }) {
   const c = col || SUIT_COL[s];
+  if (ROOM && SUIT_POLY[s]) return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ flexShrink: 0, display: "block" }}>{SUIT_POLY[s].map(([l, p], i) => { const f = tone(c, l); return <polygon key={i} points={p} fill={f} stroke={f} strokeWidth=".5" strokeLinejoin="round" />; })}</svg>;
   const d = { push: "M12 3 L22 20 H2 Z", pull: "M2 4 H22 L12 21 Z", core: "M12 1.5 L22.5 12 L12 22.5 L1.5 12 Z" }[s];
   return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ flexShrink: 0, display: "block" }}>{s === "legs" ? <circle cx="12" cy="12" r="9.5" fill={c} /> : <path d={d} fill={c} strokeLinejoin="round" stroke={c} strokeWidth="1.5" />}</svg>;
 }
@@ -11961,14 +11966,19 @@ function PlayCard({ c, sel, onClick, w = 64, bests, dead, pop, i = 0, deal, out,
   return (
     <Tag type={still ? undefined : "button"} data-card={still ? undefined : c} data-mini={still ? c : undefined} data-out={out ? 1 : undefined} data-glow={glow ? 1 : undefined} data-keep-color="" data-sel={still ? undefined : sel ? 1 : 0} onClick={onClick} className={(deal ? "gmDeal " : "") + (pop ? "gmPop" : "") + (glow ? " gmGlowCard" : "")} aria-pressed={still ? undefined : !!sel}
       aria-label={`${cardVal(c)} ${T("grp_" + s)}${ex ? " · " + EX[ex].name : ""}${gear ? " · " + gearTxt(gear)[0] : ""}`} data-gear={gear || undefined} role={still ? "img" : undefined}
-      style={{ ...btnBase, display: still ? "inline-block" : undefined, verticalAlign: "middle", position: "relative", width: w, height: Math.round(w * 1.4), flexShrink: 0, padding: 0, borderRadius: Math.round(w * 0.14), background: dead ? "#c9c3b5" : S ? S.bg : "#f7f3ea", backgroundSize: S && S.holo ? "300% 300%" : undefined, color: col, border: `2px solid ${sel ? C.signal : edge}`, boxShadow: (sel ? `0 0 0 2px ${C.signal}, 0 10px 22px rgba(0,0,0,.45)` : "0 4px 12px rgba(0,0,0,.35)") + lift, transform: sel ? "translateY(-14px)" : "none", transition: `transform ${MO.t1} ${MO.ease}, box-shadow ${MO.t1}`, overflow: "hidden", "--dl": `${i * 45}ms`, opacity: dead ? 0.7 : out ? 0.45 : 1, filter: out ? "saturate(.35)" : undefined }}>
+      style={{ ...btnBase, display: still ? "inline-block" : undefined, verticalAlign: "middle", position: "relative", width: w, height: Math.round(w * 1.4), flexShrink: 0, padding: 0, borderRadius: Math.round(w * 0.14), background: dead ? "#c9c3b5" : S ? S.bg : "#f7f3ea", backgroundSize: S && S.holo ? "300% 300%" : undefined, color: col, border: `2px solid ${sel ? C.signal : edge}`, boxShadow: (sel ? `0 0 0 2px ${C.signal}, 0 10px 22px rgba(0,0,0,.45)` : "0 4px 12px rgba(0,0,0,.35)") + lift, transform: sel ? "translateY(-14px)" : "none", transition: `transform ${MO.t1} ${MO.ease}, box-shadow ${MO.t1}`, overflow: "hidden", "--dl": `${i * 45}ms`, opacity: ROOM ? 1 : dead ? 0.7 : out ? 0.45 : 1, filter: out ? (ROOM ? "saturate(.35) brightness(.72)" : "saturate(.35)") : undefined, ...(ROOM ? { borderRadius: Math.round(w * 0.12), border: `${sel ? 3 : 1}px solid ${sel ? C.signal : S ? edge : "#d9cfb8"}`, boxShadow: `0 ${Math.max(2, Math.round(w * 0.045))}px 0 #0000004d` + lift } : {}) }}>
       <span style={{ position: "absolute", left: 5, top: 3, fontFamily: DISPLAY, fontSize: Math.round(w * 0.3), fontWeight: 900, lineHeight: 1 }}>{cardVal(c)}</span>
       <span style={{ position: "absolute", left: 6, top: Math.round(w * 0.36) }}><SuitIcon s={s} size={Math.round(w * 0.17)} /></span>
       <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: `${Math.round(w * 0.32)}px 4px 4px` }}>
-        {face
+        {face && ROOM && w >= 54 && !still && is3(ex) ? null : face
           ? <span style={{ fontSize: Math.max(8, Math.round(w * 0.135)), fontWeight: 800, color: S && !dead ? S.fg : "#2a2a35", lineHeight: 1.1, textAlign: "center", display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "anywhere" }}>{EX[ex].name}</span>
           : <SuitIcon s={s} size={Math.round(w * 0.42)} />}
       </span>
+      {/* 2.0.0: J, Q and K show the exercise itself (one still picture of the person), its name under it */}
+      {face && ROOM && w >= 54 && !still && is3(ex) && <>
+        <span aria-hidden="true" data-card-fig={ex} style={{ position: "absolute", left: 1, right: 1, top: Math.round(w * 0.36), opacity: dead ? 0.6 : 1 }}><Fig3 id={ex} pose={picOf(ex, 0)} /></span>
+        <span lang={LANG} style={{ position: "absolute", left: 2, right: 2, bottom: 2, height: Math.round(w * 0.31), display: "flex", alignItems: "center", justifyContent: "center" }}><span style={{ fontSize: Math.max(8, Math.round(w * 0.135)), fontWeight: 700, color: S && !dead ? S.fg : INKP, lineHeight: 1.08, textAlign: "center", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "anywhere" }}>{EX[ex].name}</span></span>
+      </>}
       {gear && GEAR_LOOK[gear] && <><span aria-hidden="true" style={{ position: "absolute", inset: 0, borderRadius: Math.round(w * 0.11), boxShadow: `inset 0 0 0 ${w > 45 ? 3 : 2}px ${GEAR_LOOK[gear][1]}` }} /><span style={{ position: "absolute", left: Math.round(w * 0.07), bottom: Math.round(w * 0.07) }}><GearMark g={gear} size={Math.max(12, Math.round(w * 0.3))} /></span></>}
       {/* 1.11.0 (Michael: "Obsidian cards lag the game"): the shine had mix-blend-mode: soft-light, which re-blended every
           card with the moving background behind the table each frame; now a plain see-through sweep (weaker on dark cards),
@@ -12048,11 +12058,30 @@ const fmtM = m => (Number.isInteger(m) ? String(m) : m.toFixed(2).replace(/0$/, 
 // its rarity colour, a glowing well with its icon, the name on a band at the bottom, rarity pips at the top (legendary
 // ones shine). Own look; nothing copied from any other game.
 // the name's size: a long single word ("Momentum") gets smaller instead of breaking in the middle (1.9.1)
-const jkFs = (id, w) => { const lw = Math.max(1, ...String(jName(id)).split(/\s+/).map(x => x.length)); return Math.max(8, Math.min(Math.round(w * 0.155), Math.floor((w - 10) / (lw * 0.74)))); };
+const jkFs = (id, w) => { const lw = Math.max(1, ...String(jName(id)).split(/\s+/).map(x => x.length)); return Math.max(8, Math.min(Math.round(w * 0.155), Math.floor((w - (ROOM ? 7 : 10)) / (lw * (ROOM ? 0.6 : 0.74))))); };
 // a name whose words all fit is never hyphenated: evening out the two lines gave "Sprá-vna technika"
-const jkFit = (id, w) => Math.max(...String(jName(id)).split(/\s+/).map(x => x.length)) * jkFs(id, w) * 0.66 <= w * 0.88 - 4;
-function JokerCard({ id, w = 62, onClick, glow, sellP, still, pop, dim }) {
+const jkFit = (id, w) => Math.max(...String(jName(id)).split(/\s+/).map(x => x.length)) * jkFs(id, w) * (ROOM ? 0.58 : 0.66) <= w * (ROOM ? 0.94 : 0.88) - 4;
+const RAR_ROOM = ["#5fb3dc", "#5cc48b", "#e97fbb", "#f2b62a"], WOOD = "#9a7350";
+function RoomJoker({ id, w, h, r, onClick, glow, sellP, Tag, pop, lock }) {
+  const col = lock ? WOOD : RAR_ROOM[r], e = Math.max(2, Math.round(w * 0.045)), rr = Math.round(w * 0.12), fan = id.startsWith("fan_"), named = w >= 52, z = Math.round(w * (named ? 0.62 : 0.74));
+  return (
+    <Tag type={Tag === "button" ? "button" : undefined} data-joker={id} data-rarity={r} data-lock={lock ? 1 : undefined} data-keep-color="" onClick={onClick} aria-label={Tag === "button" ? `${jName(id)}, ${T("gmRar" + r)}` : undefined} role={Tag === "button" ? undefined : "img"} className={[glow ? "gmGlow" : "", pop ? "gmPop" : ""].filter(Boolean).join(" ") || undefined}
+      style={{ ...btnBase, position: "relative", display: "block", width: w, height: h, flexShrink: 0, padding: 0, borderRadius: rr, overflow: "hidden", background: lock ? "#7b5636" : "#f7efdc", boxShadow: `0 ${Math.max(2, Math.round(w * 0.045))}px 0 #00000045`, color: INKP, textShadow: "none", "--gc": col }}>
+      <span aria-hidden="true" style={{ position: "absolute", inset: e, borderRadius: rr - e, overflow: "hidden", background: col }}>
+        <Facets col={col} seed={id.length + id.charCodeAt(0) + id.charCodeAt(id.length - 1)} soft nx={3} ny={4} />
+        <span style={{ position: "absolute", left: "50%", top: named ? "35%" : "50%", width: z, height: z, marginLeft: -z / 2, marginTop: -z / 2, display: "flex", alignItems: "center", justifyContent: "center", background: lock ? "#c9a274" : "#fdf7ea", clipPath: "polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%)" }}>{lock ? <Ico n="lock" size={Math.round(z * 0.5)} color="#4a3019" sw={2.3} /> : fan ? <SuitIcon s={id.slice(4)} size={Math.round(z * 0.58)} /> : <Ico n={JOKER_ICON[id] || "jcard"} size={Math.round(z * 0.6)} color={INKP} sw={2.2} />}</span>
+        <span style={{ position: "absolute", left: Math.round(w * 0.06), top: Math.round(w * 0.06), display: "flex", gap: Math.max(1, Math.round(w * 0.03)) }}>{Array.from({ length: r + 1 }, (_, k) => <span key={k} style={{ width: Math.max(4, Math.round(w * 0.08)), height: Math.max(4, Math.round(w * 0.08)), background: INKP, clipPath: "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)" }} />)}</span>
+        {named && <span style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: Math.round(h * 0.33), padding: `0 ${Math.round(w * 0.04)}px`, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", background: lock ? "#c9a274" : "#f7efdc" }}>
+          <span lang={LANG} style={{ fontSize: jkFs(id, w), fontWeight: 800, lineHeight: 1.08, textAlign: "center", hyphens: jkFit(id, w) ? "manual" : "auto", WebkitHyphens: jkFit(id, w) ? "manual" : "auto", overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", color: lock ? "#3a2412" : INKP }}>{jName(id)}</span>
+        </span>}
+      </span>
+      {sellP ? <span aria-hidden="true" style={{ position: "absolute", right: 2, top: 2, padding: "1px 5px", borderRadius: 6, background: INKP, color: C.signal, fontSize: 11, fontWeight: 800, lineHeight: 1.45 }}>+<KSign />{sellP}</span> : null}
+    </Tag>
+  );
+}
+function JokerCard({ id, w = 62, onClick, glow, sellP, still, pop, dim, lock }) {
   const r = GM.JOKERS[id] ? GM.JOKERS[id].r : 0, col = RAR_COL()[r], h = Math.round(w * 1.42), rr = Math.round(w * 0.16), Tag = still ? "span" : "button";
+  if (ROOM) return <RoomJoker {...{ id, w, h, r, onClick, glow, sellP, Tag, pop, lock }} />;
   return (
     <Tag type={still ? undefined : "button"} data-joker={id} data-rarity={r} onClick={onClick} aria-label={still ? undefined : `${jName(id)}, ${T("gmRar" + r)}`} role={still ? "img" : undefined}
       className={[glow ? "gmGlow" : "", pop ? "gmPop" : "", r === 3 ? "foil" : ""].filter(Boolean).join(" ") || undefined}
@@ -12077,13 +12106,13 @@ function JokerRow({ g, w = 60, onTap, hit, hitTxt: ht, hitCol, hitK, sell, label
   const slots = GM.jokerSlots(g), empty = Math.max(0, slots - g.jokers.length);
   return (
     <div data-gm-jokers-box>
-      {label && <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 800, letterSpacing: 0.7, textTransform: "uppercase", color: C.dim, marginBottom: 6 }}>
+      {label && <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 800, letterSpacing: 0.7, textTransform: "uppercase", color: C.dim, marginBottom: 6, ...(ROOM ? GM_LABEL : {}) }}>
         <Ico n="jcard" size={14} color={C.dim} />{T("gmJokersT")}<span data-gm-slots={`${g.jokers.length}/${slots}`} style={{ marginLeft: "auto", color: g.jokers.length >= slots ? "#ff8a80" : C.dim, fontVariantNumeric: "tabular-nums" }}>{g.jokers.length}/{slots}</span>
       </div>}
       <div data-gm-jokers style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 4, paddingTop: 2, scrollbarWidth: "none" }}>
         {g.jokers.map((j, k) => <span key={j.id + k} style={{ position: "relative", flexShrink: 0 }}><JokerCard id={j.id} w={w} glow={hit === j.id} sellP={sell ? Math.max(1, Math.floor(j.cost / 2)) : 0} onClick={() => { sfxTap(); onTap(k); }} />
-          {hit === j.id && ht && <span key={hitK} data-gm-float className="gmFloat" style={{ position: "absolute", left: "50%", top: "45%", pointerEvents: "none", fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, whiteSpace: "nowrap", color: hitCol || C.signal, textShadow: "0 2px 8px rgba(0,0,0,.7)" }}>{ht}</span>}</span>)}
-        {Array.from({ length: empty }, (_, k) => <span key={"e" + k} aria-hidden="true" data-gm-slot style={{ width: w, height: Math.round(w * 1.42), flexShrink: 0, borderRadius: Math.round(w * 0.16), border: `1.5px dashed ${C.chalk}26`, background: `${C.chalk}05`, boxSizing: "border-box" }} />)}
+          {hit === j.id && ht && <span key={hitK} data-gm-float className="gmFloat" style={{ position: "absolute", left: "50%", top: "45%", pointerEvents: "none", fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, whiteSpace: "nowrap", color: hitCol || C.signal, textShadow: "0 2px 8px rgba(0,0,0,.7)", ...(ROOM ? { background: "#12251f", borderRadius: 8, padding: "2px 7px", fontSize: 18, textShadow: "none", zIndex: 2 } : {}) }}>{ht}</span>}</span>)}
+        {Array.from({ length: empty }, (_, k) => <span key={"e" + k} aria-hidden="true" data-gm-slot style={{ width: w, height: Math.round(w * 1.42), flexShrink: 0, borderRadius: Math.round(w * 0.16), border: ROOM ? `2px dashed ${C.chalk}45` : `1.5px dashed ${C.chalk}26`, background: `${C.chalk}05`, boxSizing: "border-box" }} />)}
       </div>
     </div>
   );
@@ -12103,36 +12132,36 @@ function JokerInspect({ g, i, canSell, ask, onSell, onClose }) {
   const btn = { ...btnBase, flex: 1, minWidth: 0, padding: "12px 12px", borderRadius: 14, fontSize: 15, fontWeight: 800 };
   return createPortal(
     <div data-gm-inspect={j.id} data-state={step} onClick={e => { if (e.target === e.currentTarget) { sfxTap(); close(); } }}
-      style={{ position: "fixed", inset: 0, zIndex: 106, display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + var(--sat, 0px)) 16px calc(16px + var(--sab, 0px))", background: on ? "rgba(3,6,14,.88)" : "rgba(3,6,14,0)", transition: `background ${MO.t2}`, fontFamily: BODY, color: C.chalk }}>
+      style={{ position: "fixed", inset: 0, zIndex: 106, display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + var(--sat, 0px)) 16px calc(16px + var(--sab, 0px))", background: ROOM ? (on ? "#0d1c17e0" : "#0d1c1700") : on ? "rgba(3,6,14,.88)" : "rgba(3,6,14,0)", transition: `background ${MO.t2}`, fontFamily: BODY, color: C.chalk }}>
       <div style={{ width: "min(100%, 340px)", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", opacity: on ? 1 : 0, transform: on ? "none" : "translateY(18px) scale(.94)", transition: `opacity ${MO.t1}, transform ${MO.t3} ${MO.pop}` }}>
         <div style={{ position: "relative", zIndex: 1 }}>
-          <span aria-hidden="true" style={{ position: "absolute", inset: -40, background: `radial-gradient(closest-side, ${col}55, transparent)`, pointerEvents: "none" }} />
+          {!ROOM && <span aria-hidden="true" style={{ position: "absolute", inset: -40, background: `radial-gradient(closest-side, ${col}55, transparent)`, pointerEvents: "none" }} />}
           <div className={step === "sold" ? "gmSold" : "gmLift"}><JokerCard id={j.id} w={132} still /></div>
           {step === "sold" && <span data-gm-sold-coins aria-hidden="true" className="gmCoinUp" style={{ position: "absolute", left: "50%", top: "40%", transform: "translateX(-50%)", fontFamily: DISPLAY, fontSize: 34, fontWeight: 900, color: C.signal, whiteSpace: "nowrap", textShadow: "0 2px 12px rgba(0,0,0,.6)" }}>+<KSign />{price}</span>}
         </div>
-        <div data-gm-inspect-box style={{ width: "100%", boxSizing: "border-box", marginTop: -34, padding: "46px 16px 16px", borderRadius: 20, background: `linear-gradient(180deg, ${hexMix(C.panel, col, 0.1)}, ${C.panel})`, border: `1px solid ${col}44`, boxShadow: "0 22px 50px rgba(0,0,0,.5)", display: "flex", flexDirection: "column", alignItems: "center" }}>
+        <div data-gm-inspect-box style={{ width: "100%", boxSizing: "border-box", marginTop: -34, padding: "46px 16px 16px", borderRadius: 20, background: `linear-gradient(180deg, ${hexMix(C.panel, col, 0.1)}, ${C.panel})`, border: `1px solid ${col}44`, boxShadow: "0 22px 50px rgba(0,0,0,.5)", display: "flex", flexDirection: "column", alignItems: "center", ...(ROOM ? GM_PAPER() : {}) }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
           <span style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, lineHeight: 1.05 }}>{jName(j.id)}</span>
-          <span data-rar-chip={r} style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.4, textTransform: "uppercase", color: col, border: `1px solid ${col}88`, borderRadius: 99, padding: "1px 8px" }}>{T("gmRar" + r)}</span>
+          <span data-rar-chip={r} style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.4, textTransform: "uppercase", ...rarChip(r, col) }}>{T("gmRar" + r)}</span>
         </div>
         {step === "ask" ? (
           <div data-gm-sell-ask style={{ marginTop: 10, fontSize: 15, lineHeight: 1.45 }}>
             <div style={{ fontWeight: 800 }}>{T("gmSellT", { name: jName(j.id) })}</div>
-            <div style={{ color: C.dim, fontSize: 15, marginTop: 4 }}>{withK(T("gmSellD", { n: price }))}</div>
+            <div style={{ color: ROOM ? INKD : C.dim, fontSize: 15, marginTop: 4 }}>{withK(T("gmSellD", { n: price }))}</div>
           </div>
         ) : (
-          <div data-gm-joker-info style={{ marginTop: 10, fontSize: 15, lineHeight: 1.45, color: C.chalk, maxWidth: 300 }}>
+          <div data-gm-joker-info style={{ marginTop: 10, fontSize: 15, lineHeight: 1.45, color: ROOM ? INKP : C.chalk, maxWidth: 300 }}>
             {withK(jDesc(j.id))}
-            {j.v ? <div style={{ marginTop: 6, fontWeight: 800, color: C.signal }}>{T("gmNowMult", { n: j.v })}</div> : null}
+            {j.v ? <div style={{ marginTop: 6, fontWeight: 800, color: ROOM ? INKP : C.signal }}>{T("gmNowMult", { n: j.v })}</div> : null}
           </div>
         )}
         <div style={{ display: "flex", gap: 8, width: "100%", marginTop: 18, visibility: step === "sold" ? "hidden" : "visible" }}>
           {step === "ask" ? <>
-            <button type="button" data-confirm-no onClick={() => { sfxTap(); if (ask) onClose(); else setStep("view"); }} style={{ ...btn, ...SUNK(), color: C.chalk }}>{T("cancel")}</button>
+            <button type="button" data-confirm-no onClick={() => { sfxTap(); if (ask) onClose(); else setStep("view"); }} style={{ ...btn, ...(ROOM ? PAPER_BTN() : { ...SUNK(), color: C.chalk }) }}>{T("cancel")}</button>
             <button type="button" data-gm-sell-yes onClick={sell} className="b3d" style={{ ...btn, ...bigBtn("#d64545", "#fff"), "--e": "#8a1f1f", width: "auto", fontSize: 15, padding: "12px 12px" }}>{T("gmSellYes")} +<KSign />{price}</button>
           </> : <>
-            <button type="button" data-gm-inspect-close onClick={() => { sfxTap(); close(); }} style={{ ...btn, ...SUNK(), color: C.chalk }}>{T("close")}</button>
-            {canSell && <button type="button" data-gm-joker-sell={i} onClick={() => { sfxTap(); setStep("ask"); }} style={{ ...btn, background: `${C.signal}1f`, border: `1.5px solid ${C.signal}`, color: C.signal, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Ico n="coins" size={17} color={C.signal} /><span>{withK(T("gmSell", { n: price }))}</span></button>}
+            <button type="button" data-gm-inspect-close onClick={() => { sfxTap(); close(); }} style={{ ...btn, ...(ROOM ? PAPER_BTN() : { ...SUNK(), color: C.chalk }) }}>{T("close")}</button>
+            {canSell && <button type="button" data-gm-joker-sell={i} onClick={() => { sfxTap(); setStep("ask"); }} style={{ ...btn, background: `${C.signal}1f`, border: `1.5px solid ${C.signal}`, color: C.signal, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, ...(ROOM ? { background: C.signal, border: "none", color: C.signalInk } : {}) }}><Ico n="coins" size={17} color={ROOM ? C.signalInk : C.signal} /><span>{withK(T("gmSell", { n: price }))}</span></button>}
           </>}
         </div>
         </div>
@@ -13656,6 +13685,42 @@ function ShopTab({ history, profile, setProfile, onGo }) {
     </div>
   );
 }
+// ─── 2.0.0: MUSCLE DECK ON THE TABLE (part 7) ──────────────────────────────────────────────────────────────
+// Lobby = the wooden table: your deck on a card player's mat, the perks as tokens, all jokers under it. The game = the same mat,
+// the blinds are weight plates. The game's shop = a shelf on the wall. A pack is opened on the table, the end = a cup.
+const GM_PAPER = () => ({ color: INKP, background: "linear-gradient(170deg, #fdf7ea, #f5ead2)", border: "none", borderRadius: 14, boxShadow: "3px 6px 0 #0000004d" });
+const PAPER_BTN = () => ({ background: "#12251f1f", border: "none", boxShadow: "none", color: INKP });
+const rarChip = (r, col) => (ROOM ? { color: INKP, background: RAR_ROOM[r], borderRadius: 6, padding: "2px 8px", textTransform: "none", letterSpacing: 0, fontWeight: 700, fontSize: 13 } : { color: col, border: `1px solid ${col}88`, borderRadius: 99, padding: "1px 8px" });
+// the mat: cloth of flat triangles with a sewn edge; it lies behind whatever stands on it
+function MatBox({ children, style, ...rest }) {
+  const night = useNight(), n = night ? "n" : "d";
+  return (
+    <div data-mat="" {...rest} style={{ position: "relative", color: C.chalk, ...style }}>
+      <div aria-hidden="true" style={{ position: "absolute", inset: 0, borderRadius: 24, overflow: "hidden", background: `url(room/gm_cloth_${n}.webp) 50% 50% / cover ${night ? "#1b3a35" : "#2f5b4a"}`, boxShadow: "0 0 0 1px #0000001f, 4px 6px 0 #1f150d4d", pointerEvents: "none" }}>
+        <svg width="100%" height="100%" style={{ position: "absolute", inset: 0, display: "block" }}><rect x="5" y="5" width="calc(100% - 10px)" height="calc(100% - 10px)" rx="19" fill="none" stroke="#12302a" strokeWidth="10" /><rect x="5" y="5" width="calc(100% - 10px)" height="calc(100% - 10px)" rx="19" fill="none" stroke={night ? "#5f8f7e" : "#8fc4a8"} strokeWidth="6" strokeDasharray="2 4.2" /></svg>
+      </div>
+      <div style={{ position: "relative", ...(style && style.flex ? { flex: 1, display: "flex", flexDirection: "column", minHeight: 0 } : {}) }}>{children}</div>
+    </div>
+  );
+}
+// all jokers: the ones your game level has unlocked first, then wooden ones with the level that opens them
+function JokerBook({ lvl }) {
+  const ids = useMemo(() => [...RUN_ALL].sort((a, b) => GM.JOKERS[a].lv - GM.JOKERS[b].lv || GM.JOKERS[a].r - GM.JOKERS[b].r), []), have = ids.filter(id => GM.JOKERS[id].lv <= lvl).length;
+  const [n, setN] = useState(6); useEffect(() => { if (n >= ids.length) return; const t = setTimeout(() => setN(n + 10), n > 6 ? 40 : 320); return () => clearTimeout(t); }, [n]); // drawn in small parts, or opening the screen waits for all 89
+  return (
+    <section data-gm-book={ids.length} data-have={have} style={{ marginTop: 26, textShadow: "0 1px 2px #0009" }}>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 8, color: C.chalk }}><span style={{ flex: 1, fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.1 }}>{T("gmJokersT")}</span><span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 700 }}>{have}/{ids.length}</span></div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(76px, 1fr))", gap: "14px 6px", marginTop: 14 }}>
+        {ids.map((id, i) => { const J = GM.JOKERS[id], lock = J.lv > lvl; if (i >= n) return <span key={id} style={{ height: lock ? 128 : 105 }} />; return (
+          <span key={id} data-book-joker={id} style={{ display: "flex", flexDirection: "column", alignItems: "center", minWidth: 0, contentVisibility: "auto", containIntrinsicSize: "76px 128px" }}>
+            <JokerCard id={id} w={74} lock={lock} onClick={() => { sfxTap(); if (openInfoGlobal) openInfoGlobal({ title: jName(id), text: [`${T("gmRar" + J.r)}${lock ? " · " + T("gmLevel", { n: J.lv }) : ""}`, withK(jDesc(id))] }); }} />
+            {lock && <span style={{ fontSize: 13, fontWeight: 600, color: C.chalk, marginTop: 6 }}>{T("gmLevel", { n: J.lv })}</span>}
+          </span>); })}
+      </div>
+    </section>
+  );
+}
+const RUN_ALL = GM.RUN_JOKERS;
 // The game screen in the ☰ menu: modes, your deck, the ranked list.
 function GameTab({ history, profile, setProfile, acct, onPlay }) {
   const saved = gameLoad();
@@ -13684,6 +13749,100 @@ function GameTab({ history, profile, setProfile, acct, onPlay }) {
   // left, your deck and the leaderboard on the right; a phone keeps one column in the same order
   const wide = useWide();
   const rulesBtn = <button type="button" data-gm-rules onClick={() => { sfxTap(); setRules(true); }} style={{ ...ghostBtn, width: "100%", marginTop: 12, padding: "12px 14px", fontSize: 15, color: C.chalk }}>{T("gmRulesBtn")}</button>
+  const topRows = top === null ? <SkelRows n={3} lines={1} pad="10px 16px" />
+            : !top.length ? <div style={{ padding: "4px 16px 10px", color: C.dim, fontSize: 15 }}>{T("gmTopEmpty")}</div>
+            : top.map((p, i) => (
+              <div key={p.uid} data-gm-top-row={p.uid} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 16px", borderTop: i ? `1px solid ${C.line}` : "none", background: p.uid === acct.uid ? `${C.signal}14` : "transparent" }}>
+                <span style={{ width: 24, fontFamily: DISPLAY, fontWeight: 900, color: i < 3 ? C.signal : C.dim, fontSize: 18 }}>{i + 1}</span>
+                <RankIcon r={rkTier(p.r)} size={20} />
+                <span style={{ flex: 1, minWidth: 0, fontWeight: 800, color: C.chalk, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", ...INK }}>{p.nick || "?"}</span>
+                <span style={{ fontSize: 13, color: C.dim, whiteSpace: "nowrap" }}>{p.w}–{p.l}</span>
+                <span style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 18, color: C.chalk, minWidth: 48, textAlign: "right" }}>{p.r}</span>
+              </div>
+            ));
+  const sheets = <>
+      {pick === "ranked" && <RankedSheet r={rkR} left={rkLeft} trained={trainedToday(history)} w={(rk && rk.w) || 0} l={(rk && rk.l) || 0} d={(rk && rk.d) || 0} onClose={() => setPick(null)} onGo={async () => {
+        setErr("");
+        try {
+          const r = await cloud().rkStart(dateKey());
+          if (r.why === "train") return T("gmRkNeedTrain");
+          if (r.why === "tickets") return T("gmRkNoTickets");
+          if (r.why !== "ok") return T("gmErrServer");
+          setPick(null);
+          setRk(x => ({ ...(x || {}), r: r.r, tk: { day: dateKey(), n: RK_TICKETS - r.left } }));
+          onPlay({ mode: "ranked", opts: rankedOpts(r.seed), moves: [], opp: r.opp, r: r.r, abandoned: r.abandoned || null, at: Date.now() });
+        } catch (e) { return T("gmErrServer"); }
+        return null;
+      }} />}
+      {pick && pick !== "ranked" && <PerkSheet lo={lo} mode={pick} stakeMax={Math.min(GM.STAKES.length - 1, gp.stake || 0)} onClose={() => setPick(null)} onGo={async (perk, stake) => {
+        setPick(null); setErr("");
+        if (pick === "ranked") {
+          try {
+            const r = await cloud().rkStart(perk);
+            if (r.why !== "ok") { setErr(T("gmErrServer")); return; }
+            onPlay({ mode: "ranked", opts: { seed: r.seed, mode: "duel", suit: r.lo.suit, perk: r.lo.perk, streak: r.lo.streak, pool: GM.JOKER_IDS }, moves: [], opp: r.opp, r: r.r, abandoned: r.abandoned || null, at: Date.now() });
+          } catch (e) { setErr(T("gmErrServer")); }
+          return;
+        }
+        const opts = { seed: GM.newSeed(), mode: pick === "duel" ? "duel" : "run", suit: lo.suit, perk, streak: lo.streak, pool: GM.poolFor(gl.lvl, 1), stake: stake || 0, x: 1 };
+        let bot = null;
+        if (pick === "duel") { const bl = Math.min(10, gl.lvl), b = GM.botLoadout(gl.lvl); bot = { lvl: bl, ...GM.resultOf(GM.botGame({ ...opts, suit: b.suit, perk: b.perk, streak: 0 }, bl).st) }; }
+        onPlay({ mode: pick, opts, moves: [], bot, at: Date.now() });
+      }} />}
+      {rules && <GameRules lo={lo} onClose={() => setRules(false)} onTutorial={() => { setRules(false); startTut(); }} />}
+  </>;
+  const tutBox = !gp.tut && !saved, slim = useMQ("(max-width: 359px)"), aw = slim ? 54 : 64, deckBox = (
+      <MatBox data-gm-deck style={{ marginTop: tutBox ? 20 : 0, padding: slim ? "20px 14px 18px" : "22px 20px 20px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ flex: 1, minWidth: 0, fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.1 }}>{T("gmDeck")}</span><InfoQ title={T("gmDeck")} text={T("gmDeckD")} /></div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8, marginTop: 12 }}>
+          {GM.SUITS.map((x, i) => { const v = lo.suit[x], rk = v >= 0 ? RANKS[v] : null; return (
+            <div key={x} data-gm-suit={x} data-lv={v} style={{ textAlign: "center", minWidth: 0 }}>
+              <span style={{ display: "block", height: slim ? 86 : 100, position: "relative" }}>{[2, 1, 0].map(k => <span key={k} aria-hidden="true" style={{ position: "absolute", left: `calc(50% - ${aw / 2 + 2 - k * 2}px)`, top: k * 3, width: aw }}>{k ? <span style={{ display: "block", height: Math.round(aw * 1.4), borderRadius: 8, background: k === 2 ? "#b9ad93" : "#d9cfb8" }} /> : <PlayCard c={i * 13 + 12} w={aw} still />}</span>)}</span>
+              <span style={{ display: "block", fontSize: 15, fontWeight: 700, lineHeight: 1.2, marginTop: 4, overflowWrap: "break-word", hyphens: "auto" }}>{T("grp_" + x)}</span>
+              <span style={{ display: "flex", flexDirection: "column", alignItems: "center", fontSize: 13, fontWeight: 600, lineHeight: 1.25, marginTop: 3, color: `${C.chalk}e6` }}>{rk ? <><span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>{!slim && <RankIcon r={v} size={14} />}{rk.name}</span><b style={{ color: C.signal }}>+{2 * v}</b></> : <span>{T("gmSuitNone")}</span>}</span>
+            </div>); })}
+        </div>
+      </MatBox>);
+  if (ROOM) return (
+    <Screen k="table" data-game-tab="">
+      <Cols data-gm-cols left={<>
+        {tutBox && <Paper data-gm-tut pin={1} style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 12, padding: "20px 14px 14px 16px" }}>
+          <span style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 16, lineHeight: 1.3 }}>{T("gmTutT")}</span>
+          <button type="button" data-gm-tut-go onClick={() => { sfxTap(); startTut(); }} className="b3d" style={{ ...roomMain(), width: "auto", minHeight: 46, fontSize: 16, borderRadius: 14, flexShrink: 0, maxWidth: "52%" }}>{T("gmTutGo")}</button>
+        </Paper>}
+        {deckBox}
+        {/* the perks = tokens next to the mat: gold = unlocked by training, wooden = not yet */}
+        <div data-gm-perks aria-label={T("gmPerksHave", { n: lo.perks.length, max: GM.PERK_IDS.length })} style={{ display: "grid", gridTemplateColumns: `repeat(${GM.PERK_IDS.length}, minmax(0, 52px))`, justifyContent: "space-between", margin: "12px -4px 0" }}>
+          {GM.PERK_IDS.map(id => { const on = lo.perks.includes(id), pk = L.gm.perk[id]; return (
+            <button key={id} type="button" data-gm-perk-ico={id} data-on={on ? 1 : 0} aria-label={pk[0]} onClick={() => { sfxTap(); if (openInfoGlobal) openInfoGlobal({ title: pk[0], text: [withK(pk[1]), on ? null : pk[2]] }); }} style={{ ...btnBase, position: "relative", width: "100%", height: 52, padding: 0, background: "transparent", display: "flex", alignItems: "center", justifyContent: "center", color: on ? "#12251fe6" : "#2b1a0cb3" }}>
+              <img src={`room/coin_${on ? 3 : "x"}.webp`} alt="" draggable={false} style={{ position: "absolute", left: "50%", top: "50%", width: "min(50px, 114%)", transform: "translate(-50%, -50%)" }} /><Ico n={PERK_ICON[id]} size={19} sw={2.4} style={{ position: "relative" }} />
+            </button>); })}
+        </div>
+      </>} right={<>
+        {saved ? <button type="button" data-gm-continue onClick={() => { sfxTap(); onPlay(saved); }} className="b3d" style={{ ...roomMain(), marginTop: 14 }}>{T("gmContinue")}</button>
+          : <button type="button" data-gm-mode="run" onClick={() => { sfxTap(); setPick("run"); }} className="b3d" style={{ ...roomMain(), marginTop: 14 }}><Ico n="cards" size={22} color={C.signalInk} sw={2.3} />{T("gmRun")}</button>}
+        {modes.filter(m => m.id === "ranked").map(m => (
+          <button key={m.id} type="button" data-gm-mode={m.id} data-soon={m.soon ? 1 : undefined} disabled={m.off || !!saved} onClick={() => { sfxTap(); setPick(m.id); }} style={{ ...roomSoft(), background: "#12251fd9", width: "100%", minHeight: 60, marginTop: 14, padding: "10px 16px", gap: 12, textAlign: "left", justifyContent: "flex-start", borderRadius: 18 }}>
+            <Ico n={m.off ? "lock" : m.icon} size={24} color={m.off || saved ? `${C.chalk}b3` : C.signal} />
+            <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, lineHeight: 1.15 }}>{m.name}</span>{m.desc && <span style={{ display: "block", fontSize: 13, fontWeight: 500, color: `${C.chalk}d9`, marginTop: 2, lineHeight: 1.35 }}>{m.desc}</span>}</span>
+            {!m.off && !saved && <Arrow />}
+          </button>))}
+        {newRes.length > 0 && <Paper data-gm-rk-res pin={0} style={{ marginTop: 26 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ flex: 1, fontFamily: DISPLAY, fontSize: 18, fontWeight: 800 }}>{T("gmRkResT")}</span><button type="button" data-gm-rk-res-ok onClick={() => { sfxTap(); const t = newRes[0].at; setSeenRes(t); setCloudMem({ rkSeen: t }); }} aria-label={T("close")} style={{ ...btnBase, background: "transparent", color: INKP, width: 44, height: 44, margin: "-10px -10px -10px 0", display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="x" size={18} /></button></div>
+          {newRes.map(x => <div key={x.at} data-gm-rk-res-row={x.sc} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0 0" }}><Ico n={x.sc === 1 ? "trophy" : x.sc === 0.5 ? "duo" : "bicep"} size={22} color={INKP} /><span style={{ flex: 1, minWidth: 0, fontSize: 15, lineHeight: 1.4 }}>{T(x.sc === 1 ? "gmRkResWin" : x.sc === 0.5 ? "gmRkResDraw" : "gmRkResLose", { nick: x.nick || "?" })}</span><b style={{ fontFamily: DISPLAY, fontSize: 18, color: x.dr >= 0 ? "#1d6b41" : "#a8322a" }}>{x.dr >= 0 ? "+" : ""}{x.dr}</b></div>)}
+        </Paper>}
+        <Sect data-gm-level title={<>{T("gmLevelT")}<InfoQ title={T("gmLevelT")} text={T("gmLevelD", { a: nf(gl.into), b: nf(gl.need) })} /></>} meta={<span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, color: C.signal }}>{T("gmLevel", { n: gl.lvl })}</span>} style={{ marginTop: 16 }}>
+          <div style={{ height: 10, borderRadius: 5, background: "#00000059", overflow: "hidden" }}><div style={{ width: `${Math.round((gl.into / gl.need) * 100)}%`, height: "100%", background: C.signal, borderRadius: 5 }} /></div>
+          <div data-gm-xp-line style={{ fontSize: 13, color: C.dim, marginTop: 7, fontVariantNumeric: "tabular-nums" }}>{nf(gl.into)} / {nf(gl.need)} XP</div>
+        </Sect>
+        <button type="button" data-gm-rules onClick={() => { sfxTap(); setRules(true); }} style={{ ...roomSoft(), background: "#12251fd9", width: "100%", minHeight: 50, marginTop: 14, padding: "10px 16px", gap: 9, fontSize: 15, fontWeight: 600, borderRadius: 16 }}><Ico n="cap" size={19} color={SYS.fg} />{T("gmRulesBtn")}</button>
+        {signed && RANKED_ON && <Sect data-gm-top title={T("gmTop")} style={{ marginTop: 16, padding: "16px 0 6px" }} titlePad="0 16px">{topRows}</Sect>}
+      </>} />
+      <JokerBook lvl={gl.lvl} />
+      {err && <div role="alert" style={{ fontSize: 15, fontWeight: 600, color: C.chalk, background: "#a8322a", borderRadius: 10, padding: "8px 12px", marginTop: 10 }}>{err}</div>}
+      {sheets}
+    </Screen>
+  );
   return (
     <div className="scr" data-game-tab style={SCR_STYLE}>
       <Cols data-gm-cols left={<>
@@ -13771,50 +13930,12 @@ function GameTab({ history, profile, setProfile, acct, onPlay }) {
       )}
       {signed && RANKED_ON && (
         <Sect data-gm-top title={T("gmTop")} style={{ marginTop: 12, padding: "16px 0 6px" }} titlePad="0 16px">
-          {top === null ? <SkelRows n={3} lines={1} pad="10px 16px" />
-            : !top.length ? <div style={{ padding: "4px 16px 10px", color: C.dim, fontSize: 15 }}>{T("gmTopEmpty")}</div>
-            : top.map((p, i) => (
-              <div key={p.uid} data-gm-top-row={p.uid} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 16px", borderTop: i ? `1px solid ${C.line}` : "none", background: p.uid === acct.uid ? `${C.signal}14` : "transparent" }}>
-                <span style={{ width: 24, fontFamily: DISPLAY, fontWeight: 900, color: i < 3 ? C.signal : C.dim, fontSize: 18 }}>{i + 1}</span>
-                <RankIcon r={rkTier(p.r)} size={20} />
-                <span style={{ flex: 1, minWidth: 0, fontWeight: 800, color: C.chalk, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", ...INK }}>{p.nick || "?"}</span>
-                <span style={{ fontSize: 13, color: C.dim, whiteSpace: "nowrap" }}>{p.w}–{p.l}</span>
-                <span style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 18, color: C.chalk, minWidth: 48, textAlign: "right" }}>{p.r}</span>
-              </div>
-            ))}
+          {topRows}
         </Sect>
       )}
       </>} />
       {err && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", marginTop: 10 }}>{err}</div>}
-      {pick === "ranked" && <RankedSheet r={rkR} left={rkLeft} trained={trainedToday(history)} w={(rk && rk.w) || 0} l={(rk && rk.l) || 0} d={(rk && rk.d) || 0} onClose={() => setPick(null)} onGo={async () => {
-        setErr("");
-        try {
-          const r = await cloud().rkStart(dateKey());
-          if (r.why === "train") return T("gmRkNeedTrain");
-          if (r.why === "tickets") return T("gmRkNoTickets");
-          if (r.why !== "ok") return T("gmErrServer");
-          setPick(null);
-          setRk(x => ({ ...(x || {}), r: r.r, tk: { day: dateKey(), n: RK_TICKETS - r.left } }));
-          onPlay({ mode: "ranked", opts: rankedOpts(r.seed), moves: [], opp: r.opp, r: r.r, abandoned: r.abandoned || null, at: Date.now() });
-        } catch (e) { return T("gmErrServer"); }
-        return null;
-      }} />}
-      {pick && pick !== "ranked" && <PerkSheet lo={lo} mode={pick} stakeMax={Math.min(GM.STAKES.length - 1, gp.stake || 0)} onClose={() => setPick(null)} onGo={async (perk, stake) => {
-        setPick(null); setErr("");
-        if (pick === "ranked") {
-          try {
-            const r = await cloud().rkStart(perk);
-            if (r.why !== "ok") { setErr(T("gmErrServer")); return; }
-            onPlay({ mode: "ranked", opts: { seed: r.seed, mode: "duel", suit: r.lo.suit, perk: r.lo.perk, streak: r.lo.streak, pool: GM.JOKER_IDS }, moves: [], opp: r.opp, r: r.r, abandoned: r.abandoned || null, at: Date.now() });
-          } catch (e) { setErr(T("gmErrServer")); }
-          return;
-        }
-        const opts = { seed: GM.newSeed(), mode: pick === "duel" ? "duel" : "run", suit: lo.suit, perk, streak: lo.streak, pool: GM.poolFor(gl.lvl, 1), stake: stake || 0, x: 1 };
-        let bot = null;
-        if (pick === "duel") { const bl = Math.min(10, gl.lvl), b = GM.botLoadout(gl.lvl); bot = { lvl: bl, ...GM.resultOf(GM.botGame({ ...opts, suit: b.suit, perk: b.perk, streak: 0 }, bl).st) }; }
-        onPlay({ mode: pick, opts, moves: [], bot, at: Date.now() });
-      }} />}
-      {rules && <GameRules lo={lo} onClose={() => setRules(false)} onTutorial={() => { setRules(false); startTut(); }} />}
+      {sheets}
     </div>
   );
 }
@@ -13990,6 +14111,15 @@ const TUT = [
 const tutOpts = () => ({ seed: "tutorial", mode: "run", suit: {}, perk: null, streak: 0, pool: [], stake: 0, tut: 1, deck: GM.TUT_DECK });
 function TutCoach({ step, ready, onNext }) {
   const key = "gmTut_" + step.k + (ready && T("gmTut_" + step.k + "Sel") !== "gmTut_" + step.k + "Sel" ? "Sel" : "");
+  if (ROOM) return (
+    <Paper data-gm-tut-step={step.k} className="cardIn" style={{ marginTop: 10, padding: "12px 14px", display: "flex", gap: 10, alignItems: "flex-start", borderRadius: 8 }}>
+      <Ico n="cap" size={24} color={INKP} style={{ marginTop: 1, flexShrink: 0 }} />
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div data-gm-tut-text style={{ fontSize: 15, lineHeight: 1.5 }}>{withK(T(key))}</div>
+        {!step.t && <button type="button" data-gm-tut-next onClick={() => { sfxTap(); onNext(); }} className="b3d" style={{ ...roomMain(), width: "auto", minHeight: 44, fontSize: 16, borderRadius: 14, marginTop: 10, marginBottom: 4, padding: "8px 20px" }}>{T(step.last ? "gmTutFinish" : "gmTutNext")}</button>}
+      </div>
+    </Paper>
+  );
   return (
     <div data-gm-tut-step={step.k} className="cardIn" style={{ marginTop: 10, padding: "12px 14px", borderRadius: 16, background: `${C.signal}1f`, border: `1.5px solid ${C.signal}`, display: "flex", gap: 10, alignItems: "flex-start" }}>
       <Ico n="cap" size={24} color={C.signal} style={{ marginTop: 1 }} />
@@ -14013,34 +14143,41 @@ function useTween(target, ms = 480) {
   }, [target]);
   return v;
 }
+const tableBg = night => `url(room/surf_table_${night ? "n" : "d"}.webp) 50% 0 / 780px 780px repeat ${SURF.table[night ? 1 : 0]}`;
+// 2.0.0: a foil pack from Blender: violet = jokers, yellow = drills, blue = gear, pink = rare ones; its picture in the middle
+const PACK_PIC = { jpack: 0, jmega: 0, dpack: 1, dmega: 1, gpack: 2, rpack: 3 };
+const PackPic = ({ id, style }) => <span style={{ display: "block", ...style }}><img src={`room/gm_pack_${PACK_PIC[id] || 0}.webp`} alt="" draggable={false} style={{ width: "100%", height: "100%", display: "block" }} /><span style={{ position: "absolute", left: "44.7%", top: "54.5%", transform: "translate(-50%, -50%)", width: "36%", aspectRatio: "1", background: "#fdf7ea", clipPath: "polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%)", display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n={PACK_ICON[id]} size={28} color={INKP} sw={2.2} /></span></span>;
 // An open pack: 3 choices that flip in one by one; pick one or skip (1.8.0).
 function PackOpen({ g, onMove, onSell }) {
-  const pk = g.pack, jp = GM.isJokerPack(pk.id), full = jp && g.jokers.length >= GM.jokerSlots(g);
+  const pk = g.pack, jp = GM.isJokerPack(pk.id), full = jp && g.jokers.length >= GM.jokerSlots(g), night = useNight();
   return createPortal(
-    <div data-gm-pack-open={pk.id} style={{ position: "fixed", inset: 0, zIndex: 92, background: "rgba(4,7,16,.96)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "safe center", overflowY: "auto", gap: 14, padding: "calc(var(--sat, 0px) + 20px) 16px calc(var(--sab, 0px) + 20px)", fontFamily: BODY, color: C.chalk }}>
-      <div className="gmPop" aria-hidden="true"><Ico n={PACK_ICON[pk.id]} size={52} color={jp ? "#b78cff" : C.signal} sw={1.8} /></div>
+    <div data-gm-pack-open={pk.id} style={{ position: "fixed", inset: 0, zIndex: 92, background: ROOM ? tableBg(night) : "rgba(4,7,16,.96)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "safe center", overflowY: "auto", gap: 14, padding: "calc(var(--sat, 0px) + 20px) 16px calc(var(--sab, 0px) + 20px)", fontFamily: BODY, color: C.chalk }}>
+      {ROOM ? <div className="gmPop" aria-hidden="true" style={{ position: "relative", width: 126, height: 152, margin: "0 0 -8px", flexShrink: 0 }}><PackPic id={pk.id} style={{ position: "absolute", left: -6, top: -4, width: 150, height: 190, transform: "scale(.88)", transformOrigin: "0 0" }} /></div> : <div className="gmPop" aria-hidden="true"><Ico n={PACK_ICON[pk.id]} size={52} color={jp ? "#b78cff" : C.signal} sw={1.8} /></div>}
       <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900 }}>{T("gmPackT")}</div>
-      {full && <div data-gm-pack-full style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700, color: "#ff8a80", textAlign: "center", maxWidth: 360 }}><Ico n="lock" size={15} color="#ff8a80" sw={2.4} />{T("gmPackFull2")}</div>}
+      {full && <div data-gm-pack-full style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700, color: "#ff8a80", textAlign: "center", maxWidth: 360, ...(ROOM ? { background: "#12251fe8", borderRadius: 10, padding: "6px 12px", fontSize: 15 } : {}) }}><Ico n="lock" size={15} color="#ff8a80" sw={2.4} />{T("gmPackFull2")}</div>}
       {/* 1.9.0 (Michael, Nov 1: with full slots the paid pack was lost): your jokers right here, sell one to free a slot */}
       {full && onSell && <div data-gm-pack-own style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", width: "min(100%, 420px)" }}>
         {g.jokers.map((j, i) => <button key={j.id} type="button" data-gm-pack-sell={i} aria-label={`${jName(j.id)}: ${T("gmSell", { n: Math.max(1, Math.floor(j.cost / 2)) }).replace("$", COIN + " ")}`} onClick={() => { sfxTap(); onSell(i); }} style={{ ...btnBase, background: "transparent", padding: 0 }}><JokerCard id={j.id} w={56} still sellP={Math.max(1, Math.floor(j.cost / 2))} /></button>)}
       </div>}
       <div style={{ display: "flex", flexDirection: "column", gap: 10, width: "min(100%, 420px)" }}>
         {pk.opts.map((o, i) => { const gp = pk.id === "gpack", r = jp ? GM.JOKERS[o].r : 0, col = jp ? RAR_COL()[r] : gp ? GEAR_LOOK[o.g][1] : C.signal; return (
-          <button key={gp ? o.g : o} data-gm-gear={gp ? o.g : undefined} type="button" data-gm-pick={i} disabled={full} onClick={() => onMove({ t: "pick", i })} className={"gmFlipIn" + (jp && r === 3 ? " foil" : "")}
-            style={{ ...btnBase, ...card, ...tileR(), position: "relative", overflow: "hidden", display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", textAlign: "left", color: C.chalk, fontWeight: 400, border: `2px solid ${col}`, animationDelay: `${0.15 + i * 0.16}s`, opacity: full ? 0.5 : 1 }}>
-            {gp ? <span aria-hidden="true" style={{ display: "flex", flexShrink: 0 }}>{o.c.map((c, k) => <span key={c} style={{ marginLeft: k ? -12 : 0, transform: `rotate(${k ? 5 : -5}deg)` }}><PlayCard c={c} w={46} still gear={o.g} /></span>)}</span> : jp ? <span aria-hidden="true" style={{ flexShrink: 0 }}><JokerCard id={o} w={46} still /></span> : <span aria-hidden="true" style={{ width: 48, height: 48, flexShrink: 0, borderRadius: 12, background: `linear-gradient(160deg, ${col}44, ${C.panelHi})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28 }}><Ico n="dumbbell" size={26} color={col} /></span>}
+          <button key={gp ? o.g : o} data-gm-gear={gp ? o.g : undefined} type="button" data-gm-pick={i} disabled={full} onClick={() => onMove({ t: "pick", i })} className={"gmFlipIn" + (jp && r === 3 && !ROOM ? " foil" : "")}
+            style={{ ...btnBase, ...card, ...tileR(), position: "relative", overflow: "hidden", display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", textAlign: "left", color: C.chalk, fontWeight: 400, border: `2px solid ${col}`, animationDelay: `${0.15 + i * 0.16}s`, opacity: full ? 0.5 : 1, ...(ROOM ? { ...GM_PAPER(), borderRadius: 6, fontWeight: 500 } : {}) }}>
+            {gp ? <span aria-hidden="true" style={{ display: "flex", flexShrink: 0 }}>{o.c.map((c, k) => <span key={c} style={{ marginLeft: k ? -12 : 0, transform: `rotate(${k ? 5 : -5}deg)` }}><PlayCard c={c} w={46} still gear={o.g} /></span>)}</span> : jp ? <span aria-hidden="true" style={{ flexShrink: 0 }}><JokerCard id={o} w={46} still /></span> : <span aria-hidden="true" style={{ width: 48, height: 48, flexShrink: 0, borderRadius: 12, background: `linear-gradient(160deg, ${col}44, ${C.panelHi})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, ...(ROOM ? { background: "transparent", width: 62 } : {}) }}>{ROOM ? <img src="room/gm_bell.webp" alt="" draggable={false} style={{ width: 78, height: 51, margin: "0 -8px" }} /> : <Ico n="dumbbell" size={26} color={col} />}</span>}
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", fontWeight: 800, fontSize: 16 }}>{gp ? gearTxt(o.g)[0] : jp ? jName(o) : T("gmDrill", { h: handName(o) })}{jp && <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.4, textTransform: "uppercase", color: col, border: `1px solid ${col}88`, borderRadius: 99, padding: "1px 8px" }}>{T("gmRar" + r)}</span>}</span>
-              <span style={{ display: "block", fontSize: 13, color: C.dim, lineHeight: 1.35, marginTop: 2 }}>{gp ? withK(gearTxt(o.g)[1]) : jp ? withK(jDesc(o)) : T("gmPackLv", { hand: handName(o), c: GM.HAND_UP[o][0], m: GM.HAND_UP[o][1] })}</span>
+              <span style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", fontWeight: 800, fontSize: 16 }}>{gp ? gearTxt(o.g)[0] : jp ? jName(o) : T("gmDrill", { h: handName(o) })}{jp && <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.4, textTransform: "uppercase", ...rarChip(r, col) }}>{T("gmRar" + r)}</span>}</span>
+              <span style={{ display: "block", fontSize: ROOM ? 15 : 13, color: ROOM ? INKD : C.dim, lineHeight: 1.35, marginTop: 2 }}>{gp ? withK(gearTxt(o.g)[1]) : jp ? withK(jDesc(o)) : T("gmPackLv", { hand: handName(o), c: GM.HAND_UP[o][0], m: GM.HAND_UP[o][1] })}</span>
             </span>
           </button>); })}
       </div>
-      <button type="button" data-gm-pack-skip onClick={() => onMove({ t: "skip" })} style={{ ...ghostBtn, color: C.chalk, padding: "12px 26px", fontSize: 15 }}>{T("gmPackSkip")}</button>
+      <button type="button" data-gm-pack-skip onClick={() => onMove({ t: "skip" })} style={ROOM ? { ...roomSoft(), background: "#12251fe0", minHeight: 48, padding: "10px 28px", fontSize: 16, fontWeight: 600 } : { ...ghostBtn, color: C.chalk, padding: "12px 26px", fontSize: 15 }}>{T("gmPackSkip")}</button>
     </div>,
     document.body
   );
 }
+// 2.0.0: the cards are played on the mat, the counters and buttons stay on the table around it
+const GmMat = ({ children, low, snug }) => (ROOM ? <MatBox data-gm-mat style={{ flex: 1, display: "flex", flexDirection: "column", marginTop: low ? 0 : snug ? 8 : 12, padding: low || snug ? "8px 10px 0" : "10px 10px 0" }}>{children}</MatBox> : <>{children}</>);
+const GM_LABEL = { fontSize: 13, fontWeight: 700, letterSpacing: 0, textTransform: "none" }; // no small capitals in the room
 // A game being played (full screen). saved = {mode: run|duel|ranked|tut, opts, moves, bot?, opp?, r?}.
 function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
   const bests = useMemo(() => fairStats(history, { today: dateKey() }).bests, [history]);
@@ -14111,36 +14248,39 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
   // 1.10.0 (Michael, Nov 13: "the big blind runs across the whole screen on a PC, a lot more could be there"): on a
   // tablet in landscape or a PC the table has two columns: the blind, money, counters, jokers, drills and the list of
   // hands on the left, the cards on the right. On a phone the two wrappers are display: contents (nothing changes).
-  const big = useMQ("(min-width: 900px) and (min-height: 520px)");
-  const SIDE_W = 360;
-  const W = big ? Math.max(420, Math.min(innerWidth - SIDE_W - 28 - 28, 780)) : Math.min(innerWidth, 560), cw = Math.max(46, Math.min(big ? 92 : 78, Math.floor((W - 40) / 5.6))); // 1.9.0: bigger cards
-  const step = Math.min(cw + 6, Math.floor((W - 60 - cw) / Math.max(1, g.hand.length - 1))); // 1.9.0: room for the fan's tilt
+  const low = useMQ("(min-width: 640px) and (max-height: 519px)") && ROOM; // 2.0.0: a phone on its side gets the two columns too, everything a hand needs without scrolling
+  const big = useMQ("(min-width: 900px) and (min-height: 520px)") || low;
+  const phone = useMQ("(max-width: 639px)"), short = useMQ("(max-width: 639px) and (max-height: 759px)") && ROOM || (ROOM && phone && tut), mini = useMQ("(max-width: 639px) and (max-height: 639px)") && ROOM, snug = low || short; // small phones: the drills in one row, smaller numbers, so the hand and the buttons fit under them
+  const SIDE_W = low ? 290 : 360;
+  const W = big ? Math.max(low ? 300 : 420, Math.min(innerWidth - SIDE_W - 28 - 28, 780)) : Math.min(innerWidth, 560), cw = Math.max(46, Math.min(low ? 58 : big ? 92 : 78, Math.floor((W - 40) / 5.6))); // 1.9.0: bigger cards
+  const step = Math.min(cw + 6, Math.floor((W - (ROOM ? 84 : 60) - cw) / Math.max(1, g.hand.length - 1))); // 1.9.0: room for the fan's tilt
   const bossTxt = g.boss && g.blind === 2 && L.gm.boss[g.boss];
   const blindName = [T("gmSmall"), T("gmBig"), bossTxt ? bossTxt[0] : T("gmBoss")][g.blind];
   const pct = Math.min(100, (shown / g.target) * 100);
   // 1.10.0: in the shop of a Run or a Duel, leaving is the bar's "Save and quit" (no ✕ on top)
   const barQuit = g.phase === "shop" && !tut && (saved.mode === "run" || saved.mode === "duel");
   const bcol = [C.sky, C.signal, "#ff6b6b"][g.blind];
-  const gmPill = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5, padding: "4px 10px", borderRadius: 99, border: "1px solid", background: `${C.chalk}08`, fontFamily: DISPLAY, fontSize: 16, fontWeight: 900, lineHeight: 1.1, flexShrink: 0 };
+  const night = useNight(), board = { background: "#12251fe8", border: "none", borderRadius: 14 }, onWall = g.phase === "shop" && !anim;
+  const gmPill = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5, padding: "4px 10px", borderRadius: 99, border: "1px solid", background: `${C.chalk}08`, fontFamily: DISPLAY, fontSize: 16, fontWeight: 900, lineHeight: 1.1, flexShrink: 0, ...(ROOM ? { background: "#12251fe8", border: "none", borderRadius: 10, padding: "6px 11px" } : {}) };
   return createPortal(
-    <div data-game={g.phase} data-gm-mode={saved.mode} className={"gmTable" + (fx ? " gmShake" : "")} style={{ position: "fixed", inset: 0, zIndex: 90, background: `radial-gradient(120% 60% at 50% 0%, ${hexMix(C.panelHi, C.signal, 0.06)}, transparent 70%), radial-gradient(90% 50% at 50% 100%, ${hexMix(C.panel, C.sky, 0.1)}, transparent 75%), repeating-linear-gradient(135deg, ${C.chalk}05 0 1px, transparent 1px 9px), ${C.ink}`, color: C.chalk, fontFamily: BODY, display: "flex", flexDirection: "column", padding: "calc(var(--sat, 0px) + 10px) 14px calc(var(--sab, 0px) + 12px)", boxSizing: "border-box", overflowY: "auto", overscrollBehavior: "contain", ...(big ? { display: "grid", gridTemplateColumns: `${SIDE_W}px minmax(0, 1fr)`, columnGap: 28, alignItems: "stretch" } : {}) }} data-gm-wide={big ? 1 : 0}>
+    <div data-game={g.phase} data-gm-mode={saved.mode} className={"gmTable" + (fx ? " gmShake" : "")} style={{ position: "fixed", inset: 0, zIndex: 90, background: `radial-gradient(120% 60% at 50% 0%, ${hexMix(C.panelHi, C.signal, 0.06)}, transparent 70%), radial-gradient(90% 50% at 50% 100%, ${hexMix(C.panel, C.sky, 0.1)}, transparent 75%), repeating-linear-gradient(135deg, ${C.chalk}05 0 1px, transparent 1px 9px), ${C.ink}`, ...(ROOM ? { background: onWall ? `url(room/surf_wall_${night ? "n" : "d"}.webp) 50% 0 / 780px 780px repeat ${SURF.wall[night ? 1 : 0]}` : tableBg(night) } : {}), color: C.chalk, fontFamily: BODY, display: "flex", flexDirection: "column", padding: "calc(var(--sat, 0px) + 10px) 14px calc(var(--sab, 0px) + 12px)", boxSizing: "border-box", overflowY: "auto", overscrollBehavior: "contain", ...(big ? { display: "grid", gridTemplateColumns: `${SIDE_W}px minmax(0, 1fr)`, columnGap: low ? 16 : 28, alignItems: "stretch" } : {}) }} data-gm-wide={big ? 1 : 0}>
       {/* a slow glow drifting over the table (Michael: "more dynamic"); behind everything, no taps */}
-      <div aria-hidden="true" className="gmAmb" style={{ position: "fixed", inset: 0, zIndex: -1, pointerEvents: "none", background: `radial-gradient(30% 22% at 30% 35%, ${C.signal}14, transparent 70%), radial-gradient(28% 20% at 72% 62%, ${C.sky}16, transparent 70%)` }} />
-      <div data-gm-side style={big ? { display: "flex", flexDirection: "column", minWidth: 0, minHeight: 0 } : { display: "contents" }}>
+      {!ROOM && <div aria-hidden="true" className="gmAmb" style={{ position: "fixed", inset: 0, zIndex: -1, pointerEvents: "none", background: `radial-gradient(30% 22% at 30% 35%, ${C.signal}14, transparent 70%), radial-gradient(28% 20% at 72% 62%, ${C.sky}16, transparent 70%)` }} />}
+      <div data-gm-side style={big ? { display: "flex", flexDirection: "column", minWidth: 0, minHeight: 0, ...(low ? { position: "sticky", top: 0, alignSelf: "start", maxHeight: "calc(100dvh - 22px)", overflowY: "auto", scrollbarWidth: "none" } : {}) } : { display: "contents" }}>
       {/* 1.9.0 (Michael, Nov 7: "nicer, more icons, less text"): one HUD: the blind as a medallion with its target, your
           money, the score bar, hands and discards as icon counters, then your jokers as cards with their empty slots */}
       <div data-gm-hud style={{ display: "flex", alignItems: "stretch", gap: 8, position: "relative" }}>
-        {!barQuit && <button type="button" data-gm-quit onClick={() => { sfxTap(); setQuit(true); }} aria-label={T("gmQuit")} style={{ ...btnBase, width: 40, borderRadius: 14, ...SUNK(), color: C.dim, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="x" size={18} color={C.dim} /></button>}
-        <div data-gm-blind={g.blind} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 16, background: `linear-gradient(135deg, ${bcol}22, ${C.panel} 60%)`, border: `1px solid ${bcol}55` }}>
-          <span aria-hidden="true" className={g.blind === 2 ? "gmBossPulse" : undefined} style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 99, display: "flex", alignItems: "center", justifyContent: "center", background: `radial-gradient(circle at 35% 30%, ${bcol}, ${hexMix(bcol, "#000000", 0.5)})`, boxShadow: `0 0 0 3px ${bcol}33, 0 0 16px ${bcol}55` }}><Ico n={g.blind === 2 ? "alert" : g.blind === 1 ? "medal" : "target"} size={20} color="#0b0f1c" sw={2.4} /></span>
+        {!barQuit && <button type="button" data-gm-quit onClick={() => { sfxTap(); setQuit(true); }} aria-label={T("gmQuit")} style={{ ...btnBase, width: ROOM ? 44 : 40, borderRadius: 14, ...(ROOM ? board : SUNK()), color: C.dim, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="x" size={18} color={C.dim} /></button>}
+        <div data-gm-blind={g.blind} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 16, background: `linear-gradient(135deg, ${bcol}22, ${C.panel} 60%)`, border: `1px solid ${bcol}55`, ...(ROOM ? { ...board, padding: "6px 12px 6px 6px" } : {}) }}>
+          {ROOM ? <img src={`room/gm_plate_${g.blind}.webp`} alt="" draggable={false} data-gm-plate={g.blind} style={{ width: 56, height: 56, margin: "-3px -5px -3px -3px", flexShrink: 0 }} /> : <span aria-hidden="true" className={g.blind === 2 ? "gmBossPulse" : undefined} style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 99, display: "flex", alignItems: "center", justifyContent: "center", background: `radial-gradient(circle at 35% 30%, ${bcol}, ${hexMix(bcol, "#000000", 0.5)})`, boxShadow: `0 0 0 3px ${bcol}33, 0 0 16px ${bcol}55` }}><Ico n={g.blind === 2 ? "alert" : g.blind === 1 ? "medal" : "target"} size={20} color="#0b0f1c" sw={2.4} /></span>}
           <span style={{ minWidth: 0, flex: 1 }}>
-            <span style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, fontWeight: 800, letterSpacing: 0.7, textTransform: "uppercase", color: bcol, whiteSpace: "nowrap", overflow: "hidden" }}>{g.stake > 0 && <span data-gm-stake-chip={g.stake} title={L.gm.stake[g.stake][0]} style={{ width: 9, height: 9, borderRadius: 3, background: STAKE_COL[g.stake], border: "1px solid rgba(255,255,255,.4)", flexShrink: 0 }} />}<span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{blindName}</span><span style={{ color: C.dim, marginLeft: "auto", fontVariantNumeric: "tabular-nums" }}>{g.ante + 1}/{g.antes}</span></span>
+            <span style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, fontWeight: 800, letterSpacing: 0.7, textTransform: "uppercase", color: bcol, whiteSpace: "nowrap", overflow: "hidden", ...(ROOM ? { fontSize: 13, letterSpacing: 0, textTransform: "none", fontWeight: 700, color: C.chalk } : {}) }}>{g.stake > 0 && <span data-gm-stake-chip={g.stake} title={L.gm.stake[g.stake][0]} style={{ width: 9, height: 9, borderRadius: 3, background: STAKE_COL[g.stake], border: "1px solid rgba(255,255,255,.4)", flexShrink: 0 }} />}<span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{blindName}</span><span style={{ color: C.dim, marginLeft: "auto", fontVariantNumeric: "tabular-nums" }}>{g.ante + 1}/{g.antes}</span></span>
             <span data-gm-target style={{ display: "block", fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, lineHeight: 1.05, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{nf(shownT)} <span style={{ color: C.dim, fontSize: 15 }}>/ {nf(g.target)}</span></span>
           </span>
         </div>
-        <div data-gm-money className={moneyT !== g.money ? "gmMoneyUp" : undefined} style={{ display: "flex", alignItems: "center", padding: "0 12px", borderRadius: 16, background: `${C.signal}14`, border: `1px solid ${C.signal}55`, fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.signal, flexShrink: 0 }}><KSign />{moneyT}</div>
+        <div data-gm-money className={moneyT !== g.money ? "gmMoneyUp" : undefined} style={{ display: "flex", alignItems: "center", padding: "0 12px", borderRadius: 16, background: `${C.signal}14`, border: `1px solid ${C.signal}55`, fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.signal, flexShrink: 0, ...(ROOM ? { background: "#f5ead2", border: "none", color: INKP, borderRadius: 14 } : {}) }}><KSign />{moneyT}</div>
       </div>
-      <div style={{ height: 6, borderRadius: 99, background: `${C.chalk}12`, marginTop: 8, overflow: "hidden" }}><div data-gm-bar style={{ width: `${pct}%`, height: "100%", background: pct >= 100 ? C.mint : `linear-gradient(90deg, ${hexMix(C.signal, C.ink, 0.25)}, ${C.signal})`, borderRadius: 99, boxShadow: `0 0 10px ${pct >= 100 ? C.mint : C.signal}88`, transition: `width ${MO.t3} ${MO.ease}` }} /></div>
+      <div style={{ height: ROOM ? 10 : 6, borderRadius: ROOM ? 5 : 99, background: ROOM ? "#12251fd9" : `${C.chalk}12`, marginTop: 8, overflow: "hidden", flexShrink: 0 }}><div data-gm-bar style={{ width: `${pct}%`, height: "100%", background: pct >= 100 ? C.mint : ROOM ? C.signal : `linear-gradient(90deg, ${hexMix(C.signal, C.ink, 0.25)}, ${C.signal})`, borderRadius: ROOM ? 5 : 99, boxShadow: ROOM ? "none" : `0 0 10px ${pct >= 100 ? C.mint : C.signal}88`, transition: `width ${MO.t3} ${MO.ease}` }} /></div>
       <div data-gm-stats style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8 }}>
         <span data-gm-hands={g.handsLeft} title={T("gmPlay")} style={{ ...gmPill, color: C.sky, borderColor: `${C.sky}55` }}><Ico n="hand" size={15} color={C.sky} />{g.handsLeft}</span>
         <span data-gm-discards={g.discardsLeft} title={T("gmDiscard")} style={{ ...gmPill, color: "#ff8a65", borderColor: "#ff8a6555" }}><Ico n="eraser" size={15} color="#ff8a65" />{g.discardsLeft}</span>
@@ -14154,9 +14294,9 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
         {g.perk && <span data-gm-perk-chip={g.perk} title={L.gm.perk[g.perk][0] + ": " + L.gm.perk[g.perk][1].replace(/\$(\d+)/g, "$1 " + COIN)} style={{ ...gmPill, marginLeft: "auto", color: C.signal, borderColor: `${C.signal}44` }}><Ico n={PERK_ICON[g.perk]} size={15} color={C.signal} /></span>}
       </div>
       {/* jokers (also in the shop, so they show once: the shop draws its own row) */}
-      {g.phase !== "shop" && <div style={{ marginTop: 10 }}><JokerRow g={g} w={Math.min(62, Math.floor(((big ? SIDE_W + 28 : W) - 28 - 6 * 5) / 6))} hit={anim && anim.hit && anim.hit.j} hitTxt={anim && anim.hit && anim.hit.j ? hitTxt(anim.hit) : null} hitCol={anim && anim.hit && anim.hit.chips && !anim.hit.mult && !anim.hit.x ? C.sky : C.signal} hitK={anim ? anim.i : 0} onTap={k => setInsp({ i: k })} /><div style={{ marginTop: 8 }}><DrillRow g={g} onOpen={() => setHands(true)} /></div></div>}
-      {big && <div data-gm-side-hands style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 4, minHeight: 0, overflowY: "auto" }}>
-        <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.8, textTransform: "uppercase", color: C.dim, margin: "0 2px 2px" }}>{T("gmHandsT")}</div>
+      {g.phase !== "shop" && <div data-gm-tray style={{ marginTop: mini ? 8 : 10, ...(ROOM ? { ...board, padding: mini ? "7px 10px 4px" : "9px 10px 10px" } : {}) }}><JokerRow g={g} w={Math.min(62, Math.floor(((big ? SIDE_W + 28 : W) - (ROOM ? 48 : 28) - 6 * 5) / 6))} label={!mini} hit={anim && anim.hit && anim.hit.j} hitTxt={anim && anim.hit && anim.hit.j ? hitTxt(anim.hit) : null} hitCol={anim && anim.hit && anim.hit.chips && !anim.hit.mult && !anim.hit.x ? C.sky : C.signal} hitK={anim ? anim.i : 0} onTap={k => setInsp({ i: k })} /><div style={{ marginTop: 8 }}><DrillRow g={g} one={short} onOpen={() => setHands(true)} /></div></div>}
+      {big && !low && <div data-gm-side-hands style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 4, minHeight: 0, overflowY: "auto", ...(ROOM ? { ...board, padding: 10 } : {}) }}>
+        <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.8, textTransform: "uppercase", color: C.dim, margin: "0 2px 2px", ...(ROOM ? GM_LABEL : {}) }}>{T("gmHandsT")}</div>
         <HandsList g={g} small />
       </div>}
       </div>
@@ -14164,44 +14304,46 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
       {tstep && !anim && <TutCoach key={ts} step={tstep} ready={tutSel() && sel.length > 0} onNext={nextTut} />}
       {g.phase === "blind" || anim ? (
         <>
+          <GmMat low={low} snug={short}>
           {/* the hand being scored, or what the selection would give */}
-          <div style={{ flex: 1, minHeight: 170, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10 }}>
+          <div style={{ flex: 1, minHeight: snug ? 122 : 170, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: snug ? 5 : 10 }}>
             {anim ? (
               <>
-                <div style={{ display: "flex", gap: 6, justifyContent: "center", flexWrap: "wrap", paddingTop: 22 }}>{anim.cards.map((c, k) => { const hit = anim.hit && anim.hit.c === c && !anim.hit.j ? anim.hit : null; return (
+                <div style={{ display: "flex", gap: snug ? 4 : 6, justifyContent: "center", flexWrap: "wrap", paddingTop: snug ? 14 : 22 }}>{anim.cards.map((c, k) => { const hit = anim.hit && anim.hit.c === c && !anim.hit.j ? anim.hit : null; return (
                   <span key={c} style={{ position: "relative", display: "inline-block" }}>
                     <PlayCard c={c} w={Math.min(60, cw)} bests={bests} gear={(g.gear || {})[c]} pop={!!hit} out={!anim.sc.scored.includes(c)} dead={anim.sc.steps.some(s => s.c === c && s.dead)} />
                     {hit && <span key={anim.i} data-gm-float className="gmFloat" style={{ position: "absolute", left: "50%", top: -6, fontFamily: DISPLAY, fontSize: 18, fontWeight: 900, whiteSpace: "nowrap", color: hit.chips ? C.sky : C.signal, textShadow: "0 2px 8px rgba(0,0,0,.6)" }}>{hitTxt(hit)}</span>}
                   </span>); })}</div>
-                <div key={"h" + anim.sc.hand} data-gm-hand-name className="gmPop" style={{ fontFamily: DISPLAY, fontSize: 32, fontWeight: 900, lineHeight: 1.05 }}>{handName(anim.sc.hand)}</div>
-                <ScoreMeter chips={anim.chips} mult={anim.mult} total={anim.total ? anim.sc.score : null} />
+                <div key={"h" + anim.sc.hand} data-gm-hand-name className="gmPop" style={{ fontFamily: DISPLAY, fontSize: snug ? 24 : 32, fontWeight: 900, lineHeight: 1.05 }}>{handName(anim.sc.hand)}</div>
+                <ScoreMeter snug={snug} chips={anim.chips} mult={anim.mult} total={anim.total ? anim.sc.score : null} />
               </>
             ) : preview ? (
               <>
-                <div key={"h" + preview.hand} data-gm-hand-name className="gmPop" style={{ fontFamily: DISPLAY, fontSize: 32, fontWeight: 900, lineHeight: 1.05, textAlign: "center" }}>{handName(preview.hand)}{(g.levels || {})[preview.hand] ? <span style={{ fontSize: 15, color: C.dim }}> · {T("gmLv", { n: (g.levels[preview.hand] || 0) + 1 })}</span> : null}</div>
-                <ScoreMeter chips={preview.chips} mult={preview.mult} />
-                <button type="button" data-gm-why onClick={() => { sfxTap(); setWhy(true); }} style={{ ...btnBase, background: "transparent", color: C.signal, fontSize: 15, padding: "4px 10px", display: "flex", alignItems: "center", gap: 4 }}>
+                <div key={"h" + preview.hand} data-gm-hand-name className="gmPop" style={{ fontFamily: DISPLAY, fontSize: snug ? 24 : 32, fontWeight: 900, lineHeight: 1.05, textAlign: "center" }}>{handName(preview.hand)}{(g.levels || {})[preview.hand] ? <span style={{ fontSize: 15, color: C.dim }}> · {T("gmLv", { n: (g.levels[preview.hand] || 0) + 1 })}</span> : null}</div>
+                <ScoreMeter snug={snug} chips={preview.chips} mult={preview.mult} />
+                <button type="button" data-gm-why onClick={() => { sfxTap(); setWhy(true); }} style={{ ...btnBase, background: ROOM ? "#12251f80" : "transparent", borderRadius: 10, minHeight: snug ? 32 : ROOM ? 38 : undefined, color: ROOM ? C.chalk : C.signal, fontSize: 15, padding: "4px 10px", display: "flex", alignItems: "center", gap: 4 }}>
                   {preview.scored.length < sel.length ? T("gmCounts", { n: preview.scored.length, m: sel.length }) + " · " : ""}{T("gmWhy")}<Arrow />
                 </button>
               </>
             ) : <>
-              <div data-gm-pick-hint style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 15, color: C.dim, textAlign: "center", minHeight: 34 }}><span className="gmHint" style={{ display: "flex" }}><Ico n="hand" size={22} color={`${C.chalk}66`} /></span>{T("gmPick")}</div>
-              <ScoreMeter idle chips={0} mult={0} />
+              <div data-gm-pick-hint style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 15, color: ROOM ? C.chalk : C.dim, textAlign: "center", minHeight: 34 }}><span className="gmHint" style={{ display: "flex" }}><Ico n="hand" size={22} color={`${C.chalk}66`} /></span>{T("gmPick")}</div>
+              <ScoreMeter snug={snug} idle chips={0} mult={0} />
             </>}
           </div>
           {/* hand */}
-          <div key={dealKey} data-gm-hand style={{ position: "relative", height: Math.round(cw * 1.4) + 52, margin: "0 auto", width: cw + step * Math.max(0, g.hand.length - 1) }}>
+          <div key={dealKey} data-gm-hand style={{ position: "relative", height: anim && snug ? 14 : Math.round(cw * 1.4) + (snug ? 38 : 52), margin: "0 auto", width: cw + step * Math.max(0, g.hand.length - 1) }}>
             {!anim && order.map((hi, k) => { const mid = (g.hand.length - 1) / 2, d = k - mid; return (
-              <div key={g.hand[hi]} style={{ position: "absolute", left: k * step, bottom: 32, transform: `translateY(${Math.round(d * d * 1.4)}px) rotate(${(d * 2.4).toFixed(1)}deg)`, transformOrigin: "50% 130%" /* 1.9.0: a soft fan */ }}>
+              <div key={g.hand[hi]} style={{ position: "absolute", left: k * step, bottom: snug ? 24 : 32, transform: `translateY(${Math.round(d * d * 1.4)}px) rotate(${(d * 2.4).toFixed(1)}deg)`, transformOrigin: "50% 130%" /* 1.9.0: a soft fan */ }}>
                 <PlayCard c={g.hand[hi]} w={cw} bests={bests} gear={(g.gear || {})[g.hand[hi]]} glow={!!(tstep && tstep.cards && tstep.cards.includes(g.hand[hi]) && !sel.includes(hi))} sel={sel.includes(hi)} out={!!preview && sel.includes(hi) && !preview.scored.includes(g.hand[hi])} onClick={() => toggle(hi)} i={k} deal dead={g.blind === 2 && g.boss === "skip_" + GM.suitOf(g.hand[hi])} />
               </div>); })}
           </div>
-          <div style={{ display: "flex", gap: 8, marginTop: 10, alignItems: "stretch" }}>
-            <button type="button" data-gm-discard disabled={!sel.length || g.discardsLeft <= 0 || !!anim} onClick={discard} style={{ ...btnBase, flex: 1, padding: "14px 8px", borderRadius: 14, ...SUNK(), color: C.chalk, opacity: !sel.length || g.discardsLeft <= 0 || anim ? 0.5 : 1, fontSize: 15 }}>
+          </GmMat>
+          <div style={{ display: "flex", gap: 8, marginTop: snug ? 8 : 10, alignItems: "stretch" }}>
+            <button type="button" data-gm-discard disabled={!sel.length || g.discardsLeft <= 0 || !!anim} onClick={discard} style={{ ...btnBase, flex: 1, padding: "14px 8px", borderRadius: 14, ...(ROOM ? { ...board, borderRadius: 18 } : SUNK()), color: C.chalk, opacity: !sel.length || g.discardsLeft <= 0 || anim ? 0.5 : 1, fontSize: 15 }}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="eraser" size={17} color="#ff8a65" />{T("gmDiscard")}</span>
             </button>
-            <button type="button" data-gm-sort onClick={() => { sfxTap(); setSortBy(s => (s === "v" ? "s" : "v")); }} aria-label={T("gmSort")} style={{ ...btnBase, width: 52, borderRadius: 14, ...SUNK(), color: C.dim, fontSize: 13, padding: 4 }}>{sortBy === "v" ? "A-2" : <span style={{ display: "flex", gap: 1, justifyContent: "center" }}>{GM.SUITS.map(s => <SuitIcon key={s} s={s} size={9} />)}</span>}</button>
-            <button type="button" data-gm-play disabled={!sel.length || !!anim} onClick={play} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), flex: 1.4, width: "auto", padding: "14px 8px", opacity: !sel.length || anim ? 0.55 : 1 }}>
+            <button type="button" data-gm-sort onClick={() => { sfxTap(); setSortBy(s => (s === "v" ? "s" : "v")); }} aria-label={T("gmSort")} style={{ ...btnBase, width: 52, borderRadius: 14, ...(ROOM ? { ...board, borderRadius: 18 } : SUNK()), color: ROOM ? C.chalk : C.dim, fontSize: 13, padding: 4 }}>{sortBy === "v" ? "A-2" : <span style={{ display: "flex", gap: 1, justifyContent: "center" }}>{GM.SUITS.map(s => <SuitIcon key={s} s={s} size={9} />)}</span>}</button>
+            <button type="button" data-gm-play disabled={!sel.length || !!anim} onClick={play} className="b3d" style={{ ...(ROOM ? { ...roomMain(), minHeight: snug ? 50 : 56, fontSize: "calc(18px / var(--ts, 1))" } : bigBtn(C.signal, C.signalInk)), flex: 1.4, width: "auto", padding: snug ? "11px 8px" : "14px 8px", opacity: !sel.length || anim ? 0.55 : 1 }}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="hand" size={18} color={C.signalInk} />{T("gmPlay")}</span>
             </button>
           </div>
@@ -14213,7 +14355,7 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
       {fx === "win" && <Confetti count={45} />}
       {why && sel.length > 0 && <ScoreWhy g={g} cards={sel.map(i => g.hand[i])} bests={bests} onClose={() => setWhy(false)} />}
       {hands && <HandsSheet g={g} onClose={() => setHands(false)} />}
-      {lvPop && createPortal(<div key={lvPop.k} data-gm-lvup={lvPop.h} aria-live="polite" className="gmLvUp" style={{ position: "fixed", left: "50%", top: "38%", zIndex: 104, pointerEvents: "none", display: "flex", alignItems: "center", gap: 10, padding: "12px 18px", borderRadius: 18, background: C.panel, border: `1.5px solid ${C.signal}`, boxShadow: `0 16px 40px rgba(0,0,0,.5), 0 0 24px ${C.signal}55`, color: C.chalk, fontFamily: BODY, whiteSpace: "nowrap" }}>
+      {lvPop && createPortal(<div key={lvPop.k} data-gm-lvup={lvPop.h} aria-live="polite" className="gmLvUp" style={{ position: "fixed", left: "50%", top: "38%", zIndex: 104, pointerEvents: "none", display: "flex", alignItems: "center", gap: 10, padding: "12px 18px", borderRadius: 18, background: C.panel, border: `1.5px solid ${C.signal}`, boxShadow: `0 16px 40px rgba(0,0,0,.5), 0 0 24px ${C.signal}55`, color: C.chalk, fontFamily: BODY, whiteSpace: "nowrap", ...(ROOM ? { ...board, background: "#12251f", boxShadow: "4px 6px 0 #0000004d" } : {}) }}>
         <Ico n="dumbbell" size={22} color={C.signal} /><span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900 }}>{handName(lvPop.h)}</span><Arrow style={{ color: C.dim }} /><span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.signal }}>{T("gmLv", { n: lvPop.lv })}</span>
       </div>, document.body)}
       {insp && g.jokers[insp.i] && <JokerInspect key={insp.i + (insp.ask ? "a" : "v")} g={g} i={insp.i} ask={!!insp.ask} canSell={canSell} onSell={sellNow} onClose={() => setInsp(null)} />}
@@ -14241,11 +14383,20 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
 const handVal = (g, h) => { const lv = (g.levels || {})[h] || 0; return [GM.HAND_BASE[h][0] + GM.HAND_UP[h][0] * lv, GM.HAND_BASE[h][1] + GM.HAND_UP[h][1] * lv, lv]; };
 // 1.9.0 (Michael, Nov 7: "I still don't know where to see which drills I have"): under the jokers, every hand that a
 // drill raised as a chip with its level; a tap (or the empty chip) opens the full list
-function DrillRow({ g, onOpen }) {
+function DrillRow({ g, onOpen, one }) {
   const up = GM.HANDS.filter(h => (g.levels || {})[h]).reverse(), n = up.reduce((a, h) => a + g.levels[h], 0);
+  if (one) return ( // a small phone: one row, what doesn't fit fades out (the tap opens all of it)
+    <button type="button" data-gm-hands-open data-lv={n} aria-label={T("gmHandsT")} onClick={() => { sfxTap(); onOpen(); }} className="hitPad" style={{ ...btnBase, "--hp": "6px", display: "flex", alignItems: "center", gap: 8, width: "100%", background: "transparent", padding: 0, textAlign: "left", color: C.chalk, fontWeight: 400, minHeight: 32 }}>
+      <Ico n="dumbbell" size={16} color={C.dim} />
+      <span data-gm-drills style={{ flex: 1, minWidth: 0, display: "flex", gap: 10, overflow: "hidden", whiteSpace: "nowrap", WebkitMaskImage: "linear-gradient(90deg, #000 calc(100% - 22px), transparent)", maskImage: "linear-gradient(90deg, #000 calc(100% - 22px), transparent)" }}>
+        {up.length ? up.map(h => <span key={h} data-gm-drill-chip={h} style={{ display: "inline-flex", alignItems: "center", gap: 5, flexShrink: 0, fontSize: 13, fontWeight: 700 }}>{handName(h)}<span style={{ fontSize: 11, fontWeight: 800, padding: "1px 6px", borderRadius: 6, background: C.signal, color: C.signalInk }}>{T("gmLv", { n: g.levels[h] + 1 })}</span></span>) : <span data-gm-drill-chip="" style={{ fontSize: 13, fontWeight: 700, color: C.dim }}>{T("gmDrillsT")} 0</span>}
+      </span>
+      <span style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 2, fontSize: 13, fontWeight: 700, color: n ? C.signal : C.dim }}>{T("gmHandsT")}<Arrow size={15} style={{ color: n ? C.signal : C.dim }} /></span>
+    </button>
+  );
   return (
     <button type="button" data-gm-hands-open data-lv={n} aria-label={T("gmHandsT")} onClick={() => { sfxTap(); onOpen(); }} style={{ ...btnBase, display: "block", width: "100%", background: "transparent", padding: 0, textAlign: "left", color: C.chalk, fontWeight: 400 }}>
-      <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 800, letterSpacing: 0.7, textTransform: "uppercase", color: C.dim, marginBottom: 6 }}>
+      <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 800, letterSpacing: 0.7, textTransform: "uppercase", color: C.dim, marginBottom: 6, ...(ROOM ? GM_LABEL : {}) }}>
         <Ico n="dumbbell" size={14} color={C.dim} />{T("gmDrillsT")}<span style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 2, color: n ? C.signal : C.dim }}>{T("gmHandsT")}<Arrow size={15} style={{ color: n ? C.signal : C.dim }} /></span>
       </span>
       <span data-gm-drills style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -14261,7 +14412,7 @@ function HandsList({ g, small }) {
     {GM.HANDS.slice().reverse().map(h => { const [c, m, lv] = handVal(g, h); return (
           <div key={h} data-gm-hand-row={h} data-lv={lv + 1} style={{ display: "flex", alignItems: "center", gap: 10, padding: small ? "5px 9px" : "8px 10px", borderRadius: 12, background: lv ? `${C.signal}14` : SOFT(), border: `1px solid ${lv ? C.signal + "66" : "transparent"}` }}>
             <span style={{ flex: 1, minWidth: 0, fontWeight: 800, fontSize: small ? 13 : 15, color: lv ? C.chalk : C.dim }}>{handName(h)}</span>
-            <span style={{ fontSize: 11, fontWeight: 900, letterSpacing: 0.4, textTransform: "uppercase", padding: "2px 8px", borderRadius: 99, color: lv ? C.signalInk : C.dim, background: lv ? C.signal : "transparent", border: lv ? "none" : `1px solid ${C.line}` }}>{T("gmLv", { n: lv + 1 })}</span>
+            <span style={{ fontSize: 11, fontWeight: 900, letterSpacing: ROOM ? 0 : 0.4, textTransform: ROOM ? "none" : "uppercase", padding: "2px 8px", borderRadius: 99, color: lv ? C.signalInk : C.dim, background: lv ? C.signal : "transparent", border: lv ? "none" : `1px solid ${C.line}` }}>{T("gmLv", { n: lv + 1 })}</span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontFamily: DISPLAY, fontWeight: 900, fontSize: 15, fontVariantNumeric: "tabular-nums", minWidth: 86, justifyContent: "flex-end" }}><span style={{ color: C.sky }}>{c}</span><span style={{ color: C.dim, fontSize: 13 }}>×</span><span style={{ color: C.signal }}>{m}</span></span>
           </div>); })}
   </>;
@@ -14279,19 +14430,19 @@ function HandsSheet({ g, onClose }) {
 // 1.9.0 (Michael, Nov 7: "not bigger, redesign it, more dynamic"): the table's score as one meter: chips on the left,
 // the multiplier on the right, × in a round badge where they meet. Numbers roll to their new value, the half that
 // changed flashes, and when the hand is counted the result rises out of the meter. Own design and colours.
-function ScoreMeter({ chips, mult, total, idle }) {
+function ScoreMeter({ chips, mult, total, idle, snug }) {
   const tc = useTween(chips, 320), tm = useTween(Math.round(mult * 10), 320) / 10;
   const half = (col, side) => ({ flex: 1, minWidth: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: side === "l" ? "0 26px 0 10px" : "0 10px 0 26px", position: "relative", overflow: "hidden",
-    background: idle ? `${col}14` : `linear-gradient(${side === "l" ? "90deg" : "270deg"}, ${hexMix(col, C.ink, 0.55)}, ${col})`, color: idle ? `${col}88` : "#0b0f1c", transition: `background ${MO.t2}, color ${MO.t2}` });
-  const num = { fontFamily: DISPLAY, fontSize: 38, fontWeight: 900, lineHeight: 1, fontVariantNumeric: "tabular-nums", position: "relative" };
+    background: ROOM ? (idle ? "#12251f59" : col) : idle ? `${col}14` : `linear-gradient(${side === "l" ? "90deg" : "270deg"}, ${hexMix(col, C.ink, 0.55)}, ${col})`, color: idle ? (ROOM ? `${C.chalk}a6` : `${col}88`) : "#0b0f1c", transition: `background ${MO.t2}, color ${MO.t2}` });
+  const num = { fontFamily: DISPLAY, fontSize: snug ? 28 : 38, fontWeight: 900, lineHeight: 1, fontVariantNumeric: "tabular-nums", position: "relative" };
   return (
     <div data-gm-meter data-idle={idle ? 1 : 0} className={total !== null && total !== undefined ? "gmMeterHit" : undefined} style={{ position: "relative", width: "min(100%, 320px)" }}>
-      <div data-gm-score style={{ display: "flex", height: 66, borderRadius: 20, overflow: "hidden", boxShadow: idle ? `0 0 0 1px ${C.line} inset` : `0 10px 30px ${C.signal}33, 0 0 0 1px ${C.chalk}22 inset` }}>
-        <div style={half(C.sky, "l")}>{!idle && <span key={"c" + chips} className="gmFlash" aria-hidden="true" style={{ position: "absolute", inset: 0, background: "#ffffff" }} />}<span style={num}>{idle ? "–" : nf(tc)}</span></div>
-        <div style={half(C.signal, "r")}>{!idle && <span key={"m" + mult} className="gmFlash" aria-hidden="true" style={{ position: "absolute", inset: 0, background: "#ffffff" }} />}<span style={num}>{idle ? "–" : Number.isInteger(mult) ? Math.round(tm) : tm.toFixed(1)}</span></div>
+      <div data-gm-score style={{ display: "flex", height: snug ? 48 : 66, borderRadius: snug ? 16 : 20, overflow: "hidden", boxShadow: ROOM ? (idle ? "none" : "0 5px 0 #0000004d") : idle ? `0 0 0 1px ${C.line} inset` : `0 10px 30px ${C.signal}33, 0 0 0 1px ${C.chalk}22 inset` }}>
+        <div style={half(ROOM ? RAR_ROOM[0] : C.sky, "l")}>{ROOM && !idle && <Facets col={RAR_ROOM[0]} soft seed={3} nx={4} ny={2} />}{!idle && <span key={"c" + chips} className="gmFlash" aria-hidden="true" style={{ position: "absolute", inset: 0, background: "#ffffff" }} />}<span style={num}>{idle ? "–" : nf(tc)}</span></div>
+        <div style={half(C.signal, "r")}>{ROOM && !idle && <Facets col={C.signal} soft seed={5} nx={4} ny={2} />}{!idle && <span key={"m" + mult} className="gmFlash" aria-hidden="true" style={{ position: "absolute", inset: 0, background: "#ffffff" }} />}<span style={num}>{idle ? "–" : Number.isInteger(mult) ? Math.round(tm) : tm.toFixed(1)}</span></div>
       </div>
-      <span aria-hidden="true" style={{ position: "absolute", left: "50%", top: "50%", width: 40, height: 40, marginLeft: -20, marginTop: -20, borderRadius: 99, display: "flex", alignItems: "center", justifyContent: "center", background: C.ink, border: `2px solid ${idle ? C.line : C.chalk + "55"}`, fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: idle ? C.dim : C.chalk, boxShadow: "0 4px 14px rgba(0,0,0,.45)" }}>×</span>
-      {total !== null && total !== undefined && <span data-gm-total className="gmRise" style={{ position: "absolute", left: "50%", top: "100%", marginTop: 10, fontFamily: DISPLAY, fontSize: 44, fontWeight: 900, color: C.signal, whiteSpace: "nowrap", textShadow: `0 0 22px ${C.signal}aa, 0 3px 10px rgba(0,0,0,.6)` }}>+{nf(total)}</span>}
+      <span aria-hidden="true" style={{ position: "absolute", left: "50%", top: "50%", width: 40, height: 40, marginLeft: -20, marginTop: -20, borderRadius: 99, display: "flex", alignItems: "center", justifyContent: "center", background: C.ink, border: `2px solid ${idle ? C.line : C.chalk + "55"}`, fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: idle ? C.dim : C.chalk, boxShadow: "0 4px 14px rgba(0,0,0,.45)", ...(ROOM ? { background: idle ? "#1a3a31" : "#f7efdc", border: "none", color: idle ? `${C.chalk}a6` : INKP, boxShadow: "none" } : {}) }}>×</span>
+      {total !== null && total !== undefined && <span data-gm-total className="gmRise" style={{ position: "absolute", left: "50%", top: "100%", marginTop: snug ? 4 : 10, fontFamily: DISPLAY, fontSize: snug ? 32 : 44, fontWeight: 900, color: C.signal, whiteSpace: "nowrap", textShadow: ROOM ? "0 3px 0 #0009" : `0 0 22px ${C.signal}aa, 0 3px 10px rgba(0,0,0,.6)` }}>+{nf(total)}</span>}
     </div>
   );
 }
@@ -14299,7 +14450,7 @@ function ScoreBox({ chips, mult, total, big }) {
   // 1.9.0: two solid pills (chips in sky, the multiplier in the main colour) with a soft glow; own colours. big = on the
   // table (Michael, Nov 7: "make it bigger, the whole game more dynamic")
   const fs = big ? 40 : 28;
-  const pill = col => ({ boxSizing: "border-box", minWidth: big ? 104 : 64, textAlign: "center", padding: big ? "10px 18px" : "8px 14px", borderRadius: big ? 20 : 16, background: `linear-gradient(180deg, ${hexMix(col, "#ffffff", 0.18)}, ${col})`, color: "#0b0f1c", fontFamily: DISPLAY, fontSize: fs, fontWeight: 900, lineHeight: 1.05, boxShadow: `0 0 0 1px ${hexMix(col, "#ffffff", 0.35)} inset, 0 8px ${big ? 26 : 18}px ${col}66`, fontVariantNumeric: "tabular-nums" });
+  const pill = col => ({ boxSizing: "border-box", minWidth: big ? 104 : 64, textAlign: "center", padding: big ? "10px 18px" : "8px 14px", borderRadius: big ? 20 : 16, background: ROOM ? col : `linear-gradient(180deg, ${hexMix(col, "#ffffff", 0.18)}, ${col})`, color: "#0b0f1c", fontFamily: DISPLAY, fontSize: fs, fontWeight: 900, lineHeight: 1.05, boxShadow: ROOM ? "0 4px 0 #0000004d" : `0 0 0 1px ${hexMix(col, "#ffffff", 0.35)} inset, 0 8px ${big ? 26 : 18}px ${col}66`, fontVariantNumeric: "tabular-nums" });
   return (
     <div data-gm-score style={{ display: "flex", alignItems: "center", gap: big ? 10 : 8, flexWrap: "wrap", justifyContent: "center" }}>
       <span key={"c" + chips} className="gmBump" style={pill(C.sky)}>{nf(chips)}</span>
@@ -14326,6 +14477,7 @@ function ShopArt({ it, w, g }) {
     </span>
   );
 }
+const GmBoard = ({ children }) => (ROOM ? <div style={{ background: "#12251fe8", borderRadius: 14, padding: "9px 10px 10px" }}>{children}</div> : <>{children}</>);
 function GameShop({ g, tut, W = 412, onMove, onMoves, onTap, onSell, onHands, onQuit }) {
   const sh = g.shop, pay = sh.pay ?? ((g.last && g.last.pay) || 0);
   // 1.8.0 (Michael, Oct 25: "let me swap them if I like another one more"): with all joker slots taken, Buy becomes
@@ -14333,10 +14485,11 @@ function GameShop({ g, tut, W = 412, onMove, onMoves, onTap, onSell, onHands, on
   const full = g.jokers.length >= GM.jokerSlots(g), sellOf = j => Math.max(1, Math.floor(j.cost / 2));
   const [swap, setSwap] = useState(null); // index of the shop item being swapped in
   const [open, setOpen] = useState(null); // the item whose full text is open
-  const cw = Math.min(84, Math.floor((W - 28 - 10) / 2 * 0.5));
+  const cw = Math.min(84, Math.floor((W - 28 - 10) / 2 * 0.5)), night = useNight(), board = { background: "#12251fe8", border: "none", borderRadius: 14 };
+  const goods = sh.items.filter(it => it.k !== "voucher"), per = W >= 620 ? Math.min(4, goods.length) : 2, shelves = []; for (let i = 0; i < goods.length; i += per) shelves.push(goods.slice(i, i + per));
   return (
     <div data-gm-shop style={{ flex: 1, display: "flex", flexDirection: "column", gap: 12, marginTop: 10 }}>
-      <div className="cardIn" data-gm-cleared style={{ padding: "10px 14px", borderRadius: 16, display: "flex", alignItems: "center", gap: 10, background: `linear-gradient(135deg, ${C.mint}26, transparent 70%)`, border: `1px solid ${C.mint}55` }}>
+      <div className="cardIn" data-gm-cleared style={{ padding: "10px 14px", borderRadius: 16, display: "flex", alignItems: "center", gap: 10, background: `linear-gradient(135deg, ${C.mint}26, transparent 70%)`, border: `1px solid ${C.mint}55`, ...(ROOM ? board : {}) }}>
         <span aria-hidden="true" style={{ display: "flex", color: C.mint }}><Ico n="check" size={24} color={C.mint} /></span>
         <span style={{ flex: 1, fontWeight: 800 }}>{T("gmCleared")}</span>
         <span data-gm-pay style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.signal }}>+<KSign />{pay}</span>
@@ -14346,10 +14499,32 @@ function GameShop({ g, tut, W = 412, onMove, onMoves, onTap, onSell, onHands, on
         <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, flex: 1 }}>{T("gmShop")}</div>
         <span data-gm-coin style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{g.money} {COIN}</span>
         {!tut && <button type="button" data-gm-reroll disabled={g.money < sh.rerollCost} onClick={() => onMove({ t: "reroll" })} aria-label={T("gmReroll", { n: sh.rerollCost }).replace("$", COIN + " ")}
-          style={{ ...btnBase, display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 12px", borderRadius: 99, ...SUNK(), color: C.chalk, fontSize: 15, fontWeight: 900, opacity: g.money < sh.rerollCost ? 0.45 : 1 }}><Ico n="repeat" size={16} color={C.chalk} /><span style={{ color: C.signal }}><KSign />{sh.rerollCost}</span></button>}
+          style={{ ...btnBase, display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 12px", borderRadius: 99, ...(ROOM ? { ...board, minHeight: 44 } : SUNK()), color: C.chalk, fontSize: 15, fontWeight: 900, opacity: g.money < sh.rerollCost ? 0.45 : 1 }}><Ico n="repeat" size={16} color={C.chalk} /><span style={{ color: C.signal }}><KSign />{sh.rerollCost}</span></button>}
       </div>
       {sh.safe && <div data-gm-safe style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontSize: 13, fontWeight: 800, color: C.mint }}><Ico n="shield" size={16} color={C.mint} sw={2.3} />{T("gmSafe")}</div>}
-      <div data-gm-items style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+      {ROOM ? <div data-gm-items style={{ margin: "0 -14px", ...(per > 2 ? { borderRadius: 16, overflow: "hidden", margin: 0 } : {}) }}>{shelves.map((row, n) => (
+        <ShelfRow key={n} h={172} night={night}>{row.map(it => {
+          const i = sh.items.indexOf(it), jk = it.k === "joker", pk = it.k === "pack", r = jk && GM.JOKERS[it.id] ? GM.JOKERS[it.id].r : 0, sw = jk && full && !it.sold, pfull = pk && GM.isJokerPack(it.id) && full && !it.sold;
+          const off = it.sold || pfull || (sw ? !g.jokers.some(j => g.money + sellOf(j) >= it.cost) : g.money < it.cost), isOpen = open === i, tap = () => { sfxTap(); setOpen(isOpen ? null : i); };
+          const name = jk ? jName(it.id) : pk ? (L.gm.pk || {})[it.id][0] : T("gmDrill", { h: handName(it.id) }), desc = jk ? withK(jDesc(it.id)) : pk ? (L.gm.pk || {})[it.id][1] : T("gmDrillD", { c: GM.HAND_UP[it.id][0], m: GM.HAND_UP[it.id][1] });
+          return (
+            <ShelfCol key={i} w={`${100 / Math.max(row.length, per > 2 ? per : 2)}%`} data-gm-item={it.k} data-gm-drill={it.k === "drill" ? it.id : undefined} data-gm-pack={pk ? it.id : undefined} data-joker-row={jk ? it.id : undefined} data-rarity={jk ? r : undefined} data-sold={it.sold ? 1 : undefined}
+              pic={<button type="button" data-gm-item-open={i} aria-expanded={isOpen} aria-label={name} onClick={tap} className={jk && r >= 2 && !it.sold ? "gmWobble" : undefined} style={{ ...btnBase, position: "absolute", inset: 0, width: "100%", padding: 0, background: "transparent", opacity: it.sold ? 0.35 : 1 }}>
+                {jk ? <span aria-hidden="true" style={{ position: "absolute", left: "50%", bottom: 8, marginLeft: -42 }}><JokerCard id={it.id} w={84} still /></span> : pk ? <span aria-hidden="true"><PackPic id={it.id} style={{ position: "absolute", left: "50%", bottom: -4, width: 122, height: 154, marginLeft: -56 }} /></span> : <Good src="gm_bell" w={230} h={150} foot={24} sx={8} z={0.74} />}
+              </button>}>
+              <button type="button" onClick={tap} style={{ ...btnBase, background: "transparent", padding: "0 0 8px", color: C.chalk, textAlign: "center", width: "100%", fontWeight: 500 }}>
+                <span style={shelfName}>{name}</span>
+                {jk && <span data-rar-chip={r} style={{ display: "inline-block", marginTop: 5, ...rarChip(r) }}>{T("gmRar" + r)}</span>}
+                {it.k === "drill" && (() => { const l = ((g.levels || {})[it.id] || 0) + 1; return <span data-gm-drill-lv style={{ display: "inline-block", marginTop: 5, ...rarChip(0, C.signal) }}>{T("gmLv", { n: it.sold ? l : `${l} → ${l + (GM.hasV(g, "drillmaster") ? 2 : 1)}` })}</span>; })()}
+                {pfull && <span data-gm-full style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 4, marginTop: 5, fontSize: 13, fontWeight: 700, color: "#ffb3ac" }}><Ico n="lock" size={13} color="#ffb3ac" sw={2.4} />{T("gmFull")}</span>}
+                <span data-gm-item-desc style={{ display: isOpen ? "block" : "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", marginTop: 5, fontSize: 13, color: `${C.chalk}e0`, lineHeight: 1.35 }}>{desc}</span>
+              </button>
+              <button type="button" data-gm-buy={i} data-gm-swap={sw ? 1 : undefined} disabled={off} onClick={() => (sw ? (sfxTap(), setSwap(i)) : onMove({ t: "buy", i }))} className={off ? undefined : "b3d"}
+                style={{ ...btnBase, marginTop: "auto", width: "100%", maxWidth: 190, minHeight: 46, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, padding: "8px 8px", borderRadius: 12, background: it.sold ? "transparent" : off ? "#00000040" : C.signal, "--e": EDGE[C.signal], color: it.sold || off ? `${C.chalk}cc` : C.signalInk, fontSize: 15, fontWeight: 800, lineHeight: 1.15 }}>
+                {it.sold ? <Ico n="check" size={18} color={C.mint} /> : <><span style={{ minWidth: 0 }}>{T(sw ? "gmSwap" : pk ? "gmOpen" : "gmBuy")}</span><span style={{ fontFamily: DISPLAY, fontSize: 18, whiteSpace: "nowrap" }}><KSign />{it.cost}</span></>}
+              </button>
+            </ShelfCol>); })}</ShelfRow>))}</div>
+      : <div data-gm-items style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
         {sh.items.filter(it => it.k !== "voucher").map((it, n, all) => {
           const wideIt = n === all.length - 1 && all.length % 2 === 1; // an odd last item fills the row
           const i = sh.items.indexOf(it), jk = it.k === "joker", pk = it.k === "pack", r = jk && GM.JOKERS[it.id] ? GM.JOKERS[it.id].r : 0, col = jk ? RAR_COL()[r] : pk ? "#b78cff" : C.signal;
@@ -14379,28 +14554,29 @@ function GameShop({ g, tut, W = 412, onMove, onMoves, onTap, onSell, onHands, on
             </div>
           );
         })}
-      </div>
+      </div>}
       {/* this ante's voucher: a ticket that lasts the whole Run */}
       {sh.items.filter(it => it.k === "voucher").map(it => { const i = sh.items.indexOf(it), v = (L.gm.v || {})[it.id] || [it.id, ""]; return (
-        <div key={"v" + i} data-gm-voucher={it.id} className="cardIn" style={{ position: "relative", padding: "12px 14px", borderRadius: 16, border: "2px dashed #ffb02e", background: "linear-gradient(135deg, #ffb02e22, transparent 60%)", display: "flex", alignItems: "center", gap: 12, opacity: it.sold ? 0.45 : 1 }}>
-          <span aria-hidden="true" style={{ display: "flex" }}><Ico n={VOUCHER_ICON[it.id] || "ticket"} size={30} color="#ffb02e" /></span>
+        <div key={"v" + i} data-gm-voucher={it.id} className="cardIn" style={{ position: "relative", padding: "12px 14px", borderRadius: 16, border: "2px dashed #ffb02e", background: "linear-gradient(135deg, #ffb02e22, transparent 60%)", display: "flex", alignItems: "center", gap: 12, opacity: it.sold ? 0.45 : 1, ...(ROOM ? { ...GM_PAPER(), borderRadius: 6, marginTop: 14, padding: "18px 14px 14px" } : {}) }}>
+          {ROOM && <img src="room/pin_0.webp" alt="" aria-hidden="true" draggable={false} style={{ position: "absolute", left: "50%", top: -19, width: 44, height: 44, marginLeft: -22, pointerEvents: "none" }} />}
+          <span aria-hidden="true" style={{ display: "flex" }}><Ico n={VOUCHER_ICON[it.id] || "ticket"} size={30} color={ROOM ? INKP : "#ffb02e"} /></span>
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: "block", fontSize: 11, fontWeight: 800, letterSpacing: 0.8, textTransform: "uppercase", color: "#ffb02e" }}>{T("gmVoucher")}</span>
+            <span style={{ display: "block", fontSize: 11, fontWeight: 800, letterSpacing: 0.8, textTransform: "uppercase", color: "#ffb02e", ...(ROOM ? { ...GM_LABEL, color: INKD } : {}) }}>{T("gmVoucher")}</span>
             <span style={{ display: "block", fontWeight: 800, fontSize: 15 }}>{v[0]}</span>
-            <span style={{ display: "block", fontSize: 13, color: C.dim, lineHeight: 1.35 }}>{withK(v[1])}</span>
+            <span style={{ display: "block", fontSize: 13, color: ROOM ? INKD : C.dim, lineHeight: 1.35 }}>{withK(v[1])}</span>
           </span>
-          <button type="button" data-gm-buy={i} disabled={it.sold || g.money < it.cost} onClick={() => onMove({ t: "buy", i })} style={{ ...btnBase, flexShrink: 0, minWidth: 64, padding: "8px 10px", borderRadius: 12, background: it.sold ? "transparent" : "#ffb02e", color: it.sold ? C.dim : "#1b1405", fontSize: 13, lineHeight: 1.15, opacity: !it.sold && g.money < it.cost ? 0.4 : 1 }}>
+          <button type="button" data-gm-buy={i} disabled={it.sold || g.money < it.cost} onClick={() => onMove({ t: "buy", i })} style={{ ...btnBase, flexShrink: 0, minWidth: 64, padding: "8px 10px", borderRadius: 12, background: it.sold ? "transparent" : "#ffb02e", color: it.sold ? C.dim : "#1b1405", fontSize: 13, lineHeight: 1.15, opacity: !it.sold && g.money < it.cost ? 0.4 : 1, ...(ROOM && !it.sold ? { background: C.signal, color: C.signalInk, minHeight: 48 } : {}) }}>
             {it.sold ? <Ico n="check" size={16} color={C.mint} /> : <><span style={{ display: "block", fontFamily: DISPLAY, fontSize: 16, fontWeight: 900 }}><KSign />{it.cost}</span>{T("gmBuy")}</>}
           </button>
         </div>); })}
-      {g.vouchers && g.vouchers.length > 0 && <div data-gm-vouchers style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{g.vouchers.map(v => <span key={v} title={((L.gm.v || {})[v] || [v])[0] + ": " + ((L.gm.v || {})[v] || ["", ""])[1]} style={{ display: "inline-flex", padding: 6, borderRadius: 10, border: "1px dashed #ffb02e88" }}><Ico n={VOUCHER_ICON[v] || "ticket"} size={16} color="#ffb02e" /></span>)}</div>}
+      {g.vouchers && g.vouchers.length > 0 && <div data-gm-vouchers style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{g.vouchers.map(v => <span key={v} title={((L.gm.v || {})[v] || [v])[0] + ": " + ((L.gm.v || {})[v] || ["", ""])[1]} style={{ display: "inline-flex", padding: 6, borderRadius: 10, border: "1px dashed #ffb02e88", ...(ROOM ? { border: "none", borderRadius: 5, background: "#f5ead2" } : {}) }}><Ico n={VOUCHER_ICON[v] || "ticket"} size={16} color={ROOM ? INKP : "#ffb02e"} /></span>)}</div>}
       {g.pack && <PackOpen g={g} onMove={onMove} onSell={onSell} />}
-      <JokerRow g={g} w={Math.min(60, Math.floor((W - 28 - 6 * 5) / 6))} sell={!tut} onTap={k => onTap(k)} />
-      {g.gear && Object.keys(g.gear).length > 0 && <div data-gm-gear-row={Object.keys(g.gear).length}>
-        <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 800, letterSpacing: 0.7, textTransform: "uppercase", color: C.dim, marginBottom: 6 }}><Ico n="backpack" size={14} color={C.dim} />{T("gmGearT")}<InfoQ id="gear" title={T("gmGearT")} text={[T("gmGearD"), ...GM.GEAR_IDS.map(k => `${gearTxt(k)[0]}: ${gearTxt(k)[1]}`.replace("$", COIN + " "))]} /></div>
+      <GmBoard><JokerRow g={g} w={Math.min(60, Math.floor((W - (ROOM ? 48 : 28) - 6 * 5) / 6))} sell={!tut} onTap={k => onTap(k)} /></GmBoard>
+      {g.gear && Object.keys(g.gear).length > 0 && <div data-gm-gear-row={Object.keys(g.gear).length} style={ROOM ? { ...board, padding: "9px 10px 10px" } : undefined}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 800, letterSpacing: 0.7, textTransform: "uppercase", color: C.dim, marginBottom: 6, ...(ROOM ? GM_LABEL : {}) }}><Ico n="backpack" size={14} color={C.dim} />{T("gmGearT")}<InfoQ id="gear" title={T("gmGearT")} text={[T("gmGearD"), ...GM.GEAR_IDS.map(k => `${gearTxt(k)[0]}: ${gearTxt(k)[1]}`.replace("$", COIN + " "))]} /></div>
         <div style={{ display: "flex", gap: 5, overflowX: "auto", scrollbarWidth: "none", paddingBottom: 4 }}>{Object.entries(g.gear).sort((a, b) => a[0] - b[0]).map(([c, k]) => <PlayCard key={c} c={+c} w={38} still gear={k} />)}</div>
       </div>}
-      <DrillRow g={g} onOpen={onHands} />
+      <GmBoard><DrillRow g={g} onOpen={onHands} /></GmBoard>
       {swap !== null && (
         <Sheet short title={T("gmSwapT")} onClose={() => setSwap(null)}>
           <div data-gm-swap-sheet style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, marginBottom: 10 }}>{T("gmSwapD", { name: jName(sh.items[swap].id) })}</div>
@@ -14423,10 +14599,10 @@ function GameShop({ g, tut, W = 412, onMove, onMoves, onTap, onSell, onHands, on
           It replaces the ✕ on top in the shop (the ✕ stays while cards are played). Sticky: always on screen. */}
       {!tut && (
         <div data-gm-shopbar style={{ position: "sticky", bottom: "calc(var(--sab, 0px) + 12px)", marginTop: "auto", zIndex: 5, paddingTop: 18 }}>
-          <div aria-hidden="true" style={{ position: "absolute", left: -14, right: -14, top: 0, bottom: "calc(-1 * (var(--sab, 0px) + 12px))", background: `linear-gradient(180deg, ${C.ink}00, ${C.ink}e6 38%, ${C.ink})`, pointerEvents: "none" }} />
-          <div style={{ position: "relative", display: "flex", gap: 6, padding: 6, borderRadius: 24, background: `${C.ink}f5`, border: `1px solid ${C.line}`, boxShadow: "0 12px 34px rgba(0,0,0,.5)", ...(LOOK === "liquid" ? { ...LIQUID_FLOAT(), borderRadius: 24 } : LOOK === "glass" ? { ...GLASS(), borderRadius: 24 } : {}) }}>
-            {onQuit && <button type="button" data-gm-save-quit onClick={() => { sfxTap(); onQuit(); }} style={{ ...btnBase, flex: 1, minWidth: 0, padding: "12px 10px", borderRadius: 18, ...SUNK(), color: C.chalk, fontSize: 15, lineHeight: 1.2, display: "flex", alignItems: "center", justifyContent: "center", gap: 7 }}><Ico n="logout" size={17} color={C.dim} /><span style={{ minWidth: 0 }}>{T("gmSaveQuit")}</span></button>}
-            <button type="button" data-gm-next onClick={() => onMove({ t: "next" })} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), width: "auto", flex: 1.5, minWidth: 0, padding: "16px 12px", borderRadius: 18, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>{T("gmNext")}<Arrow style={{ color: C.signalInk }} /></button>
+          {!(ROOM && W >= 620) && <div aria-hidden="true" style={{ position: "absolute", left: -14, right: -14, top: 0, bottom: `calc(-1 * (var(--sab, 0px) + ${ROOM ? 24 : 12}px))`, background: `linear-gradient(180deg, ${C.ink}00, ${C.ink}e6 38%, ${C.ink})`, pointerEvents: "none" }} />}
+          <div style={{ position: "relative", display: "flex", gap: 6, padding: 6, borderRadius: 24, background: `${C.ink}f5`, border: `1px solid ${C.line}`, boxShadow: "0 12px 34px rgba(0,0,0,.5)", ...(ROOM ? { background: "transparent", border: "none", boxShadow: "none", padding: 0, gap: 10, ...(W >= 620 ? { ...board, background: "#12251f", borderRadius: 24, padding: 8, boxShadow: "4px 6px 0 #0000004d" } : {}) } : {}), ...(LOOK === "liquid" ? { ...LIQUID_FLOAT(), borderRadius: 24 } : LOOK === "glass" ? { ...GLASS(), borderRadius: 24 } : {}) }}>
+            {onQuit && <button type="button" data-gm-save-quit onClick={() => { sfxTap(); onQuit(); }} style={{ ...btnBase, flex: 1, minWidth: 0, padding: "12px 10px", borderRadius: 18, ...(ROOM ? { background: "#35524a" } : SUNK()), color: C.chalk, fontSize: 15, lineHeight: 1.2, display: "flex", alignItems: "center", justifyContent: "center", gap: 7 }}><Ico n="logout" size={17} color={C.dim} /><span style={{ minWidth: 0 }}>{T("gmSaveQuit")}</span></button>}
+            <button type="button" data-gm-next onClick={() => onMove({ t: "next" })} className="b3d" style={{ ...(ROOM ? roomMain() : bigBtn(C.signal, C.signalInk)), width: "auto", flex: 1.5, minWidth: 0, padding: "16px 12px", borderRadius: 18, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>{T("gmNext")}<Arrow style={{ color: C.signalInk }} /></button>
           </div>
         </div>
       )}
@@ -14440,6 +14616,30 @@ function GameEnd({ res, onClose, onAgain }) {
   const pend = !!(rk && rk.pend); // 1.10.0 Ranked: first on this deal, the result waits for the next player
   const won = saved.mode === "run" ? g.phase === "won" : saved.mode === "duel" ? GM.beats(me, opp) : rk && !pend ? rk.sc === 1 : null;
   const draw = saved.mode === "duel" ? !GM.beats(me, opp) && !GM.beats(opp, me) : rk ? rk.sc === 0.5 : false;
+  const night = useNight(), head = pend ? T("gmRkPendT") : won === null ? T("gmWaitServer") : won ? (saved.mode === "run" ? T("gmWon") : T("gmWin")) : draw ? T("gmDraw") : saved.mode === "run" ? T("gmOver") : T("gmLose");
+  if (ROOM) return createPortal(
+    <div data-gm-end={won ? "win" : draw ? "draw" : won === null ? "wait" : "lose"} style={{ position: "fixed", inset: 0, zIndex: 91, background: tableBg(night), color: C.chalk, fontFamily: BODY, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "safe center", overflowY: "auto", padding: "calc(var(--sat, 0px) + 20px) 20px calc(var(--sab, 0px) + 20px)", boxSizing: "border-box", textAlign: "center" }}>
+      {won && <Confetti />}
+      {/* won = the cup, as on the shelf of your badges; anything else = a wooden token */}
+      <div aria-hidden="true" className="gmPop" style={{ position: "relative", width: won ? 230 : 128, height: won ? 216 : 128, flexShrink: 0, maxHeight: "34vh" }}>{won ? <><img src="room/cup_3.webp" alt="" draggable={false} style={{ position: "absolute", left: 24, bottom: -24, width: 220, height: 210 }} /></> : <><img src="room/coin_x.webp" alt="" draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} /><span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "#2b1a0cd9" }}><Ico n={draw ? "duo" : won === null ? "hourglass" : "bicep"} size={52} sw={2.1} /></span></>}</div>
+      <Paper style={{ maxWidth: 380, textAlign: "center", padding: "20px 18px 18px", display: "flex", flexDirection: "column", alignItems: "center", gap: 9, flexShrink: 0 }}>
+        <div style={{ fontFamily: DISPLAY, fontSize: 32, fontWeight: 800, lineHeight: 1.05, overflowWrap: "break-word", maxWidth: "100%" }}>{head}</div>
+        {pend && <div data-gm-rk-pend style={{ fontSize: 15, lineHeight: 1.5 }}>{T("gmRkPend")}</div>}
+        <div style={{ fontSize: 15, color: INKD }}>{T("gmResult", { n: me.cleared, t: nf(me.total) })}</div>
+        {opp && <div data-gm-opp style={{ fontSize: 15, color: INKD, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>{saved.mode === "ranked" && <CardFan sk={opp.sk || null} w={18} />}<span>{saved.mode === "duel" ? T("gmBotRes", { n: opp.lvl }) : opp.bot ? T("gmBotRes", { n: opp.bot }) : opp.nick}: {T("gmResult", { n: opp.cleared, t: nf(opp.total) })}</span></div>}
+        {rk && !pend && <div data-gm-rating style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, color: rk.dr >= 0 ? "#1d6b41" : "#a8322a" }}>{T("gmRating", { r: rk.r })} ({rk.dr >= 0 ? "+" : ""}{rk.dr})</div>}
+        {rkErr && <div role="alert" style={{ fontSize: 15, color: "#a8322a", fontWeight: 600 }}>{T("gmErrEnd")}</div>}
+        {xp > 0 && <div data-gm-xp style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, background: C.signal, color: C.signalInk, borderRadius: 8, padding: "4px 14px" }}>+{nf(xp)} {T("gmXp")}</div>}
+        {stakeUp > 0 && <div data-gm-stakeup={stakeUp} className="gmPop" style={{ fontSize: 15, fontWeight: 700, display: "flex", alignItems: "center", gap: 8 }}><span style={{ width: 16, height: 16, borderRadius: 4, flexShrink: 0, background: STAKE_COL[stakeUp] }} />{T("gmStakeOpen", { s: L.gm.stake[stakeUp][0] })}</div>}
+        {lvlUp && <div data-gm-levelup className="gmPop" style={{ fontSize: 16, fontWeight: 700 }}>{T("gmLevelUp", { n: lvlUp })}</div>}
+      </Paper>
+      <div style={{ display: "flex", gap: 10, width: "100%", maxWidth: 380, marginTop: 20, flexShrink: 0 }}>
+        <button type="button" data-gm-close onClick={() => { sfxTap(); onClose(); }} style={{ ...roomSoft(), background: "#12251fe0", flex: 1, padding: 12, fontSize: 16, fontWeight: 600, borderRadius: 18 }}>{T("gmBack")}</button>
+        {won !== null && <button type="button" data-gm-again onClick={() => { sfxTap(); onAgain(); }} className="b3d" style={{ ...roomMain(), flex: 1.3, width: "auto" }}>{T("gmAgain")}</button>}
+      </div>
+    </div>,
+    document.body
+  );
   return createPortal(
     <div data-gm-end={won ? "win" : draw ? "draw" : won === null ? "wait" : "lose"} style={{ position: "fixed", inset: 0, zIndex: 91, background: "rgba(4,7,16,.96)", color: C.chalk, fontFamily: BODY, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "24px 20px", textAlign: "center", gap: 10 }}>
       {won && <Confetti />}
@@ -14630,10 +14830,12 @@ function tourSteps(ch, x) {
   ];
   if (ch === 8) return [ // Muscle Deck
     s("[data-gm-deck]", 0, { opt: true, prep: screen("game") }),
+    ...(ROOM ? [s("[data-gm-perks]", 0, { opt: true, t: T("tourGmPerks") })] : []), // 2.0.0: the tokens next to the mat
     s("[data-gm-tut]", 1, { opt: true }),
     s('[data-gm-mode="run"]', 2, { opt: true }),
     s('[data-gm-mode="ranked"]', 2, { opt: true, t: T("tourGmRanked") }), // 1.10.0: Ranked is open
     s("[data-gm-rules]", 3, { opt: true }),
+    ...(ROOM ? [s("[data-gm-book]", 3, { opt: true, t: T("tourGmBook") })] : []),
     { done: true, t: X[4] },
   ];
   if (ch === 10) return [ // 1.9.0: Workout plans
@@ -16842,7 +17044,7 @@ function AppMain() {
   const tourOffer = !tourOff() && profLoaded && tourDone.size === 0 && !ui.tourOff && !tourRun && history.length > 0;
   // 1.8.1: the first visit of a screen shows its chapter by itself (once the Home chapter was done, until skipped)
   useEffect(() => {
-    if (tourWaits || tourRun || onboard !== null || !profLoaded || tourOff() || uiRef.current.tourOff) return;
+    if (tourWaits || menuOpen || tourSheet || tourRun || onboard !== null || !profLoaded || tourOff() || uiRef.current.tourOff) return; // 2.0.0: never over the open menu or the list of chapters
     if (session && sessionOpen) return;
     const done = tourSeen();
     // 1.11.0: Home's chapter itself can be marked to show again (the bell), so "has seen Home once" also counts
@@ -16855,7 +17057,7 @@ function AppMain() {
       if (tourAskDue) { setTourAskDue(false); setUi({ ...uiRef.current, tourAskV: APP_VERSION }); }
     }, 650);
     return () => clearTimeout(t);
-  }, [screen, tourRun, onboard, profLoaded, sessionOpen, ui.tourAuto, tourWaits, tourAskDue]);
+  }, [screen, tourRun, onboard, profLoaded, sessionOpen, ui.tourAuto, tourWaits, tourAskDue, menuOpen, tourSheet]);
   // 1.8.1 (Michael): the first start after an update asks in the middle of the screen whether to do the guide again
   // (not on a new install, not during the setup, a workout, What's new or a running guide; once per version)
   useEffect(() => {
@@ -16876,7 +17078,7 @@ function AppMain() {
     if (!u.tourPl3 && seen.has(10)) drop.push(10);
     if (!u.tour110) for (const c of [4, 5, 7, 8, 9, 10]) if (seen.has(c)) drop.push(c); // 1.10.0: Profile (plans), History, Friends (Together), Muscle Deck (Ranked), Shop, Workout plans (share)
     if (!u.tour111) for (const c of TOUR_111) if (seen.has(c)) drop.push(c);
-    if (ROOM && !u.tour200) for (const c of [1, 2, 3, 4, 5, 6, 7, 9]) if (seen.has(c) && !drop.includes(c)) drop.push(c); // 2.0.0: Home, the workout, the trail, badges, calories, the profile, friends and the Shop are new
+    if (ROOM && !u.tour200) for (const c of [1, 2, 3, 4, 5, 6, 7, 8, 9]) if (seen.has(c) && !drop.includes(c)) drop.push(c); // 2.0.0: Home, the workout, the trail, badges, calories, the profile, friends, the Shop and Muscle Deck are new
     setUi({ ...u, tourPl3: 1, tour110: 1, tour111: 1, ...(ROOM ? { tour200: 1 } : {}), ...(drop.length ? { tourAuto: [...seen].filter(c => !drop.includes(c)) } : {}) });
   }, [profLoaded]);
   const tourAskNo = () => { setTourAsk(false); setTourAskDue(false); setUi({ ...uiRef.current, tourAskV: APP_VERSION }); };

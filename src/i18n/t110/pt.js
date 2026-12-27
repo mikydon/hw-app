@@ -88,6 +88,8 @@ export default {
     textSizeT: "Tamanho do texto",
     textSizeD: "Letras maiores para ler melhor; as telas se ajustam.",
     tourGmRanked: "Ranked: o mesmo baralho para todos, contra jogadores de pontuação parecida. 2 partidas em cada dia de treino; seu rank sobe e desce com a pontuação.",
+    tourGmPerks: "Estas fichas são vantagens. As douradas você já desbloqueou treinando. Toque em uma para ver o que ela faz ou como conseguir.",
+    tourGmBook: "Todos os curingas do jogo. Seu nível de jogo desbloqueia cada um; os de madeira ainda esperam. Toque em um para ver o que ele faz.",
     gmRkTile: "{rank} · pontuação {r} · hoje restam {n}",
     gmRkResT: "Suas partidas em espera",
     gmRkResWin: "{nick} jogou a sua rodada: você venceu.",
@@ -324,6 +326,7 @@ export default {
     ["Calorias, planos e medalhas", "Três telas com os mesmos cartões escuros.", "As calorias ficam na porta da geladeira, os planos presos em um quadro de cortiça, suas três melhores medalhas são troféus na prateleira e as outras estão na mesa embaixo."],
     ["Perfil e amigos", "Uma página longa de cartões escuros.", "Você fica na frente de um espelho e vê seus músculos de frente e de costas, suas patentes são kettlebells em uma estante e seus amigos sobem a mesma montanha com você."],
     ["Loja", "Fileiras de cartões escuros com ícones pequenos.", "Uma estante na parede: o congelamento de sequência é uma chama em um bloco de gelo, o boost de XP é uma latinha e o baú semanal fica entre os dois. Os visuais são quadros emoldurados nas prateleiras."],
+    ["Muscle Deck", "Telas escuras com caixas brilhantes.", "Você joga em um tapete sobre uma mesa de madeira. Os blinds são anilhas, J, Q e K mostram o próprio exercício, a loja é uma prateleira com pacotes metalizados e, embaixo do seu baralho, ficam todos os curingas, até os que você ainda vai desbloquear. Com o celular deitado, agora cabe a mão inteira."],
   ],
   news1_11_2: [
     "Rolagem: mais suave no topo de cada tela, principalmente no visual Vidro líquido. A barra superior era redesenhada sem parar, com os botões, enquanto mudava de forma.",

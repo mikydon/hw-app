@@ -88,6 +88,8 @@ export default {
     textSizeT: "Dimensione del testo",
     textSizeD: "Lettere più grandi per leggere meglio; le schermate si adattano.",
     tourGmRanked: "Ranked: lo stesso mazzo per tutti, contro giocatori con punteggio simile. 2 partite ogni giorno in cui ti alleni; il grado sale e scende con il punteggio.",
+    tourGmPerks: "Questi gettoni sono vantaggi. Quelli dorati li hai sbloccati allenandoti. Toccane uno per vedere cosa fa o come ottenerlo.",
+    tourGmBook: "Tutti i jolly del gioco. Li sblocca il tuo livello di gioco; quelli di legno aspettano ancora. Toccane uno per vedere cosa fa.",
     gmRkTile: "{rank} · punteggio {r} · oggi ancora {n}",
     gmRkResT: "Le tue partite in attesa",
     gmRkResWin: "{nick} ha giocato la tua mano: hai vinto.",
@@ -324,6 +326,7 @@ export default {
     ["Calorie, schede e medaglie", "Tre schermate con le stesse schede scure.", "Le calorie sono sulla porta del frigo, le schede appuntate su una bacheca di sughero, le tue tre medaglie migliori sono coppe su una mensola e le altre sono sul tavolo sotto."],
     ["Profilo e amici", "Una lunga pagina di schede scure.", "Sei davanti a uno specchio e vedi i tuoi muscoli davanti e dietro, i ranghi sono kettlebell su uno scaffale e i tuoi amici salgono con te sulla stessa montagna."],
     ["Negozio", "File di schede scure con piccole icone.", "Uno scaffale alla parete: il congelamento della striscia è una fiamma in un blocco di ghiaccio, il boost XP è una lattina e in mezzo c’è il forziere settimanale. I look sono quadri incorniciati sugli scaffali."],
+    ["Muscle Deck", "Schermate scure con riquadri luminosi.", "Giochi su un tappetino sopra un tavolo di legno. I bui sono dischi da bilanciere, J, Q e K mostrano l'esercizio stesso, il negozio è uno scaffale con le bustine lucide e sotto il tuo mazzo ci sono tutti i jolly, anche quelli ancora da sbloccare. Con il telefono in orizzontale ora ci sta tutta la mano."],
   ],
   news1_11_2: [
     "Scorrimento: più fluido in cima a ogni schermata, soprattutto con l'aspetto Vetro liquido. La barra in alto si ridisegnava di continuo, pulsanti compresi, mentre cambiava forma.",

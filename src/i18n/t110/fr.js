@@ -88,6 +88,8 @@ export default {
     textSizeT: "Taille du texte",
     textSizeD: "Des lettres plus grandes pour lire plus facilement ; les écrans s'adaptent.",
     tourGmRanked: "Ranked : le même jeu pour tous, contre des joueurs de niveau proche. 2 parties chaque jour d'entraînement ; ton rang monte et descend avec ton classement.",
+    tourGmPerks: "Ces jetons sont des atouts. Les dorés, tu les as débloqués en t'entraînant. Touche un jeton pour voir son effet ou comment l'obtenir.",
+    tourGmBook: "Tous les jokers du jeu. C'est ton niveau de jeu qui les débloque ; ceux en bois attendent encore. Touche un joker pour voir son effet.",
     gmRkTile: "{rank} · classement {r} · encore {n} aujourd'hui",
     gmRkResT: "Tes parties en attente",
     gmRkResWin: "{nick} a joué ta donne : tu as gagné.",
@@ -324,6 +326,7 @@ export default {
     ["Calories, programmes et badges", "Trois écrans avec les mêmes cartes sombres.", "Les calories sont sur la porte du frigo, les programmes épinglés sur un tableau en liège, tes trois meilleurs badges sont des coupes sur une étagère et les autres des médailles sur la table dessous."],
     ["Profil et amis", "Une longue page de cartes sombres.", "Tu es devant un miroir et tu vois tes muscles de face et de dos, tes rangs sont des kettlebells sur une étagère et tes amis grimpent la même montagne que toi."],
     ["Boutique", "Des rangées de cartes sombres avec de petites icônes.", "Une étagère au mur : le gel de flamme est une flamme dans un bloc de glace, le boost d’XP est une canette et le coffre hebdo est entre les deux. Les looks sont des tableaux encadrés sur les étagères."],
+    ["Muscle Deck", "Des écrans sombres avec des cadres lumineux.", "Tu joues sur un tapis posé sur une table en bois. Les blinds sont des disques de fonte, J, Q et K montrent l'exercice lui-même, la boutique est une étagère avec des paquets brillants, et sous ton deck se trouvent tous les jokers, même ceux qu'il te reste à débloquer. Téléphone à l'horizontale, toute la main tient maintenant à l'écran."],
   ],
   news1_11_2: [
     "Défilement : plus fluide en haut de chaque écran, surtout avec le style Verre liquide. La barre du haut se redessinait sans cesse, boutons compris, pendant qu'elle changeait de forme.",
