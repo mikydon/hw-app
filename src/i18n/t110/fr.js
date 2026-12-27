@@ -318,6 +318,9 @@ export default {
     "Terminé : {name}. Beau travail, maintenant repose-toi.",
     "Enregistré : {name}. Encore une brique dans le mur.",
   ],
+  news1_11_2: [
+    "Défilement : plus fluide en haut de chaque écran, surtout avec le style Verre liquide. La barre du haut se redessinait sans cesse, boutons compris, pendant qu'elle changeait de forme.",
+  ],
   news1_11_1: [
     "Guide : après une mise à jour, il ne démarre plus par-dessus la fenêtre des nouveautés. Il attend que tu la fermes et, une fois fini, il ne propose pas aussitôt de recommencer.",
     "Profil : les badges, les rangs et les statistiques défilent mieux. Après un défilement rapide, des cartes pouvaient rester coupées ou vides jusqu'à ce qu'on s'éloigne et revienne.",

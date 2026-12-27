@@ -318,6 +318,9 @@ export default {
     "Fatto: {name}. Ottimo lavoro, ora riposati.",
     "Salvato: {name}. Un altro mattone nel muro.",
   ],
+  news1_11_2: [
+    "Scorrimento: più fluido in cima a ogni schermata, soprattutto con l'aspetto Vetro liquido. La barra in alto si ridisegnava di continuo, pulsanti compresi, mentre cambiava forma.",
+  ],
   news1_11_1: [
     "Guida: dopo un aggiornamento non parte più sopra la finestra delle novità. Aspetta che tu la chiuda e, quando finisce, non chiede subito se vuoi rifarla.",
     "Profilo: distintivi, ranghi e statistiche scorrono in modo più fluido. Dopo uno scorrimento veloce le schede potevano restare tagliate o vuote finché non ti spostavi e tornavi.",

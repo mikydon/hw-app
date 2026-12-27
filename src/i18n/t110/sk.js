@@ -318,6 +318,9 @@ export default {
     "Hotovo: {name}. Dobrá práca, teraz si oddýchni.",
     "Zapísané: {name}. Ďalšia tehla v stene.",
   ],
+  news1_11_2: [
+    "Posúvanie: hore na každej obrazovke je plynulejšie, najviac vo vzhľade Tekuté sklo. Horná lišta sa pri zmene tvaru kreslila stále nanovo aj s tlačidlami.",
+  ],
   news1_11_1: [
     "Návod: po aktualizácii sa už nespustí cez okno Čo je nové. Počká, kým ho zavrieš, a keď skončí, nepýta sa hneď, či ho chceš prejsť znova.",
     "Profil: Odznaky, Ranky a Štatistiky sa posúvajú plynulejšie. Po rýchlom posúvaní mohli karty ostať odseknuté alebo prázdne, kým si neodišiel preč a späť.",

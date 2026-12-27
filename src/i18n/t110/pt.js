@@ -318,6 +318,9 @@ export default {
     "Feito: {name}. Bom trabalho, agora descanse.",
     "Salvo: {name}. Mais um tijolo no muro.",
   ],
+  news1_11_2: [
+    "Rolagem: mais suave no topo de cada tela, principalmente no visual Vidro líquido. A barra superior era redesenhada sem parar, com os botões, enquanto mudava de forma.",
+  ],
   news1_11_1: [
     "Guia: depois de uma atualização, ele não começa mais por cima da janela de novidades. Espera você fechá-la e, quando termina, não pergunta logo se você quer repetir.",
     "Perfil: medalhas, ranks e estatísticas rolam com mais fluidez. Depois de rolar rápido, os cartões podiam ficar cortados ou vazios até você rolar para longe e voltar.",

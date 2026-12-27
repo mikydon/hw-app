@@ -318,6 +318,9 @@ export default {
     "Gotowe: {name}. Dobra robota, teraz odpocznij.",
     "Zapisane: {name}. Kolejna cegła w murze.",
   ],
+  news1_11_2: [
+    "Przewijanie: płynniejsze u góry każdego ekranu, najbardziej w wyglądzie Płynne szkło. Górny pasek podczas zmiany kształtu rysował się ciągle od nowa razem z przyciskami.",
+  ],
   news1_11_1: [
     "Przewodnik: po aktualizacji nie włącza się już na oknie Co nowego. Czeka, aż je zamkniesz, a gdy się skończy, nie pyta od razu, czy przejść go jeszcze raz.",
     "Profil: odznaki, rangi i statystyki przewijają się płynniej. Po szybkim przewijaniu karty mogły zostać ucięte lub puste, aż do przewinięcia dalej i z powrotem.",
