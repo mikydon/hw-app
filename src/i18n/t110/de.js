@@ -323,6 +323,7 @@ export default {
     ["Verlauf", "Eine Liste der Trainings unter dem Kalender.", "Dein Weg: diese Woche von Stein zu Stein, alle Trainings als ein langer Weg und dein Level als Berg mit einer Fahne auf dem Gipfel."],
     ["Kalorien, Pläne und Abzeichen", "Drei Bildschirme mit den gleichen dunklen Karten.", "Kalorien hängen an der Kühlschranktür, Pläne an einer Korkwand, deine drei besten Abzeichen sind Pokale im Regal und die übrigen Medaillen auf dem Tisch darunter."],
     ["Profil und Freunde", "Eine lange Seite mit dunklen Karten.", "Du stehst vor einem Spiegel und siehst deine Muskeln von vorne und hinten, deine Ränge sind Kettlebells im Regal, und deine Freunde steigen mit dir auf denselben Berg."],
+    ["Shop", "Reihen dunkler Karten mit kleinen Symbolen.", "Ein Regal an der Wand: Der Serienschutz ist eine Flamme im Eisblock, der XP-Boost eine Dose, und dazwischen steht die Wochentruhe. Looks sind gerahmte Bilder auf den Regalböden."],
   ],
   news1_11_2: [
     "Scrollen: oben auf jedem Bildschirm flüssiger, vor allem im Look Flüssigglas. Die obere Leiste wurde beim Verformen samt Knöpfen immer wieder neu gezeichnet.",

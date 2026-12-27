@@ -323,6 +323,7 @@ export default {
     ["Historia", "Lista treningów pod kalendarzem.", "Twój szlak: ten tydzień od kamienia do kamienia, wszystkie treningi jako jeden długi szlak, a twój poziom jako góra z flagą na szczycie."],
     ["Kalorie, plany i odznaki", "Trzy ekrany z takimi samymi ciemnymi kartami.", "Kalorie wiszą na drzwiach lodówki, plany są przypięte do tablicy korkowej, trzy najlepsze odznaki to puchary na półce, a reszta to medale na stole pod nią."],
     ["Profil i znajomi", "Jedna długa strona ciemnych kart.", "Stoisz przed lustrem i widzisz swoje mięśnie z przodu i z tyłu, rangi to kettlebelle na regale, a znajomi wspinają się z tobą na jedną górę."],
+    ["Sklep", "Rzędy ciemnych kart z małymi ikonami.", "Regał na ścianie: zamrożenie passy to płomień w kostce lodu, boost XP to puszka, a między nimi stoi cotygodniowa skrzynia. Wyglądy to obrazki w ramach na półkach."],
   ],
   news1_11_2: [
     "Przewijanie: płynniejsze u góry każdego ekranu, najbardziej w wyglądzie Płynne szkło. Górny pasek podczas zmiany kształtu rysował się ciągle od nowa razem z przyciskami.",

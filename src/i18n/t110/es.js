@@ -323,6 +323,7 @@ export default {
     ["Historial", "Una lista de entrenamientos bajo el calendario.", "Tu camino: esta semana de piedra en piedra, todos tus entrenamientos como un largo camino y tu nivel como una montaña con una bandera en la cima."],
     ["Calorías, planes e insignias", "Tres pantallas con las mismas tarjetas oscuras.", "Las calorías cuelgan en la puerta de la nevera, los planes están clavados en un tablero de corcho, tus tres mejores insignias son copas en un estante y las demás son medallas en la mesa de abajo."],
     ["Perfil y amigos", "Una página larga de tarjetas oscuras.", "Estás frente a un espejo y ves tus músculos por delante y por detrás, tus rangos son kettlebells en un estante y tus amigos suben contigo la misma montaña."],
+    ["Tienda", "Filas de tarjetas oscuras con iconos pequeños.", "Una estantería en la pared: el protector de racha es una llama en un bloque de hielo, el boost de XP es una lata y entre los dos está el cofre semanal. Los estilos son cuadros enmarcados en los estantes."],
   ],
   news1_11_2: [
     "Desplazamiento: más fluido en la parte de arriba de cada pantalla, sobre todo con el aspecto Cristal líquido. La barra superior se dibujaba de nuevo una y otra vez, con sus botones, mientras cambiaba de forma.",

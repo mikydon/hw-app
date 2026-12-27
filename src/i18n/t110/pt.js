@@ -323,6 +323,7 @@ export default {
     ["Histórico", "Uma lista de treinos embaixo do calendário.", "Sua trilha: esta semana de pedra em pedra, todos os treinos como uma longa trilha e seu nível como uma montanha com uma bandeira no topo."],
     ["Calorias, planos e medalhas", "Três telas com os mesmos cartões escuros.", "As calorias ficam na porta da geladeira, os planos presos em um quadro de cortiça, suas três melhores medalhas são troféus na prateleira e as outras estão na mesa embaixo."],
     ["Perfil e amigos", "Uma página longa de cartões escuros.", "Você fica na frente de um espelho e vê seus músculos de frente e de costas, suas patentes são kettlebells em uma estante e seus amigos sobem a mesma montanha com você."],
+    ["Loja", "Fileiras de cartões escuros com ícones pequenos.", "Uma estante na parede: o congelamento de sequência é uma chama em um bloco de gelo, o boost de XP é uma latinha e o baú semanal fica entre os dois. Os visuais são quadros emoldurados nas prateleiras."],
   ],
   news1_11_2: [
     "Rolagem: mais suave no topo de cada tela, principalmente no visual Vidro líquido. A barra superior era redesenhada sem parar, com os botões, enquanto mudava de forma.",

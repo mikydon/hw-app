@@ -323,6 +323,7 @@ export default {
     ["Historique", "Une liste de séances sous le calendrier.", "Ton sentier : cette semaine de pierre en pierre, toutes tes séances sur un long sentier et ton niveau comme une montagne avec un drapeau au sommet."],
     ["Calories, programmes et badges", "Trois écrans avec les mêmes cartes sombres.", "Les calories sont sur la porte du frigo, les programmes épinglés sur un tableau en liège, tes trois meilleurs badges sont des coupes sur une étagère et les autres des médailles sur la table dessous."],
     ["Profil et amis", "Une longue page de cartes sombres.", "Tu es devant un miroir et tu vois tes muscles de face et de dos, tes rangs sont des kettlebells sur une étagère et tes amis grimpent la même montagne que toi."],
+    ["Boutique", "Des rangées de cartes sombres avec de petites icônes.", "Une étagère au mur : le gel de flamme est une flamme dans un bloc de glace, le boost d’XP est une canette et le coffre hebdo est entre les deux. Les looks sont des tableaux encadrés sur les étagères."],
   ],
   news1_11_2: [
     "Défilement : plus fluide en haut de chaque écran, surtout avec le style Verre liquide. La barre du haut se redessinait sans cesse, boutons compris, pendant qu'elle changeait de forme.",

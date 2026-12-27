@@ -6948,7 +6948,7 @@ const TopTabs = p => createPortal(<div data-ftabs={p.name} style={{ position: "f
 // Week = he stands on today's stone, under it the calendar; History = one stone for every workout, the newest on top, the trail
 // goes on for as long as you train; Level = the mountain, its top is the next ten levels, under it the totals and the charts.
 const fmtHM = m => (m < 60 ? T("pvMin", { n: m }) : T("pvH", { n: Math.floor(m / 60) }) + (m % 60 ? " " + T("pvMin", { n: m % 60 }) : "")); // 1 h 19 min
-const ROOM_TOP = ["train", "history", "calories", "plans", "profile", "friends"]; // screens whose picture goes under the top bar
+const ROOM_TOP = ["train", "history", "calories", "plans", "profile", "friends", "shop"]; // screens whose picture goes under the top bar
 const PEAK = 10;
 const peakT = f => 0.1 + 0.9 * f;
 function PeakMarks({ p, geo, lvl, frac, night }) {
@@ -7804,6 +7804,7 @@ function OwnStats({ history, onKcal }) {
 // Badges and Ranks as long columns next to them.
 // 1.10.0 (PC/tablet): the Shop in two columns = Shop | this week's looks side by side, the long Earned list across both
 // below (its cards then stand three in a row), so neither column runs on alone
+const SHOP_LAY_R = Object.fromEntries([2, 3].map(n => [n, { rows: "auto auto auto", at: [1, 2, 3].map(r => ({ gridColumn: `1 / span ${n}`, gridRow: r })) }])); // 2.0.0: racks over the whole width, one under the other
 const SHOP_LAY = { 2: { rows: "auto auto", at: [{ gridColumn: 1, gridRow: 1 }, { gridColumn: 2, gridRow: 1 }, { gridColumn: "1 / span 2", gridRow: 2 }] } };
 const PF_LAY = {
   // the long columns span one extra 1fr row, so their height never stretches the short rows on the left
@@ -12780,7 +12781,8 @@ function DiaNum({ n, size = 15, color = C.chalk }) {
   return <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 900, color, fontVariantNumeric: "tabular-nums" }}><Ico n="diamond" size={size} color={C.sky} sw={2.4} />{nf(n)}</span>;
 }
 // A chest drawn by the app (main colour bands), the lid opens with `open`.
-function ChestArt({ open, size = 150 }) {
+function ChestArt({ open, size = 150, dia = true }) { // dia = there are diamonds in it, otherwise only a light
+  if (ROOM) { const w = size / 0.72; return <span aria-hidden="true" data-chest-art={open ? (dia ? "open" : "lit") : "shut"} style={{ position: "relative", display: "block", width: size, height: size * (open ? 0.94 : 0.7) }}><img src={`room/sh_chest_${open ? (dia ? "open" : "lit") : "shut"}.webp`} alt="" draggable={false} style={{ position: "absolute", width: w, height: w * 270 / 260, maxWidth: "none", left: size / 2 - w * 122 / 260, bottom: -w * 16 / 260, pointerEvents: "none" }} /></span>; }
   const col = C.signal;
   return (
     <svg viewBox="0 0 120 110" width={size} height={(size * 110) / 120} aria-hidden="true" style={{ overflow: "visible", display: "block" }}>
@@ -12811,7 +12813,7 @@ function ChestOpen({ res, onClose, onEquip }) {
     <div data-chest-open={st} onClick={tap} style={{ position: "fixed", inset: 0, zIndex: 96, background: "rgba(4,7,16,.9)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 18, padding: "calc(var(--sat, 0px) + 20px) 16px calc(var(--sab, 0px) + 20px)", fontFamily: BODY, color: C.chalk, cursor: st === "shut" ? "pointer" : "default" }}>
       {st === "open" && <><div className="revRays" aria-hidden="true" style={{ position: "absolute", left: "50%", top: "40%", width: 520, height: 520, marginLeft: -260, marginTop: -260, background: `repeating-conic-gradient(${col}33 0 8deg, transparent 8deg 22deg)`, borderRadius: 999, pointerEvents: "none", WebkitMaskImage: "radial-gradient(closest-side, #000, transparent)", maskImage: "radial-gradient(closest-side, #000, transparent)" }} /><RevBurst col={col} n={18} /><Confetti count={res.kind === "look" ? 80 : 40} /></>}
       <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, textAlign: "center", position: "relative" }}>{st === "open" ? (res.kind === "dia" ? T("shGotDia", { n: res.n }) : res.kind === "boost" ? T("shGotBoost") : T("shGotLook")) : T("shChestReady")}</div>
-      <div className={st === "shake" ? "chShake" : st === "shut" ? "chBob" : ""} style={{ position: "relative" }}><ChestArt open={st === "open"} size={170} /></div>
+      <div className={st === "shake" ? "chShake" : st === "shut" ? "chBob" : ""} style={{ position: "relative" }}><ChestArt open={st === "open"} size={170} dia={res.kind === "dia"} /></div>
       {st === "open" ? (
         <div data-chest-res={res.kind} className="gmFlipIn" style={{ ...card, ...tileR(), position: "relative", display: "flex", alignItems: "center", gap: 14, padding: "14px 16px", border: `2px solid ${col}`, minWidth: 240, maxWidth: 380 }}>
           {res.kind === "look" ? <LookThumb id={res.id} size={58} /> : <IcoBox n={res.kind === "dia" ? "diamond" : "boost"} color={res.kind === "dia" ? C.sky : C.signal} size={58} />}
@@ -13363,6 +13365,79 @@ function CodeSheet({ profile, onDone, onClose }) {
     </Sheet>
   );
 }
+// 2.0.0: the Shop is a rack on the wall. A shelf = its picture, the board in front of it with names and prices, and the
+// goods: every ShelfCol is one thing from its picture down to its price, so a tap (and the guide) takes all of it.
+const SHELF_BOARD = ["#24463c", "#1a2b26"];
+function ShelfRow({ h, first, wide, night, left, children, ...rest }) {
+  const st = first ? shelfTop(night, wide, h) : { position: "relative", height: h, background: `url(room/shelf3_${night ? "n" : "d"}.webp) 50% 100% / auto 330px repeat-x ${SHELF_TOP[night ? 1 : 0]}` }, H = typeof st.height === "number" ? st.height + "px" : st.height;
+  return (
+    <div {...rest} style={{ position: "relative", "--rk": `calc(${H} - 32px)` }}>
+      <div aria-hidden="true" style={{ ...st, position: "absolute", left: 0, right: 0, top: 0 }} />
+      <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: "var(--rk)", bottom: 0, background: SHELF_BOARD[night ? 1 : 0], boxShadow: "0 6px 0 #00000038" }} />
+      <div style={{ position: "relative", display: "flex", justifyContent: left ? "flex-start" : "center" }}>{children}</div>
+    </div>
+  );
+}
+function ShelfCol({ as: Tag = "div", w, pic, children, innerRef, style, ...rest }) {
+  return (
+    <Tag ref={innerRef} {...rest} style={{ ...(Tag === "button" ? { ...btnBase, borderRadius: 14, background: "transparent" } : {}), display: "flex", flexDirection: "column", width: w, padding: 0, boxSizing: "border-box", minWidth: 0, fontWeight: 500, color: C.chalk, textAlign: "center", ...style }}>
+      <span style={{ position: "relative", display: "block", width: "100%", height: "var(--rk)", flexShrink: 0 }}>{pic}</span>
+      <span style={{ display: "flex", flexDirection: "column", alignItems: "center", flex: 1, width: "100%", boxSizing: "border-box", padding: "10px 6px 15px" }}>{children}</span>
+    </Tag>
+  );
+}
+// one of the goods on a shelf: `src` in units of the shelf's picture (195 a metre), its foot stands 16 px above the board
+const Good = ({ src, w, h, foot = 24, sx = 8, z = 1, dim, children }) => <span aria-hidden="true" style={{ position: "absolute", left: "50%", bottom: 16 - foot * z, width: w * z, height: h * z, marginLeft: -(w / 2 - sx) * z, opacity: dim ? 0.62 : 1, pointerEvents: "none" }}><img src={`room/${src}.webp`} alt="" draggable={false} style={{ width: "100%", height: "100%", display: "block" }} />{children}</span>;
+const shelfName = { display: "block", fontSize: 15, fontWeight: 700, lineHeight: 1.2, overflowWrap: "break-word", hyphens: "auto", hyphenateLimitChars: "12 4 4", maxWidth: "100%" };
+const PriceTag = ({ n, poor }) => <span data-price={n} style={{ display: "inline-flex", alignItems: "center", gap: 5, marginTop: "auto", minHeight: 30, boxSizing: "border-box", fontWeight: 800, fontSize: 15, borderRadius: 6, padding: "4px 10px", ...(poor ? { color: `${C.chalk}d9`, background: "#00000040" } : { color: INKP, background: "#f5ead2", boxShadow: "0 2px 0 #00000040" }) }}><Ico n="diamond" size={14} color={poor ? C.sky : "#1f6fb0"} sw={2.6} />{nf(n)}</span>;
+// what is in the picture: the look by itself, big and in the middle (frame, title, name), or over the whole picture (banner, effect, cards)
+function ShelfDemo({ id, on, h, big, room }) { // room = the width of the picture in its own units: long titles and names give way
+  const fit = (max, w) => Math.min(max, (room * 0.9) / w);
+  const kind = EC.LOOKS[id] && EC.LOOKS[id].kind, av = Math.round(h * 0.58), fr = Math.round(av * 116 / 84);
+  if (kind === "card") return <LookDemo id={id} h={h} on={on} r={0} />;
+  const face = <span style={{ position: "relative", width: av, height: av, flexShrink: 0 }}><span style={{ position: "absolute", inset: 0, borderRadius: 99, background: "#d9e4da", overflow: "hidden" }}><svg viewBox="0 0 58 58" width={av} height={av} style={{ display: "block" }}><circle cx="29" cy="23" r="10" fill="#8ba79b" /><path d="M9 58c2-12 10-18 20-18s18 6 20 18z" fill="#8ba79b" /></svg></span>{kind === "frame" && <LookFrame id={id} size={fr} style={{ left: (av - fr) / 2, top: (av - fr) / 2 }} />}</span>;
+  return (
+    <span data-look-demo={id} data-keep-color="" aria-hidden="true" style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center", height: h, overflow: "hidden", isolation: "isolate", background: kind === "name" || kind === "title" ? "#13261f" : "radial-gradient(90% 100% at 50% 40%, #43796f, #1f4a42)" }}>
+      {kind === "bg" && <LookBanner id={id} />}
+      {kind === "fx" && on && <LookFx id={id} back />}
+      {(kind === "frame" || kind === "fx") && face}
+      {kind === "fx" && on && <LookFx id={id} />}
+      {kind === "title" && <span style={{ transform: `scale(${fit(big ? 2.1 : 1.75, lookName(id).length * 7.6 + 34).toFixed(2)})`, display: "flex" }}><LookTitle id={id} small /></span>}
+      {kind === "name" && <span style={{ fontFamily: DISPLAY, fontSize: Math.round(fit(big ? 64 : 52, T("shDemo").length * 0.62)), fontWeight: 900, lineHeight: 1, whiteSpace: "nowrap", ...INK, ...nameFx(id), ...FX_ROOM }}>{T("shDemo")}</span>}
+    </span>
+  );
+}
+// a look = a framed picture that stands on the shelf; its effects play only while most of it is on screen
+function ShelfLook({ id, w, px, big, right, onOpen, extra }) {
+  const ref = useRef(null), on = useOnScreen(ref, 0.45), r = lookRar(id), col = RAR_COL()[r], k = big ? 0.86 : 0.64, h = big ? 150 : 138;
+  return (
+    <ShelfCol as="button" type="button" innerRef={ref} w={w} onClick={onOpen} data-look-on={on ? 1 : 0} data-look-big={big ? 1 : undefined} className={on ? "" : "lkOff"} {...extra} pic={
+      <span style={{ position: "absolute", left: "50%", bottom: 14, transform: "translateX(-50%)", width: big ? "min(290px, 92%)" : "calc(100% - 14px)", maxWidth: 290, boxSizing: "border-box", padding: 7, borderRadius: 5, background: "linear-gradient(160deg, #a06a3e, #7a4c2a)", boxShadow: "0 1px 0 #ffffff30 inset, 0 -2px 0 #0000002e inset, 7px 5px 12px #0000004d" }}>
+        <span className={r === 3 ? "foil" : ""} style={{ position: "relative", display: "block", height: h * k + 4, boxSizing: "border-box", border: `2px solid ${col}`, borderRadius: 2, overflow: "hidden", background: C.ink }}>
+          <span style={{ position: "absolute", left: 0, top: 0, width: `${100 / k}%`, transform: `scale(${k})`, transformOrigin: "0 0" }}><ShelfDemo id={id} on={on} h={h} big={big} room={(Math.min(290, big ? px * 0.92 : px - 14) - 18) / k} /></span>
+        </span>
+      </span>}>
+      <span data-look-name={id} style={{ ...shelfName, fontFamily: DISPLAY, fontSize: big ? 24 : 18, fontWeight: 800, lineHeight: 1.1 }}>{lookName(id)}</span>
+      <span style={{ display: "block", fontSize: 13, margin: "3px 0 8px", lineHeight: 1.25 }}><span data-rar-chip={r} style={{ color: col, fontWeight: 700 }}>{T("gmRar" + r)}</span> · {T("lookKind_" + EC.LOOKS[id].kind)}</span>
+      {right}
+    </ShelfCol>
+  );
+}
+// a wall of looks: the rarest one on top by itself, the others in twos (threes, fours on a wide screen) on shelves under it
+function LookRack({ title, meta, ids, wide, night, render, empty, ...rest }) {
+  const box = useRef(null), W = useWidth(box) || 390, per = W >= 680 ? 4 : W >= 500 ? 3 : 2, rows = [];
+  const [top, ...rest2] = ids; for (let i = 0; i < rest2.length; i += per) rows.push(rest2.slice(i, i + per));
+  return (
+    <div ref={box} {...rest} data-look-rack={ids.length} data-night={night ? 1 : 0} style={{ background: SHELF_TOP[night ? 1 : 0], minHeight: wide ? undefined : "100dvh", boxSizing: "border-box", paddingBottom: wide ? 0 : 124, ...(wide ? { borderRadius: 20, overflow: "hidden" } : {}) }}>
+      <div style={{ position: "relative" }}>
+        <div data-rack-head style={{ position: "absolute", zIndex: 1, left: 20, right: 20, top: wide ? 18 : `calc(${ROOM_PAD + 6}px + var(--sat))`, textAlign: "center", textShadow: "0 1px 2px #0009" }}><div style={{ fontFamily: DISPLAY, fontSize: Math.max(18, Math.min(28, (W - 32) / (title.length * 0.57))), fontWeight: 800, lineHeight: 1.1, color: C.chalk }}>{title}</div><div style={{ fontSize: 15, fontWeight: 500, color: C.chalk, marginTop: 2 }}>{meta}</div></div>
+        <ShelfRow first h={top ? (wide ? 278 : 300) : 150} wide={wide} night={night}>{top && render(top, "min(100%, 340px)", Math.min(340, W), true)}</ShelfRow>
+      </div>
+      {rows.map((row, i) => <ShelfRow key={i} h={160} night={night} left={row.length < per}>{row.map(id => render(id, `${100 / per}%`, W / per))}</ShelfRow>)}
+      {!top && <div style={{ fontSize: 15, color: C.chalk, padding: "20px 20px", textAlign: "center" }}>{empty}</div>}
+    </div>
+  );
+}
 function ShopTab({ history, profile, setProfile, onGo }) {
   const es = useMemo(() => econState(history, profile), [history, profile]);
   const { bal, sh, earned, own, chests } = es;
@@ -13396,7 +13471,7 @@ function ShopTab({ history, profile, setProfile, onGo }) {
   const lookGrid = { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(290px, 100%), 1fr))", gap: 10 };
   // 1.10.0: the Shop was one page ten screens long. Now the diamonds stay on top and three pages swipe under them:
   // Shop (chest, freezes and boosts, what is coming, codes) | Looks (this week's) | Earned (looks from badges).
-  const pg = usePager("shop", 3, SHOP_LAY);
+  const pg = usePager("shop", 3, ROOM ? SHOP_LAY_R : SHOP_LAY), night = useNight(), boxRef = useRef(null), boxW = useWidth(boxRef);
   const soon = T("gmSoon").replace(/[.。]\s*$/, "");
   const soonChip = <span data-soon style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 5, fontSize: 13, fontWeight: 800, color: C.dim, ...SUNK(), borderRadius: 999, padding: "6px 10px", whiteSpace: "nowrap" }}><Ico n="lock" size={12} sw={2.4} />{soon}</span>;
   const soonRow = (k, ic, col, title, first) => (
@@ -13407,6 +13482,77 @@ function ShopTab({ history, profile, setProfile, onGo }) {
     </div>
   );
   const PASS_ICO = ["diamond", "boost", "sparkle", "diamond", "snow", "crown"];
+  const sheets = <>
+    {codeOpen && <CodeSheet profile={profile} onDone={shop => { const p = profRef.current, next = { ...p, shop }; profRef.current = next; setProfile(next); }} onClose={() => setCodeOpen(false)} />}
+    {peek && <LookShopSheet key={peek} id={peek} profile={profile} history={history} own={own} bal={bal} onBuy={buy} onEquip={equip} onGo={onGo} onClose={() => setPeek(null)} />}
+    {opening && <ChestOpen res={opening} onEquip={opening.kind === "look" ? () => equip(EC.LOOKS[opening.id].kind, opening.id) : null} onClose={() => setOpening(null)} />}
+  </>;
+  if (ROOM) {
+    const wide = pg.wide, two = wide && boxW >= 640, z = Math.max(0.68, Math.min(1.08, (two ? boxW / 2 : boxW || Math.min(window.innerWidth, 460)) / 440)), ready = chests.length > 0, side = "29%", mid = "42%";
+    const byRar = l => [...l].sort((a, b) => (own.includes(a) ? 1 : 0) - (own.includes(b) ? 1 : 0) || EC.LOOKS[b].r - EC.LOOKS[a].r), wonBest = [...wonList].sort((a, b) => (own.includes(b) ? 1 : 0) - (own.includes(a) ? 1 : 0) || EC.LOOKS[b].r - EC.LOOKS[a].r);
+    const tag = { ...shelfName, marginBottom: 3 }, small = { display: "block", fontSize: 13, lineHeight: 1.3, marginBottom: 8, color: `${C.chalk}e0` };
+    const has = <span data-owned style={{ marginTop: "auto", minHeight: 30, display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 700, fontSize: 15, color: C.mint }}><Ico n="check" size={16} sw={2.8} />{T("shOwned")}</span>;
+    const look = (attrs, right) => (id, w, px, big) => <ShelfLook key={id} id={id} w={w} px={px} big={big} right={right(id)} onOpen={() => { sfxTap(); setPeek(id); }} extra={attrs(id)} />;
+    const parcel = (k, i, ic, title, info) => (
+      <ShelfCol key={k} w="33.333%" {...(k === "pass" ? { "data-shop-pass": 1 } : { "data-shop-soon": k })} aria-disabled="true" pic={<Good src={`sh_box_${i}`} w={170} h={160} z={Math.min(1, z)}><span style={{ position: "absolute", left: `${((85 - 8) / 170) * 100}%`, bottom: `${((24 + [40, 46, 34][i]) / 160) * 100}%`, transform: "translate(-50%, 50%)", color: "#5b3a1c", display: "flex" }}><Ico n={ic} size={30} sw={2.4} /></span></Good>}>
+        <span style={tag}>{title}</span>
+        <span data-soon style={{ marginTop: "auto", display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", fontSize: 13, color: `${C.chalk}e0` }}><span style={{ display: "inline-flex", alignItems: "center", gap: 4, whiteSpace: "nowrap" }}><Ico n="lock" size={13} sw={2.4} />{soon}</span>{info && <InfoQ title={title} text={info} />}</span>
+      </ShelfCol>);
+    const shopPage = (
+      <div ref={boxRef} data-shop-rack data-night={night ? 1 : 0} style={{ background: SHELF_TOP[night ? 1 : 0], minHeight: wide ? undefined : "100dvh", boxSizing: "border-box", paddingBottom: wide ? (two ? 0 : 18) : 124, ...(wide ? { borderRadius: 20, overflow: "hidden" } : {}), ...(two ? { display: "grid", gridTemplateColumns: "1fr 1fr" } : {}) }}>
+        <div style={{ position: "relative", ...(two ? { display: "flex", flexDirection: "column", background: SHELF_BOARD[night ? 1 : 0] } : {}) }}>
+          <div data-shop-bal={bal} style={{ position: "absolute", zIndex: 1, left: "50%", transform: "translateX(-50%)", top: wide ? 14 : `calc(${ROOM_PAD + 2}px + var(--sat))`, display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", textShadow: "0 1px 2px #0009", color: C.chalk }}>
+            <img src="room/sh_gem.webp" alt="" aria-hidden="true" draggable={false} style={{ width: 84, height: 80, flexShrink: 0 }} />
+            <span><span data-shop-num style={{ fontFamily: DISPLAY, fontSize: roomNum(44), fontWeight: 800, display: "block", lineHeight: 1 }}><RollNum n={bal} /></span><span style={{ display: "block", fontSize: 15, fontWeight: 600 }}>{T("shDia")}</span></span>
+            <button type="button" data-shop-how onClick={() => { sfxTap(); setHowOpen(true); }} aria-haspopup="dialog" style={{ ...roomTag(), position: "static", minHeight: 40, marginLeft: 10 }}>{T("shHow")}</button>
+          </div>
+          <div data-shop-items>
+            <ShelfRow first h={326} wide={wide} night={night}>
+              <ShelfCol data-shop-item="freeze" w={side} pic={<Good src="sh_ice" w={150} h={160} z={z} />}>
+                <span style={tag}>{T("shFreeze")}</span>
+                <span {...(fzHave >= fzMax ? { "data-shop-full": 1 } : { "data-fz-have": 1 })} style={small}>{fzHave}/{fzMax}{fzHave >= fzMax ? " ✓" : ""}<InfoQ title={T("shFreeze")} text={fzHave >= fzMax ? T("shFreezeFull", { max: fzMax }) : T("shFreezeD", { n: fzHave, max: fzMax })} /></span>
+                {fzHave < fzMax && <span style={{ marginTop: "auto" }}><BuyBtn k="freeze" price={EC.PRICE.freeze} bal={bal} sure={sure} setSure={setSure} onBuy={() => buy("freeze")} /></span>}
+              </ShelfCol>
+              <ShelfCol data-shop-chest={chests.length} w={mid} pic={<span className={ready ? "chBob" : ""} style={{ position: "absolute", inset: 0 }}><Good src="sh_chest_shut" w={260} h={270} foot={26} z={z * 0.92} /></span>}>
+                <span style={tag}>{ready ? T("shChestReady") : T("shChest")}</span>
+                <span style={small}>{ready ? (chests.length > 1 ? TP("shChestN", chests.length) : null) : gotNow ? T("shChestGot") : <>{T("shChestWait", { v: chDone })}<InfoQ title={T("shChest")} text={T("shChestWaitD")} /></>}</span>
+                {ready ? <button type="button" data-chest-btn onClick={() => { sfxTap(); openChest(); }} className="b3d" style={{ ...btnBase, marginTop: "auto", background: C.signal, color: C.signalInk, minHeight: 44, padding: "10px 18px", fontSize: 15, borderRadius: 12 }}>{T("shChestOpen")}</button>
+                  : !gotNow && <span data-chest-dots={chDone} aria-hidden="true" style={{ display: "flex", gap: 6, marginTop: 2 }}>{[0, 1, 2].map(i => <span key={i} style={{ width: 24, height: 7, borderRadius: 4, background: i < chDone ? C.signal : "#00000059" }} />)}</span>}
+              </ShelfCol>
+              <ShelfCol data-shop-item="boost" w={side} pic={<Good src="sh_can" w={120} h={190} z={z} />}>
+                <span style={tag}>{T("shBoost")}</span>
+                {boostTo ? <span data-boost-on={1} style={{ ...small, color: C.mint, fontWeight: 700 }}>{T("shBoostOn", { t: timeStr(boostTo) })}<InfoQ title={T("shBoost")} text={T("shBoostD")} /></span> : <span data-boost-on={0} style={small}>2× XP<InfoQ title={T("shBoost")} text={T("shBoostD")} /></span>}
+                <span style={{ marginTop: "auto" }}><BuyBtn k="boost" price={EC.PRICE.boost} bal={bal} sure={sure} setSure={setSure} onBuy={() => buy("boost")} /></span>
+              </ShelfCol>
+            </ShelfRow>
+          </div>
+        </div>
+        <div>
+        <ShelfRow h={two ? 190 : 176} night={night} data-shop-more>
+          {parcel("pass", 0, "crown", T("shPassT"), T("shPassD"))}{parcel("ad", 1, "playbox", T("shAdT"))}{parcel("buy", 2, "cart", T("shBuyT"))}
+        </ShelfRow>
+        <div style={{ padding: "34px 18px 6px", display: "flex", flexDirection: "column", gap: 14, maxWidth: 520, margin: "0 auto" }}>
+          <Paper as="button" type="button" pin={1} data-shop-code onClick={() => { sfxTap(); setCodeOpen(true); }} style={{ display: "flex", alignItems: "center", gap: 12, padding: "18px 16px 16px" }}>
+            <Ico n="gift" size={24} color={INKP} /><span style={{ flex: 1, minWidth: 0, fontSize: 18, fontWeight: 700 }}>{T("codeTitle")}</span><Arrow style={{ color: INKD }} />
+          </Paper>
+          <div data-shop-soon="suggest" aria-disabled="true" style={{ display: "flex", alignItems: "center", gap: 12, padding: "13px 16px", borderRadius: 14, background: "#12251fb3", color: C.chalk, fontSize: 15 }}><Ico n="bulb" size={22} /><span style={{ flex: 1, minWidth: 0, fontWeight: 600 }}>{T("shSuggestT")}</span><span data-soon style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 13, whiteSpace: "nowrap" }}><Ico n="lock" size={13} sw={2.4} />{soon}</span></div>
+        </div>
+        </div>
+      </div>);
+    return (
+      <div className="scr" data-shop style={wide ? { ...SCR_STYLE, padding: "calc(78px + var(--sat)) 18px 124px" } : { padding: 0 }}>
+        {!wide && pg.tabs([[T("tabShop"), "bag"], [T("shTabLooks"), "sparkle"], [T("shTabWon"), "medal"]], null, true)}
+        <div {...pg.pagerProps} data-shop-room="">
+          <div {...pg.pageProps(0)}>{shopPage}</div>
+          <div {...pg.pageProps(1)}>{pg.show(1) && <LookRack data-shop-today title={T("shToday")} meta={T("shTodayMeta")} ids={byRar(daily)} wide={wide} night={night} empty={T("shAllOwned")} render={look(id => ({ "data-shop-look": id, "data-has": own.includes(id) ? 1 : 0 }), id => (own.includes(id) ? has : <PriceTag n={EC.lookPrice(id)} poor={bal < EC.lookPrice(id)} />))} />}</div>
+          <div {...pg.pageProps(2)}>{pg.show(2) && <LookRack data-shop-won title={T("shWonT")} meta={T("shWonMeta")} ids={wonBest} wide={wide} night={night} render={look(id => ({ "data-shop-wonlook": id, "data-has": own.includes(id) ? 1 : 0 }), id => (own.includes(id) ? <span style={{ marginTop: "auto", minHeight: 30, display: "inline-flex", alignItems: "center", color: C.mint }}><Ico n="check" size={20} sw={2.8} /></span> : <span style={{ marginTop: "auto", minHeight: 30, display: "inline-flex", alignItems: "center" }}><Ico n="lock" size={17} /></span>))} />}</div>
+        </div>
+        {howOpen && <Sheet title={T("shGet")} onClose={() => setHowOpen(false)} short><div data-shop-parts style={{ display: "flex", flexDirection: "column" }}>
+          {[...parts.map(([k, v]) => [k, T("shE_" + k, v), earned.parts[k]]), ["spent", T("shSpent"), sh.spent ? -sh.spent : 0]].map(([k, t, n], i) => <div key={k} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, fontSize: 15, padding: "11px 0", borderTop: i ? `1px solid ${C.line}` : "none" }}><span style={{ color: C.dim }}>{t}</span><DiaNum n={n} /></div>)}
+        </div></Sheet>}
+        {sheets}
+      </div>);
+  }
   return (
     <div className="scr" data-shop style={{ padding: "16px 0 124px", maxWidth: "var(--colMax)", margin: "0 auto" }}>
       <div style={{ padding: "0 18px 10px" }}>
@@ -13424,7 +13570,7 @@ function ShopTab({ history, profile, setProfile, onGo }) {
         <Expand open={howOpen}>
           <div data-shop-parts style={{ position: "relative", marginTop: 12, display: "flex", flexDirection: "column", gap: 2 }}>
             {parts.map(([k, v]) => <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 13, padding: "6px 0", borderTop: `1px solid ${C.line}` }}><span style={{ color: C.dim }}>{T("shE_" + k, v)}</span><DiaNum n={earned.parts[k]} size={13} /></div>)}
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 13, padding: "6px 0", borderTop: `1px solid ${C.line}` }}><span style={{ color: C.dim }}>{T("shSpent")}</span><DiaNum n={-sh.spent} size={13} /></div>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 13, padding: "6px 0", borderTop: `1px solid ${C.line}` }}><span style={{ color: C.dim }}>{T("shSpent")}</span><DiaNum n={sh.spent ? -sh.spent : 0} size={13} /></div>
           </div>
         </Expand>
       </Sect>
@@ -13506,10 +13652,7 @@ function ShopTab({ history, profile, setProfile, onGo }) {
       </Sect>}
         </div>
       </div>
-      {codeOpen && <CodeSheet profile={profile} onDone={shop => { const p = profRef.current, next = { ...p, shop }; profRef.current = next; setProfile(next); }} onClose={() => setCodeOpen(false)} />}
-      {/* money and ads: later (1.8.2: no "coming soon" box until it is there) */}
-      {peek && <LookShopSheet key={peek} id={peek} profile={profile} history={history} own={own} bal={bal} onBuy={buy} onEquip={equip} onGo={onGo} onClose={() => setPeek(null)} />}
-      {opening && <ChestOpen res={opening} onEquip={opening.kind === "look" ? () => equip(EC.LOOKS[opening.id].kind, opening.id) : null} onClose={() => setOpening(null)} />}
+      {sheets}
     </div>
   );
 }
@@ -14516,7 +14659,7 @@ function tourSteps(ch, x) {
     s("[data-shop-bal]", 0, { prep: screen("shop", ["shop", 0]) }),
     s("[data-shop-chest]", 1, { opt: true }),
     s("[data-shop-items]", 2, { opt: true }), // 1.8.1 (Michael): the whole box, freezes and XP boosts
-    s("[data-shop-pass]", 5, { opt: true, t: T("tourShSoon") }), // 1.10.0: what is coming (locked)
+    s(ROOM ? "[data-shop-more]" : "[data-shop-pass]", 5, { opt: true, t: T("tourShSoon") }), // 1.10.0: what is coming (locked)
     s("[data-shop-code]", 5, { opt: true }), // 1.9.0: diamond codes
     // 1.10.0: looks live on their own pages
     s('[data-shop-tab="1"]', 3, { tap: true, opt: true, wait: 400, t: fmt(L.tour.c6[6] || "", { t: T("shTabLooks") }) }),
@@ -16733,7 +16876,7 @@ function AppMain() {
     if (!u.tourPl3 && seen.has(10)) drop.push(10);
     if (!u.tour110) for (const c of [4, 5, 7, 8, 9, 10]) if (seen.has(c)) drop.push(c); // 1.10.0: Profile (plans), History, Friends (Together), Muscle Deck (Ranked), Shop, Workout plans (share)
     if (!u.tour111) for (const c of TOUR_111) if (seen.has(c)) drop.push(c);
-    if (ROOM && !u.tour200) for (const c of [1, 2, 3, 4, 5, 6, 7]) if (seen.has(c) && !drop.includes(c)) drop.push(c); // 2.0.0: Home, the workout, the trail, badges, calories, the profile and friends are new
+    if (ROOM && !u.tour200) for (const c of [1, 2, 3, 4, 5, 6, 7, 9]) if (seen.has(c) && !drop.includes(c)) drop.push(c); // 2.0.0: Home, the workout, the trail, badges, calories, the profile, friends and the Shop are new
     setUi({ ...u, tourPl3: 1, tour110: 1, tour111: 1, ...(ROOM ? { tour200: 1 } : {}), ...(drop.length ? { tourAuto: [...seen].filter(c => !drop.includes(c)) } : {}) });
   }, [profLoaded]);
   const tourAskNo = () => { setTourAsk(false); setTourAskDue(false); setUi({ ...uiRef.current, tourAskV: APP_VERSION }); };
@@ -16814,7 +16957,7 @@ function AppMain() {
         .heroPop{animation:heroPop ${MO.t2} ${MO.pop} backwards}@keyframes heroPop{from{opacity:0;transform:translateY(6px) scale(.94)}}
         [data-surf] :is([data-plan-back],[data-store-tiles-back]){background:#12251f!important;color:${C.chalk}!important}
         [data-surf] [data-empty]{background:${C.panel};border-radius:12px}
-        :is([data-pf-room],[data-fr-room]).swPager>.swPage{padding:0!important}
+        :is([data-pf-room],[data-fr-room],[data-shop-room]).swPager>.swPage{padding:0!important}
         [data-surf] .swPager>.swPage{padding-top:22px}
         .scr:has([data-badge-table]){padding-bottom:0!important}.scr:has([data-badge-table]) .swPage:not(:has([data-badge-table])){padding-bottom:124px}.swPage:has(>[data-badge-table]){padding-bottom:0!important}.scr:has([data-badge-table]) .swPager{margin-bottom:0;padding-bottom:0}
         [data-surf] :is([data-sect]:not([data-loose]),[data-st-card],[data-pf-stats]>div>*){border:3px solid #b98a5a!important;border-radius:12px!important;box-shadow:0 1px 0 #ffffff40 inset,3px 5px 0 #1f150d30,5px 9px 16px #1f150d38}
@@ -16909,7 +17052,7 @@ function AppMain() {
         @keyframes cdShine{0%{transform:translateX(-72%)}28%,100%{transform:translateX(36%)}} /* 1.11.0: one sweep, then a rest (nothing to draw) */@keyframes cdHolo{0%{transform:translateX(0)}28%,100%{transform:translateX(-33.3333%)}} /* one tile = one seamless period, moved with the sweep, then rest */
         @media (prefers-reduced-motion:reduce){.cdShine::before,.cdHolo::before{animation:none}}
         /* 1.11.0: decoration that loops forever stops on a swipe page that is not shown (it ran on the main thread there) */
-        [data-off],[data-off]::before,[data-off]::after{animation-play-state:paused}
+        [data-off],[data-off]::before,[data-off]::after{animation-play-state:paused!important}
         /* 1.11.1: off, not only paused: a paused animation still keeps its own picture in the phone's memory */
         .swPage[aria-hidden="true"] :is(.lkTwk,.lkPulse,.chBob,.passGlow),.swPage[aria-hidden="true"] .nearPulse,.swPage[aria-hidden="true"] .skel{animation:none}.swPage[aria-hidden="true"] .cdShine::before,.swPage[aria-hidden="true"] .foil::after{display:none}
         .gmFlipIn{animation:gmFlipIn .5s ${MO.spring} both}@keyframes gmFlipIn{from{transform:perspective(600px) rotateY(90deg) scale(.8);opacity:0}to{transform:none;opacity:1}}

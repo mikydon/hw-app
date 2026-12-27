@@ -2104,6 +2104,7 @@ const en = {
     ["History", "A list of workouts under a calendar.", "Your trail: this week from stone to stone, all your workouts as one long trail, and your level as a mountain with a flag on top."],
     ["Calories, plans and badges", "Three screens of the same dark boxes.", "Calories hang on the fridge door, plans are pinned to a cork board, your three best badges are cups on a shelf and the rest are medals on the table below it."],
     ["Profile and friends", "One long page of dark boxes.", "You stand in front of a mirror and see your muscles from the front and the back, your ranks are kettlebells on a rack, and your friends climb one mountain with you."],
+    ["Shop", "Rows of dark cards with small icons.", "A rack on the wall: a streak freeze is a flame in a block of ice, an XP boost is a can, and the weekly chest stands between them. Looks are framed pictures on the shelves."],
   ],
   news1_11_2: [
     "Scrolling: smoother at the top of every screen, most of all in the Liquid glass look. The top bar was drawn again, buttons and all, in every picture while it changed its shape.",

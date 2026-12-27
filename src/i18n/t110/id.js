@@ -323,6 +323,7 @@ export default {
     ["Riwayat", "Daftar latihan di bawah kalender.", "Jalurmu: minggu ini dari batu ke batu, semua latihan sebagai satu jalur panjang, dan levelmu sebagai gunung dengan bendera di puncaknya."],
     ["Kalori, rencana, dan lencana", "Tiga layar dengan kartu gelap yang sama.", "Kalori tergantung di pintu kulkas, rencana ditempel di papan gabus, tiga lencana terbaikmu menjadi piala di rak, dan sisanya medali di meja di bawahnya."],
     ["Profil dan teman", "Satu halaman panjang berisi kartu gelap.", "Kamu berdiri di depan cermin dan melihat ototmu dari depan dan belakang, rank menjadi kettlebell di rak, dan teman-temanmu mendaki gunung yang sama."],
+    ["Toko", "Deretan kartu gelap dengan ikon kecil.", "Rak di dinding: pembeku runtutan adalah api di dalam balok es, boost XP adalah kaleng, dan peti mingguan berdiri di antaranya. Tampilan profil adalah gambar berbingkai di rak."],
   ],
   news1_11_2: [
     "Gulir: lebih mulus di bagian atas setiap layar, terutama pada tampilan Kaca cair. Bilah atas dulu terus digambar ulang bersama tombolnya saat berubah bentuk.",
