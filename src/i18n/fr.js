@@ -842,7 +842,7 @@ const L = {
     lampN: "Éteindre la lampe",
     tapMan: "Montrer une pose",
     tourRoom: "Voici ta chambre, ta salle de sport à la maison. Touche ton personnage pour une pose, touche la lampe et c'est le soir.",
-    tourRoomTags: "Les objets de la pièce t'emmènent plus loin : la fenêtre vers ton sentier, l'étagère vers tes badges, le meuble vers tes calories.",
+    tourRoomTags: "Les objets de la pièce t'emmènent plus loin : la fenêtre vers ton sentier, l'étagère vers tes badges, le frigo vers tes calories.",
     tourRoomLight: "Jour ou soir : la pièce suit l'heure. La lampe de l'accueil la change pour l'instant, et dans Réglages tu peux garder l'un des deux pour de bon.",
     tourRoomWarm: "L'échauffement, un exercice après l'autre. Fais-le et touche OK. Les numéros te ramènent à chacun d'eux.",
     tourRoomHow: "Touche le nom ou le personnage pour voir comment faire. Là, touche l'image : elle s'ouvre en grand et tu la fais tourner avec le doigt.",

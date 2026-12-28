@@ -1563,7 +1563,7 @@ function RoomStage({ k, id, at, sit, night, cheer, under, top, deck, tail = 56, 
     if (id) {
       if (three) {
         const cam = { yaw: yawOf(id), pitch: ROOMS[k].pitch }, B = roomBounds(id, cam), pad = 0.16, bw = B[1] - B[0] + 2 * pad, bh = B[3] - B[2] + 2 * pad, room = m.b - m.a, ppm = Math.min(q.ppm * s * 1.12, (m.W - 8) / bw, (room - 4) / bh);
-        const h = bh * ppm, w = bw * ppm, oy = (B[3] + pad) * ppm, gap = Math.max(0, Math.min(room - h, split ? room * 0.3 : room * 0.16)), up = Math.max(0, Math.min(0.4 * ppm, room - h - gap + 4)); const e = Math.max(0, Math.min(0.9 * ppm, (m.W - w) / 2)), eb = 0.5 * ppm; g = { x: (m.W - w) / 2 - e, y: m.b - h - Math.max(0, gap) - up, w: w + 2 * e, h: h + up + eb, ox: (pad - B[0]) * ppm + e, oy: oy + up, ppm, up: up + pad * ppm }; // e, eb: his shadow falls beside him and in front of him // up: a door frame goes on above the person and fades out there
+        const h = bh * ppm, w = bw * ppm, oy = (B[3] + pad) * ppm, gap = Math.max(0, Math.min(room - h, split ? room * 0.3 : room * 0.16)), up = Math.max(0, Math.min(0.4 * ppm, room - h - gap + 4)); const e = Math.max(0, Math.min((split ? 1.7 : 0.9) * ppm, (m.W - w) / 2)), eb = 0.5 * ppm; g = { x: (m.W - w) / 2 - e, y: m.b - h - Math.max(0, gap) - up, w: w + 2 * e, h: h + up + eb, ox: (pad - B[0]) * ppm + e, oy: oy + up, ppm, up: up + pad * ppm }; // e, eb: his shadow falls beside him and in front of him // up: a door frame goes on above the person and fades out there
       }
       const fl = g ? g.y + g.oy : m.b - 40; y = lim(fl - q.y * s, low, 84 * s);
     } else {
@@ -5080,12 +5080,14 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
         {howEx && <HowTo id={howEx} history={history} onClose={() => setHowEx(null)} />}
         <RoomStage k="home" night={night} tail={active ? 104 : 52} minMid={notice ? 230 : "min(210px, 32vh)"} padTop={78} fig={{ "data-room-man": 1, "aria-label": T("tapMan") }} deck={deck}
           top={<div data-notice={notice || "none"} style={{ pointerEvents: "auto" }}>{noticePart}</div>}
-          tags={(p, g) => { const hi = g.a + 4, tag = (k2, x, y, text, fn, right) => { const [l, t] = p(x, y); return <button type="button" key={k2} data-room-tag={k2} onClick={fn} className="hitPad" style={{ ...roomTag(), "--hp": "5px", ...(right ? { right: Math.max(8, g.W - l) } : { left: Math.max(8, l) }), top: Math.min(g.b - 40, Math.max(hi, t)) }}>{text}</button>; };
-            const [wx, wy] = p(212, 136), [lx, ly] = p(100, 246);
+          tags={(p, g) => { const hi = g.a + 4, tag = (k2, x, y, text, fn, right) => { const [l, t] = p(x, y); return <button type="button" key={k2} data-room-tag={k2} onClick={fn} className="hitPad" style={{ ...roomTag(), "--hp": "5px", ...(right ? { right: Math.max(8, g.W - l) } : { left: Math.max(8, l) }), top: Math.min(g.b - 40, Math.max(hi + (split && !right ? 24 : 0), t)) }}>{text}</button>; }; // split: the date is above the labels on the left
+            const [wx, wy] = p(212, 136), [lx, ly] = p(100, 246), goBadges = () => { PAGER_START.pf = 1; goTo("profile")(); };
+            const thing = (k2, x, y, w, h, fn) => { const [l, t0] = p(x, y), t = Math.max(hi, t0), b = Math.min(g.b, t0 + h * g.s); return b - t > 20 && <button type="button" aria-hidden="true" tabIndex={-1} data-room-thing={k2} onClick={fn} style={{ ...btnBase, position: "absolute", zIndex: 1, background: "transparent", left: l, top: t, width: w * g.s, height: b - t }} />; }; // the thing itself can be tapped, not only its label
             return <>
+              {thing("kcal", 16, 390, 104, 130, goTo("calories"))}{thing("badges", 0, 222, 84, 130, goBadges)}
               <button type="button" aria-hidden="true" tabIndex={-1} data-room-window onClick={goTo("history")} style={{ ...btnBase, position: "absolute", zIndex: 1, background: "transparent", left: wx, top: Math.max(hi, wy), width: 176 * g.s, height: Math.max(0, wy + 240 * g.s - Math.max(hi, wy)) }} />
               <button type="button" data-room-lamp={night ? 1 : 0} aria-label={T(night ? "lampN" : "lampD")} aria-pressed={night} onClick={() => { sfxTap(); setUi({ ...ui, roomLamp: { k: lampKey(), n: !night } }); }} style={{ ...btnBase, position: "absolute", zIndex: 2, background: "transparent", left: lx, top: Math.max(hi, ly), width: 72 * g.s, height: 72 * g.s, borderRadius: 99 }} />
-              {tag("trail", 378, 122, T("yourTrail"), goTo("history"), true)}{tag("badges", 8, 376, T("badgesTitle"), () => { PAGER_START.pf = 1; goTo("profile")(); })}{tag("kcal", 24, 492, T("kcTile"), goTo("calories"))}
+              {tag("trail", 378, 122, T("yourTrail"), goTo("history"), true)}{tag("badges", 8, 349, T("badgesTitle"), goBadges)}{tag("kcal", 24, 492, T("kcTile"), goTo("calories"))}
             </>; }}>
           <div className="rmHome" style={{ paddingTop: 4 }}>
             {todayBits}

@@ -1240,7 +1240,7 @@ const en = {
     lampN: "Turn the lamp off",
     tapMan: "Show a pose",
     tourRoom: "This is your room, your home gym. Tap yourself and you strike a pose, tap the lamp and it's evening.",
-    tourRoomTags: "The things in the room take you further: the window to your trail, the shelf to your badges, the cabinet to your calories.",
+    tourRoomTags: "The things in the room take you further: the window to your trail, the shelf to your badges, the fridge to your calories.",
     tourRoomLight: "Day or evening: the room follows the clock. The lamp on Home switches it for now, and in Settings you can keep one of them for good.",
     tourRoomWarm: "The warm-up, one exercise after another. Do it and tap Done. The numbers take you back to any of them.",
     tourRoomHow: "Tap the name or the person to see how it's done. Tap the picture there and it opens large, one finger turns it around.",

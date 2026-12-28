@@ -842,7 +842,7 @@ const L = {
     lampN: "Zgaś lampę",
     tapMan: "Pokaż pozę",
     tourRoom: "To twój pokój, twoja domowa siłownia. Stuknij postać, a pokaże pozę, stuknij lampę, a zrobi się wieczór.",
-    tourRoomTags: "Rzeczy w pokoju prowadzą dalej: okno na twój szlak, półka do odznak, szafka do kalorii.",
+    tourRoomTags: "Rzeczy w pokoju prowadzą dalej: okno na twój szlak, półka do odznak, lodówka do kalorii.",
     tourRoomLight: "Dzień albo wieczór: pokój idzie za zegarem. Lampa na ekranie głównym przełącza go na teraz, a w Ustawieniach możesz zostawić jedno na stałe.",
     tourRoomWarm: "Rozgrzewka, ćwiczenie po ćwiczeniu. Zrób je i stuknij Gotowe. Numerami wrócisz do każdego z nich.",
     tourRoomHow: "Dotknij nazwy albo postaci, żeby zobaczyć, jak wykonać ćwiczenie. Dotknij tam obrazka: otworzy się w dużym rozmiarze i obrócisz go palcem.",

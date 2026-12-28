@@ -842,7 +842,7 @@ const L = {
     lampN: "Matikan lampu",
     tapMan: "Tunjukkan pose",
     tourRoom: "Ini kamarmu, gym di rumahmu. Ketuk dirimu untuk berpose, ketuk lampu dan hari menjadi malam.",
-    tourRoomTags: "Benda di kamar membawamu lebih jauh: jendela ke jalurmu, rak ke lencana, lemari ke kalori.",
+    tourRoomTags: "Benda di kamar membawamu lebih jauh: jendela ke jalurmu, rak ke lencana, kulkas ke kalori.",
     tourRoomLight: "Siang atau malam: ruangan mengikuti jam. Lampu di Beranda mengubahnya untuk sekarang, dan di Pengaturan kamu bisa memakai salah satunya terus.",
     tourRoomWarm: "Pemanasan, satu gerakan demi satu. Lakukan lalu ketuk Selesai. Nomornya membawamu kembali ke gerakan mana pun.",
     tourRoomHow: "Ketuk nama atau orangnya untuk melihat caranya. Di sana ketuk gambarnya: gambar terbuka besar dan bisa kamu putar dengan jari.",

@@ -48,18 +48,32 @@ def cup(x,y,z,m,s=1):
     for g in(-1,1):
         bpy.ops.mesh.primitive_torus_add(location=(x,y+g*.075*s,z+.175*s),rotation=(0,math.pi/2,0),major_radius=.034*s,minor_radius=.008*s); bpy.context.object.data.materials.append(m)
 def medal(x,y,z,m): box((x,y,z+.085),(.012,.035,.09),red,0); cyl((x+.004,y,z),.05,.016,m,rot=(0,math.pi/2,0),seg=28)
-for z in (1.35,1.85): box((X0+.13,-.05,z),(.26,1.5,.035),oak)
-cup(X0+.14,.5,1.368,gold,1.25); cup(X0+.14,.18,1.368,silver); cup(X0+.14,-.1,1.368,bronze)
-for k,(w,h,c) in enumerate([(.05,.24,blue),(.04,.27,red),(.055,.22,cream),(.04,.25,yel)]): box((X0+.13,-.42-k*.052,1.368+h/2),(.17,w-.004,h),c,.003)
-cup(X0+.14,-.35,1.868,gold); 
-for k,(w,h,c) in enumerate([(.05,.25,cream),(.045,.22,green),(.05,.27,dark)]): box((X0+.13,.55-k*.052,1.868+h/2),(.17,w-.004,h),c,.003)
-ball((X0+.14,.05,1.868+.09),.09,red)
-for k,m in enumerate([gold,silver,gold,bronze]): medal(X0+.03,-.45+k*.28,1.12,m)
-# cupboard under the shelf + kettlebell, dumbbells
-box((X0+.24,.15,.3),(.46,1.3,.52),oak,.015); 
-for g in(-.16,.46): box((X0+.475,g,.3),(.015,.6,.44),cream,.006); box((X0+.49,g+.2*(1 if g<0 else -1),.3),(.02,.03,.1),dark,.004)
-ball((X0+.24,.5,.56+.11),.1,dark,(1,1,.95)); 
-bpy.ops.mesh.primitive_torus_add(location=(X0+.24,.5,.56+.235),rotation=(math.pi/2,0,0),major_radius=.06,minor_radius=.014); bpy.context.object.data.materials.append(dark)
+SH=.12; # the shelves are above the fridge
+for z in (1.35+SH,1.85+SH): box((X0+.13,-.05,z),(.26,1.5,.035),oak)
+cup(X0+.14,.5,1.368+SH,gold,1.25); cup(X0+.14,.18,1.368+SH,silver); cup(X0+.14,-.1,1.368+SH,bronze)
+for k,(w,h,c) in enumerate([(.05,.24,blue),(.04,.27,red),(.055,.22,cream),(.04,.25,yel)]): box((X0+.13,-.42-k*.052,1.368+SH+h/2),(.17,w-.004,h),c,.003)
+cup(X0+.14,-.35,1.868+SH,gold); 
+for k,(w,h,c) in enumerate([(.05,.25,cream),(.045,.22,green),(.05,.27,dark)]): box((X0+.13,.55-k*.052,1.868+SH+h/2),(.17,w-.004,h),c,.003)
+ball((X0+.14,.05,1.868+SH+.09),.09,red)
+for k,m in enumerate([gold,silver,gold,bronze]): medal(X0+.03,-.45+k*.28,1.12+SH,m)
+# the fridge under the shelf (Calories in the app is its door, so here it is the same mint one), from photos of small retro fridges (55 × 86 × 60 cm):
+# a body with a grey foot, a thick door with round corners, a flat chrome handle across its upper part on the side away from the hinge; today's sheet under a magnet
+mint=mat('mint','#9fd8c4',.3,coat=.6); chrome=mat('chrome','#dfe5ea',.2,metal=1); grey=mat('grey','#8f9a98',.5); fy,fw,fh=.42,.56,.86
+def slab(x0,x1,y,w,z0,z1,r,m,e): # a plate that stands facing +x: corners of its face have the radius r, its edges the bevel e
+    P=[]; n=7
+    for cy,cz,a0 in((y+w/2-r,z1-r,0),(y-w/2+r,z1-r,90),(y-w/2+r,z0+r,180),(y+w/2-r,z0+r,270)):
+        for k in range(n+1): a=math.radians(a0+90*k/n); P.append((cy+math.cos(a)*r,cz+math.sin(a)*r))
+    N=len(P); me=bpy.data.meshes.new('sl'); me.from_pydata([(x0,*q) for q in P]+[(x1,*q) for q in P],[],[tuple(range(N))[::-1],tuple(range(N,2*N))]+[(i,(i+1)%N,N+(i+1)%N,N+i) for i in range(N)]); o=link(bpy.data.objects.new('sl',me)); me.materials.append(m)
+    v=o.modifiers.new('v','BEVEL'); v.width=e; v.segments=5; v.limit_method='ANGLE'; v.angle_limit=math.radians(50)
+    for f in me.polygons: f.use_smooth=len(f.vertices)==4
+    return o
+box((X0+.27,fy,.045),(.46,fw-.03,.09),grey,.006); slab(X0+.02,X0+.49,fy,fw-.015,.07,fh-.012,.045,mint,.012); slab(X0+.497,X0+.6,fy,fw,.06,fh,.075,mint,.03)
+hz=fh-.27; box((X0+.632,fy-.12,hz),(.014,.2,.026),chrome,.006); box((X0+.612,fy-.2,hz),(.05,.03,.034),chrome,.006)
+box((X0+.603,fy+.05,.38),(.004,.24,.25),cream,0); cyl((X0+.61,fy+.05,.485),.018,.014,red,rot=(0,math.pi/2,0)); 
+for k,(l,c) in enumerate(((.17,dark),(.12,green2),(.15,grey))): box((X0+.606,fy+.05-(.17-l)/2,.44-k*.045),(.002,l,.016 if k else .026),c,0)
+# the kettlebell on the floor by the lamp
+kx,ky=-1.28,1.0; ball((kx,ky,.095),.1,dark,(1,1,.95)); 
+bpy.ops.mesh.primitive_torus_add(location=(kx,ky,.22),rotation=(math.pi/2,0,.6),major_radius=.06,minor_radius=.014); bpy.context.object.data.materials.append(dark)
 def db(x,y,z,c,r=0):
     for g in(-1,1): cyl((x+math.cos(r)*.1*g,y+math.sin(r)*.1*g,z),.06,.08,c,rot=(0,math.pi/2,r),seg=6)
     cyl((x,y,z),.014,.2,silver,rot=(0,math.pi/2,r))

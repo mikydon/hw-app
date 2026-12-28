@@ -842,7 +842,7 @@ const L = {
     lampN: "Lampe ausschalten",
     tapMan: "Pose zeigen",
     tourRoom: "Das ist dein Zimmer, dein Fitnessraum zu Hause. Tippe auf dich für eine Pose, tippe auf die Lampe und es wird Abend.",
-    tourRoomTags: "Die Dinge im Zimmer führen weiter: das Fenster zu deinem Weg, das Regal zu den Abzeichen, der Schrank zu den Kalorien.",
+    tourRoomTags: "Die Dinge im Zimmer führen weiter: das Fenster zu deinem Weg, das Regal zu den Abzeichen, der Kühlschrank zu den Kalorien.",
     tourRoomLight: "Tag oder Abend: Das Zimmer richtet sich nach der Uhr. Die Lampe auf der Startseite schaltet es für jetzt um, in den Einstellungen kannst du eins davon dauerhaft behalten.",
     tourRoomWarm: "Das Aufwärmen, eine Übung nach der anderen. Mach sie und tippe auf Fertig. Mit den Zahlen kommst du zu jeder zurück.",
     tourRoomHow: "Tippe auf den Namen oder die Figur und du siehst, wie die Übung geht. Tippe dort auf das Bild: Es öffnet sich groß und du drehst es mit dem Finger.",

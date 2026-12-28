@@ -842,7 +842,7 @@ const L = {
     lampN: "Apagar a luminária",
     tapMan: "Mostrar uma pose",
     tourRoom: "Este é o seu quarto, a sua academia em casa. Toque em você para fazer uma pose, toque na luminária e fica de noite.",
-    tourRoomTags: "As coisas do quarto levam você mais longe: a janela para a sua trilha, a prateleira para as conquistas, o armário para as calorias.",
+    tourRoomTags: "As coisas do quarto levam você mais longe: a janela para a sua trilha, a prateleira para as conquistas, a geladeira para as calorias.",
     tourRoomLight: "Dia ou noite: o quarto segue o relógio. A luminária da tela inicial muda por enquanto, e em Ajustes você pode deixar sempre um dos dois.",
     tourRoomWarm: "O aquecimento, um exercício após o outro. Faça e toque em Pronto. Pelos números você volta a qualquer um.",
     tourRoomHow: "Toque no nome ou na figura para ver como se faz. Lá, toque na imagem: ela abre em tamanho grande e você gira com o dedo.",

@@ -842,7 +842,7 @@ const L = {
     lampN: "Spegni la lampada",
     tapMan: "Mostra una posa",
     tourRoom: "Questa è la tua stanza, la tua palestra in casa. Tocca te stesso per una posa, tocca la lampada e diventa sera.",
-    tourRoomTags: "Le cose nella stanza ti portano oltre: la finestra al tuo sentiero, la mensola ai distintivi, il mobile alle calorie.",
+    tourRoomTags: "Le cose nella stanza ti portano oltre: la finestra al tuo sentiero, la mensola ai distintivi, il frigo alle calorie.",
     tourRoomLight: "Giorno o sera: la stanza segue l'orologio. La lampada nella schermata iniziale la cambia per ora e in Impostazioni puoi tenere sempre una delle due.",
     tourRoomWarm: "Il riscaldamento, un esercizio dopo l'altro. Fallo e tocca Fatto. Con i numeri torni a uno qualsiasi.",
     tourRoomHow: "Tocca il nome o la figura per vedere come si fa. Lì tocca l'immagine: si apre in grande e la giri con il dito.",

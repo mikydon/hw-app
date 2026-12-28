@@ -842,7 +842,7 @@ const L = {
     lampN: "Lámpa lekapcsolása",
     tapMan: "Póz mutatása",
     tourRoom: "Ez a te szobád, az otthoni edzőtermed. Koppints magadra egy pózért, koppints a lámpára, és este lesz.",
-    tourRoomTags: "A szoba tárgyai továbbvisznek: az ablak az ösvényedre, a polc a jelvényekhez, a szekrény a kalóriákhoz.",
+    tourRoomTags: "A szoba tárgyai továbbvisznek: az ablak az ösvényedre, a polc a jelvényekhez, a hűtő a kalóriákhoz.",
     tourRoomLight: "Nappal vagy este: a szoba az órát követi. A kezdőképernyő lámpája most átkapcsolja, a Beállításokban pedig az egyiket végleg megtarthatod.",
     tourRoomWarm: "A bemelegítés, egyik gyakorlat a másik után. Csináld meg, és koppints a Kész gombra. A számokkal bármelyikhez visszatérhetsz.",
     tourRoomHow: "Koppints a névre vagy az alakra, és látod, hogyan kell csinálni. Ott koppints a képre: nagyban nyílik meg, és az ujjaddal körbeforgathatod.",

@@ -842,7 +842,7 @@ const L = {
     lampN: "Zhasnúť lampu",
     tapMan: "Ukázať pózu",
     tourRoom: "Toto je tvoja izba, tvoja domáca posilňovňa. Ťukni na seba a ukážeš pózu, ťukni na lampu a bude večer.",
-    tourRoomTags: "Veci v izbe ťa zavedú ďalej: okno na tvoju cestu, polica k odznakom, skrinka ku kalóriám.",
+    tourRoomTags: "Veci v izbe ťa zavedú ďalej: okno na tvoju cestu, polica k odznakom, chladnička ku kalóriám.",
     tourRoomLight: "Deň alebo večer: izba sa riadi hodinami. Lampa na úvode ju prepne nateraz a v Nastaveniach si môžeš jedno nechať natrvalo.",
     tourRoomWarm: "Rozcvička, jeden cvik za druhým. Sprav ho a ťukni na Hotovo. Číslami sa vrátiš ku ktorémukoľvek.",
     tourRoomHow: "Ťukni na názov alebo na postavu a uvidíš, ako sa cvik robí. Tam ťukni na obrázok: otvorí sa na veľko a prstom ho otočíš dookola.",
