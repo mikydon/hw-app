@@ -1524,7 +1524,7 @@ function RoomFig({ k, id, sit, night, g, st, tempo, onPose }) {
   const ref = useRef(null), [, redraw] = useState(0), cb = useRef(onPose), own = useRef({ n: 0, k: 0, want: 0 }); cb.current = onPose; st = st || own;
   const steps = useMemo(() => (id && canMove(id) ? moveSteps(id) : null), [id]), run = !reducedMotion() && (!id || !!steps);
   useEffect(() => {
-    const cv = ref.current; if (!cv) return; let raf = 0, seen = true, last = 0, shown = -1; const t0 = performance.now(), R = ROOMS[k], yaw = id ? yawOf(id) : R.yaw - R.rot;
+    const cv = ref.current; if (!cv) return; let raf = 0, seen = true, last = 0, shown = -1, odd = false, cost = 0; const t0 = performance.now(), R = ROOMS[k], yaw = id ? yawOf(id) : R.yaw - R.rot;
     const cam = { yaw, pitch: R.pitch, box: [-g.ox / g.ppm, (g.w - g.ox) / g.ppm, -(g.h - g.oy) / g.ppm, g.oy / g.ppm] }, light = lightOf(night, R.yaw - yaw, cam, k), mus = id ? mus3(id) : null, flow = id ? FIGS[id][0].flow : 0;
     const draw = t => {
       const d = Math.min(pace.res, window.devicePixelRatio || 1), w = Math.round(g.w * d), h = Math.round(g.h * d); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
@@ -1536,7 +1536,10 @@ function RoomFig({ k, id, sit, night, g, st, tempo, onPose }) {
     draw(run ? 0.01 : 0); const again = () => draw(0); if (st) st.current.paint = run ? null : () => { st.current.k = st.current.want; again(); };
     const vis = () => { if (!document.hidden) again(); }; if (!run) { document.addEventListener("visibilitychange", vis); return () => document.removeEventListener("visibilitychange", vis); }
     const io = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; }) : null; if (io) io.observe(cv);
-    const loop = ts => { raf = requestAnimationFrame(loop); if (!seen || !pace.due(ts)) return; const c0 = performance.now(); step(Math.min(0.05, last ? (ts - last) / 1000 : 0)); last = ts; draw(Math.max(0, (ts - t0) / 1000)); pace.add(performance.now() - c0); if (pace.slow && !window.__hwTestHooks) { slow3 = true; redraw(x => x + 1); } };
+    const loop = ts => { raf = requestAnimationFrame(loop); if (!seen || !pace.due(ts)) return; 
+      // only breathing (0.1 of a pixel per picture): every second picture is enough and costs half the battery; showing off and exercises get all of them
+      const o = st && st.current; if (!id && (sit || (o && !o.k && !o.want)) && (odd = !odd)) { pace.add(cost); return; }
+      const c0 = performance.now(); step(Math.min(0.07, last ? (ts - last) / 1000 : 0)); last = ts; draw(Math.max(0, (ts - t0) / 1000)); cost = performance.now() - c0; pace.add(cost); if (pace.slow && !window.__hwTestHooks) { slow3 = true; redraw(x => x + 1); } };
     raf = requestAnimationFrame(loop); return () => { cancelAnimationFrame(raf); if (io) io.disconnect(); };
   }, [k, id, sit, night, run, tempo, g.w, g.h, g.ox, g.oy, g.ppm, g.up, slow3]);
   return <canvas ref={ref} data-room-fig={id || (sit ? "sit" : "man")} data-fig-move={id || undefined} data-fig3={id || undefined} data-fig-run={run ? 1 : 0} aria-hidden="true" style={{ position: "absolute", left: g.x, top: g.y, width: g.w, height: g.h, zIndex: 1, pointerEvents: "none" }} />;

@@ -245,6 +245,8 @@ export function pick3(s, cam, w, h, px, py) {
 export function draw3(out, s, cam, look, mus, props, keep = false, alpha = 1) {
   const g = init(); if (!g) return false; const { gl, cv } = g, w = out.width, h = out.height; if (!w || !h) return true;
   if (cv.width < w || cv.height < h) { cv.width = Math.max(cv.width, w); cv.height = Math.max(cv.height, h); }
+  // a big picture (over the whole screen) is gone: after 240 pictures that needed less than half of it the hidden canvas gets smaller again (its whole surface is copied every time)
+  g.mw = Math.max(g.mw || 0, w); g.mh = Math.max(g.mh || 0, h); if (++g.mn >= 240 || !g.mn) { if (g.mn && g.mw * g.mh * 2 < cv.width * cv.height) { cv.width = g.mw; cv.height = g.mh; } g.mn = 1; g.mw = w; g.mh = h; }
   gl.viewport(0, 0, w, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.clearStencil(0); gl.stencilMask(255); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);
   const { sc, cx, cy } = fit(cam, w, h), a = 2 / (w * sc), b = 2 / (h * sc), V = view(cam), zc = -1 / 6;
   const VM = [V[0] * a, V[1] * b, V[2] * zc, 0, V[3] * a, V[4] * b, V[5] * zc, 0, V[6] * a, V[7] * b, V[8] * zc, 0, -cx * a, -cy * b, 0, 1], E = app(T3(V), [0, 0, 1]), Lw = look.dir || app(T3(V), [-0.45, 0.9, 0.75]); // look.dir = where the light of the room comes from
