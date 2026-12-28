@@ -9,7 +9,8 @@
 //   v:      2 once upgraded (missing = written by 1.9.0/1.9.1 only)
 //   list:   [{ id, n, name, grp, ts, mts, items: [{ id, sets, dur? }], days: {"1".."7": items} (mirror), ds }]
 //            n = the plan's number for its default name "Workout Plan n"; name "" = use the default.
-//            item: id = exercise, sets = how many sets, dur = the user's own hold time (seconds; none = the app's).
+//            item: id = exercise, sets = how many sets, dur = the user's own hold time (seconds; none = the app's),
+//            rest = the user's own rest after every set of it (2.0.0; seconds; none = the app's 60 / 90 s).
 //            ds = the signature of `days` as this version last wrote them; a different `days` = a 1.9.x phone edited
 //            the plan, so it is read again from `days`.
 //   week:   { "1".."7": planId } (Monday = 1; missing / "" = rest day), wmts: when the week last changed (sync)
@@ -26,9 +27,14 @@ export const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
 export const DEFAULT_SETS = 3;
 export const MAX_ITEMS = 12; // exercises a plan can hold
 export const MAX_SETS = 10;
+export const MIN_REST = 15, MAX_REST = 600; // seconds, in steps of 15
 export const emptyPlans = () => ({ v: 2, list: [], groups: [], seq: 0, del: {}, week: {}, wmts: 0, active: "", sort: "date", dir: "desc" });
 
 const clean = l => (l || []).map(x => ({ id: x.id, sets: x.sets || DEFAULT_SETS, ...(x.dur ? { dur: x.dur } : {}) }));
+// 2.0.0: the whole item with its own rest. The signatures below stay without it on purpose: apps before 2.0.0 count them the
+// old way, and a signature that does not fit makes them read the plan again from `days` and lose the rest.
+const full = l => (l || []).map(x => ({ id: x.id, sets: x.sets || DEFAULT_SETS, ...(x.dur ? { dur: x.dur } : {}), ...(x.rest ? { rest: x.rest } : {}) }));
+export const restOf = v => (+v > 0 ? { rest: Math.max(MIN_REST, Math.min(MAX_REST, Math.floor(+v))) } : {}); // from someone else's plan or a link: only a sensible time
 // A stable text for a `days` object (empty days left out, keys in order), to notice changes made by a 1.9.x phone.
 export function daysSig(days) {
   const o = {};
@@ -106,21 +112,21 @@ export function addPlan(P, now = Date.now()) {
 // who made it (`by`, shown under the name; their later edits don't change your copy).
 export const SHARE_MAX = 10;
 export function sharedOf(plan) {
-  return { id: plan.id, name: String(plan.name || "").slice(0, 40), n: plan.n || 1, items: clean(plan.items).slice(0, MAX_ITEMS) };
+  return { id: plan.id, name: String(plan.name || "").slice(0, 40), n: plan.n || 1, items: full(plan.items).slice(0, MAX_ITEMS) };
 }
 export function copyPlan(P, src, by, now = Date.now(), from = null) {
   const { P: P2, plan } = addPlan(P, now);
-  const items = clean(src.items).filter(x => x && typeof x.id === "string").slice(0, MAX_ITEMS).map(x => ({ id: x.id, sets: Math.max(1, Math.min(MAX_SETS, Math.floor(+x.sets) || DEFAULT_SETS)), ...(x.dur ? { dur: Math.max(5, Math.min(1800, Math.floor(+x.dur) || 0)) } : {}) }));
+  const items = full(src.items).filter(x => x && typeof x.id === "string").slice(0, MAX_ITEMS).map(x => ({ id: x.id, sets: Math.max(1, Math.min(MAX_SETS, Math.floor(+x.sets) || DEFAULT_SETS)), ...(x.dur ? { dur: Math.max(5, Math.min(1800, Math.floor(+x.dur) || 0)) } : {}), ...restOf(x.rest) }));
   const name = String(src.name || "").slice(0, 40);
   const out = updatePlan(P2, plan.id, { name, items, by: String(by || "").slice(0, 24) || null, ...(from ? { from: String(from).slice(0, 200) } : {}) }, now);
   return { P: out, plan: out.list.find(p => p.id === plan.id) };
 }
 // 1.10.0 (idea 7): a share link of one plan carries the plan itself, so it needs no account and no server:
-// ?i=<id.sets[.hold seconds]>,…&n=<name>&by=<nick>. Never weights. planLink = that query; planFromLink reads it back
+// ?i=<id.sets[.hold seconds[.rest seconds]]>,…&n=<name>&by=<nick>. Never weights. planLink = that query; planFromLink reads it back
 // (null when nothing usable); the app still checks the exercises against its own list.
 export function planLink(plan, by) {
   const q = new URLSearchParams();
-  q.set("i", clean(plan.items).slice(0, MAX_ITEMS).map(x => [x.id, x.sets, ...(x.dur ? [x.dur] : [])].join(".")).join(","));
+  q.set("i", full(plan.items).slice(0, MAX_ITEMS).map(x => [x.id, x.sets, ...(x.dur || x.rest ? [x.dur || 0] : []), ...(x.rest ? [x.rest] : [])].join(".")).join(","));
   if (plan.name) q.set("n", String(plan.name).slice(0, 40));
   if (by) q.set("by", String(by).slice(0, 24));
   return q.toString();
@@ -129,10 +135,10 @@ export function planFromLink(search) {
   let q;
   try { q = new URLSearchParams(search); } catch (_) { return null; }
   const items = String(q.get("i") || "").slice(0, 1200).split(",").map(t => {
-    const [id, sets, dur] = t.split(".");
+    const [id, sets, dur, rest] = t.split(".");
     if (!/^[A-Za-z0-9_]{1,48}$/.test(id || "")) return null;
     const d = Math.floor(+dur);
-    return { id, sets: Math.max(1, Math.min(MAX_SETS, Math.floor(+sets) || DEFAULT_SETS)), ...(d > 0 ? { dur: Math.min(1800, d) } : {}) };
+    return { id, sets: Math.max(1, Math.min(MAX_SETS, Math.floor(+sets) || DEFAULT_SETS)), ...(d > 0 ? { dur: Math.min(1800, d) } : {}), ...restOf(rest) };
   }).filter(Boolean).slice(0, MAX_ITEMS);
   if (!items.length) return null;
   return { id: "link", n: 1, name: String(q.get("n") || "").slice(0, 40), by: String(q.get("by") || "").slice(0, 24), items };
@@ -140,7 +146,7 @@ export function planFromLink(search) {
 // 1.10.0 plan store: what a public plan says about itself. fam = the body groups that get at least a fifth of its sets
 // (most first), eq = the most equipment it needs (none < free weights < machines). lib = exlib's LIB.
 export function storeOf(plan, lib, name) {
-  const items = clean(plan.items).filter(x => lib[x.id]).slice(0, MAX_ITEMS), tot = items.reduce((a, x) => a + x.sets, 0) || 1, by = {};
+  const items = full(plan.items).filter(x => lib[x.id]).slice(0, MAX_ITEMS), tot = items.reduce((a, x) => a + x.sets, 0) || 1, by = {};
   items.forEach(x => { const g = lib[x.id].g; by[g] = (by[g] || 0) + x.sets; });
   const fam = Object.keys(by).filter(g => by[g] / tot >= 0.2).sort((a, b) => by[b] - by[a]);
   const lv = { none: 0, free: 1, machine: 2 }, eq = items.reduce((a, x) => (lv[lib[x.id].eq] > lv[a] ? lib[x.id].eq : a), "none");
@@ -183,6 +189,7 @@ export const patchItem = (plan, exId, patch) => setItems(plan, (plan.items || []
   if (x.id !== exId) return x;
   const y = { ...x, ...patch };
   if (y.dur === null || y.dur === undefined) delete y.dur; // removing the own time brings the app's back
+  if (!y.rest) delete y.rest; else y.rest = Math.max(MIN_REST, Math.min(MAX_REST, Math.round(y.rest)));
   y.sets = Math.max(1, Math.min(MAX_SETS, Math.round(y.sets || DEFAULT_SETS)));
   return y;
 }));
@@ -252,7 +259,7 @@ export function mergePlans(a, b) {
     const [n, o] = pm > cm || (pm === cm && text(p) > text(c)) ? [p, c] : [c, p];
     if (!plans) return n;
     const tn = contentTime(n), to = contentTime(o);
-    if (!(to > tn) || contentSig(o) === contentSig(n)) return n;
+    if (!(to > tn) || (contentSig(o) === contentSig(n) && JSON.stringify(full(o.items)) === JSON.stringify(full(n.items)))) return n;
     const r = { ...n, items: o.items, its: to, cs: contentSig(o) };
     ["name", "grp"].forEach(k => { if (o[k] === undefined) delete r[k]; else r[k] = o[k]; });
     return r;
