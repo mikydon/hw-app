@@ -10797,6 +10797,7 @@ function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm, tail }) {
   // 1.11.0: on a small phone "I'm ready" and +15 s were under the fold (you had to scroll with tired hands). What you
   // act on comes first now: the timer, what's next, the buttons; the tip and the small print are under them.
   const mmss = v => `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`;
+  const tiny = useMQ("(max-height: 600px) and (orientation: portrait)"); // the smallest phones: a long cheer in two lines with a long name of the next exercise pushed "I'm ready" under the screen
   const night = useNight(); // 1.11.0: the timer and its buttons on the left, the next exercise big on the right
   const tip = (rest.tip || rest.moti) ? (
         <div style={{ marginTop: 16, background: C.panel, border: `1px solid ${C.line}`, borderRadius: 16, padding: "12px 14px", textAlign: "left" }}>
@@ -10818,12 +10819,12 @@ function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm, tail }) {
   return (
     <>
       {askBox}{rest.pr && <Confetti count={55} />}
-      <RoomStage k="rest" sit night={night} tail={52} minMid={210} padTop={96} data-rest-room
-        top={<div style={{ fontFamily: DISPLAY, fontSize: 30, fontWeight: 800, lineHeight: 1.05, letterSpacing: "-.015em", color: rest.pr ? C.signal : C.chalk, textWrap: "balance" }}>{noEmo(rest.cheer || T("cheerDefault"))}{newRound && <div style={{ fontSize: 16, fontWeight: 500, letterSpacing: 0, lineHeight: 1.3, marginTop: 6, color: C.chalk }}>{T("roundDone", { r: nextItem.r + 1, n: rounds })}</div>}</div>}
+      <RoomStage k="rest" sit night={night} tail={52} minMid={tiny ? "min(210px, 22vh)" : "min(210px, 29vh)"} padTop={96} data-rest-room
+        top={<div data-rest-cheer style={{ fontFamily: DISPLAY, fontSize: tiny ? 24 : 30, fontWeight: 800, lineHeight: 1.05, letterSpacing: "-.015em", color: rest.pr ? C.signal : C.chalk, textWrap: "balance" }}>{noEmo(rest.cheer || T("cheerDefault"))}{newRound && <div style={{ fontSize: tiny ? 15 : 16, fontWeight: 500, letterSpacing: 0, lineHeight: 1.3, marginTop: tiny ? 3 : 6, color: C.chalk }}>{T("roundDone", { r: nextItem.r + 1, n: rounds })}</div>}</div>}
         deck={<div data-rest-timer data-rest-left={left}>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
             <div className={left <= 3 && left > 0 ? "pulse" : ""} data-rest-over={over || undefined} style={{ fontFamily: DISPLAY, fontSize: roomNum(left > 0 ? (left >= 100 ? 84 : 112) : 64), fontWeight: 800, lineHeight: 0.98, letterSpacing: "-.04em", color: left <= 3 ? C.signal : C.chalk, flexShrink: 0 }}><TabNum v={left > 0 ? left : `−${mmss(over)}`} /></div>
-            <button type="button" data-rest-fig data-rest-next onClick={() => { sfxTap(); if (openHowToGlobal) openHowToGlobal(nextItem.id); }} aria-label={`${T("howTo")}: ${ex.name}`} style={{ ...btnBase, background: "transparent", color: C.chalk, padding: "8px 0", minHeight: 44, textAlign: "left", fontSize: String(ex.name).length > 26 ? 16 : 19, fontWeight: 500, lineHeight: 1.25, minWidth: 0, flex: 1, overflowWrap: "break-word" }}>
+            <button type="button" data-rest-fig data-rest-next onClick={() => { sfxTap(); if (openHowToGlobal) openHowToGlobal(nextItem.id); }} aria-label={`${T("howTo")}: ${ex.name}`} style={{ ...btnBase, background: "transparent", color: C.chalk, padding: "8px 0", minHeight: 44, textAlign: "left", fontSize: String(ex.name).length > 26 || tiny ? 16 : 19, fontWeight: 500, lineHeight: 1.25, minWidth: 0, flex: 1, overflowWrap: "break-word" }}>
               {T("restThen", { name: ex.name })}<Ico n="info" size={17} sw={2.1} color={`${C.chalk}b3`} style={{ display: "inline-block", verticalAlign: "-0.15em", marginLeft: 6 }} />
               {(nextItem.n || left <= 0) && <span style={{ display: "block", fontSize: 15, color: `${C.chalk}cc`, marginTop: 2 }}>{left <= 0 ? T("restOver") : T("setN", { r: nextItem.r + 1, n: nextItem.n })}</span>}
             </button>
@@ -14719,8 +14720,8 @@ function AppMain() {
   if (langHere) langShown.current = wantLang;
   useEffect(() => {
     if (langHere || !settingsLoaded) return; // before the settings are read the wanted language isn't known yet
-    let off = false; const go = () => loadLang(wantLang).then(ok => { if (ok && !off) langCame(n => n + 1); });
-    go(); window.addEventListener("online", go); return () => { off = true; window.removeEventListener("online", go); };
+    let off = false; let tm = 0; const go = () => { clearTimeout(tm); loadLang(wantLang).then(ok => { if (off) return; if (ok) langCame(n => n + 1); else tm = setTimeout(go, 15000); }); };
+    go(); window.addEventListener("online", go); return () => { off = true; clearTimeout(tm); window.removeEventListener("online", go); };
   }, [wantLang, langHere, settingsLoaded]);
   applyLang(langShown.current);
   const setSettings = n => { setSettingsState(n); saveSettings(n); };

@@ -325,6 +325,7 @@ export default {
     ["Bolt", "Sötét kártyák sorai apró ikonokkal.", "Polc a falon: a szériavédő egy láng a jégkockában, az XP-boost egy doboz ital, köztük pedig a heti láda áll. A kinézetek bekeretezett képek a polcokon."],
     ["Muscle Deck", "Sötét képernyők világító dobozokkal.", "Egy faasztalon, kártyaszőnyegen játszol. A blindok súlytárcsák, a J, Q és K magát a gyakorlatot mutatja, a bolt egy polc fóliás csomagokkal, a paklid alatt pedig ott az összes joker, azok is, amelyeket még csak feloldasz. Elfordított telefonon most az egész kéz kifér."],
     ["Menü, csengő és Beállítások", "Sötét panelek kis ikonokkal.", "A menü egy útjelző tábla az ösvényen, a csengő egy parafatábla feltűzött cetlikkel, a Beállítások pedig szerszámos falon lógnak. A Beállításokban a szobát mindig nappali vagy esti fényben is hagyhatod. A fal zöld vagy borvörös; akinél a Bor téma volt beállítva, annál rögtön borvörös. Az első indítás már a szobában kérdez."],
+    ["Sebesség", "Az app minden indításkor beolvasta mind a 15 nyelvet és az összes gyakorlatot.", "Csak azt olvassa be, amire szüksége van: majdnem kétszer gyorsabban indul, a Profil pedig nagyjából feleannyi idő alatt nyílik meg."],
   ],
   news1_11_2: [
     "Görgetés: minden képernyő tetején simább, leginkább a Folyékony üveg megjelenésnél. A felső sáv alakváltás közben a gombokkal együtt folyton újrarajzolódott.",

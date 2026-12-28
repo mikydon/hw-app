@@ -325,6 +325,7 @@ export default {
     ["Loja", "Fileiras de cartões escuros com ícones pequenos.", "Uma estante na parede: o congelamento de sequência é uma chama em um bloco de gelo, o boost de XP é uma latinha e o baú semanal fica entre os dois. Os visuais são quadros emoldurados nas prateleiras."],
     ["Muscle Deck", "Telas escuras com caixas brilhantes.", "Você joga em um tapete sobre uma mesa de madeira. Os blinds são anilhas, J, Q e K mostram o próprio exercício, a loja é uma prateleira com pacotes metalizados e, embaixo do seu baralho, ficam todos os curingas, até os que você ainda vai desbloquear. Com o celular deitado, agora cabe a mão inteira."],
     ["Menu, sino e Ajustes", "Painéis escuros com ícones pequenos.", "O menu é uma placa de trilha, o sino é um mural de cortiça com bilhetes presos e os Ajustes ficam num painel de ferramentas. Em Ajustes você também pode deixar o quarto sempre com luz de dia ou de noite. A parede é verde ou vinho; se você tinha o tema Vinho, a sua já é vinho. O primeiro início faz as perguntas direto no quarto."],
+    ["Velocidade", "A cada início, o app lia os 15 idiomas e todos os exercícios.", "Ele lê só o que precisa: abre quase duas vezes mais rápido e o Perfil abre em cerca de metade do tempo."],
   ],
   news1_11_2: [
     "Rolagem: mais suave no topo de cada tela, principalmente no visual Vidro líquido. A barra superior era redesenhada sem parar, com os botões, enquanto mudava de forma.",

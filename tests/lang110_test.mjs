@@ -26,7 +26,7 @@ T.eq(await has(), "ja,sk,uk", "a language is loaded when it is picked");
 await h.ctx.setOffline(true); await p.evaluate(() => { self.__hwL.fr = "{broken"; });
 await pick("de");
 T.ok((await p.locator("[data-topbar]").innerText()).includes("設定"), "without internet: still in the language it had");
-await h.ctx.setOffline(false); await p.waitForTimeout(900);
+await h.ctx.setOffline(false); await p.waitForFunction(() => document.querySelector("[data-topbar]").innerText.includes("Einstellungen"), null, { timeout: 20000 }).catch(() => {});
 T.ok((await p.locator("[data-topbar]").innerText()).includes("Einstellungen"), "back online: German comes by itself");
 await pick("fr");
 T.ok((await p.locator("[data-topbar]").innerText()).includes("Einstellungen"), "a broken file changes nothing");

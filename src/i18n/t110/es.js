@@ -325,6 +325,7 @@ export default {
     ["Tienda", "Filas de tarjetas oscuras con iconos pequeños.", "Una estantería en la pared: el protector de racha es una llama en un bloque de hielo, el boost de XP es una lata y entre los dos está el cofre semanal. Los estilos son cuadros enmarcados en los estantes."],
     ["Muscle Deck", "Pantallas oscuras con cajas brillantes.", "Juegas sobre un tapete en una mesa de madera. Las ciegas son discos de pesas, J, Q y K muestran el propio ejercicio, la tienda es un estante con sobres metalizados y bajo tu mazo están todos los comodines, también los que te faltan por desbloquear. Con el móvil en horizontal ahora cabe toda la mano."],
     ["Menú, campana y Ajustes", "Paneles oscuros con iconos pequeños.", "El menú es un poste de señales en el camino, la campana es un corcho con notas clavadas y los Ajustes cuelgan de un panel de herramientas. En Ajustes también puedes dejar la habitación siempre con luz de día o de noche. La pared es verde o color vino; si tenías el tema Vino, la tuya ya es color vino. El primer inicio pregunta directamente en la habitación."],
+    ["Velocidad", "En cada inicio la app leía los 15 idiomas y todos los ejercicios.", "Lee solo lo que necesita: se abre casi el doble de rápido y el Perfil tarda más o menos la mitad."],
   ],
   news1_11_2: [
     "Desplazamiento: más fluido en la parte de arriba de cada pantalla, sobre todo con el aspecto Cristal líquido. La barra superior se dibujaba de nuevo una y otra vez, con sus botones, mientras cambiaba de forma.",

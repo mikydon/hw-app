@@ -325,6 +325,7 @@ export default {
     ["Toko", "Deretan kartu gelap dengan ikon kecil.", "Rak di dinding: pembeku runtutan adalah api di dalam balok es, boost XP adalah kaleng, dan peti mingguan berdiri di antaranya. Tampilan profil adalah gambar berbingkai di rak."],
     ["Muscle Deck", "Layar gelap dengan kotak menyala.", "Kamu bermain di atas alas kartu di meja kayu. Blind berupa piringan beban, J, Q, dan K menampilkan gerakannya langsung, toko berupa rak dengan paket foil, dan di bawah dekmu ada semua joker, termasuk yang belum terbuka. Saat ponsel dimiringkan, seluruh kartu di tanganmu kini muat."],
     ["Menu, lonceng, dan Pengaturan", "Panel gelap dengan ikon kecil.", "Menu adalah papan penunjuk arah di jalur, lonceng adalah papan gabus dengan catatan yang disematkan, dan Pengaturan tergantung di papan perkakas. Di Pengaturan kamu juga bisa membiarkan ruangan selalu bercahaya siang atau malam. Dindingnya hijau atau merah anggur; kalau dulu kamu memakai tema Anggur, dindingmu langsung merah anggur. Saat pertama dibuka, pertanyaannya langsung diajukan di ruangan."],
+    ["Kecepatan", "Setiap kali dibuka, aplikasi membaca semua 15 bahasa dan semua latihan.", "Aplikasi hanya membaca yang diperlukan: terbuka hampir dua kali lebih cepat, dan Profil terbuka dalam sekitar setengah waktu."],
   ],
   news1_11_2: [
     "Gulir: lebih mulus di bagian atas setiap layar, terutama pada tampilan Kaca cair. Bilah atas dulu terus digambar ulang bersama tombolnya saat berubah bentuk.",

@@ -1981,6 +1981,7 @@ const en = {
     ["Shop", "Rows of dark cards with small icons.", "A rack on the wall: a streak freeze is a flame in a block of ice, an XP boost is a can, and the weekly chest stands between them. Looks are framed pictures on the shelves."],
     ["Muscle Deck", "Dark screens with glowing boxes.", "You play on a card mat on a wooden table. Blinds are weight plates, J, Q and K show the exercise itself, the shop is a shelf with foil packs, and under your deck lie all the jokers, also the ones you have yet to unlock. On its side, a phone now fits the whole hand."],
     ["Menu, bell and Settings", "Dark panels with small icons.", "The menu is a signpost on the trail, the bell is a cork board with pinned notes and Settings hang on a pegboard with tools. In Settings you can also keep the room in day or evening light. The wall is green or wine red; if you had the Wine theme, yours is wine red. The first start asks its questions right in the room."],
+    ["Speed", "At every start the app read all 15 languages and all the exercises.", "It reads only what it needs: it starts almost twice as fast and the Profile opens in about half the time."],
   ],
   news1_11_2: [
     "Scrolling: smoother at the top of every screen, most of all in the Liquid glass look. The top bar was drawn again, buttons and all, in every picture while it changed its shape.",
