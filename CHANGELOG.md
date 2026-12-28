@@ -29,7 +29,7 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 
 - Themes and the Appearance page are gone: the room has its own colours. The main colour, the text size, the colour of the wall (green, wine red, blue, purple, grey or brown) and the light of the room (by the clock, day or evening) are right in Settings.
 - In the evening fireflies fly around the trail, and between two sets the person drinks from a bottle now and then.
-- On a tablet on its side and on a computer the screen has clear parts: the menu, the room and the rest each have their own frame.
+- On a tablet on its side and on a computer the room goes on to the edge of the screen, blurred behind the numbers and buttons, and the Shop is one long wall: shelves from edge to edge, everything on them has its paper label.
 - The streak and the level in the top bar keep one size however big the number gets.
 - On Home the person strikes a pose by themselves now and then, only for a moment, like in the main menu of a game.
 - The person always stays on the mat, in every exercise, warm-up and stretch.
