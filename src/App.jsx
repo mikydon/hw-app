@@ -2460,7 +2460,7 @@ const roomGoal = hit => ({ display: "flex", alignItems: "center", gap: 7, margin
 const stepBtn = () => ({ ...roomSoft(), width: "min(74px, 19vw, 14vh)", height: "min(74px, 19vw, 14vh)", minHeight: 48, minWidth: 48, padding: 0, fontSize: 34, fontWeight: 600, lineHeight: 1, flexShrink: 0, "--e": "transparent" });
 // Section title row: the title on the left, an optional quiet count/chip on the right (same on every screen).
 const SECT_HEAD = { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 };
-const sectMeta = meta => meta ? <span style={{ fontSize: 13, fontWeight: 600, letterSpacing: 0, textTransform: "none", color: C.dim, opacity: 1, whiteSpace: "nowrap" }}>{meta}</span> : null;
+const sectMeta = meta => meta ? <span style={{ fontSize: 13, fontWeight: 600, letterSpacing: 0, textTransform: "none", color: `var(--meta, ${C.dim})`, opacity: 1, whiteSpace: "nowrap" }}>{meta}</span> : null;
 // 1.7.0 (Michael, Oct 18: "the arrows should be the same in the whole app, I like the ones on Profile"): one arrow for
 // everything that opens something: the main colour, 20 px in rows, 1.25 em after a text link.
 function Arrow({ size = 20, style, dir = "›", ...rest }) {
@@ -6489,12 +6489,14 @@ const HistoryView = p => <TrailTab {...p} />;
 // A screen with many things = a surface that goes on for as long as the list is: a table (badges), a cork board (plans), the
 // fridge door (calories). The best or newest stand on top, the others lie or hang under them. Papers = cream sheets with dark
 // letters for what you read; loose words straight on it take `--on` / `--on2` (dark by day, light in the evening); the app's cards become small boards in a wooden frame (`[data-surf]` in the CSS).
+// the table by day is a little darker than its picture, so the small words on it can be read (at least 4.5:1)
+const dimWood = (k, night) => (k === "table" && !night ? "linear-gradient(#0000002e, #0000002e), " : "");
 const surfBg = k => (WALL && k === "wall" ? WL.surf : SURF[k]);
 const INKP = "#12251f", INKD = "#12251fc7", SURF = { table: ["#7b5636", "#33241d"], cork: ["#d1a87a", "#5c4238"], fridge: ["#aedbad", "#667c7d"], cold: ["#e4f2f1", "#c0cbca"], wall: ["#4f7d66", "#1f3a37"], peg: ["#d6b68a", "#78594c"] };
 function Surface({ k, children, pad = 78, style, ...rest }) {
   const night = useNight(), n = night ? "n" : "d";
   return (
-    <div data-surf={k} data-surf-night={night ? 1 : 0} {...rest} style={{ "--on": k !== "cold" && (night || k === "table" || k === "wall") ? C.chalk : INKP, "--on2": k !== "cold" && (night || k === "table" || k === "wall") ? `${C.chalk}d9` : INKD, position: "relative", minHeight: "100dvh", boxSizing: "border-box", padding: `calc(${pad}px + var(--sat)) 0 124px var(--sideFade, 0px)`, marginLeft: "calc(-1 * var(--sideFade, 0px))", background: k === "fridge" || k === "cold" ? surfBg(k)[night ? 1 : 0] : `url(${roomPic("surf_" + k, night)}) 50% 0 / 780px 780px repeat ${surfBg(k)[night ? 1 : 0]}`, ...style }}>
+    <div data-surf={k} data-surf-night={night ? 1 : 0} {...rest} style={{ "--on": k !== "cold" && (night || k === "table" || k === "wall") ? C.chalk : INKP, "--on2": k !== "cold" && (night || k === "table" || k === "wall") ? `${C.chalk}d9` : INKD, position: "relative", minHeight: "100dvh", boxSizing: "border-box", padding: `calc(${pad}px + var(--sat)) 0 124px var(--sideFade, 0px)`, marginLeft: "calc(-1 * var(--sideFade, 0px))", background: k === "fridge" || k === "cold" ? surfBg(k)[night ? 1 : 0] : `${dimWood(k, night)}url(${roomPic("surf_" + k, night)}) 50% 0 / 780px 780px repeat ${surfBg(k)[night ? 1 : 0]}`, ...style }}>
       {k === "fridge" && <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 330, background: `url(room/surf_fridge_${n}.webp) 50% 0 / auto 330px repeat-x`, WebkitMaskImage: "linear-gradient(#000 60%, transparent)", maskImage: "linear-gradient(#000 60%, transparent)", pointerEvents: "none" }} />}
       <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 150, background: `linear-gradient(${SHADE}f5, ${SHADE}e0 58%, ${SHADE}00)`, pointerEvents: "none" }} />
       <div style={{ position: "relative" }}>{children}</div>
@@ -6506,7 +6508,7 @@ function Surface({ k, children, pad = 78, style, ...rest }) {
 function SurfPage({ k, wide, full, children, style, ...rest }) {
   const night = useNight();
   return (
-    <div data-surf={k} data-surf-night={night ? 1 : 0} {...rest} style={{ "--on": C.chalk, "--on2": `${C.chalk}d9`, position: "relative", boxSizing: "border-box", minHeight: wide || full ? undefined : "100dvh", padding: wide ? "16px 14px 18px" : full ? "26px 18px 124px" : `calc(${ROOM_PAD + 10}px + var(--sat)) 18px 124px`, background: `url(${roomPic("surf_" + k, night)}) 50% 0 / 780px 780px repeat ${surfBg(k)[night ? 1 : 0]}`, ...(wide ? { borderRadius: 20, overflow: "hidden" } : {}), ...style }}>
+    <div data-surf={k} data-surf-night={night ? 1 : 0} {...rest} style={{ "--on": C.chalk, "--on2": `${C.chalk}d9`, position: "relative", boxSizing: "border-box", minHeight: wide || full ? undefined : "100dvh", padding: wide ? "16px 14px 18px" : full ? "26px 18px 124px" : `calc(${ROOM_PAD + 10}px + var(--sat)) 18px 124px`, background: `${dimWood(k, night)}url(${roomPic("surf_" + k, night)}) 50% 0 / 780px 780px repeat ${surfBg(k)[night ? 1 : 0]}`, ...(wide ? { borderRadius: 20, overflow: "hidden" } : {}), ...style }}>
       {full && !wide && <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 70, background: `linear-gradient(${C.ink}, ${C.ink}00)`, pointerEvents: "none" }} />}
       {!wide && !full && <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: "calc(190px + var(--sat))", background: `linear-gradient(${SHADE}f5, ${SHADE}e0 58%, ${SHADE}00)`, pointerEvents: "none" }} />}
       <div style={{ position: "relative" }}>{children}</div>
@@ -6888,7 +6890,7 @@ function RankRack({ m, ids, hid, claim, focus, setOpen, lv, left }) {
     <div key={id} data-rank-name={id} style={{ width: W, padding: "0 5px", boxSizing: "border-box", textAlign: "center", color: C.chalk }}>
       <div style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.18, overflowWrap: "break-word", hyphens: "auto" }}>{EX[id].name}</div>
       <div style={{ fontSize: 13, fontWeight: 600, marginTop: 3 }}>{RANKS[ri].name}</div>
-      <div {...(near ? { "data-near": 1 } : {})} style={{ fontSize: 13, fontWeight: near ? 700 : 500, color: near ? C.signal : `${C.chalk}e0`, marginTop: 1 }}>{next === null ? `${rankVal(id, b)} ✓` : near ? `${T("achLeft", { n: rankGap(id, b, next) })}!` : `${rankNow(id, b)} / ${rankVal(id, next)}`}</div>
+      <div {...(near ? { "data-near": 1 } : {})} style={{ fontSize: 13, fontWeight: near ? 800 : 500, color: near ? C.chalk : `${C.chalk}e0`, marginTop: 1 }}>{next === null ? `${rankVal(id, b)} ✓` : near ? `${T("achLeft", { n: rankGap(id, b, next) })}!` : `${rankNow(id, b)} / ${rankVal(id, next)}`}</div>
       {next !== null && <span aria-hidden="true" style={{ display: "block", height: 5, width: 68, maxWidth: "80%", margin: "5px auto 0", borderRadius: 3, background: "#00000059", overflow: "hidden" }}><span style={{ display: "block", height: 5, borderRadius: 3, background: near ? C.signal : C.chalk, transformOrigin: "0 0", transform: `scaleX(${p})` }} /></span>}
     </div>); })}</div>;
   return (
@@ -6910,7 +6912,7 @@ function BadgeTable({ m, focus, claim, list, hid, inTier, val, secretLeft, setOp
   const top = order.slice(0, 3), cups = top.length > 1 ? [top[1], top[0], top[2]].filter(Boolean) : top, rest = list.filter(a => !top.includes(a)), W = "min(33.3%, 170px)";
   const sub = a => (a.single ? rarityName(a) : a.next === null ? RANKS[a.tier - 1].name : `${val(a, a.v)} / ${val(a, a.next)}`), attrs = a => ({ "data-ach-row": a.k, "data-ach": a.k, "data-tier": a.tier, "data-single": a.single ? 1 : undefined, "data-pct": Math.round(inTier(a) * 100), className: focus && focus.k === a.k ? "achFlash" : undefined, onClick: () => { sfxTap(); setOpen(a.k); } });
   return (
-    <div data-pf-badges data-badge-table={rest.length} data-night={night ? 1 : 0} style={{ ...(wide ? { borderRadius: 20, overflow: "hidden" } : {}), background: `url(room/surf_table_${n}.webp) 50% 0 / 780px 780px repeat ${SURF.table[night ? 1 : 0]}`, padding: wide ? "0 0 26px" : "0 0 124px", textShadow: "0 1px 2px #0009" }}>
+    <div data-pf-badges data-badge-table={rest.length} data-night={night ? 1 : 0} style={{ ...(wide ? { borderRadius: 20, overflow: "hidden" } : {}), background: `${dimWood("table", night)}url(room/surf_table_${n}.webp) 50% 0 / 780px 780px repeat ${SURF.table[night ? 1 : 0]}`, padding: wide ? "0 0 26px" : "0 0 124px", textShadow: "0 1px 2px #0009" }}>
       {sheet}
       <div data-badge-shelf={cups.length} style={shelfTop(night, wide, cups.length ? 330 : 176)}>
         <div style={{ position: "absolute", left: 20, right: 20, top: wide ? 18 : `calc(${ROOM_PAD + 6}px + var(--sat))`, textAlign: "center" }}><div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 800, lineHeight: 1.1, color: C.chalk }}>{T("achCount", { n: won, max: all.length })}</div><div style={{ fontSize: 15, fontWeight: 500, color: C.chalk, marginTop: 2 }}>{T("achTiers", { n: ach.reduce((x, a) => x + (hid(a) ? 0 : a.step), 0), max: all.reduce((x, a) => x + a.at.length, 0) })}</div></div>
@@ -6931,9 +6933,9 @@ function BadgeTable({ m, focus, claim, list, hid, inTier, val, secretLeft, setOp
             <button type="button" key={a.k} {...attrs(a)} style={{ ...btnBase, background: "transparent", padding: "0 2px 6px", color: C.chalk, borderRadius: 16, minWidth: 0, display: "block", textAlign: "center" }}>
               <span style={{ position: "relative", display: "block", width: 92, height: 92, margin: "0 auto" }}><img src={`room/coin_${r < 0 ? "x" : r}.webp`} alt="" loading="lazy" draggable={false} style={{ position: "absolute", inset: -4, width: 100, height: 100 }} /><span aria-hidden="true" style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", color: r < 0 ? "#2b1a0cb3" : "#12251fe0" }}><Ico n={a.icon} size={34} sw={2.2} /></span></span>
               <span style={{ display: "block", fontSize: 15, fontWeight: 700, lineHeight: 1.18, overflowWrap: "break-word", hyphens: "auto" }}>{a.name}</span>
-              <span data-ach-num {...(near ? { "data-near": 1 } : {})} style={{ display: "block", fontSize: 13, fontWeight: near ? 700 : 500, color: near ? C.signal : `${C.chalk}e0`, marginTop: 2 }}>{sub(a)}</span>
+              <span data-ach-num {...(near ? { "data-near": 1 } : {})} style={{ display: "block", fontSize: 13, fontWeight: near ? 800 : 500, color: near ? C.chalk : `${C.chalk}e0`, marginTop: 2 }}>{sub(a)}</span>
               {p > 0 && a.next !== null && <span aria-hidden="true" style={{ display: "block", height: 5, width: 68, margin: "5px auto 0", borderRadius: 3, background: "#00000059", overflow: "hidden" }}><span style={{ display: "block", height: 5, borderRadius: 3, background: near ? C.signal : C.chalk, transformOrigin: "0 0", transform: `scaleX(${p})` }} /></span>}
-              {m.own && CARD_HIDE.includes(a.k) && <span data-only-you style={{ display: "block", fontSize: 11, color: `${C.chalk}cc`, marginTop: 2 }}>{T("pfOnlyYou")}</span>}
+              {m.own && CARD_HIDE.includes(a.k) && <span data-only-you style={{ display: "block", fontSize: 11, color: `${C.chalk}e0`, marginTop: 2 }}>{T("pfOnlyYou")}</span>}
             </button>); })}
         </div>
         {secretLeft > 0 && <div data-secret-left={secretLeft} style={{ display: "flex", alignItems: "center", gap: 10, margin: "22px 6px 0", padding: "12px 14px", borderRadius: 14, background: `${C.ink}b3`, color: C.chalk, fontSize: 15, lineHeight: 1.4 }}><Ico n="help" size={22} /><span>{TP("secretLeft", secretLeft)}</span></div>}
@@ -8882,12 +8884,13 @@ function FriendsTab({ acct, history, profile, social, chatWith, setChatWith, onB
           </div>
           <div style={{ display: "flex", gap: 8, fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 12 }}><Ico n="lock" size={15} color={C.dim} style={{ marginTop: 1 }} /><span>{T("frShared")}</span></div>
         </Sect>
+        <Sect data-fr-form style={{ padding: "8px 14px 16px" }}>{/* on a board: small words straight on the wall can't be read by day (measured) */}
         {tooYoung ? (
-          <div data-fr-young style={{ ...card, ...tileR(), padding: "14px 16px", marginTop: 12, fontSize: 15, color: C.chalk, lineHeight: 1.5 }}>{T("frUnder16", { n: ACCOUNT_AGE })}</div>
+          <div data-fr-young style={{ marginTop: 6, fontSize: 15, color: C.chalk, lineHeight: 1.5 }}>{T("frUnder16", { n: ACCOUNT_AGE })}</div>
         ) : (
           <>
             <button data-fr-age role="checkbox" aria-checked={age16} onClick={() => { sfxTap(); setAge16(v => !v); }}
-              style={{ ...btnBase, width: "100%", display: "flex", alignItems: "flex-start", gap: 12, marginTop: 14, padding: "6px 4px", background: "transparent", color: C.chalk, textAlign: "left", fontSize: 15, fontWeight: 600, lineHeight: 1.45 }}>
+              style={{ ...btnBase, width: "100%", display: "flex", alignItems: "flex-start", gap: 12, marginTop: 0, padding: "6px 4px", background: "transparent", color: C.chalk, textAlign: "left", fontSize: 15, fontWeight: 600, lineHeight: 1.45 }}>
               <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: 8, flexShrink: 0, border: `2px solid ${age16 ? C.mint : C.line}`, background: age16 ? C.mint : "transparent", color: C.ink, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, fontWeight: 900 }}>{age16 ? "✓" : ""}</span>
               <span>{T("frAge", { n: ACCOUNT_AGE })}</span>
             </button>
@@ -8902,6 +8905,7 @@ function FriendsTab({ acct, history, profile, social, chatWith, setChatWith, onB
         )}
         {err && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", marginTop: 10 }}>{err}</div>}
         <div style={{ fontSize: 13, color: C.dim, marginTop: 14, lineHeight: 1.5 }}>{T("frNoAccount")}</div>
+        </Sect>
       </FrOutBox>
     );
   }
@@ -11873,7 +11877,7 @@ function CardCollection({ cs, on, own }) {
   const one = (x, extra, st) => <span key={(x || "classic") + (st ? "-" : "")} {...extra} style={{ position: "absolute", left: 0, top: 0, borderRadius: Math.round(w * 0.12), boxShadow: "0 3px 6px #0004, 0 12px 22px #0003", transition: `transform ${MO.t3} ${MO.ease}`, ...st }}><span style={{ display: "block", filter: has(x) ? undefined : "grayscale(1) brightness(.82)", transition: `filter ${MO.t2}` }}><PlayCard c={12} w={w} still shine={has(x) && x === id && !st} sk={x} /></span></span>;
   const arrow = d => <button type="button" data-pf-card-go={d} aria-label={T(d > 0 ? "cardNext" : "cardPrev")} onClick={() => go(d)} style={{ ...btnBase, width: 52, height: 52, flexShrink: 0, borderRadius: 99, background: C.ink, border: `2px solid ${SYS.line}`, color: C.chalk, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 3px 0 #0006" }}><svg viewBox="0 0 24 24" width={24} height={24} fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d > 0 ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7"} /></svg></button>;
   return (
-    <Sect data-pf-cards data-loose="" title={T("pfCards")} meta={`${n}/${N}`} style={{ padding: "14px 0 0", background: "transparent", border: "none", boxShadow: "none", marginTop: 16, textShadow: "0 1px 2px #0009" }}>
+    <Sect data-pf-cards data-loose="" title={T("pfCards")} meta={`${n}/${N}`} style={{ "--meta": "var(--on)", padding: "14px 0 0", background: "transparent", border: "none", boxShadow: "none", marginTop: 16, textShadow: "0 1px 2px #0009" }}>
       <div ref={box} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, maxWidth: 420, margin: "10px auto 0" }}>
         {arrow(-1)}
         <div data-pf-card-big={id || "classic"} data-own={got ? 1 : 0} data-on={id === cur0 ? 1 : 0} role="img" aria-label={nm(id)} style={{ position: "relative", width: w, height: h, flexShrink: 0, textShadow: "none" }}>
@@ -13076,7 +13080,7 @@ function useTween(target, ms = 480) {
   }, [target]);
   return v;
 }
-const tableBg = night => `url(room/surf_table_${night ? "n" : "d"}.webp) 50% 0 / 780px 780px repeat ${SURF.table[night ? 1 : 0]}`;
+const tableBg = night => `${dimWood("table", night)}url(room/surf_table_${night ? "n" : "d"}.webp) 50% 0 / 780px 780px repeat ${SURF.table[night ? 1 : 0]}`;
 // 2.0.0: a foil pack from Blender: violet = jokers, yellow = drills, blue = gear, pink = rare ones; its picture in the middle
 const PACK_PIC = { jpack: 0, jmega: 0, dpack: 1, dmega: 1, gpack: 2, rpack: 3 };
 const PackPic = ({ id, style }) => <span style={{ display: "block", ...style }}><img src={`room/gm_pack_${PACK_PIC[id] || 0}.webp`} alt="" draggable={false} style={{ width: "100%", height: "100%", display: "block" }} /><span style={{ position: "absolute", left: "44.7%", top: "54.5%", transform: "translate(-50%, -50%)", width: "36%", aspectRatio: "1", background: "#fdf7ea", clipPath: "polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%)", display: "flex", alignItems: "center", justifyContent: "center" }}><Art svg={id[0] === "d" ? handArt(id === "dmega" ? "sflush" : "straight") : jokerArt({ jpack: "joker", jmega: "joker", rpack: "faces" }[id] || "heavy")} size="64%" /></span></span>;

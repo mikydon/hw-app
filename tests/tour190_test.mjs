@@ -62,6 +62,8 @@ const plans = { v: 2, list: [plan], groups: [], seq: 1, del: {}, week: { 1: "pA"
   await p.click("[data-tour-next]");
   T.ok((await bubble(p)).includes("Exercises: add them"), "step 8: exercises");
   await p.click("[data-tour-next]");
+  T.ok((await bubble(p)).includes("how long you rest after every set"), "2.0.0: the rest after an exercise");
+  await p.click("[data-tour-next]");
   T.ok((await bubble(p)).includes("The bulb gives tips"), "step 9: tips");
   await shot(p, "tour10_tips");
   await p.click("[data-tour-next]"); await p.waitForTimeout(500);
