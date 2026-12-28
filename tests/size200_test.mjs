@@ -6,7 +6,7 @@ import { LIB } from "../src/exlib.js";
 const ids = Object.keys(LIB).filter(i => LIB[i].reps || LIB[i].load || LIB[i].k), only = process.argv[2];
 const plan = id => ({ v: 2, list: [{ id: "pW", n: 1, name: "", grp: null, ts: 1, mts: 1, items: [{ id, sets: 3 }], days: {}, ds: "{}" }], groups: [], seq: 2, del: {}, week: Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map(d => [d, "pW"])) });
 // [part, width, height, language, how many may be smaller (the smallest phones: no room), how much of the size at least]
-const L = [["big", 412, 915, "sk", 0, 1], ["de", 390, 844, "de", 3, 0.9], ["long", 360, 780, "uk", 6, 0.85], ["small", 360, 640, "en", 60, 0.55] /* a very short phone with a weight to write down: there he is smaller on purpose, the numbers and the button come first */, ["wide", 844, 390, "sk", 0, 1], ["wide", 1280, 800, "sk", 0, 1]].filter(l => !only || l[0] === only);
+const L = [["big", 412, 915, "sk", 0, 1], ["de", 390, 844, "de", 3, 0.9], ["long", 360, 780, "uk", 6, 0.88], ["small", 360, 640, "en", 24, 0.75] /* a very short phone with a weight to write down: there he may be a little smaller, the numbers and the button come first */, ["wide", 844, 390, "sk", 0, 1], ["wide", 1280, 800, "sk", 0, 1]].filter(l => !only || l[0] === only);
 for (const [, w, hh, lang, few, least] of L) {
   const out = (await Promise.all([0, 1, 2, 3].map(async k => {
     const h = await start({ lang, dpr: 1, gl: 1, viewport: { width: w, height: hh }, mobile: w < 900, seed: { ui: { tourOff: true } } }), p = h.page, r = []; await p.emulateMedia({ reducedMotion: "reduce" }); // still pictures: only the size is measured

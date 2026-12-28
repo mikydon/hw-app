@@ -1598,7 +1598,7 @@ function RoomStage({ k: k0, id, at, sit, night, cheer, under, top, deck, tail = 
       if (three) {
         // One size of the person for every exercise (Michael, Dec 28: "he can't shrink when there is a machine or a jump"): the size of the room itself, and on a screen
         // where the highest jump wouldn't fit, one smaller size for all. The whole person is always in sight; the top of a tall machine fades out under the title.
-        const cam = { yaw: yawOf(id), pitch: ROOMS[k].pitch }, B = roomBounds(id, cam), P = bodyBounds(id, cam), pad = 0.16, room = m.b - m.a, one = Math.min(q.ppm * s, inn ? one0 : Math.max(m.h * 0.164, (m.h - 530) * 0.36));
+        const cam = { yaw: yawOf(id), pitch: ROOMS[k].pitch }, B = roomBounds(id, cam), P = bodyBounds(id, cam), pad = 0.16, room = m.b - m.a, mh = split ? m.h : Math.min(m.h, window.innerHeight - tail) /* a long name makes the stage longer, never him bigger */, one = Math.min(q.ppm * s, inn ? one0 : Math.max(mh * 0.164, (mh - 530) * 0.36));
         const ppm = Math.min(one, (room - 6) / (P[3] - P[2]), (m.W - 6) / (P[1] - P[0])), fit = (B[1] - B[0]) * ppm <= m.W - 4 ? B : P, cx = m.W / 2 - (fit[0] + fit[1]) / 2 * ppm; // cx, fl = his place on the floor
         const fl = inn ? m.b - 0.42 * ppm : Math.min(m.b + P[2] * ppm - 3, Math.max(m.b - 0.34 * ppm, m.a + P[3] * ppm + 3)), up = Math.max(0, Math.min(0.4 * ppm, fl - B[3] * ppm)), e = (split ? 1.7 : 0.9) * ppm, half = Math.min(m.W / 2 + 8, e + Math.max(m.W / 2 - cx - (B[0] - pad) * ppm, cx + (B[1] + pad) * ppm - m.W / 2)) /* the same to both sides: the other side is mirrored around the middle */, x0 = m.W / 2 - half, x1 = m.W / 2 + half, y0 = Math.max(-8, fl - (B[3] + pad) * ppm - up), y1 = fl - (B[2] - pad) * ppm + 0.5 * ppm;
         g = { x: x0, y: y0, w: x1 - x0, h: y1 - y0, ox: cx - x0, oy: fl - y0, ppm, one, up: up + pad * ppm, fade: split ? null : fadeOf(m.a - y0, m.b - y0) }; // e and the half metre below: his shadow falls beside him and in front of him; up: a door frame goes on above the person and fades out there; fade = what a big machine has under the words and under the numbers fades out
@@ -1651,7 +1651,7 @@ function RoomStage({ k: k0, id, at, sit, night, cheer, under, top, deck, tail = 
         {pics}
         <div className="rmIn" style={{ position: "relative", zIndex: 3, padding: `calc(${padTop}px + var(--sat)) ${side}px 0`, width: "100%", maxWidth: 600, margin: "0 auto", boxSizing: "border-box", pointerEvents: "none" }}>{top}</div>
         <div ref={mid} style={near && m ? { flex: "none", height: m.b - m.a } : { flex: "1 1 auto", minHeight: minMid }} />
-        <div className="rmIn" style={{ position: "relative", zIndex: 3, padding: `0 ${side}px 20px`, width: "100%", maxWidth: 600, margin: "0 auto", boxSizing: "border-box" }}>{deck}</div>
+        <div className="rmIn" style={{ position: "relative", zIndex: 3, padding: `0 ${side}px clamp(8px, 4vh - 16px, 20px)`, width: "100%", maxWidth: 600, margin: "0 auto", boxSizing: "border-box" }}>{deck}</div>
       </section>
       {children && <div style={{ padding: `0 18px ${k === "home" ? "0px" : "calc(40px + var(--sab))"}`, maxWidth: 600, margin: "0 auto", boxSizing: "border-box" }}>{children}</div>}
     </div>
@@ -10317,7 +10317,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
   const last = lastFor(history, item.id);
   const isLastRound = item.r === (item.n || rounds) - 1;
   // 1.9.0: weights. The counter works like reps; the weight starts at what this set had last time (or the closest set).
-  const wt = ex.type === "kg", carry = ex.type === "carry", isReps = ex.type === "reps" || wt, low = useMQ("(max-height: 760px)"), tiny = useMQ("(max-height: 600px)"); // low = a short screen: units next to the numbers, the first-time hint under the button, the button stays in sight
+  const wt = ex.type === "kg", carry = ex.type === "carry", isReps = ex.type === "reps" || wt, low = useMQ("(max-height: 760px)"), tiny = useMQ("(max-height: 600px)"), snug = useMQ("(max-height: 820px)"); // snug = the goal and long names take one line less, so he doesn't have to be smaller; low = a short screen: units next to the numbers, the first-time hint under the button, the button stays in sight
   const lastKg = (() => { if (!last || !last.kg) return null; const own = last.kg[item.r]; if (typeof own === "number") return own; const k = last.kg.filter(v => typeof v === "number"); return k.length ? k[k.length - 1] : null; })();
   const alreadyKg = ((sessionKg || {})[item.id] || [])[item.r];
   const prevSetKg = item.r > 0 ? ((sessionKg || {})[item.id] || [])[item.r - 1] : undefined;
@@ -10547,7 +10547,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
                 <div data-dur-value={dur} style={{ fontFamily: DISPLAY, fontSize: roomNum(low ? 76 : dur >= 100 ? 92 : 116), letterSpacing: "-.04em", fontWeight: 800, lineHeight: 0.98, color: C.chalk, textAlign: "center", minWidth: 120, flex: 1 }}>{dur || "∞"}</div>
                 {dur > 0 && <button data-key-more data-dur-plus className="b3d" onClick={() => { sfxTap(); setDur(Math.min(1800, dur + 5)); }} aria-label="+5 s" style={{ ...stepBtn(), fontSize: 24 }}>+5</button>}
               </div>
-              <div style={{ fontSize: 15, color: `${C.chalk}e6`, textAlign: "center", marginTop: 0, marginBottom: 6, lineHeight: 1.35 }}>{low ? (dur && !tiny ? "s" : null) : carry ? T("carryHint") : dur ? T("secondsHint") : T("holdMaxHint")}</div>
+              <div style={{ fontSize: 15, color: `${C.chalk}e6`, textAlign: "center", marginTop: 0, marginBottom: 6, lineHeight: 1.35 }}>{snug ? (dur && !tiny ? "s" : null) : carry ? T("carryHint") : dur ? T("secondsHint") : T("holdMaxHint")}</div>
               <button data-key-main onClick={startHold} className="b3d" style={{ ...roomMain(), marginTop: 6 }}>{T("start")}</button>
             </>
           )}
@@ -10577,16 +10577,16 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
       {modals}
       <RoomStage k="work" id={item.id} night={night} tail={52} minMid={low && wt ? "min(150px, 19vh)" : wt || carry ? "min(170px, 24vh)" : "min(200px, 27vh)"} padTop={96} data-work-room={item.id} data-work-low={low ? 1 : 0} tempo={tempoOn} onFig={() => { sfxTap(); setHow(true); }} fig={{ "data-work-fig": 1, "aria-label": `${T("howTo")}: ${ex.name}` }}
         top={<>
-          <div data-work-name style={{ fontFamily: DISPLAY, fontSize: `min(${fitFont(ex.name, (String(ex.name).length > 24 ? (tiny ? 28 : 34) : 42) * (tiny ? (carry || (wt && ex.unit) ? 0.52 : 0.68) : low || wt || carry ? 0.8 : 1), 15)}, 7vh)`, fontWeight: 800, lineHeight: 1.02, letterSpacing: "-.02em", color: C.chalk, hyphens: "auto", overflowWrap: "break-word", textWrap: "balance" }}>{ex.name}<span aria-hidden="true" style={{ display: "inline-flex", verticalAlign: "0.12em", marginLeft: 9, color: `${C.chalk}b3` }}><Ico n="info" size={22} /></span></div>
+          <div data-work-name style={{ fontFamily: DISPLAY, fontSize: `min(${fitFont(ex.name, (String(ex.name).length > 24 ? (tiny ? 28 : 34) : snug && !low && String(ex.name).length > 15 ? 35 : 42) * (tiny ? (carry || (wt && ex.unit) ? 0.52 : 0.68) : low || wt || carry ? 0.8 : 1), 15)}, 7vh${low && !tiny ? `, max(23px, ${(172 / String(ex.name).length).toFixed(1)}vw - ${Math.round(125 / String(ex.name).length)}px)` : ""})`, fontWeight: 800, lineHeight: 1.02, letterSpacing: "-.02em", color: C.chalk, hyphens: "auto", overflowWrap: "break-word", textWrap: "balance" }}>{ex.name}<span aria-hidden="true" style={{ display: "inline-flex", verticalAlign: "0.12em", marginLeft: 9, color: `${C.chalk}b3` }}><Ico n="info" size={22} /></span></div>
           {isLastRound && <div data-work-lastround style={{ fontSize: 16, fontWeight: 600, color: C.signal, marginTop: 7, lineHeight: 1.3 }}>{T("lastRoundS")}</div>}
-          {goalOf(tiny)}
+          {goalOf(snug)}
           {prevVal === null && !tiny && <div data-work-last={0} style={{ fontSize: 16, color: C.chalk, marginTop: 7, lineHeight: 1.3 }}>{lastLine}</div>}
         </>}
         deck={<>{countPart}{(ph === "ready") && <div style={{ display: "flex", justifyContent: "center" }}>{tools}</div>}</>}>
         <div data-work-more style={{ paddingTop: 6 }}>
-          {low && !isReps && <div data-hold-hint style={{ fontSize: 15, color: C.dim, lineHeight: 1.45, marginTop: 8 }}>{carry ? T("carryHint") : dur ? `${dur} ${T("secondsHint")}` : T("holdMaxHint")}</div>}
+          {snug && !isReps && <div data-hold-hint style={{ fontSize: 15, color: C.dim, lineHeight: 1.45, marginTop: 8 }}>{carry ? T("carryHint") : dur ? `${dur} ${T("secondsHint")}` : T("holdMaxHint")}</div>}
           {(low || wt || split) && history.length < 3 && isReps && <div data-count-hint style={{ fontSize: 15, color: C.dim, lineHeight: 1.45, marginTop: 8 }}>{T(prevVal !== null ? "countHint" : "countHint0")}</div>}
-          {tiny && wt && levelUpNow && <div data-goal-full>{goalOf(false)}</div> /* only where it says more than the short one under the name (Michael, Dec 28: "why is it there twice") */}
+          {snug && wt && levelUpNow && <div data-goal-full>{goalOf(false)}</div> /* only where it says more than the short one under the name (Michael, Dec 28: "why is it there twice") */}
           {kgStartPart}
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginTop: 12 }}><RankBadge id={item.id} best={best} />{hasFig(item.id) && <MuscleIcons id={item.id} size={22} />}</div>
           {ex.tempo && !(isReps && TEMPO[item.id]) && <div style={{ fontSize: 15, color: C.dim, marginTop: 10 }}>{T("tempo")}: {ex.tempo}</div>}
