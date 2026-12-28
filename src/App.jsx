@@ -7862,30 +7862,31 @@ function PlanStore({ on, signedIn, P, history, openPid, friendIds = [], onSignIn
   const sortBy = k => (a, b) => k === "wk" ? weekScore(b) - weekScore(a) || (b.sv || 0) - (a.sv || 0) : k === "avg" ? (b.avg || 0) - (a.avg || 0) || (b.sn || 0) - (a.sn || 0) : k === "ts" ? (b.ts || 0) - (a.ts || 0) : (b.sv || 0) - (a.sv || 0);
   const base = (list || []).filter(okRow);
   const TILES = [
-    ["wk", "flame", T("plStoreWeek"), base.filter(x => Math.round(weekScore(x)) > 0).sort(sortBy("wk")), x => <span style={{ color: "#ffa94d" }}><IcoI n="flame" color="#ffa94d" />{nf(Math.round(weekScore(x)))}</span>],
-    ["avg", "star", T("plStoreStars"), base.filter(x => x.sn > 0).sort(sortBy("avg")), x => <span style={{ color: C.signal }}><IcoI n="star" />{(x.avg || 0).toLocaleString(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>],
+    ["wk", "flame", T("plStoreWeek"), base.filter(x => Math.round(weekScore(x)) > 0).sort(sortBy("wk")), x => <span style={{ color: "#9a4a12" }}><IcoI n="flame" color="#b4560f" />{nf(Math.round(weekScore(x)))}</span>],
+    ["avg", "star", T("plStoreStars"), base.filter(x => x.sn > 0).sort(sortBy("avg")), x => <span style={{ color: INKP }}><IcoI n="star" color="#8a6500" />{(x.avg || 0).toLocaleString(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>],
     ["friends", "duo", T("plStoreFriends"), base.filter(x => friendIds.includes(x.o)).sort(sortBy("sv")), x => <span>{x.nick}</span>, "friends"],
     ["sv", "download", T("plStoreTop"), base.slice().sort(sortBy("sv")), x => <span><IcoI n="download" />{nf(x.sv || 0)}</span>],
     ["hwapp", "house", T("plStoreOfficial"), base.filter(x => isDefOwner(x.o)).sort(sortBy("sv")), () => <OffBadge />, "hwapp"],
     ["ts", "sparkle", T("plStoreNew"), base.slice().sort(sortBy("ts")), x => <span>{x.nick}</span>],
   ].filter(t => t[3].length);
   const tiles = tilesOn && (
-    <div data-store-tiles style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: 12, marginTop: 12 }}>
+    <div data-store-tiles style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: "30px 16px", marginTop: 30 }}>
       {TILES.map(([k, ic, title, rows, meta, w]) => (
-        <Sect key={k} data-store-tile={k} style={{ margin: 0, padding: "12px 0 6px" }}>
-          <button type="button" data-store-tile-open={k} onClick={() => openList(w ? "sv" : k, w || null)} style={{ ...btnBase, width: "100%", background: "transparent", color: C.chalk, display: "flex", alignItems: "center", gap: 10, padding: "0 16px 8px", textAlign: "left" }}>
-            <Ico n={ic} size={18} color={C.signal} />
-            <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 800 }}>{title}</span>
-            <span style={{ fontSize: 13, color: C.dim, fontWeight: 600 }}>{nf(rows.length)}</span>
-            <Arrow />
+        <ClipBoard key={k} data-store-tile={k} paper={{ padding: "26px 0 4px" }}>
+          <button type="button" data-store-tile-open={k} onClick={() => openList(w ? "sv" : k, w || null)} style={{ ...btnBase, width: "100%", background: "transparent", color: INKP, display: "flex", alignItems: "center", gap: 9, padding: "2px 12px 9px", textAlign: "left" }}>
+            <Ico n={ic} size={19} color={INKP} />
+            <span style={{ flex: 1, minWidth: 0, fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, lineHeight: 1.15 }}>{title}</span>
+            <span style={{ fontSize: 13, color: INKD, fontWeight: 600 }}>{nf(rows.length)}</span>
+            <Arrow style={{ color: INKD }} />
           </button>
           {rows.slice(0, 3).map(x => (
-            <button key={x.pid} type="button" data-store-tile-plan={x.pid} onClick={() => { sfxTap(); setPeek({ ...x, name: pubName(x) }); }} style={{ ...btnBase, width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "9px 16px", background: "transparent", color: C.chalk, textAlign: "left", borderTop: `1px solid ${C.line}`, borderRadius: 0 }}>
+            <button key={x.pid} type="button" data-store-tile-plan={x.pid} onClick={() => { sfxTap(); setPeek({ ...x, name: pubName(x) }); }} style={{ ...btnBase, width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "8px 12px", background: "transparent", color: INKP, textAlign: "left", borderTop: INKL, borderRadius: 0 }}>
+              <PlanMark p={{ ...x, n: 0, name: pubName(x) }} />
               <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", ...INK }}>{pubName(x)}</span>
-              <span style={{ fontSize: 13, fontWeight: 700, color: C.dim, display: "inline-flex", alignItems: "center", gap: 3, flexShrink: 0, maxWidth: 110, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{meta(x)}</span>
+              <span style={{ fontSize: 13, fontWeight: 700, color: INKD, display: "inline-flex", alignItems: "center", gap: 3, flexShrink: 0, maxWidth: 110, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{meta(x)}</span>
             </button>
           ))}
-        </Sect>
+        </ClipBoard>
       ))}
       <button type="button" data-store-all data-sect onClick={() => openList("sv")} style={{ ...btnBase, ...card, display: "flex", alignItems: "center", gap: 10, padding: ROW_I, color: C.chalk, textAlign: "left" }}>
         <RowIco n="grid4" /><span style={{ flex: 1, fontSize: 15, fontWeight: 800 }}>{T("plStoreAllN", { n: nf(base.length) })}</span><Arrow />
@@ -7900,7 +7901,7 @@ function PlanStore({ on, signedIn, P, history, openPid, friendIds = [], onSignIn
       <FilterTags tags={[whoName && !local && [whoName, () => setWho(null), { "data-store-tag": "who" }], grp && [T("bg_" + grp), () => setGrp(null), { "data-store-tag": "grp" }], eqOn && [eq.map(k => T("eq_" + k)).join(" · "), () => setEq(ALL_EQ), { "data-store-tag": "eq" }]].filter(Boolean)} />
       {tiles}
       {!tilesOn && (
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, margin: "12px 4px 0", fontSize: 13, color: "var(--on2)", fontWeight: 600 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, margin: "12px 4px 0", fontSize: 13, color: "var(--on)", fontWeight: 600 }}>
         <span data-store-count={shown.length}>{list ? T("plStoreN", { n: nf(shown.length) }) : ""}</span>
         {!local && <button type="button" data-store-sort-open onClick={() => { sfxTap(); setFOpen(true); }} style={{ ...btnBase, background: "transparent", color: "var(--on)", fontSize: 13, padding: "4px 2px", display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="sort" size={15} color="var(--on2)" />{SORTS.find(x => x[0] === sort)[1]}</button>}
       </div>)}
@@ -7914,25 +7915,19 @@ function PlanStore({ on, signedIn, P, history, openPid, friendIds = [], onSignIn
       {err && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", marginTop: 10 }}>{err}</div>}
       <PullRefresh on={on && !local} onRefresh={() => load(true)} />
       {goneMsg && <div role="status" data-store-gone style={{ ...card, marginTop: 12, padding: "12px 14px", fontSize: 15, color: C.dim, display: "flex", alignItems: "center", gap: 10 }}><Ico n="info" size={17} color={C.dim} /><span style={{ flex: 1 }}>{T("plStoreGone")}</span><button type="button" aria-label={T("close")} onClick={() => setGoneMsg(false)} style={{ ...btnBase, background: "transparent", color: C.dim, padding: 4 }}><Ico n="x" size={16} /></button></div>}
-      {!tilesOn && <Sect data-store-list style={{ padding: "6px 0", marginTop: 12 }}>
-        {list === null && !err ? <SkelRows n={4} pad={ROW_I} />
-          : !shown.length ? <div data-store-none><EmptyAct data="store" text={T(list && list.length ? "plStoreNone" : "plStoreEmpty")} label={T("emClear")} icon="eraser" onAct={list && list.length && (q || nActive) ? () => { setQ(""); setGrp(null); setEq(ALL_EQ); } : null} /></div>
-          : shown.slice(0, 50).map((x, i) => (
-            <button key={x.pid} type="button" data-store-plan={x.pid} onClick={() => { sfxTap(); setPeek({ ...x, name: pubName(x) }); }} style={{ ...btnBase, width: "100%", display: "flex", alignItems: "center", gap: 12, padding: ROW_I, background: "transparent", color: C.chalk, textAlign: "left", borderRadius: 0, borderTop: i ? `1px solid ${C.line}` : "none" }}>
-              <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ display: "block", fontSize: 15, fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", ...INK }}>{pubName(x)}</span>
-                <span style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13, color: C.dim, marginTop: 3, fontWeight: 600, flexWrap: "wrap" }}>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 4, minWidth: 0, maxWidth: 140 }}><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{x.nick}</span>{isDefOwner(x.o) && <OffBadge />}</span>
-                  {local ? <span>{TP("exN", x.items.length)} · {T("eq_" + (x.eq || "none"))}</span> : <><span data-store-avg={x.avg || 0} style={{ display: "inline-flex", alignItems: "center", gap: 3, color: x.sn ? C.signal : C.dim }}><IcoI n="star" />{x.sn ? `${(x.avg || 0).toLocaleString(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} (${nf(x.sn)})` : "–"}</span>
-                  <span data-store-sv={x.sv || 0} style={{ display: "inline-flex", alignItems: "center", gap: 3 }}><IcoI n="download" />{nf(x.sv || 0)}</span></>}
-                  {!local && sort === "wk" && Math.round(weekScore(x)) > 0 && <span data-store-wk={Math.round(weekScore(x))} style={{ display: "inline-flex", alignItems: "center", gap: 3, color: "#ffa94d" }}><IcoI n="flame" color="#ffa94d" />{T("plStoreWeekN", { n: nf(Math.round(weekScore(x))) })}</span>}
-                </span>
-              </span>
-              <TypeMarks items={x.items} size={16} />
-              <Arrow />
-            </button>
-          ))}
-      </Sect>}
+      {!tilesOn && (list === null && !err ? <Sect data-store-list style={{ padding: "6px 0", marginTop: 12 }}><SkelRows n={4} pad={ROW_I} /></Sect>
+          : !shown.length ? <Sect data-store-list style={{ padding: "6px 0", marginTop: 12 }}><div data-store-none><EmptyAct data="store" text={T(list && list.length ? "plStoreNone" : "plStoreEmpty")} label={T("emClear")} icon="eraser" onAct={list && list.length && (q || nActive) ? () => { setQ(""); setGrp(null); setEq(ALL_EQ); } : null} /></div></Sect>
+          : <ClipGrid data-store-list>{shown.slice(0, 50).map(x => (
+            <ClipBoard as="button" type="button" key={x.pid} data-store-plan={x.pid} onClick={() => { sfxTap(); setPeek({ ...x, name: pubName(x) }); }}>
+              <PlanFace p={{ ...x, n: 0, name: pubName(x) }}>
+                <span style={{ ...clipSub, display: "flex", alignItems: "center", gap: 5 }}><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{x.nick}</span>{isDefOwner(x.o) && <OffBadge />}</span>
+                {local ? <span style={clipSub}>{TP("exN", x.items.length)}, {T("eq_" + (x.eq || "none"))}</span> : <span style={{ ...clipSub, display: "flex", alignItems: "center", gap: "2px 10px", flexWrap: "wrap", color: INKP, fontWeight: 600 }}>
+                  <span data-store-avg={x.avg || 0} style={{ display: "inline-flex", alignItems: "center", gap: 3 }}><IcoI n="star" color="#8a6500" />{x.sn ? `${(x.avg || 0).toLocaleString(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} (${nf(x.sn)})` : "–"}</span>
+                  <span data-store-sv={x.sv || 0} style={{ display: "inline-flex", alignItems: "center", gap: 3 }}><IcoI n="download" />{nf(x.sv || 0)}</span>
+                  {sort === "wk" && Math.round(weekScore(x)) > 0 && <span data-store-wk={Math.round(weekScore(x))} style={{ display: "inline-flex", alignItems: "center", gap: 3, color: "#9a4a12" }}><IcoI n="flame" color="#b4560f" />{T("plStoreWeekN", { n: nf(Math.round(weekScore(x))) })}</span>}</span>}
+              </PlanFace>
+            </ClipBoard>
+          ))}</ClipGrid>)}
       {local && <button type="button" data-store-signin data-sect onClick={() => { sfxTap(); onSignIn && onSignIn(); }} style={{ ...btnBase, ...card, width: "100%", display: "flex", alignItems: "center", gap: 12, padding: ROW_I, marginTop: 12, color: C.chalk, textAlign: "left", fontWeight: 600 }}>
         <RowIco n="globe" /><span style={{ flex: 1, minWidth: 0, fontSize: 15, lineHeight: 1.45 }}>{T("plStoreSignIn")}</span><Arrow />
       </button>}
@@ -12033,46 +12028,99 @@ function StartPicker({ P, history, recDay, onRec, onPlan, onFree, onClose }) {
   );
 }
 
-// 1.9.2 (Michael, Nov 8: "each day I pick one of the workout plans I made"): the week. Every weekday is one row; a
-// tap picks one of your plans for it or a rest day. Under it: how many rest days in a row (the streak allows 1).
+// ─── 2.0.0: PLANS ON THE WALL (Michael, Dec 28, 2026: "it doesn't fit, it looks illogical, redo all of it") ───────────
+// The week = a wire bound calendar on its hanger, every plan = a clipboard with the person doing its first exercise. A plan
+// has one colour and a short mark (its name or initials): the same ones on its clipboard and on its days in the calendar.
+const PLAN_TONES = ["#2f7278", "#a8492f", "#65549f", "#5f6b1d", "#35669b", "#9c4263", "#80512c", "#4c5c66"];
+const planTone = p => PLAN_TONES[(p.n ? p.n - 1 : [...String(p.pid || p.id || "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)) % PLAN_TONES.length];
+const planMark = p => {
+  const w = (planTitle(p).normalize("NFC").match(/[\p{L}\p{M}\p{N}]+/gu) || [T("planDefault", { n: "" }).trim()]), a = [...w[0]], b = w.length > 1 ? w[w.length - 1] : "";
+  if (/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(w[0])) return a.slice(0, 2).join("") + (/^\d{1,2}$/.test(b) ? b : "");
+  if (w.length > 1) return a[0].toLocaleUpperCase(LANG) + (/^\d{1,2}$/.test(b) ? b : [...w.slice(1).find(x => [...x].length > 2) || w[1]][0].toLocaleUpperCase(LANG));
+  return a[0].toLocaleUpperCase(LANG) + a.slice(1, a.length > 4 ? 3 : 4).join("");
+};
+function PlanMark({ p, size = 13, style, ...rest }) {
+  const c = planTone(p), m = planMark(p);
+  return <span aria-hidden="true" data-plan-mark={m} {...rest} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 32, height: 26, padding: "0 6px", boxSizing: "border-box", flexShrink: 0, borderRadius: 5, background: `linear-gradient(118deg, ${c} 0 52%, ${hexMix(c, "#000000", 0.16)} 52%)`, color: "#fff", fontSize: size, fontWeight: 800, lineHeight: 1, whiteSpace: "nowrap", ...style, ...(style && style.width === "100%" && [...m].length > 3 ? { fontSize: "clamp(11px, 3.4vw, 13px)" } : {}) }}>{m}</span>;
+}
+// the person doing an exercise, on paper; drawn once, when it gets near the screen (a library has dozens of them).
+// They wait in a line and are drawn one after the other when the browser has time, the newest first: drawn all at once
+// they held Plans back for half a second on a slow phone.
+const PIC_Q = []; let picOn = false;
+const picNext = () => {
+  if (!PIC_Q.length) { picOn = false; return; }
+  picOn = true;
+  const go = () => { const f = PIC_Q.pop(); if (f) f(); setTimeout(picNext, 24); };
+  window.requestIdleCallback ? requestIdleCallback(go, { timeout: 300 }) : setTimeout(go, 40);
+};
+function PlanPic({ id, style }) {
+  const ref = useRef(null), on = useOnScreen(ref), [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (!on || seen) return;
+    const f = () => setSeen(true); PIC_Q.push(f); if (!picOn) picNext();
+    return () => { const i = PIC_Q.indexOf(f); if (i >= 0) PIC_Q.splice(i, 1); }; // scrolled past before its turn
+  }, [on, seen]);
+  return <span ref={ref} aria-hidden="true" data-plan-pic={id} data-seen={seen ? 1 : 0} style={{ display: "flex", alignItems: "center", justifyContent: "center", aspectRatio: "6 / 5", overflow: "hidden", opacity: seen ? 1 : 0, transition: "opacity .18s ease-out", ...style }}>{seen && <Fig3 id={id} pose={picOf(id, 0)} />}</span>;
+}
+const paperIt = () => ({ color: INKP, background: "linear-gradient(170deg, #fdf7ea, #f5ead2)" });
+const inkBtn = () => ({ ...btnBase, background: "#12251f12", border: "1px solid #12251f30", color: INKP, display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0, flexShrink: 0 });
+const INKL = "1px solid #12251f26"; // a line on paper
+// a clipboard: the board, the paper on it and the steel clip that hangs on a nail
+function ClipBoard({ as: Tag = "div", big, children, style, paper, ...rest }) {
+  const night = useNight(), w = big ? 112 : 84;
+  return (
+    <Tag data-clipboard="" {...rest} style={{ ...(Tag === "button" ? btnBase : {}), position: "relative", display: "flex", flexDirection: "column", width: "100%", boxSizing: "border-box", minWidth: 0, textAlign: "left", fontWeight: 500, color: INKP, padding: big ? "24px 9px 11px" : "19px 7px 8px", borderRadius: big ? 14 : 11, background: night ? "linear-gradient(160deg, #8f6038, #774c2a 60%, #663f22)" : "linear-gradient(160deg, #bd834c, #a56c3b 60%, #925c30)", boxShadow: "0 1px 0 #ffffff33 inset, 0 -2px 0 #00000026 inset, 4px 6px 0 #0000002e, 6px 10px 16px #00000040", ...style }}>
+      <span data-paper="" style={{ ...paperIt(), display: "flex", flexDirection: "column", flex: 1, minWidth: 0, borderRadius: 3, padding: big ? "30px 14px 16px" : "24px 10px 11px", boxShadow: "0 2px 0 #00000026", ...paper }}>{children}</span>
+      <img src={`room/pl_clip_${night ? "n" : "d"}.webp`} alt="" aria-hidden="true" draggable={false} style={{ position: "absolute", left: "50%", top: big ? -17 : -13, width: w, height: w * 84 / 132, marginLeft: -w / 2, pointerEvents: "none" }} />
+    </Tag>
+  );
+}
+const ClipGrid = ({ children, style, ...rest }) => <div {...rest} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(132px, 100%), 1fr))", gap: "26px 14px", marginTop: 28, ...style }}>{children}</div>;
+// what every plan's clipboard shows: its mark, its first exercise, its name; under it whatever the place needs
+const PlanFace = ({ p, name, children }) => <>
+  <PlanMark p={p} style={{ position: "absolute", left: 7, top: 25, borderRadius: "0 5px 5px 0", zIndex: 1 }} />
+  {p.items.length ? <PlanPic id={p.items[0].id} style={{ width: "82%", margin: "0 auto" }} /> : <span aria-hidden="true" style={{ width: "82%", aspectRatio: "6 / 5", margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="checklist" size={44} color="#12251f59" /></span>}
+  <span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, lineHeight: 1.14, marginTop: 6, overflowWrap: "anywhere", hyphens: "auto", hyphenateLimitChars: "12 4 4", display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden", ...INK }}>{name || planTitle(p)}</span>
+  {children}
+</>;
+const clipSub = { display: "block", fontSize: 13, lineHeight: 1.35, color: INKD, marginTop: 3 };
+
+// 1.9.2 (Michael, Nov 8: "each day I pick one of the workout plans I made"): the week. A tap on a day picks one of your plans
+// for it or a rest day. Under it: how many rest days in a row (the streak allows 1). 2.0.0: a wire bound wall calendar.
 function WeekCard({ P, setP, onTips }) {
-  const [day, setDay] = useState(null), [clear, setClear] = useState(false);
+  const [day, setDay] = useState(null), [clear, setClear] = useState(false), night = useNight() ? "n" : "d";
   const wdNames = weekdaysShort(), todayWd = PLN.weekdayOf(dateKey());
   const on = PLN.hasWeek(P), run = PLN.maxRestRun(P);
-  const opts = PLN.sortPlans(P.list.filter(p => p.items.length), P.sort, P.dir, planTitle);
-  const iconBtn = { ...btnBase, width: 34, height: 34, padding: 0, borderRadius: 12, ...SUNK(), display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 };
+  const opts = PLN.sortPlans(P.list.filter(p => p.items.length), P.sort, P.dir, planTitle), now = PLN.planOn(P, todayWd);
+  const iconBtn = { ...inkBtn(), width: 34, height: 34, borderRadius: 10 }, ring = side => <span aria-hidden="true" style={{ position: "absolute", top: -18, height: 36, [side]: 10, width: "calc(50% - 26px)", background: `url(room/pl_ring_${night}.webp) ${side === "left" ? "100%" : "0"} 0 / 16px 36px repeat-x`, pointerEvents: "none" }} />;
   return (
-    <Sect title={T("plWeek")} data-plan-week data-week-on={on ? 1 : 0} style={{ marginTop: 0 }} accent={C.mint}
-      meta={<span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-        <InfoQ id="week2" title={T("plWeek")} text={[T("plWeekD")]} />
-        {on && <button data-week-tips onClick={() => { sfxTap(); onTips(); }} aria-label={T("plTips")} style={iconBtn}><Ico n="bulb" size={17} color={run > PLN.REST_IN_A_ROW ? C.signal : C.dim} /></button>}
-        {on && <button data-week-clear onClick={() => { sfxTap(); setClear(true); }} aria-label={T("plWeekClear")} style={iconBtn}><Ico n="trash" size={16} color={C.dim} /></button>}
-      </span>}>
-      {!opts.length && <div data-week-none style={{ fontSize: 15, color: C.dim, lineHeight: 1.45, marginBottom: 12 }}>{T("plWeekNone")}</div>}
-      {/* 1.10.0 (design pass): without plans the week is one quiet row of days (it was seven tall dashed "Rest" rows) */}
-      {!opts.length ? <div data-week-compact style={{ display: "flex", gap: 6 }} aria-hidden="true">
-        {PLN.WEEKDAYS.map(wd => <div key={wd} data-week-row={wd} style={{ flex: 1, textAlign: "center" }}>
-          <div style={{ fontSize: 11, fontWeight: wd === todayWd ? 800 : 500, color: wd === todayWd ? C.signal : C.dim, marginBottom: 5 }}>{wdNames[wd - 1]}</div>
-          <div style={{ height: 26, borderRadius: 8, border: `1.5px dashed ${C.line}`, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="moon" size={13} color={`${C.sky}99`} /></div>
-        </div>)}
-      </div> : <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-        {PLN.WEEKDAYS.map(wd => {
-          const pl = PLN.planOn(P, wd);
+    <div data-plan-week data-week-on={on ? 1 : 0} data-paper="" style={{ ...paperIt(), position: "relative", borderRadius: 4, marginTop: 36, padding: "24px 12px 14px", boxShadow: "0 3px 0 #e2d3b2, 0 5px 0 #cdbb95, 5px 9px 0 #00000026, 7px 13px 18px #00000040" }}>
+      {ring("left")}{ring("right")}
+      <img src={`room/pl_hook_${night}.webp`} alt="" aria-hidden="true" draggable={false} style={{ position: "absolute", left: "50%", top: -22, width: 96, height: 44, marginLeft: -48, pointerEvents: "none" }} />
+      <div style={{ display: "flex", alignItems: "center", gap: 6, minHeight: 34, margin: "0 2px 10px" }}>
+        <span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.1, minWidth: 0, overflowWrap: "anywhere" }}>{T("plWeek")}</span><InfoQ id="week2" title={T("plWeek")} text={[T("plWeekD")]} style={{ color: INKD, marginLeft: 0 }} />
+        <span style={{ flex: 1 }} />
+        {on && <button data-week-tips onClick={() => { sfxTap(); onTips(); }} aria-label={T("plTips")} style={{ ...iconBtn, position: "relative" }}><Ico n="bulb" size={17} color={INKP} />{run > PLN.REST_IN_A_ROW && <span aria-hidden="true" style={{ position: "absolute", top: 4, right: 4, width: 8, height: 8, borderRadius: 99, background: "#c2452d" }} />}</button>}
+        {on && <button data-week-clear onClick={() => { sfxTap(); setClear(true); }} aria-label={T("plWeekClear")} style={iconBtn}><Ico n="trash" size={16} color={INKP} /></button>}
+      </div>
+      <div {...(opts.length ? {} : { "data-week-compact": "" })} style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", border: INKL, borderRadius: 3, background: "#fffdf6" }}>
+        {PLN.WEEKDAYS.map((wd, i) => {
+          const pl = opts.length ? PLN.planOn(P, wd) : null, today = wd === todayWd;
           return (
-            <button key={wd} data-week-row={wd} data-week-plan={pl ? pl.id : ""} disabled={!opts.length} onClick={() => { sfxTap(); setDay(wd); }}
-              style={{ ...btnBase, fontWeight: 400, display: "flex", alignItems: "center", gap: 10, padding: "8px 10px 8px 12px", borderRadius: 12, textAlign: "left", color: C.chalk, minHeight: 42,
-                ...(pl ? { background: C.panelHi, border: "1px solid transparent" } : { background: "transparent", border: `1px dashed ${C.line}` }), opacity: opts.length ? 1 : 0.55 }}>
-              <span style={{ width: 30, flexShrink: 0, fontSize: 13, fontWeight: 800, color: wd === todayWd ? C.signal : C.dim }}>{wdNames[wd - 1]}</span>
-              {pl ? <>
-                <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{planTitle(pl)}</span>
-                <TypeMarks items={pl.items} size={15} />
-              </> : <span style={{ flex: 1, minWidth: 0, fontSize: 15, color: C.dim, display: "inline-flex", alignItems: "center", gap: 7 }}><Ico n="moon" size={15} color={C.sky} />{T("plRest")}</span>}
-              {opts.length > 0 && <Arrow size={16} />}
+            <button type="button" key={wd} data-week-row={wd} data-week-plan={pl ? pl.id : ""} disabled={!opts.length} aria-label={`${wdLongName(wd)}: ${pl ? planTitle(pl) : T("plRestDay")}`} onClick={() => { sfxTap(); setDay(wd); }}
+              style={{ ...btnBase, borderRadius: 0, background: "transparent", color: INKP, padding: "0 0 5px", minWidth: 0, display: "flex", flexDirection: "column", alignItems: "stretch", borderLeft: i ? INKL : "none", position: "relative" }}>
+              <span style={{ height: 26, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: today ? 800 : 600, background: today ? C.signal : "#12251f12", color: today ? C.signalInk : INKP, borderBottom: INKL }}>{wdNames[wd - 1]}</span>
+              <span style={{ height: 50, margin: "5px 4px 0", display: "flex" }}>
+                {pl ? <PlanMark p={pl} style={{ minWidth: 0, width: "100%", height: "100%", padding: 0 }} /> : <span style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="moon" size={18} color="#4d7f9e" /></span>}
+              </span>
+              {today && <span aria-hidden="true" style={{ position: "absolute", inset: -1, border: `2.5px solid ${C.signal}`, borderRadius: 3, pointerEvents: "none" }} />}
             </button>
           );
         })}
-      </div>}
-      {on && run > PLN.REST_IN_A_ROW && <div data-week-rest={run} style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 10 }}><Ico n="snow" size={16} color={C.sky} style={{ flexShrink: 0, marginTop: 1 }} /><span>{T("hintRest", { n: run })}</span></div>}
+      </div>
+      {!opts.length ? <div data-week-none style={{ fontSize: 15, lineHeight: 1.45, margin: "12px 2px 0" }}>{T("plWeekNone")}</div>
+        : on && <div data-week-today={now ? now.id : ""} style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 15, lineHeight: 1.35, margin: "12px 2px 0" }}>{!now && <Ico n="moon" size={16} color="#4d7f9e" />}<span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{capFirst(T("today"))}: <b style={{ fontWeight: 800 }}>{now ? planTitle(now) : T("plRestDay")}</b></span></div>}
+      {on && run > PLN.REST_IN_A_ROW && <div data-week-rest={run} style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 13, color: INKD, lineHeight: 1.45, margin: "8px 2px 0" }}><Ico n="snow" size={16} color="#4d7f9e" style={{ flexShrink: 0, marginTop: 1 }} /><span>{T("hintRest", { n: run })}</span></div>}
       {day && (
         <Sheet title={wdLongName(day)} onClose={() => setDay(null)} short>
           <div data-week-sheet={day} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -12080,7 +12128,8 @@ function WeekCard({ P, setP, onTips }) {
               const sel = P.week[day] === p.id;
               return (
                 <button key={p.id} data-week-pick={p.id} aria-pressed={sel} onClick={() => { sfxCheck(); setP(cur => PLN.setWeekDay(cur, day, p.id)); setDay(null); }}
-                  style={{ ...btnBase, fontWeight: 400, display: "flex", alignItems: "center", gap: 10, padding: "12px 12px", borderRadius: 12, textAlign: "left", color: C.chalk, ...(sel ? { background: `${C.signal}1c`, border: `1.5px solid ${C.signal}` } : { background: C.panelHi, border: "1.5px solid transparent" }) }}>
+                  style={{ ...btnBase, fontWeight: 400, display: "flex", alignItems: "center", gap: 12, padding: "12px 12px", borderRadius: 12, textAlign: "left", color: C.chalk, ...(sel ? { background: `${C.signal}1c`, border: `1.5px solid ${C.signal}` } : { background: C.panelHi, border: "1.5px solid transparent" }) }}>
+                  <PlanMark p={p} style={{ minWidth: 42, height: 38 }} />
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: "block", fontSize: 15, fontWeight: 800, overflowWrap: "anywhere" }}>{planTitle(p)}</span>
                     <span style={{ display: "block", fontSize: 13, color: C.dim, marginTop: 2 }}>{[TP("exN", p.items.length), `~${planMinutes(p.items)} min`, groupName(P, p.grp)].filter(Boolean).join(" · ")}</span>
@@ -12091,14 +12140,14 @@ function WeekCard({ P, setP, onTips }) {
               );
             })}
             <button data-week-pick="" aria-pressed={!PLN.planOn(P, day)} onClick={() => { sfxCheck(); setP(cur => PLN.setWeekDay(cur, day, "")); setDay(null); }}
-              style={{ ...btnBase, fontWeight: 400, display: "flex", alignItems: "center", gap: 10, padding: "12px 12px", borderRadius: 12, textAlign: "left", color: C.chalk, ...(!PLN.planOn(P, day) ? { background: `${C.sky}1c`, border: `1.5px solid ${C.sky}` } : { background: "transparent", border: `1.5px dashed ${C.line}` }) }}>
-              <Ico n="moon" size={17} color={C.sky} /><span style={{ flex: 1, fontSize: 15, fontWeight: 800 }}>{T("plRestDay")}</span>
+              style={{ ...btnBase, fontWeight: 400, display: "flex", alignItems: "center", gap: 12, padding: "12px 12px", borderRadius: 12, textAlign: "left", color: C.chalk, ...(!PLN.planOn(P, day) ? { background: `${C.sky}1c`, border: `1.5px solid ${C.sky}` } : { background: "transparent", border: `1.5px dashed ${C.line}` }) }}>
+              <span style={{ width: 42, display: "flex", justifyContent: "center", flexShrink: 0 }}><Ico n="moon" size={20} color={C.sky} /></span><span style={{ flex: 1, fontSize: 15, fontWeight: 800 }}>{T("plRestDay")}</span>
             </button>
           </div>
         </Sheet>
       )}
       {clear && <ConfirmBox icon="trash" title={T("plWeekClearQ")} text={T("plWeekClearD")} yes={T("plWeekClear")} yesData={{ "data-week-clear-yes": true }} onNo={() => setClear(false)} onYes={() => { setClear(false); setP(cur => PLN.clearWeek(cur)); }} />}
-    </Sect>
+    </div>
   );
 }
 
@@ -12131,45 +12180,50 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
   const wd = weekdaysShort();
   const newPlan = () => { sfxTap(); let id; setP(cur => { const r = PLN.addPlan(cur); id = r.plan.id; const g = grp && grp !== "-" ? grp : null; return g ? PLN.updatePlan(r.P, id, { grp: g }) : r.P; }); setEdit(id); window.scrollTo(0, 0); };
   const list = PLN.sortPlans(P.list.filter(p => (!grp || (grp === "-" ? !p.grp : p.grp === grp)) && (!pq || normTxt(planTitle(p)).includes(normTxt(pq)))), P.sort, P.dir, planTitle);
+  // an empty clipboard = a new plan
+  const newBoard = <ClipBoard as="button" type="button" data-plan-new onClick={newPlan} paper={{ alignItems: "center", justifyContent: "center", gap: 12, minHeight: 150, textAlign: "center" }}>
+    <span aria-hidden="true" style={{ width: 54, height: 54, borderRadius: 16, background: C.signal, color: C.signalInk, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: `0 4px 0 ${EDGE[C.signal]}` }}><Ico n="plus" size={26} /></span>
+    <span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, lineHeight: 1.14, overflowWrap: "anywhere" }}>{T("plNew")}</span>
+    {!P.list.length && <span style={{ ...clipSub, fontSize: 15, marginTop: 0, maxWidth: 300 }}>{T("plEmpty")}</span>}
+  </ClipBoard>;
+  const many = P.list.length > 5 || !!pq; // from six plans on there is a search, and the button for a new one is above them
+  const countRow = <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", justifyContent: "space-between", gap: "2px 8px", flexWrap: "wrap", margin: "0 4px", fontSize: 13, color: "var(--on)", fontWeight: 600 }}>
+    <span data-plans-count={list.length} style={many ? undefined : { fontSize: 15, fontWeight: 800, color: "var(--on)" }}>{T("plStoreN", { n: nf(list.length) })}</span>
+    <button type="button" data-plan-sort={P.sort} data-plan-dir={P.dir} onClick={() => { sfxTap(); setPf(true); }} style={{ ...btnBase, background: "transparent", color: "var(--on)", fontSize: 13, padding: "4px 2px", display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="sort" size={15} color="var(--on2)" />{T(P.sort === "name" ? (P.dir === "asc" ? "plSortAZ" : "plSortZA") : (P.dir === "asc" ? "plSortOld" : "plSortNew"))}</button>
+  </div>;
   return (
-    <Screen k="cork" tabs={!pg.wide} data-plans>
+    <Screen k="wall" tabs={!pg.wide} data-plans>
       <style>{`@keyframes plFlash{0%,100%{box-shadow:0 0 0 0 transparent}20%,60%{box-shadow:0 0 0 2px ${C.signal}}} .plFlash{animation:plFlash 1.8s ease .35s}`}</style>
       {pg.tabs([{ label: T("plRec"), icon: "star", data: "rec", attrs: { "data-plans-seg": "rec", "aria-pressed": tab === "rec" } }, { label: T("plMine"), icon: "checklist", data: "mine", attrs: { "data-plans-seg": "mine", "aria-pressed": tab === "mine" } }, { label: T("plStore"), icon: "globe", data: "store", attrs: { "data-plans-seg": "store", "aria-pressed": tab === "store" } }], undefined, true)}
       <div style={{ margin: "0 -18px" }}><div {...pg.pagerProps}><div {...pg.pageProps(0)}>
-      <Sect title={T("plRecTitle")} data-plan-rec meta={!weekOn ? <span data-plan-inuse style={{ fontSize: 13, fontWeight: 800, color: C.mint }}>{T("plInUse")}</span> : null}>
-          <div style={{ fontSize: 15, color: C.chalk, lineHeight: 1.5 }}>{T("plRecD")}</div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 12 }}>
-            {DAYS.map(d => (
-              <div key={d.id} data-rec-day={d.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 12, background: C.panelHi }}>
-                <span style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 24, color: C.signal, width: 22 }}>{d.id}</span>
-                <span style={{ flex: 1, minWidth: 0, fontSize: 13, color: C.dim, lineHeight: 1.35 }}>{d.ids.map(id => EX[effId(id)].name).join(" · ")}</span>
-                <TypeMarks items={d.ids.map(id => ({ id: effId(id) }))} size={16} />
-              </div>
-            ))}
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: C.dim, marginTop: 10 }}><TypeMarks items={[{ id: "k1" }, { id: "row1" }, { id: "n1" }, { id: "b5" }]} size={14} />{T("plTypesT")}<InfoQ id="types" title={T("plTypesT")} text={T("plTypesD")} /></div>
-          {weekOn && <div data-plan-rec-week style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 12 }}><Ico n="calendar" size={16} color={C.sky} style={{ flexShrink: 0, marginTop: 1 }} /><span>{T("plRecWeekOn")}</span></div>}
+      <div data-plan-rec style={{ color: "var(--on)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}><span style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 800, lineHeight: 1.1 }}>{T("plRecTitle")}</span>{!weekOn && <span data-plan-inuse style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 13, fontWeight: 800, color: C.mint, background: C.ink, borderRadius: 8, padding: "5px 9px" }}><Ico n="tick" size={14} />{T("plInUse")}</span>}</div>
+          <div style={{ fontSize: 15, lineHeight: 1.5, marginTop: 8 }}>{T("plRecD")}</div>
+          {weekOn && <div data-plan-rec-week style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 15, lineHeight: 1.45, marginTop: 10 }}><Ico n="calendar" size={18} color="var(--on)" style={{ flexShrink: 0, marginTop: 2 }} /><span>{T("plRecWeekOn")}</span></div>}
+          {DAYS.map((d, i) => { const ids = d.ids.map(id => effId(id)); return (
+            <ClipBoard key={d.id} data-rec-day={d.id} style={{ marginTop: i ? 28 : 34 }} paper={{ flexDirection: "row", gap: 12, alignItems: "center", padding: "26px 14px 14px 12px" }}>
+              <span style={{ width: "36%", maxWidth: 150, flexShrink: 0 }}><PlanMark p={{ n: i + 1, name: d.id }} size={18} style={{ position: "absolute", left: 7, top: 27, minWidth: 34, height: 32, borderRadius: "0 5px 5px 0", fontFamily: DISPLAY, zIndex: 1 }} /><PlanPic id={ids[0]} style={{ width: "100%" }} /></span>
+              <span style={{ flex: 1, minWidth: 0 }}>{ids.map((id, k) => <span key={id} style={{ display: "block", fontSize: 15, fontWeight: 600, lineHeight: 1.25, padding: "7px 0", borderTop: k ? INKL : "none", overflowWrap: "anywhere" }}>{EX[id].name}</span>)}</span>
+            </ClipBoard>); })}
           {/* 1.9.0 (Michael, Nov 7: "add the icon so nobody has to guess which one"): the tip names My plans with the
               same icon as its tab, and a tap takes you there */}
-          <button type="button" data-plan-gym onClick={() => pg.goPage(1)} style={{ ...btnBase, fontWeight: 400, width: "100%", textAlign: "left", display: "flex", gap: 10, alignItems: "center", marginTop: 14, padding: "10px 12px", borderRadius: 14, background: SOFT(), fontSize: 15, lineHeight: 1.4, color: C.chalk }}>
+          <button type="button" data-plan-gym data-sect onClick={() => pg.goPage(1)} style={{ ...btnBase, ...card, fontWeight: 400, width: "100%", textAlign: "left", display: "flex", gap: 10, alignItems: "center", marginTop: 24, padding: "12px 12px", fontSize: 15, lineHeight: 1.4, color: C.chalk }}>
             <Ico n="bulb" size={18} color={C.signal} style={{ flexShrink: 0 }} />
             <span style={{ flex: 1, minWidth: 0 }}>{T("plGymHint2")}</span>
             <span data-plan-gym-go style={{ display: "inline-flex", alignItems: "center", gap: 5, flexShrink: 0, padding: "6px 10px", borderRadius: 12, background: `${C.signal}22`, color: C.signal, fontSize: 13, fontWeight: 800 }}><Ico n="checklist" size={17} />{T("plMine")}</span>
           </button>
-        </Sect>
+        </div>
       </div><div {...pg.pageProps(1)}>
       {(
         <>
           <WeekCard P={P} setP={setP} onTips={() => setTips(true)} />
           {P.list.length > 0 && <>
-          {/* 1.10.0: the same filter as the Library: search by name + one filter button (group, order) */}
-          <div style={{ marginTop: 18 }}>
-            <FilterBar data="plans" q={pq} setQ={setPq} placeholder={T("plSearch")} n={grp ? 1 : 0} onOpen={() => setPf(true)} />
+          {/* the same filter as the Library; with a few plans the search leaves and the button stands next to their number */}
+          <div style={{ marginTop: 26 }}>
+            <FilterBar data="plans" q={pq} setQ={setPq} placeholder={T("plSearch")} n={grp ? 1 : 0} onOpen={() => setPf(true)} noSearch={!many}>{!many && countRow}</FilterBar>
             <FilterTags tags={[grp && [grp === "-" ? T("plNoGroup") : ((P.groups.find(g => g.id === grp) || {}).name || ""), () => setGrp(""), { "data-plan-tag": "grp" }]].filter(Boolean)} />
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, margin: "12px 4px 0", fontSize: 13, color: "var(--on2)", fontWeight: 600 }}>
-              <span data-plans-count={list.length}>{T("plStoreN", { n: nf(list.length) })}</span>
-              <button type="button" data-plan-sort={P.sort} data-plan-dir={P.dir} onClick={() => { sfxTap(); setPf(true); }} style={{ ...btnBase, background: "transparent", color: "var(--on)", fontSize: 13, padding: "4px 2px", display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="sort" size={15} color="var(--on2)" />{T(P.sort === "name" ? (P.dir === "asc" ? "plSortAZ" : "plSortZA") : (P.dir === "asc" ? "plSortOld" : "plSortNew"))}</button>
-            </div>
+            {many && <div style={{ marginTop: 12 }}>{countRow}</div>}
+            {many && <button data-plan-new onClick={newPlan} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 12, padding: 14, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Ico n="plus" size={18} />{T("plNew")}</button>}
           </div>
           {pf && <FilterSheet data="plans" onClose={() => setPf(false)} show={T("plStoreShow", { n: nf(list.length) })}
             resetOff={!grp && P.sort === "date" && P.dir === "desc"} onReset={() => { setGrp(""); setP(cur => ({ ...cur, sort: "date", dir: "desc" })); }}
@@ -12182,30 +12236,21 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
                 </div>],
             ]} />}
           </>}
-          <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12 }}>
-            {list.map((p, pi) => {
+          {!list.length && P.list.length > 0 && <div data-plans-empty style={{ marginTop: 14 }}><EmptyAct data="plans" pad="14px 4px" text={T("plEmpty")} label={T("emClear")} icon="eraser" onAct={grp || pq ? () => { setGrp(""); setPq(""); } : null} /></div>}
+          {(list.length > 0 || !many) && <ClipGrid>
+            {list.map(p => {
               const days = PLN.daysOf(P, p.id);
               return (
-                <Paper as="button" type="button" key={p.id} pin={pi % 4} data-plan-card={p.id} data-flash={flash === p.id ? 1 : undefined} className={flash === p.id ? "plFlash" : undefined} onClick={() => { sfxTap(); setEdit(p.id); window.scrollTo(0, 0); }} style={{ marginTop: pi ? 16 : 14 }}>
-                  <span style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.12, flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>{planTitle(p)}</span><Arrow style={{ color: INKD }} /></span>
-                  <span data-plan-sub style={{ display: "block", fontSize: 15, color: INKD, marginTop: 4 }}>{p.items.length ? [TP("exN", p.items.length), `~${planMinutes(p.items)} min`, groupName(P, p.grp)].filter(Boolean).join(", ") : [T("plNoEx"), groupName(P, p.grp)].filter(Boolean).join(", ")}</span>
-                  {days.length > 0 && <span data-plan-days={days.join(",")} style={{ display: "flex", gap: 5, flexWrap: "wrap", marginTop: 10 }}>{days.map(d => <span key={d} data-plan-wd={d} style={{ fontSize: 13, fontWeight: 700, padding: "4px 10px", borderRadius: 8, background: C.signal, color: C.signalInk }}>{wd[d - 1]}</span>)}</span>}
-                </Paper>
+                <ClipBoard as="button" type="button" key={p.id} data-plan-card={p.id} data-flash={flash === p.id ? 1 : undefined} className={flash === p.id ? "plFlash" : undefined} onClick={() => { sfxTap(); setEdit(p.id); window.scrollTo(0, 0); }}>
+                  <PlanFace p={p}>
+                    <span data-plan-sub style={clipSub}>{p.items.length ? [TP("exN", p.items.length), `~${planMinutes(p.items)} min`, groupName(P, p.grp)].filter(Boolean).join(", ") : [T("plNoEx"), groupName(P, p.grp)].filter(Boolean).join(", ")}</span>
+                    {days.length > 0 && <span data-plan-days={days.join(",")} style={{ display: "flex", flexWrap: "wrap", gap: "2px 7px", marginTop: 6, fontSize: 13, fontWeight: 800, color: planTone(p) }}>{days.map(d => <span key={d} data-plan-wd={d}>{wd[d - 1]}</span>)}</span>}
+                  </PlanFace>
+                </ClipBoard>
               );
-              
             })}
-            {!list.length && !P.list.length ? (
-              // 1.10.0 (design pass): no plans yet = one card that says it and holds the button (was a loose grey line)
-              <div data-plans-empty data-sect style={{ ...card, padding: "22px 18px 18px", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 12 }}>
-                <IcoBox n="checklist" color={C.signal} />
-                <div style={{ fontSize: 15, color: C.dim, lineHeight: 1.45, maxWidth: 300 }}>{T("plEmpty")}</div>
-                <button data-plan-new onClick={newPlan} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), width: "100%", padding: 14, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Ico n="plus" size={18} />{T("plNew")}</button>
-              </div>
-            ) : <>
-              {!list.length && <div data-plans-empty><EmptyAct data="plans" pad="14px 4px" text={T("plEmpty")} label={T("emClear")} icon="eraser" onAct={grp || pq ? () => { setGrp(""); setPq(""); } : null} /></div>}
-              <button data-plan-new onClick={newPlan} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 14, padding: 14, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Ico n="plus" size={18} />{T("plNew")}</button>
-            </>}
-          </div>
+            {!many && (P.list.length ? newBoard : <div data-plans-empty style={{ gridColumn: "1 / -1" }}>{newBoard}</div>)}
+          </ClipGrid>}
         </>
       )}
       </div><div {...pg.pageProps(2)}>{pg.show(2) && <PlanStore on={tab === "store" || pg.wide /* wide: no tabs, the Library is always in view (it never loaded there until 1.11.0) */} signedIn={signedIn} P={P} history={history} openPid={storePid} friendIds={friendIds} onSignIn={onSignIn} />}</div></div></div>
@@ -12237,85 +12282,98 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
   const [linkMsg, setLinkMsg] = useState("");
   useBack(onBack);
   const upd = fn => setP(cur => PLN.updatePlan(cur, plan.id, fn(cur.list.find(p => p.id === plan.id) || plan)));
-  const items = plan.items || [];
+  const items = plan.items || [], [sel, setOpenIt] = useState(undefined), openIt = sel === undefined ? (items[0] || {}).id : sel, wide = useWide(); // one exercise is unfolded at a time
   const warn = PLN.planHints(plan, LIB).length > 0 || PLN.weekHints(P, LIB).some(h => h.kind === "rest");
-  const chipS = on => ({ ...btnBase, padding: "6px 12px", fontSize: 13, borderRadius: 99, whiteSpace: "nowrap", flexShrink: 0, ...(on ? { background: `${C.signal}22`, border: `1px solid ${C.signal}66`, color: C.signal } : { ...SUNK(), color: C.dim }) });
-  const step = (on, label, data) => <button data-step={data} onClick={e => { e.stopPropagation(); sfxTap(); on(); }} aria-label={label} style={{ ...btnBase, width: 30, height: 30, padding: 0, borderRadius: 8, ...SUNK(), color: C.chalk, fontSize: 16, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>{data.endsWith("-") ? "−" : "+"}</button>;
+  const chipS = on => ({ ...btnBase, padding: "7px 12px", fontSize: 13, borderRadius: 8, whiteSpace: "nowrap", flexShrink: 0, ...(on ? { background: INKP, border: `1px solid ${INKP}`, color: "#fdf7ea" } : { background: "transparent", border: "1px solid #12251f4d", color: INKP }) });
+  const step = (on, label, data) => <button data-step={data} onClick={e => { e.stopPropagation(); sfxTap(); on(); }} aria-label={label} style={{ ...inkBtn(), width: 36, height: 36, borderRadius: 9, fontSize: 18 }}>{data.endsWith("-") ? "−" : "+"}</button>;
+  const head = { fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, lineHeight: 1.15, minWidth: 0 }, OWN = "#9a4a12"; // a time you set yourself
+  const val = (n, own, more) => <span {...more} style={{ minWidth: 62, textAlign: "center", fontSize: 15, fontWeight: 800, color: own ? OWN : INKP, lineHeight: 1.1 }}>{n}{own !== undefined && <><br /><span style={{ fontSize: 11, fontWeight: 600, color: INKD }}>{T(own ? "plTimeOwn" : "plTimeApp")}</span></>}</span>;
+  const reset = (data, on) => <button {...{ [data]: "" }} onClick={() => { sfxTap(); on(); }} aria-label={T("plTimeReset")} style={{ ...btnBase, background: "transparent", color: INKD, padding: 4, display: "inline-flex", marginRight: "auto" }}><Ico n="undo" size={17} color={INKP} /></button>;
+  const line = (icon, label, kids, more) => <div {...more} style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginTop: 8 }}><span style={{ flex: "1 0 auto", maxWidth: "100%", display: "flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 600, lineHeight: 1.25 }}><Ico n={icon} size={17} color={INKD} style={{ flexShrink: 0 }} />{label}</span><span style={{ display: "flex", alignItems: "center", gap: 4, marginLeft: "auto" }}>{kids}</span></div>;
+  const act = (data, id, icon, label, off, on) => <button {...{ [data]: id }} disabled={off} aria-label={label} onClick={() => { sfxTap(); on(); }} style={{ ...inkBtn(), width: 44, height: 36, borderRadius: 9, opacity: off ? 0.35 : 1 }}><Ico n={icon} size={17} color={INKP} /></button>;
   return (
-    <Screen k="cork" data-plan-editor={plan.id}>
+    <Screen k="wall" data-plan-editor={plan.id}>
       <BackPill data-plan-back label={T("plBack")} onBack={onBack} />
-      <Boarded>
-      <div style={{ display: "flex", alignItems: "flex-end", gap: 8, marginTop: 10 }}>
-        <input data-plan-name value={name} maxLength={40} placeholder={T("planDefault", { n: plan.n })} aria-label={T("plName")}
+      {/* 2.0.0: the plan itself = one clipboard, its paper is as long as the plan */}
+      <div style={wide ? { display: "grid", gridTemplateColumns: "minmax(0, 1.75fr) minmax(250px, 1fr)", gap: 24, alignItems: "start" } : undefined}>
+      <ClipBoard big style={{ marginTop: 32 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <PlanMark p={{ ...plan, name: name.trim() }} style={{ minWidth: 38, height: 32 }} />
+        <input data-plan-name value={name} maxLength={40} placeholder={T("planDefault", { n: plan.n })} aria-label={T("plName")} className="inkIn"
           onChange={e => setName(e.target.value)} onBlur={() => { const v = name.trim(); if (v !== (plan.name || "")) upd(() => ({ name: v })); }}
-          style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 800, padding: "8px 2px", border: "none", borderBottom: `1.5px solid ${C.line}`, background: "transparent", color: C.chalk, outline: "none", flex: 1, minWidth: 0, boxSizing: "border-box" }} />
-        <button data-plan-tips onClick={() => { sfxTap(); setHints(true); }} aria-label={T("plTips")} style={{ ...btnBase, width: 44, height: 44, flexShrink: 0, borderRadius: 12, ...SUNK(), display: "inline-flex", alignItems: "center", justifyContent: "center", position: "relative" }}><Ico n="bulb" size={20} color={warn ? C.signal : C.dim} />{warn && <span data-plan-warn style={{ position: "absolute", top: 6, right: 7, width: 8, height: 8, borderRadius: 99, background: C.signal }} />}</button>
-        <button data-plan-del onClick={() => { sfxTap(); setDel(true); }} aria-label={T("plDelete")} style={{ ...btnBase, width: 44, height: 44, flexShrink: 0, borderRadius: 12, ...SUNK(), display: "inline-flex", alignItems: "center", justifyContent: "center" }}><Ico n="trash" size={19} color={C.dim} /></button>
+          style={{ fontFamily: DISPLAY, fontSize: !wide && name.length > (window.innerWidth < 350 ? 11 : 18) ? 18 : 24, fontWeight: 800, padding: "8px 2px", minHeight: 44, border: "none", borderBottom: "1.5px solid #12251f66", borderRadius: 0, background: "transparent", color: INKP, outline: "none", flex: 1, minWidth: 0, boxSizing: "border-box" }} />
+        <button data-plan-del onClick={() => { sfxTap(); setDel(true); }} aria-label={T("plDelete")} style={{ ...inkBtn(), width: 40, height: 40, borderRadius: 10 }}><Ico n="trash" size={18} color={INKP} /></button>
       </div>
-      <div className="noBar" style={{ display: "flex", gap: 6, overflowX: "auto", marginTop: 12 }} role="group" aria-label={T("plGroup")}>
+      {P.groups.length > 0 && <div className="noBar" style={{ display: "flex", gap: 6, overflowX: "auto", marginTop: 12 }} role="group" aria-label={T("plGroup")}>
         <button data-plan-setgrp="" aria-pressed={!plan.grp} onClick={() => { sfxTap(); upd(() => ({ grp: null })); }} style={chipS(!plan.grp)}>{T("plNoGroup")}</button>
         {P.groups.map(g => <button key={g.id} data-plan-setgrp={g.id} aria-pressed={plan.grp === g.id} onClick={() => { sfxTap(); upd(() => ({ grp: g.id })); }} style={chipS(plan.grp === g.id)}>{g.name}</button>)}
-      </div>
-      </Boarded>
-      {/* the weekdays this plan is in your week (lit), another plan's day (dot), a rest day (empty) */}
-      <Sect title={T("plDaysT")} data-plan-days-set style={{ marginTop: 16 }} meta={<InfoQ id="pldays" title={T("plDaysT")} text={[T("plDaysD")]} />}>
-        <div style={{ display: "flex", gap: 4 }}>
-          {PLN.WEEKDAYS.map(d => {
-            const mine = P.week[d] === plan.id, other = !mine && !!PLN.planOn(P, d);
-            const otherName = other ? planTitle(PLN.planOn(P, d)) : "";
-            return <button key={d} data-plan-day={d} data-on={mine ? 1 : 0} data-other={other ? 1 : 0} aria-pressed={mine} disabled={!items.length} aria-label={`${wdLongName(d)}${other ? ` · ${otherName}` : ""}`}
+      </div>}
+      {/* the weekdays this plan is in your week (its colour), another plan's day (that plan's mark, pale), a rest day (empty) */}
+      <div data-plan-days-set style={{ marginTop: 18 }}>
+        <div style={{ display: "flex", alignItems: "center" }}><span style={head}>{T("plDaysT")}</span><InfoQ id="pldays" title={T("plDaysT")} text={[T("plDaysD")]} style={{ color: INKD }} /></div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", marginTop: 8, border: INKL, borderRadius: 3, background: "#fffdf6" }}>
+          {PLN.WEEKDAYS.map((d, i) => {
+            const mine = P.week[d] === plan.id, op = !mine ? PLN.planOn(P, d) : null, other = !!op;
+            return <button key={d} data-plan-day={d} data-on={mine ? 1 : 0} data-other={other ? 1 : 0} aria-pressed={mine} disabled={!items.length} aria-label={`${wdLongName(d)}${other ? ` · ${planTitle(op)}` : ""}`}
               onClick={() => { sfxTap(); setP(cur => PLN.setWeekDay(cur, d, mine ? "" : plan.id)); }}
-              style={{ ...btnBase, flex: 1, minWidth: 0, padding: "10px 0 8px", borderRadius: 12, fontSize: 13, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, opacity: items.length ? 1 : 0.45,
-                ...(mine ? { background: C.signal, color: C.signalInk } : { ...SUNK(), color: other ? C.chalk : C.dim }) }}>
-              {wdNames[d - 1]}<span style={{ width: 5, height: 5, borderRadius: 99, background: mine ? C.signalInk : other ? `${C.chalk}88` : "transparent" }} />
+              style={{ ...btnBase, minWidth: 0, padding: "0 0 4px", borderRadius: 0, background: "transparent", color: INKP, display: "flex", flexDirection: "column", alignItems: "stretch", borderLeft: i ? INKL : "none", opacity: items.length ? 1 : 0.5 }}>
+              <span style={{ height: 24, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 600, background: "#12251f12", borderBottom: INKL }}>{wdNames[d - 1]}</span>
+              <span style={{ height: 34, margin: "4px 3px 0", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                {mine ? <PlanMark p={plan} style={{ minWidth: 0, width: "100%", height: "100%", padding: 0 }} /> : other ? <span style={{ fontSize: [...planMark(op)].length > 3 ? "clamp(11px, 3.4vw, 13px)" : 13, fontWeight: 700, color: planTone(op), border: `1.5px solid ${planTone(op)}66`, borderRadius: 5, width: "100%", height: "100%", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center" }}>{planMark(op)}</span> : <Ico n="plus" size={15} color="#12251f80" />}
+              </span>
             </button>;
           })}
         </div>
-        {!items.length && <div style={{ fontSize: 13, color: C.dim, marginTop: 8 }}>{T("plDaysEmpty")}</div>}
-      </Sect>
-      <Sect title={T("secExercises")} data-plan-dayview meta={items.length ? <TypeMarks items={items} data="day" onTap={() => setHints(true)} /> : null}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        {!items.length && <div style={{ fontSize: 13, color: INKD, marginTop: 8 }}>{T("plDaysEmpty")}</div>}
+      </div>
+      <div data-plan-dayview style={{ marginTop: 20 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 }}><span style={{ ...head, whiteSpace: "nowrap" }}>{T("secExercises")}</span><span style={{ display: "inline-flex", alignItems: "center", gap: 8, marginLeft: "auto" }}>{items.length > 0 && <span style={{ background: C.ink, borderRadius: 8, padding: "6px 7px", display: "inline-flex" }}><TypeMarks items={items} data="day" onTap={() => setHints(true)} /></span>}<button data-plan-tips onClick={() => { sfxTap(); setHints(true); }} aria-label={T("plTips")} style={{ ...inkBtn(), width: 40, height: 40, borderRadius: 10, position: "relative" }}><Ico n="bulb" size={19} color={INKP} />{warn && <span data-plan-warn style={{ position: "absolute", top: 5, right: 5, width: 8, height: 8, borderRadius: 99, background: "#c2452d" }} />}</button></span></div>
+        <div style={{ marginTop: 4 }}>
           {items.map((x, i) => {
             const ex = EX[x.id]; if (!ex) return null;
-            const timed = ex.type === "time" || ex.type === "carry", dur = x.dur || ex.dur, rest = x.rest || restApp(x.id);
+            const timed = ex.type === "time" || ex.type === "carry", dur = x.dur || ex.dur, rest = x.rest || restApp(x.id), on = openIt === x.id, patch = o => upd(p => ({ items: PLN.patchItem(p, x.id, o).items }));
             return (
-              <div key={x.id} data-plan-item={x.id} style={{ display: "flex", flexDirection: "column", gap: 8, padding: "10px 12px", borderRadius: 12, background: C.panelHi }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 700, color: C.chalk }}>{ex.name}<NameQ id={x.id} /></span>
-                  <button data-plan-up={x.id} disabled={!i} aria-label={T("plUp")} onClick={() => { sfxTap(); upd(p => ({ items: PLN.moveItem(p, i, i - 1).items })); }} style={{ ...btnBase, background: "transparent", color: C.dim, padding: 4, opacity: i ? 1 : 0.3, display: "inline-flex" }}><Ico n="arrowUp" size={17} /></button>
-                  <button data-plan-down={x.id} disabled={i === items.length - 1} aria-label={T("plDown")} onClick={() => { sfxTap(); upd(p => ({ items: PLN.moveItem(p, i, i + 1).items })); }} style={{ ...btnBase, background: "transparent", color: C.dim, padding: 4, opacity: i < items.length - 1 ? 1 : 0.3, display: "inline-flex" }}><Ico n="arrowDown" size={17} /></button>
-                  <button data-plan-rm={x.id} aria-label={T("plRemove")} onClick={() => { sfxTap(); upd(p => ({ items: PLN.removeItem(p, x.id).items })); }} style={{ ...btnBase, background: "transparent", color: C.dim, padding: 4, display: "inline-flex" }}><Ico n="x" size={17} /></button>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                    {step(() => upd(p => ({ items: PLN.patchItem(p, x.id, { sets: (x.sets || PLN.DEFAULT_SETS) - 1 }).items })), T("plSets") + " −", "sets-")}
-                    <span data-plan-sets={x.sets} style={{ minWidth: 52, textAlign: "center", fontSize: 15, color: C.chalk, fontWeight: 700 }}>{x.sets} {T("plSets")}</span>
-                    {step(() => upd(p => ({ items: PLN.patchItem(p, x.id, { sets: (x.sets || PLN.DEFAULT_SETS) + 1 }).items })), T("plSets") + " +", "sets+")}
+              <div key={x.id} data-plan-item={x.id} data-open={on ? 1 : 0} style={{ borderTop: i ? INKL : "none", padding: "8px 0" }}>
+                <div role="button" tabIndex={0} data-plan-item-open={x.id} aria-expanded={on} aria-label={ex.name} onClick={() => { sfxTap(); setOpenIt(on ? "" : x.id); }} onKeyDown={e => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setOpenIt(on ? "" : x.id); } }} style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}>
+                  <PlanPic id={x.id} style={{ width: 66, flexShrink: 0 }} />
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: "block", fontSize: 15, fontWeight: 700, lineHeight: 1.25, overflowWrap: "anywhere" }}>{ex.name}<NameQ id={x.id} style={{ color: INKD }} /></span>
+                    <span data-plan-item-sum style={clipSub}>{[TP("sets", x.sets || PLN.DEFAULT_SETS), timed && fmtHold(dur), T("plRestShort", { t: fmtHold(rest) })].filter(Boolean).join(" · ")}</span>
                   </span>
-                  {timed && <span style={{ display: "inline-flex", alignItems: "center", gap: 6, marginLeft: "auto" }}>
-                    {step(() => upd(p => ({ items: PLN.patchItem(p, x.id, { dur: Math.max(5, dur - 5) }).items })), "−5 s", "dur-")}
-                    <span data-plan-dur={dur} data-own={x.dur ? 1 : 0} style={{ minWidth: 54, textAlign: "center", fontSize: 15, fontWeight: 700, color: x.dur ? C.signal : C.chalk, lineHeight: 1.1 }}>{fmtHold(dur)}<br /><span style={{ fontSize: 11, fontWeight: 600, color: C.dim }}>{T(x.dur ? "plTimeOwn" : "plTimeApp")}</span></span>
-                    {step(() => upd(p => ({ items: PLN.patchItem(p, x.id, { dur: Math.min(1800, dur + 5) }).items })), "+5 s", "dur+")}
-                    {x.dur && <button data-plan-dur-reset onClick={() => { sfxTap(); upd(p => ({ items: PLN.patchItem(p, x.id, { dur: null }).items })); }} aria-label={T("plTimeReset")} style={{ ...btnBase, background: "transparent", color: C.dim, padding: 4, display: "inline-flex" }}><Ico n="undo" size={16} /></button>}
-                  </span>}
+                  <Arrow style={{ color: INKD, transform: on ? "rotate(-90deg)" : "rotate(90deg)", transition: `transform .2s ${MO.ease}` }} />
                 </div>
-                {/* 2.0.0 (Michael, Dec 28: "they could set the time of the rest after the exercises too"): after every set of it, also the last one */}
-                <div data-plan-restrow style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                  <span style={{ flex: "1 0 auto", display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: C.dim, fontWeight: 600, lineHeight: 1.25, whiteSpace: "nowrap" }}><Ico n="timer" size={17} color={C.dim} style={{ flexShrink: 0 }} />{T("plRestSet")}</span>
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: "auto" }}>
-                  {step(() => upd(p => ({ items: PLN.patchItem(p, x.id, { rest: Math.max(PLN.MIN_REST, rest - 15) }).items })), `${T("plRestSet")} −15 s`, "rest-")}
-                  <span data-plan-resttime={rest} data-own={x.rest ? 1 : 0} style={{ minWidth: 54, textAlign: "center", fontSize: 15, fontWeight: 700, color: x.rest ? C.signal : C.chalk, lineHeight: 1.1 }}>{fmtHold(rest)}<br /><span style={{ fontSize: 11, fontWeight: 600, color: C.dim }}>{T(x.rest ? "plTimeOwn" : "plTimeApp")}</span></span>
-                  {step(() => upd(p => ({ items: PLN.patchItem(p, x.id, { rest: Math.min(PLN.MAX_REST, rest + 15) }).items })), `${T("plRestSet")} +15 s`, "rest+")}
-                  {x.rest && <button data-plan-rest-reset onClick={() => { sfxTap(); upd(p => ({ items: PLN.patchItem(p, x.id, { rest: null }).items })); }} aria-label={T("plTimeReset")} style={{ ...btnBase, background: "transparent", color: C.dim, padding: 4, display: "inline-flex" }}><Ico n="undo" size={16} /></button>}</span>
-                </div>
+                {on && <div data-plan-item-more>
+                  {line("repeat", capFirst(T("plSets")), <>
+                    {step(() => patch({ sets: (x.sets || PLN.DEFAULT_SETS) - 1 }), T("plSets") + " −", "sets-")}
+                    {val(x.sets, undefined, { "data-plan-sets": x.sets })}
+                    {step(() => patch({ sets: (x.sets || PLN.DEFAULT_SETS) + 1 }), T("plSets") + " +", "sets+")}</>)}
+                  {timed && line("hourglass", capFirst(T("hold")), <>
+                    {x.dur && reset("data-plan-dur-reset", () => patch({ dur: null }))}
+                    {step(() => patch({ dur: Math.max(5, dur - 5) }), "−5 s", "dur-")}
+                    {val(fmtHold(dur), !!x.dur, { "data-plan-dur": dur, "data-own": x.dur ? 1 : 0 })}
+                    {step(() => patch({ dur: Math.min(1800, dur + 5) }), "+5 s", "dur+")}</>)}
+                  {/* 2.0.0 (Michael, Dec 28: "they could set the time of the rest after the exercises too"): after every set of it, also the last one */}
+                  {line("timer", T("plRestSet"), <>
+                    {x.rest && reset("data-plan-rest-reset", () => patch({ rest: null }))}
+                    {step(() => patch({ rest: Math.max(PLN.MIN_REST, rest - 15) }), `${T("plRestSet")} −15 s`, "rest-")}
+                    {val(fmtHold(rest), !!x.rest, { "data-plan-resttime": rest, "data-own": x.rest ? 1 : 0 })}
+                    {step(() => patch({ rest: Math.min(PLN.MAX_REST, rest + 15) }), `${T("plRestSet")} +15 s`, "rest+")}</>, { "data-plan-restrow": "" })}
+                  <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+                    {act("data-plan-up", x.id, "arrowUp", T("plUp"), !i, () => upd(p => ({ items: PLN.moveItem(p, i, i - 1).items })))}
+                    {act("data-plan-down", x.id, "arrowDown", T("plDown"), i === items.length - 1, () => upd(p => ({ items: PLN.moveItem(p, i, i + 1).items })))}
+                    <span style={{ flex: 1 }} />
+                    {act("data-plan-rm", x.id, "trash", T("plRemove"), false, () => { upd(p => ({ items: PLN.removeItem(p, x.id).items })); setOpenIt(""); })}
+                  </div>
+                </div>}
               </div>
             );
           })}
         </div>
-        <button data-plan-add onClick={() => { sfxTap(); setAdding(true); }} disabled={items.length >= PLN.MAX_ITEMS} style={{ ...btnBase, width: "100%", marginTop: items.length ? 10 : 0, padding: "12px 12px", borderRadius: 12, border: `1.5px dashed ${C.line}`, background: "transparent", color: SYS.fg, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Ico n="plus" size={17} />{T("plAddEx")}</button>
-      </Sect>
+        <button data-plan-add onClick={() => { sfxTap(); setAdding(true); }} disabled={items.length >= PLN.MAX_ITEMS} style={{ ...btnBase, width: "100%", marginTop: 8, padding: "13px 12px", borderRadius: 10, border: "1.5px dashed #12251f73", background: "#12251f0a", color: INKP, fontSize: 15, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Ico n="plus" size={17} color={INKP} />{T("plAddEx")}</button>
+      </div>
+      </ClipBoard>
       {/* 1.10.0 plan library: show this plan on your profile, so friends can save a copy (never your weights) */}
-      <Sect data-plan-share-box style={{ padding: 0, overflow: "hidden" }}>
+      <Sect data-plan-share-box style={{ padding: 0, overflow: "hidden", marginTop: wide ? 32 : 22 }}>
         {onShare && <div data-plan-pub-box><SettingRow first icon="globe" title={T("plPub")} desc={pbErr || (pub ? T("plPubOn") : T("plPubD"))} on={!!pub} onClick={togglePub} /></div>}
         {onShare ? <div data-plan-profile-box><SettingRow icon="duo" title={T("plShare")} desc={shErr || (shared ? T("plSharedD") : T("plShareD"))} on={!!shared} onClick={toggleShare} /></div>
           : <div data-plan-share-off style={{ display: "flex", alignItems: "center", gap: 12, padding: ROW_I, color: C.dim, fontSize: 13, lineHeight: 1.45 }}><RowIco n="duo" color={C.dim} /><span>{T("plShareSignIn")}</span></div>}
@@ -12333,6 +12391,7 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
           <Arrow />
         </button>}
       </Sect>
+      </div>
       {adding && (
         <Sheet title={T("plAddEx")} onClose={() => setAdding(false)}>
           <ExLibrary picked={items.map(x => x.id)} onPick={id => upd(p => ({ items: (items.some(x => x.id === id) ? PLN.removeItem(p, id) : PLN.addItem(p, id)).items }))} />

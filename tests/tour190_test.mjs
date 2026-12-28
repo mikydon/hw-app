@@ -56,7 +56,7 @@ const plans = { v: 2, list: [plan], groups: [], seq: 1, del: {}, week: { 1: "pA"
   await p.click("[data-tour-next]"); await p.waitForTimeout(500);
   { const bt = await bubble(p); T.ok(bt.includes("Tap a plan to open it"), "step 6: tap a plan: " + bt); }
   await p.click('[data-plan-card="pA"]', { force: true });
-  T.ok((await bubble(p)).includes("Days in my week: tap the days you train this plan; they light up"), "step 7: days in my week");
+  T.ok((await bubble(p)).includes("Days in my week: tap the days you train this plan; they take its color"), "step 7: days in my week");
   T.ok(await p.locator("[data-plan-editor]").count() === 1, "the editor is open");
   await shot(p, "tour10_days");
   await p.click("[data-tour-next]");
