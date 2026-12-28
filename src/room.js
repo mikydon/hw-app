@@ -56,21 +56,20 @@ export function drawMan(cv, st, t, sit, light, cam) {
 export { moving as drinking };
 export const POSES = FRONT.length;
 // The person of the Profile and his picture in the mirror: the same pose seen from the other side and turned over. `g` = the
-// canvas (CSS units, ox/oy = where he stands on it, ppm), mus = colours of the muscles. Poses that look good from both sides:
-export const MIRROR_POSES = [0, 1, 4, 5];
-export const mirrorPose = (n, k) => path(0, FRONT[MIRROR_POSES[n]], ease(k));
-function mirrorCams(k, g) {
+// canvas (CSS units, ox/oy = where he stands on it, ppm), mus = colours of the muscles, rot = how far he has turned round (mirror3d.js)
+function mirrorCams(k, g, rot) {
   const R = ROOMS[k], a = R.yaw * RAD, b = R.pitch * RAD, D = 2 * (R.mir.y - R.at[1]), dx = D * Math.sin(a) * g.ppm, up = D * Math.cos(a) * Math.sin(b) * g.ppm, box = (x, y) => [-x / g.ppm, (g.w - x) / g.ppm, -(g.h - y) / g.ppm, y / g.ppm];
-  return [{ yaw: R.yaw - R.rot, pitch: R.pitch, box: box(g.ox, g.oy) }, { yaw: 180 - R.yaw - R.rot, pitch: R.pitch, box: box(g.w - g.ox - dx, g.oy - up) }];
+  return [{ yaw: R.yaw - R.rot + rot, pitch: R.pitch, box: box(g.ox, g.oy) }, { yaw: 180 - R.yaw - R.rot + rot, pitch: R.pitch, box: box(g.w - g.ox - dx, g.oy - up) }];
 }
-export function drawMirror(cv, k, p, light, mus, g) {
-  const R = ROOMS[k], w = cv.width, h = cv.height, d = w / g.w, c = cv.getContext("2d"), s = solve(p), look = { ...light(false), skin: "#7d86a0" }, [front, back] = mirrorCams(k, g), o = spot(k, R.at), { x, y, z } = R.mir;
+export const MIRROR_SKIN = "#7d86a0";
+export function drawMirror(cv, k, p, night, mus, g, rot = 0) {
+  const R = ROOMS[k], w = cv.width, h = cv.height, d = w / g.w, c = cv.getContext("2d"), s = solve(p), [front, back] = mirrorCams(k, g, rot), look = { ...lightOf(night, R.rot - rot, front, k)(false), skin: MIRROR_SKIN }, o = spot(k, R.at), { x, y, z } = R.mir;
   c.clearRect(0, 0, w, h); c.save(); c.beginPath(); [[x[0], z[0]], [x[1], z[0]], [x[1], z[1]], [x[0], z[1]]].forEach(([u, v], i) => { const q = spot(k, [u, y, v]), f = g.ppm / o.ppm; c[i ? "lineTo" : "moveTo"]((g.ox + (q.x - o.x) * f) * d, (g.oy + (q.y - o.y) * f) * d); }); c.closePath(); c.clip();
   c.translate(w, 0); c.scale(-1, 1); const ok = draw3(cv, s, back, { ...look, dark: 0.18 }, mus, null, true, 0.93); c.restore();
   return ok && draw3(cv, s, front, look, mus, null, true);
 }
 // what is under a finger (canvas units): the person first, then his picture in the mirror
-export function pickMirror(k, p, g, x, y) { const s = solve(p), [front, back] = mirrorCams(k, g); return pick3(s, front, g.w, g.h, x, y) || pick3(s, back, g.w, g.h, g.w - x, y); }
+export function pickMirror(k, p, g, x, y, rot = 0) { const s = solve(p), [front, back] = mirrorCams(k, g, rot); return pick3(s, front, g.w, g.h, x, y) || pick3(s, back, g.w, g.h, g.w - x, y); }
 // day or evening: by the clock, until someone switches the lamp (that lasts until the next change from day to evening or back)
 export const isEvening = (d = new Date()) => { const h = d.getHours(); return h >= 18 || h < 7; };
 export const lampKey = (d = new Date()) => { const e = isEvening(d), q = new Date(d.getTime() - (d.getHours() < 7 ? 864e5 : 0)); return `${q.getFullYear()}-${q.getMonth() + 1}-${q.getDate()}${e ? "n" : "d"}`; };

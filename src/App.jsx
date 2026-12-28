@@ -12,11 +12,13 @@ import { EX_NAMES } from "./exnames.js";
 import { FIGS2, FIG_LAB, FIGS_WARM } from "./figs2.js";
 import { has3d, project } from "./fig3d.js";
 import { pace } from "./pace3d.js";
-import { ROOMS, spot, lightOf, drawMan, drinking, POSES, isNight, lampKey, PW, PH, NOW, DAY, trailAt, peakAt, wayX, WAY_H, WAY_N, MIRROR_POSES, mirrorPose, drawMirror, pickMirror } from "./room.js";
+import { ROOMS, spot, lightOf, drawMan, drinking, POSES, isNight, lampKey, PW, PH, NOW, DAY, trailAt, peakAt, wayX, WAY_H, WAY_N, drawMirror, pickMirror, MIRROR_SKIN } from "./room.js";
 import { foodPic } from "./foods.js";
 import { drawInRoom, matOf, flipOf, roomBounds, yawOf, drawFigure, turned, PITCH, labelOf, picOf, stepsOf, bothSides, backOf, isCut, cutSteps, baseCount } from "./scene3d.js";
 import { FIGS3 } from "./poses3d.js";
-import { stage as flexStage } from "./flex3d.js";
+import { mirrorShow } from "./mirror3d.js";
+import { jokerArt, handArt, suitArt } from "./jokerart.js";
+import { picto } from "./picto.js";
 import * as PLN from "./plans.js";
 import { isDefOwner, DEF_PLANS, DEF_OWNER, DEF_NICK } from "./defplans.js";
 import { drawShareCard, drawBadgeCard } from "./sharecard.js";
@@ -1495,22 +1497,31 @@ const WALLED = ["home", "work", "rest", "profile", "surf_wall", "shelf3"]; // th
 const roomPic = (k, night) => `room/${k}_${night ? "n" : "d"}${WALLED.includes(k) ? WALL : ""}.webp`;
 const useSplit = () => useMQ("(min-width: 760px) and (orientation: landscape), (min-width: 560px) and (max-height: 480px) and (orientation: landscape)"); // also a small phone on its side
 // day ↔ evening: the new picture fades in over the old one, which is then taken away
-// The person of the Profile in front of the mirror: he goes from pose to pose; between two poses nothing is drawn.
-function MirrorFig({ k, night, g, st, mus }) {
-  const ref = useRef(null), own = useRef({ n: 0, k: 1, dir: 0, wait: 4.2 }), [, redraw] = useState(0), key = JSON.stringify(mus);
+// The person of the Profile in front of the mirror: he goes from pose to pose; between two poses nothing is drawn. `part` = a part
+// of the body the camera is close to (src/mirror3d.js): the picture of the room (`scene`) moves with the camera.
+function MirrorFig({ k, night, geo, st, mus, part, scene }) {
+  const ref = useRef(null), show = useRef(null), wake = useRef(null), [, redraw] = useState(0), g = geo.g, key = JSON.stringify(mus);
+  if (!show.current) show.current = mirrorShow(reducedMotion(), k);
   useEffect(() => {
-    const cv = ref.current; if (!cv) return; const o = own.current, still = reducedMotion(), R = ROOMS[k], light = lightOf(night, R.rot, { yaw: R.yaw - R.rot, pitch: R.pitch }, k); let raf = 0, tm = 0, last = 0, seen = true, dead = false;
-    const draw = () => { const d = Math.min(pace.res, window.devicePixelRatio || 1), w = Math.round(g.w * d), h = Math.round(g.h * d); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } if (!drawMirror(cv, k, mirrorPose(o.n, o.k), light, mus, g)) redraw(x => x + 1); };
-    const step = dt => { if (o.dir < 0) { o.k = Math.max(0, o.k - dt / 1.15); if (!o.k) { o.n = (o.n + 1) % MIRROR_POSES.length; o.dir = 1; } } else if (o.dir > 0) { o.k = Math.min(1, o.k + dt / 1.25); if (o.k === 1) { o.dir = 0; o.wait = 4.2; } } return o.dir !== 0; };
-    const loop = ts => { raf = 0; if (dead) return; if (!pace.due(ts)) { raf = requestAnimationFrame(loop); return; } const c0 = performance.now(), mv = step(last ? Math.min(0.05, (ts - last) / 1000) : 0.016); last = ts; draw(); pace.add(performance.now() - c0); if (pace.slow && !window.__hwTestHooks) { slow3 = true; redraw(x => x + 1); return; } if (mv) raf = requestAnimationFrame(loop); else rest(); };
-    const rest = () => { last = 0; clearTimeout(tm); if (still || dead || !seen || document.hidden) return; tm = setTimeout(() => { o.dir = -1; if (!raf) raf = requestAnimationFrame(loop); }, o.wait * 1000); };
-    const wake = () => { draw(); if (o.dir && !raf) raf = requestAnimationFrame(loop); else rest(); };
-    st.current.pick = e => { const b = cv.getBoundingClientRect(); return pickMirror(k, mirrorPose(o.n, o.k), g, e.clientX - b.left, e.clientY - b.top); }; if (window.__hwTestHooks) window.__hwMirror = o;
-    wake(); const io = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(e => { const v = e[e.length - 1].isIntersecting; if (v === seen) return; seen = v; if (v) wake(); else { clearTimeout(tm); cancelAnimationFrame(raf); raf = 0; } }) : null; if (io) io.observe(cv);
-    const vis = () => { if (!document.hidden) wake(); else clearTimeout(tm); }; document.addEventListener("visibilitychange", vis);
+    const cv = ref.current; if (!cv) return; const o = show.current; let raf = 0, tm = 0, last = 0, seen = true, dead = false;
+    const at = v => ({ ...g, ox: v.x + v.f * g.ox, oy: v.y + v.f * (g.y + g.oy) - g.y, ppm: g.ppm * v.f });
+    const cols = dim => Object.fromEntries(Object.entries(PLN.MUSCLE_FAMILY).map(([m, f]) => { const w = dim(f), c = mus[m] || (f === part && !w ? "#ffffff" : null); return [m, c && (w ? mixHex(c, MIRROR_SKIN, w * 0.72) : c)]; }).filter(e => e[1]));
+    const draw = () => {
+      const d = Math.min(pace.res, window.devicePixelRatio || 1), w = Math.round(g.w * d), h = Math.round(g.h * d); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      const n = o.now(geo), v = n.view, near = Math.min(1, Math.abs(v.f - 1)); if (scene.current) scene.current.style.transform = v.f === 1 && !v.x && !v.y ? "" : `translate(${v.x.toFixed(2)}px, ${v.y.toFixed(2)}px) scale(${v.f.toFixed(4)})`;
+      if (!drawMirror(cv, k, n.p, night, cols(n.dim), at(v), n.rot)) { redraw(x => x + 1); return; }
+      if (near > 0.01) { const c = cv.getContext("2d"); c.globalCompositeOperation = "destination-out"; [[geo.a - 34, geo.a + 14], [geo.b + 44, geo.b - 26]].forEach(([y0, y1]) => { const q = c.createLinearGradient(0, (y0 - g.y) * d, 0, (y1 - g.y) * d), up = y1 > y0; q.addColorStop(0, `rgba(0,0,0,${near})`); q.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = q; if (up) c.fillRect(0, 0, w, (y1 - g.y) * d); else c.fillRect(0, (y1 - g.y) * d, w, h); }); c.globalCompositeOperation = "source-over"; } // under the tabs and the words he fades out
+    };
+    const loop = ts => { raf = 0; if (dead) return; if (!pace.due(ts)) { raf = requestAnimationFrame(loop); return; } const c0 = performance.now(), mv = o.step(last ? Math.min(0.05, (ts - last) / 1000) : 0.016); last = ts; draw(); pace.add(performance.now() - c0); if (pace.slow && !window.__hwTestHooks) { slow3 = true; redraw(x => x + 1); return; } if (mv) raf = requestAnimationFrame(loop); else rest(); };
+    const rest = () => { last = 0; clearTimeout(tm); const n = o.next(); if (dead || !seen || document.hidden || !isFinite(n)) return; tm = setTimeout(() => { o.step(n + 0.01); if (!raf) raf = requestAnimationFrame(loop); }, n * 1000); };
+    const go = () => { draw(); if (!raf && !dead) { clearTimeout(tm); raf = requestAnimationFrame(loop); } }; wake.current = go;
+    st.current.pick = e => { const b = cv.getBoundingClientRect(), n = o.now(geo); return pickMirror(k, n.p, at(n.view), e.clientX - b.left, e.clientY - b.top, n.rot); }; if (window.__hwTestHooks) window.__hwMirror = Object.assign(o, { look: () => o.now(geo).view, pickAt: (x, y) => { const n = o.now(geo); return pickMirror(k, n.p, at(n.view), x - g.x, y - g.y, n.rot); }, fam: PLN.MUSCLE_FAMILY });
+    o.set(part, geo); go();
+    const io = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(e => { const v = e[e.length - 1].isIntersecting; if (v === seen) return; seen = v; if (v) go(); else { clearTimeout(tm); cancelAnimationFrame(raf); raf = 0; } }) : null; if (io) io.observe(cv);
+    const vis = () => { if (!document.hidden) go(); else clearTimeout(tm); }; document.addEventListener("visibilitychange", vis);
     return () => { dead = true; clearTimeout(tm); cancelAnimationFrame(raf); if (io) io.disconnect(); document.removeEventListener("visibilitychange", vis); };
-  }, [k, night, key, g.w, g.h, g.ox, g.oy, g.ppm, slow3]);
-  return <canvas ref={ref} data-room-fig="mirror" data-keep-color="" aria-hidden="true" style={{ position: "absolute", left: g.x, top: g.y, width: g.w, height: g.h, zIndex: 1, pointerEvents: "none" }} />;
+  }, [k, night, key, part, geo.W, geo.a, geo.b, g.w, g.h, g.ox, g.oy, g.y, g.ppm, slow3]);
+  return <canvas ref={ref} data-room-fig="mirror" data-room-near={part || undefined} data-keep-color="" aria-hidden="true" style={{ position: "absolute", left: g.x, top: g.y, width: g.w, height: g.h, zIndex: 1, pointerEvents: "none" }} />;
 }
 function RoomPic({ k, night, style }) {
   const [old, setOld] = useState(null), prev = useRef(night);
@@ -1560,9 +1571,10 @@ function RoomMat({ id, k, night, g, geo, st }) {
 const can3 = id => (id ? is3(id) : !slow3 && !(typeof window !== "undefined" && window.__hwNo3d) && has3d());
 // tags(p) = what hangs on the things in the room: p(x, y) turns a place on the picture (390 × 844) into px of the stage
 function RoomStage({ k, id, at, sit, night, cheer, under, top, deck, tail = 56, minMid = 190, fig: figProps, onFig, tags, tempo, children, padTop = 0, mirror, boxed, lift = 0.4, ...rest }) { // lift = how much of the part under him the picture may leave to plain colour (1 = all of it, for long steps)
-  const split = useSplit() && !boxed, box = useRef(null), mid = useRef(null), st = useRef({ n: 0, k: 0, want: 0 }), [m, setM] = useState(null);
+  const split = useSplit() && !boxed, near = !!(mirror && mirror.hold), box = useRef(null), mid = useRef(null), scene = useRef(null), isNear = useRef(near); isNear.current = near;
+  const st = useRef({ n: 0, k: 0, want: 0 }), [m, setM] = useState(null);
   useLayoutEffect(() => {
-    const f = () => { const b = box.current, q = mid.current; if (!b || !q || !b.offsetWidth) return; const n = { L: split ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sideFade")) || 0 : 0, W: b.offsetWidth, H: b.offsetHeight, a: q.offsetTop, b: q.offsetTop + q.offsetHeight }; setM(o => (o && o.L === n.L && o.W === n.W && o.H === n.H && o.a === n.a && o.b === n.b ? o : n)); };
+    const f = () => { const b = box.current, q = mid.current; if (!b || !q || !b.offsetWidth) return; const n = { L: split ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sideFade")) || 0 : 0, W: b.offsetWidth, H: b.offsetHeight, a: q.offsetTop, b: q.offsetTop + q.offsetHeight }; n.h = n.H; setM(o => { if (o && isNear.current && o.W === n.W) n.h = o.h; /* close to a muscle the words under him are others: the picture must not jump */ return (o && o.L === n.L && o.W === n.W && o.H === n.H && o.a === n.a && o.b === n.b && o.h === n.h ? o : n); }); };
     f(); const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(f) : null; if (ro) { ro.observe(box.current); ro.observe(mid.current); } window.addEventListener("resize", f); return () => { if (ro) ro.disconnect(); window.removeEventListener("resize", f); };
   }, [split]);
   // the pictures of the next screens, so that they are there at once
@@ -1572,7 +1584,7 @@ function RoomStage({ k, id, at, sit, night, cheer, under, top, deck, tail = 56, 
   const out = !!ROOMS[k].out; // outside = green under the picture, not wood
   let geo = null;
   if (m) {
-    const EX = split ? 56 : 0, full = m.W + m.L + EX /* the picture goes on under the menu and the numbers, softly */, s = Math.max(full / PW, lift === 1 && !split ? 0 : m.H / PH), ox = (full - PW * s) / 2 - m.L, q = spot(k, at || ROOMS[k].at), low = m.H - PH * s - (split ? 0 : (m.H - m.b) * lift), three = can3(id), lim = (v, a, b) => Math.max(a, Math.min(b, v)); let g = null, y;
+    const EX = split ? 56 : 0, full = m.W + m.L + EX /* the picture goes on under the menu and the numbers, softly */, s = Math.max(full / PW, lift === 1 && !split ? 0 : m.h / PH), ox = (full - PW * s) / 2 - m.L, q = spot(k, at || ROOMS[k].at), low = m.h - PH * s - (split ? 0 : (m.h - m.b) * lift), three = can3(id), lim = (v, a, b) => Math.max(a, Math.min(b, v)); let g = null, y;
     if (id) {
       if (three) {
         const cam = { yaw: yawOf(id), pitch: ROOMS[k].pitch }, B = roomBounds(id, cam), pad = 0.16, bw = B[1] - B[0] + 2 * pad, bh = B[3] - B[2] + 2 * pad, room = m.b - m.a, ppm = Math.min(q.ppm * s * 1.12, (m.W - 8) / bw, (room - 4) / bh);
@@ -1582,7 +1594,7 @@ function RoomStage({ k, id, at, sit, night, cheer, under, top, deck, tail = 56, 
     } else {
       if (ROOMS[k].sky) y = Math.max(low, Math.min(m.a + (split ? 0 : 26) - 60 * s, m.b - 16 - q.y * s)); // the flag under the tabs, but he is always in sight
       else y = lim((out && !split ? Math.min(m.b - 18, Math.max(m.b * 0.56, 190 * s, m.a ? m.a + 10 + 1.62 * q.ppm * s : 0)) /* his head under the tabs */ : m.b - (split ? (m.b - m.a) * 0.24 : 18)) - (q.y + 0.1 * q.ppm) * s, low, 0); if (split) y = Math.min(0, Math.max(y, 14 - (q.y - (sit ? 1.42 : 1.86) * q.ppm) * s)); // his head is always in the picture
-      if (three && mirror) { const p = q.ppm * s; g = { x: 0, y: y + q.y * s - 2.5 * p, w: m.W, h: 3 * p, ox: ox + q.x * s, oy: 2.5 * p, ppm: p }; }
+      if (three && mirror) { const p = q.ppm * s; const y0 = Math.max(0, Math.min(m.a - 40, y + q.y * s - 2.5 * p)); g = { x: 0, y: y0, w: m.W, h: Math.min(m.h, Math.max(m.b + 46, y + q.y * s + 0.5 * p)) - y0, ox: ox + q.x * s, oy: y + q.y * s - y0, ppm: p }; }
       else if (three) { const p = q.ppm * s * (ROOMS[k].mz || 1), w = (out ? 4 : 2.3) * p, up = 2.3 * p; /* outside the shadow is long */ g = { x: ox + q.x * s - w / 2, y: y + q.y * s - up, w, h: up + 0.5 * p, ox: w / 2, oy: up, ppm: p }; }
     }
     geo = { s, ox, y, g, W: m.W, H: m.H, a: m.a, b: m.b };
@@ -1594,8 +1606,10 @@ function RoomStage({ k, id, at, sit, night, cheer, under, top, deck, tail = 56, 
     <>
       <div style={{ position: "absolute", top: 0, bottom: 0, left: m ? -m.L : 0, right: split ? -56 : 0, overflow: "hidden", pointerEvents: "none", ...(split ? { WebkitMaskImage: SEAM, maskImage: SEAM } : {}) }}><div style={{ position: "absolute", left: m ? m.L : 0, top: 0, width: m ? m.W : "100%", height: "100%" }}>
       {sky && <div aria-hidden="true" style={{ position: "absolute", inset: "0 -56px 0 -96px", background: night ? "linear-gradient(#121b3a, #24346b 45%, #3a4d8a)" : "linear-gradient(#7fb8f5, #b9dcff 45%, #e2f1ff)" }} />}
+      <div ref={scene} style={{ position: "absolute", inset: 0, transformOrigin: "0 0" }}>
       {geo && <RoomPic k={k} night={night} style={{ left: geo.ox, top: geo.y, width: PW * geo.s, height: PH * geo.s }} />}
       {geo && <div aria-hidden="true" style={{ position: "absolute", left: -96, right: -56, top: geo.y + PH * geo.s - 1, bottom: 0, background: out ? "#173a2f" : "#2b1a0c" }} />}
+      </div>
       {geo && geo.g && id && <RoomMat id={id} k={k} night={night} g={geo.g} geo={geo} st={st} />}
       {geo && split && shade("top", 120, out ? `linear-gradient(${SHADE}f2, ${SHADE}b8 45%, ${SHADE}00)` : `linear-gradient(${SHADE}d9, ${SHADE}00)`)}
       </div></div>
@@ -1603,7 +1617,7 @@ function RoomStage({ k, id, at, sit, night, cheer, under, top, deck, tail = 56, 
       {geo && night && out && <Fireflies n={split ? 11 : 9} seed={sky ? 5 : 3} style={sky ? { top: geo.a + (geo.b - geo.a) * 0.42, height: (geo.b - geo.a) * 0.6 } : { top: geo.a, height: geo.b - geo.a + 30 }} />}
       {geo && !split && !(out && !top) && shade("top", Math.max(130, geo.a + 46), `linear-gradient(${SHADE}f5, ${SHADE}e0 ${Math.round(geo.a > 90 ? 100 * (geo.a - 24) / (geo.a + 46) : 45)}%, ${SHADE}00)`)}
       {geo && !split && shade("bottom", geo.H - geo.b + 70, `linear-gradient(${out ? `${SHADE}00, #12302ae6` : "#24140600, #211509e8"} ${Math.round(9000 / Math.max(1, geo.H - geo.b + 70))}%, ${out ? "#122b25f5" : "#1b1a10f5"} 82%, ${C.ink})`)}
-      {geo && geo.g && mirror && <MirrorFig k={k} night={night} g={geo.g} st={st} mus={mirror.mus} />}
+      {geo && geo.g && mirror && <MirrorFig k={k} night={night} geo={geo} st={st} mus={mirror.mus} part={mirror.part || null} scene={scene} />}
       {geo && geo.g && !mirror && <RoomFig k={k} id={id} sit={sit} night={night} g={geo.g} st={st} tempo={tempo} />}
       {geo && id && !geo.g && <div style={{ position: "absolute", left: 0, right: 0, top: geo.a, height: geo.b - geo.a, zIndex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>{hasFig(id) ? <Fig2 id={id} style={{ width: "auto", height: "100%", maxWidth: "100%" }} /> : <MuscleIcons id={id} size={110} gap={4} />}</div>}
       {hit && <button type="button" {...figProps} data-room-tap={id || "man"} onClick={tap} style={{ ...btnBase, position: "absolute", zIndex: 2, background: "transparent", padding: 0, borderRadius: 24, color: C.chalk, ...hit }} />}
@@ -1622,7 +1636,7 @@ function RoomStage({ k, id, at, sit, night, cheer, under, top, deck, tail = 56, 
       <section ref={box} data-room-stage style={{ ...sect, minHeight: boxed ? "min(780px, 88dvh)" : `calc(100dvh - ${tail}px - var(--sab))`, ...(boxed ? { borderRadius: 20 } : {}) }}>
         {pics}
         <div className="rmIn" style={{ position: "relative", zIndex: 3, padding: `calc(${padTop}px + var(--sat)) ${side}px 0`, width: "100%", maxWidth: 600, margin: "0 auto", boxSizing: "border-box", pointerEvents: "none" }}>{top}</div>
-        <div ref={mid} style={{ flex: "1 1 auto", minHeight: minMid }} />
+        <div ref={mid} style={near && m ? { flex: "none", height: m.b - m.a } : { flex: "1 1 auto", minHeight: minMid }} />
         <div className="rmIn" style={{ position: "relative", zIndex: 3, padding: `0 ${side}px 20px`, width: "100%", maxWidth: 600, margin: "0 auto", boxSizing: "border-box" }}>{deck}</div>
       </section>
       {children && <div style={{ padding: `0 18px ${k === "home" ? "0px" : "calc(40px + var(--sab))"}`, maxWidth: 600, margin: "0 auto", boxSizing: "border-box" }}>{children}</div>}
@@ -6839,15 +6853,24 @@ const badgeRank = a => (a.step ? a.tier - 1 : -1);
 // the wall over a shelf (`room/shelf3`) that starts under the top bar and the tabs
 const shelfBg = () => (WALL ? ["#80393c", "#401b2a"] : ["#56856c", "#2f4749"]);
 const shelfTop = (night, wide, h) => ({ position: "relative", height: wide ? h : `calc(${h + ROOM_PAD - 40}px + var(--sat))`, background: `${wide ? "" : `linear-gradient(${SHADE}f5, ${SHADE}e0 60px, ${SHADE}00 calc(190px + var(--sat))), `}url(${roomPic("shelf3", night)}) 50% 100% / auto 330px repeat-x ${shelfBg()[night ? 1 : 0]}`, overflow: "hidden" });
+// the outline of the exercise itself (src/picto.js); without 3D the muscles it trains. Drawn one after another, a few every moment, so a
+// screen with many of them opens at once
+const SIGNQ = []; let signT = 0;
+const signRun = () => { signT = 0; const t0 = performance.now(); while (SIGNQ.length && performance.now() - t0 < 8) SIGNQ.shift()(); if (SIGNQ.length) signT = setTimeout(signRun, 16); };
+function ExSign({ id, size, style, color = "#12251f" }) {
+  const [u, setU] = useState(null), three = can3(id);
+  useEffect(() => { if (!three) return; let on = true; SIGNQ.push(() => { if (on) setU(picto(id)); }); if (!signT) signT = setTimeout(signRun, 60); return () => { on = false; }; }, [id, three]);
+  if (!three) { const m0 = LIB[id] && (LIB[id].m || []).find(x => BD.MUSCLE_ICON[x]); return m0 ? <span aria-hidden="true" data-ex-sign={id} style={{ display: "flex", ...style }}><BodyIco spec={BD.MUSCLE_ICON[m0]} size={size * 0.6} hi={color} /></span> : null; }
+  return <span aria-hidden="true" data-ex-sign={id} data-sign-on={u ? 1 : 0} style={{ width: size, height: size, opacity: u ? 0.92 : 0, transition: `opacity ${MO.t2}`, background: color, WebkitMask: u ? `url(${u}) center/contain no-repeat` : undefined, mask: u ? `url(${u}) center/contain no-repeat` : undefined, ...style }} />;
+}
 // 2.0.0: Ranks = kettlebells in the colours of the ranks: the best three on the top shelf, the others on shelves under it, three on each
 function RankRack({ m, ids, hid, claim, focus, setOpen, lv, left }) {
   const wide = useWide(), night = useNight(), vis = ids.filter(id => !hid(id)), W = "33.333%", rows = []; for (let i = 0; i < vis.length; i += 3) rows.push(vis.slice(i, i + 3)); if (rows[0] && rows[0].length > 1) rows[0] = [rows[0][1], rows[0][0], rows[0][2]].filter(Boolean);
-  const mark = (id, z) => { const g = GROUP_KEYS[groupOf(id)], m0 = !g && LIB[id] && (LIB[id].m || []).find(x => BD.MUSCLE_ICON[x]); return g ? <SuitIcon s={g} size={z} /> : m0 ? <BodyIco spec={BD.MUSCLE_ICON[m0]} size={z + 6} hi="#12251f" /> : null; };
   const info = id => { const b = m.rk[id], ri = rankIdx(id, b), at = rankAt(id), prev = ri ? at[ri - 1] : 0, next = ri < at.length ? at[ri] : null, p = next === null ? 1 : Math.max(0, Math.min(1, ((b || 0) - prev) / (next - prev))); return { b, ri, next, p, near: next !== null && p >= 0.8 }; };
   const bell = (id, big) => { const { ri } = info(id), z = big ? Math.min(1.2, wide ? 1.2 : window.innerWidth / 318) : 1; return (
     <button type="button" key={id} data-rank-row={id} data-rank={ri} className={focus && focus.k === id ? "achFlash" : undefined} onClick={() => { sfxTap(); setOpen(id); }} aria-label={`${EX[id].name}, ${RANKS[ri].name}`} style={{ ...btnBase, position: "relative", width: W, height: big ? 220 : 168, padding: 0, background: "transparent", color: C.chalk, borderRadius: 16 }}>
       <img src={`room/kb_${ri}.webp`} alt="" loading="lazy" draggable={false} style={{ position: "absolute", left: "50%", bottom: big ? 12 : 18, width: 170 * z, height: 190 * z, marginLeft: -75 * z, pointerEvents: "none" }} />
-      <span aria-hidden="true" style={{ position: "absolute", left: "50%", bottom: (big ? 12 : 18) + 61 * z, transform: "translate(-50%, 50%)", display: "flex" }}>{mark(id, big ? 26 : 20)}</span>
+      <span aria-hidden="true" style={{ position: "absolute", left: "50%", bottom: (big ? 12 : 18) + 61 * z, transform: "translate(-50%, 50%)", width: 70 * z, height: 70 * z, borderRadius: "50%", background: "linear-gradient(135deg, #fff3d6, #efdcb4)", display: "flex", alignItems: "center", justifyContent: "center" }}><ExSign id={id} size={Math.round(52 * z)} /></span>
     </button>); };
   const board = (row, k) => <div key={"b" + k} style={{ display: "flex", justifyContent: "center", position: "relative", zIndex: 1, marginTop: -32, padding: "10px 4px 14px", background: shelfBoard()[night ? 1 : 0], boxShadow: "0 6px 0 #00000038" }}>{row.map(id => { const { b, ri, next, p, near } = info(id); return (
     <div key={id} data-rank-name={id} style={{ width: W, padding: "0 5px", boxSizing: "border-box", textAlign: "center", color: C.chalk }}>
@@ -7400,110 +7423,86 @@ const RK_METAL = [
   ["#f0dcff", "#b77bff", "#6a35b5", "#d9b6ff"], ["#ffffff", "#9fd8ff", "#4f9fd6", "#dff2ff"], ["#ff9db8", "#3a1f2c", "#120a10", "#ff5c8a"],
 ];
 const RK_METAL_DEFS = "<defs>" + RK_METAL.map(([a, b, c, d], i) => `<linearGradient id="hwbm${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".34" stop-color="${b}"/><stop offset=".72" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient>`).join("") + "</defs>";
-// The two 3D people of the Profile (1.11.0, Michael, Dec 23): bodybuilder poses, the muscles in the colours of their ranks.
-// `part` = the part shown closely (the other person gets small in the corner), onPart(part | null) = a tap.
 const FLEX_COL = RK_METAL.map((m, i) => (i === 8 ? "#6e2f4c" : m[1])); // Obsidian: dark wine, so it still reads as a muscle
-const FLEX_LOOK = { skin: "#6d7690", wear: "#333d5c", shoe: "#c4cbdb", sole: "#7a859f", hair: "#232b42", hot: "#ffffff" }; // darker than in the exercises: Silver must not look like bare skin
-function FlexStage({ fam, part, onPart }) {
-  const ref = useRef(null), st = useRef(null), want = useRef(null), pt = useRef(part); pt.current = part;
-  if (!st.current) st.current = flexStage(reducedMotion());
-  const key = PLN.FAMILIES.map(f => fam[f].r).join() + part + C.panel + C.signal + false;
-  useEffect(() => {
-    const cv = ref.current, s = st.current; if (!cv) return; s.set(part);
-    const look = { ...LOOK_D, ...FLEX_LOOK }, col = {}, chip = hexMix(C.panel, C.ink, 0.55);
-    Object.entries(PLN.MUSCLE_FAMILY).forEach(([m, f]) => { const r = fam[f].r, c = r === null ? (f === part ? "#ffffff" : null) : FLEX_COL[r]; if (c) col[m] = part && f !== part ? mixHex(c, FLEX_LOOK.skin, 0.74) : c; });
-    let raf = 0, tm = 0, last = 0, seen = true, dead = false; // the same pace as all other figures (`pace`)
-    const draw = () => { const d = Math.min(pace.res, window.devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } s.size(w, h); s.draw(cv, look, col, chip); };
-    const run = ts => { raf = 0; if (dead) return; const dt = last ? Math.min(0.06, (ts - last) / 1000) : 0.016; if (!pace.due(ts)) { raf = requestAnimationFrame(run); return; } last = ts; const mv = s.step(dt); if (mv) { const c0 = performance.now(); draw(); pace.add(performance.now() - c0); raf = requestAnimationFrame(run); } else rest(); };
-    // between two poses nothing is drawn: a timer wakes it for the next one (only while it is on the screen)
-    const rest = () => { last = 0; const n = s.next(); if (dead || !seen || document.hidden || !isFinite(n)) return; tm = setTimeout(() => { s.step(n + 0.01); go(); }, n * 1000); };
-    const go = () => { clearTimeout(tm); if (!raf && !dead) raf = requestAnimationFrame(run); };
-    want.current = go; draw(); go();
-    const io = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(e => { const v = e[e.length - 1].isIntersecting; if (v !== seen) { seen = v; if (v) { draw(); go(); } else { clearTimeout(tm); cancelAnimationFrame(raf); raf = 0; } } }) : null; if (io) io.observe(cv);
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(draw) : null; if (ro) ro.observe(cv);
-    const vis = () => { if (!document.hidden) { draw(); go(); } }; document.addEventListener("visibilitychange", vis);
-    return () => { dead = true; clearTimeout(tm); cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); document.removeEventListener("visibilitychange", vis); };
-  }, [key]);
-  const tap = e => { const b = ref.current.getBoundingClientRect(), d = ref.current.width / b.width, hit = st.current.pick((e.clientX - b.left) * d, (e.clientY - b.top) * d); if (hit.other) { sfxTap(); onPart(null); return; } const f = hit.m && PLN.MUSCLE_FAMILY[hit.m]; if (f && f !== part) { sfxTap(); onPart(f); } else if (!part && !f) onPart(undefined); };
-  if (typeof window !== "undefined" && window.__hwTestHooks) { window.__hwFlex = st.current; window.__hwMF = PLN.MUSCLE_FAMILY; }
-  return <canvas ref={ref} data-flex={part || "both"} data-keep-color="" role="img" aria-label={T("bodyTitle")} onClick={tap} style={{ width: "100%", height: "100%", display: "block", cursor: "pointer" }} />;
+const flexCols = fam => { const col = {}; Object.entries(PLN.MUSCLE_FAMILY).forEach(([m, f]) => { const r = fam[f].r; if (r !== null) col[m] = FLEX_COL[r]; }); return col; };
+// one part of the body: its rank and the exercises that count for it
+function BodyInfo({ part, f, onPick, ico }) {
+  return <>
+    <div data-body-sheet={part} style={{ display: "flex", alignItems: "center", gap: 14 }}>
+      {ico && <BodyIco spec={BD.FAMILY_ICON[part]} size={64} hi={f.r === null ? C.dim : RANKS[f.r].color} />}
+      <div style={{ flex: 1, minWidth: 0 }}>
+        {f.r === null ? <div style={{ fontSize: 15, color: C.dim, lineHeight: 1.5 }}>{T("bodyNone")}</div>
+          : <><RankTag r={f.r} size={20} fs={17} /><div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 6 }}>{T("bodyHow")}</div></>}
+      </div>
+    </div>
+    {f.ids.length > 0 && <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 14 }}>
+      {f.ids.map(([id, ri], k) => (
+        <button key={id} type="button" data-body-ex={id} data-rank={ri} onClick={() => { if (!onPick) return; sfxTap(); onPick(id); }}
+          style={{ ...btnBase, fontWeight: 400, display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 12, textAlign: "left", color: C.chalk, background: SOFT(), opacity: k < 2 ? 1 : 0.7 }}>
+          <MuscleIcons id={id} size={22} />
+          <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 800 }}>{EX[id] ? EX[id].name : id}</span>
+          <RankTag r={ri} size={15} fs={12} />
+        </button>
+      ))}
+    </div>}
+  </>;
 }
-let BODY_OPEN = false; // the part tiles stay open until the app closes
-const flexCols = (fam, part) => { const col = {}; Object.entries(PLN.MUSCLE_FAMILY).forEach(([m, f]) => { const r = fam[f].r; if (r !== null) col[m] = FLEX_COL[r]; }); return col; };
-// sheet = {part, onClose}: the same thing in a window (2.0.0: a tap on the person in the room), part = what is shown closely at first
-function BodyRanks({ m, onPick, sheet }) {
-  const br = useMemo(() => bodyRanks(m), [m.rk, m.rr]);
-  const [open, setOpen] = useState(sheet ? sheet.part : null);
-  const plate = hexMix(C.panelHi, C.chalk, 0.16), base = hexMix(C.panelHi, C.chalk, 0.08);
-  const col = p => { const r = br.fam[p.f].r; return r === null ? null : `url(#hwbm${r})`; };
-  // 1.10.0 (Michael, Nov 15): only the body at first; a tap unrolls the nine parts under it (they fade in one by one)
-  const [moreS, setMoreS] = useState(BODY_OPEN), more = !!sheet || moreS, setMore = v => { BODY_OPEN = v; setMoreS(v); };
-  // 1.9.0 (Michael, Nov 7: "I didn't know it can be tapped, and the list only came by tapping the middle"): every part
-  // is a tile under the figures (its rank right there, tap = what counts for it); a muscle on the figure opens the same
-  const tap = e => { if (!more) { sfxTap(); setMore(true); return; } const el = e.target.closest && e.target.closest("[data-fam]"); if (!el) return; sfxTap(); setOpen(el.getAttribute("data-fam")); };
-  const fig = side => <svg data-body-side={side} viewBox={`-2 0 ${BD.BODY_W + 4} ${BD.BODY_H}`} onClick={tap} style={{ height: "100%", width: "auto", display: "block", overflow: "visible" }} dangerouslySetInnerHTML={{ __html: RK_METAL_DEFS + BD.bodySvg(side, { base, plate, gap: C.panel, col, pop: true }) }} />;
-  const f = open && br.fam[open], d3 = !slow3 && !(typeof window !== "undefined" && window.__hwNo3d) && has3d();
-  useBack(() => setOpen(null), d3 && !!open);
+// all nine parts as tiles with their rank
+function BodyTiles({ br, onPart }) {
   // 1.10.0 (text size 130 %): the part names grow at most 12 %, so "Shoulders" never breaks inside the word in 3 columns
   const ts = useTextScale(), famFs = +(12 * Math.min(ts, 1.12) / ts).toFixed(2);
-  const famInfo = () => <>
-          <div data-body-sheet={open} style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            {!d3 && <BodyIco spec={BD.FAMILY_ICON[open]} size={64} hi={f.r === null ? C.dim : RANKS[f.r].color} />}
-            <div style={{ flex: 1, minWidth: 0 }}>
-              {f.r === null ? <div style={{ fontSize: 15, color: C.dim, lineHeight: 1.5 }}>{T("bodyNone")}</div>
-                : <><RankTag r={f.r} size={20} fs={17} /><div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 6 }}>{T("bodyHow")}</div></>}
-            </div>
-          </div>
-          {f.ids.length > 0 && <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 14 }}>
-            {f.ids.map(([id, ri], k) => (
-              <button key={id} type="button" data-body-ex={id} data-rank={ri} onClick={() => { if (!onPick) return; sfxTap(); setOpen(null); onPick(id); }}
-                style={{ ...btnBase, fontWeight: 400, display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 12, textAlign: "left", color: C.chalk, background: SOFT(), opacity: k < 2 ? 1 : 0.7 }}>
-                <MuscleIcons id={id} size={22} />
-                <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 800 }}>{EX[id] ? EX[id].name : id}</span>
-                <RankTag r={ri} size={15} fs={12} />
-              </button>
-            ))}
-          </div>}
-  </>;
-  const box = kids => sheet ? <Sheet title={<>{T("bodyTitle")}<InfoQ title={T("bodyTitle")} text={T("bodyD")} /></>} onClose={sheet.onClose}><div data-body-ranks>{kids}</div></Sheet>
-    : <Sect data-body-ranks title={<>{T("bodyTitle")}<InfoQ title={T("bodyTitle")} text={T("bodyD")} /></>} meta={br.all >= 0 ? <RankTag r={br.all} size={15} /> : null} style={{ marginTop: 0, marginBottom: 14 }}>{kids}</Sect>;
-  return box(<>
-      <style>{`[data-body-ranks] [data-fam]{transition:filter ${MO.t1};cursor:pointer} [data-body-ranks] [data-fam]:hover{filter:brightness(1.18)}
+  return (
+    <div data-body-all style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6, paddingTop: 6 }}>
+      <style>{`.bdTile{animation:bdTile .42s ${MO.ease} backwards}@keyframes bdTile{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.bdTile{animation:none}}`}</style>
+      {PLN.FAMILIES.map((k, i) => { const r = br.fam[k].r, c = r === null ? null : RANKS[r].color; return (
+        <button key={k} type="button" className="bdTile" data-body-fam={k} data-rank={r === null ? -1 : r} onClick={() => { sfxTap(); onPart(k); }}
+          style={{ animationDelay: `${60 + i * 45}ms`, ...btnBase, fontWeight: 400, position: "relative", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 4, padding: "8px 8px 8px", borderRadius: 12, textAlign: "left", color: C.chalk, background: c ? `linear-gradient(160deg, ${c}26, ${c}08 70%), ${SOFT()}` : SOFT(), border: `1px solid ${c ? c + "44" : "transparent"}`, minWidth: 0 }}>
+          <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
+            <BodyIco spec={BD.FAMILY_ICON[k]} size={28} hi={c || C.dim} />
+            {r === null ? <span style={{ fontSize: 13, color: C.dim, fontWeight: 800, paddingRight: 4 }}>–</span> : <RankIcon r={r} size={20} />}
+          </span>
+          <span style={{ fontSize: famFs, fontWeight: 800, lineHeight: 1.15, color: r === null ? C.dim : C.chalk, width: "100%", overflowWrap: "break-word", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{T("fam_" + k)}</span>
+          <span style={{ fontSize: 11, fontWeight: 800, color: c || C.dim, opacity: c ? 1 : 0.7 }}>{r === null ? T("bodyNoneShort") : RANKS[r].name}</span>
+        </button>
+      ); })}
+    </div>
+  );
+}
+const bodyTitle = () => <>{T("bodyTitle")}<InfoQ title={T("bodyTitle")} text={T("bodyD")} /></>;
+// 2.0.0 (Michael, Dec 28: "the camera comes closer inside the room, no new screen"): under the person in the room. part = "all"
+// (nine tiles) or one part, which the camera is close to at that moment; the strip leads to the others
+function BodyNear({ br, part, onPart, onPick }) {
+  const on = part !== "all", f = on && br.fam[part];
+  return (
+    <div data-body-near={part} style={{ ...card, padding: "12px 14px 14px" }}>
+      {on ? <>
+        <div data-body-strip style={{ display: "grid", gridTemplateColumns: `repeat(${PLN.FAMILIES.length}, minmax(0, 1fr))`, gap: 4 }}>
+          {PLN.FAMILIES.map(k => { const r = br.fam[k].r, is = k === part; return <button key={k} type="button" data-body-part={k} aria-pressed={is} aria-label={T("fam_" + k)} title={T("fam_" + k)} onClick={() => { if (is) return; sfxTap(); onPart(k); }}
+            style={{ ...btnBase, padding: "9px 0", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", background: is ? `${C.chalk}24` : SOFT(), border: `1px solid ${is ? `${C.chalk}66` : "transparent"}` }}><BodyIco spec={BD.FAMILY_ICON[k]} size={24} hi={r === null ? C.dim : RANKS[r].color} /></button>; })}
+        </div>
+        <div key={part} className="cardIn" data-body-panel={part} style={{ marginTop: 14 }}><div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.chalk, lineHeight: 1.1, marginBottom: 6 }}>{T("fam_" + part)}</div><BodyInfo part={part} f={f} onPick={onPick} /></div>
+      </> : <>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, color: C.chalk }}><span style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center" }}>{bodyTitle()}</span>{br.all >= 0 && <RankTag r={br.all} size={15} />}</div>
+        <BodyTiles br={br} onPart={onPart} />
+      </>}
+    </div>
+  );
+}
+// without 3D: the drawn body in a window, front and back
+function BodyRanks({ br, onPick, onClose }) {
+  const [open, setOpen] = useState(null), plate = hexMix(C.panelHi, C.chalk, 0.16), base = hexMix(C.panelHi, C.chalk, 0.08);
+  const col = p => { const r = br.fam[p.f].r; return r === null ? null : `url(#hwbm${r})`; };
+  const tap = e => { const el = e.target.closest && e.target.closest("[data-fam]"); if (!el) return; sfxTap(); setOpen(el.getAttribute("data-fam")); };
+  const fig = side => <svg data-body-side={side} viewBox={`-2 0 ${BD.BODY_W + 4} ${BD.BODY_H}`} onClick={tap} style={{ height: "100%", width: "auto", display: "block", overflow: "visible" }} dangerouslySetInnerHTML={{ __html: RK_METAL_DEFS + BD.bodySvg(side, { base, plate, gap: C.panel, col, pop: true }) }} />;
+  return <Sheet title={bodyTitle()} onClose={onClose}><div data-body-ranks>
+    <style>{`[data-body-ranks] [data-fam]{transition:filter ${MO.t1};cursor:pointer} [data-body-ranks] [data-fam]:hover{filter:brightness(1.18)}
 .bdFig{animation:bdFig .6s ${MO.ease} backwards}@keyframes bdFig{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 .bdP{animation:bdPlate .7s ${MO.ease} backwards}@keyframes bdPlate{from{opacity:0;filter:brightness(2.4)}60%{opacity:1}to{opacity:1;filter:none}}
-.bdTile{animation:bdTile .42s ${MO.ease} backwards}@keyframes bdTile{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.bdFig,.bdP,.bdTile{animation:none}}`}</style>
-      {d3 ? <div data-body-figs data-body-3d={open || "both"} style={{ position: "relative", height: "clamp(230px, 62vw, 320px)", margin: "0 -6px" }}>
-        <FlexStage fam={br.fam} part={open} onPart={k => { if (k === undefined) { if (sheet) return; sfxTap(); setMore(!more); } else setOpen(k); }} />
-        {open && <BackPill data-body-both label={T("bodyBoth")} onBack={() => setOpen(null)} style={{ position: "absolute", left: 6, top: 2, background: C.panel, color: C.chalk }} />}
-      </div> : <div data-body-figs data-keep-color="" className="bdFig" style={{ height: 200, display: "flex", justifyContent: "center", gap: 22 }}>{fig("front")}{fig("back")}</div>}
-      {d3 && open && <div data-body-strip style={{ display: "grid", gridTemplateColumns: `repeat(${PLN.FAMILIES.length}, minmax(0, 1fr))`, gap: 4, marginTop: 8 }}>
-        {PLN.FAMILIES.map(k => { const r = br.fam[k].r, on = k === open; return <button key={k} type="button" data-body-part={k} aria-pressed={on} aria-label={T("fam_" + k)} title={T("fam_" + k)} onClick={() => { if (on) return; sfxTap(); setOpen(k); }}
-          style={{ ...btnBase, padding: "7px 0", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", background: on ? `${C.chalk}24` : SOFT(), border: `1px solid ${on ? `${C.chalk}66` : "transparent"}` }}><BodyIco spec={BD.FAMILY_ICON[k]} size={24} hi={r === null ? C.dim : RANKS[r].color} /></button>; })}
-      </div>}
-      {d3 && f && <div key={open} className="pop" data-body-panel={open} style={{ marginTop: 14 }}><div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.chalk, lineHeight: 1.1, marginBottom: 6 }}>{T("fam_" + open)}</div>{famInfo()}</div>}
-      {!sheet && !(d3 && open) && <button type="button" data-body-toggle aria-expanded={more} aria-label={T("bodyTitle")} onClick={() => { sfxTap(); setMore(!more); }} style={{ ...btnBase, display: "flex", margin: "6px auto 0", padding: "6px 22px", background: "transparent", color: C.dim }}><Chevron open={more} size={18} /></button>}
-      <Expand open={more && !(d3 && open)}>
-      <div data-body-all style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6, paddingTop: 6 }}>
-        {PLN.FAMILIES.map((k, i) => { const r = br.fam[k].r, c = r === null ? null : RANKS[r].color; return (
-          <button key={k} type="button" className="bdTile" data-body-fam={k} data-rank={r === null ? -1 : r} onClick={() => { sfxTap(); setOpen(k); }}
-            style={{ animationDelay: `${60 + i * 45}ms`, ...btnBase, fontWeight: 400, position: "relative", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 4, padding: "8px 8px 8px", borderRadius: 12, textAlign: "left", color: C.chalk, background: c ? `linear-gradient(160deg, ${c}26, ${c}08 70%), ${SOFT()}` : SOFT(), border: `1px solid ${c ? c + "44" : "transparent"}`, minWidth: 0 }}>
-            <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
-              <BodyIco spec={BD.FAMILY_ICON[k]} size={28} hi={c || C.dim} />
-              {r === null ? <span style={{ fontSize: 13, color: C.dim, fontWeight: 800, paddingRight: 4 }}>–</span> : <RankIcon r={r} size={20} />}
-            </span>
-            <span style={{ fontSize: famFs, fontWeight: 800, lineHeight: 1.15, color: r === null ? C.dim : C.chalk, width: "100%", overflowWrap: "break-word", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{T("fam_" + k)}</span>
-            <span style={{ fontSize: 11, fontWeight: 800, color: c || C.dim, opacity: c ? 1 : 0.7 }}>{r === null ? T("bodyNoneShort") : RANKS[r].name}</span>
-          </button>
-        ); })}
-      </div>
-      </Expand>
-      {f && !d3 && (
-        <Sheet title={T("fam_" + open)} onClose={() => setOpen(null)} short>
-          {famInfo()}
-        </Sheet>
-      )}
-    </>);
+@media (prefers-reduced-motion:reduce){.bdFig,.bdP{animation:none}}`}</style>
+    <div data-body-figs data-keep-color="" className="bdFig" style={{ height: 200, display: "flex", justifyContent: "center", gap: 22 }}>{fig("front")}{fig("back")}</div>
+    <BodyTiles br={br} onPart={setOpen} />
+    {open && <Sheet title={T("fam_" + open)} onClose={() => setOpen(null)} short><BodyInfo part={open} f={br.fam[open]} ico onPick={onPick && (id => { setOpen(null); onPick(id); })} /></Sheet>}
+  </div></Sheet>;
 }
 function ProfilePage({ jump, m, own, onEditProfile, onEditSlot, onStreak, onPhoto, onPickRank, onLooks, extra, top, claim, stats, plansEl, foot }) {
   const pg = usePager("pf", 4, PF_LAY);
@@ -7554,17 +7553,20 @@ function ProfilePage({ jump, m, own, onEditProfile, onEditSlot, onStreak, onPhot
         </Sect>);
   // 2.0.0: the room with a mirror (you, front and back, the muscles in the colours of their ranks), under it a table with what you
   // show; badges = shelf + table, ranks = a rack of kettlebells, stats = boards on the wall
-  const night = useNight(), [body, setBody] = useState(null), br = useMemo(() => bodyRanks(sm), [m.rk, m.rr, sm.rk]), cols = useMemo(() => flexCols(br.fam), [br]);
+  const night = useNight(), [body, setBody] = useState(null), br = useMemo(() => bodyRanks(sm), [m.rk, m.rr, sm.rk]), cols = useMemo(() => flexCols(br.fam), [br]), d3 = can3(), pickEx = onPickRank && (id => { setBody(null); onPickRank(id); });
+  const stage = useRef(null), near = v => { setBody(v); const e = stage.current; if (v && e && e.getBoundingClientRect().top < -40) window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" }); };
+  useBack(() => setBody(null), d3 && !!body);
+  useEffect(() => { const e = body && d3 && document.querySelector("[data-body-near]"); if (!e) return; const r = e.getBoundingClientRect(), miss = r.top + Math.min(r.height, body === "all" ? 260 : 124) + 12 - window.innerHeight; if (miss > 0) window.scrollBy({ top: miss, behavior: reducedMotion() ? "auto" : "smooth" }); }, [body]); // a phone on its side: what belongs to the muscle must be in sight
   return (
     <>
       {flash}
       {pg.tabs([[T("tabProfile"), "idcard"], [T("badgesTitle"), "medal"], [T("ranksTitle"), "shield"], [T("pfStats"), "bars"]], null, true)}
-      {body && <BodyRanks m={sm} onPick={onPickRank && (id => { setBody(null); onPickRank(id); })} sheet={{ part: body === "all" ? null : body, onClose: () => setBody(null) }} />}
-      <div data-pf-room {...pg.pagerProps}>
+      {body && !d3 && <BodyRanks br={br} onPick={pickEx} onClose={() => setBody(null)} />}
+      <div ref={stage} data-pf-room-top="" style={{ height: 0 }} /><div data-pf-room {...pg.pagerProps}>
         <div {...pg.pageProps(0)}>
-          <RoomStage k="profile" night={night} boxed={pg.wide} tail={0} minMid={pg.wide ? "330px" : "min(340px, max(44vh, 90vw))"} padTop={pg.wide ? 8 : ROOM_PAD} mirror={{ mus: cols, onTap: p => { sfxTap(); setBody(p && PLN.MUSCLE_FAMILY[p] ? PLN.MUSCLE_FAMILY[p] : "all"); } }} fig={{ "aria-label": T("bodyTitle"), "data-body-tap": true }}
-            tags={(p, geo) => <>{!geo.g && <button type="button" data-body-drawn data-keep-color="" aria-label={T("bodyTitle")} onClick={() => { sfxTap(); setBody("all"); }} style={{ ...btnBase, position: "absolute", zIndex: 1, left: 0, right: 0, top: geo.a + 8, height: geo.b - geo.a - 70, padding: "0 16px", background: "transparent", display: "flex", justifyContent: "center", gap: "8%" }}>{["front", "back"].map(side => <svg key={side} viewBox={`-2 0 ${BD.BODY_W + 4} ${BD.BODY_H}`} style={{ height: "100%", width: "auto", maxWidth: "46%", filter: "drop-shadow(0 6px 4px #0006)" }} dangerouslySetInnerHTML={{ __html: RK_METAL_DEFS + BD.bodySvg(side, { base: "#7d86a0", plate: "#5d6680", gap: "#2b3245", col: q => (br.fam[q.f].r === null ? null : FLEX_COL[br.fam[q.f].r]), pop: true }) }} />)}</button>}<button type="button" data-body-more onClick={() => { sfxTap(); setBody("all"); }} style={{ ...roomTag(), right: 16, top: geo.b - 52, minHeight: 44, display: "flex", alignItems: "center", gap: 7 }}>{T("bodyTitle")}{br.all >= 0 && <RankTag r={br.all} size={16} />}<Arrow size={16} /></button></>}
-            deck={<>{top}{claimBan}<ProfileHero m={m} own={own} onPhoto={onPhoto} onEditProfile={onEditProfile} onLooks={onLooks} onStreak={onStreak} extra={extra} badges={heroBadges(sm)} onAllBadges={() => pg.goPage(1)} /></>} />
+          <RoomStage k="profile" night={night} boxed={pg.wide} tail={0} minMid={pg.wide ? "330px" : "min(340px, max(44vh, 90vw))"} padTop={pg.wide ? 8 : ROOM_PAD} mirror={{ mus: cols, hold: d3 && !!body, part: d3 && body && body !== "all" ? body : null, onTap: p => { const f = p && PLN.MUSCLE_FAMILY[p]; if (f && f === body) return; sfxTap(); near(f || (body ? null : "all")); } }} fig={{ "aria-label": T("bodyTitle"), "data-body-tap": true }}
+            tags={(p, geo) => <>{!geo.g && <button type="button" data-body-drawn data-keep-color="" aria-label={T("bodyTitle")} onClick={() => { sfxTap(); setBody("all"); }} style={{ ...btnBase, position: "absolute", zIndex: 1, left: 0, right: 0, top: geo.a + 8, height: geo.b - geo.a - 70, padding: "0 16px", background: "transparent", display: "flex", justifyContent: "center", gap: "8%" }}>{["front", "back"].map(side => <svg key={side} viewBox={`-2 0 ${BD.BODY_W + 4} ${BD.BODY_H}`} style={{ height: "100%", width: "auto", maxWidth: "46%", filter: "drop-shadow(0 6px 4px #0006)" }} dangerouslySetInnerHTML={{ __html: RK_METAL_DEFS + BD.bodySvg(side, { base: "#7d86a0", plate: "#5d6680", gap: "#2b3245", col: q => (br.fam[q.f].r === null ? null : FLEX_COL[br.fam[q.f].r]), pop: true }) }} />)}</button>}{d3 && body ? <BackPill data-body-both label={T(body === "all" ? "back" : "bodyBoth")} onBack={() => near(null)} style={{ ...roomTag(), left: 16, top: geo.a + 6, zIndex: 3, minHeight: 44 }} /> : <button type="button" data-body-more onClick={() => { sfxTap(); near("all"); }} style={{ ...roomTag(), right: 16, top: geo.b - 52, minHeight: 44, display: "flex", alignItems: "center", gap: 7 }}>{T("bodyTitle")}{br.all >= 0 && <RankTag r={br.all} size={16} />}<Arrow size={16} /></button>}</>}
+            deck={d3 && body ? <BodyNear br={br} part={body} onPart={near} onPick={pickEx} /> : <>{top}{claimBan}<ProfileHero m={m} own={own} onPhoto={onPhoto} onEditProfile={onEditProfile} onLooks={onLooks} onStreak={onStreak} extra={extra} badges={heroBadges(sm)} onAllBadges={() => pg.goPage(1)} /></>} />
           <SurfPage k="table" full wide={pg.wide} style={pg.wide ? { marginTop: 14 } : {}}>{show}{plansEl}<CardCollection cs={m.cs || []} on={(m.look || {}).card || null} own={own} />{foot}</SurfPage>
         </div>
         <div {...pg.pageProps(1)}>{pg.show(1) && <BadgesList m={m} focus={focus} claim={claim} />}</div>
@@ -11035,7 +11037,6 @@ const trainedToday = history => history.some(e => e.date === dateKey() && !e.man
 const STAKE_COL = ["#8fd3ff", "#3ddc84", "#ffd23f", "#ff8a3d", "#ff4d5e"];
 const stakeXp = k => 1 + 0.5 * k; // +50 % game XP per stake
 const SUIT_COL = { push: "#ff6b5b", pull: "#3d9bff", legs: "#21b36b", core: "#9a5cff" };
-const JOKER_ICON = { perfect10: "medal", rhythm: "repeat", safety: "shield", rack: "shelf", confusion: "shuffle", memory: "brain", loaded: "backpack", mirror: "duo", trainer: "whistle", middle: "scale", splitday: "grid4", form: "check", recycle: "bowl", isolation: "card1", resale: "tag", tripod: "cards3", twoplates: "plate", finisher: "flag", cardio: "runner", grinder: "gear", paycheck: "moneybag", streak: "flame", superset: "link", ladder: "ladder", dropset: "trendDown", investor: "trend", minimal: "feather", joker: "jcard", pairs: "duo", threes: "cards3", straights: "ladder", flushes: "bicep", chips: "pig", circuit: "orbit", warmup: "flame", faces: "crown", aces: "star", lastround: "hourglass", even: "scale", odd: "oddone", momentum: "rocket", bank: "coins", five: "hand", fullbody: "body", ironcore: "kettle", rest: "zz", short: "scissors", spotter: "eye", coupon: "ticket", fresh: "sprout", slate: "eraser", bighand: "cardPlus", compound: "percent", solo: "card1", wind: "wind", specialist: "target", overload: "dumbbell", double: "cards2x", pr: "trophy", hof: "temple", coach: "megaphone", reps: "repeat", tempo: "metronome", buddy: "link", heavy: "barbell", light: "feather", stride: "steps", pump: "heart", station: "pin", patience: "clock", tips: "kcoin", captain: "armband", vblock: "bars", pace: "gauge", sponsor: "rosette", gold: "medal", burner: "burst", fullx: "house", quads: "grid4", twin: "gemini", team: "team", ironpush: "pushup", ironpull: "pullup", ironlegs: "squat", goat: "laurel" };
 // Kapoke = Muscle Deck's money (Michael, Oct 25: "a special sign made only of K"; the name stays the same in every
 // language, like Muscle Deck). In the game texts "$" stands for it; withK() draws the sign in its place.
 const COIN = "Kapoke";
@@ -11051,7 +11052,6 @@ const withK = str => { const parts = String(str).split("$"); return parts.length
 // joker rarity colours: common, uncommon, rare, legendary (gold, with the foil shine)
 const RAR_COL = () => [C.sky, C.mint, "#ff7ad9", "#ffb02e"];
 const VOUCHER_ICON = { membership: "idcard", extraset: "plusCircle", resttimer: "timer", discount: "tag", bigbag: "backpack", savings: "jar", restock: "cart", scout: "binoc", packplus: "boxPlus", rarehunt: "searchStar", drillmaster: "whistle", sponsorv: "contract", shelf: "shelf", bossscout: "shield", routine: "sunrise", deload: "trendDown", headstart: "rocket", pocket: "coins", secondwind: "repeat" };
-const PACK_ICON = { jpack: "gift", dpack: "box", jmega: "cards", dmega: "blocks", rpack: "giftStar", gpack: "backpack" };
 // 1.11.0: gear on cards (GM.GEAR): icon + colour; names and texts in gm.gear of the locale
 const GEAR_LOOK = { plate: ["disc", "#5aa9ff"], band: ["bandLoop", "#ff6b9d"], chalk: ["moneybag", "#2fbf8a"], belt: ["beltIco", "#e0912f"], timer: ["timer", "#a97bff"] };
 const gearTxt = g => ((L.gm || {}).gear || {})[g] || [g, ""];
@@ -11071,16 +11071,14 @@ function localLoadout(history, profile) {
   const st = fairStats(history, { today: dateKey(), freezeDays: (profile && profile.freezeDays) || [] });
   return GM.loadout({ bests: st.bests, streak: streakInfo(history, dateKey()).n, n: st.n });
 }
-// 2.0.0: the suits cut out of flat triangles, light from the top left ([light, points]; the ball is an octagon)
-const SUIT_POLY = { push: [[1, "12,2 2,20 12,14.5"], [-0.4, "12,2 22,20 12,14.5"], [-1, "2,20 22,20 12,14.5"]], pull: [[1, "2,4 22,4 12,10"], [0.2, "2,4 12,21 12,10"], [-1, "22,4 12,21 12,10"]], core: [[1, "12,1.5 1.5,12 12,12"], [0.2, "12,1.5 22.5,12 12,12"], [-0.4, "1.5,12 12,22.5 12,12"], [-1, "22.5,12 12,22.5 12,12"]],
-  legs: Array.from({ length: 8 }, (_, i) => { const p = k => { const a = (k + 0.5) * Math.PI / 4; return `${(12 + 10 * Math.cos(a)).toFixed(1)},${(12 + 10 * Math.sin(a)).toFixed(1)}`; }; return [-Math.sin((i + 1) * Math.PI / 4 + 0.6), `${p(i)} ${p(i + 1)} 12,12`]; }) };
-const tone = (c, l) => mixHex(c, l > 0 ? "#ffffff" : "#000000", Math.abs(l) * 0.26);
-function SuitIcon({ s, size = 14, col }) {
-  const c = col || SUIT_COL[s];
-  if (SUIT_POLY[s]) return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ flexShrink: 0, display: "block" }}>{SUIT_POLY[s].map(([l, p], i) => { const f = tone(c, l); return <polygon key={i} points={p} fill={f} stroke={f} strokeWidth=".5" strokeLinejoin="round" />; })}</svg>;
-  const d = { push: "M12 3 L22 20 H2 Z", pull: "M2 4 H22 L12 21 Z", core: "M12 1.5 L22.5 12 L12 22.5 L1.5 12 Z" }[s];
-  return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ flexShrink: 0, display: "block" }}>{s === "legs" ? <circle cx="12" cy="12" r="9.5" fill={c} /> : <path d={d} fill={c} strokeLinejoin="round" stroke={c} strokeWidth="1.5" />}</svg>;
-}
+// 2.0.0: signs made of flat triangles (src/jokerart.js, Michael, Dec 28: "the icons should be something else"): chest = push, a flexed
+// arm = pull, a leg, a six-pack = core; each joker and each hand (drill) has its own
+const Art = ({ svg, size, style, ...rest }) => <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" {...rest} style={{ flexShrink: 0, display: "block", overflow: "visible", ...style }} dangerouslySetInnerHTML={{ __html: svg }} />;
+const SuitIcon = ({ s, size = 14, col }) => <Art svg={suitArt(s, col || SUIT_COL[s])} size={size} data-suit={s} />;
+const HandIcon = ({ h, size = 24, style }) => <Art svg={handArt(h)} size={size} style={style} data-hand-art={h} />;
+// a game text with the old signs of the types in it (▲ ▼ ● ◆): the muscles are drawn in their place
+const SUIT_SIGN = { "▲": "push", "▼": "pull", "●": "legs", "◆": "core" };
+const withSuits = str => String(str).split(/([▲▼●◆])/).map((x, i) => (SUIT_SIGN[x] ? <span key={i} style={{ display: "inline-block", verticalAlign: "-0.2em" }}><SuitIcon s={SUIT_SIGN[x]} size="1.25em" /></span> : x));
 // 1.10.0 (Michael, Nov 15: "card variations in the shop, for Muscle Deck and Ranked; the players against you see your
 // cards; a card collection on the profile"): card styles are looks (kind "card", economy.js c_*): only how the cards
 // look, never what they do. CARD_SKIN = the style you wear (set by the App from profile.look.card).
@@ -11121,7 +11119,7 @@ function PlayCard({ c, sel, onClick, w = 64, bests, dead, pop, i = 0, deal, out,
       aria-label={`${cardVal(c)} ${T("grp_" + s)}${ex ? " · " + EX[ex].name : ""}${gear ? " · " + gearTxt(gear)[0] : ""}`} data-gear={gear || undefined} role={still ? "img" : undefined}
       style={{ ...btnBase, display: still ? "inline-block" : undefined, verticalAlign: "middle", position: "relative", width: w, height: Math.round(w * 1.4), flexShrink: 0, padding: 0, borderRadius: Math.round(w * 0.12), background: dead ? "#c9c3b5" : S ? S.bg : "#f7f3ea", backgroundSize: S && S.holo ? "300% 300%" : undefined, color: col, border: `${sel ? 3 : 1}px solid ${sel ? C.signal : S ? edge : "#d9cfb8"}`, boxShadow: `0 ${Math.max(2, Math.round(w * 0.045))}px 0 #0000004d` + lift, transform: sel ? "translateY(-14px)" : "none", transition: `transform ${MO.t1} ${MO.ease}, box-shadow ${MO.t1}`, overflow: "hidden", "--dl": `${i * 45}ms`, opacity: 1, filter: out ? "saturate(.35) brightness(.72)" : undefined }}>
       <span style={{ position: "absolute", left: 5, top: 3, fontFamily: DISPLAY, fontSize: Math.round(w * 0.3), fontWeight: 900, lineHeight: 1 }}>{cardVal(c)}</span>
-      <span style={{ position: "absolute", left: 6, top: Math.round(w * 0.36) }}><SuitIcon s={s} size={Math.round(w * 0.17)} /></span>
+      <span style={{ position: "absolute", left: 6, top: Math.round(w * 0.36) }}><SuitIcon s={s} size={Math.round(w * 0.22)} /></span>
       <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: `${Math.round(w * 0.32)}px 4px 4px` }}>
         {face && w >= 54 && !still && is3(ex) ? null : face
           ? <span style={{ fontSize: Math.max(8, Math.round(w * 0.135)), fontWeight: 800, color: S && !dead ? S.fg : "#2a2a35", lineHeight: 1.1, textAlign: "center", display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "anywhere" }}>{EX[ex].name}</span>
@@ -11201,10 +11199,9 @@ function ScoreWhy({ g, cards, bests, onClose }) {
     </Sheet>
   );
 }
-// 1.8.2: a joker's line icon in its rarity colour (fans keep the exercise-type icon)
-function JkIco({ id, size = 24, color }) {
-  const col = color || RAR_COL()[GM.JOKERS[id] ? GM.JOKERS[id].r : 0];
-  return id.startsWith("fan_") ? <SuitIcon s={id.slice(4)} size={size} /> : <Ico n={JOKER_ICON[id] || "jcard"} size={size} color={col} />;
+// the sign of a joker
+function JkIco({ id, size = 24 }) {
+  return <Art svg={jokerArt(id) || jokerArt("joker")} size={size} data-joker-art={id} />;
 }
 const fmtM = m => (Number.isInteger(m) ? String(m) : m.toFixed(2).replace(/0$/, ""));
 // 1.9.0 (Michael, Nov 7: "make selling, the game UI and the shop nicer"): a joker is a small card of its own: a frame in
@@ -11216,13 +11213,13 @@ const jkFs = (id, w) => { const lw = Math.max(1, ...String(jName(id)).split(/\s+
 const jkFit = (id, w) => Math.max(...String(jName(id)).split(/\s+/).map(x => x.length)) * jkFs(id, w) * 0.58 <= w * 0.94 - 4;
 const RAR_ROOM = ["#5fb3dc", "#5cc48b", "#e97fbb", "#f2b62a"], WOOD = "#9a7350";
 function RoomJoker({ id, w, h, r, onClick, glow, sellP, Tag, pop, lock }) {
-  const col = lock ? WOOD : RAR_ROOM[r], e = Math.max(2, Math.round(w * 0.045)), rr = Math.round(w * 0.12), fan = id.startsWith("fan_"), named = w >= 52, z = Math.round(w * (named ? 0.62 : 0.74));
+  const col = lock ? WOOD : RAR_ROOM[r], e = Math.max(2, Math.round(w * 0.045)), rr = Math.round(w * 0.12), named = w >= 52, z = Math.round(w * (named ? 0.62 : 0.74));
   return (
     <Tag type={Tag === "button" ? "button" : undefined} data-joker={id} data-rarity={r} data-lock={lock ? 1 : undefined} data-keep-color="" onClick={onClick} aria-label={Tag === "button" ? `${jName(id)}, ${T("gmRar" + r)}` : undefined} role={Tag === "button" ? undefined : "img"} className={[glow ? "gmGlow" : "", pop ? "gmPop" : ""].filter(Boolean).join(" ") || undefined}
       style={{ ...btnBase, position: "relative", display: "block", width: w, height: h, flexShrink: 0, padding: 0, borderRadius: rr, overflow: "hidden", background: lock ? "#7b5636" : "#f7efdc", boxShadow: `0 ${Math.max(2, Math.round(w * 0.045))}px 0 #00000045`, color: INKP, textShadow: "none", "--gc": col }}>
       <span aria-hidden="true" style={{ position: "absolute", inset: e, borderRadius: rr - e, overflow: "hidden", background: col }}>
         <Facets col={col} seed={id.length + id.charCodeAt(0) + id.charCodeAt(id.length - 1)} soft nx={3} ny={4} />
-        <span style={{ position: "absolute", left: "50%", top: named ? "35%" : "50%", width: z, height: z, marginLeft: -z / 2, marginTop: -z / 2, display: "flex", alignItems: "center", justifyContent: "center", background: lock ? "#c9a274" : "#fdf7ea", clipPath: "polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%)" }}>{lock ? <Ico n="lock" size={Math.round(z * 0.5)} color="#4a3019" sw={2.3} /> : fan ? <SuitIcon s={id.slice(4)} size={Math.round(z * 0.58)} /> : <Ico n={JOKER_ICON[id] || "jcard"} size={Math.round(z * 0.6)} color={INKP} sw={2.2} />}</span>
+        <span style={{ position: "absolute", left: "50%", top: named ? "35%" : "50%", width: z, height: z, marginLeft: -z / 2, marginTop: -z / 2, display: "flex", alignItems: "center", justifyContent: "center", background: lock ? "#c9a274" : "#fdf7ea", clipPath: "polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%)" }}>{lock ? <Ico n="lock" size={Math.round(z * 0.5)} color="#4a3019" sw={2.3} /> : <JkIco id={id} size={Math.round(z * 0.66)} />}</span>
         <span style={{ position: "absolute", left: Math.round(w * 0.06), top: Math.round(w * 0.06), display: "flex", gap: Math.max(1, Math.round(w * 0.03)) }}>{Array.from({ length: r + 1 }, (_, k) => <span key={k} style={{ width: Math.max(4, Math.round(w * 0.08)), height: Math.max(4, Math.round(w * 0.08)), background: INKP, clipPath: "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)" }} />)}</span>
         {named && <span style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: Math.round(h * 0.33), padding: `0 ${Math.round(w * 0.04)}px`, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", background: lock ? "#c9a274" : "#f7efdc" }}>
           <span lang={LANG} style={{ fontSize: jkFs(id, w), fontWeight: 800, lineHeight: 1.08, textAlign: "center", hyphens: jkFit(id, w) ? "manual" : "auto", WebkitHyphens: jkFit(id, w) ? "manual" : "auto", overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", color: lock ? "#3a2412" : INKP }}>{jName(id)}</span>
@@ -11232,10 +11229,23 @@ function RoomJoker({ id, w, h, r, onClick, glow, sellP, Tag, pop, lock }) {
     </Tag>
   );
 }
+// a drill = a training sheet on a clipboard with the pattern of its hand, never to be mistaken for a joker's card
+const drillWord = () => T("gmDrill", { h: "" }).replace(/[\s:：]+$/, ""), jokerWord = () => jName("joker");
+function DrillCard({ h, w = 62, style }) {
+  const H = Math.round(w * 1.42), e = Math.max(3, Math.round(w * 0.075));
+  return (
+    <span role="img" aria-label={T("gmDrill", { h: handName(h) })} data-drill-card={h} data-keep-color="" style={{ position: "relative", display: "block", width: w, height: H, flexShrink: 0, borderRadius: Math.round(w * 0.1), background: "linear-gradient(120deg, #a56a3a 0 46%, #8a5429 46%)", boxShadow: `0 ${Math.max(2, Math.round(w * 0.045))}px 0 #00000045`, textShadow: "none", ...style }}>
+      <span aria-hidden="true" style={{ position: "absolute", left: e, right: e, bottom: e, top: Math.round(w * 0.16), background: "#fdf7ea", borderRadius: 3, display: "flex", flexDirection: "column", alignItems: "center", overflow: "hidden" }}>
+        <span style={{ flex: 1, display: "flex", alignItems: "center", paddingTop: Math.round(w * 0.05) }}><HandIcon h={h} size={Math.round(w * 0.58)} /></span>
+        {w >= 52 && <span lang={LANG} style={{ width: "100%", minHeight: Math.round(H * 0.25), boxSizing: "border-box", padding: "0 2px 2px", display: "flex", alignItems: "center", justifyContent: "center", borderTop: `${Math.max(1, Math.round(w * 0.02))}px solid #d9cba8`, fontSize: Math.max(9, Math.min(Math.round(w * 0.155), Math.floor((w - 14) / (Math.max(...handName(h).split(/\s+/).map(x => x.length)) * 0.58)))), fontWeight: 800, lineHeight: 1.08, textAlign: "center", color: INKP }}>{handName(h)}</span>}
+      </span>
+      <span aria-hidden="true" style={{ position: "absolute", left: "50%", top: -Math.round(w * 0.03), width: Math.round(w * 0.46), height: Math.round(w * 0.2), marginLeft: -Math.round(w * 0.23), background: "linear-gradient(115deg, #dfe5f0 0 45%, #9aa6bd 45%)", clipPath: "polygon(28% 0, 72% 0, 78% 42%, 100% 42%, 100% 100%, 0 100%, 0 42%, 22% 42%)" }} />
+    </span>
+  );
+}
 function JokerCard({ id, w = 62, onClick, glow, sellP, still, pop, dim, lock }) {
-  const r = GM.JOKERS[id] ? GM.JOKERS[id].r : 0, col = RAR_COL()[r], h = Math.round(w * 1.42), Tag = still ? "span" : "button";
+  const r = GM.JOKERS[id] ? GM.JOKERS[id].r : 0, h = Math.round(w * 1.42), Tag = still ? "span" : "button";
   return <RoomJoker {...{ id, w, h, r, onClick, glow, sellP, Tag, pop, lock }} />;
-  
 }
 // your jokers in a row, with the empty slots drawn as dashed places (so "full" is plain to see)
 // what a scoring step adds, as a short floating label: +12 (chips), +4 (multiplier), ×2
@@ -12921,7 +12931,7 @@ function GameRules({ onClose, lo, onTutorial }) {
         {onTutorial && <button type="button" data-gm-tut-open onClick={() => { sfxTap(); onTutorial(); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Ico n="cap" size={22} />{T("gmTutPlay")}</button>}
         <GuideSect n={1} title={T("gmG1T")}>
           <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>{GM.SUITS.map((s, i) => <PlayCard key={s} c={i * 13 + 12} w={52} still />)}</div>
-          <p style={gP()}>{T("gmG1D")}</p>
+          <p style={gP()}>{withSuits(T("gmG1D"))}</p>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
             {GM.SUITS.map(s => { const v = suit[s] ?? -1, rk = v >= 0 ? RANKS[v] : null; return (
               <div key={s} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", borderRadius: 10, background: SOFT(), fontSize: 13 }}>
@@ -12935,7 +12945,7 @@ function GameRules({ onClose, lo, onTutorial }) {
           {GM.HANDS.map((h, i) => { const ex = GM_EX[h], sc = GM.handOf(ex).scored; return (
             <div key={h} data-gm-guide-hand={h} style={{ padding: "10px 10px 12px", borderRadius: 12, background: SOFT() }}>
               <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-                <span style={{ fontWeight: 900, fontSize: 16, flex: 1 }}>{handName(h)}</span>
+                <HandIcon h={h} size={26} style={{ alignSelf: "center" }} /><span style={{ fontWeight: 900, fontSize: 16, flex: 1 }}>{handName(h)}</span>
                 <span style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 16 }}><span style={{ color: C.sky }}>{GM.HAND_BASE[h][0]}</span> <span style={{ color: C.dim }}>×</span> <span style={{ color: C.signal }}>{GM.HAND_BASE[h][1]}</span></span>
               </div>
               <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.4, margin: "2px 0 8px" }}>{(L.gm.hd || [])[i]}</div>
@@ -13021,7 +13031,7 @@ function useTween(target, ms = 480) {
 const tableBg = night => `url(room/surf_table_${night ? "n" : "d"}.webp) 50% 0 / 780px 780px repeat ${SURF.table[night ? 1 : 0]}`;
 // 2.0.0: a foil pack from Blender: violet = jokers, yellow = drills, blue = gear, pink = rare ones; its picture in the middle
 const PACK_PIC = { jpack: 0, jmega: 0, dpack: 1, dmega: 1, gpack: 2, rpack: 3 };
-const PackPic = ({ id, style }) => <span style={{ display: "block", ...style }}><img src={`room/gm_pack_${PACK_PIC[id] || 0}.webp`} alt="" draggable={false} style={{ width: "100%", height: "100%", display: "block" }} /><span style={{ position: "absolute", left: "44.7%", top: "54.5%", transform: "translate(-50%, -50%)", width: "36%", aspectRatio: "1", background: "#fdf7ea", clipPath: "polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%)", display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n={PACK_ICON[id]} size={28} color={INKP} sw={2.2} /></span></span>;
+const PackPic = ({ id, style }) => <span style={{ display: "block", ...style }}><img src={`room/gm_pack_${PACK_PIC[id] || 0}.webp`} alt="" draggable={false} style={{ width: "100%", height: "100%", display: "block" }} /><span style={{ position: "absolute", left: "44.7%", top: "54.5%", transform: "translate(-50%, -50%)", width: "36%", aspectRatio: "1", background: "#fdf7ea", clipPath: "polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%)", display: "flex", alignItems: "center", justifyContent: "center" }}><Art svg={id[0] === "d" ? handArt(id === "dmega" ? "sflush" : "straight") : jokerArt({ jpack: "joker", jmega: "joker", rpack: "faces" }[id] || "heavy")} size="64%" /></span></span>;
 // An open pack: 3 choices that flip in one by one; pick one or skip (1.8.0).
 function PackOpen({ g, onMove, onSell }) {
   const pk = g.pack, jp = GM.isJokerPack(pk.id), full = jp && g.jokers.length >= GM.jokerSlots(g), night = useNight();
@@ -13038,7 +13048,7 @@ function PackOpen({ g, onMove, onSell }) {
         {pk.opts.map((o, i) => { const gp = pk.id === "gpack", r = jp ? GM.JOKERS[o].r : 0, col = jp ? RAR_COL()[r] : gp ? GEAR_LOOK[o.g][1] : C.signal; return (
           <button key={gp ? o.g : o} data-gm-gear={gp ? o.g : undefined} type="button" data-gm-pick={i} disabled={full} onClick={() => onMove({ t: "pick", i })} className="gmFlipIn"
             style={{ ...btnBase, ...card, ...tileR(), position: "relative", overflow: "hidden", display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", textAlign: "left", color: C.chalk, border: `2px solid ${col}`, animationDelay: `${0.15 + i * 0.16}s`, opacity: full ? 0.5 : 1, ...GM_PAPER(), borderRadius: 6, fontWeight: 500 }}>
-            {gp ? <span aria-hidden="true" style={{ display: "flex", flexShrink: 0 }}>{o.c.map((c, k) => <span key={c} style={{ marginLeft: k ? -12 : 0, transform: `rotate(${k ? 5 : -5}deg)` }}><PlayCard c={c} w={46} still gear={o.g} /></span>)}</span> : jp ? <span aria-hidden="true" style={{ flexShrink: 0 }}><JokerCard id={o} w={46} still /></span> : <span aria-hidden="true" style={{ width: 62, height: 48, flexShrink: 0, borderRadius: 12, background: "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28 }}><img src="room/gm_bell.webp" alt="" draggable={false} style={{ width: 78, height: 51, margin: "0 -8px" }} /></span>}
+            {gp ? <span aria-hidden="true" style={{ display: "flex", flexShrink: 0 }}>{o.c.map((c, k) => <span key={c} style={{ marginLeft: k ? -12 : 0, transform: `rotate(${k ? 5 : -5}deg)` }}><PlayCard c={c} w={46} still gear={o.g} /></span>)}</span> : jp ? <span aria-hidden="true" style={{ flexShrink: 0 }}><JokerCard id={o} w={46} still /></span> : <span aria-hidden="true" style={{ flexShrink: 0 }}><DrillCard h={o} w={46} /></span>}
             <span style={{ flex: 1, minWidth: 0 }}>
               <span style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", fontWeight: 800, fontSize: 16 }}>{gp ? gearTxt(o.g)[0] : jp ? jName(o) : T("gmDrill", { h: handName(o) })}{jp && <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.4, textTransform: "uppercase", ...rarChip(r, col) }}>{T("gmRar" + r)}</span>}</span>
               <span style={{ display: "block", fontSize: 15, color: INKD, lineHeight: 1.35, marginTop: 2 }}>{gp ? withK(gearTxt(o.g)[1]) : jp ? withK(jDesc(o)) : T("gmPackLv", { hand: handName(o), c: GM.HAND_UP[o][0], m: GM.HAND_UP[o][1] })}</span>
@@ -13262,7 +13272,7 @@ function DrillRow({ g, onOpen, one }) {
     <button type="button" data-gm-hands-open data-lv={n} aria-label={T("gmHandsT")} onClick={() => { sfxTap(); onOpen(); }} className="hitPad" style={{ ...btnBase, "--hp": "6px", display: "flex", alignItems: "center", gap: 8, width: "100%", background: "transparent", padding: 0, textAlign: "left", color: C.chalk, fontWeight: 400, minHeight: 32 }}>
       <Ico n="dumbbell" size={16} color={C.dim} />
       <span data-gm-drills style={{ flex: 1, minWidth: 0, display: "flex", gap: 10, overflow: "hidden", whiteSpace: "nowrap", WebkitMaskImage: "linear-gradient(90deg, #000 calc(100% - 22px), transparent)", maskImage: "linear-gradient(90deg, #000 calc(100% - 22px), transparent)" }}>
-        {up.length ? up.map(h => <span key={h} data-gm-drill-chip={h} style={{ display: "inline-flex", alignItems: "center", gap: 5, flexShrink: 0, fontSize: 13, fontWeight: 700 }}>{handName(h)}<span style={{ fontSize: 11, fontWeight: 800, padding: "1px 6px", borderRadius: 6, background: C.signal, color: C.signalInk }}>{T("gmLv", { n: g.levels[h] + 1 })}</span></span>) : <span data-gm-drill-chip="" style={{ fontSize: 13, fontWeight: 700, color: C.dim }}>{T("gmDrillsT")} 0</span>}
+        {up.length ? up.map(h => <span key={h} data-gm-drill-chip={h} style={{ display: "inline-flex", alignItems: "center", gap: 5, flexShrink: 0, fontSize: 13, fontWeight: 700 }}><HandIcon h={h} size={18} />{handName(h)}<span style={{ fontSize: 11, fontWeight: 800, padding: "1px 6px", borderRadius: 6, background: C.signal, color: C.signalInk }}>{T("gmLv", { n: g.levels[h] + 1 })}</span></span>) : <span data-gm-drill-chip="" style={{ fontSize: 13, fontWeight: 700, color: C.dim }}>{T("gmDrillsT")} 0</span>}
       </span>
       <span style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 2, fontSize: 13, fontWeight: 700, color: n ? C.signal : C.dim }}>{T("gmHandsT")}<Arrow size={15} style={{ color: n ? C.signal : C.dim }} /></span>
     </button>
@@ -13273,7 +13283,7 @@ function DrillRow({ g, onOpen, one }) {
         <Ico n="dumbbell" size={14} color={C.dim} />{T("gmDrillsT")}<span style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 2, color: n ? C.signal : C.dim }}>{T("gmHandsT")}<Arrow size={15} style={{ color: n ? C.signal : C.dim }} /></span>
       </span>
       <span data-gm-drills style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        {up.length ? up.map(h => <span key={h} data-gm-drill-chip={h} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 10px", borderRadius: 99, background: `${C.signal}18`, border: `1px solid ${C.signal}66`, fontSize: 13, fontWeight: 800 }}>{handName(h)}<span style={{ fontSize: 11, fontWeight: 900, padding: "1px 6px", borderRadius: 99, background: C.signal, color: C.signalInk }}>{T("gmLv", { n: g.levels[h] + 1 })}</span></span>)
+        {up.length ? up.map(h => <span key={h} data-gm-drill-chip={h} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 10px", borderRadius: 99, background: `${C.signal}18`, border: `1px solid ${C.signal}66`, fontSize: 13, fontWeight: 800 }}><HandIcon h={h} size={18} />{handName(h)}<span style={{ fontSize: 11, fontWeight: 900, padding: "1px 6px", borderRadius: 99, background: C.signal, color: C.signalInk }}>{T("gmLv", { n: g.levels[h] + 1 })}</span></span>)
           : <span data-gm-drill-chip="" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 99, border: `1.5px dashed ${C.chalk}2e`, color: C.dim, fontSize: 13, fontWeight: 700 }}><Ico n="dumbbell" size={14} color={C.dim} />0</span>}
       </span>
     </button>
@@ -13284,7 +13294,7 @@ function HandsList({ g, small }) {
   return <>
     {GM.HANDS.slice().reverse().map(h => { const [c, m, lv] = handVal(g, h); return (
           <div key={h} data-gm-hand-row={h} data-lv={lv + 1} style={{ display: "flex", alignItems: "center", gap: 10, padding: small ? "5px 9px" : "8px 10px", borderRadius: 12, background: lv ? `${C.signal}14` : SOFT(), border: `1px solid ${lv ? C.signal + "66" : "transparent"}` }}>
-            <span style={{ flex: 1, minWidth: 0, fontWeight: 800, fontSize: small ? 13 : 15, color: lv ? C.chalk : C.dim }}>{handName(h)}</span>
+            <HandIcon h={h} size={small ? 20 : 26} /><span style={{ flex: 1, minWidth: 0, fontWeight: 800, fontSize: small ? 13 : 15, color: lv ? C.chalk : C.dim }}>{handName(h)}</span>
             <span style={{ fontSize: 11, fontWeight: 900, letterSpacing: 0, textTransform: "none", padding: "2px 8px", borderRadius: 99, color: lv ? C.signalInk : C.dim, background: lv ? C.signal : "transparent", border: lv ? "none" : `1px solid ${C.line}` }}>{T("gmLv", { n: lv + 1 })}</span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontFamily: DISPLAY, fontWeight: 900, fontSize: 15, fontVariantNumeric: "tabular-nums", minWidth: 86, justifyContent: "flex-end" }}><span style={{ color: C.sky }}>{c}</span><span style={{ color: C.dim, fontSize: 13 }}>×</span><span style={{ color: C.signal }}>{m}</span></span>
           </div>); })}
@@ -13369,10 +13379,11 @@ function GameShop({ g, tut, W = 412, onMove, onMoves, onTap, onSell, onHands, on
           return (
             <ShelfCol key={i} w={`${100 / Math.max(row.length, per > 2 ? per : 2)}%`} data-gm-item={it.k} data-gm-drill={it.k === "drill" ? it.id : undefined} data-gm-pack={pk ? it.id : undefined} data-joker-row={jk ? it.id : undefined} data-rarity={jk ? r : undefined} data-sold={it.sold ? 1 : undefined}
               pic={<button type="button" data-gm-item-open={i} aria-expanded={isOpen} aria-label={name} onClick={tap} className={jk && r >= 2 && !it.sold ? "gmWobble" : undefined} style={{ ...btnBase, position: "absolute", inset: 0, width: "100%", padding: 0, background: "transparent", opacity: it.sold ? 0.35 : 1 }}>
-                {jk ? <span aria-hidden="true" style={{ position: "absolute", left: "50%", bottom: 8, marginLeft: -42 }}><JokerCard id={it.id} w={84} still /></span> : pk ? <span aria-hidden="true"><PackPic id={it.id} style={{ position: "absolute", left: "50%", bottom: -4, width: 122, height: 154, marginLeft: -56 }} /></span> : <Good src="gm_bell" w={230} h={150} foot={24} sx={8} z={0.74} />}
+                {jk ? <span aria-hidden="true" style={{ position: "absolute", left: "50%", bottom: 8, marginLeft: -42 }}><JokerCard id={it.id} w={84} still /></span> : pk ? <span aria-hidden="true"><PackPic id={it.id} style={{ position: "absolute", left: "50%", bottom: -4, width: 122, height: 154, marginLeft: -56 }} /></span> : <span aria-hidden="true" style={{ position: "absolute", left: "50%", bottom: 8, marginLeft: -42 }}><DrillCard h={it.id} w={84} /></span>}
               </button>}>
               <button type="button" onClick={tap} style={{ ...btnBase, background: "transparent", padding: "0 0 8px", color: C.chalk, textAlign: "center", width: "100%", fontWeight: 500 }}>
-                <span style={shelfName}>{name}</span>
+                {!pk && <span data-gm-kind={it.k} style={{ display: "block", fontSize: 13, fontWeight: 700, color: jk ? RAR_ROOM[r] : C.signal, marginBottom: 1 }}>{jk ? jokerWord() : drillWord()}</span>}
+                <span style={shelfName}>{it.k === "drill" ? handName(it.id) : name}</span>
                 {jk && <span data-rar-chip={r} style={{ display: "inline-block", marginTop: 5, ...rarChip(r) }}>{T("gmRar" + r)}</span>}
                 {it.k === "drill" && (() => { const l = ((g.levels || {})[it.id] || 0) + 1; return <span data-gm-drill-lv style={{ display: "inline-block", marginTop: 5, ...rarChip(0, C.signal) }}>{T("gmLv", { n: it.sold ? l : `${l} → ${l + (GM.hasV(g, "drillmaster") ? 2 : 1)}` })}</span>; })()}
                 {pfull && <span data-gm-full style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 4, marginTop: 5, fontSize: 13, fontWeight: 700, color: "#ffb3ac" }}><Ico n="lock" size={13} color="#ffb3ac" sw={2.4} />{T("gmFull")}</span>}
