@@ -103,7 +103,7 @@ export default {
     hintMissDay: "{day} no tiene {types}. Un día de cuerpo completo entrena empuje, tracción, piernas y core.",
     hintNone: "{fam}: no está en este plan.",
     hintOk: "Este plan entrena cada grupo muscular al menos dos veces por semana.",
-    hintRest: "{n} días de descanso seguidos. La racha permite 1 seguido; más gasta un protector.",
+    hintRest: "Días de descanso seguidos: {n}. La racha aguanta 3; después gasta un protector.",
     hintWhy: "Según las pautas del ACSM 2026: cada músculo al menos 2 días por semana y unas 10+ series semanales para el mayor crecimiento. Una serie cuenta entera para los músculos principales y la mitad para los que ayudan.",
     kcSkipLong: "Este entreno duró inusualmente mucho, así que no suma calorías a tu día.",
     kgBody: "0 = solo peso corporal",

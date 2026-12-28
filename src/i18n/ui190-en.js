@@ -59,7 +59,7 @@ Object.assign(UI, {
   hintMissDay: "{day} has no {types}. A full-body day trains push, pull, legs and core.",
   hintNone: "{fam}: not in this plan.",
   hintFewSets: "{fam}: ~{n} sets a week. About 10 or more a week grow the most.",
-  hintRest: "{n} rest days in a row. The streak allows 1 in a row; more uses a freeze.",
+  hintRest: "Days off in a row: {n}. The streak holds for 3; after that it takes a freeze.",
   hintOk: "This plan trains every muscle group at least twice a week.",
   hintWhy: "Based on the ACSM 2026 guidelines: each muscle at least 2 days a week, about 10+ sets a week for the most growth. A set counts fully for the main muscles and half for the helping ones.",
   plTips: "Tips for this plan",

@@ -1,3 +1,4 @@
+import { mergeRest } from "./restdays.js";
 import { mergeShop } from "./economy.js";
 import { mergePlans } from "./plans.js";
 import { mergeWlog, fixNow } from "./weight.js";
@@ -78,6 +79,7 @@ export function mergeProfile(lp, rp, ml, mr, first) {
     if (!n.pfp && o.pfp) out.pfp = o.pfp;
   }
   PROFILE_LISTS.forEach(k => { const u = [...new Set([...(lp[k] || []), ...(rp[k] || [])])].sort(); if (u.length || lp[k] || rp[k]) out[k] = u; });
+  if (lp.rest || rp.rest) { const [n, o] = first ? [rp, lp] : order(lp, rp, ml, mr); out.rest = mergeRest(n.rest, o.rest); } // 2.0.0: the week's days off, by the day they hold from
   PROFILE_MAPS.forEach(k => { if (lp[k] || rp[k]) { const [n, o] = first ? [rp, lp] : order(lp, rp, ml, mr); out[k] = { ...(o[k] || {}), ...(n[k] || {}) }; } });
   // 1.7.4: opened reward cards (claim) only ever go up, so both sides' highest level counts
   if (lp.claim || rp.claim) out.claim = { a: maxMap((lp.claim || {}).a, (rp.claim || {}).a), r: maxMap((lp.claim || {}).r, (rp.claim || {}).r) };

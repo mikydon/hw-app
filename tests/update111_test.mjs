@@ -84,13 +84,13 @@ const parts = {
   async looks() {
     let h, p;
     for (const lang of ["hu", "de", "uk", "fr", "id"]) {
-      h = await start({ clock: NOW, lang, viewport: { width: 360, height: 740 }, seed: { history: hist } }); p = h.page; await go(p, "history"); await p.click('[data-hist-tab="2"]'); await p.waitForTimeout(700); T.ok(await p.locator("[data-stat-label]").count() === 3, `${lang}: the tiles are there`);
+      h = await start({ clock: NOW, lang, viewport: { width: 360, height: 740 }, seed: { history: hist } }); p = h.page; await p.click("[data-menu-btn]"); await p.waitForTimeout(400); await p.click("[data-menu-me]"); await p.waitForTimeout(600); await p.click('[data-pf-tab="3"]'); await p.waitForTimeout(900); T.ok(await p.locator("[data-stat-label]").count() >= 8, `${lang}: the tiles are there`);
       const cut = await p.evaluate(() => [...document.querySelectorAll("[data-stat-label]")].filter(e => e.offsetParent).filter(e => { const r = document.createRange(), t = e.firstChild, s = t.data; let y = null; for (let i = 0; i < s.length; i++) { r.setStart(t, i); r.setEnd(t, i + 1); const b = r.getBoundingClientRect(); if (y !== null && b.top > y + 3 && /\S/.test(s[i - 1]) && /[^\s-]/.test(s[i]) && s[i - 1] !== "-") return true; y = b.top; } return false; }).map(e => e.textContent));
       T.eq(cut, [], `${lang} 360 px: no tile label is cut inside a word`); await h.close();
     }
     h = await start({ clock: NOW, seed: { history: hist, kcal: { sex: "m", height: 180, weight: 80, activity: 1.375, goal: { type: "maintain", rate: 0 }, log: {} }, profile: { birth: { y: 1995, m: 5, d: 5 } } } }); p = h.page; await go(p, "game");
     T.eq(new Set(await p.$$eval("[data-gm-perk-ico]", e => e.map(x => Math.round(x.getBoundingClientRect().top)))).size, 1, "Muscle Deck: the perks are one row");
-    await go(p, "calories"); T.ok((await p.textContent("[data-kc-streak-card]")).includes("Last 7 days"), "Calories: the strip says what it shows"); T.eq(h.errors, [], "no page errors"); await h.close();
+    await go(p, "calories"); T.eq(await p.locator("[data-kc-streak-card]").count(), 0, "Calories: no second week strip (2.0.0: the lunch boxes and the calendar show it)"); T.eq(h.errors, [], "no page errors"); await h.close();
   },
   // the ⓘ never ends up alone on a new line: exercise names in a box of every width from 90 to 260 px
   async icon() {

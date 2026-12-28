@@ -103,7 +103,7 @@ export default {
     hintMissDay: "{day} não tem {types}. Um dia de corpo inteiro treina empurrar, puxar, pernas e core.",
     hintNone: "{fam}: não está neste plano.",
     hintOk: "Este plano treina cada grupo muscular pelo menos duas vezes por semana.",
-    hintRest: "{n} dias de descanso seguidos. A sequência permite 1 seguido; mais usa um congelamento.",
+    hintRest: "Dias de descanso seguidos: {n}. A sequência aguenta 3; depois usa um congelamento.",
     hintWhy: "Segundo as diretrizes do ACSM 2026: cada músculo pelo menos 2 dias por semana e cerca de 10+ séries por semana para o maior crescimento. Uma série conta inteira para os músculos principais e pela metade para os que ajudam.",
     kcSkipLong: "Este treino durou muito mais que o normal, então não soma calorias ao seu dia.",
     kgBody: "0 = só o peso do corpo",

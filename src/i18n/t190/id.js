@@ -103,7 +103,7 @@ export default {
     hintMissDay: "{day} tidak punya {types}. Hari seluruh tubuh melatih dorong, tarik, kaki, dan inti.",
     hintNone: "{fam}: tidak ada di rencana ini.",
     hintOk: "Rencana ini melatih setiap kelompok otot minimal dua kali seminggu.",
-    hintRest: "{n} hari istirahat berturut-turut. Runtutan membolehkan 1 berturut-turut; lebih dari itu memakai pembeku.",
+    hintRest: "Hari istirahat berturut-turut: {n}. Runtutan tahan 3 hari; setelah itu memakai pembeku.",
     hintWhy: "Berdasarkan pedoman ACSM 2026: tiap otot minimal 2 hari seminggu, sekitar 10+ set per minggu untuk pertumbuhan terbesar. Satu set dihitung penuh untuk otot utama dan setengah untuk otot pembantu.",
     kcSkipLong: "Latihan ini berlangsung terlalu lama dari biasanya, jadi tidak menambah kalori harimu.",
     kgBody: "0 = hanya berat badan",

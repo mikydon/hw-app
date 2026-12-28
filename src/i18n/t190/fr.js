@@ -103,7 +103,7 @@ export default {
     hintMissDay: "{day} n'a pas de {types}. Une journée corps entier travaille poussée, tirage, jambes et gainage.",
     hintNone: "{fam} : absent de ce programme.",
     hintOk: "Ce programme travaille chaque groupe musculaire au moins deux fois par semaine.",
-    hintRest: "{n} jours de repos d'affilée. La flamme en permet 1 d'affilée ; au-delà, un gel est utilisé.",
+    hintRest: "Jours de repos d'affilée : {n}. La flamme en supporte 3 ; ensuite, elle utilise un gel.",
     hintWhy: "D'après les recommandations ACSM 2026 : chaque muscle au moins 2 jours par semaine, environ 10+ séries par semaine pour le plus de croissance. Une série compte entièrement pour les muscles principaux et à moitié pour ceux qui aident.",
     kcSkipLong: "Cette séance a duré anormalement longtemps, elle n'ajoute donc pas de calories à ta journée.",
     kgBody: "0 = poids du corps seul",

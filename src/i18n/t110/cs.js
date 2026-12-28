@@ -326,6 +326,9 @@ export default {
     ["Týdenní truhla", "Jedna truhla, vždycky stejná.", "Začíná jako dřevěná a třikrát se zatřese. Každé zatřesení ji může změnit na stříbrnou, zlatou nebo legendární. Když padne vzhled, který už máš, dostaneš místo něj diamanty."],
     ["Muscle Deck", "Tmavé obrazovky se zářícími rámečky.", "Hraješ na podložce na dřevěném stole. Blindy jsou kotouče na činku, J, Q a K ukazují samotný cvik, obchod je police s balíčky ve fólii a pod tvým balíčkem leží všichni jokeři, i ti, které teprve odemkneš. Na telefonu naležato se teď vejde celá ruka. Každý joker i každý drill má vlastní obrázek."],
     ["Menu, zvonek a Nastavení", "Tmavé panely s malými ikonami.", "Menu je rozcestník na cestě, zvonek je nástěnka s připnutými lístky a Nastavení visí na stěně s nářadím. V Nastavení si můžeš pokoj nechat i stále v denním nebo večerním světle. Zeď má šest barev; kdo měl barevný motiv, začíná s nejbližší z nich. Profil otevřeš klepnutím na své jméno nahoře v menu. První spuštění se ptá přímo v pokoji. Na tabletu naležato a na počítači pokračuje pokoj rozmazaně i za čísly a Obchod je jedna dlouhá stěna s policemi."],
+    ["Úvod", "Pod Startem bylo ještě šest tmavých boxů, polovina byly odkazy na jiné obrazovky.", "Tabule s výzvami týdne a tip na papíře. Výběr tréninku ukáže tvoje plány na stejných deskách jako Plány a čísla ze stránky Level jsou s ostatními v Profil → Statistiky."],
+    ["Dny volna", "Dva dny volna za sebou ukončily šňůru, i když jsi je měl v plánu.", "Dny volna z tvého týdne šňůru drží, nejvýš 3 za sebou, a Úvod řekne, co bude dál. Změna týdne platí od dalšího dne."],
+    ["Zálohy", "Šest řádků na dvou místech v Nastavení.", "Jedna tabulka: kdy se naposledy ukládalo a dvě tlačítka, Zálohovat a Obnovit."],
     ["Rychlost", "Při každém spuštění aplikace četla všech 15 jazyků i všechny cviky.", "Čte jen to, co právě potřebuje: spustí se téměř dvakrát rychleji a Profil se otevře asi za polovinu času."],
   ],
   news1_11_2: [

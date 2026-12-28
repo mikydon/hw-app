@@ -103,7 +103,7 @@ export default {
     hintMissDay: "{day} nie ma: {types}. Dzień na całe ciało trenuje pchanie, przyciąganie, nogi i brzuch.",
     hintNone: "{fam}: nie ma w tym planie.",
     hintOk: "Ten plan trenuje każdą grupę mięśni co najmniej dwa razy w tygodniu.",
-    hintRest: "{n} dni wolne z rzędu. Passa pozwala na 1 z rzędu, kolejny zużywa zamrożenie.",
+    hintRest: "Dni wolne z rzędu: {n}. Passa wytrzyma 3, potem zużywa zamrożenie.",
     hintWhy: "Według wytycznych ACSM 2026: każdy mięsień co najmniej 2 dni w tygodniu i około 10+ serii tygodniowo dla największego wzrostu. Seria liczy się w całości dla głównych mięśni i w połowie dla pomocniczych.",
     kcSkipLong: "Ten trening trwał nietypowo długo, więc nie dodaje kalorii do twojego dnia.",
     kgBody: "0 = tylko masa ciała",

@@ -59,7 +59,8 @@ const openHist = async p => { await p.click("[data-menu-btn]"); await p.click('[
   // Level page
   await openStone(p, 0); T.ok((await p.locator("[data-workout-row]").innerText()).includes("felt strong"), "a workout shows its note"); await closeSheet(p);
   await p.click('[data-hist-tab="2"]'); await p.waitForTimeout(700);
-  T.ok(await p.locator("[data-stat-grid]").isVisible() && await p.locator("[data-pc-chart]").isVisible(), "Progress: numbers and chart");
+  T.ok(await p.locator("[data-trail-lvl]").isVisible() && await p.locator("[data-pc-chart], [data-stat-grid]").count() === 0, "Level: only the mountain and the level, the numbers are in Statistics (2.0.0)");
+  await p.click("[data-menu-btn]"); await p.waitForTimeout(400); await p.click("[data-menu-me]"); await p.waitForTimeout(700); await p.click('[data-pf-tab="3"]'); await p.waitForTimeout(1200); await p.locator("[data-pc-chart]").scrollIntoViewIfNeeded();
   T.eq(await p.locator("[data-pc-chart]").getAttribute("data-pc-chart"), "k1", "the most used exercise first");
   T.ok((await p.locator("[data-pc-val]").innerText()).includes("12"), "the newest point is picked");
   T.ok((await p.locator("[data-pc-delta]").innerText()).includes("+4"), "change from the first to the last point");

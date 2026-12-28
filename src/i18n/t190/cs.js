@@ -103,7 +103,7 @@ export default {
     hintMissDay: "{day} nemá {types}. Celotělový den trénuje tlak, tah, nohy i břicho.",
     hintNone: "{fam}: v tomto plánu není.",
     hintOk: "Tento plán trénuje každou skupinu svalů aspoň dvakrát týdně.",
-    hintRest: "{n} dny volna za sebou. Šňůra dovolí 1 za sebou, další spotřebuje zmrazení.",
+    hintRest: "Volno za sebou: {n}. Šňůra vydrží 3, potom spotřebuje zmrazení.",
     hintWhy: "Podle doporučení ACSM 2026: každý sval aspoň 2 dny v týdnu a zhruba 10+ sérií týdně pro největší růst. Série se počítá celá hlavním svalům a poloviční pomocným.",
     kcSkipLong: "Tento trénink trval nezvykle dlouho, proto ti nepřidá kalorie.",
     kgBody: "0 = jen vlastní váha",

@@ -167,7 +167,7 @@ export async function checkBoard({ uid, today, sa, fetchFn = fetch, now = Date.n
   if (!data || !Array.isArray(data.history)) return { why: "no-backup" };
   const since = (fair && fair.since) || now, old = (fair && fair.seen) || {}, seenMap = {};
   data.history.slice(-3000).forEach(e => { if (e && typeof e === "object") { const id = fairEntryId(e); seenMap[id] = typeof old[id] === "number" ? old[id] : now; } });
-  const st = fairStats(data.history, { seen: seenMap, since, freezeDays: data.profile && data.profile.freezeDays, today: dayKeyOk(today, now) ? today : new Date(now).toISOString().slice(0, 10) });
+  const st = fairStats(data.history, { seen: seenMap, since, freezeDays: data.profile && data.profile.freezeDays, rest: data.profile && data.profile.rest, today: dayKeyOk(today, now) ? today : new Date(now).toISOString().slice(0, 10) });
   const approved = !!(fair && fair.ok === true);
   let wait = false;
   if (st.flags.length && !approved) { const floor = await top50Floor(tok, fetchFn); wait = floor === null || st.pts >= floor; }
@@ -197,7 +197,7 @@ async function checkedOf(uid, today, tok, fetchFn, now) {
   const since = (fair && fair.since) || now, old = (fair && fair.seen) || {}, seen = {};
   data.history.slice(-3000).forEach(e => { if (e && typeof e === "object") { const id = fairEntryId(e); seen[id] = typeof old[id] === "number" ? old[id] : now; } });
   await patchDoc(`fair/${uid}`, { since, seen }, tok, fetchFn, ["since", "seen"]);
-  return { data, st: fairStats(data.history, { seen, since, freezeDays: data.profile && data.profile.freezeDays, today }) };
+  return { data, st: fairStats(data.history, { seen, since, freezeDays: data.profile && data.profile.freezeDays, rest: data.profile && data.profile.rest, today }) };
 }
 export async function checkVdays({ uid, to, today, sa, fetchFn = fetch, now = Date.now() }) {
   const who = to === undefined || to === null || to === uid ? uid : to;
@@ -214,7 +214,9 @@ export async function checkVdays({ uid, to, today, sa, fetchFn = fetch, now = Da
   const k = Object.keys(log).filter(x => x >= from && x <= day && Array.isArray(log[x]) && log[x].reduce((a, y) => a + (+(y && y.kcal) || 0), 0) > 0).sort();
   // freeze days keep a shared streak alive like they keep your own
   const fz = ((c.data.profile && c.data.profile.freezeDays) || []).filter(x => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) && x >= from && x <= day).sort().slice(-30);
-  await patchDoc(`vdays/${who}`, { d, s, k, f: fz, ts: new Date(now).toISOString() }, tok, fetchFn);
+  // 2.0.0: planned days off keep it alive as well; r = the same days alone, so the app doesn't take them for a workout
+  const r = c.st.rest.filter(x => x >= from && !fz.includes(x)).slice(-30);
+  await patchDoc(`vdays/${who}`, { d, s, k, f: [...fz, ...r].sort(), r, ts: new Date(now).toISOString() }, tok, fetchFn);
   return { why: "ok", n: d.length };
 }
 // A push to all phones of `to`; drops tokens of phones that no longer have the app.

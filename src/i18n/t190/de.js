@@ -103,7 +103,7 @@ export default {
     hintMissDay: "{day} hat kein {types}. Ein Ganzkörpertag trainiert Drücken, Ziehen, Beine und Rumpf.",
     hintNone: "{fam}: nicht in diesem Plan.",
     hintOk: "Dieser Plan trainiert jede Muskelgruppe mindestens zweimal pro Woche.",
-    hintRest: "{n} Ruhetage in Folge. Die Serie erlaubt 1 in Folge; mehr verbraucht einen Serienschutz.",
+    hintRest: "Ruhetage in Folge: {n}. Die Serie hält 3 aus, danach verbraucht sie einen Serienschutz.",
     hintWhy: "Nach den ACSM-Richtlinien 2026: jeder Muskel an mindestens 2 Tagen pro Woche, etwa 10+ Sätze pro Woche für das meiste Wachstum. Ein Satz zählt voll für die Hauptmuskeln und halb für die Helfer.",
     kcSkipLong: "Dieses Training hat ungewöhnlich lange gedauert, daher fügt es deinem Tag keine Kalorien hinzu.",
     kgBody: "0 = nur Körpergewicht",

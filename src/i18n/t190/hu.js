@@ -103,7 +103,7 @@ export default {
     hintMissDay: "{day}: nincs benne {types}. Egy teljes testes nap nyomást, húzást, lábat és hasat is edz.",
     hintNone: "{fam}: nincs ebben a tervben.",
     hintOk: "Ez a terv minden izomcsoportot legalább heti kétszer edz.",
-    hintRest: "{n} pihenőnap egymás után. A széria 1-et enged egymás után, a többi szériavédőt használ.",
+    hintRest: "Pihenőnapok egymás után: {n}. A széria 3-at bír ki, utána szériavédőt használ.",
     hintWhy: "Az ACSM 2026-os ajánlása szerint: minden izom legalább heti 2 nap, és heti kb. 10+ sorozat a legnagyobb növekedéshez. Egy sorozat a fő izmoknak egészként, a segítőknek félként számít.",
     kcSkipLong: "Ez az edzés szokatlanul sokáig tartott, ezért nem ad kalóriát a napodhoz.",
     kgBody: "0 = csak testsúly",

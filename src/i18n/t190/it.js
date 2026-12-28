@@ -103,7 +103,7 @@ export default {
     hintMissDay: "{day} non ha {types}. Un giorno total body allena spinta, trazione, gambe e core.",
     hintNone: "{fam}: non è in questa scheda.",
     hintOk: "Questa scheda allena ogni gruppo muscolare almeno due volte a settimana.",
-    hintRest: "{n} giorni di riposo di fila. La striscia ne permette 1 di fila; di più usa un congelamento.",
+    hintRest: "Giorni di riposo di fila: {n}. La striscia ne regge 3, poi usa un congelamento.",
     hintWhy: "Secondo le linee guida ACSM 2026: ogni muscolo almeno 2 giorni a settimana, circa 10+ serie a settimana per la crescita maggiore. Una serie conta intera per i muscoli principali e a metà per quelli che aiutano.",
     kcSkipLong: "Questo allenamento è durato insolitamente a lungo, quindi non aggiunge calorie alla tua giornata.",
     kgBody: "0 = solo peso corporeo",

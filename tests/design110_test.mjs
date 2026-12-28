@@ -1,5 +1,5 @@
-// 1.10.0 design pass (stage C / Michael's point 6): the calorie week is a row of rings (filled as far as the day's
-// food went, red when over the target, solid with ✓ on target), food rows without a note show no dash, and My plans
+// 1.10.0 design pass (stage C / Michael's point 6): the calorie week was a row of rings (left Calories in 2.0.0:
+// Home and the calendar show it), food rows without a note show no dash, and My plans
 // without any plan is one card with the New plan button (no seven empty week rows, no group or sort chips).
 import { start, T, entry } from "./harness.mjs";
 const now = new Date(2026, 10, 11, 18, 0);
@@ -12,19 +12,9 @@ const kcal = { sex: "m", height: 180, weight: 78, activity: 1.375, goal: { type:
   const h = await start({ clock: now.getTime(), seed: { history: [entry(dk(day(3)), "A", [{ id: "k1", name: "x", unit: "", res: [10, 10] }])], kcal, profile: { name: "Alex", birth: { y: 2000 } } } });
   const p = h.page;
   await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click('[data-nav-box] [data-screen="calories"]'); await p.waitForTimeout(900);
-  const days = await p.$$eval("[data-kc-week] [data-kc-day]", e => e.map(x => ({ k: x.getAttribute("data-kc-day"), pct: +x.getAttribute("data-kc-pct"), strokes: [...x.querySelectorAll("circle")].map(c => c.getAttribute("stroke")), ring: !!x.querySelector("svg") })));
-  T.eq(days.length, 7, "seven days");
-  T.ok(days.every(d => d.ring), "every day is a ring");
-  const [over, hit, today] = [days[5], days[4], days[6]];
-  T.ok(hit.k === "hit" && hit.strokes.length === 1, `on target: one solid ring (${JSON.stringify(hit)})`);
-  T.ok(over.k === "log" && over.pct > 110 && over.strokes.includes("#ff8a80"), `over the target: red arc (${JSON.stringify(over)})`);
-  T.ok(today.k === "log" && today.pct > 40 && today.pct < 60 && today.strokes.length === 2, `half way: a partial arc (${JSON.stringify(today)})`);
-  T.ok(days.slice(0, 4).every(d => d.k === "none" && d.strokes.length === 1), "days without food: only the track");
   const rows = await p.$$eval("[data-kc-today-list] span", e => e.map(x => x.textContent.trim()));
   T.ok(!rows.includes("—"), "a food row without a note shows no dash");
-  await p.click('[data-info="kcweek"]').catch(() => {});
   await p.waitForTimeout(500);
-  T.eq(await p.locator("[data-kc-legend] [data-kc-leg]").count(), 3, "legend: logged, over, on target");
   T.eq(h.errors, [], "no page errors (calories)");
   await h.close();
 }
@@ -48,7 +38,7 @@ const kcal = { sex: "m", height: 180, weight: 78, activity: 1.375, goal: { type:
   const p = h.page;
   await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click('[data-nav-box] [data-screen="settings"]'); await p.waitForTimeout(700);
   T.eq(await p.locator("[data-look]").count(), 0, "the main Settings page has no theme or layout grid");
-  T.ok(await p.locator("[data-row-ico]").count() >= 11, "rows carry an icon tile");
+  T.ok(await p.locator("[data-row-ico]").count() >= 8, "rows carry an icon tile");
   T.eq(await p.locator("[data-set-look-open]").count(), 0, "2.0.0: one look, no Appearance page"); T.ok(await p.locator("[data-room-light]").isVisible(), "the light of the room is right there");
   await p.click("[data-set-lang] button"); await p.waitForTimeout(500);
   T.ok(await p.locator('[role="listbox"]').isVisible(), "language still opens as a sheet (pick one from a list)");

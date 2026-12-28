@@ -14,6 +14,7 @@
 //   late = workouts saved long after their date.
 // World list order: pts = checked workouts × 1000 + checked streak (both hard to fake), never reps.
 import { RANK_AT } from "./ranks.js";
+import { restBridges } from "./restdays.js";
 
 export const FAIR = { growth: 1.5, growthAdd: 3, capMul: 1.5, lateDays: 3, fastSecs: 90, dayFlag: 3, freezePer30: 3 };
 const num = v => (typeof v === "number" ? v : typeof v === "string" ? parseInt(v, 10) : NaN);
@@ -29,8 +30,8 @@ export const firstOf = id => (RANK_AT[id] ? RANK_AT[id][4] : 60);
 export function fairLevel(xp) { let lvl = 1, need = 100, rest = xp; while (rest >= need) { rest -= need; lvl++; need += 50; } return lvl; }
 
 // history: the backup's workouts. seen: {entryId: ms when the server first saw it}; since: ms of the first check
-// (0 = this is the first); freezeDays: the profile's; today: "YYYY-MM-DD" (the person's day).
-export function fairStats(history, { seen = {}, since = 0, freezeDays = [], today } = {}) {
+// (0 = this is the first); freezeDays, rest: the profile's (rest = its log of weeks, src/restdays.js); today: "YYYY-MM-DD" (the person's day).
+export function fairStats(history, { seen = {}, since = 0, freezeDays = [], rest = null, today } = {}) {
   const flags = new Set(), drop = { manual: 0, late: 0, cap: 0, day: 0, fast: 0 };
   const list = (Array.isArray(history) ? history : []).filter(e => e && Array.isArray(e.items) && Number.isFinite(dayNo(e.date)))
     .slice().sort((a, b) => dayNo(a.date) - dayNo(b.date) || (a.ts || 0) - (b.ts || 0));
@@ -77,7 +78,9 @@ export function fairStats(history, { seen = {}, since = 0, freezeDays = [], toda
   const fz = [];
   (Array.isArray(freezeDays) ? freezeDays : []).map(dayNo).filter(Number.isFinite).sort((a, b) => a - b)
     .forEach(d => { if (fz.filter(x => d - x < 30).length < FAIR.freezePer30) fz.push(d); });
-  const train = new Set(days), all = [...new Set([...days, ...fz])].sort((a, b) => a - b);
+  // 2.0.0: planned days off keep the streak too, three in a row at most; these days bridge them
+  const keyOf = d => new Date(d * 864e5).toISOString().slice(0, 10), bridges = restBridges([...days, ...fz].map(keyOf), rest);
+  const train = new Set(days), all = [...new Set([...days, ...fz, ...bridges.map(dayNo)])].sort((a, b) => a - b);
   let streak = 0, bestStreak = 0, run = 0;
   for (let i = 0; i < all.length; i++) {
     if (i && all[i] - all[i - 1] > 2) run = 0;
@@ -89,5 +92,5 @@ export function fairStats(history, { seen = {}, since = 0, freezeDays = [], toda
   const n = counted.length;
   // 1.10.0 (Friends together): the checked days themselves and the sets of each, for the server's vdays/{uid}
   const dates = counted.map(x => x.e.date), setsBy = Object.fromEntries(counted.map(x => [x.e.date, Math.min(x.s, 99)]));
-  return { n, streak, best: bestStreak, xp, lvl: fairLevel(xp), pts: n * 1000 + Math.min(999, streak), flags: [...flags].sort(), drop, bests: best, dates, sets: setsBy };
+  return { n, streak, best: bestStreak, xp, lvl: fairLevel(xp), pts: n * 1000 + Math.min(999, streak), flags: [...flags].sort(), drop, bests: best, dates, sets: setsBy, rest: bridges };
 }

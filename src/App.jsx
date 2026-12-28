@@ -25,6 +25,7 @@ import { drawShareCard, drawBadgeCard } from "./sharecard.js";
 import * as BD from "./body.js";
 import * as GM from "./game/engine.js";
 import { fairStats } from "./fair.js";
+import { restBridges, nextRest, REST_MAX } from "./restdays.js";
 import EN from "./i18n/en.js";
 import * as EC from "./economy.js";
 import { field as fxField, frames as fxFrames } from "./lookfx.js";
@@ -450,6 +451,7 @@ function parseKey(k) {
   const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d);
 }
 function fmtDate(k, withYear) { return fmtLong(parseKey(k), withYear); }
+const fmtDMY = k => fmtWith(parseKey(k), { day: "numeric", month: "numeric", year: "numeric" });
 function daysBetween(a, b) { return Math.round((parseKey(b) - parseKey(a)) / 86400000); }
 // 1.9.0: one logged set as text: "12", "45 s", "20 kg × 8", "24 kg · 40 s"
 function fmtSet(id, r, kg, unit) {
@@ -549,7 +551,9 @@ function totalXP(h) { return xpList(h).reduce((a, x) => a + x, 0) + challengeXP(
 function levelInfo(xp) { let lvl = 1, need = 100, rest = xp; while (rest >= need) { rest -= need; lvl++; need += 50; } return { lvl, into: rest, need }; }
 // Streak for an every-other-day plan: it holds while no gap is longer than 2 days.
 // META (from the profile) holds freeze days that bridge a gap and a manual reset time.
-let META = { freezeDays: [], streakResetTs: 0, bonusFreezes: 0, birth: null };
+let META = { freezeDays: [], rest: [], streakResetTs: 0, bonusFreezes: 0, birth: null };
+// 2.0.0: the days that bridge planned days off (src/restdays.js): they hold the streak like a freeze day, but cost nothing
+const planBridges = days => (META.rest && META.rest.length ? restBridges(days, META.rest) : []);
 // Birthday: day and month from the profile (Feb 29 is celebrated on Feb 28 in other years).
 function isBirthday(birth, today = dateKey()) {
   if (!birth || !birth.m || !birth.d) return false;
@@ -564,13 +568,13 @@ function streakInfo(history, today) {
   const train = new Set(history.filter(e => entryTs(e) > (META.streakResetTs || 0)).map(e => e.date));
   const resetDay = META.streakResetTs ? dateKey(new Date(META.streakResetTs)) : "";
   const frozen = (META.freezeDays || []).filter(k => k > resetDay);
-  const dates = [...new Set([...train, ...frozen])].sort();
+  const held = [...train, ...frozen], dates = [...new Set([...held, ...planBridges(held)])].sort();
   if (!dates.length) return { n: 0, gap: null };
   let n = train.has(dates[dates.length - 1]) ? 1 : 0;
   for (let i = dates.length - 1; i > 0; i--) {
     if (daysBetween(dates[i - 1], dates[i]) <= 2) { if (train.has(dates[i - 1])) n++; } else break;
   }
-  const gap = daysBetween(dates[dates.length - 1], today);
+  const gap = Math.max(0, daysBetween(dates[dates.length - 1], today)); // a planned rest that has just begun reaches into the future
   return { n: gap <= 2 ? n : 0, gap, frozenToday: frozen.includes(today) };
 }
 
@@ -627,14 +631,14 @@ function freezesAvailable(history) {
 // enough freezes for the whole gap; otherwise none is spent and the streak ends. Returns the days to add, or null.
 function autoFreezeDays(history, today) {
   const train = history.map(e => e.date), frozen = META.freezeDays || [];
-  const dates = [...new Set([...train, ...frozen])].filter(d => d < today).sort();
-  if (!dates.length || !train.length) return null;
-  const last = dates[dates.length - 1];
+  const held = [...new Set([...train, ...frozen])].filter(d => d < today);
+  if (!held.length || !train.length) return null;
+  const last = [...held, ...planBridges(held)].sort().pop(), reach = d => planBridges([d])[0] || d; // planned days off after a day cost nothing
   if (daysBetween(last, today) <= 2) return null; // nothing missed yet
   if (!(streakInfo(history, last).n > 0)) return null; // there was a streak to save
   const add = [];
   let d = last;
-  while (daysBetween(d, today) > 2) { d = addDays(d, 2); add.push(d); }
+  while (daysBetween(d, today) > 2) { d = addDays(d, 2); add.push(d); d = reach(d); }
   if (!add.length || add.length > freezesAvailable(history)) return null;
   return add;
 }
@@ -644,8 +648,8 @@ function autoFreezeDays(history, today) {
 function remindPlan(history, today, hour) {
   const st = streakInfo(history, today);
   if (!st.n) return null;
-  const dates = [...new Set([...history.map(e => e.date), ...(META.freezeDays || [])])].filter(d => d <= today).sort();
-  const last = dates[dates.length - 1];
+  const held = [...new Set([...history.map(e => e.date), ...(META.freezeDays || [])])].filter(d => d <= today);
+  const last = [...held, ...planBridges(held)].sort().pop(); // may lie ahead: planned days off move the reminder
   if (!last) return null;
   const day = addDays(last, 2), d = parseKey(day);
   d.setHours(hour, 0, 0, 0);
@@ -674,11 +678,12 @@ function duoRun(ok, start, today) {
   }
   return { n, fz, used };
 }
-function friendStreak(mine, theirs, start, today) {
+function friendStreak(mine, theirs, start, today, mineR = [], theirsR = []) { // …R = days that only bridge planned days off: they hold the streak, but nobody trained
   const on = (list, d) => list.some(x => x <= d && daysBetween(x, d) <= 2);
-  const r = duoRun(d => on(mine, d) && on(theirs, d), start, today);
-  const me = mine.filter(x => x <= today).sort().pop(), they = theirs.filter(x => x <= today).sort().pop();
-  return { ...r, meToday: me === today, theyToday: they === today, meLast: me ? daysBetween(me, today) : 99, theyLast: they ? daysBetween(they, today) : 99 };
+  const myAll = [...mine, ...mineR], theirAll = [...theirs, ...theirsR]; // (the server's `f` holds them too, for older apps)
+  const r = duoRun(d => on(myAll, d) && on(theirAll, d), start, today);
+  const last = l => { const x = [...l].sort().pop(); return x ? Math.max(0, daysBetween(x, today)) : 99; };
+  return { ...r, meToday: mine.includes(today), theyToday: theirs.includes(today), meLast: last(myAll), theyLast: last(theirAll) };
 }
 // calories: both logged food in the app on the same day, every day
 function dailyStreak(mine, theirs, start, today) {
@@ -693,7 +698,7 @@ const duoKinds = f => (f.k === "wk" ? ["w", "k"] : f.k === "k" ? ["k"] : ["w"]);
 // (src/fair.js); v = the friend's vdays from the server (or, from an older app, only their days list in d).
 function duoState(f, mine, v, today) {
   const th = v || { d: [], s: {}, k: [], f: [] };
-  const runs = duoKinds(f).map(kind => ({ kind, ...(kind === "k" ? dailyStreak(mine.k, th.k || [], f.ks || f.start, today) : friendStreak([...mine.d, ...mine.f], [...(th.d || []), ...(th.f || [])], f.start, today)) }));
+  const runs = duoKinds(f).map(kind => ({ kind, ...(kind === "k" ? dailyStreak(mine.k, th.k || [], f.ks || f.start, today) : friendStreak([...mine.d, ...mine.f], [...(th.f || []).filter(x => !(th.r || []).includes(x)), ...(th.d || [])], f.start, today, mine.r, th.r || [])) }));
   const main = runs[0];
   const mon = weekStart(today), inWk = x => x >= mon && x <= today;
   const wk = list => new Set((list || []).filter(inWk)).size, sets = o => Object.entries(o || {}).filter(([d]) => inWk(d)).reduce((a, [, n]) => a + (+n || 0), 0);
@@ -2216,13 +2221,14 @@ function bestUntil(history, id, i) {
 // 1.9.0: rest days that kept a streak going (a 2-day gap between workouts = 1 rest day; frozen days are not rest days)
 function restDaysUsed(history) {
   const fz = new Set(META.freezeDays || []), d = [...new Set([...history.map(h => h.date), ...fz])].sort();
-  let n = 0; for (let i = 1; i < d.length; i++) if (daysBetween(d[i - 1], d[i]) === 2) n++;
+  const by = new Set(planBridges(d)); // 2.0.0: two or three planned days off in a row count too
+  let n = 0; for (let i = 1; i < d.length; i++) { const g = daysBetween(d[i - 1], d[i]); if (g === 2) n++; else if (g > 2 && g <= REST_MAX + 1 && by.has(addDays(d[i], -2))) n += g - 1; }
   return n;
 }
 function bestStreak(history) {
-  const dates = [...new Set(history.map(h => h.date))].sort();
-  let best = dates.length ? 1 : 0, run = 1;
-  for (let i = 1; i < dates.length; i++) { run = daysBetween(dates[i - 1], dates[i]) <= 2 ? run + 1 : 1; best = Math.max(best, run); }
+  const train = new Set(history.map(h => h.date)), dates = [...new Set([...train, ...planBridges(train)])].sort();
+  let best = 0, run = 0;
+  for (let i = 0; i < dates.length; i++) { if (i && daysBetween(dates[i - 1], dates[i]) > 2) run = 0; if (train.has(dates[i])) run++; best = Math.max(best, run); }
   return best;
 }
 function totalReps(history) {
@@ -3399,83 +3405,28 @@ function MiniPlayer({ session, live, onOpen }) {
   );
 }
 
-// Home (1.5.3, Michael marked them in design A): two tiles side by side. Calories: today's number, the target and a bar
-// (tap: Calories). Challenges: done/3 and the days left, each challenge as a short line with its progress (Michael: the
-// descriptions must be visible); tap opens the full list with XP.
-// 1.8.2 (Michael: "calories more minimal, a long box like the showcase fields, the challenges under it the same"):
-// two full-width rows: an icon, one big number with a thin bar, and on the right what it is about.
-function HomeTiles({ history, onCalories, onHistory, noKcal }) { // noKcal = the calories are already in the room (2.0.0)
+// Home under Start (2.0.0, Michael, Dec 28, 2026): the week's challenges on a chalkboard; a tap opens what each of them gives.
+// The boxes for History and the workout switches are gone from here: the trail, the week and Settings have them.
+const CHK = "#f4f1e4", CHY = "#ffdc6b", CHG = "#9be8b4";
+const CHK_BOX = ["M4 5C11 4 19 4.500 25 4 26 11 25 18 25.500 25 18 26 11 25 4.500 25.500 4 18 5 11 4 4", "M5 4C12 5 18 3.500 26 4.500 25 12 26 18 25 25.500 18 25 11 26 4 25 5 18 4 11 5 3"];
+function ChalkBoard({ history }) {
   const [sheet, setSheet] = useState(false);
-  const s = kcalNow(history);
-  const wk = weekKey(dateKey()), list = challengeStatus(history, wk), doneN = list.filter(c => c.done).length;
-  const left = daysBetween(dateKey(), addDays(wk, 6)) + 1;
-  const pct = s ? Math.min(1, s.eaten / Math.max(1, s.target)) : 0, kcol = s && s.hit ? KC_HIT : s && s.left < 0 ? "#ff8a80" : C.signal;
-  const chCol = doneN === 3 ? C.mint : C.sky;
-  const key = fn => e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
-  const openCal = () => { sfxTap(); onCalories(); }, openCh = () => { sfxTap(); setSheet(true); };
-  const row = { marginTop: 12, cursor: "pointer", padding: "14px 16px", display: "flex", alignItems: "center", gap: 14 };
-  const label = t => <span style={{ display: "block", fontSize: 11, fontWeight: 800, letterSpacing: 0.9, textTransform: "uppercase", color: C.dim }}>{t}</span>;
-  const bar = (v, col) => <span style={{ display: "block", height: 4, borderRadius: 99, background: `${C.chalk}14`, overflow: "hidden", marginTop: 9 }}><span style={{ display: "block", width: `${Math.min(1, v) * 100}%`, height: "100%", borderRadius: 99, background: col, transition: `width ${MO.fill} ${MO.ease}` }} /></span>;
+  const night = useNight() ? "n" : "d", wk = weekKey(dateKey()), list = challengeStatus(history, wk), left = daysBetween(dateKey(), addDays(wk, 6)) + 1, doneN = list.filter(c => c.done).length;
   return (
-    <div data-home-tiles data-stack={1}>
-      {!noKcal && <Sect role="button" tabIndex={0} data-home-kcal={s ? "on" : "setup"} onClick={openCal} onKeyDown={key(openCal)} aria-label={s ? `${T("kcHomeTitle")}: ${nf(s.eaten)} ${T("kcOf", { n: nf(s.target) })}` : T("kcHomeSetup")} style={row}>
-        <BadgeIco n="plate" col={s ? kcol : C.dim} size={46} />
-        <span style={{ flex: 1, minWidth: 0 }}>
-          {label(T("kcTile"))}
-          {s ? <>
-            <span style={{ display: "flex", alignItems: "baseline", gap: 6, marginTop: 5 }}>
-              <span data-home-kcal-eaten style={{ fontFamily: DISPLAY, fontSize: 32, fontWeight: 900, lineHeight: 1, color: C.chalk }}>{nf(s.eaten)}</span>
-              <span style={{ fontSize: 13, color: C.dim, whiteSpace: "nowrap" }}>/ {nf(s.target)} kcal</span>
-            </span>
-            {bar(pct, kcol)}
-          </> : <span style={{ display: "block", fontSize: 15, fontWeight: 800, color: C.chalk, marginTop: 5, lineHeight: 1.3 }}>{T("kcHomeSetup")}</span>}
-        </span>
-        {s && s.hit ? <span data-home-kcal-hit style={{ display: "flex", color: KC_HIT, flexShrink: 0 }}><Ico n="check" size={24} /></span> : <Arrow />}
-      </Sect>}
-      {/* 1.8.2 (Michael, 18:19): the challenges one under the other: tap an icon to see what it is, a bar beside it */}
-      <Sect data-home-ch style={{ marginTop: 12, padding: "14px 16px 16px" }}>
-        <div role="button" tabIndex={0} data-home-ch-head onClick={openCh} onKeyDown={key(openCh)} aria-label={T("weeklyChallenges")} style={{ display: "flex", alignItems: "center", gap: 14, cursor: "pointer" }}>
-          <BadgeIco n="calCheck" col={chCol} size={46} />
-          <span style={{ flex: 1, minWidth: 0 }}>
-            {label(T("chTile"))}
-            <span style={{ display: "flex", alignItems: "baseline", gap: 6, marginTop: 5 }}>
-              <span style={{ fontFamily: DISPLAY, fontSize: 32, fontWeight: 900, lineHeight: 1, color: doneN === 3 ? C.mint : C.chalk }}>{doneN}/3</span>
-              <span style={{ fontSize: 13, color: C.dim, whiteSpace: "nowrap" }}>· {TP("days", left)}</span>
-            </span>
-          </span>
-          <Arrow />
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 14 }}>
-          {list.map(c => {
-            const info = e => { e.stopPropagation(); sfxTap(); if (openInfoGlobal) openInfoGlobal({ title: L.ch[c.id], text: [`${Math.min(c.v, c.goal)} / ${c.goal} · +${c.xp} XP`, emo(T("chFooter"))] }); };
-            const col = c.done ? C.mint : C.sky;
-            return (
-              <div key={c.id} data-home-ch-row={c.id} data-done={c.done ? 1 : 0} style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <button type="button" data-ch-info={c.id} onClick={info} aria-label={L.ch[c.id]} style={{ ...btnBase, width: 46, height: 38, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: 0, background: c.done ? C.mint : `${C.sky}1a`, color: c.done ? C.ink : C.sky, boxShadow: c.done ? "none" : `inset 0 0 0 1.5px ${C.sky}33` }}>
-                  <Ico n={c.done ? "tick" : c.icon} size={20} sw={c.done ? 2.8 : 2} />
-                </button>
-                <span style={{ flex: 1, height: 6, borderRadius: 99, background: `${C.chalk}14`, overflow: "hidden" }}><span style={{ display: "block", height: "100%", width: `${Math.min(1, c.v / c.goal) * 100}%`, background: col, borderRadius: 99, transition: `width ${MO.fill} ${MO.ease}` }} /></span>
-                <span data-home-ch-val style={{ minWidth: 52, whiteSpace: "nowrap", textAlign: "right", fontSize: 13, fontWeight: 800, color: c.done ? C.mint : C.dim, fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>{Math.min(c.v, c.goal)}/{c.goal}</span>
-              </div>
-            );
-          })}
-        </div>
-      </Sect>
+    <div data-home-ch data-home-ch-n={doneN} style={{ position: "relative" }}>
+      <button type="button" data-home-ch-head aria-haspopup="dialog" onClick={() => { sfxTap(); setSheet(true); }}
+        style={{ ...btnBase, display: "block", width: "100%", boxSizing: "border-box", position: "relative", overflow: "hidden", textAlign: "left", color: CHK, ...FRAME(9, 8), boxShadow: "4px 7px 0 #00000033, 6px 12px 18px #00000040", background: "radial-gradient(60% 40% at 22% 30%, #ffffff14, #fff0), radial-gradient(50% 34% at 78% 66%, #ffffff12, #fff0), linear-gradient(160deg, #26463d, #1c382f)", padding: "15px 15px 26px" }}>
+        <span style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}><span style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 800, lineHeight: 1.05, minWidth: 0, overflowWrap: "anywhere" }}>{T("chTile")}</span><span style={{ fontSize: 15, fontWeight: 700, color: CHY, whiteSpace: "nowrap" }}>{TP("days", left)}</span></span>
+        <svg aria-hidden="true" viewBox="0 0 300 8" preserveAspectRatio="none" style={{ display: "block", width: "100%", height: 8, margin: "5px 0 4px" }}><path d="M2 5C60 2 120 6 180 3.5S270 3 298 5" fill="none" stroke={CHK} strokeWidth="2.4" strokeLinecap="round" vectorEffect="non-scaling-stroke" /></svg>
+        {list.map((c, i) => <span key={c.id} data-home-ch-row={c.id} data-done={c.done ? 1 : 0} style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 54, color: c.done ? CHG : CHK }}>
+          <svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30" style={{ flexShrink: 0, overflow: "visible" }}><path d={CHK_BOX[i % 2]} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />{c.done && <path d="M7 15C10 17 12 20 13.500 23 17 14 22 7 30 1" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />}</svg>
+          <span style={{ flex: 1, minWidth: 0, fontSize: 16, fontWeight: 700, lineHeight: 1.25 }}>{L.ch[c.id]}</span>
+          <span data-home-ch-val style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, whiteSpace: "nowrap" }}>{Math.min(c.v, c.goal)}<span style={{ fontSize: 16, opacity: .8 }}>/{c.goal}</span></span>
+        </span>)}
+        <span aria-hidden="true" style={{ position: "absolute", inset: 0, background: "url(room/ch_dust.webp) 0 0 / 160px", pointerEvents: "none" }} />
+      </button>
+      <div aria-hidden="true" style={{ position: "relative", height: 11, margin: "-3px 14px 0", borderRadius: "2px 2px 5px 5px", background: "linear-gradient(#c98f57, #a06a38 55%, #7f5129)", boxShadow: "4px 7px 0 #00000030", pointerEvents: "none" }}><img src={`room/ch_tray_${night}.webp`} alt="" draggable={false} style={{ position: "absolute", left: "7%", bottom: 1, width: 190, height: 33 }} /></div>
       {sheet && <Sheet title={T("weeklyChallenges")} onClose={() => setSheet(false)} short><ChallengeRows history={history} /></Sheet>}
-      {/* 1.9.0 (Michael, Nov 6): Home's first page = week, calories, challenges and History */}
-      {onHistory && (() => { const lastE = history[history.length - 1]; const open = () => { sfxTap(); onHistory(); }; return (
-        <Sect role="button" tabIndex={0} data-home-hist onClick={open} onKeyDown={key(open)} aria-label={T("tabHistory")} style={row}>
-          <BadgeIco n="calendar" col={history.length ? C.sky : C.dim} size={46} />
-          <span style={{ flex: 1, minWidth: 0 }}>
-            {label(T("tabHistory"))}
-            <span style={{ display: "flex", alignItems: "baseline", gap: 6, marginTop: 5, minWidth: 0 }}>
-              <span style={{ fontFamily: DISPLAY, fontSize: 32, fontWeight: 900, lineHeight: 1, color: C.chalk }}>{history.length}</span>
-              {lastE && <span data-home-hist-last style={{ fontSize: 13, color: C.dim, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>· {fmtShortDM(parseKey(lastE.date))} {entryMark(lastE).length <= 2 && lastE.day ? T("dayN", { d: lastE.day }) : entryTitle(lastE)}</span>}
-            </span>
-          </span>
-          <Arrow />
-        </Sect>
-      ); })()}
     </div>
   );
 }
@@ -3500,7 +3451,7 @@ function ChallengeRows({ history }) {
           </div>
         ))}
       </div>
-      <div style={{ fontSize: 13, color: C.dim, marginTop: 12 }}>{emo(T("chFooter"))}</div>
+      <div data-ch-footer style={{ fontSize: 13, color: C.dim, marginTop: 12 }}>{emo(T("chFooter"))}</div>
     </>
   );
 }
@@ -3765,16 +3716,17 @@ function TipTile({ onGo }) {
   const day = Math.floor(new Date(dateKey() + "T12:00:00").getTime() / 864e5);
   const [off, setOff] = useState(0);
   const tip = TIPS[(((day + off) % TIPS.length) + TIPS.length) % TIPS.length];
-  const side = { ...btnBase, width: 36, height: 36, padding: 0, borderRadius: 12, background: "transparent", border: `1.5px solid ${C.line}`, color: C.chalk, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 };
+  const tape = (side, rot) => <span aria-hidden="true" style={{ position: "absolute", [side]: -14, top: -6, width: 56, height: 20, background: "#f2dfa6d9", transform: `rotate(${rot}deg)`, boxShadow: "0 1px 2px #0003" }} />;
+  const ib = { ...inkBtn(), width: 38, height: 38, borderRadius: 11 };
   return (
-    <div data-tip-tile={tip.k} style={{ ...card, marginTop: 14, padding: "10px 10px 14px 14px" }}>
+    <div data-tip-tile={tip.k} data-paper="" style={{ ...paperIt(), position: "relative", transform: "rotate(-.8deg)", margin: "0 6px", padding: "16px 12px 14px 18px", boxShadow: "3px 5px 0 #1f150d30, 5px 9px 16px #1f150d38" }}>
+      {tape("left", -38)}{tape("right", 38)}
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <Ico n="bulb" size={20} color={C.signal} />
-        <div style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 800, color: C.dim, letterSpacing: ".02em" }}>{T("hintTitle")}</div>
-        {tip.go ? <button type="button" data-tip-go={tip.go} aria-label={T("hintGo")} onClick={() => { sfxTap(); onGo(tip.go, tip.page ? { page: tip.page } : undefined); }} style={{ ...side, color: SYS.fg }}><Arrow /></button> : null}
-        <button type="button" data-tip-next aria-label={T("hintNext")} onClick={() => { sfxTap(); setOff(o => o + 1); }} style={side}><Ico n="refresh" size={17} /></button>
+        <div style={{ flex: 1, minWidth: 0, fontFamily: DISPLAY, fontSize: 20, fontWeight: 800 }}>{T("hintTitle")}</div>
+        {tip.go ? <button type="button" data-tip-go={tip.go} aria-label={T("hintGo")} onClick={() => { sfxTap(); onGo(tip.go, tip.page ? { page: tip.page } : undefined); }} style={ib}><Arrow style={{ color: INKP }} /></button> : null}
+        <button type="button" data-tip-next aria-label={T("hintNext")} onClick={() => { sfxTap(); setOff(o => o + 1); }} style={ib}><Ico n="refresh" size={17} color={INKP} /></button>
       </div>
-      <div data-tip-text style={{ fontSize: 15, color: C.chalk, lineHeight: "1.45em", height: "5.8em", overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical", marginTop: 4, paddingRight: 4 }}>{emo(T("hint_" + tip.k))}</div>
+      <div data-tip-text style={{ fontSize: 15, lineHeight: "1.45em", height: "5.8em", overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical", marginTop: 6, paddingRight: 4 }}>{emo(T("hint_" + tip.k))}</div>
     </div>
   );
 }
@@ -4712,7 +4664,7 @@ function Inbox({ screen, history, ui, setUi, active, profile, kcal, onGo, upd, a
     </InboxPanel>
   );
 }
-function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, setUi, active, onResume, profile, onGo, onLamp, kcal, setKcal, settings, setSettings }) {
+function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, setUi, active, onResume, profile, onGo, onLamp }) {
   const today = dateKey();
   // Make sure today's daily line and the "done" card texts are picked (and saved) before painting.
   useLayoutEffect(() => { const n = uiForToday(ui, history, today, profile); if (n !== ui) setUi(n); });
@@ -4722,7 +4674,6 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
   // 1.8.2 (Michael): the floating bar with 19 / 13 min + Start is always on Home (no rounds row on the day card)
   const [howEx, setHowEx] = useState(null);
   const last = history[history.length - 1];
-  const gap = last ? daysBetween(last.date, today) : null;
   const day = DAYS[dayIdx];
   const st = streakInfo(history, today);
   // 1.9.2 (Michael, Nov 8): your week gives each weekday one of your plans or a rest day (weekOn); without a week Home
@@ -4734,16 +4685,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
   const wdLong = wdLongName;
   const [freePick, setFreePick] = useState(null), [picker, setPicker] = useState(false), [daySheet, setDaySheet] = useState(false), night = useNight(); // daySheet, night: the room (2.0.0)
 
-  const doneToday = !!last && gap <= 0;
-  const nextIdeal = last ? addDays(last.date, 2) : today;
-  let status = T("firstWorkout");
-  if (last) {
-    if (doneToday) status = nextIdeal <= today ? T("anytime") : T("idealOn", { date: fmtDate(nextIdeal) });
-    else if (gap === 1) status = last.day ? T("trainedYesterday", { day: last.day }) : T("trainedYesterdayPlan", { name: entryTitle(last) }); // 1.11.0: own plans have no day A/B/C
-    else if (gap === 2) status = T("streakAtRisk", { n: st.n });
-    else status = T("trainingDay", { date: fmtDate(last.date), ago: TP("daysAgo", gap) });
-  }
-
+  const doneToday = !!last && last.date >= today;
   const week = (() => {
     const t = parseKey(today);
     const mon = new Date(t); mon.setDate(t.getDate() - ((t.getDay() + 6) % 7));
@@ -4772,9 +4714,6 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
       ))}
     </div>
   );
-  // Quick workout settings under the exercises (1.5.5, Michael: the page was half empty): the same switches as
-  // Settings → Workout, and Settings → Exercises one tap away.
-  const setS = (k, v) => { const n = { ...settings, [k]: v }; window._wset = n; setSettings(n); };
   const wdNames = weekdaysShort(), todayWd = PLN.weekdayOf(today);
   // 1.9.0 (Michael, Nov 6: "too many Wednesdays"): Home's first page is the week + calories + challenges + history;
   // the week strip itself is where an own plan's day is picked, and the workout (day, picker, exercises) lives on the
@@ -4782,6 +4721,9 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
   const hType = weekOn ? planItems : day.ids.map(id => ({ id: effId(id) }));
   // 1.11.0: one clear row for today; the two ways out (5 minutes, can't today) are two quiet buttons of the same shape
   // side by side (before: a sunken row, an outlined pill and another sunken row, all different)
+  // 2.0.0: on a planned day off nothing presses you: no "5 minutes", no "can't today"; it says what comes next and that the streak is safe
+  const risk = !doneToday && st.gap === 2 && st.n > 0, offDay = weekOn && !own && !doneToday && !(risk && wdSel === todayWd);
+  const nxWd = weekOn && !own ? [1, 2, 3, 4, 5, 6, 7].map(i => ((wdSel - 1 + i) % 7) + 1).find(d => PLN.planOn(P, d)) : 0, nxPlan = nxWd ? PLN.planOn(P, nxWd) : null;
   const canSkip = !doneToday && st.gap === 2 && st.n > 0 && !st.frozenToday && !(META.skips || {})[dateKey()];
   const quietBtn = { ...btnBase, flex: "1 1 136px", minWidth: 0, minHeight: 44, padding: "9px 12px", borderRadius: 14, background: SOFT(), color: C.chalk, fontSize: 13, fontWeight: 700, lineHeight: 1.2, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, textAlign: "left" };
   const todayBits = (
@@ -4789,7 +4731,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
       {/* 1.10.0 (idea 9, from a review Michael sent: "a 5-minute workout for lazy days"): one round of today's day, no
           warm-up; it is a normal workout (streak, XP, history). 1.11.0: with an own plan it is that plan (one set of its
           first 4 exercises), not day A/B/C */}
-      {!active && (!doneToday || canSkip) && <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
+      {!active && !offDay && (!doneToday || canSkip) && <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
         {!doneToday && <button type="button" data-quick5 title={own ? undefined : T("quick5D", { d: day.id })} onClick={() => { unlockAudio(); sfxTap(); if (weekOn && own) onStartPlan(own, wdSel, true); else onStart(day.id, 1, true); }} style={quietBtn}><Ico n="bolt" size={17} color={C.signal} style={{ flexShrink: 0 }} /><span>{T("quick5")}</span></button>}
         {canSkip && <button type="button" data-skip-btn onClick={onFreeze} style={quietBtn}><Ico n="ice" size={17} color={C.sky} style={{ flexShrink: 0 }} /><span>{noEmo(T("skipBtn"))}</span></button>}
       </div>}
@@ -4835,10 +4777,9 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
   };
 
   const exPart = <>
-          {weekOn && (
+          {weekOn && own && (
             <Sect title={T("secExercises")} data-home-plan-ex accent={C.sky} titlePad="0 15px" style={{ padding: "12px 0 4px" }}>
               <div style={{ borderTop: `1px solid ${C.line}` }}>
-                {!planItems.length && <div style={{ padding: "14px 16px", color: C.dim, fontSize: 15 }}>{T("plRestInfo2")}</div>}
                 {planItems.map((x, i) => {
                   const ex = EX[x.id]; if (!ex) return null;
                   const l = lastFor(history, x.id), b = bestFor(history, x.id);
@@ -4891,21 +4832,6 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
             })}
           </div>
           </Sect>}
-  </>, wsetPart = <>
-          {settings && setSettings && (
-            <Sect data-wset title={T("wsTitle")} accent={C.sky} titlePad="0 15px" style={{ padding: "12px 0 0" }}>
-              <div style={{ borderTop: `1px solid ${C.line}` }}>
-                <button data-wset-ex onClick={() => onGo && onGo("settings", { page: "exercises", ret: { screen: "train" } })} style={{ ...btnBase, width: "100%", background: "transparent", color: C.chalk, padding: ROW_I, gap: 12, textAlign: "left", borderRadius: 0, display: "flex", alignItems: "center", fontSize: 15 }}>
-                  <RowIco n="dumbbell" />
-                  <span style={{ flex: 1, minWidth: 0, fontWeight: 700 }}>{noEmo(T("exMenu"))}</span>
-                  <Arrow />
-                </button>
-                <SettingRow icon="timer" title={T("sndTimer")} info={T("sndTimerD")} on={settings.sndTimer} onClick={() => { unlockAudio(); const v = !settings.sndTimer; setS("sndTimer", v); if (v) soundExercise(); }} />
-                <SettingRow icon="vibrate" title={T("vibrate")} info={[T("vibrateD"), T("vibrateHint")]} on={settings.vibrate} onClick={() => { const v = !settings.vibrate; setS("vibrate", v); if (v) vibratePattern([160]); }} />
-                <SettingRow icon="sun" title={T("keepAwake")} on={settings.keepAwake} onClick={() => setS("keepAwake", !settings.keepAwake)} />
-              </div>
-            </Sect>
-          )}
   </>, noticePart = <>
       {notice === "bday" && <BirthdayCard profile={profile} ui={ui} setUi={setUi} />}
       {notice === "welcome" && (
@@ -4946,7 +4872,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
     const go = () => { unlockAudio(); if (!pl) onStart(day.id, rounds); else if (own) onStartPlan(own, wdSel); else { sfxTap(); setPicker(true); } };
     const cap = !pl ? T("startDay", { d: day.id }) : own ? (wdSel === todayWd ? T("start") : T("startWd", { d: wdLong(wdSel) })) : T("start");
     const goTo = (scr, o) => () => { sfxTap(); onGo && onGo(scr, o); };
-    const sub = doneToday ? noEmo(L.doneTitles[((ui.doneVar && ui.doneVar.t) || 0) % L.doneTitles.length] || "") : num ? `${TP("exN", num)}, ${T("pvMin", { n: mins })}` : T("tapInfo");
+    const sub = doneToday ? noEmo(L.doneTitles[((ui.doneVar && ui.doneVar.t) || 0) % L.doneTitles.length] || "") : num ? `${TP("exN", num)}, ${T("pvMin", { n: mins })}` : nxPlan ? T("plNext", { day: fmtWith(new Date(2024, 0, nxWd), { weekday: "long" }), name: planTitle(nxPlan) }) : T("tapInfo");
     const long = title.length > 10 || Math.max(...title.split(/\s+/).map(w => w.length)) > 8; // a plan's own name gets the whole width
     const deck = (
       <div style={{ display: "grid", gap: 12 }}>
@@ -4963,13 +4889,15 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
             })}
           </div>
         </div>
-        {last && !doneToday && gap === 2 && st.n > 0 && !active && <div data-room-risk style={{ fontSize: 15, fontWeight: 600, color: C.signal, lineHeight: 1.35 }}>{noEmo(status)}</div>}
+        {offDay && wdSel === todayWd && st.n > 0 && st.gap < 2 && !active && <div data-room-safe style={{ fontSize: 15, fontWeight: 500, color: C.chalk, lineHeight: 1.4 }}>{T("streakSafe", { n: st.n })}</div>}
+        {last && risk && !active && <div data-room-risk style={{ fontSize: 15, fontWeight: 600, color: C.signal, lineHeight: 1.35 }}>{noEmo(T(weekOn && PLN.isRest(P, todayWd) ? "streakOffRisk" : "streakAtRisk", { n: st.n }))}</div>}
         {(!short || split) && <button type="button" data-home-kcal={kn ? "on" : "setup"} onClick={goTo("calories")} style={{ ...btnBase, background: "transparent", color: C.chalk, padding: 0, minHeight: 40, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, fontSize: 16, fontWeight: 600, textAlign: "left" }}>{kn ? <><span>{T("kcTile")}</span><span style={{ fontWeight: 500 }}><b data-home-kcal-eaten style={{ fontWeight: 800 }}>{nf(kn.eaten)}</b> / {nf(kn.target)} kcal</span></> : <><span>{T("kcHomeSetup")}</span><Arrow /></>}</button>}
         {!active && <button type="button" data-key-main data-fstart-go data-start onClick={go} className="b3d" style={roomMain()}>{cap}</button>}
       </div>
     );
+    const below = <><ChalkBoard history={history} /><div style={{ marginTop: 34 }}><TipTile onGo={onGo} /></div></>; // on the wall under the room; on a wide screen in the column with the numbers
     return (
-      <div data-room-home style={{ paddingBottom: 124 }}>
+      <div data-room-home>
         {howEx && <HowTo id={howEx} history={history} onClose={() => setHowEx(null)} />}
         <RoomStage k="home" idle night={night} tail={active ? 104 : 52} minMid={notice ? 230 : "min(210px, 32vh)"} padTop={78} fig={{ "data-room-man": 1, "aria-label": T("tapMan") }} deck={deck}
           top={<div data-notice={notice || "none"} style={{ pointerEvents: "auto" }}>{noticePart}</div>}
@@ -4984,11 +4912,10 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
             </>; }}>
           <div className="rmHome" style={{ paddingTop: 4 }}>
             {todayBits}
-            <HomeTiles noKcal history={history} onCalories={() => onGo("calories")} onHistory={() => onGo("history")} />
-            <TipTile onGo={onGo} />
-            {wsetPart}
+            {split && <div style={{ marginTop: 26, paddingBottom: 84 }}>{below}</div>}
           </div>
         </RoomStage>
+        {!split && <Surface k="wall" pad={26} data-home-wall style={{ minHeight: 0, marginTop: 28, padding: "34px 20px 124px" }}><div style={{ maxWidth: 564, margin: "0 auto" }}>{below}</div></Surface>}
         {daySheet && <Sheet title={weekOn ? T("tabPlans") : T("pickDay")} onClose={() => setDaySheet(false)}><div data-room-daysheet>{hero}{!weekOn && <Seg style={{ marginTop: 12 }} label={T("wsTitle")} value={rounds} items={[[3, T("roundsBtn", { n: 3, m: 19 }), { "data-rounds": 3 }], [2, T("roundsBtn", { n: 2, m: 13 }), { "data-rounds": 2 }]]} onPick={n => { sfxTap(); setRounds(n); }} />}{exPart}</div></Sheet>}
         {startPart}
       </div>
@@ -5202,59 +5129,7 @@ function kcalStreak(history) {
   while (dayTotal(k, d) > 0 && n < 3660) { n++; const s = kcalNow(history, d); if (s && s.hit) hits++; d = addDays(d, -1); }
   return { n, hits };
 }
-// The last 7 days for the little dots: "hit" | "log" | null
-function kcalWeek(history) {
-  const out = []; let d = addDays(dateKey(), -6);
-  for (let i = 0; i < 7; i++) { const s = kcalNow(history, d); out.push({ k: d, kind: s && s.hit ? "hit" : s && s.logged ? "log" : null, pct: s && s.logged ? s.eaten / Math.max(1, s.target) : 0 }); d = addDays(d, 1); }
-  return out;
-}
 // One short line for the day: changes with the time of day and how far along you are.
-function KcalStreakChip({ history, small }) {
-  const st = kcalStreak(history);
-  if (!st.n) return null;
-  const allHit = st.hits === st.n;
-  return <span data-kc-streak={st.n} data-all-hit={allHit ? 1 : 0} title={T("kcStreakTip")} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: small ? 12 : 13, fontWeight: 800, padding: small ? "3px 8px" : "4px 10px", borderRadius: 99, background: allHit ? `${KC_HIT}33` : `${KC_HIT}18`, color: KC_HIT, border: `1.5px solid ${KC_HIT}${allHit ? "" : "77"}`, whiteSpace: "nowrap" }}><IcoI n="plate" /> {TP("kcStreakDays", st.n)}</span>;
-}
-// The last 7 days: a dot per day with its weekday under it; today also shows its date (Michael, Oct 10: plain dots made no sense).
-function KcalWeekDots({ history, full }) {
-  const today = dateKey(), wd = weekdaysShort(); // Monday first
-  // full (Calories). 1.10.0 (design pass): seven pale blocks were heavy; now every day is a small ring that fills as
-  // far as that day's food went towards its target (red when over it, like the big ring), and a day on target is a
-  // solid ring with a ✓.
-  if (full) return (
-    <div data-kc-week style={{ display: "flex", gap: 6 }} aria-label={`${T("sec7d")}: ${T("calLegLog")}, ${T("calLegHit")}`}>
-      {kcalWeek(history).map(w => {
-        const d = parseKey(w.k), isT = w.k === today, hit = w.kind === "hit", R = 11, CIRC = 2 * Math.PI * R, fill = hit ? 1 : Math.min(1, w.pct);
-        return (
-          <div key={w.k} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center" }} title={fmtDate(w.k)}>
-            <div style={{ fontSize: 11, color: isT ? C.chalk : C.dim, fontWeight: isT ? 800 : 500, marginBottom: 6 }}>{wd[(d.getDay() + 6) % 7]}</div>
-            <div data-kc-day={w.kind || "none"} data-kc-pct={Math.round(w.pct * 100)} style={{ position: "relative", width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" style={{ position: "absolute", inset: 0, transform: "rotate(-90deg)" }}>
-                <circle cx="14" cy="14" r={R} fill={hit ? KC_HIT : "none"} stroke={hit ? KC_HIT : isT && !w.kind ? `${C.chalk}55` : C.line} strokeWidth="2.5" />
-                {!hit && fill > 0 && <circle cx="14" cy="14" r={R} fill="none" stroke={w.pct > 1 ? "#ff8a80" : KC_LOG} strokeWidth="2.5" strokeLinecap="round" strokeDasharray={`${Math.max(2, fill * CIRC)} ${CIRC}`} />}
-              </svg>
-              {hit && <span style={{ position: "relative", fontSize: 13, fontWeight: 900, color: C.ink }}><IcoI n="tick" /></span>}
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-  return (
-    <div data-kc-week style={{ display: "flex", gap: 6, alignItems: "flex-start" }} aria-label={`${T("sec7d")}: ${T("calLegLog")}, ${T("calLegHit")}`}>
-      {kcalWeek(history).map(w => {
-        const d = parseKey(w.k), isT = w.k === today;
-        return (
-          <span key={w.k} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, minWidth: 18 }}>
-            <span data-kc-day={w.kind || "none"} title={fmtDate(w.k)} style={{ width: 14, height: 14, borderRadius: 99, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 900, color: C.ink, background: w.kind === "hit" ? KC_HIT : w.kind === "log" ? KC_LOG : "transparent", border: `1.5px solid ${w.kind ? KC_HIT : isT ? C.chalk : C.line}` }}>{w.kind === "hit" ? "✓" : ""}</span>
-            <span style={{ fontSize: 11, lineHeight: 1, fontWeight: isT ? 900 : 600, color: isT ? C.chalk : C.dim }}>{wd[(d.getDay() + 6) % 7]}</span>
-            {isT && <span data-kc-today style={{ fontSize: 11, lineHeight: 1, fontWeight: 700, color: C.chalk, whiteSpace: "nowrap" }}>{fmtShortDM(d)}</span>}
-          </span>
-        );
-      })}
-    </div>
-  );
-}
 // Home: eaten / target, quick add, the streak; the Calories screen keeps history and settings.
 // Home: one quiet card (Michael, Oct 10: minimal, no input or dots here): eaten / target, a thin bar and one line.
 // The whole card opens Calories, where food is logged and the history is.
@@ -5556,8 +5431,6 @@ function TargetBreakdown({ kcal, age, history, day, target }) {
   );
 }
 
-const KC_LEGEND = () => <div data-kc-legend style={{ display: "flex", flexWrap: "wrap", gap: "10px 16px", fontSize: 15, color: C.chalk }}>   {[[KC_LOG, T("calLegLog"), 0.6], ["#ff8a80", T("calLegOver"), 1], [KC_HIT, `${T("calLegHit")} (±10 %)`, 2]].map(([col, l, f]) => <span key={l} data-kc-leg={f} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={{ transform: "rotate(-90deg)", flexShrink: 0 }}><circle cx="8" cy="8" r="6" fill={f === 2 ? col : "none"} stroke={f === 2 ? col : C.line} strokeWidth="2" />{f < 2 && <circle cx="8" cy="8" r="6" fill="none" stroke={col} strokeWidth="2" strokeLinecap="round" strokeDasharray={`${f * 37.7} 37.7`} />}</svg>{l}</span>)} </div>;
 function Calories({ history, profile, setProfile, kcal, setKcal }) {
   const today = dateKey();
   const [editing, setEditing] = useState(false);
@@ -5642,7 +5515,6 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
   // Health Connect and logging fold away; when food comes from Health Connect both start folded (nothing to type).
   // folded or not is decided when Calories opens (connecting food right here doesn't snap the box shut)
   const fold = k => (KC_FOLD[k] === undefined ? foldDef.current[k] : KC_FOLD[k]);
-  const weekT = <>{T("sec7d")}<InfoQ id="kcweek" title={T("sec7d")} text={KC_LEGEND()} /></>;
   const logForm = <>
             <div style={{ display: "flex", gap: 8 }}>
               <input value={amount} onChange={e => setAmount(e.target.value.replace(/[^0-9]/g, "").slice(0, 4))} onKeyDown={e => { if (e.key === "Enter") add(); }} inputMode="numeric" placeholder="kcal" aria-label={T("kcAmount")} style={{ ...field, flex: 1 }} />
@@ -5676,7 +5548,6 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
           <KcDoor kcal={kcal} age={age} history={history} today={today} target={target} eaten={eaten} left={left} pct={pct} over={over} wk={wk} goalName={goalName} onAdd={() => { sfxTap(); setFood(true); }} />
           <TodayShelves kcal={kcal} day={today} onRemove={remove} />
           {(isNative || window.__hwHealthSim) && <div style={{ marginTop: 18 }}><HealthCard kcal={kcal} setKcal={setKcal} defOpen={fold("hc")} onToggle={v => (KC_FOLD.hc = v)} /></div>}
-          <Sect data-kc-streak-card title={weekT} meta={<KcalStreakChip history={history} small />} style={{ marginTop: 18 }}><KcalWeekDots history={history} full /></Sect>
           {days.length > 0 && <ColdShelves data-kc-notes={days.length} style={{ marginTop: 20 }}>
             {days.slice(0, 14).map(d => { const tot = dayTotal(kcal, d), q = kcalNow(history, d); return (
               <ColdItem key={d} data-kc-note={d} data-kc-boxes={boxesOf(tot)} pics={Array.from({ length: boxesOf(tot) }, (_, i) => boxesOf(tot) - 1 - i)} onClick={() => { sfxTap(); setOpenDay(d); pg.goPage(1); }} name={capFirst(fmtWith(parseKey(d), { weekday: "short", day: "numeric", month: "numeric" }))} n={tot} hit={!!(q && q.hit)} />); })}
@@ -6520,8 +6391,6 @@ function TrailTab({ history, profile = {}, onDelete, onSaveEntry, editDate, onEd
         deck={<><div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}><div data-trail-title data-trail-lvl={lv.lvl} style={title}>{T("level")} {lv.lvl}</div><div style={{ ...small, fontSize: 16, fontWeight: 600, whiteSpace: "nowrap" }}>{nf(lv.into)} / {nf(lv.need)} XP</div></div>
           <div role="progressbar" aria-valuenow={lv.into} aria-valuemax={lv.need} style={{ height: 12, background: `${C.chalk}3d`, borderRadius: 6, marginTop: 9, overflow: "hidden" }}><div style={{ height: 12, borderRadius: 6, background: C.signal, transformOrigin: "0 0", transform: `scaleX(${frac})` }} /></div>
           <div style={{ ...small, fontSize: 16, marginTop: 9 }}>{T("trLeft", { n: nf(lv.need - lv.into), l: lv.lvl + 1 })}</div></>}>
-        <div data-stat-grid>{stats([[nf(all.n), T("tileTrainings")], [nf(all.sets), T("tileSets")], [nf(prs), T("tilePRs")]])}</div>
-        <div style={{ paddingTop: 14 }}><MuscleWeekM history={history} /><ProgressChartM history={history} /></div>
         {history.length === 0 && <div style={{ ...card, padding: "14px 16px", color: C.dim, fontSize: 15, lineHeight: 1.45 }}>{T("noHistory")}</div>}
       </RoomStage>}
     </div>
@@ -6548,7 +6417,7 @@ function ownModel(history, profile, kcal) {
   RANKED_IDS.forEach(id => { const b = bestFor(history, id); rk[id] = typeof b === "number" && isFinite(b) ? b : null; });
   return {
     own: true, nick: profile.name || T("defaultName"), pfp: profile.pfp || null, lvl: levelInfo(xp).lvl, xp,
-    streak: streakInfo(history, dateKey()).n, best: bestStreak(history), n: history.length, reps: totalReps(history),
+    streak: streakInfo(history, dateKey()).n, best: bestStreak(history), n: history.length, reps: totalReps(history), sets: history.reduce((a, e) => a + setsIn(e), 0),
     min: Math.floor(history.reduce((a, e) => a + (e.dur || 0), 0) / 60), prs: history.reduce((a, e) => a + ((e.prs && e.prs.length) || 0), 0),
     since: history.length ? history.map(e => e.date).sort()[0] : null,
     rest: restDaysUsed(history), fz: (profile.freezeDays || []).length,
@@ -6608,8 +6477,8 @@ function showcase(m) {
   }
   return out;
 }
-const fmtStat = (m, k) => (k === "min" ? fmtMins(m.min) : k === "since" ? (m.since ? fmtDate(m.since, true) : "") : <CountUp n={m[k] || 0} />);
-const STAT_UI = { rest: ["statRest", "moon"], fz: ["statFz", "snow"], n: ["statTrainings", "dumbbell"], reps: ["statReps", "bars"], min: ["pvTime", "timer"], best: ["statBestStreak", "flame"], prs: ["tilePRs", "trend"], xp: ["pfXpTotal", "bolt"], since: ["pfSinceL", "calendar"] };
+const fmtStat = (m, k) => (k === "min" ? fmtMins(m.min) : k === "since" ? (m.since ? fmtDMY(m.since) : "") : <CountUp n={m[k] || 0} />);
+const STAT_UI = { rest: ["statRest", "moon"], fz: ["statFz", "snow"], n: ["statTrainings", "dumbbell"], reps: ["statReps", "bars"], sets: ["tileSets", "layers"], min: ["pvTime", "timer"], best: ["statBestStreak", "flame"], prs: ["tilePRs", "trend"], xp: ["pfXpTotal", "bolt"], since: ["pfSinceL", "calendar"] };
 // 1.8.2: each stat's icon has its own colour
 const STAT_COL = () => ({ rest: C.dim, fz: "#7fd6ff", n: C.dim, reps: C.dim, min: C.dim, best: "#ffa94d", prs: C.signal, xp: C.sky, since: C.dim, sets: C.dim, trainings: C.dim });
 const rankUnit = id => (EX[id].type === "time" ? " s" : "");
@@ -6912,7 +6781,7 @@ function RanksList({ m, onPick, focus, claim }) {
   
 }
 function StatsGrid({ m }) {
-  const ks = PF_STATS.filter(k => (k !== "since" || m.since) && m[k] !== undefined && m[k] !== null);
+  const ks = [...PF_STATS.slice(0, 2), "sets", ...PF_STATS.slice(2)].filter(k => (k !== "since" || m.since) && m[k] !== undefined && m[k] !== null);
   return (
     <div data-pf-stats style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
       {ks.map((k, i) => <div key={k} style={{ display: "grid", gridColumn: ks.length % 2 && i === ks.length - 1 ? "1 / -1" : undefined }}><StatTile compact data={"pf-" + k} label={T(STAT_UI[k][0])} icon={STAT_UI[k][1]} icoCol={STAT_COL()[k]} value={fmtStat(m, k)} color={k === "best" ? "#ffa94d" : k === "xp" ? C.sky : undefined} /></div>)}
@@ -7111,6 +6980,7 @@ function OwnStats({ history, onKcal }) {
       <StWeeks days={days} today={today} />
       <StKcal history={history} onKcal={onKcal} />
       {history.length > 0 && <StRhythm history={history} />}
+      <MuscleWeekM history={history} /><ProgressChartM history={history} />
     </div>
   );
 }
@@ -7452,7 +7322,7 @@ function SlotSheet({ m, i, cur, onSave, onClose }) {
   const pickOne = id => { if (!multi) { onSave(`${kind}:${id}`); return; } setSel(s => (s.includes(id) ? s.filter(x => x !== id) : s.length < 3 ? [...s, id] : s)); sfxTap(); };
   const opts = kind.startsWith("rk") ? rks.map(id => { const ri = rankIdx(id, m.rk[id]); return [id, <RankIcon r={ri} size={26} />, EX[id].name, <RankTag r={ri} size={13} fs={12} text={`${RANKS[ri].name} · ${m.rk[id]}${rankUnit(id)}`} />]; })
     : kind.startsWith("ach") ? achs.map(a => [a.k, <BadgeIco n={a.icon} col={RANKS[a.tier - 1].color} size={30} />, a.name, <RankTag r={a.tier - 1} size={13} fs={12} />])
-    : kind === "st" ? PF_STATS.filter(k => statVal(m, k) > 0).map(k => [k, STAT_UI[k][1], T(STAT_UI[k][0]), k === "min" ? fmtMins(m.min) : k === "since" ? fmtDate(m.since, true) : nf(m[k])]) : [];
+    : kind === "st" ? PF_STATS.filter(k => statVal(m, k) > 0).map(k => [k, STAT_UI[k][1], T(STAT_UI[k][0]), k === "min" ? fmtMins(m.min) : k === "since" ? fmtDMY(m.since) : nf(m[k])]) : [];
   const chip = (k, label) => <button key={k} type="button" data-slot-kind-pick={k} aria-pressed={kind === k} onClick={() => { sfxTap(); setKind(k); setSel([]); }}
     style={{ ...btnBase, padding: "8px 12px", fontSize: 13, borderRadius: 99, whiteSpace: "nowrap", ...(kind === k ? { background: C.chalk, color: C.ink } : { ...SUNK(), color: C.dim }) }}>{label}</button>;
   return (
@@ -7645,7 +7515,7 @@ function ProfileTab({ jump, history, profile, setProfile, onFreeze, kcal, acct, 
               {st.frozenToday ? T("freezeToday") : T("freezeUse")}
             </button>
           </div>
-          <div style={{ fontSize: 13, color: st.gap === 2 ? C.signal : C.dim, marginTop: 12 }}>{st.gap === 2 ? T("streakRisk") : T("streakHold")}</div>
+          <div style={{ fontSize: 13, color: st.gap === 2 ? C.signal : C.dim, marginTop: 12 }}>{st.gap === 2 ? T("streakRisk") : PLN.hasWeek(plansOfP(profile)) ? T("streakPlanned") : T("streakHold")}</div>
         </Sheet>
       )}
       {sheet === "edit" && <ProfileEditSheet profile={profile} setProfile={setProfile} acct={acct} vis={vis} onVis={onVis} onFriends={onFriends} history={history} own={econState(history, profile).own} onShop={onShop} onClose={() => setSheet(null)} />}
@@ -9549,9 +9419,8 @@ function LiveNotice({ n, people, onOpen, onClose }) {
 }
 
 // Settings → Account & cloud: who is signed in, the cloud backup, sign out, delete the account.
-function AccountBox({ acct, cloudBk, onOpen, onRestore, onRestorePoint, onBackupNow, onSignOut, onDelete, settings, set }) {
+function AccountBox({ acct, onOpen, onSignOut, onDelete }) {
   const [sure, setSure] = useState(false);
-  const [rpOpen, setRpOpen] = useState(false); // 1.9.1 restore points
   const [askPw, setAskPw] = useState(false); // e-mail account after a restart: the password confirms the deletion
   const [pwOpen, setPwOpen] = useState(false);
   const [delPw, setDelPw] = useState("");
@@ -9578,28 +9447,11 @@ function AccountBox({ acct, cloudBk, onOpen, onRestore, onRestorePoint, onBackup
           <span style={{ flex: 1, minWidth: 0 }}>{acct.prof ? T("acSignedIn", { nick: acct.prof.nick }) : T("acSignedInNoNick")}{sub(acct.prof ? fmtCode(acct.prof.code) : T("frNickTitle"))}</span>
           <Arrow />
         </button>
-        <div style={{ ...rowBtn(false), alignItems: "flex-start", cursor: "default", boxSizing: "border-box" }}>
-          <RowIco n="upload" />
-          <div style={{ flex: 1, minWidth: 0, paddingTop: 6 }}>
-          {T("acBackup")}<InfoQ title={T("acBackup")} text={T("acBackupD")} />
-          <span data-cloud-bk={cloudBk ? (cloudBk.ok ? "ok" : "err") : "none"} style={{ display: "block", fontSize: 13, marginTop: 4, color: cloudBk && !cloudBk.ok ? "#ff8a80" : cloudBk ? C.mint : C.dim }}>{!cloudBk ? T("acBkNone") : cloudBk.ok ? T("acBkLast", { time: fmtWhen(cloudBk.ts) }) : T("acBkErr", { e: cloudBk.err || "?" })}</span>
-          {onBackupNow && <button data-cloud-bk-now onClick={() => { sfxTap(); run("bk", onBackupNow); }} disabled={busy === "bk"}
-            style={{ ...btnBase, marginTop: 10, padding: "8px 14px", borderRadius: 99, fontSize: 13, background: C.panelHi, color: C.chalk, border: `1px solid ${C.line}` }}>{busy === "bk" ? T("acBkNowBusy") : T("acBkNow")}</button>}
-          </div>
-        </div>
         <button data-acct-pw onClick={() => { sfxTap(); setPwOpen(true); }} style={rowBtn(false)}>
           <RowIco n="lock" />
           <span style={{ flex: 1, minWidth: 0 }}>{T("acPwRow")}</span>
           <Arrow />
         </button>
-        <button data-acct-restore onClick={() => run("rs", onRestore)} style={rowBtn(false)}>
-          <RowIco n="download" />
-          <span style={{ flex: 1 }}>{busy === "rs" ? "…" : T("acRestore")}<InfoQ title={T("acRestore")} text={T("acRestoreD")} /></span>
-        </button>
-        {onRestorePoint && <button data-acct-points onClick={() => { sfxTap(); setRpOpen(true); }} style={rowBtn(false)}>
-          <RowIco n="history" /><span style={{ flex: 1, minWidth: 0 }}>{T("rpRow")}</span>
-          <Arrow />
-        </button>}
         <button data-acct-signout onClick={() => { sfxTap(); setSoSure(true); }} style={{ ...rowBtn(false), color: C.chalk }}>
           <RowIco n="logout" /><span style={{ flex: 1 }}>{busy === "so" ? "…" : T("acSignOut")}</span>
         </button>
@@ -9613,9 +9465,48 @@ function AccountBox({ acct, cloudBk, onOpen, onRestore, onRestorePoint, onBackup
       </ListSect>
       {msg && <div role="status" style={{ fontSize: 13, color: msg.startsWith("✓") ? C.mint : "#ff8a80", marginTop: 8 }}>{msg}</div>}
       {pwOpen && <PwSheet onClose={() => setPwOpen(false)} />}
-      {rpOpen && <PointsSheet onRestore={onRestorePoint} onClose={() => setRpOpen(false)} />}
       {soSure && <ConfirmBox icon="logout" title={T("cfSignOutT")} text={T("acSignOutD")} yes={T("acSignOut")} yesData={{ "data-acct-signout-yes": true }} onNo={() => setSoSure(false)} onYes={() => { setSoSure(false); run("so", onSignOut); }} />}
       {sure && <ConfirmBox icon="trash" danger title={T("cfDelAcctT")} text={`${T("acDeleteD")} ${T("acDelGoogle")}`} yes={T("acDelete")} yesData={{ "data-acct-delete-yes": true }} onNo={() => setSure(false)} onYes={() => { setSure(false); run("del", () => onDelete(askPw ? delPw : undefined)); }} />}
+    </>
+  );
+}
+
+// 2.0.0 (Michael, Dec 28, 2026: "yes" to one place for backups): a line that says it is saved by itself and when, and two buttons.
+// Each opens a window with the ways there are: the cloud, a file, the phone's folder, an older point.
+function BackupBox({ inn, cloudBk, onCloud, onCloudBack, onPoint, file, onFile, onPick, folder, auto, onCopy, copied, msg }) {
+  const [open, setOpen] = useState(null); // "save" | "back" | "points"
+  const [busy, setBusy] = useState(""), [note, setNote] = useState("");
+  const run = (k, fn) => { setOpen(null); setBusy(k); setNote(""); fn().then(m => m && setNote(m)).catch(e => setNote(cloudErr(e))).finally(() => setBusy("")); };
+  const bad = inn ? cloudBk && !cloudBk.ok : auto && auto.on && auto.last && !auto.last.ok, last = inn ? cloudBk : auto && auto.on ? auto.last : null;
+  const line = busy === "bk" ? T("acBkNowBusy") : busy ? "…" : inn ? (bad ? T("acBkErr", { e: cloudBk.err || "?" }) : cloudBk ? T("bkCloudOk", { time: fmtWhen(cloudBk.ts) }) : T("acBackupD"))
+    : auto && auto.on ? (bad ? T("autoBkErr", { e: auto.last.err || "?" }) : last ? T("bkPhoneOk", { time: fmtWhen(last.ts) }) : T("autoBkNone")) : T("bkOnlyHere");
+  const btn = { ...btnBase, minHeight: 48, borderRadius: 14, background: SOFT(), color: C.chalk, fontSize: 15, fontWeight: 800, padding: "8px 10px" };
+  const row = (n, title, sub, fn, data) => <button type="button" key={n + title} {...data} onClick={() => { sfxTap(); fn(); }} style={{ ...btnBase, width: "100%", background: SOFT(), borderRadius: 14, color: C.chalk, padding: "12px 14px", textAlign: "left", fontSize: 15, display: "flex", alignItems: "center", gap: 12 }}>
+    <RowIco n={n} /><span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontWeight: 800 }}>{title}</span>{sub && <span style={{ display: "block", fontSize: 13, color: C.dim, fontWeight: 500, lineHeight: 1.4, marginTop: 2 }}>{sub}</span>}</span><Arrow /></button>;
+  const said = note || msg;
+  return (
+    <>
+      <Sect data-backup title={T("bkBoard")} flatTitle style={{ padding: "14px 16px 16px" }}>
+        <div data-bk-line={busy ? "busy" : bad ? "err" : last ? "ok" : "none"} role="status" style={{ fontSize: 15, lineHeight: 1.45, color: bad && !busy ? "#ff8a80" : C.chalk }}>{line}</div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 14 }}>
+          <button type="button" data-bk-save disabled={!!busy} onClick={() => { sfxTap(); setOpen("save"); }} style={btn}>{T("bkSave")}</button>
+          <button type="button" data-bk-back disabled={!!busy} onClick={() => { sfxTap(); setOpen("back"); }} style={btn}>{T("bkBack")}</button>
+        </div>
+        {said && <div data-bk-msg role="status" style={{ fontSize: 13, lineHeight: 1.45, color: said.startsWith("✓") ? C.mint : note ? "#ff8a80" : C.dim, marginTop: 12 }}>{said}</div>}
+      </Sect>
+      {open === "save" && <Sheet title={T("bkSave")} onClose={() => setOpen(null)} short><div data-bk-ways="save" style={{ display: "grid", gap: 8 }}>
+        {inn && onCloud && row("upload", T("bkToCloud"), T("acBackupD"), () => run("bk", onCloud), { "data-cloud-bk-now": 1 })}
+        {row("download", T("bkToFile"), file, () => { setOpen(null); setNote(""); onFile(); }, { "data-bk-file-save": 1 })}
+        {auto && <div style={{ background: SOFT(), borderRadius: 14, overflow: "hidden" }}><SettingRow first icon="history" title={noEmo(T("autoBk"))} desc={<>{auto.info}{auto.on && <span data-autobk-status={auto.last ? (auto.last.ok ? "ok" : "err") : "none"} style={{ display: "block", marginTop: 4, color: auto.last && !auto.last.ok ? "#ff8a80" : auto.last ? C.mint : C.dim }}>{!auto.last ? T("autoBkNone") : auto.last.ok ? T("autoBkLast", { time: fmtWhen(auto.last.ts) }) : T("autoBkErr", { e: auto.last.err || "?" })}</span>}</>} on={auto.on} onClick={auto.flip} /></div>}
+        {onCopy && row("copy", copied ? T("copied") : emo(T("copyAllAI")), "", onCopy, { "data-bk-copy": 1 })}
+      </div></Sheet>}
+      {open === "back" && <Sheet title={T("bkBackT")} onClose={() => setOpen(null)} short><div data-bk-ways="back" style={{ display: "grid", gap: 8 }}>
+        {inn && onCloudBack && row("download", T("bkFromCloud"), T("acRestoreD"), () => run("rs", onCloudBack), { "data-acct-restore": 1 })}
+        {inn && onPoint && row("history", T("bkFromPoint"), T("bkFromPointD"), () => setOpen("points"), { "data-acct-points": 1 })}
+        {folder && row("folder", noEmo(T("bkFolder")), T("bkFolderD"), () => { setOpen(null); folder(); }, { "data-bk-open": 1 })}
+        {row("upload", T("bkFromFile"), T("backupLoadD"), () => { setOpen(null); setNote(""); onPick(); }, { "data-bk-file-load": 1 })}
+      </div></Sheet>}
+      {open === "points" && <PointsSheet onRestore={onPoint} onClose={() => setOpen(null)} />}
     </>
   );
 }
@@ -10088,32 +9979,13 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
   // 1.10.0 (PC/tablet): on a wide screen Account and Data sit in the left column under Language and Appearance, so
   // both columns are about as long; a phone keeps the old order
   const acctData = (<>
-      <AccountBox acct={acct || { st: "out" }} cloudBk={cloudBk} onOpen={onAcctOpen} onRestore={onCloudRestore} onRestorePoint={onCloudPoint} onBackupNow={onCloudBackupNow} onSignOut={onSignOut} onDelete={onDeleteAccount} settings={settings} set={set} />
+      <AccountBox acct={acct || { st: "out" }} onOpen={onAcctOpen} onSignOut={onSignOut} onDelete={onDeleteAccount} />
 
-      <ListSect title={T("dataBackup")}>
-        <button onClick={exportBackup} style={{ ...rowBtn(true), display: "flex", alignItems: "center", gap: 12, padding: ROW_I }}>
-          <RowIco n="download" /><span>{noEmo(T("backupSave"))}<InfoQ title={noEmo(T("backupSave"))} text={isNative ? T("backupSaveDApp", { dir: `Documents/${BK_DIR}` }) : T("backupSaveD")} /></span>
-        </button>
-        {bkSupported() && (
-          <>
-            <SettingRow icon="history" title={noEmo(T("autoBk"))} info={T("autoBkD", { dir: `Documents/${BK_DIR}` })} desc={<><span data-autobk-status={autoBk ? (autoBk.ok ? "ok" : "err") : "none"} style={{ display: "block", color: autoBk && !autoBk.ok ? "#ff8a80" : autoBk ? C.mint : C.dim }}>{!settings.autoBackup ? null : !autoBk ? T("autoBkNone") : autoBk.ok ? T("autoBkLast", { time: fmtWhen(autoBk.ts) }) : T("autoBkErr", { e: autoBk.err || "?" })}</span></>}
-              on={settings.autoBackup} onClick={() => { const v = !settings.autoBackup; set("autoBackup", v); sfxTap(); if (v) onAutoBackup(true); }} />
-            <button data-bk-open onClick={() => { sfxTap(); setBkOpen(true); }} style={{ ...rowBtn(false), display: "flex", alignItems: "center", gap: 12, padding: ROW_I }}>
-              <RowIco n="folder" />
-              <span style={{ flex: 1 }}>{noEmo(T("bkFolder"))}</span>
-              <Arrow />
-            </button>
-          </>
-        )}
-        <button onClick={() => fileRef.current && fileRef.current.click()} style={{ ...rowBtn(false), display: "flex", alignItems: "center", gap: 12, padding: ROW_I }}>
-          <RowIco n="upload" /><span>{noEmo(T("backupLoad"))}<InfoQ title={noEmo(T("backupLoad"))} text={T("backupLoadD")} /></span>
-        </button>
+      <BackupBox inn={!!acct && acct.st === "in"} cloudBk={cloudBk} onCloud={onCloudBackupNow} onCloudBack={onCloudRestore} onPoint={onCloudPoint} msg={msg}
+        file={isNative ? T("backupSaveDApp", { dir: `Documents/${BK_DIR}` }) : T("backupSaveD")} onFile={exportBackup} onPick={() => fileRef.current && fileRef.current.click()} folder={bkSupported() ? () => setBkOpen(true) : null}
+        auto={bkSupported() ? { on: !!settings.autoBackup, last: autoBk, info: T("autoBkD", { dir: `Documents/${BK_DIR}` }), flip: () => { const v = !settings.autoBackup; set("autoBackup", v); if (v) onAutoBackup(true); } } : null}
+        onCopy={settings.aiCopy ? copyAll : null} copied={copied} />
         {pending && <ConfirmBox icon="download" title={T("cfRestoreT")} text={`${pending.exportedAt ? fmtDate(dateKey(new Date(pending.exportedAt)), true) : T("unknownDate")} · ${TP("workouts", pending.history.length)}. ${T("cfRestoreD")}`} yes={T("yesRestore")} yesData={{ "data-restore-yes": true }} onNo={() => setPending(null)} onYes={() => { onImport(pending); setPending(null); setMsg(T("msgRestored")); sfxCheck(); }} />}
-        {settings.aiCopy && (
-          <button onClick={copyAll} style={{ ...rowBtn(false), display: "flex", alignItems: "center", gap: 12, padding: ROW_I }}><RowIco n="copy" /><span>{copied ? T("copied") : emo(T("copyAllAI"))}</span></button>
-        )}
-      </ListSect>
-      {msg && <div role="status" style={{ fontSize: 13, color: msg.startsWith("✓") ? C.mint : C.dim, marginTop: 8 }}>{msg}</div>}
 
   </>);
   return (
@@ -10950,7 +10822,7 @@ const jDesc = id => (L.gm && L.gm.j && L.gm.j[id] ? L.gm.j[id][1] : "");
 const handName = h => (L.gm && L.gm.h ? L.gm.h[GM.HANDS.indexOf(h)] : h);
 // your training for the game, from your own history with the same check the server uses for ranked
 function localLoadout(history, profile) {
-  const st = fairStats(history, { today: dateKey(), freezeDays: (profile && profile.freezeDays) || [] });
+  const st = fairStats(history, { today: dateKey(), freezeDays: (profile && profile.freezeDays) || [], rest: profile && profile.rest });
   return GM.loadout({ bests: st.bests, streak: streakInfo(history, dateKey()).n, n: st.n });
 }
 // 2.0.0: signs made of flat triangles (src/jokerart.js, Michael, Dec 28: "the icons should be something else"): chest = push, a flexed
@@ -11213,7 +11085,7 @@ function econInput(history, profile) {
   const ach = achievements(h, achExtra(profile, null, h)).filter(a => !CARD_HIDE.includes(a.k));
   const ranks = {};
   Object.keys(RANK_AT).forEach(id => { const b = bestFor(h, id); if (typeof b === "number" && isFinite(b)) ranks[id] = rankIdx(id, b); });
-  return { dates: h.map(e => e.date), freezeDays: profile.freezeDays || [], ach, ranks, runsWon: (profile.game && profile.game.rw) || 0, chests: EC.chestDiamonds(profile), codes: EC.codeDiamonds(profile), gift: EC.shopOf(profile).gift, inv: EC.shopOf(profile).inv };
+  return { dates: h.map(e => e.date), freezeDays: [...(profile.freezeDays || []), ...restBridges([...h.map(e => e.date), ...(profile.freezeDays || [])], profile.rest)], ach, ranks, runsWon: (profile.game && profile.game.rw) || 0, chests: EC.chestDiamonds(profile), codes: EC.codeDiamonds(profile), gift: EC.shopOf(profile).gift, inv: EC.shopOf(profile).inv };
 }
 // Looks you own: bought or from a chest, plus the ones won by playing.
 function lookGot(inp) {
@@ -12004,6 +11876,7 @@ function TypeChips({ items }) {
     </span>
   );
 }
+const weekHintsOf = P => PLN.weekHints(P, LIB).filter(h => h.kind !== "rest" || h.run > REST_MAX); // plans.js warns from the second day off, since 2.0.0 the streak holds three
 function hintText(h, wdNames) {
   const fam = h.fam ? T("fam_" + h.fam) : "", types = h.types ? h.types.map(t => T("grp_" + t).toLowerCase()).join(", ") : "";
   if (h.kind === "missPlan") return T("hintMissPlan", { types });
@@ -12016,7 +11889,7 @@ function hintText(h, wdNames) {
 }
 // 1.9.2: tips for one workout (what it leaves out) and for the week (muscles, rest days in a row)
 function PlanHintsSheet({ plan, P, onClose }) {
-  const wd = weekdaysShort(), hs = [...(plan ? PLN.planHints(plan, LIB) : []), ...PLN.weekHints(P, LIB)], week = PLN.hasWeek(P);
+  const wd = weekdaysShort(), hs = [...(plan ? PLN.planHints(plan, LIB) : []), ...weekHintsOf(P)], week = PLN.hasWeek(P);
   return (
     <Sheet title={T("plTips")} onClose={onClose} short>
       <div data-plan-hints style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -12039,34 +11912,25 @@ function StartPicker({ P, history, recDay, onRec, onPlan, onFree, onClose }) {
   const plans = PLN.sortPlans(P.list.filter(p => p.items.length), P.sort, P.dir, planTitle).sort((a, b) => (b === todayPl) - (a === todayPl));
   const lastKey = [["rec", recLast], ...plans.map(p => [p.id, ld[p.id] || ""])].filter(x => x[1]).sort((a, b) => (a[1] < b[1] ? 1 : -1))[0];
   const rel = d => capFirst(d === today ? T("today") : d === yday ? T("yesterday") : fmtDate(d));
-  const lastChip = (key, d) => lastKey && lastKey[0] === key ? <span data-pick-last style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 6, whiteSpace: "nowrap", padding: "4px 8px", borderRadius: 99, background: `${C.mint}22`, color: C.mint, fontSize: 13, fontWeight: 800 }}><Ico n="check" size={13} />{rel(d)}</span> : null;
-  const rowS = key => ({ ...btnBase, boxSizing: "border-box", fontWeight: 400, width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "12px 12px", borderRadius: 14, textAlign: "left", color: C.chalk, background: C.panelHi, border: `1.5px solid ${lastKey && lastKey[0] === key ? C.mint : "transparent"}` });
-  const sub = { display: "block", fontSize: 13, color: C.dim, marginTop: 2 };
+  const done = (key, d, st) => d ? <span {...(lastKey && lastKey[0] === key ? { "data-pick-last": "" } : {})} style={{ ...clipSub, display: "flex", alignItems: "center", gap: 5, ...(lastKey && lastKey[0] === key ? { color: "#1f7547", fontWeight: 700 } : {}), ...st }}>{lastKey && lastKey[0] === key && <Ico n="check" size={13} color="#1f7547" style={{ flexShrink: 0 }} />}<span>{rel(d)}</span></span> : null;
+  const night = useNight(), name = { fontFamily: DISPLAY, fontWeight: 800, lineHeight: 1.14, overflowWrap: "anywhere" };
   return (
     <Sheet title={T("plPick")} onClose={onClose}>
-      <div data-start-picker style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-        {plans.map(p => (
-          <button key={p.id} data-pick-plan={p.id} data-pick-today={p === todayPl ? 1 : 0} onClick={() => { sfxTap(); onPlan(p); }} style={rowS(p.id)}>
-            <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: "block", fontSize: 16, fontWeight: 800, overflowWrap: "anywhere" }}>{planTitle(p)}</span>
-              <span style={sub}>{[p === todayPl ? T("homeToday") : "", TP("exN", p.items.length), `~${planMinutes(p.items)} min`, groupName(P, p.grp)].filter(Boolean).join(" · ")}</span>
-              {lastChip(p.id, ld[p.id])}
-            </span>
-            <TypeMarks items={p.items} size={15} />
-          </button>
-        ))}
-        <div data-pick-rec style={{ ...rowS("rec"), cursor: "default", flexWrap: "wrap" }}>
-          <span style={{ flex: "1 1 0", minWidth: "min-content" }}>
-            <span style={{ display: "block", fontSize: 16, fontWeight: 800 }}>{T("plRecTitle")}</span>
-            <span style={sub}>{`${T("dayN", { d: recDay.id })} · ${TP("exN", recDay.ids.length)}`}</span>
-            {/* 1.11.1: under the text (it stood next to it: a long date broke the name in two and the row ran out of the window) */}
-            {lastChip("rec", recLast)}
+      <div data-start-picker style={{ margin: "0 -20px -26px", padding: "8px 18px 30px", background: `url(${roomPic("surf_wall", night)}) 50% 0 / 780px 780px repeat` }}>
+        <ClipBoard big data-pick-rec style={{ marginTop: 18 }}>
+          <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <PlanPic id={recDay.ids[0]} style={{ width: "clamp(0px, (100vw - 340px) * 9, 104px)" /* no picture on the smallest screens: the name needs the room */, overflow: "hidden", flexShrink: 0 }} />
+            <span style={{ flex: 1, minWidth: 0 }}><span data-pick-name style={{ ...name, display: "block", fontSize: "min(22px, 5.6vw)", lineHeight: 1.1 }}>{T("plRecTitle")}</span><span style={clipSub}>{`${T("dayN", { d: recDay.id })} · ${TP("exN", recDay.ids.length)}`}</span>{done("rec", recLast)}</span>
           </span>
-          <span style={{ display: "flex", gap: 10, flexShrink: 0, marginLeft: "auto" }}>{[3, 2].map(n => <button key={n} data-pick-rec-rounds={n} onClick={() => { sfxTap(); onRec(n); }} aria-label={T("roundsBtn", { n, m: n === 2 ? 13 : 19 })} style={{ ...btnBase, width: 46, flexShrink: 0, padding: "8px 0", borderRadius: 12, background: n === 3 ? C.signal : C.ink, color: n === 3 ? C.signalInk : C.chalk, display: "flex", flexDirection: "column", alignItems: "center", lineHeight: 1 }}><span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 900 }}>{n === 2 ? 13 : 19}</span><span style={{ fontSize: 11, fontWeight: 800, marginTop: 2 }}>min</span></button>)}</span>
-        </div>
-        <button data-pick-free onClick={() => { sfxTap(); onFree(); }} style={{ ...rowS("free"), background: "transparent", border: `1.5px dashed ${C.line}` }}>
-          <Ico n="plus" size={18} color={C.sky} /><span style={{ flex: 1, fontSize: 15, fontWeight: 800 }}>{T("freeWorkout")}</span><span style={{ fontSize: 13, color: C.dim }}>{T("freePick")}</span>
-        </button>
+          <span style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 10 }}>{[3, 2].map(n => <button type="button" key={n} data-pick-rec-rounds={n} onClick={() => { sfxTap(); onRec(n); }} aria-label={T("roundsBtn", { n, m: n === 2 ? 13 : 19 })} className={n === 3 ? "b3d" : undefined} style={{ ...btnBase, minHeight: 48, borderRadius: 13, fontSize: 18, fontWeight: 800, ...(n === 3 ? { background: C.signal, color: C.signalInk } : { background: "#12251f14", color: INKP }) }}>{T("pvMin", { n: n === 2 ? 13 : 19 })}</button>)}</span>
+        </ClipBoard>
+        <ClipGrid>
+          {plans.map(p => <ClipBoard as="button" type="button" key={p.id} data-pick-plan={p.id} data-pick-today={p === todayPl ? 1 : 0} onClick={() => { sfxTap(); onPlan(p); }}>
+            {p === todayPl && <span style={{ position: "absolute", right: 7, top: 25, zIndex: 1, padding: "3px 8px", borderRadius: "5px 0 0 5px", background: C.signal, color: C.signalInk, fontSize: 13, fontWeight: 800, lineHeight: 1.3 }}>{capFirst(T("today"))}</span>}
+            <PlanFace p={p}><span style={clipSub}>{`${TP("exN", p.items.length)}, ~${planMinutes(p.items)} min`}</span>{p.grp ? <span style={{ ...clipSub, marginTop: 1, overflowWrap: "anywhere" }}>{groupName(P, p.grp)}</span> : null}{done(p.id, ld[p.id])}</PlanFace>
+          </ClipBoard>)}
+          <ClipBoard as="button" type="button" data-pick-free onClick={() => { sfxTap(); onFree(); }}><span style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, minHeight: 130, textAlign: "center" }}><span style={{ width: 46, height: 46, borderRadius: 14, background: C.signal, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="plus" size={22} color={C.signalInk} /></span><span style={{ ...name, fontSize: 18 }}>{T("freeWorkout")}</span><span style={{ ...clipSub, marginTop: -6 }}>{T("freePick")}</span></span></ClipBoard>
+        </ClipGrid>
       </div>
     </Sheet>
   );
@@ -12142,9 +12006,9 @@ function WeekCard({ P, setP, onTips }) {
       {ring("left")}{ring("right")}
       <img src={`room/pl_hook_${night}.webp`} alt="" aria-hidden="true" draggable={false} style={{ position: "absolute", left: "50%", top: -22, width: 96, height: 44, marginLeft: -48, pointerEvents: "none" }} />
       <div style={{ display: "flex", alignItems: "center", gap: 6, minHeight: 34, margin: "0 2px 10px" }}>
-        <span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.1, minWidth: 0, overflowWrap: "anywhere" }}>{T("plWeek")}</span><InfoQ id="week2" title={T("plWeek")} text={[T("plWeekD")]} style={{ color: INKD, marginLeft: 0 }} />
+        <span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.1, minWidth: 0, overflowWrap: "anywhere" }}>{T("plWeek")}</span><InfoQ id="week2" title={T("plWeek")} text={[T("plWeekD"), T("streakPlanned")]} style={{ color: INKD, marginLeft: 0 }} />
         <span style={{ flex: 1 }} />
-        {on && <button data-week-tips onClick={() => { sfxTap(); onTips(); }} aria-label={T("plTips")} style={{ ...iconBtn, position: "relative" }}><Ico n="bulb" size={17} color={INKP} />{run > PLN.REST_IN_A_ROW && <span aria-hidden="true" style={{ position: "absolute", top: 4, right: 4, width: 8, height: 8, borderRadius: 99, background: "#c2452d" }} />}</button>}
+        {on && <button data-week-tips onClick={() => { sfxTap(); onTips(); }} aria-label={T("plTips")} style={{ ...iconBtn, position: "relative" }}><Ico n="bulb" size={17} color={INKP} />{run > REST_MAX && <span aria-hidden="true" style={{ position: "absolute", top: 4, right: 4, width: 8, height: 8, borderRadius: 99, background: "#c2452d" }} />}</button>}
         {on && <button data-week-clear onClick={() => { sfxTap(); setClear(true); }} aria-label={T("plWeekClear")} style={iconBtn}><Ico n="trash" size={16} color={DELP} /></button>}
       </div>
       <div {...(opts.length ? {} : { "data-week-compact": "" })} style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", border: INKL, borderRadius: 3, background: "#fffdf6" }}>
@@ -12164,7 +12028,7 @@ function WeekCard({ P, setP, onTips }) {
       </div>
       {!opts.length ? <div data-week-none style={{ fontSize: 15, lineHeight: 1.45, margin: "12px 2px 0" }}>{T("plWeekNone")}</div>
         : on && <div data-week-today={now ? now.id : ""} style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 15, lineHeight: 1.35, margin: "12px 2px 0" }}>{!now && <Ico n="moon" size={16} color="#4d7f9e" />}<span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{capFirst(T("today"))}: <b style={{ fontWeight: 800 }}>{now ? planTitle(now) : T("plRestDay")}</b></span></div>}
-      {on && run > PLN.REST_IN_A_ROW && <div data-week-rest={run} style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 13, color: INKD, lineHeight: 1.45, margin: "8px 2px 0" }}><Ico n="snow" size={16} color="#4d7f9e" style={{ flexShrink: 0, marginTop: 1 }} /><span>{T("hintRest", { n: run })}</span></div>}
+      {on && run > REST_MAX && <div data-week-rest={run} style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 13, color: INKD, lineHeight: 1.45, margin: "8px 2px 0" }}><Ico n="snow" size={16} color="#4d7f9e" style={{ flexShrink: 0, marginTop: 1 }} /><span>{T("hintRest", { n: run })}</span></div>}
       {day && (
         <Sheet title={wdLongName(day)} onClose={() => setDay(null)} short>
           <div data-week-sheet={day} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -12327,7 +12191,7 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
   useBack(onBack);
   const upd = fn => setP(cur => PLN.updatePlan(cur, plan.id, fn(cur.list.find(p => p.id === plan.id) || plan)));
   const items = plan.items || [], [sel, setOpenIt] = useState(undefined), openIt = sel === undefined ? (items[0] || {}).id : sel, wide = useWide(); // one exercise is unfolded at a time
-  const warn = PLN.planHints(plan, LIB).length > 0 || PLN.weekHints(P, LIB).some(h => h.kind === "rest");
+  const warn = PLN.planHints(plan, LIB).length > 0 || weekHintsOf(P).some(h => h.kind === "rest");
   const chipS = on => ({ ...btnBase, padding: "7px 12px", fontSize: 13, borderRadius: 8, whiteSpace: "nowrap", flexShrink: 0, ...(on ? { background: INKP, border: `1px solid ${INKP}`, color: "#fdf7ea" } : { background: "transparent", border: "1px solid #12251f4d", color: INKP }) });
   const step = (on, label, data) => <button data-step={data} onClick={e => { e.stopPropagation(); sfxTap(); on(); }} aria-label={label} style={{ ...inkBtn(), width: 36, height: 36, borderRadius: 9, fontSize: 18 }}>{data.endsWith("-") ? "−" : "+"}</button>;
   const head = { fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, lineHeight: 1.15, minWidth: 0 }, OWN = "#9a4a12"; // a time you set yourself
@@ -12743,7 +12607,7 @@ const RUN_ALL = GM.RUN_JOKERS;
 // The game screen in the ☰ menu: modes, your deck, the ranked list.
 function GameTab({ history, profile, setProfile, acct, onPlay }) {
   const saved = gameLoad();
-  const lo = useMemo(() => localLoadout(history, profile), [history, profile.freezeDays]);
+  const lo = useMemo(() => localLoadout(history, profile), [history, profile.freezeDays, profile.rest]);
   const gp = profile.game || {}, gl = GM.gameLevel(gp.xp || 0);
   const [pick, setPick] = useState(null); // the mode whose perk is being chosen
   const [rules, setRules] = useState(false);
@@ -13589,7 +13453,7 @@ function tourSteps(ch, x) {
     s("[data-room-day]", 1, { t: T("tourRoomDay") }),
     s("[data-fstart-go]", 3, { opt: true, t: pm.week || pm.own ? T("tourPlStart", { o: T("plOther") }) : T("tourRoomStart") }),
     s("[data-quick5]", 10, { opt: true, t: T("tourQuick5") }),
-    s("[data-home-ch]", 10, { opt: true }),
+    s("[data-home-ch]", 10, { opt: true, t: T("tourChalk") }),
     s("[data-tip-tile]", 4, { t: T("tourTip") }),
     s("[data-menu-btn]", 7, { tap: true, opt: true, prep: async () => { window.scrollTo(0, 0); await tourWait(150); } }),
     s(".drawerPanel [data-menu-me], [data-side-nav] [data-menu-me]", 7, { opt: true, keepMenu: true, wait: 400, t: T("tourMe") }),
@@ -13633,6 +13497,8 @@ function tourSteps(ch, x) {
     s("[data-pf-ranks]", 4, { opt: true }),
     s('[data-pf-tab="3"]', 5, { tap: true, opt: true }),
     s("[data-st-own] [data-st-card], [data-pf-stats]", 6, { opt: true }), // 1.9.0: the charts first (heat map)
+    s('[data-st-card="muscles"]', 6, { opt: true, wait: 800, t: T("tourMuscles") }), // 2.0.0: all numbers are here, not on the Level page
+    s('[data-st-card="progress"]', 6, { opt: true, wait: 800, t: T("tourHsProg") }),
     { done: true, t: X[7], prep: async () => { await tourTab("pf", 0); } },
   ];
   if (ch === 5) return [
@@ -13641,14 +13507,11 @@ function tourSteps(ch, x) {
     s("[data-month-cal]", 0, { opt: true }),
     s('[data-hist-tab="1"]', 2, { tap: true, opt: true, wait: 400, t: T("tourWay"), prep: async () => window.scrollTo(0, 0) }),
     s('[data-hist-tab="2"]', 2, { tap: true, opt: true, wait: 400, t: T("tourPeak"), prep: async () => window.scrollTo(0, 0) }),
-    s('[data-st-card="muscles"]', 3, { opt: true, wait: 800, t: T("tourMuscles") }),
-    s('[data-st-card="progress"]', 3, { opt: true, wait: 800, t: T("tourHsProg") }),
     { done: true, t: X[3], prep: async () => { await tourTab("hist", 0); window.scrollTo(0, 0); } },
   ];
   // 1.8.0 (Michael: "let them tap so the screen slides, then explain what they see, not the buttons on top")
   if (ch === 6) return [
     s("[data-kcsetup]", 0, { opt: true, wait: 1200, skipIf: "[data-kctoday], [data-kc-tabs]", prep: screen("calories", ["kc", 0]) }),
-    s("[data-kc-streak-card]", 1, { opt: true, wait: 600 }),
     s("[data-kctoday]", 2, { opt: true, wait: 600 }),
     s("[data-health-card]", 3, { opt: true, wait: 400 }),
     ...[
@@ -14194,7 +14057,7 @@ function StreakCelebration({ n, history, entry, onDone }) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(mon, i));
   const trained = new Set(history.map(e => e.date).concat(today)), frozen = new Set(META.freezeDays || []);
   // the bar runs over the days of this week that belong to the current streak, up to today
-  const chainStart = (() => { let d = today, k = 0; const all = [...trained, ...frozen].filter(x => x <= today).sort().reverse(); let prev = today; for (const x of all) { if (daysBetween(x, prev) > 2) break; d = x; prev = x; if (++k > 4000) break; } return d; })();
+  const chainStart = (() => { let d = today, k = 0; const all = [...trained, ...frozen, ...planBridges([...trained, ...frozen])].filter(x => x <= today).sort().reverse(); let prev = today; for (const x of all) { if (daysBetween(x, prev) > 2) break; d = x; prev = x; if (++k > 4000) break; } return d; })();
   const from = Math.max(0, days.findIndex(d => d >= chainStart)), toIdx = wd;
   const seg = i => ((i + 0.5) / 7) * 100;
   const prevEnd = toIdx > from ? seg(toIdx - 1) : seg(from) - 2, end = seg(toIdx);
@@ -14847,7 +14710,7 @@ function AppMain() {
   // Every change to past workouts keeps the history sorted and records/rank-ups correct.
   const editHistory = fn => setHistory(h => recomputeFlags(sortHistory(fn(h))));
   { const cs = profile.look && profile.look.card; CARD_SKIN = cs && EC.LOOKS[cs] && EC.LOOKS[cs].kind === "card" ? cs : null; } // 1.10.0 card style
-  META = { kcal, skips: profile.skips || {}, freezeDays: profile.freezeDays || [], streakResetTs: profile.streakResetTs || 0, boosts: EC.shopOf(profile).boosts, bonusFreezes: (profile.bdayGifts || []).length + EC.shopOf(profile).fz, giftThisYear: (profile.bdayGifts || []).includes(parseKey(dateKey()).getFullYear()), birth: profile.birth || null };
+  META = { kcal, skips: profile.skips || {}, freezeDays: profile.freezeDays || [], rest: profile.rest || [], streakResetTs: profile.streakResetTs || 0, boosts: EC.shopOf(profile).boosts, bonusFreezes: (profile.bdayGifts || []).length + EC.shopOf(profile).fz, giftThisYear: (profile.bdayGifts || []).includes(parseKey(dateKey()).getFullYear()), birth: profile.birth || null };
   window._wset = settings;
   setWall(wallOf(settings));
   applyTheme(settings.accent);
@@ -14881,9 +14744,17 @@ function AppMain() {
     if (!profLoaded || !isBirthday(profile.birth)) return;
     const y = parseKey(dateKey()).getFullYear();
     if ((profile.bdays || []).includes(y)) return;
-    setProfile({ ...profile, bdays: [...(profile.bdays || []), y], bdayGifts: [...(profile.bdayGifts || []), y] });
+    patchProfile(p => ({ ...p, bdays: [...(p.bdays || []), y], bdayGifts: [...(p.bdayGifts || []), y] }));
   }, [profLoaded, profile.birth && profile.birth.m, profile.birth && profile.birth.d, dateKey()]);
   const setProfile = p => { setProfileState(p); saveProfile(p); };
+  // 2.0.0: for changes the app makes by itself: two of them at the same start (birthday, a freeze, the week) used to overwrite each other
+  const patchProfile = fn => setProfileState(p => { const n = fn(p); if (n !== p) saveProfile(n); return n; });
+  // 2.0.0: the week as it is now is written down with the day it holds from, so planned days off can keep the streak
+  const weekMask = useMemo(() => { const P = plansOfP(profile); return PLN.hasWeek(P) ? PLN.WEEKDAYS.map(d => (PLN.isRest(P, d) ? "0" : "1")).join("") : ""; }, [profile.plans]);
+  useEffect(() => {
+    if (!profLoaded || !loaded) return;
+    patchProfile(p => { const n = nextRest(p.rest, weekMask, dateKey(), plansOfP(p).wmts); return n ? { ...p, rest: n } : p; });
+  }, [profLoaded, loaded, weekMask]);
   const [skipOpen, setSkipOpen] = useState(false);
   const applyFreeze = () => { unlockAudio(); sfxTap(); setSkipOpen(true); };
   // 1.8.0: automatic freezes (autoFreezeDays), checked when the app opens and when it comes back on another day
@@ -14894,7 +14765,7 @@ function AppMain() {
     const add = autoFreezeDays(history, dayNow);
     if (add) {
       META = { ...META, freezeDays: [...(profile.freezeDays || []), ...add] };
-      setProfile({ ...profile, freezeDays: [...new Set([...(profile.freezeDays || []), ...add])].sort() });
+      patchProfile(p => ({ ...p, freezeDays: [...new Set([...(p.freezeDays || []), ...add])].sort() }));
       const left = freezesAvailable(history);
       setTimeout(() => setUi({ ...uiRef.current, autoFz: { day: dayNow, used: add.length, left } }), 60); // after Home has saved its daily line
     }
@@ -15137,9 +15008,9 @@ function AppMain() {
   const [rew, setRew] = useState(() => cloudMem().rew || null);
   // my side, counted like the server counts it (no workouts added by hand, one a day), so both phones agree
   const duoMine = useMemo(() => {
-    const st = fairStats(history, { freezeDays: profile.freezeDays, today: dateKey() }), log = (kcal && kcal.log) || {};
-    return { d: st.dates, s: st.sets, f: (profile.freezeDays || []).slice(-30), k: Object.keys(log).filter(d => (log[d] || []).reduce((a, x) => a + (+(x && x.kcal) || 0), 0) > 0).sort() };
-  }, [history, profile.freezeDays, kcal && kcal.log]);
+    const st = fairStats(history, { freezeDays: profile.freezeDays, rest: profile.rest, today: dateKey() }), log = (kcal && kcal.log) || {};
+    return { d: st.dates, s: st.sets, f: (profile.freezeDays || []).slice(-30), r: st.rest.slice(-30), k: Object.keys(log).filter(d => (log[d] || []).reduce((a, x) => a + (+(x && x.kcal) || 0), 0) > 0).sort() };
+  }, [history, profile.freezeDays, profile.rest, kcal && kcal.log]);
   // the longest shared streak (duo badge) only grows
   const duoNow = fstreaks.filter(f => f.ok).map(f => duoState(f, duoMine, fsDays[f.other], dateKey()).n);
   const duoTop = Math.max(0, ...duoNow);
@@ -15585,7 +15456,7 @@ function AppMain() {
       remindSet(p.at, T("remindT", { n: p.n }), T(p.fz ? "remindFzD" : "remindD"), T("remindChannel"));
     }, 800);
     return () => clearTimeout(t);
-  }, [loaded, settingsLoaded, obChecked, onboard, history, profile.freezeDays, settings.remind, settings.remindAt, settings.lang]);
+  }, [loaded, settingsLoaded, obChecked, onboard, history, profile.freezeDays, profile.rest, settings.remind, settings.remindAt, settings.lang]);
   useEffect(() => {
     if (!loaded || !settingsLoaded || newsChecked) return;
     setNewsChecked(true);
@@ -16078,7 +15949,7 @@ function AppMain() {
                 upd={updCard ? { open: () => { setUpdCard(false); setNewsAt(APP_VERSION); setNewsOpen(true); }, close: () => setUpdCard(false) } : null} apk={apkUpd && !apkHidden ? { info: apkUpd, close: () => setApkHidden(true) } : null} />
               {/* 1.8.2: the screen's slide-in (translateY 14 px) must not leave 14 px of extra scroll at the end */}
               <div key={screen} style={{ overflowY: "clip" }}>
-                {screen === "train" && <TrainTab settings={settings} setSettings={setSettings} kcal={kcal} setKcal={setKcal} history={history} onStart={start} onStartPlan={startPlan} onStartFree={startFree} onFreeze={applyFreeze} ui={ui} setUi={setUi} active={session} onResume={resume} profile={profile} onGo={go} onLamp={foundLamp} />}
+                {screen === "train" && <TrainTab history={history} onStart={start} onStartPlan={startPlan} onStartFree={startFree} onFreeze={applyFreeze} ui={ui} setUi={setUi} active={session} onResume={resume} profile={profile} onGo={go} onLamp={foundLamp} />}
                 {screen === "history" && <HistoryView history={history} profile={profile} editDate={histEdit} onEditOpened={() => setHistEdit(null)}
                   onDelete={idx => { const e = history[idx]; if (e) syncTomb("del", entryId(e)); editHistory(h => h.filter((_, i) => i !== idx)); }}
                   onSaveEntry={(idx, entry) => editHistory(h => (idx === null ? [...h, entry] : h.map((e, i) => (i === idx ? entry : e))))} />}

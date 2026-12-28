@@ -79,7 +79,7 @@ console.log("3) restore points");
   T.ok(JSON.parse(await p.evaluate(() => window.__fake.backup.json)).history.length === 3, "then uploaded today's data");
   const snaps = await p.evaluate(() => window.__fakeLog.filter(x => x[0] === "snapshotBackup").length);
   await p.click("[data-menu-btn]"); await p.click('[data-screen="settings"]'); await p.waitForTimeout(500);
-  await p.locator("[data-acct-points]").click(); await p.waitForTimeout(700);
+  await p.click("[data-bk-back]"); await p.waitForTimeout(500); await p.locator("[data-acct-points]").click(); await p.waitForTimeout(700);
   T.eq(await p.locator("[data-rp]").count(), 2, "two points listed");
   T.eq(await p.getAttribute("[data-rp] >> nth=0", "data-rp"), iso(now - 2 * DAY), "newest first");
   await shot(p, "acct191_points");
