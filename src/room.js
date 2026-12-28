@@ -1,5 +1,6 @@
 // The room (2.0.0): pictures made in Blender (tools/room) and, in front of them, the app's own 3D person seen by the same camera
 // and lit by the same light. Metres: x to the right along the back wall, y away from you, z up; a picture is 390 × 844 units.
+import { drinkAt, bottle, moving } from "./drink3d.js";
 import { solve, draw3, project, pick3 } from "./fig3d.js";
 import { poseAt3 } from "./scene3d.js";
 import { FRONT, path } from "./flex3d.js";
@@ -8,11 +9,11 @@ export const PW = 390, PH = 844;
 export const ROOMS = {
   home: { yaw: 31, pitch: 19, T: [-0.45, 0.2, 1], wd: 6.5, at: [-0.05, -0.1, 0.022], rot: -28 },
   work: { yaw: 30, pitch: 15, T: [0.52, 0, 0.12], wd: 4.5, at: [0.1, -0.1, 0.022], rot: 0 },
-  rest: { yaw: 24, pitch: 9, T: [0.05, 0.5, 1.02], wd: 4.6, at: [0.25, 0.55, 0], rot: -52 },
+  rest: { yaw: 24, pitch: 9, T: [0.05, 0.5, 1.02], wd: 4.6, at: [0.25, 0.55, 0], rot: -21 },
   profile: { yaw: 24, pitch: 9, T: [0.98, 0.9, 0.98], wd: 5.9, at: [0.36, 0.3, 0.022], rot: -80, mir: { y: 1.88, x: [0.36, 1.98], z: [0.13, 2.28] } }, // his back to a mirror on the wall: front and back at once
   trail: { yaw: 0, pitch: 44, T: [0, -1.75, 0.75], wd: 7.7, at: [-0.901, -0.232, 0.849], rot: -40, out: true }, // behind the window: at = the stone of today, trailAt(NOW)
   peak: { yaw: 0, pitch: 24, T: [0, 0, 0.75], wd: 12.4, at: [0, 0, 0], rot: -24, mz: 0.66, out: true, sky: true }, // the mountain of the levels: peakAt(t), mz = how big he is on it
-  fire: { yaw: 28, pitch: 16, T: [0, 0, 0.45], wd: 7.574, at: [-0.62, -0.05, 0], rot: -22, own: true }, // a camp by the trail, a small picture of its own (room/fire.webp, 390 × 340)
+  fire: { yaw: 28, pitch: 16, T: [0, 0, 1.62], wd: 10.604, at: [-0.62, -0.05, 0], rot: -22, own: true }, // a camp by the trail, a small picture of its own (room/fire.webp, 390 × 390)
 };
 // a stone on the trail: t = 0 … 1 from the bottom of the picture up, one day = DAY (the path of tools/room/trail2.py)
 export const NOW = 0.52, DAY = 0.1;
@@ -47,10 +48,12 @@ export function lightOf(night, rot, cam, k) {
 // the person at rest: stands and breathes (st.k → 1 shows pose st.n of the show), or sits on the stool
 const ease = k => (k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2);
 export function drawMan(cv, st, t, sit, light, cam) {
-  let p; if (sit) { p = poseAt3("wallsit", 0, 0, 0); p = { ...p, tor: (p.tor || 0) + 3 + Math.sin(t * 2.1) * 0.9 }; }
-  else { p = path(0, FRONT[st.n], ease(st.k)); p = { ...p, tor: p.tor + Math.sin(t * 1.7) * 0.5 }; }
+  if (sit) { const b = poseAt3("wallsit", 0, 0, 0), q = solve(drinkAt({ ...b, tor: (b.tor || 0) + 3 + Math.sin(t * 2.1) * 0.9 }, t)); return draw3(cv, q, cam, light(false), null, bottle(q)); } // with a bottle in his hand, now and then he drinks
+  let p;
+  p = path(0, FRONT[st.n], ease(st.k)); p = { ...p, tor: p.tor + Math.sin(t * 1.7) * 0.5 };
   return draw3(cv, solve(p), cam, light(false), null, null);
 }
+export { moving as drinking };
 export const POSES = FRONT.length;
 // The person of the Profile and his picture in the mirror: the same pose seen from the other side and turned over. `g` = the
 // canvas (CSS units, ox/oy = where he stands on it, ppm), mus = colours of the muscles. Poses that look good from both sides:

@@ -113,14 +113,18 @@ if which=='sign':
     for x,y,s in((-1.0,.35,.8),(1.02,.3,.95),(.75,.5,.6)): tree(x,y,0,s)
     for x,y,r in((-.6,-.45,.1),(.5,-.42,.07),(-.85,-.2,.06)): ico((x,y,.03),r,mat('st','#b3bccb'))
     world('#bfe0ff',.75); sun((-.75,-.75,.8),3.4,'#fff1d6',.02); c=cam(0,10,(0,0,1.42),3.95); render(D+'r/sign.png'); json.dump([[*P2(c,(.06*g,-.09,z),390,740),g,r] for z,g,r in out],open(D+'r/sign.json','w')); print(open(D+'r/sign.json').read())
+def spruce(x,y,h,w=.25): # a real spruce (photos: Picea abies): branches down to the ground, many layers, 3-4 m = a young one, twice as tall as a person
+    t=[mat('t%d'%i,c,.9) for i,c in enumerate(['#3f8f5b','#4a9d63','#357f52','#2f7349'])]; bk=mat('bark','#8a5d3b'); cyl((x,y,h*.07),h*.022,h*.16,bk,seg=7,smooth=False); n=7
+    for k in range(n):
+        q=k/n; r=h*w*(1-q)**.85+h*.012; d=h*.30*(1-q*.45); z=h*(.07+q*.86); cyl((x,y,z+d/2),r,d,t[(k+int(x*7))%4],0,9,(random.uniform(-.03,.03),random.uniform(-.03,.03),random.random()*6),False)
 if which=='fire':
-    setup(390,340,True); island(1.62,1.05); bk=mat('bark','#8a5d3b',.9); cut=mat('cut','#e0b98a',.8); st=mat('st','#a9b2c2')
+    setup(390,390,True); island(2.02,1.35); bk=mat('bark','#8a5d3b',.9); cut=mat('cut','#e0b98a',.8); st=mat('st','#a9b2c2')
     cyl((-.62,-.05,.195),.24,.39,bk,.21,11,smooth=False); cyl((-.62,-.05,.394),.2,.012,cut,.2,11,smooth=False)
     for k in range(9): a=k/9*math.tau; ico((.58+math.cos(a)*.30,-.12+math.sin(a)*.30,.05),.085,st,1,(1,1.2,.85))
     for k in range(5): a=k/5*math.tau+.3; o=cyl((.58+math.cos(a)*.1,-.12+math.sin(a)*.1,.14),.035,.36,bk,.03,7,smooth=False); o.rotation_euler=(Vector((-math.cos(a),-math.sin(a),1.1))).to_track_quat('Z','Y').to_euler()
-    for x,y,s in((-1.2,.55,.8),(-.75,.8,.55),(1.25,.5,.7),(.95,.75,.45)): tree(x,y,0,s)
+    for x,y,h,w in((-1.35,.55,3.75,.21),(-.35,1.0,3.1,.22),(1.42,.62,3.95,.2),(.72,1.05,2.7,.22),(1.72,-.18,.85,.3)): spruce(x,y,h,w)
     world('#ffd9c9',.7); sun((-.75,-.45,.6),2.6,'#ffcf9e',.02); l=bpy.data.lights.new('p','POINT'); l.energy=26; l.color=lin('#ff9a45')[:3]; l.shadow_soft_size=.1; o=link(bpy.data.objects.new('p',l)); o.location=(.58,-.12,.38)
-    c=cam(28,16,(0,0,.45),3.5); render(D+'r/bg_fire.png'); print('POS',P2(c,(-.62,-.05,0),390,340),P2(c,(.58,-.12,.1),390,340))
+    c=cam(28,16,(0,0,1.62),4.9); render(D+'r/bg_fire.png'); print('POS',P2(c,(-.62,-.05,0),390,390),P2(c,(.58,-.12,.1),390,390))
 if which=='flame':
     setup(120,160,True); 
     for r,h,cc,y in((.3,1.05,'#ff6a1f',0),(.2,.72,'#ffa52a',-.2),(.11,.42,'#ffe27a',-.35)):

@@ -10,10 +10,11 @@ import { RANK_AT, EX_GROUPS } from "./ranks.js";
 import { LIB, W_RANK, wSetScore, wRankAt, REP_CAP, GROUPS_ORDER, EQUIP_ORDER } from "./exlib.js";
 import { EX_NAMES } from "./exnames.js";
 import { FIGS2, FIG_LAB, FIGS_WARM } from "./figs2.js";
-import { has3d } from "./fig3d.js";
+import { has3d, project } from "./fig3d.js";
 import { pace } from "./pace3d.js";
-import { ROOMS, spot, lightOf, drawMan, POSES, isNight, lampKey, PW, PH, NOW, DAY, trailAt, peakAt, wayX, WAY_H, WAY_N, MIRROR_POSES, mirrorPose, drawMirror, pickMirror } from "./room.js";
-import { drawInRoom, roomBounds, yawOf, drawFigure, turned, PITCH, labelOf, picOf, stepsOf, bothSides, backOf, isCut, cutSteps, baseCount } from "./scene3d.js";
+import { ROOMS, spot, lightOf, drawMan, drinking, POSES, isNight, lampKey, PW, PH, NOW, DAY, trailAt, peakAt, wayX, WAY_H, WAY_N, MIRROR_POSES, mirrorPose, drawMirror, pickMirror } from "./room.js";
+import { foodPic } from "./foods.js";
+import { drawInRoom, matOf, flipOf, roomBounds, yawOf, drawFigure, turned, PITCH, labelOf, picOf, stepsOf, bothSides, backOf, isCut, cutSteps, baseCount } from "./scene3d.js";
 import { FIGS3 } from "./poses3d.js";
 import { stage as flexStage } from "./flex3d.js";
 import * as PLN from "./plans.js";
@@ -1528,7 +1529,7 @@ function RoomFig({ k, id, sit, night, g, st, tempo, onPose }) {
     const cam = { yaw, pitch: R.pitch, box: [-g.ox / g.ppm, (g.w - g.ox) / g.ppm, -(g.h - g.oy) / g.ppm, g.oy / g.ppm] }, light = lightOf(night, R.yaw - yaw, cam, k), mus = id ? mus3(id) : null, flow = id ? FIGS[id][0].flow : 0;
     const draw = t => {
       const d = Math.min(pace.res, window.devicePixelRatio || 1), w = Math.round(g.w * d), h = Math.round(g.h * d); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-      let ok; if (id) { const [a, b, q] = steps ? moment(steps, t, flow) : [0, 0, 0], p = labelOf(id, q < 0.5 ? a : b); if (p !== shown) { shown = p; if (cb.current) cb.current(p); } ok = drawInRoom(cv, id, a, b, q, light, mus, cam, w / 2); if (ok && g.up) { const c = cv.getContext("2d"), q2 = c.createLinearGradient(0, 0, 0, g.up * d); q2.addColorStop(0, "#000"); q2.addColorStop(1, "#0000"); c.globalCompositeOperation = "destination-out"; c.fillStyle = q2; c.fillRect(0, 0, w, g.up * d); c.globalCompositeOperation = "source-over"; } }
+      let ok; if (id) { const [a, b, q] = steps ? moment(steps, t, flow) : [0, 0, 0], p = labelOf(id, q < 0.5 ? a : b); if (p !== shown) { shown = p; if (cb.current) cb.current(p); } if (st.current.mat) st.current.mat(flipOf(id, a, b, q)); ok = drawInRoom(cv, id, a, b, q, light, mus, cam, w / 2); if (ok && g.up) { const c = cv.getContext("2d"), q2 = c.createLinearGradient(0, 0, 0, g.up * d); q2.addColorStop(0, "#000"); q2.addColorStop(1, "#0000"); c.globalCompositeOperation = "destination-out"; c.fillStyle = q2; c.fillRect(0, 0, w, g.up * d); c.globalCompositeOperation = "source-over"; } }
       else ok = drawMan(cv, st.current, t, sit, light, cam);
       if (!ok) redraw(x => x + 1);
     };
@@ -1537,19 +1538,31 @@ function RoomFig({ k, id, sit, night, g, st, tempo, onPose }) {
     const vis = () => { if (!document.hidden) again(); }; if (!run) { document.addEventListener("visibilitychange", vis); return () => document.removeEventListener("visibilitychange", vis); }
     const io = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; }) : null; if (io) io.observe(cv);
     const loop = ts => { raf = requestAnimationFrame(loop); if (!seen || !pace.due(ts)) return; 
-      // only breathing (0.1 of a pixel per picture): every second picture is enough and costs half the battery; showing off and exercises get all of them
-      const o = st && st.current; if (!id && (sit || (o && !o.k && !o.want)) && (odd = !odd)) { pace.add(cost); return; }
+      // only breathing, the bottle on his thigh (0.1 of a pixel per picture): every second picture is enough and costs half the battery; showing off and exercises get all of them
+      const o = st && st.current; if (!id && (sit ? !drinking((ts - t0) / 1000) : o && !o.k && !o.want) && (odd = !odd)) { pace.add(cost); return; }
       const c0 = performance.now(); step(Math.min(0.07, last ? (ts - last) / 1000 : 0)); last = ts; draw(Math.max(0, (ts - t0) / 1000)); cost = performance.now() - c0; pace.add(cost); if (pace.slow && !window.__hwTestHooks) { slow3 = true; redraw(x => x + 1); } };
     raf = requestAnimationFrame(loop); return () => { cancelAnimationFrame(raf); if (io) io.disconnect(); };
   }, [k, id, sit, night, run, tempo, g.w, g.h, g.ox, g.oy, g.ppm, g.up, slow3]);
   return <canvas ref={ref} data-room-fig={id || (sit ? "sit" : "man")} data-fig-move={id || undefined} data-fig3={id || undefined} data-fig-run={run ? 1 : 0} aria-hidden="true" style={{ position: "absolute", left: g.x, top: g.y, width: g.w, height: g.h, zIndex: 1, pointerEvents: "none" }} />;
+}
+// The mat under an exercise (`matOf`): drawn by the camera of the exercise in the light of the room, so everything that touches the floor is on it.
+// When the exercise changes to its other side, the mat of that side comes over it. By day the sun of the window lies on it too, exactly where it is on the floor.
+const SUN_PANES = [[-1.36, -0.61], [-0.55, 0.2]].flatMap(([a, b]) => [[0.98, 1.932], [1.968, 2.62]].map(([lo, hi]) => [[a, lo], [b, lo], [b, hi], [a, hi]].map(([x, z]) => [x - 0.105 * z, 1.9 - 1.053 * z, 0.02])));
+function RoomMat({ id, k, night, g, geo, st }) {
+  const M = matOf(id), over = useRef(null), uid = useId().replace(/:/g, ""), cut = isCut(id), R = ROOMS[k];
+  useEffect(() => { const o = st.current; o.mat = w => { const e = over.current, v = w < 0.01 ? "0" : w > 0.99 ? "1" : w.toFixed(2); if (e && e.style.opacity !== v) e.style.opacity = v; }; return () => { o.mat = null; }; });
+  if (!M) return null;
+  const cam = { yaw: yawOf(id), pitch: R.pitch }, at = (x, y, z) => { const q = project(cam, [x, y, z]); return [g.x + g.ox + q[0] * g.ppm, g.y + g.oy - q[1] * g.ppm]; }, L = P => P.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ");
+  const c = [[M.x[0], M.z[0]], [M.x[1], M.z[0]], [M.x[1], M.z[1]], [M.x[0], M.z[1]]], up = c.map(([x, z]) => at(x, 0, z)), lo = c.map(([x, z]) => at(x, -0.018, z)), Y = v => geo.y + v * geo.s, sun = !night && k === "work" ? SUN_PANES.map(P => L(P.map(p => { const q = spot(k, p); return [geo.ox + q.x * geo.s, geo.y + q.y * geo.s]; }))) : null;
+  const one = (flip, r) => <g ref={r} style={flip ? { opacity: 0 } : undefined}><g transform={flip ? `translate(${geo.W} 0) scale(-1 1)` : undefined}><polygon points={L(lo.map(([x, y]) => [x, y + 0.02 * g.ppm]))} fill="#000" opacity=".22" stroke="#000" strokeWidth={0.02 * g.ppm} strokeLinejoin="round" /><polygon points={L([up[0], up[1], up[2], lo[2], lo[3], lo[0]])} fill={night ? "#7c5a22" : "#7d5f14"} /><polygon points={L([up[1], up[2], lo[2], lo[1]])} fill={night ? "#7c5a22" : "#7d5f14"} /><polygon points={L([up[3], up[2], lo[2], lo[3]])} fill={night ? "#7c5a22" : "#7d5f14"} /><polygon data-room-mat-top="" points={L(up)} fill={`url(#${uid}g)`} /></g>{sun && <><clipPath id={uid + (flip ? "f" : "c")}><polygon transform={flip ? `translate(${geo.W} 0) scale(-1 1)` : undefined} points={L(up)} /></clipPath><g clipPath={`url(#${uid}${flip ? "f" : "c"})`} fill="#ecc48f" opacity=".9">{sun.map((q, i) => <polygon key={i} points={q} />)}</g></>}</g>;
+  return <svg data-room-mat={id} aria-hidden="true" width={geo.W} height={geo.H} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}><defs><linearGradient id={uid + "g"} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={Y(400)} y2={Y(700)}>{(night ? [[0, "#c9994d"], [0.35, "#b98a42"], [0.75, "#7a5c33"], [1, "#4b3a28"]] : [[0, "#b08b2e"], [0.4, "#b8902f"], [1, "#a27a2a"]]).map(([o, q]) => <stop key={o} offset={o} stopColor={q} />)}</linearGradient></defs>{one(false)}{cut && one(true, over)}</svg>;
 }
 const can3 = id => (id ? is3(id) : !slow3 && !(typeof window !== "undefined" && window.__hwNo3d) && has3d());
 // tags(p) = what hangs on the things in the room: p(x, y) turns a place on the picture (390 × 844) into px of the stage
 function RoomStage({ k, id, at, sit, night, cheer, under, top, deck, tail = 56, minMid = 190, fig: figProps, onFig, tags, tempo, children, padTop = 0, mirror, boxed, lift = 0.4, ...rest }) { // lift = how much of the part under him the picture may leave to plain colour (1 = all of it, for long steps)
   const split = useSplit() && !boxed, box = useRef(null), mid = useRef(null), st = useRef({ n: 0, k: 0, want: 0 }), [m, setM] = useState(null);
   useLayoutEffect(() => {
-    const f = () => { const b = box.current, q = mid.current; if (!b || !q || !b.offsetWidth) return; const n = { W: b.offsetWidth, H: b.offsetHeight, a: q.offsetTop, b: q.offsetTop + q.offsetHeight }; setM(o => (o && o.W === n.W && o.H === n.H && o.a === n.a && o.b === n.b ? o : n)); };
+    const f = () => { const b = box.current, q = mid.current; if (!b || !q || !b.offsetWidth) return; const n = { L: split ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sideFade")) || 0 : 0, W: b.offsetWidth, H: b.offsetHeight, a: q.offsetTop, b: q.offsetTop + q.offsetHeight }; setM(o => (o && o.L === n.L && o.W === n.W && o.H === n.H && o.a === n.a && o.b === n.b ? o : n)); };
     f(); const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(f) : null; if (ro) { ro.observe(box.current); ro.observe(mid.current); } window.addEventListener("resize", f); return () => { if (ro) ro.disconnect(); window.removeEventListener("resize", f); };
   }, [split]);
   // the pictures of the next screens, so that they are there at once
@@ -1559,7 +1572,7 @@ function RoomStage({ k, id, at, sit, night, cheer, under, top, deck, tail = 56, 
   const out = !!ROOMS[k].out; // outside = green under the picture, not wood
   let geo = null;
   if (m) {
-    const s = Math.max(m.W / PW, lift === 1 && !split ? 0 : m.H / PH), ox = (m.W - PW * s) / 2, q = spot(k, at || ROOMS[k].at), low = m.H - PH * s - (split ? 0 : (m.H - m.b) * lift), three = can3(id), lim = (v, a, b) => Math.max(a, Math.min(b, v)); let g = null, y;
+    const EX = split ? 56 : 0, full = m.W + m.L + EX /* the picture goes on under the menu and the numbers, softly */, s = Math.max(full / PW, lift === 1 && !split ? 0 : m.H / PH), ox = (full - PW * s) / 2 - m.L, q = spot(k, at || ROOMS[k].at), low = m.H - PH * s - (split ? 0 : (m.H - m.b) * lift), three = can3(id), lim = (v, a, b) => Math.max(a, Math.min(b, v)); let g = null, y;
     if (id) {
       if (three) {
         const cam = { yaw: yawOf(id), pitch: ROOMS[k].pitch }, B = roomBounds(id, cam), pad = 0.16, bw = B[1] - B[0] + 2 * pad, bh = B[3] - B[2] + 2 * pad, room = m.b - m.a, ppm = Math.min(q.ppm * s * 1.12, (m.W - 8) / bw, (room - 4) / bh);
@@ -1568,7 +1581,7 @@ function RoomStage({ k, id, at, sit, night, cheer, under, top, deck, tail = 56, 
       const fl = g ? g.y + g.oy : m.b - 40; y = lim(fl - q.y * s, low, 84 * s);
     } else {
       if (ROOMS[k].sky) y = Math.max(low, Math.min(m.a + (split ? 0 : 26) - 60 * s, m.b - 16 - q.y * s)); // the flag under the tabs, but he is always in sight
-      else y = lim((out && !split ? Math.min(m.b - 18, Math.max(m.b * 0.56, 190 * s, m.a ? m.a + 10 + 1.62 * q.ppm * s : 0)) /* his head under the tabs */ : m.b - (split ? (m.b - m.a) * 0.24 : 18)) - (q.y + 0.1 * q.ppm) * s, low, 0);
+      else y = lim((out && !split ? Math.min(m.b - 18, Math.max(m.b * 0.56, 190 * s, m.a ? m.a + 10 + 1.62 * q.ppm * s : 0)) /* his head under the tabs */ : m.b - (split ? (m.b - m.a) * 0.24 : 18)) - (q.y + 0.1 * q.ppm) * s, low, 0); if (split) y = Math.min(0, Math.max(y, 14 - (q.y - (sit ? 1.42 : 1.86) * q.ppm) * s)); // his head is always in the picture
       if (three && mirror) { const p = q.ppm * s; g = { x: 0, y: y + q.y * s - 2.5 * p, w: m.W, h: 3 * p, ox: ox + q.x * s, oy: 2.5 * p, ppm: p }; }
       else if (three) { const p = q.ppm * s * (ROOMS[k].mz || 1), w = (out ? 4 : 2.3) * p, up = 2.3 * p; /* outside the shadow is long */ g = { x: ox + q.x * s - w / 2, y: y + q.y * s - up, w, h: up + 0.5 * p, ox: w / 2, oy: up, ppm: p }; }
     }
@@ -1576,14 +1589,19 @@ function RoomStage({ k, id, at, sit, night, cheer, under, top, deck, tail = 56, 
   }
   const tap = e => { if (mirror) { mirror.onTap(st.current.pick ? st.current.pick(e) : null); return; } if (onFig) { onFig(); return; } sfxTap(); const o = st.current; if (o.want) { o.next = (o.n + 1) % POSES; o.want = 0; } else o.want = 1; if (o.paint) { if (o.next !== undefined) { o.n = o.next; o.next = undefined; o.want = 1; } o.paint(); } };
   const hit = geo && (geo.g || onFig) && !sit ? (id || mirror ? { left: 0, top: geo.a, width: geo.W, height: geo.b - geo.a } : { left: geo.g.x + geo.g.w * 0.24, top: geo.g.y + geo.g.h * 0.12, width: geo.g.w * 0.52, height: geo.g.h * 0.74 }) : null;
-  const shade = (at, h, bg) => <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, [at]: 0, height: h, background: bg, pointerEvents: "none" }} />;
+  const shade = (at, h, bg) => <div aria-hidden="true" style={{ position: "absolute", left: split ? -96 : 0, right: split ? -56 : 0, [at]: 0, height: h, background: bg, pointerEvents: "none" }} />;
   const sky = !!ROOMS[k].sky, pics = (
     <>
-      {sky && <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: night ? "linear-gradient(#121b3a, #24346b 45%, #3a4d8a)" : "linear-gradient(#7fb8f5, #b9dcff 45%, #e2f1ff)" }} />}
+      <div style={{ position: "absolute", top: 0, bottom: 0, left: m ? -m.L : 0, right: split ? -56 : 0, overflow: "hidden", pointerEvents: "none", ...(split ? { WebkitMaskImage: SEAM, maskImage: SEAM } : {}) }}><div style={{ position: "absolute", left: m ? m.L : 0, top: 0, width: m ? m.W : "100%", height: "100%" }}>
+      {sky && <div aria-hidden="true" style={{ position: "absolute", inset: "0 -56px 0 -96px", background: night ? "linear-gradient(#121b3a, #24346b 45%, #3a4d8a)" : "linear-gradient(#7fb8f5, #b9dcff 45%, #e2f1ff)" }} />}
       {geo && <RoomPic k={k} night={night} style={{ left: geo.ox, top: geo.y, width: PW * geo.s, height: PH * geo.s }} />}
-      {geo && <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: geo.y + PH * geo.s - 1, bottom: 0, background: out ? "#173a2f" : "#2b1a0c" }} />}
+      {geo && <div aria-hidden="true" style={{ position: "absolute", left: -96, right: -56, top: geo.y + PH * geo.s - 1, bottom: 0, background: out ? "#173a2f" : "#2b1a0c" }} />}
+      {geo && geo.g && id && <RoomMat id={id} k={k} night={night} g={geo.g} geo={geo} st={st} />}
+      {geo && split && shade("top", 120, out ? `linear-gradient(${SHADE}f2, ${SHADE}b8 45%, ${SHADE}00)` : `linear-gradient(${SHADE}d9, ${SHADE}00)`)}
+      </div></div>
       {geo && under && under((x, y) => [geo.ox + x * geo.s, geo.y + y * geo.s], geo)}
-      {geo && !(out && !top) && shade("top", split ? 120 : Math.max(130, geo.a + 46), split ? (out ? `linear-gradient(${SHADE}f2, ${SHADE}b8 45%, ${SHADE}00)` : `linear-gradient(${SHADE}d9, ${SHADE}00)`) : `linear-gradient(${SHADE}f5, ${SHADE}e0 ${Math.round(geo.a > 90 ? 100 * (geo.a - 24) / (geo.a + 46) : 45)}%, ${SHADE}00)`)}
+      {geo && night && out && <Fireflies n={split ? 11 : 9} seed={sky ? 5 : 3} style={sky ? { top: geo.a + (geo.b - geo.a) * 0.42, height: (geo.b - geo.a) * 0.6 } : { top: geo.a, height: geo.b - geo.a + 30 }} />}
+      {geo && !split && !(out && !top) && shade("top", Math.max(130, geo.a + 46), `linear-gradient(${SHADE}f5, ${SHADE}e0 ${Math.round(geo.a > 90 ? 100 * (geo.a - 24) / (geo.a + 46) : 45)}%, ${SHADE}00)`)}
       {geo && !split && shade("bottom", geo.H - geo.b + 70, `linear-gradient(${out ? `${SHADE}00, #12302ae6` : "#24140600, #211509e8"} ${Math.round(9000 / Math.max(1, geo.H - geo.b + 70))}%, ${out ? "#122b25f5" : "#1b1a10f5"} 82%, ${C.ink})`)}
       {geo && geo.g && mirror && <MirrorFig k={k} night={night} g={geo.g} st={st} mus={mirror.mus} />}
       {geo && geo.g && !mirror && <RoomFig k={k} id={id} sit={sit} night={night} g={geo.g} st={st} tempo={tempo} />}
@@ -1595,8 +1613,8 @@ function RoomStage({ k, id, at, sit, night, cheer, under, top, deck, tail = 56, 
   const sect = { position: "relative", overflow: "clip" /* hidden could still be scrolled sideways by a focused field */, background: "#17332c", display: "flex", flexDirection: "column" }, side = split ? 28 : 20;
   if (split) return (
     <div data-room={k} data-room-night={night ? 1 : 0} data-room-split {...rest} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", alignItems: "start" }}>
-      <section ref={box} style={{ ...sect, position: "sticky", top: 0, height: "100dvh" }}>{pics}<div ref={mid} style={{ position: "absolute", left: 0, right: 0, top: "8%", bottom: "4%" }} /></section>
-      <div className="rmR" style={{ minHeight: "100dvh", boxSizing: "border-box", padding: `calc(${padTop}px + var(--sat)) ${side}px calc(40px + var(--sab))`, display: "flex", flexDirection: "column", maxWidth: 640, width: "100%", margin: "0 auto" }}><div className="rmIn">{top}</div><div className="rmIn" style={{ marginTop: "min(18px, 2vh)" }}>{deck}</div>{children}</div>
+      <section ref={box} style={{ ...sect, position: "sticky", top: 0, height: "100dvh", background: "transparent", overflow: "visible", clipPath: "inset(0 -56px 0 calc(-1 * var(--sideFade, 0px)))" }}>{pics}<div ref={mid} style={{ position: "absolute", left: 0, right: 0, top: "8%", bottom: "4%" }} /></section>
+      <div className="rmR" style={{ position: "relative", zIndex: 1, minHeight: "100dvh", boxSizing: "border-box", padding: `calc(${padTop}px + var(--sat)) ${side}px calc(40px + var(--sab))`, display: "flex", flexDirection: "column", maxWidth: 640, width: "100%", margin: "0 auto" }}><div className="rmIn">{top}</div><div className="rmIn" style={{ marginTop: "min(18px, 2vh)" }}>{deck}</div>{children}</div>
     </div>
   );
   return (
@@ -1611,6 +1629,8 @@ function RoomStage({ k, id, at, sit, night, cheer, under, top, deck, tail = 56, 
     </div>
   );
 }
+// the picture ends softly in the colour of the numbers next to it
+const SEAM = "linear-gradient(90deg, #000 calc(100% - 190px), #000d calc(100% - 140px), #0006 calc(100% - 70px), #0000)";
 // the buttons of the room: one big in the main colour, the others soft on the picture
 const roomMain = () => ({ ...btnBase, width: "100%", minHeight: "min(62px, max(50px, 9.4vh))", padding: "10px 16px", borderRadius: 18, background: C.signal, color: C.signalInk, fontFamily: DISPLAY, fontSize: "calc(22px / var(--ts, 1))", fontWeight: 800, lineHeight: 1.1, "--e": EDGE[C.signal], display: "flex", alignItems: "center", justifyContent: "center", gap: 9, textAlign: "center" });
 // the one loud number: it gives way on a short or a narrow screen, so that the main button stays in sight
@@ -3448,13 +3468,16 @@ function MenuBody({ screen, history, profile, session, onGo, onResume, onNews, g
 }
 function SideNav(props) {
   const night = useNight();
-  return (
-    <nav data-side-nav aria-label={T("mainMenu")} className="noBar" style={{ fontFamily: BODY, position: "fixed", zIndex: 30, top: 0, left: 0, bottom: 0, width: "var(--side)", boxSizing: "border-box", background: signBg(night), borderRight: "none", display: "flex", flexDirection: "column", paddingTop: "var(--sat)", paddingBottom: "var(--sab)", overflowY: "auto" }}>
+  return (<>
+    {/* its landscape melts into the screen next to it: every screen goes on for --sideFade under it (Michael, Dec 28: "it looks chopped, blur it into each other") */}
+    <div aria-hidden="true" data-side-bg style={{ position: "fixed", zIndex: 29, top: 0, left: 0, bottom: 0, width: "var(--side)", pointerEvents: "none", background: signBg(night), WebkitMaskImage: SIDE_FADE, maskImage: SIDE_FADE }} />
+    <nav data-side-nav aria-label={T("mainMenu")} className="noBar" style={{ fontFamily: BODY, position: "fixed", zIndex: 30, top: 0, left: 0, bottom: 0, width: "var(--side)", boxSizing: "border-box", background: "transparent", borderRight: "none", display: "flex", flexDirection: "column", paddingTop: "var(--sat)", paddingBottom: "var(--sab)", overflowY: "auto" }}>
       <MenuTop />
       <MenuBody {...props} />
     </nav>
-  );
+  </>);
 }
+const SIDE_FADE = "linear-gradient(90deg, #000 calc(100% - 96px), #000c calc(100% - 66px), #0004 calc(100% - 30px), #0000)";
 
 // Floating card while a workout runs in the background (like a minimized video). Tap = back to the workout.
 function MiniPlayer({ session, live, onOpen }) {
@@ -4025,7 +4048,7 @@ function FloatTabs({ name, items, active, onPick, knob, extra = {} }) {
 // its rest (REST_SET_BW / REST_SET_W).
 function planMinutes(items) {
   let s = 180;
-  (items || []).forEach(x => { const ex = EX[x.id]; if (!ex) return; const n = x.sets || PLN.DEFAULT_SETS, work = ex.type === "time" || ex.type === "carry" ? x.dur || ex.dur || 30 : 40, rest = isW(x.id) || (LIB[x.id] && LIB[x.id].eq !== "none") ? REST_SET_W : REST_SET_BW; s += n * work + Math.max(0, n - 1) * rest + rest; });
+  (items || []).forEach(x => { const ex = EX[x.id]; if (!ex) return; const n = x.sets || PLN.DEFAULT_SETS, work = ex.type === "time" || ex.type === "carry" ? x.dur || ex.dur || 30 : 40, rest = x.rest || restApp(x.id); s += n * work + Math.max(0, n - 1) * rest + rest; });
   return Math.max(1, Math.round(s / 60));
 }
 // 1.9.0 (Michael, Nov 6, 22:20: the page switch and the Start bar were two big bars: "join them, smaller"): one
@@ -5080,7 +5103,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
         {howEx && <HowTo id={howEx} history={history} onClose={() => setHowEx(null)} />}
         <RoomStage k="home" night={night} tail={active ? 104 : 52} minMid={notice ? 230 : "min(210px, 32vh)"} padTop={78} fig={{ "data-room-man": 1, "aria-label": T("tapMan") }} deck={deck}
           top={<div data-notice={notice || "none"} style={{ pointerEvents: "auto" }}>{noticePart}</div>}
-          tags={(p, g) => { const hi = g.a + 4, tag = (k2, x, y, text, fn, right) => { const [l, t] = p(x, y); return <button type="button" key={k2} data-room-tag={k2} onClick={fn} className="hitPad" style={{ ...roomTag(), "--hp": "5px", ...(right ? { right: Math.max(8, g.W - l) } : { left: Math.max(8, l) }), top: Math.min(g.b - 40, Math.max(hi + (split && !right ? 24 : 0), t)) }}>{text}</button>; }; // split: the date is above the labels on the left
+          tags={(p, g) => { const hi = g.a + 4, sm = split && g.W < 350, tag = (k2, x, y, text, fn, right) => { const [l, t] = p(x, y); return <button type="button" key={k2} data-room-tag={k2} onClick={fn} className="hitPad" style={{ ...roomTag(), "--hp": "5px", ...(right ? { right: Math.max(8, g.W - l) } : { left: Math.max(8, l) }), top: Math.min(g.b - 40, Math.max(hi + (split && (!right || sm) ? 24 : 0), t)) }}>{text}</button>; }; // split: the date is above the labels on the left
             const [wx, wy] = p(212, 136), [lx, ly] = p(100, 246), goBadges = () => { PAGER_START.pf = 1; goTo("profile")(); };
             const thing = (k2, x, y, w, h, fn) => { const [l, t0] = p(x, y), t = Math.max(hi, t0), b = Math.min(g.b, t0 + h * g.s); return b - t > 20 && <button type="button" aria-hidden="true" tabIndex={-1} data-room-thing={k2} onClick={fn} style={{ ...btnBase, position: "absolute", zIndex: 1, background: "transparent", left: l, top: t, width: w * g.s, height: b - t }} />; }; // the thing itself can be tapped, not only its label
             return <>
@@ -5776,26 +5799,23 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
           </Sect>
   );
   return (
-    <Surface k="fridge" data-kc-room="" pad={pg.wide ? 92 : 78 + 52 + 4}>
+    <Surface k="cold" data-kc-room="" pad={pg.wide ? 92 : 78 + 52 + 4}>
       {pg.tabs([[T("kcToday"), "plate"], [T("kcTabCal"), "calendar"], [T("kcTabMe"), "scale"]], undefined, true)}
       <div {...pg.pagerProps}>
         <div {...pg.pageProps(0)}>
-          <KcPaper kcal={kcal} age={age} history={history} today={today} target={target} eaten={eaten} left={left} pct={pct} over={over} wk={wk} goalName={goalName} onRemove={remove} onAdd={() => { sfxTap(); setFood(true); }} />
+          <KcDoor kcal={kcal} age={age} history={history} today={today} target={target} eaten={eaten} left={left} pct={pct} over={over} wk={wk} goalName={goalName} onAdd={() => { sfxTap(); setFood(true); }} />
+          <TodayShelves kcal={kcal} day={today} onRemove={remove} />
           {(isNative || window.__hwHealthSim) && <div style={{ marginTop: 18 }}><HealthCard kcal={kcal} setKcal={setKcal} defOpen={fold("hc")} onToggle={v => (KC_FOLD.hc = v)} /></div>}
           <Sect data-kc-streak-card title={weekT} meta={<KcalStreakChip history={history} small />} style={{ marginTop: 18 }}><KcalWeekDots history={history} full /></Sect>
-          {days.length > 0 && <div data-kc-notes={days.length} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 142px), 1fr))", gap: "26px 14px", marginTop: 34 }}>
-            {days.slice(0, 14).map((d, i) => { const tot = dayTotal(kcal, d), q = kcalNow(history, d), L = ((kcal.log || {})[d] || []).filter(x => x.note).slice(0, 2); return (
-              <Paper as="button" type="button" key={d} pin={i % 4} data-kc-note={d} onClick={() => { sfxTap(); setOpenDay(d); pg.goPage(1); }} style={{ padding: "20px 13px 12px" }}>
-                <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: INKD }}>{capFirst(fmtWith(parseKey(d), { weekday: "short", day: "numeric", month: "numeric" }))}</span>
-                <span style={{ display: "flex", alignItems: "center", gap: 6, fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.15 }}>{nf(tot)}{q && q.hit && <span style={{ color: "#1f7a4d", display: "flex" }}><Ico n="check" size={18} sw={3} /></span>}</span>
-                {L.map((x, k) => <span key={k} style={{ display: "flex", gap: 6, fontSize: 13, color: INKD, lineHeight: 1.4 }}><span style={{ flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{x.note}</span><span>{nf(x.kcal)}</span></span>)}
-              </Paper>); })}
-          </div>}
+          {days.length > 0 && <ColdShelves data-kc-notes={days.length} style={{ marginTop: 20 }}>
+            {days.slice(0, 14).map(d => { const tot = dayTotal(kcal, d), q = kcalNow(history, d), k = (parseKey(d).getDate() + parseKey(d).getMonth()) % 3; return (
+              <ColdItem key={d} data-kc-note={d} data-kc-boxes={boxesOf(tot)} pics={Array.from({ length: boxesOf(tot) }, (_, i) => "box" + ((k + i) % 3))} onClick={() => { sfxTap(); setOpenDay(d); pg.goPage(1); }} name={capFirst(fmtWith(parseKey(d), { weekday: "short", day: "numeric", month: "numeric" }))} n={tot} hit={!!(q && q.hit)} />); })}
+          </ColdShelves>}
         </div>
         <div {...pg.pageProps(1)}>
           {pg.show(1) && <KcalCalendar history={history} kcal={kcal} profile={profile} age={age} sel={openDay || today} onSel={d => { sfxTap(); setOpenDay(d); }} />}
           {pg.show(1) && (() => { const d = openDay || today, tot = dayTotal(kcal, d), tg = kcalTarget(kcal, ageOn(profile.birth, d) ?? age, history, d), has = tot > 0 || ((kcal.log || {})[d] || []).length > 0; return (
-            <Paper pin={1} data-kc-day-detail={d} key={d} className="titleIn" style={{ marginTop: 30 }}>
+            <Paper data-kc-day-detail={d} key={d} className="titleIn" style={{ marginTop: 30 }}>
               <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, flexWrap: "wrap", marginBottom: 6 }}><span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800 }}>{capFirst(fmtDate(d, true))}</span><span style={{ fontSize: 15, fontWeight: 700 }}>{nf(tot)} / {nf(tg)}</span></div>
               {has ? <DayEntries paper kcal={kcal} day={d} onRemove={remove} /> : <div style={{ fontSize: 15, color: INKD, lineHeight: 1.5 }}>{T("kcDayEmpty")}</div>}
             </Paper>); })()}
@@ -5928,11 +5948,51 @@ function WeightSheet({ kcal, setKcal, list, onClose }) {
     </Sheet>
   );
 }
-// today's sheet on the fridge: the number, how much is left, what you ate, the button (2.0.0)
-function KcPaper({ kcal, age, history, today, target, eaten, left, pct, over, wk, goalName, onRemove, onAdd }) {
-  const [how, setHow] = useState(false), has = dayTotal(kcal, today) > 0 || ((kcal.log || {})[today] || []).length > 0, st = stepsKcal(kcal, today), row = { fontSize: 15, color: INKD, lineHeight: 1.45 };
+// 2.0.0 (Michael, Dec 28, 2026: "the calories could be in the fridge on shelves, like the shop"): the open fridge. On top the door of the freezer
+// with today's number, under it glass shelves: what you ate today (foods.js picks the picture by its name), then a shelf for every few days before:
+// lunch boxes, the more you ate, the more of them. A shelf repeats both ways (`fr_shelf.webp`, 780 × 370 units), so a list never ends in the middle.
+const FD = { apple: [150, 130], banana: [190, 130], eggs: [200, 150], milk: [120, 205], yogurt: [170, 125], cheese: [180, 130], sandwich: [200, 135], chicken: [220, 150], fish: [210, 115], salad: [200, 130], soup: [200, 130], pasta: [200, 130], pizza: [230, 120], cake: [180, 130], choc: [170, 150], juice: [170, 200], shake: [130, 205], mug: [150, 115], burger: [180, 130], jar: [130, 165], box0: [230, 125], box1: [230, 125], box2: [230, 125] };
+const CZ = 0.62, COLD_H = Math.round(370 * CZ), COLD_NIGHT = { filter: "brightness(.84)" }, boxesOf = n => (n < 900 ? 1 : n < 1900 ? 2 : 3);
+function ColdShelves({ children, style, ...rest }) {
+  const night = useNight();
+  return <div {...rest} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(104px, 1fr))", gridAutoRows: COLD_H, margin: "0 -18px", padding: "0 14px", background: `url(room/fr_shelf.webp) 50% 0 / ${780 * CZ}px ${COLD_H}px repeat`, ...(night ? COLD_NIGHT : {}), ...style }}>{children}</div>;
+}
+function ColdItem({ pics, name, n, hit, dim, onClick, ...rest }) {
+  const foot = (40 + 250 - 86 + 24) * CZ, up = 66 * CZ; // where it stands; up = the next box on top of the last one
   return (
-    <Paper pin={0} data-kctoday style={{ padding: "24px 20px 20px" }}>
+    <button type="button" {...rest} onClick={onClick} style={{ ...btnBase, position: "relative", display: "block", height: COLD_H, minWidth: 0, padding: 0, borderRadius: 12, background: "transparent", color: INKP, textAlign: "center" }}>
+      <span aria-hidden="true" style={{ position: "absolute", inset: 0, opacity: dim ? 0.5 : 1, pointerEvents: "none" }}>{pics.map((k, i) => { const [w, h] = FD[k]; return <img key={i} src={`room/fd_${k}.webp`} alt="" draggable={false} style={{ position: "absolute", left: "50%", top: foot - h * CZ - i * up, width: w * CZ, height: h * CZ, marginLeft: (-w / 2 + (i % 2 ? 5 : 0)) * CZ }} />; })}</span>
+      <span style={{ position: "absolute", left: 3, right: 3, top: 148, display: "flex", justifyContent: "center" }}><span style={{ boxSizing: "border-box", maxWidth: "100%", minWidth: 62, background: "#fdfefe", borderRadius: 4, padding: "4px 7px 5px", boxShadow: "0 0 0 1px #8fa2a833, 0 3px 5px #3a525947", opacity: dim ? 0.75 : 1 }}>
+        <span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "anywhere", fontSize: 13, fontWeight: 600, lineHeight: 1.2 }}>{name}</span>
+        <span style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 4, fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, lineHeight: 1.2, textDecoration: dim ? "line-through" : "none" }}>{nf(n)}{hit && <span style={{ color: "#1f7a4d", display: "flex" }}><Ico n="check" size={15} sw={3.2} /></span>}</span>
+      </span></span>
+    </button>
+  );
+}
+// what you ate today, oldest first: your own entries and the ones from Health Connect; a tap opens it (time, delete)
+function TodayShelves({ kcal, day, onRemove }) {
+  const [open, setOpen] = useState(null), hc = hcFood(kcal, day), items = hc > 0 ? ((kcal.foodItems || {})[day] || []) : [], ign = ownIgnored(kcal, day);
+  const L = [...((kcal.log || {})[day] || []).map(x => ({ ...x, own: true })), ...items.map(x => ({ ...x, hc: true }))].sort((a, b) => a.ts - b.ts); if (hc > 0 && !items.length) L.push({ ts: 0, kcal: hc, hc: true, all: true });
+  const nameOf = x => (x.all ? T("hcFoodRow") : x.hc ? hcAppName(x) : x.note || T("kcToday")), foodOf = x => (x.hc ? "box" + ((x.ts / 1000 | 0) % 3) : foodPic(x.note));
+  return (
+    <>
+      {ign && L.some(x => x.own) && <div data-own-ignored style={{ fontSize: 13, color: INKP, lineHeight: 1.45, padding: "14px 4px 0" }}>{T("kcOwnIgnored")}</div>}
+      <ColdShelves data-kc-today-list={L.length} data-day-entries={day} style={{ marginTop: 10 }}>
+        {!L.length && <div data-kc-empty style={{ gridColumn: "1 / -1", position: "relative" }}><span style={{ position: "absolute", left: 4, right: 4, top: 148, textAlign: "center", fontSize: 15, fontWeight: 600, lineHeight: 1.35 }}>{T("kcShelfEmpty")}</span></div>}
+        {L.map((x, i) => <ColdItem key={(x.hc ? "h" : "o") + x.ts + "-" + i} data-entry={x.hc ? "hc" : "own"} data-food-pic={foodOf(x)} {...(x.all ? { "data-hc-food-row": "" } : {})} pics={[foodOf(x)]} name={nameOf(x)} n={x.kcal} dim={x.own && ign} onClick={() => { sfxTap(); setOpen(x); }} />)}
+      </ColdShelves>
+      {open && <Sheet title={nameOf(open)} onClose={() => setOpen(null)} short><div data-food-open style={{ display: "flex", alignItems: "center", gap: 16 }}>
+        <span aria-hidden="true" style={{ flexShrink: 0, width: 130, height: 118, borderRadius: 14, background: "linear-gradient(#e9f5f5, #cfe0e1)", display: "flex", alignItems: "flex-end", justifyContent: "center", overflow: "hidden" }}><img src={`room/fd_${foodOf(open)}.webp`} alt="" draggable={false} style={{ maxWidth: 128, maxHeight: 112, display: "block" }} /></span>
+        <span style={{ minWidth: 0 }}><span style={{ display: "block", fontFamily: DISPLAY, fontSize: 28, fontWeight: 800, lineHeight: 1.1 }}>{nf(open.kcal)} kcal</span>{open.ts > 0 && <span data-entry-time style={{ display: "block", fontSize: 15, color: C.dim, marginTop: 4 }}>{fmtWith(new Date(open.ts), HM)}</span>}</span>
+      </div>{open.own && <button type="button" data-food-del onClick={() => { onRemove(day, open.ts); setOpen(null); }} style={{ ...ghostBtn, width: "100%", minHeight: 48, marginTop: 18, fontSize: 16, color: "#ff8a80" }}>{T("kcDelete")}</button>}</Sheet>}
+    </>
+  );
+}
+// the door of the freezer: today's number, how much is left, the button
+function KcDoor({ kcal, age, history, today, target, eaten, left, pct, over, wk, goalName, onAdd }) {
+  const [how, setHow] = useState(false), night = useNight(), st = stepsKcal(kcal, today), row = { fontSize: 15, color: INKD, lineHeight: 1.45 };
+  return (
+    <div data-paper="" data-kctoday style={{ position: "relative", boxSizing: "border-box", padding: "20px 20px 28px", color: INKP, fontWeight: 500, borderRadius: "10px 10px 6px 6px", background: night ? "linear-gradient(#d9dfdf, #cdd5d5 70%, #c0caca)" : "linear-gradient(#ffffff, #f1f7f7 70%, #e4eeee)", boxShadow: `0 0 0 1px #9fb3b740, 0 2px 0 #ffffff${night ? "80" : ""} inset, 0 7px 14px #4a636a4d` }}>
       <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "0 12px" }}><span key={eaten} className="bump" data-kc-eaten style={{ fontFamily: DISPLAY, fontSize: `calc(min(64px, 17vw) / var(--ts, 1))`, fontWeight: 800, lineHeight: 1, letterSpacing: "-.02em" }}>{nf(eaten)}</span><span style={{ fontSize: 16, fontWeight: 600, color: INKD }}>{T("kcOf", { n: nf(target) })}</span></div>
       <div role="progressbar" aria-valuenow={eaten} aria-valuemax={target} style={{ height: 12, borderRadius: 6, background: "#12251f26", overflow: "hidden", margin: "12px 0 10px" }}><div style={{ height: 12, borderRadius: 6, background: over ? "#c23b2e" : "#2f8f5b", transformOrigin: "0 0", transform: `scaleX(${pct})`, transition: `transform ${MO.fill} ${MO.ease}` }} /></div>
       <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.15, color: over ? "#a82a1f" : "#1f6b45" }}>{over ? T("kcOver", { n: nf(-left) }) : T("kcLeft", { n: nf(left) })}</div>
@@ -5940,10 +6000,10 @@ function KcPaper({ kcal, age, history, today, target, eaten, left, pct, over, wk
       {wk > 0 && <div style={row}>{T("kcWorkoutToday", { n: nf(wk) })}</div>}
       {st > 0 && <div data-steps-kcal style={row}>{T("hcStepsKcal", { n: nf(st) })}</div>}
       <button type="button" data-kc-how onClick={() => { sfxTap(); setHow(true); }} aria-haspopup="dialog" style={{ ...btnBase, minHeight: 40, background: "transparent", color: INKP, fontSize: 15, fontWeight: 600, padding: 0, textAlign: "left", textWrap: "wrap", textDecoration: "underline", textUnderlineOffset: 3 }}>{T("kcHowTitle")}</button>
-      {has && <div data-kc-today-list style={{ marginTop: 4, marginBottom: 14 }}><DayEntries paper kcal={kcal} day={today} onRemove={onRemove} pad="10px 0" /></div>}
       <button type="button" data-kc-open onClick={onAdd} className="b3d" style={{ ...roomMain(), marginTop: 6 }}>{T("kcAddTitle")}</button>
       {how && <Sheet title={T("kcHowTitle")} onClose={() => setHow(false)} short><TargetBreakdown kcal={kcal} age={age} history={history} day={today} target={target} /></Sheet>}
-    </Paper>
+      <span aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, bottom: 7, height: 7, background: "repeating-linear-gradient(#8fa2a8 0 1px, #f7fbfb 1px 3px)" }} />
+    </div>
   );
 }
 // The day's ring with "how is the target calculated?" under it; it keeps its own open state (1.5.6).
@@ -6404,14 +6464,15 @@ const HistoryView = p => <TrailTab {...p} />;
 // fridge door (calories). The best or newest stand on top, the others lie or hang under them. Papers = cream sheets with dark
 // letters for what you read; loose words straight on it take `--on` / `--on2` (dark by day, light in the evening); the app's cards become small boards in a wooden frame (`[data-surf]` in the CSS).
 const surfBg = k => (WALL && k === "wall" ? ["#784041", "#431f2c"] : SURF[k]);
-const INKP = "#12251f", INKD = "#12251fc7", SURF = { table: ["#7b5636", "#33241d"], cork: ["#d1a87a", "#5c4238"], fridge: ["#aedbad", "#667c7d"], wall: ["#4f7d66", "#1f3a37"], peg: ["#d6b68a", "#78594c"] };
+const INKP = "#12251f", INKD = "#12251fc7", SURF = { table: ["#7b5636", "#33241d"], cork: ["#d1a87a", "#5c4238"], fridge: ["#aedbad", "#667c7d"], cold: ["#e4f2f1", "#c0cbca"], wall: ["#4f7d66", "#1f3a37"], peg: ["#d6b68a", "#78594c"] };
 function Surface({ k, children, pad = 78, style, ...rest }) {
   const night = useNight(), n = night ? "n" : "d";
   return (
-    <div data-surf={k} data-surf-night={night ? 1 : 0} {...rest} style={{ "--on": night || k === "table" || k === "wall" ? C.chalk : INKP, "--on2": night || k === "table" || k === "wall" ? `${C.chalk}d9` : INKD, position: "relative", minHeight: "100dvh", boxSizing: "border-box", padding: `calc(${pad}px + var(--sat)) 0 124px`, background: k === "fridge" ? surfBg(k)[night ? 1 : 0] : `url(${roomPic("surf_" + k, night)}) 50% 0 / 780px 780px repeat ${surfBg(k)[night ? 1 : 0]}`, ...style }}>
+    <div data-surf={k} data-surf-night={night ? 1 : 0} {...rest} style={{ "--on": k !== "cold" && (night || k === "table" || k === "wall") ? C.chalk : INKP, "--on2": k !== "cold" && (night || k === "table" || k === "wall") ? `${C.chalk}d9` : INKD, position: "relative", minHeight: "100dvh", boxSizing: "border-box", padding: `calc(${pad}px + var(--sat)) 0 124px var(--sideFade, 0px)`, marginLeft: "calc(-1 * var(--sideFade, 0px))", background: k === "fridge" || k === "cold" ? surfBg(k)[night ? 1 : 0] : `url(${roomPic("surf_" + k, night)}) 50% 0 / 780px 780px repeat ${surfBg(k)[night ? 1 : 0]}`, ...style }}>
       {k === "fridge" && <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 330, background: `url(room/surf_fridge_${n}.webp) 50% 0 / auto 330px repeat-x`, WebkitMaskImage: "linear-gradient(#000 60%, transparent)", maskImage: "linear-gradient(#000 60%, transparent)", pointerEvents: "none" }} />}
       <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 150, background: `linear-gradient(${SHADE}f5, ${SHADE}e0 58%, ${SHADE}00)`, pointerEvents: "none" }} />
       <div style={{ position: "relative" }}>{children}</div>
+      {k === "cold" && <div aria-hidden="true" style={{ position: "absolute", inset: "120px 0 0", background: "linear-gradient(90deg, #4a636a66, #4a636a00 14px calc(100% - 14px), #4a636a66)", pointerEvents: "none" }} />}
     </div>
   );
 }
@@ -6470,6 +6531,19 @@ function PeakMarks({ p, geo, lvl, frac, night }) {
   return out;
 }
 // the endless trail: rows of one height, only the ones near the screen are in the page
+// Fireflies around the trail in the evening (2.0.0, Michael, Dec 28: "fireflies flying around at night would be cool"). Every one has its own slow
+// loop without an end (two waves on top of each other) and its light swells and fades on the way, like the real ones of a June night.
+// One Web Animation each (transform and opacity only), nothing runs outside the screen; with reduced motion they hang still.
+function Fireflies({ n = 9, seed = 1, style }) {
+  const box = useRef(null);
+  const L = useMemo(() => { let q = seed * 7919 + 13; const r = () => { q = (q * 16807) % 2147483647; return (q % 10007) / 10007; }; for (let i = 0; i < 5; i++) r(); return Array.from({ length: n }, (_, i) => ({ x: 6 + ((i * 38.2 + r() * 14 + seed * 17) % 88), y: 6 + (i + 0.15 + r() * 0.7) / n * 84, s: 0.7 + r() * 0.75, a: [26 + r() * 34, 9 + r() * 12, 16 + r() * 22, 7 + r() * 10], p: [r(), r(), r(), r()], d: 15 + r() * 11, b: 3 + Math.floor(r() * 3), o: r() })); }, [n, seed]);
+  useEffect(() => {
+    const el = box.current; if (!el || reducedMotion() || !el.animate) return; let on = [];
+    const start = () => { if (on.length) return; on = [...el.children].map((c, i) => { const f = L[i], N = 60, S = (k, m, p) => Math.sin(2 * Math.PI * (k * m + p)), F = []; for (let j = 0; j <= N; j++) { const k = j / N, g = 0.5 - 0.5 * Math.cos(2 * Math.PI * (k * f.b + f.o)); F.push({ transform: `translate(${(f.a[0] * S(k, 1, f.p[0]) + f.a[1] * S(k, 3, f.p[1])).toFixed(1)}px,${(f.a[2] * S(k, 2, f.p[2]) + f.a[3] * S(k, 3, f.p[3])).toFixed(1)}px)`, opacity: (0.06 + 0.94 * g * g).toFixed(3) }); } const A = c.animate(F, { duration: f.d * 1000, iterations: Infinity }); A.currentTime = f.o * f.d * 1000; return A; }); }, stop = () => { on.forEach(a => a.cancel()); on = []; };
+    if (typeof IntersectionObserver === "undefined") { start(); return stop; } const io = new IntersectionObserver(e => (e[e.length - 1].isIntersecting ? start() : stop())); io.observe(el); return () => { io.disconnect(); stop(); };
+  }, [L]);
+  return <span ref={box} data-fireflies={n} data-keep-color="" aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, display: "block", pointerEvents: "none", ...style }}>{L.map((f, i) => <span key={i} style={{ position: "absolute", left: f.x + "%", top: f.y + "%", width: 34 * f.s, height: 34 * f.s, margin: -17 * f.s, opacity: 0.6, background: "radial-gradient(circle, #fdffe0 0 7%, #e9ff8f 11%, #cdf25a66 22%, #b9e84a22 45%, #b9e84a00 68%)" }} />)}</span>;
+}
 function WayList({ history, night, open, onPick, onAdd, scroller }) {
   const box = useRef(null), pad = scroller ? 64 : 0, W = useWidth(box) || 0, s = Math.min(1.25, W / 390 || 1), rowH = (WAY_H / WAY_N) * s, today = dateKey(), [win, setWin] = useState([0, 14]);
   const rows = useMemo(() => {
@@ -6503,6 +6577,7 @@ function WayList({ history, night, open, onPick, onAdd, scroller }) {
   return (
     <div data-way={rows.length} data-way-night={night ? 1 : 0} style={{ position: "relative", background: `url(room/way_${night ? "n" : "d"}.webp) 50% ${pad}px / ${780 * s}px ${WAY_H * s}px repeat ${night ? "#2c5a48" : "#7cc267"}`, paddingTop: pad }}>
       <div ref={box} style={{ position: "relative", height: Math.max(rows.length * rowH + 40, scroller ? 0 : window.innerHeight - 240) }}>{out}</div>
+      {night && <span aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: pad, pointerEvents: "none" }}>{Array.from({ length: Math.max(0, Math.ceil((end - win[0]) / 4)) }, (_, i) => win[0] / 4 + i).map(c => <Fireflies key={c} n={4} seed={c + 1} style={{ top: c * 4 * rowH, height: Math.min(4, rows.length - c * 4) * rowH }} />)}</span>}
       <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 150, background: `linear-gradient(${C.ink}00, ${C.ink})`, pointerEvents: "none" }} />
     </div>
   );
@@ -7717,7 +7792,7 @@ function ProfileTab({ jump, history, profile, setProfile, onFreeze, kcal, acct, 
 // 1.10.0 plan library. What another phone wrote is checked before it is shown: known exercises only, numbers in range.
 function cleanShared(x) {
   if (!x || typeof x.id !== "string" || !Array.isArray(x.items)) return null;
-  const items = x.items.filter(i => i && EX[i.id]).slice(0, PLN.MAX_ITEMS).map(i => ({ id: i.id, sets: Math.max(1, Math.min(PLN.MAX_SETS, Math.floor(+i.sets) || PLN.DEFAULT_SETS)), ...(+i.dur > 0 ? { dur: Math.min(1800, Math.floor(+i.dur)) } : {}) }));
+  const items = x.items.filter(i => i && EX[i.id]).slice(0, PLN.MAX_ITEMS).map(i => ({ id: i.id, sets: Math.max(1, Math.min(PLN.MAX_SETS, Math.floor(+i.sets) || PLN.DEFAULT_SETS)), ...(+i.dur > 0 ? { dur: Math.min(1800, Math.floor(+i.dur)) } : {}), ...PLN.restOf(i.rest) }));
   return items.length ? { id: x.id.slice(0, 40), name: String(x.name || "").slice(0, 40), n: Math.max(1, Math.floor(+x.n) || 1), items } : null;
 }
 function ProfilePlans({ plans, own, onOpen, onMore }) {
@@ -8050,7 +8125,7 @@ function PlanPeek({ plan, by, uid, onClose, store, P, history, onStore, link }) 
             return <div key={x.id} data-plan-peek-item={x.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", borderTop: i ? `1px solid ${C.line}` : "none" }}>
               <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 700, color: C.chalk }}>{ex.name}<NameQ id={x.id} /></span>
               <MuscleIcons id={x.id} size={18} />
-              <span style={{ fontSize: 13, color: C.dim, whiteSpace: "nowrap", fontWeight: 700 }}>{TP("sets", x.sets)}{timed ? ` · ${fmtHold(x.dur || ex.dur)}` : ""}</span>
+              <span style={{ fontSize: 13, color: C.dim, whiteSpace: "nowrap", fontWeight: 700 }}>{TP("sets", x.sets)}{timed ? ` · ${fmtHold(x.dur || ex.dur)}` : ""}{x.rest ? <span data-peek-rest={x.rest} style={{ display: "block", textAlign: "right", fontWeight: 500 }}>{T("plRestShort", { t: fmtHold(x.rest) })}</span> : null}</span>
             </div>; })}
         </div>
         {online && (
@@ -10669,7 +10744,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
         <div data-work-more style={{ paddingTop: 6 }}>
           {low && !isReps && <div data-hold-hint style={{ fontSize: 15, color: C.dim, lineHeight: 1.45, marginTop: 8 }}>{carry ? T("carryHint") : dur ? `${dur} ${T("secondsHint")}` : T("holdMaxHint")}</div>}
           {low && history.length < 3 && isReps && <div data-count-hint style={{ fontSize: 15, color: C.dim, lineHeight: 1.45, marginTop: 8 }}>{T(prevVal !== null ? "countHint" : "countHint0")}</div>}
-          {tiny && <div data-goal-full>{goalOf(false)}</div>}
+          {tiny && wt && levelUpNow && <div data-goal-full>{goalOf(false)}</div> /* only where it says more than the short one under the name (Michael, Dec 28: "why is it there twice") */}
           {kgStartPart}
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginTop: 12 }}><RankBadge id={item.id} best={best} />{hasFig(item.id) && <MuscleIcons id={item.id} size={22} />}</div>
           {ex.tempo && !(isReps && TEMPO[item.id]) && <div style={{ fontSize: 15, color: C.dim, marginTop: 10 }}>{T("tempo")}: {ex.tempo}</div>}
@@ -10815,7 +10890,7 @@ function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm, tail }) {
         <LevelBar id={rest.lvl.id} kg={rest.lvl.kg} reps={rest.lvl.to} from={rest.lvl.from} />
       </div>}
   </>, lineBox = <>
-      <div data-rest-line style={{ fontSize: 13, color: C.dim, marginTop: 14, lineHeight: 1.45 }}>{T("restLine")}</div>
+      <div data-rest-line style={{ fontSize: 13, color: C.dim, marginTop: 14, lineHeight: 1.45 }}>{T(rest.own ? "restLineOwn" : "restLine")}</div>
       {!restSupported() && <div data-rest-web style={{ fontSize: 13, color: C.dim, marginTop: 4, lineHeight: 1.45 }}>{T(isNative ? "restOldApk" : "restWebOnly")}</div>}
   </>;
   return (
@@ -12306,7 +12381,7 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           {items.map((x, i) => {
             const ex = EX[x.id]; if (!ex) return null;
-            const timed = ex.type === "time" || ex.type === "carry", dur = x.dur || ex.dur;
+            const timed = ex.type === "time" || ex.type === "carry", dur = x.dur || ex.dur, rest = x.rest || restApp(x.id);
             return (
               <div key={x.id} data-plan-item={x.id} style={{ display: "flex", flexDirection: "column", gap: 8, padding: "10px 12px", borderRadius: 12, background: C.panelHi }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
@@ -12327,6 +12402,14 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
                     {step(() => upd(p => ({ items: PLN.patchItem(p, x.id, { dur: Math.min(1800, dur + 5) }).items })), "+5 s", "dur+")}
                     {x.dur && <button data-plan-dur-reset onClick={() => { sfxTap(); upd(p => ({ items: PLN.patchItem(p, x.id, { dur: null }).items })); }} aria-label={T("plTimeReset")} style={{ ...btnBase, background: "transparent", color: C.dim, padding: 4, display: "inline-flex" }}><Ico n="undo" size={16} /></button>}
                   </span>}
+                </div>
+                {/* 2.0.0 (Michael, Dec 28: "they could set the time of the rest after the exercises too"): after every set of it, also the last one */}
+                <div data-plan-restrow style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <Ico n="timer" size={17} color={C.dim} style={{ flexShrink: 0 }} /><span style={{ flex: 1, minWidth: 0, fontSize: 13, color: C.dim, fontWeight: 600, lineHeight: 1.25 }}>{T("plRest")}</span>
+                  {step(() => upd(p => ({ items: PLN.patchItem(p, x.id, { rest: Math.max(PLN.MIN_REST, rest - 15) }).items })), `${T("plRest")} −15 s`, "rest-")}
+                  <span data-plan-resttime={rest} data-own={x.rest ? 1 : 0} style={{ minWidth: 54, textAlign: "center", fontSize: 15, fontWeight: 700, color: x.rest ? C.signal : C.chalk, lineHeight: 1.1 }}>{fmtHold(rest)}<br /><span style={{ fontSize: 11, fontWeight: 600, color: C.dim }}>{T(x.rest ? "plTimeOwn" : "plTimeApp")}</span></span>
+                  {step(() => upd(p => ({ items: PLN.patchItem(p, x.id, { rest: Math.min(PLN.MAX_REST, rest + 15) }).items })), `${T("plRest")} +15 s`, "rest+")}
+                  {x.rest && <button data-plan-rest-reset onClick={() => { sfxTap(); upd(p => ({ items: PLN.patchItem(p, x.id, { rest: null }).items })); }} aria-label={T("plTimeReset")} style={{ ...btnBase, background: "transparent", color: C.dim, padding: 4, display: "inline-flex" }}><Ico n="undo" size={16} /></button>}
                 </div>
               </div>
             );
@@ -13515,6 +13598,7 @@ function tourSteps(ch, x) {
     ...[
       s("[data-kc-open]", isNative ? 4 : 5, { opt: true, tap: true, win: true, wait: 400 }), // 2.0.0: today's sheet; its button opens the form
       s("[data-quick-food]", 5, { opt: true, win: true, wait: 700, t: T("tourQuickFood") }),
+      s("[data-kc-today-list]", 5, { opt: true, wait: 600, t: T("tourCold"), prep: async () => { if (document.querySelector("[data-kc-log]")) { window.dispatchEvent(new CustomEvent("hw-kc-close")); await tourWait(450); } } }),
       s("[data-kc-notes]", 5, { opt: true, wait: 600, t: T("tourNotes"), prep: async () => { if (document.querySelector("[data-kc-log]")) { window.dispatchEvent(new CustomEvent("hw-kc-close")); await tourWait(450); } } }),
     ],
     s('[data-kc-tab="1"]', 6, { tap: true, opt: true, wait: 400, t: tt(6, "kcTabCal") }),
@@ -13546,6 +13630,7 @@ function tourSteps(ch, x) {
     s("[data-plan-card]", 6, { tap: true, opt: true }),
     s("[data-plan-days-set]", 7, { opt: true, wait: 450 }),
     s("[data-plan-dayview]", 8, { opt: true }),
+    s("[data-plan-restrow]", 8, { opt: true, t: T("tourPlRest") }), // 2.0.0: your own rest after an exercise
     s("[data-plan-tips]", 9, { opt: true }),
     s("[data-plan-share-box]", 9, { opt: true, t: T("tourPlShare") }), // 1.10.0: show the plan on your profile / in the store
     { prep: async () => { const b = document.querySelector("[data-plan-back]"); if (b) { b.click(); await new Promise(r => setTimeout(r, 450)); } } , sel: '[data-plans-seg="store"]', tap: true, opt: true, wait: 400, t: T("tourPlStore") },
@@ -14060,7 +14145,7 @@ function StreakCelebration({ n, history, entry, onDone }) {
   const names = weekdaysShort(), low = window.innerHeight < 480 && window.innerWidth > 600; // a phone on its side: the fire on the left, the rest on the right
   return createPortal(
     <div data-celeb={n} onClick={() => step >= 2 && onDone()} style={{ position: "fixed", inset: 0, zIndex: 96, overflow: "hidden", background: `linear-gradient(#1a2747, ${C.ink} 62%)`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6, padding: "calc(var(--sat, 0px) + 20px) 22px calc(var(--sab, 0px) + 26px)", fontFamily: BODY, color: C.chalk, textAlign: "center", ...(low ? { display: "grid", gridTemplateColumns: "auto minmax(0, 340px)", justifyContent: "center", alignContent: "center", justifyItems: "center", columnGap: 44, rowGap: 0, padding: "10px 22px" } : {}) }}>
-      <FireCamp style={low ? { gridRow: "1 / span 4", gridColumn: 1 } : undefined} w={low ? 300 : Math.min(390, window.innerWidth - 24, Math.max(200, window.innerHeight * (window.innerHeight < 700 ? 0.37 : 0.46)))} />
+      <FireCamp style={low ? { gridRow: "1 / span 4", gridColumn: 1 } : undefined} w={low ? Math.min(300, window.innerHeight * 0.86) : Math.min(420, window.innerWidth - 12, Math.max(180, window.innerHeight * (window.innerHeight < 700 ? 0.33 : 0.46)))} />
       <div data-celeb-n style={{ position: "relative", flexShrink: 0, height: 104, overflow: "hidden", fontFamily: DISPLAY, fontSize: 96, fontWeight: 900, lineHeight: "104px", color: "#ff9a1f", textShadow: "0 4px 0 #b4530d", minWidth: 120 }}>
         <span className={step >= 1 ? "celOut" : undefined} style={{ display: "block" }}>{Math.max(0, n - 1)}</span>
         <span className={step >= 1 ? "celIn" : undefined} style={{ display: "block", position: "absolute", left: 0, right: 0, top: "100%" }}>{n}</span>
@@ -14321,12 +14406,12 @@ function Stones({ p, geo, night, history, today, next, onPick, open }) {
 }
 // a camp by the trail: he sits at a fire (the streak); w = its width in px
 function FireCamp({ w, style }) {
-  const s = w / 390, q = spot("fire", ROOMS.fire.at), f = spot("fire", [0.58, -0.12, 0.1]), ppm = q.ppm * s, fw = 2.3 * ppm, up = 2.2 * ppm, x = q.x * s, y = (q.y - 252) * s;
-  return <div data-fire-camp aria-hidden="true" style={{ position: "relative", width: w, height: 300 * s, flexShrink: 0, ...style }}>
-    <span className="fcGlow" style={{ position: "absolute", left: f.x * s - 150 * s, top: (f.y - 252) * s - 165 * s, width: 300 * s, height: 300 * s, background: "radial-gradient(closest-side, #ff9a3d59, #ff9a3d00)" }} />
+  const s = w / 390, q = spot("fire", ROOMS.fire.at), f = spot("fire", [0.58, -0.12, 0.1]), ppm = q.ppm * s, fw = 2.3 * ppm, up = 2.2 * ppm, x = q.x * s, y = (q.y - 227) * s;
+  return <div data-fire-camp aria-hidden="true" style={{ position: "relative", width: w, height: 390 * s, flexShrink: 0, ...style }}>
+    <span className="fcGlow" style={{ position: "absolute", left: f.x * s - 130 * s, top: (f.y - 227) * s - 140 * s, width: 260 * s, height: 260 * s, background: "radial-gradient(closest-side, #ff9a3d59, #ff9a3d00)" }} />
     <img src="room/fire.webp" alt="" draggable={false} style={{ position: "absolute", left: 0, top: 0, width: w, display: "block" }} />
     {can3() && <RoomFig k="fire" sit night g={{ x: x - fw / 2, y: y - up, w: fw, h: up + 0.5 * ppm, ox: fw / 2, oy: up, ppm }} />}
-    <span style={{ position: "absolute", zIndex: 2, left: f.x * s - 34 * s, top: (f.y - 252) * s - 84 * s, width: 68 * s, height: 91 * s }}><img className="fcFlame" src="room/flame.webp" alt="" draggable={false} style={{ width: "100%", display: "block" }} /></span>
+    <span style={{ position: "absolute", zIndex: 2, left: f.x * s - 25 * s, top: (f.y - 227) * s - 61 * s, width: 50 * s, height: 67 * s }}><img className="fcFlame" src="room/flame.webp" alt="" draggable={false} style={{ width: "100%", display: "block" }} /></span>
   </div>;
 }
 // One of the summary's three numbers: icon, value, label
@@ -14360,10 +14445,11 @@ function NoteBox({ notes, targets, onChange }) {
 // 1.9.0: a workout is either a recommended day (session.day A/B/C: a circuit of rounds) or an own plan's day
 // (session.plan: {id, name, grp, gname, wd, items: [{id, sets, dur}]}: straight sets, one exercise at a time).
 // Exercises added during the workout (session.extra: [{id, sets}]) come after them as straight sets.
+const restApp = id => (isW(id) || (LIB[id] && LIB[id].eq !== "none") ? REST_SET_W : REST_SET_BW);
 const REST_SET_BW = 60, REST_SET_W = 90; // own plans: rest after a set (bodyweight / weights), more with +15/+30/+60
 function sessionSeq(session) {
   const swaps = session.swaps || {}, seq = [];
-  if (session.plan) session.plan.items.forEach((x, i) => { const slot = "p" + i, n = x.sets || PLN.DEFAULT_SETS; for (let r = 0; r < n; r++) seq.push({ id: swaps[slot] || x.id, slot, base: x.id, r, n, dur: x.dur }); });
+  if (session.plan) session.plan.items.forEach((x, i) => { const slot = "p" + i, n = x.sets || PLN.DEFAULT_SETS; for (let r = 0; r < n; r++) seq.push({ id: swaps[slot] || x.id, slot, base: x.id, r, n, dur: x.dur, rest: x.rest }); });
   else if (session.day) {
     const day = DAYS.find(d => d.id === session.day);
     const base = session.base || Object.fromEntries(day.ids.map(slot => [slot, effId(slot)]));
@@ -14377,7 +14463,7 @@ const sessionTitle = session => (session.plan ? session.plan.name : session.day 
 // The rest after a set: recommended circuits keep 30 s between exercises and 60 s between rounds.
 function restAfter(session, it, next) {
   if (!session.plan && !it.extra && !next.extra) return next.r !== it.r ? REST_ROUND : REST_BETWEEN;
-  return isW(it.id) || (LIB[it.id] && LIB[it.id].eq !== "none") ? REST_SET_W : REST_SET_BW;
+  return it.rest || restApp(it.id); // 2.0.0 (Michael, Dec 28): the rest you set in the plan
 }
 function Session({ session, setSession, history, onSave, onClose, onMinimize, onLive, onClaim }) {
   useWakeLock();
@@ -14481,7 +14567,7 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
       else { const l = lastFor(history, it.id); if (l && l.kg) l.res.forEach((v, i) => { if (l.kg[i] === k && !isNaN(numVal(v))) from = Math.max(from, numVal(v)); }); }
       lvl = { id: it.id, kg: k, from: Math.min(from, n), to: n };
     }
-    setSession({ ...session, results, kg: kgs, phase: "rest", rest: { lvl, endAt: Date.now() + secs * 1000, total: secs, startAt: Date.now(), nextPos: session.pos + 1, newRound: !session.plan && next.r !== it.r && !next.extra, pr, cheer, tip: pick(L.facts), moti: pick([...L.moti, ...L.quotes]) } });
+    setSession({ ...session, results, kg: kgs, phase: "rest", rest: { lvl, own: it.rest && secs === it.rest ? 1 : undefined, endAt: Date.now() + secs * 1000, total: secs, startAt: Date.now(), nextPos: session.pos + 1, newRound: !session.plan && next.r !== it.r && !next.extra, pr, cheer, tip: pick(L.facts), moti: pick([...L.moti, ...L.quotes]) } });
   };
   // 1.9.0: more exercises during the workout (not tired yet): straight sets after the rest, they count for today
   const addExtra = id => {
@@ -15521,7 +15607,7 @@ function AppMain() {
   // 1.7.0: on a wide screen the menu is a side panel that stays open (not during the setup or an open workout)
   const side = useSide();
   const sideOn = side && loaded && onboard === null && !(session && sessionOpen);
-  useLayoutEffect(() => { document.documentElement.style.setProperty("--side", sideOn ? "288px" : "0px"); }, [sideOn]);
+  useLayoutEffect(() => { document.documentElement.style.setProperty("--side", sideOn ? "288px" : "0px"); document.documentElement.style.setProperty("--sideFade", sideOn ? "96px" : "0px"); }, [sideOn]);
   useEffect(() => { if (sideOn && menuOpen) setMenuOpen(false); }, [sideOn, menuOpen]);
   // ─── 1.7.6: the guide (Tour) ───
   const [tourRun, setTourRun] = useState(null); // {ch, i}
@@ -15638,7 +15724,7 @@ function AppMain() {
   // without saving it; the history entry keeps the plan's name and t = the Library id (so a later save lets them rate)
   const startTrial = (src, by, pid) => {
     if (session) return false;
-    const items = (src.items || []).filter(x => EX[x.id]).map(x => ({ id: x.id, sets: x.sets, ...(x.dur ? { dur: x.dur } : {}) }));
+    const items = (src.items || []).filter(x => EX[x.id]).map(x => ({ id: x.id, sets: x.sets, ...(x.dur ? { dur: x.dur } : {}), ...PLN.restOf(x.rest) }));
     if (!items.length) return false;
     setSession({ plan: { id: "try_" + (pid || src.id || "x"), name: src.name || "", gname: "", wd: PLN.weekdayOf(dateKey()), items, trial: { by: by || "", pid: pid || null, name: src.name || "", items } }, phase: "warmup", pos: 0, warm: WARMUP.map(() => false), results: {}, rest: null, startTs: Date.now() });
     setSessionOpen(true);
@@ -15692,6 +15778,7 @@ function AppMain() {
         .scr:has([data-badge-table]){padding-bottom:0!important}.scr:has([data-badge-table]) .swPage:not(:has([data-badge-table])){padding-bottom:124px}.swPage:has(>[data-badge-table]){padding-bottom:0!important}.scr:has([data-badge-table]) .swPager{margin-bottom:0;padding-bottom:0}
         [data-surf] :is([data-sect]:not([data-loose]),[data-st-card],[data-pf-stats]>div>*){border:3px solid #b98a5a!important;border-radius:12px!important;box-shadow:0 1px 0 #ffffff40 inset,3px 5px 0 #1f150d30,5px 9px 16px #1f150d38}
         [data-surf-night="1"] [data-sect]{border-color:#7d5b3c!important}
+        [data-surf="cold"] [data-sect]:not([data-loose]){border-color:${"#f4f9f9"}!important;box-shadow:0 0 0 1px #8fa2a840,0 6px 12px #3a525947}[data-surf="cold"][data-surf-night="1"] [data-sect]:not([data-loose]){border-color:#c9d4d5!important}
         .swGrid{display:grid;align-items:start;padding:0 9px}.swGrid>.swPage{min-width:0;box-sizing:border-box;padding:0 9px 12px}
         .colsW{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px;align-items:start}.colsW>div{min-width:0}.colsW>div>:first-child,.swGrid>.swPage>:first-child{margin-top:0!important}
         @keyframes shIn{from{opacity:0;transform:translateY(48px)}to{opacity:1;transform:none}} @keyframes shOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(48px)}}
@@ -15883,7 +15970,7 @@ function AppMain() {
         
         /* 2.0.0: no box; the page's colour comes in behind the bar once the page moves under it */
         [data-work-low="1"] [data-key-main]{position:sticky;bottom:calc(8px + var(--sab));z-index:4}
-        .tbRoom::before{height:auto;bottom:-14px;background:linear-gradient(180deg,var(--tbFade) 74%,transparent)}
+        .tbRoom::before{height:auto;bottom:-14px;background:linear-gradient(180deg,var(--tbFade) 74%,transparent)} @media (min-width: 1000px){.tbRoom::before{left:calc(-1 * var(--sideFade, 0px));-webkit-mask-image:linear-gradient(90deg,#0000,#000 var(--sideFade, 0px));mask-image:linear-gradient(90deg,#0000,#000 var(--sideFade, 0px))}}
         @keyframes rmIn{from{opacity:0;transform:translateY(8px)}} .rmIn{animation:rmIn ${MO.t2} ${MO.ease} backwards}
         @keyframes stPop{0%{opacity:0;transform:scale(.3)}70%{transform:scale(1.12)}} .stPop{animation:stPop .5s ${MO.ease} .25s backwards}
         @keyframes fcFl{0%,100%{transform:none}30%{transform:scale(.95,1.06)}65%{transform:scale(1.04,.95)}} .fcFlame{transform-origin:50% 92%;animation:fcFl .9s ease-in-out infinite} @keyframes fcGl{50%{opacity:.72}} .fcGlow{animation:fcGl 1.8s ease-in-out infinite}

@@ -152,3 +152,24 @@ export function drawInRoom(cv, id, i, j, k, light, mus, cam, mx) {
 }
 export const roomBounds = (id, cam) => bounds(ptsOf(id), cam, 0); // [left, right, down, up] in metres, at every moment of the exercise
 export const yawOf = id => FIGS3[id].yaw;
+
+// The mat of the room (2.0.0, Michael, Dec 28: "sometimes they are off the mat"). A mat painted in the picture could never fit all exercises: every one
+// is seen from its own side and takes its own place. So the app lays it under the exercise: a normal one (1.83 × 0.72 m) in the middle of everything
+// that touches the floor at any moment, a bigger one when that needs more room; it ends at a wall or a door frame. Machines and walking have none.
+const mats = new Map(), FLOOR = 0.075;
+export function matOf(id) {
+  if (mats.has(id)) return mats.get(id); const F = FIGS3[id]; let q = null;
+  if (F && !F.gear && !F.track) {
+    const n = baseCount(id), x = [9, -9], z = [9, -9], dz = F.shiftZ || 0, see = (c, px, pz) => { c[0] = Math.min(c[0], px); c[1] = Math.max(c[1], pz); };
+    for (let i = 0; i < n; i++) for (const k of n < 2 ? [0] : [0, 0.25, 0.5, 0.75]) { const s = solve(one3(id, i, (i + 1) % n, k)), all = points(s); for (const h of [0, 1]) { const a = s.an[h], t = s.tip[h], l = Math.hypot(t[0] - a[0], t[2] - a[2]) || 1; all.push([a[0] - (t[0] - a[0]) / l * 0.05, a[1] - 0.05, a[2] - (t[2] - a[2]) / l * 0.05, 0.035], [s.toe[h][0], s.toe[h][1], s.toe[h][2], 0.05]); } for (const [a, b, c, r] of all) if (b - r < FLOOR) { see(x, a - r, a + r); see(z, c - r, c + r); } }
+    if (x[0] === 9) for (const [k, a, b, c] of F.things || []) if (k === "box" && c !== "wall" && a[1] - b[1] / 2 < 0.03) { see(x, a[0] - b[0] / 2, a[0] + b[0] / 2); see(z, a[2] + dz - b[2] / 2, a[2] + dz + b[2] / 2); } // he stands on a step: the mat is under the step
+    if (x[0] < 9) {
+      const fit = (c, l, more) => { const w = Math.max(l, c[1] - c[0] + 2 * more), m = (c[0] + c[1]) / 2; return [m - w / 2, m + w / 2]; }, X = fit(x, 1.83, 0.09), Z = fit(z, 0.72, 0.07); // a wall in front, behind or beside him: the mat is pushed away from it, never under it
+      for (const [k, a, b, c] of F.things || []) if (k === "box" && ["wall", "wood2", "wood"].includes(c) && a[1] - b[1] / 2 < 0.05 && a[1] + b[1] / 2 > 1.2) for (const [M, c2, i, o] of [[X, x, 0, 0], [Z, z, 2, dz]]) { const lo = a[i] + o - b[i] / 2 - 0.01, hi = a[i] + o + b[i] / 2 + 0.01; if (b[i] > 0.6) continue; const l = Math.min(hi, c2[0] - 0.02), r = Math.max(lo, c2[1] + 0.02); if (hi <= c2[0] + 0.1 && M[0] < l) { M[1] += l - M[0]; M[0] = l; } else if (lo >= c2[1] - 0.1 && M[1] > r) { M[0] -= M[1] - r; M[1] = r; } }
+      q = { x: X, z: Z, foot: [...x, ...z] };
+    }
+  }
+  mats.set(id, q); return q;
+}
+// how far the change to the other side is: 0 = the first side, 1 = the mirrored one
+export const flipOf = (id, i, j, k) => { if (!isCut(id)) return 0; const n = baseCount(id), a = i >= n ? 1 : 0, b = j >= n ? 1 : 0; return a + (b - a) * soft(Math.max(0, Math.min(1, k))); };

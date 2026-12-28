@@ -36,7 +36,8 @@ box(((wx0+wx1)/2,Y1-.06,wz0-.06),(wx1-wx0+.3,.26,.04),white)
 box((X0-.06,-7 if PF else -3.5,6),(.12,18 if PF else 11,12),wall2,0)
 box((X0+.012,-3.5,.06),(.025,11,.12),white,.004); box((2,Y1-.012,.06),(8.2,.025,.12),white,.004)
 # mat
-box((.36,.3,.012) if PF else (.1,-.1,.012),(2.05,.72,.022),yel,.01)
+if which=='rest': f=math.radians(-21); box((.25+math.cos(f)*.42,.55+math.sin(f)*.42,.0),(1.83,.72,.012),yel,.004,f) # under the stool and his feet, the way he sits
+elif which!='work': box((.36,.3,.012) if PF else (.1,-.1,.012),(2.05,.72,.022),yel,.01) # work: the app lays the mat under the exercise itself (matOf in src/scene3d.js)
 # plant next to the window
 px,py=(2.55,1.5) if PF else (1.75,1.45); cyl((px,py,.2),.17,.4,pot,.21)
 for k in range(13):
@@ -101,7 +102,7 @@ if which=='rest':
     for dx in(-.13,.13):
         for dy in(-.13,.13): cyl((sx+dx,sy+dy,.18),.018,.36,oak)
     cyl((sx,sy,.375),.2,.05,oak,.2,32); T=(.05,.5,1.02); wd=4.6; yaw,pit=24,9
-    cyl((sx+.62,sy+.12,.13),.045,.26,blue,.045,20); cyl((sx+.62,sy+.12,.28),.022,.05,white,.022,16)
+# the bottle is in his hand (the app draws it: src/drink3d.js)
 c=cam(yaw,pit,T,wd)
 # outside the window: the hill with the trail (its own render) on a board that faces the camera
 im=bpy.data.images.load(D+f'r/win_{sys.argv[4]}.png'); m=flat('view','#ffffff'); t=m.node_tree; q=t.nodes.new('ShaderNodeTexImage'); q.image=im; q.extension='EXTEND'; e=t.nodes['Emission']; t.links.new(q.outputs[0],e.inputs[0]); e.inputs[1].default_value=.95 if night else 1.75
