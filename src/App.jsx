@@ -10317,7 +10317,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
   const last = lastFor(history, item.id);
   const isLastRound = item.r === (item.n || rounds) - 1;
   // 1.9.0: weights. The counter works like reps; the weight starts at what this set had last time (or the closest set).
-  const wt = ex.type === "kg", carry = ex.type === "carry", isReps = ex.type === "reps" || wt, low = useMQ("(max-height: 760px)"), tiny = useMQ("(max-height: 600px)"), snug = useMQ("(max-height: 820px)"); // snug = the goal and long names take one line less, so he doesn't have to be smaller; low = a short screen: units next to the numbers, the first-time hint under the button, the button stays in sight
+  const wt = ex.type === "kg", carry = ex.type === "carry", isReps = ex.type === "reps" || wt, low = useMQ("(max-height: 760px)"), tiny = useMQ("(max-height: 600px)"), snug = useMQ("(max-height: 600px), (max-height: 820px) and (max-width: 640px)"); // snug = the goal and long names take one line less, so he doesn't have to be smaller; low = a short screen: units next to the numbers, the first-time hint under the button, the button stays in sight
   const lastKg = (() => { if (!last || !last.kg) return null; const own = last.kg[item.r]; if (typeof own === "number") return own; const k = last.kg.filter(v => typeof v === "number"); return k.length ? k[k.length - 1] : null; })();
   const alreadyKg = ((sessionKg || {})[item.id] || [])[item.r];
   const prevSetKg = item.r > 0 ? ((sessionKg || {})[item.id] || [])[item.r - 1] : undefined;
