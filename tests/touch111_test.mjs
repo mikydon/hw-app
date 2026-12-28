@@ -37,5 +37,7 @@ const total = id => steps[id][0].reduce((a, x) => a + x[2], 0), at = (id, now) =
   T.ok(out(solve(at("bw_bodyweight_squat", 0))) < 0.03 && out(solve(poseAt3("fw_chin_up", 0, 0, 0))) > 0.08, "the fold is hidden while the arm hangs and is there when the arm is up"); }
 // the magnifier of the door frame rows: the frame goes on above the hand, see-through
 for (const id of ["row1", "row3"]) { const L = FIGS3[id].lens, s = solve(poseAt3(id, 0, 0, 0)), [m, d] = L.ghost, b = L.box[0]; T.ok(Math.abs(m[1] - d[1] / 2 - (b[1][1] + b[2][1] / 2)) < 0.002 && m[1] + d[1] / 2 > s.wr[0][1] + 0.5, id + ": the see-through frame starts where the solid one ends and goes on up"); }
+// standing relaxed (Home, Profile): the arms hang by the body, the hands beside the thighs, not in them and not far away
+{ const { RESTS } = await import("../src/flex3d.js"); RESTS.forEach((r, i) => { const s = solve(r); for (const g of [0, 1]) { const m = meet(r, g, "body"), out = Math.atan2(Math.abs(s.el[g][2]) - Math.abs(s.sh[g][2]), s.sh[g][1] - s.el[g][1]) * 57.3; T.ok(m[0] <= 1 && m[1] < 8 && out > 3 && out < 12, `standing ${i}, hand ${g}: beside the thigh (${m[1]} mm from it, ${m[0]} mm deep), the arm ${out.toFixed(0)}° from the body`); } }); }
 await p.evaluate(() => window.__hwHowTo("row1")); await p.waitForSelector('.sheetBox canvas[data-fig3="row1"]'); await p.waitForTimeout(500); await shot(p, "touch_row");
 T.eq(h.errors, [], "no page errors"); await h.close(); T.done();

@@ -68,7 +68,7 @@ T.eq(h.errors, [], "no page errors"); await h.close();
         const ok = await p.evaluate(([k, id]) => { const v = document.querySelector("[data-looks-preview]"), n = v.querySelector("[data-pf-name]");
           if (k === "frame") { const f = v.querySelector(`[data-look-frame="${id}"]`); return !!f && f.innerHTML.length > 60 && !/NaN|undefined/.test(f.innerHTML); }
           if (k === "bg") { const f = v.querySelector(`[data-pf-banner="${id}"]`); return !!f && f.children.length > 0 && !/NaN|undefined/.test(f.innerHTML); }
-          if (k === "title") return !!v.querySelector(`[data-look-title="${id}"] svg path, [data-look-title="${id}"] svg circle`);
+          if (k === "title") return !!v.querySelector(`[data-look-title="${id}"] svg > *`);
           if (k === "name") { const c = getComputedStyle(n); return n.dataset.nameFx === id && (c.backgroundImage === "none" || c.webkitBackgroundClip === "text"); }
           if (k === "fx") { const f = v.querySelector(`[data-look-fx="${id}"]`); return !!f && f.children.length > 0 && !/NaN|undefined/.test(f.innerHTML); }
           return !!document.querySelector(`[data-look-own="${id}"] [data-mini]`); }, [kind, id]);

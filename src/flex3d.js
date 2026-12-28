@@ -32,8 +32,8 @@ export const BACK = [
   at({ hip: [0, 0.90], tor: -5, v: -78, legs: [toe(-0.20, 0.13, 34), foot(0.04, -0.12)] }, fists(-0.02, 1.645, 0.385)), // back double biceps, one calf up
   at({ hip: [0, 0.90], tor: 3, v: -78, legs: [toe(-0.20, 0.14, 34), foot(0.04, -0.13)] }, waist(0.35)), // back lat spread
 ];
-// between two poses he stands relaxed, so the arms never go through each other or the body
-const REST = v => at({ hip: [0, 0.91], tor: 0, v, legs: [foot(0, 0.13), foot(0, -0.13)] }, (s, g) => ({ to: [0.035, 0.885, 0.285 * g], pole: [-0.9, 0, 0.55 * g], palm: [-0.22, 0, -g], dir: [0.10, -1, -0.02 * g], fg: [20, 46, 64], th: 0, sg: 1 }));
+// between two poses he stands relaxed: the arms hang straight down by the body (Michael, Dec 28: "his arms are too far away"), the fingers 3 mm from the thigh (searched)
+const REST = v => at({ hip: [0, 0.91], tor: 0, v, legs: [foot(0, 0.13), foot(0, -0.13)] }, (s, g) => ({ to: [0.035, 0.88, 0.258 * g], pole: [-0.9, 0, 0.12 * g], palm: [-0.22, 0, -g], dir: [0.10, -1, 0.05 * g], fg: [14, 34, 50], th: 0, sg: 1 }));
 export const RESTS = [REST(62), REST(-78)];
 // the arms go the shortest way in their joints (mixBody), like a real person; only the side chest goes past the front of the belly
 const front = at({ hip: [0, 0.89], tor: -3, hy: 14, twist: 8, v: 45, legs: [toe(0.05, 0.13, 18), foot(-0.04, -0.13)] }, (s, g) => ({ to: [0.26, 1.09, 0.20 * g], pole: [-1, -0.2, g * 0.8], palm: g > 0 ? [0, 0.35, -1] : [0, -0.35, 1], dir: g > 0 ? [1, -0.2, -0.1] : [1, -0.1, 0.35], grip: 0.6 }));
