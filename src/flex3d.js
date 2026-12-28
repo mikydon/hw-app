@@ -7,12 +7,15 @@ const two = f => [1, -1].map(f), foot = (x, z, o = {}) => ({ to: [x, 0.085, z], 
 const at = (p, f) => {
   let s = solve({ ...p, arms: two(() => ({ up: 3, out: 10, el: 10 })) }), arms; for (let n = 0; n < 3; n++) { arms = two(g => f(s, g)); s = solve({ ...p, arms }); }
   const z = { fist: 1, bend: 0, side: 0, twist: 0, hd: 0, hy: 0, tor: 0, v: 78, ...p, hip: p.hip.length > 2 ? p.hip : [...p.hip, 0] };
-  return { ...z, arms: arms.map((a, h) => ({ to: s.wr[h], pole: s.el[h].map((v, i) => (v - (s.sh[h][i] + s.wr[h][i]) / 2) * 5), dir: a.dir || s.Rh[h][0], palm: a.palm || s.Rh[h][1], grip: a.grip || 0, sg: a.sg || 0, pr: a.pr || 0 })) };
+  return { ...z, arms: arms.map((a, h) => ({ to: s.wr[h], pole: s.el[h].map((v, i) => (v - (s.sh[h][i] + s.wr[h][i]) / 2) * 5), dir: a.dir || s.Rh[h][0], palm: a.palm || s.Rh[h][1], grip: a.grip || 0, sg: a.sg || 0, pr: a.pr || 0, ...(a.fg ? { fg: a.fg, th: a.th ?? 0, wr: a.wr || 0, tb: a.tb } : {}) })) };
 };
 const wide = [foot(0.02, 0.15), foot(0.02, -0.15)];
-const fists = (x, y, z) => (s, g) => ({ to: [x, y, z * g], pole: [-0.12, -0.12, g], palm: [0, -0.55, -0.83 * g], dir: [0.05, 0.83, -0.55 * g], grip: 1, sg: 4 }); // elbows as high as the shoulders, the fists turned to the head
-const waist = x => (s, g) => ({ to: onBody(s, [0.02, 1.045, 0.208 * g], "pelvis"), palm: [0.1, 0.1, -g], dir: [0.55, -0.8, -0.2 * g], pole: [x, 0.12, g], grip: 1, pr: 12, sg: 6 });
-const nape = (s, g) => ({ to: onBody(s, [-0.075, 1.67, 0.115 * g], "head"), palm: [0.6, 0, -0.9 * g], dir: [-0.8, 0.3, -0.6 * g], pole: [0.15, 0.7, g] });
+// The hands from photos of every pose (Michael, Dec 28: "the fingers look odd, study every pose again"). Double biceps: the upper arms a little over level, the fists curled in
+// towards the head, the back of the hand on top; lats: fists on the waist over the hips, the forearm and the hand in one line; behind the head: `behind` of poses3d.js
+const fists = (x, y, z) => (s, g) => ({ to: [x, y, z * g], pole: [-0.10, -0.30, g], palm: [0.36, -0.80, -0.50 * g], dir: [0.10, 0.42, -0.90 * g], grip: 1, sg: 5 });
+const waist = x => (s, g) => ({ to: onBody(s, [0.038, 1.118, 0.229 * g], "pelvis"), palm: [-0.535, -0.85, -0.55 * g], dir: [0.296, -0.647, -0.81 * g], pole: [x, 0.05, g], grip: 1, pr: 12, sg: 6 });
+const vecOn = (s, v, b) => { const o = onBody(s, [0, 0, 0], b), q = onBody(s, v, b); return q.map((x, i) => x - o[i]); };
+const nape = (s, g) => ({ to: onBody(s, [0.0209, 1.6499, 0.1269 * g], "head"), palm: vecOn(s, [0.384, 0.188, -0.899 * g], "head"), dir: vecOn(s, [-0.850, 0.081, -0.460 * g], "head"), pole: [0.62, 1.25, 0.62 * g], fg: [2, 36, 48], th: 0 });
 // v = from where he is seen (78 = from the front, 0 = his right side, -78 = from the back): the side poses turn him
 const sideLegs = [toe(0.10, 0.12, 34, { pole: [1, -0.1, 0.05] }), foot(-0.08, -0.12, { fy: 24 })];
 const crab = [foot(0.12, 0.17), foot(-0.10, -0.16, { fy: 24 })];
@@ -20,17 +23,17 @@ const crab = [foot(0.12, 0.17), foot(-0.10, -0.16, { fy: 24 })];
 export const FRONT = [
   at({ hip: [0, 0.905], tor: -2, legs: wide }, fists(0.03, 1.655, 0.385)), // front double biceps
   at({ hip: [0, 0.905], tor: 0, hd: -4, legs: wide }, waist(0.10)), // front lat spread
-  at({ hip: [0, 0.875], tor: -7, hd: 2, hy: 30, twist: 16, v: 24, legs: sideLegs }, (s, g) => { const w = onBody(s, [0.215, 1.185, 0.075]); return g > 0 ? { to: w, pole: [-1, -0.25, 0.35], palm: [-0.15, 1, -0.2], dir: [0.75, 0.1, -0.65], grip: 1 } : { to: onBody(s, [0.271, 1.248, -0.05]), pole: [0.35, -0.5, -1], palm: [-0.573, -0.596, 0.103], dir: [0.048, 0.127, 0.498], grip: 0.907, pr: 10 }; }), // side chest: the near arm at a right angle, the other hand holds its wrist
+  at({ hip: [0, 0.875], tor: -7, hd: 2, hy: 30, twist: 16, v: 24, legs: sideLegs }, (s, g) => (g > 0 ? { to: onBody(s, [0.215, 1.15, 0.035]), pole: [-1, -0.35, 0.45], palm: [0.1, 1, 0.1], dir: [0.62, 0.06, -0.78], grip: 1 } : { to: onBody(s, [0.188, 1.222, -0.016]), pole: [0.441, -0.073, -1], palm: [-0.666, -0.758, 0.318], dir: [0.132, -0.246, 0.929], fg: [45, 55, 67], th: 1, wr: 1, tb: [0.772, 1.221, -0.124, 0.24], pr: 10 })), // side chest: the near arm at a right angle, the other hand lies around its wrist (searched: 58 places touch, none deeper than 2.3 mm)
   at({ hip: [0, 0.875], tor: -5, hd: 0, hy: 38, twist: 12, v: 16, legs: sideLegs }, (s, g) => { const w = onBody(s, [-0.165, 0.905, 0.10], "pelvis"); return g > 0 ? { to: w, pole: [-1, 0, 0.3], palm: [0.3, 0, -1], dir: [-0.1, -1, 0], grip: 0.8, sg: -4, pr: -8 } : { to: onBody(s, [-0.195, 0.921, -0.02], "pelvis"), pole: [-1, 0.1, -0.7], palm: [0.393, -0.495, 0.376], dir: [0.004, -0.35, 1.097], grip: 0.604, pr: -10 }; }), // side triceps: the near arm straight, the hands locked behind the back
   at({ hip: [-0.02, 0.90], tor: 0, bend: 12, hd: 2, legs: [foot(-0.04, 0.12), toe(0.22, -0.12, 16)] }, nape), // abdominals and thigh
-  at({ hip: [-0.04, 0.875], tor: 14, bend: 16, hd: -22, legs: crab }, (s, g) => ({ to: [s.chest[0] + 0.24, 1.06, 0.085 * g], pole: [0.1, 0.35, g], palm: [-0.55, -0.1, -0.8 * g], dir: [0.35, -0.75, -0.55 * g], grip: 1, pr: 14, sg: 12 })), // most muscular
+  at({ hip: [-0.04, 0.875], tor: 14, bend: 16, hd: -22, legs: crab }, (s, g) => ({ to: [s.chest[0] + 0.20, 1.03, 0.125 * g], pole: [0, 0.35, g], palm: [-0.92, -0.35, 0.1 * g], dir: [0.10, -0.25, -0.95 * g], grip: 1, pr: 14, sg: 10 })), // most muscular
 ];
 export const BACK = [
   at({ hip: [0, 0.90], tor: -5, v: -78, legs: [toe(-0.20, 0.13, 34), foot(0.04, -0.12)] }, fists(-0.02, 1.645, 0.385)), // back double biceps, one calf up
   at({ hip: [0, 0.90], tor: 3, v: -78, legs: [toe(-0.20, 0.14, 34), foot(0.04, -0.13)] }, waist(0.35)), // back lat spread
 ];
 // between two poses he stands relaxed, so the arms never go through each other or the body
-const REST = v => at({ hip: [0, 0.91], tor: 0, v, legs: [foot(0, 0.13), foot(0, -0.13)] }, (s, g) => ({ to: [0.05, 0.92, 0.36 * g], pole: [-0.6, 0, g], palm: [0, 0, -g], dir: [0.15, -1, 0.05 * g], grip: 0.35, sg: 2 }));
+const REST = v => at({ hip: [0, 0.91], tor: 0, v, legs: [foot(0, 0.13), foot(0, -0.13)] }, (s, g) => ({ to: [0.035, 0.885, 0.285 * g], pole: [-0.9, 0, 0.55 * g], palm: [-0.22, 0, -g], dir: [0.10, -1, -0.02 * g], fg: [20, 46, 64], th: 0, sg: 1 }));
 export const RESTS = [REST(62), REST(-78)];
 // the arms go the shortest way in their joints (mixBody), like a real person; only the side chest goes past the front of the belly
 const front = at({ hip: [0, 0.89], tor: -3, hy: 14, twist: 8, v: 45, legs: [toe(0.05, 0.13, 18), foot(-0.04, -0.13)] }, (s, g) => ({ to: [0.26, 1.09, 0.20 * g], pole: [-1, -0.2, g * 0.8], palm: g > 0 ? [0, 0.35, -1] : [0, -0.35, 1], dir: g > 0 ? [1, -0.2, -0.1] : [1, -0.1, 0.35], grip: 0.6 }));

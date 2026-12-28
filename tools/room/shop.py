@@ -1,5 +1,5 @@
 # What stands in the Shop (2.0.0, part 6), transparent and with its own shadow on the wall and the shelf, 195 units a metre like the shelf:
-#   shop.py chest shut|open|lit   260 × 270   a chest with a low arched lid, two iron straps, corner plates and a lock (from photos of old sea chests)
+#   shop.py chest shut|open|lit + 1|2|3 (silver, golden, legendary; nothing = wooden)   260 × 270   a chest with a low arched lid, two iron straps, corner plates and a lock (from photos of old sea chests)
 #   shop.py ice x             150 × 160   the flame of the streak frozen in a block of clear ice (from photos of ice cubes: worn edges, a pale heart)
 #   shop.py can x             120 × 190   a 250 ml can: straight body, neck, silver rim, a bolt in front
 #   shop.py box 0|1|2         170 × 160   a parcel with tape, things that are on the way (the app draws the sign on it)
@@ -44,7 +44,8 @@ def brilliant(R,m,N=8,ms=None):
     if ms: return new(P,F,ms,[random.randrange(len(ms)) for _ in F])
     return new(P,F,[m])
 if kind=='chest':
-    st=stage(260,270,26,8,arg=='shut'); op=arg!='shut'; W,DE,HB,y=.92,.37,.32,-.265; wd=[mat('w%d'%i,c,.6) for i,c in enumerate(['#8a5a34','#7c4f2d','#95643b'])]; ir=mat('i','#3d4a4d',.42,metal=.7); go=mat('g','#ffc928',.32,metal=.6); dark=mat('k','#2a180d',.9)
+    T=int(arg[-1]) if arg[-1].isdigit() else 0; full=arg; arg=arg.rstrip('0123'); st=stage(260,270,26,8,arg=='shut'); op=arg!='shut'; W,DE,HB,y=.92,.37,.32,-.265; WC=[['#8a5a34','#7c4f2d','#95643b'],['#3f6f96','#376388','#487ba4'],['#9c2f38','#8a2731','#ab3944'],['#3a2b5e','#312350','#46346f']][T]; wd=[mat('w%d'%i,c,[.6,.5,.45,.28][T],coat=[0,.1,.3,.6][T]) for i,c in enumerate(WC)]
+    ir=mat('i',['#3d4a4d','#cfd8de','#f0b52c','#7fe0ff'][T],[.42,.3,.28,.22][T],metal=[.7,.75,.8,.35][T]); go=mat('g',['#ffc928','#f4f7f9','#ffe08a','#ffd23f'][T],.3,metal=[.6,.7,.6,.6][T]); dark=mat('k','#2a180d',.9)
     for j in range(3): box((0,y,.03+HB/3*(j+.5)),(W,DE,HB/3-.008),wd[j],.012) if not op else None
     if op: # hollow: four walls, a floor and what is in it
         for j in range(3):
@@ -63,6 +64,15 @@ if kind=='chest':
         arch(g*.27-.032,g*.27+.032,.012,ir,None,.004); box((g*.27,y-DE/2-.006,.03+HB/2),(.064,.022,HB),ir,.006)
         for z in(.1,.27): box((g*.27,y-DE/2-.02,z),(.024,.014,.024),go,.006)
         for zz in(.075,.31): box((g*(W/2-.045),y-DE/2-.004,zz),(.1,.02,.07),ir,.006)
+    if T: # from photos of a banded sea chest and a dower chest: iron along the edges, a round lock plate, feet
+        for g in(-1,1): arch(g*ww/2-.022,g*ww/2+.022,.014,ir,None,.004); box((g*(W/2-.004),y-DE/2-.004,.03+HB/2),(.05,.022,HB),ir,.006)
+        box((0,y-DE/2-.006,.052),(W,.02,.04),ir,.006); [box((g*(W/2-.05),y-DE/2+.03,.0),(.12,.1,.05),ir,.014) for g in(-1,1)]
+        o=lathe([(.115,0),(.115,.02),(.098,.032),(.001,.032)],ir,10,(0,y-DE/2-.004,.03+HB-.06)); o.rotation_euler=(math.pi/2,0,0)
+    if T>1: arch(-.036,.036,.016,ir,None,.004) # a third strap over the lid
+    if T==3: # crystals grew on it
+        cr=[glow('c%d'%i,q,.5) for i,q in enumerate(['#8a5cf0','#a987ff','#6b3fd8','#c9b4ff'])]
+        for x,yy,h,r,a1,a2 in((-.41,-.1,.2,.045,.1,-.35),(-.35,-.14,.13,.034,.2,-.1),(-.46,-.05,.12,.03,.1,-.7),(.42,-.1,.17,.042,.1,.4),(.36,-.13,.1,.03,.25,.1),(.47,-.02,.1,.026,0,.8)):
+            o=new([(r*math.cos(q/5*math.tau),r*math.sin(q/5*math.tau),z) for z in(-.05,h*.7) for q in range(5)]+[(r*.2,0,h)],[(q,(q+1)%5,5+(q+1)%5,5+q) for q in range(5)]+[(5+q,5+(q+1)%5,10) for q in range(5)],cr,[q%4 for q in range(10)]); o.parent=E; o.location=(x,yy-DE/2,.045+rise*.72); o.rotation_euler=(a1,a2,.4)
     if op: box((0,y-DE/2-.012,.03+HB-.07),(.15,.03,.13),go,.012); box((0,y-DE/2-.03,.03+HB-.075),(.022,.012,.05),dark,0)
     else: box((0,y-DE/2-.02,.03+HB-.055),(.15,.04,.15),go,.014); box((0,y-DE/2-.042,.03+HB-.07),(.022,.012,.05),dark,0); box((0,y-DE/2-.034,.03+HB+.035),(.09,.035,.07),go,.012)
     if op:
@@ -72,7 +82,7 @@ if kind=='chest':
         l=bpy.data.lights.new('p','POINT'); l.energy=16 if lit else 5; l.color=(1,.72,.25) if lit else (.6,.85,1); l.shadow_soft_size=.1; o=link(bpy.data.objects.new('p',l)); o.location=(0,y,.6)
         if lit: box((0,y,.2),(W-.06,DE-.06,.02),glow('gl','#ffd23f',2.2),0)
         if lit: [box((0,y+g*(DE/2-.047),.19),(W-.08,.012,.3),wd[1],0) for g in(-1,1)]; [box((g*(W/2-.047),y,.19),(.012,DE-.08,.3),wd[1],0) for g in(-1,1)] # no light between the boards
-    shoot(st,'sh_chest_'+arg,y)
+    shoot(st,'sh_chest_'+full,y)
 if kind=='ice':
     st=stage(150,160,24,8,True,'#bfe3f2','#d8eef8'); y=-.26; a=.46; h=.5; b=bmesh.new(); bmesh.ops.create_cube(b,size=1); bmesh.ops.subdivide_edges(b,edges=b.edges,cuts=3,use_grid_fill=True)
     for v in b.verts: # worn edges, faces not quite flat

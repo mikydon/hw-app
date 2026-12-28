@@ -12,13 +12,13 @@ import { EX_NAMES } from "./exnames.js";
 import { FIGS2, FIG_LAB, FIGS_WARM } from "./figs2.js";
 import { has3d, project } from "./fig3d.js";
 import { pace } from "./pace3d.js";
-import { ROOMS, spot, lightOf, drawMan, drinking, POSES, isNight, lampKey, PW, PH, NOW, DAY, trailAt, peakAt, wayX, WAY_H, WAY_N, drawMirror, pickMirror, MIRROR_SKIN } from "./room.js";
-import { foodPic } from "./foods.js";
-import { drawInRoom, matOf, flipOf, roomBounds, yawOf, drawFigure, turned, PITCH, labelOf, picOf, stepsOf, bothSides, backOf, isCut, cutSteps, baseCount } from "./scene3d.js";
+import { ROOMS, INDOOR, MAT, spot, lightOf, drawMan, drinking, POSES, isNight, lampKey, PW, PH, NOW, DAY, trailAt, peakAt, wayX, WAY_H, WAY_N, drawMirror, pickMirror, MIRROR_SKIN } from "./room.js";
+import { drawInRoom, matOf, flipOf, roomBounds, bodyBounds, yawOf, drawFigure, turned, PITCH, labelOf, picOf, stepsOf, bothSides, backOf, isCut, cutSteps, baseCount } from "./scene3d.js";
 import { FIGS3 } from "./poses3d.js";
 import { mirrorShow } from "./mirror3d.js";
 import { jokerArt, handArt, suitArt } from "./jokerart.js";
 import { picto } from "./picto.js";
+import { ART as ICONS, icon } from "./icons.js";
 import * as PLN from "./plans.js";
 import { isDefOwner, DEF_PLANS, DEF_OWNER, DEF_NICK } from "./defplans.js";
 import { drawShareCard, drawBadgeCard } from "./sharecard.js";
@@ -1325,7 +1325,7 @@ function ExFigure({ id }) {
 function FigVerdict({ bad, text }) {
   const [, a, b] = /^(.*?)\s*[:：]\s*(.*)$/.exec(text) || [null, text, ""], c = bad ? "#ff8a80" : C.mint;
   return <div data-fig-verdict={bad ? "bad" : "good"} style={{ marginTop: 4, padding: "0 4px" }}>
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 5, fontSize: 15, fontWeight: 700, color: c, lineHeight: 1.3 }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={bad ? "M6 6l12 12M18 6L6 18" : "M4.5 12.5l5 5L19.5 7"} /></svg>{a}</div>
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 5, fontSize: 15, fontWeight: 700, color: c, lineHeight: 1.3 }}><Ico n={bad ? "x" : "tick"} size={15} color={c} />{a}</div>
     {b && <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.35, marginTop: 1 }}>{b.charAt(0).toLocaleUpperCase() + b.slice(1)}</div>}
   </div>;
 }
@@ -1364,7 +1364,7 @@ const figLabel = (id, i) => { const p = FIGS[id][i] || FIGS[id][0]; return is3(i
 function FigLegend({ id }) {
   const l = LIB[id]; if (!l || !l.m.length) return null; const dot = o => <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: 99, background: C.signal, opacity: o, display: "inline-block" }} />;
   // the one thing that must be right in this exercise is written, big enough to be read during the set
-  return <>{backOf(id) && <div data-fig-back style={{ width: "fit-content", maxWidth: "100%", boxSizing: "border-box", margin: "8px auto 0", padding: "6px 12px 6px 10px", borderRadius: 99, display: "flex", alignItems: "center", gap: 8, fontSize: 13, lineHeight: 1.25, fontWeight: 700, color: C.mint, background: C.mint + "1f" }}><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M3 8.5l3.2 3.2L13 4.8" /></svg>{T("figBack")}</div>}
+  return <>{backOf(id) && <div data-fig-back style={{ width: "fit-content", maxWidth: "100%", boxSizing: "border-box", margin: "8px auto 0", padding: "6px 12px 6px 10px", borderRadius: 99, display: "flex", alignItems: "center", gap: 8, fontSize: 13, lineHeight: 1.25, fontWeight: 700, color: C.mint, background: C.mint + "1f" }}><Ico n="tick" size={16} />{T("figBack")}</div>}
   <div data-fig-legend style={{ fontSize: 11, color: C.dim, marginTop: 6, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", columnGap: 14, rowGap: 4 }}>
     <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>{dot(1)}{T("figMain")}</span>{l.s.length > 0 && <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>{dot(0.45)}{T("figHelp")}</span>}
   </div></>;
@@ -1501,7 +1501,7 @@ function RankBadge({ id, best, small }) {
 let ROOM_LIGHT = null; // Settings: always day / always evening (settings.roomLight)
 let ROOM_LAMP = null; // the lamp switched by hand (ui.roomLamp), see room.js
 function useNight() { const [, f] = useState(0); useEffect(() => { const t = setInterval(() => f(x => x + 1), 30000); return () => clearInterval(t); }, []); return isNight(ROOM_LAMP, undefined, ROOM_LIGHT); }
-const WALLED = ["home", "work", "rest", "profile", "surf_wall", "shelf3"]; // the pictures with the wall in them
+const WALLED = ["home", "work", "rest", "wide", "profile", "surf_wall", "shelf3"]; // the pictures with the wall in them
 const roomPic = (k, night) => `room/${k}_${night ? "n" : "d"}${WALLED.includes(k) ? WALL : ""}.webp`;
 const useSplit = () => useMQ("(min-width: 760px) and (orientation: landscape), (min-width: 560px) and (max-height: 480px) and (orientation: landscape)"); // also a small phone on its side
 // day ↔ evening: the new picture fades in over the old one, which is then taken away
@@ -1535,8 +1535,8 @@ function RoomPic({ k, night, style }) {
   const [old, setOld] = useState(null), prev = useRef(night);
   if (prev.current !== night) { const o = prev.current; prev.current = night; if (!reducedMotion()) setOld({ night: o }); }
   useEffect(() => { if (!old) return; const t = setTimeout(() => setOld(null), 620); return () => clearTimeout(t); }, [old]);
-  const img = (n, cls) => <img key={n ? "n" : "d"} data-room-pic={n ? "n" : "d"} src={roomPic(k, n)} alt="" draggable={false} decoding="sync" className={cls} style={{ position: "absolute", display: "block", pointerEvents: "none", ...style }} />;
-  return <>{old && old.night !== night && img(old.night)}{img(night, old ? "rmFade" : undefined)}</>;
+  const img = (n, cls) => <img key={n ? "n" : "d"} data-room-pic={n ? "n" : "d"} src={roomPic(ROOMS[k].pic || k, n)} alt="" draggable={false} decoding="sync" className={cls} style={{ position: "absolute", display: "block", pointerEvents: "none", ...style }} />;
+  return <>{old && old.night !== night && img(old.night)}{img(night, old ? "rmFade" : undefined)}{ROOMS[k].over && <img data-room-over={ROOMS[k].over} src={roomPic(ROOMS[k].over, night)} alt="" draggable={false} decoding="sync" style={{ position: "absolute", display: "block", pointerEvents: "none", ...style }} />}</>;
 }
 // the person: `id` = an exercise, otherwise he stands (a tap = a pose) or sits. g = the box of the picture on the stage in px, the
 // place of his floor point in it (ox, oy) and px in one metre
@@ -1562,48 +1562,54 @@ function RoomFig({ k, id, sit, night, g, st, tempo, onPose }) {
       const c0 = performance.now(); step(Math.min(0.07, last ? (ts - last) / 1000 : 0)); last = ts; draw(Math.max(0, (ts - t0) / 1000)); cost = performance.now() - c0; pace.add(cost); if (pace.slow && !window.__hwTestHooks) { slow3 = true; redraw(x => x + 1); } };
     raf = requestAnimationFrame(loop); return () => { cancelAnimationFrame(raf); if (io) io.disconnect(); };
   }, [k, id, sit, night, run, tempo, g.w, g.h, g.ox, g.oy, g.ppm, g.up, slow3]);
-  return <canvas ref={ref} data-room-fig={id || (sit ? "sit" : "man")} data-fig-move={id || undefined} data-fig3={id || undefined} data-fig-run={run ? 1 : 0} aria-hidden="true" style={{ position: "absolute", left: g.x, top: g.y, width: g.w, height: g.h, zIndex: 1, pointerEvents: "none" }} />;
+  return <canvas ref={ref} data-room-fig={id || (sit ? "sit" : "man")} data-fig-move={id || undefined} data-fig3={id || undefined} data-fig-run={run ? 1 : 0} data-fig-ppm={id ? `${g.ppm.toFixed(1)}/${g.one.toFixed(1)}` : undefined} aria-hidden="true" style={{ position: "absolute", left: g.x, top: g.y, width: g.w, height: g.h, zIndex: 1, pointerEvents: "none", ...(g.fade ? { WebkitMaskImage: g.fade, maskImage: g.fade } : {}) }} />;
 }
+const fadeOf = (a, b) => `linear-gradient(${a > 0 ? `transparent ${Math.max(0, Math.round(a - 34))}px, #000 ${Math.round(a)}px` : "#000 0"}, #000 ${Math.round(b - 4)}px, transparent ${Math.round(b + 24)}px)`;
 // The mat under an exercise (`matOf`): drawn by the camera of the exercise in the light of the room, so everything that touches the floor is on it.
 // When the exercise changes to its other side, the mat of that side comes over it. By day the sun of the window lies on it too, exactly where it is on the floor.
 const SUN_PANES = [[-1.36, -0.61], [-0.55, 0.2]].flatMap(([a, b]) => [[0.98, 1.932], [1.968, 2.62]].map(([lo, hi]) => [[a, lo], [b, lo], [b, hi], [a, hi]].map(([x, z]) => [x - 0.105 * z, 1.9 - 1.053 * z, 0.02])));
 function RoomMat({ id, k, night, g, geo, st }) {
-  const M = matOf(id), over = useRef(null), uid = useId().replace(/:/g, ""), cut = isCut(id), R = ROOMS[k];
+  const M = id ? matOf(id) : MAT, over = useRef(null), uid = useId().replace(/:/g, ""), cut = !!id && isCut(id), R = ROOMS[k]; // no exercise = the mat he stands on, along the wall
   useEffect(() => { const o = st.current; o.mat = w => { const e = over.current, v = w < 0.01 ? "0" : w > 0.99 ? "1" : w.toFixed(2); if (e && e.style.opacity !== v) e.style.opacity = v; }; return () => { o.mat = null; }; });
   if (!M) return null;
-  const cam = { yaw: yawOf(id), pitch: R.pitch }, at = (x, y, z) => { const q = project(cam, [x, y, z]); return [g.x + g.ox + q[0] * g.ppm, g.y + g.oy - q[1] * g.ppm]; }, L = P => P.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ");
-  const c = [[M.x[0], M.z[0]], [M.x[1], M.z[0]], [M.x[1], M.z[1]], [M.x[0], M.z[1]]], up = c.map(([x, z]) => at(x, 0, z)), lo = c.map(([x, z]) => at(x, -0.018, z)), Y = v => geo.y + v * geo.s, sun = !night && k === "work" ? SUN_PANES.map(P => L(P.map(p => { const q = spot(k, p); return [geo.ox + q.x * geo.s, geo.y + q.y * geo.s]; }))) : null;
+  const cam = { yaw: id ? yawOf(id) : R.yaw, pitch: R.pitch }, at = (x, y, z) => { const q = project(cam, [x, y, z]); return [g.x + g.ox + q[0] * g.ppm, g.y + g.oy - q[1] * g.ppm]; }, L = P => P.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ");
+  const c = [[M.x[0], M.z[0]], [M.x[1], M.z[0]], [M.x[1], M.z[1]], [M.x[0], M.z[1]]], up = c.map(([x, z]) => at(x, 0, z)), lo = c.map(([x, z]) => at(x, -0.018, z)), Y = v => geo.y + v * geo.s, sun = !night && (k === "work" || k === "wide") ? SUN_PANES.map(P => L(P.map(p => { const q = spot(k, p); return [geo.ox + q.x * geo.s, geo.y + q.y * geo.s]; }))) : null;
   const one = (flip, r) => <g ref={r} style={flip ? { opacity: 0 } : undefined}><g transform={flip ? `translate(${geo.W} 0) scale(-1 1)` : undefined}><polygon points={L(lo.map(([x, y]) => [x, y + 0.02 * g.ppm]))} fill="#000" opacity=".22" stroke="#000" strokeWidth={0.02 * g.ppm} strokeLinejoin="round" /><polygon points={L([up[0], up[1], up[2], lo[2], lo[3], lo[0]])} fill={night ? "#7c5a22" : "#7d5f14"} /><polygon points={L([up[1], up[2], lo[2], lo[1]])} fill={night ? "#7c5a22" : "#7d5f14"} /><polygon points={L([up[3], up[2], lo[2], lo[3]])} fill={night ? "#7c5a22" : "#7d5f14"} /><polygon data-room-mat-top="" points={L(up)} fill={`url(#${uid}g)`} /></g>{sun && <><clipPath id={uid + (flip ? "f" : "c")}><polygon transform={flip ? `translate(${geo.W} 0) scale(-1 1)` : undefined} points={L(up)} /></clipPath><g clipPath={`url(#${uid}${flip ? "f" : "c"})`} fill="#ecc48f" opacity=".9">{sun.map((q, i) => <polygon key={i} points={q} />)}</g></>}</g>;
-  return <svg data-room-mat={id} aria-hidden="true" width={geo.W} height={geo.H} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}><defs><linearGradient id={uid + "g"} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={Y(400)} y2={Y(700)}>{(night ? [[0, "#c9994d"], [0.35, "#b98a42"], [0.75, "#7a5c33"], [1, "#4b3a28"]] : [[0, "#b08b2e"], [0.4, "#b8902f"], [1, "#a27a2a"]]).map(([o, q]) => <stop key={o} offset={o} stopColor={q} />)}</linearGradient></defs>{one(false)}{cut && one(true, over)}</svg>;
+  return <svg data-room-mat={id || "man"} aria-hidden="true" width={geo.W} height={geo.H} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}><defs><linearGradient id={uid + "g"} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={Y(400)} y2={Y(700)}>{(night ? [[0, "#c9994d"], [0.35, "#b98a42"], [0.75, "#7a5c33"], [1, "#4b3a28"]] : [[0, "#b08b2e"], [0.4, "#b8902f"], [1, "#a27a2a"]]).map(([o, q]) => <stop key={o} offset={o} stopColor={q} />)}</linearGradient></defs>{one(false)}{cut && one(true, over)}</svg>;
 }
 const can3 = id => (id ? is3(id) : !slow3 && !(typeof window !== "undefined" && window.__hwNo3d) && has3d());
 // tags(p) = what hangs on the things in the room: p(x, y) turns a place on the picture (390 × 844) into px of the stage
-function RoomStage({ k, id, at, sit, night, cheer, under, top, deck, tail = 56, minMid = 190, fig: figProps, onFig, tags, tempo, children, padTop = 0, mirror, boxed, lift = 0.4, ...rest }) { // lift = how much of the part under him the picture may leave to plain colour (1 = all of it, for long steps)
-  const split = useSplit() && !boxed, near = !!(mirror && mirror.hold), box = useRef(null), mid = useRef(null), scene = useRef(null), isNear = useRef(near); isNear.current = near;
+function RoomStage({ k: k0, id, at, sit, night, cheer, under, top, deck, tail = 56, minMid = 190, fig: figProps, onFig, tags, tempo, children, padTop = 0, mirror, boxed, lift = 0.4, ...rest }) { // lift = how much of the part under him the picture may leave to plain colour (1 = all of it, for long steps)
+  const split = useSplit() && !boxed, inn = split && INDOOR.includes(k0), k = inn ? (sit ? "widesit" : "wide") : k0, R = ROOMS[k], RW = R.w || PW, RH = R.h || PH, near = !!(mirror && mirror.hold), box = useRef(null), mid = useRef(null), scene = useRef(null), isNear = useRef(near); isNear.current = near;
   const st = useRef({ n: 0, k: 0, want: 0 }), [m, setM] = useState(null);
   useLayoutEffect(() => {
     const f = () => { const b = box.current, q = mid.current; if (!b || !q || !b.offsetWidth) return; const n = { L: split ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sideFade")) || 0 : 0, W: b.offsetWidth, H: b.offsetHeight, a: q.offsetTop, b: q.offsetTop + q.offsetHeight }; n.h = n.H; setM(o => { if (o && isNear.current && o.W === n.W) n.h = o.h; /* close to a muscle the words under him are others: the picture must not jump */ return (o && o.L === n.L && o.W === n.W && o.H === n.H && o.a === n.a && o.b === n.b && o.h === n.h ? o : n); }); };
     f(); const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(f) : null; if (ro) { ro.observe(box.current); ro.observe(mid.current); } window.addEventListener("resize", f); return () => { if (ro) ro.disconnect(); window.removeEventListener("resize", f); };
   }, [split]);
   // the pictures of the next screens, so that they are there at once
-  useEffect(() => { const t = setTimeout(() => Object.keys(ROOMS).forEach(n => { if (n !== k && !ROOMS[n].own) new Image().src = roomPic(n, night); }), 1500); return () => clearTimeout(t); }, [k, night]);
+  useEffect(() => { const t = setTimeout(() => Object.keys(ROOMS).forEach(n => { if (n !== k && !ROOMS[n].own && (split ? !INDOOR.includes(n) : n !== "wide")) new Image().src = roomPic(n, night); }), 1500); return () => clearTimeout(t); }, [k, night, split]);
   // cheer = he shows off by himself once, a moment after the screen came
   useEffect(() => { if (!cheer) return; const t = setTimeout(() => { const o = st.current; o.n = Math.floor(Math.random() * POSES); o.want = 1; if (o.paint) o.paint(); }, 650); return () => clearTimeout(t); }, [cheer]);
   const out = !!ROOMS[k].out; // outside = green under the picture, not wood
   let geo = null;
   if (m) {
-    const EX = split ? 56 : 0, full = m.W + m.L + EX /* the picture goes on under the menu and the numbers, softly */, s = Math.max(full / PW, lift === 1 && !split ? 0 : m.h / PH), ox = (full - PW * s) / 2 - m.L, q = spot(k, at || ROOMS[k].at), low = m.h - PH * s - (split ? 0 : (m.h - m.b) * lift), three = can3(id), lim = (v, a, b) => Math.max(a, Math.min(b, v)); let g = null, y;
+    const EX = split ? 56 : 0, full = m.W + m.L + EX /* the picture goes on under the menu and the numbers, softly */, one0 = (m.b - m.a) / 2.92 /* every exercise needs at most this many metres, the highest jump too */, s = inn ? Math.max((m.W / 2 + Math.max(m.L, EX)) / (RW / 2), m.h / RH, one0 / (RH / R.wd)) : Math.max(full / RW, lift === 1 && !split ? 0 : m.h / RH), ox = inn ? m.W / 2 - RW / 2 * s : (full - RW * s) / 2 - m.L, q = spot(k, at || R.at), low = m.h - RH * s - (split ? 0 : (m.h - m.b) * lift), three = can3(id), lim = (v, a, b) => Math.max(a, Math.min(b, v)); let g = null, y;
     if (id) {
       if (three) {
-        const cam = { yaw: yawOf(id), pitch: ROOMS[k].pitch }, B = roomBounds(id, cam), pad = 0.16, bw = B[1] - B[0] + 2 * pad, bh = B[3] - B[2] + 2 * pad, room = m.b - m.a, ppm = Math.min(q.ppm * s * 1.12, (m.W - 8) / bw, (room - 4) / bh);
-        const h = bh * ppm, w = bw * ppm, oy = (B[3] + pad) * ppm, gap = Math.max(0, Math.min(room - h, split ? room * 0.3 : room * 0.16)), up = Math.max(0, Math.min(0.4 * ppm, room - h - gap + 4)); const e = Math.max(0, Math.min((split ? 1.7 : 0.9) * ppm, (m.W - w) / 2)), eb = 0.5 * ppm; g = { x: (m.W - w) / 2 - e, y: m.b - h - Math.max(0, gap) - up, w: w + 2 * e, h: h + up + eb, ox: (pad - B[0]) * ppm + e, oy: oy + up, ppm, up: up + pad * ppm }; // e, eb: his shadow falls beside him and in front of him // up: a door frame goes on above the person and fades out there
+        // One size of the person for every exercise (Michael, Dec 28: "he can't shrink when there is a machine or a jump"): the size of the room itself, and on a screen
+        // where the highest jump wouldn't fit, one smaller size for all. The whole person is always in sight; the top of a tall machine fades out under the title.
+        const cam = { yaw: yawOf(id), pitch: ROOMS[k].pitch }, B = roomBounds(id, cam), P = bodyBounds(id, cam), pad = 0.16, room = m.b - m.a, one = Math.min(q.ppm * s, inn ? one0 : Math.max(m.h * 0.164, (m.h - 530) * 0.36));
+        const ppm = Math.min(one, (room - 6) / (P[3] - P[2]), (m.W - 6) / (P[1] - P[0])), fit = (B[1] - B[0]) * ppm <= m.W - 4 ? B : P, cx = m.W / 2 - (fit[0] + fit[1]) / 2 * ppm; // cx, fl = his place on the floor
+        const fl = inn ? m.b - 0.42 * ppm : Math.min(m.b + P[2] * ppm - 3, Math.max(m.b - 0.34 * ppm, m.a + P[3] * ppm + 3)), up = Math.max(0, Math.min(0.4 * ppm, fl - B[3] * ppm)), e = (split ? 1.7 : 0.9) * ppm, half = Math.min(m.W / 2 + 8, e + Math.max(m.W / 2 - cx - (B[0] - pad) * ppm, cx + (B[1] + pad) * ppm - m.W / 2)) /* the same to both sides: the other side is mirrored around the middle */, x0 = m.W / 2 - half, x1 = m.W / 2 + half, y0 = Math.max(-8, fl - (B[3] + pad) * ppm - up), y1 = fl - (B[2] - pad) * ppm + 0.5 * ppm;
+        g = { x: x0, y: y0, w: x1 - x0, h: y1 - y0, ox: cx - x0, oy: fl - y0, ppm, one, up: up + pad * ppm, fade: split ? null : fadeOf(m.a - y0, m.b - y0) }; // e and the half metre below: his shadow falls beside him and in front of him; up: a door frame goes on above the person and fades out there; fade = what a big machine has under the words and under the numbers fades out
       }
       const fl = g ? g.y + g.oy : m.b - 40; y = lim(fl - q.y * s, low, 84 * s);
     } else {
-      if (ROOMS[k].sky) y = Math.max(low, Math.min(m.a + (split ? 0 : 26) - 60 * s, m.b - 16 - q.y * s)); // the flag under the tabs, but he is always in sight
-      else y = lim((out && !split ? Math.min(m.b - 18, Math.max(m.b * 0.56, 190 * s, m.a ? m.a + 10 + 1.62 * q.ppm * s : 0)) /* his head under the tabs */ : m.b - (split ? (m.b - m.a) * 0.24 : 18)) - (q.y + 0.1 * q.ppm) * s, low, 0); if (split) y = Math.min(0, Math.max(y, 14 - (q.y - (sit ? 1.42 : 1.86) * q.ppm) * s)); // his head is always in the picture
+      if (inn) y = lim(m.b - 0.42 * Math.min(q.ppm * s, one0) - spot("wide", R.T).y * s - 1.1 * q.ppm * s, low, 0);
+      else if (ROOMS[k].sky) y = Math.max(low, Math.min(m.a + (split ? 0 : 26) - 60 * s, m.b - 16 - q.y * s)); // the flag under the tabs, but he is always in sight
+      else y = lim((out && !split ? Math.min(m.b - 18, Math.max(m.b * 0.56, 190 * s, m.a ? m.a + 10 + 1.62 * q.ppm * s : 0)) /* his head under the tabs */ : m.b - (split ? (m.b - m.a) * 0.24 : 18)) - (q.y + 0.1 * q.ppm) * s, low, 0); if (split && !inn) y = Math.min(0, Math.max(y, 14 - (q.y - 1.86 * q.ppm) * s)); // his head is always in the picture
       if (three && mirror) { const p = q.ppm * s; const y0 = Math.max(0, Math.min(m.a - 40, y + q.y * s - 2.5 * p)); g = { x: 0, y: y0, w: m.W, h: Math.min(m.h, Math.max(m.b + 46, y + q.y * s + 0.5 * p)) - y0, ox: ox + q.x * s, oy: y + q.y * s - y0, ppm: p }; }
-      else if (three) { const p = q.ppm * s * (ROOMS[k].mz || 1), w = (out ? 4 : 2.3) * p, up = 2.3 * p; /* outside the shadow is long */ g = { x: ox + q.x * s - w / 2, y: y + q.y * s - up, w, h: up + 0.5 * p, ox: w / 2, oy: up, ppm: p }; }
+      else if (three) { const p = Math.min(q.ppm * s * (R.mz || 1), inn ? one0 : 1e9), w = (out ? 4 : 2.3) * p, up = 2.3 * p; /* outside the shadow is long */ g = { x: ox + q.x * s - w / 2, y: y + q.y * s - up, w, h: up + 0.5 * p, ox: w / 2, oy: up, ppm: p }; }
     }
     geo = { s, ox, y, g, W: m.W, H: m.H, a: m.a, b: m.b };
   }
@@ -1615,10 +1621,10 @@ function RoomStage({ k, id, at, sit, night, cheer, under, top, deck, tail = 56, 
       <div style={{ position: "absolute", top: 0, bottom: 0, left: m ? -m.L : 0, right: split ? -56 : 0, overflow: "hidden", pointerEvents: "none", ...(split ? { WebkitMaskImage: SEAM, maskImage: SEAM } : {}) }}><div style={{ position: "absolute", left: m ? m.L : 0, top: 0, width: m ? m.W : "100%", height: "100%" }}>
       {sky && <div aria-hidden="true" style={{ position: "absolute", inset: "0 -56px 0 -96px", background: night ? "linear-gradient(#121b3a, #24346b 45%, #3a4d8a)" : "linear-gradient(#7fb8f5, #b9dcff 45%, #e2f1ff)" }} />}
       <div ref={scene} style={{ position: "absolute", inset: 0, transformOrigin: "0 0" }}>
-      {geo && <RoomPic k={k} night={night} style={{ left: geo.ox, top: geo.y, width: PW * geo.s, height: PH * geo.s }} />}
-      {geo && <div aria-hidden="true" style={{ position: "absolute", left: -96, right: -56, top: geo.y + PH * geo.s - 1, bottom: 0, background: out ? "#173a2f" : "#2b1a0c" }} />}
+      {geo && <RoomPic k={k} night={night} style={{ left: geo.ox, top: geo.y, width: RW * geo.s, height: RH * geo.s }} />}
+      {geo && <div aria-hidden="true" style={{ position: "absolute", left: -96, right: -56, top: geo.y + RH * geo.s - 1, bottom: 0, background: out ? "#173a2f" : "#2b1a0c" }} />}
       </div>
-      {geo && geo.g && id && <RoomMat id={id} k={k} night={night} g={geo.g} geo={geo} st={st} />}
+      {geo && geo.g && (id || k === "wide") && <RoomMat id={id} k={k} night={night} g={geo.g} geo={geo} st={st} />}
       {geo && split && shade("top", 120, out ? `linear-gradient(${SHADE}f2, ${SHADE}b8 45%, ${SHADE}00)` : `linear-gradient(${SHADE}d9, ${SHADE}00)`)}
       </div></div>
       {geo && under && under((x, y) => [geo.ox + x * geo.s, geo.y + y * geo.s], geo)}
@@ -1634,13 +1640,13 @@ function RoomStage({ k, id, at, sit, night, cheer, under, top, deck, tail = 56, 
   );
   const sect = { position: "relative", overflow: "clip" /* hidden could still be scrolled sideways by a focused field */, background: "#17332c", display: "flex", flexDirection: "column" }, side = split ? 28 : 20;
   if (split) return (
-    <div data-room={k} data-room-night={night ? 1 : 0} data-room-split {...rest} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", alignItems: "start" }}>
-      <section ref={box} style={{ ...sect, position: "sticky", top: 0, height: "100dvh", background: "transparent", overflow: "visible", clipPath: "inset(0 -56px 0 calc(-1 * var(--sideFade, 0px)))" }}>{pics}<div ref={mid} style={{ position: "absolute", left: 0, right: 0, top: "8%", bottom: "4%" }} /></section>
+    <div data-room={k0} data-room-night={night ? 1 : 0} data-room-split {...rest} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", alignItems: "start" }}>
+      <section ref={box} style={{ ...sect, position: "sticky", top: 0, height: "100dvh", background: "transparent", overflow: "visible", clipPath: "inset(0 -56px 0 calc(-1 * var(--sideFade, 0px)))" }}>{pics}<div ref={mid} style={{ position: "absolute", left: 0, right: 0, top: inn ? "4%" : "8%", bottom: "4%" }} /></section>
       <div className="rmR" style={{ position: "relative", zIndex: 1, minHeight: "100dvh", boxSizing: "border-box", padding: `calc(${padTop}px + var(--sat)) ${side}px calc(40px + var(--sab))`, display: "flex", flexDirection: "column", maxWidth: 640, width: "100%", margin: "0 auto" }}><div className="rmIn">{top}</div><div className="rmIn" style={{ marginTop: "min(18px, 2vh)" }}>{deck}</div>{children}</div>
     </div>
   );
   return (
-    <div data-room={k} data-room-night={night ? 1 : 0} {...rest}>
+    <div data-room={k0} data-room-night={night ? 1 : 0} {...rest}>
       <section ref={box} data-room-stage style={{ ...sect, minHeight: boxed ? "min(780px, 88dvh)" : `calc(100dvh - ${tail}px - var(--sab))`, ...(boxed ? { borderRadius: 20 } : {}) }}>
         {pics}
         <div className="rmIn" style={{ position: "relative", zIndex: 3, padding: `calc(${padTop}px + var(--sat)) ${side}px 0`, width: "100%", maxWidth: 600, margin: "0 auto", boxSizing: "border-box", pointerEvents: "none" }}>{top}</div>
@@ -1652,7 +1658,7 @@ function RoomStage({ k, id, at, sit, night, cheer, under, top, deck, tail = 56, 
   );
 }
 // the picture ends softly in the colour of the numbers next to it
-const SEAM = "linear-gradient(90deg, #000 calc(100% - 190px), #000d calc(100% - 140px), #0006 calc(100% - 70px), #0000)";
+const SEAM = "linear-gradient(90deg, #000 calc(100% - min(190px, 27%)), #000d calc(100% - min(140px, 20%)), #0006 calc(100% - min(70px, 10%)), #0000)";
 // the buttons of the room: one big in the main colour, the others soft on the picture
 const roomMain = () => ({ ...btnBase, width: "100%", minHeight: "min(62px, max(50px, 9.4vh))", padding: "10px 16px", borderRadius: 18, background: C.signal, color: C.signalInk, fontFamily: DISPLAY, fontSize: "calc(22px / var(--ts, 1))", fontWeight: 800, lineHeight: 1.1, "--e": EDGE[C.signal], display: "flex", alignItems: "center", justifyContent: "center", gap: 9, textAlign: "center" });
 // the one loud number: it gives way on a short or a narrow screen, so that the main button stays in sight
@@ -1670,7 +1676,7 @@ function Facets({ col, seed = 1, dark, nx = 6, ny = 8, soft }) { // soft = light
   }, [col, seed, dark, nx, ny, soft]);
   return <svg data-facets aria-hidden="true" viewBox={`0 0 ${nx} ${ny}`} preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", borderRadius: "inherit" }}>{tri.map((t, i) => <polygon key={i} points={t[0]} fill={t[1]} stroke={t[1]} strokeWidth=".02" />)}</svg>;
 }
-const Tick = ({ size }) => <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ display: "block" }}><path d="M4.5 12.8 10 18 19.5 7" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const Tick = ({ size }) => <Ico n="tick" size={size} />;
 // the steps of the warm-up and the stretches: one button each, ✓ = done, yellow edge = the one you see
 function RoomSteps({ list, done, at, onGo, name, data = {} }) {
   return <div {...data} style={{ display: "flex", gap: 8 }}>{list.map((x, i) => <button key={x.id} type="button" data-room-step={x.id} data-done={done[i] ? 1 : 0} aria-current={i === at || undefined} aria-label={`${name(x)}${done[i] ? " ✓" : ""}`} onClick={() => onGo(i)}
@@ -1699,7 +1705,7 @@ function RoomHow({ id, def, sub, onClose }) {
   </Sheet>;
 }
 const roomTitle = t => ({ fontFamily: DISPLAY, fontSize: `min(${fitFont(t, String(t).length > 24 ? 32 : 40, 15)}, 6.4vh)`, fontWeight: 800, lineHeight: 1.04, letterSpacing: "-.02em", color: C.chalk, hyphens: "auto", overflowWrap: "break-word", textWrap: "balance" });
-const roomInfo = () => <span aria-hidden="true" style={{ display: "inline-flex", verticalAlign: "0.12em", marginLeft: 9, color: `${C.chalk}b3` }}><Ico n="info" size={20} sw={2} /></span>;
+const roomInfo = () => <span aria-hidden="true" style={{ display: "inline-flex", verticalAlign: "0.12em", marginLeft: 9, color: `${C.chalk}b3` }}><Ico n="info" size={20} /></span>;
 const roomQuiet = () => ({ ...btnBase, display: "block", margin: "2px auto 0", minHeight: 48, padding: "8px 16px", background: "transparent", color: C.chalk, fontSize: 16, fontWeight: 600 });
 const roomTag = () => ({ ...btnBase, position: "absolute", zIndex: 3, minHeight: 34, padding: "0 12px", borderRadius: 10, background: `${C.ink}e8`, color: C.chalk, fontSize: "calc(15px / var(--ts, 1))", fontWeight: 600, whiteSpace: "nowrap" });
 
@@ -1848,7 +1854,7 @@ function Sheet({ title, onClose, children, short, sysEmo, wide }) { // wide = th
       <div onClick={e => e.stopPropagation()} className="sheetBox" style={{ position: "relative", ...(short ? { maxHeight: "70dvh" } : {}), background: C.over, boxShadow: ELEV.pop, borderRadius: 20, padding: "22px 20px 26px", width: "100%", maxWidth: wide || 460, border: `1px solid ${C.line}`, overflowY: "auto", overscrollBehavior: "contain", fontFamily: BODY, ...FRAME() }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 14 }}>
           <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 800, lineHeight: 1, color: C.chalk, minWidth: 0, hyphens: "auto", overflowWrap: "anywhere" }}>{title}</div>
-          <button onClick={close} aria-label={T("close")} style={{ ...btnBase, flexShrink: 0, background: C.panelHi, color: C.dim, padding: "8px 12px", fontSize: 15 }}>✕</button>
+          <button onClick={close} aria-label={T("close")} style={{ ...btnBase, flexShrink: 0, background: C.panelHi, color: C.dim, padding: "8px 12px", fontSize: 15 }}><IcoI n="x" /></button>
         </div>
         <div className={sysEmo ? "sysEmo" : undefined} style={{ fontSize: 15, color: `${C.chalk}d9`, lineHeight: 1.65 }}>{children}</div>
       </div>
@@ -1863,7 +1869,7 @@ function useAct() {
   const [st, setSt] = useState("idle"), t = useRef(null);
   useEffect(() => () => clearTimeout(t.current), []);
   const run = async fn => { if (st === "busy") return; clearTimeout(t.current); setSt("busy"); const t0 = Date.now(); try { await fn(); } finally { await new Promise(r => setTimeout(r, Math.max(0, 350 - (Date.now() - t0)))); setSt("done"); t.current = setTimeout(() => setSt("idle"), 1600); } };
-  const icon = st === "busy" ? <span className="hwSpin" aria-hidden="true" style={{ marginRight: 7 }} /> : st === "done" ? <span className="hwDone" aria-hidden="true" style={{ marginRight: 6 }}><Ico n="check" size={15} sw={2.4} /></span> : null;
+  const icon = st === "busy" ? <span className="hwSpin" aria-hidden="true" style={{ marginRight: 7 }} /> : st === "done" ? <span className="hwDone" aria-hidden="true" style={{ marginRight: 6 }}><Ico n="check" size={15} /></span> : null;
   return { st, run, icon };
 }
 // Difficulty compared with the program: easy / mid / hard ("diff" in EX). Shown as a small chip.
@@ -1885,7 +1891,7 @@ function ExQ({ id, onOpen, style }) {
   const go = e => { e.stopPropagation(); e.preventDefault(); sfxTap(); if (onOpen) onOpen(); else if (openHowToGlobal) openHowToGlobal(id); };
   return (
     <span role="button" tabIndex={0} data-exq={id} className="exq" aria-label={`${T("howTo")}: ${EX[id] ? EX[id].name : ""}`} onClick={go} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") go(e); }}
-      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", color: SYS.dim, marginLeft: 6, opacity: 0.9, verticalAlign: "middle", position: "relative", top: "-0.08em", cursor: "pointer", flexShrink: 0, lineHeight: 1, ...style }}><Ico n="info" size={(style && style.width) || 16} sw={2.1} /></span>
+      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", color: SYS.dim, marginLeft: 6, opacity: 0.9, verticalAlign: "middle", position: "relative", top: "-0.08em", cursor: "pointer", flexShrink: 0, lineHeight: 1, ...style }}><Ico n="info" size={(style && style.width) || 16} /></span>
   );
 }
 // 1.8.2 (a tester: "a lot of texts, make it understood by visuals"): explanations live behind a small "?" next to a
@@ -1901,7 +1907,7 @@ function InfoQ({ title, text, id, style }) {
   const go = e => { e.stopPropagation(); e.preventDefault(); sfxTap(); if (openInfoGlobal) openInfoGlobal({ title, text, at: e.currentTarget }); };
   return (
     <span role="button" tabIndex={0} data-info={id || ""} className="exq infoQ" aria-label={`${T("infoMore")}: ${title}`} onClick={go} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") go(e); }}
-      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", color: SYS.dim, marginLeft: 6, verticalAlign: "middle", position: "relative", top: "-0.08em", cursor: "pointer", flexShrink: 0, lineHeight: 1, ...style }}><Ico n="info" size={(style && style.width) || 16} sw={2.1} /></span>
+      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", color: SYS.dim, marginLeft: 6, verticalAlign: "middle", position: "relative", top: "-0.08em", cursor: "pointer", flexShrink: 0, lineHeight: 1, ...style }}><Ico n="info" size={(style && style.width) || 16} /></span>
   );
 }
 // 1.11.0 (Michael, Dec 21, 23:09, with a design video): a tap on ⓘ must show that it was tapped (the ⓘ glows while
@@ -2023,7 +2029,7 @@ function ExLibrary({ onPick, picked = [], exclude = [], autoFocus }) {
           {m.aka && <div data-lib-aka style={{ fontSize: 13, color: C.dim, marginTop: 2 }}>{T("exAka", { name: m.aka })}</div>}
           <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 5, flexWrap: "wrap" }}><DiffChip id={id} pad="0 7px" />{LIB[id].eq !== "none" && <span style={{ fontSize: 11, color: C.dim }}>{T("eq_" + LIB[id].eq)}</span>}</div>
         </div>
-        {onPick && <button data-lib-pick={id} aria-pressed={on} onClick={e => { e.stopPropagation(); sfxTap(); onPick(id); }} style={{ ...btnBase, flexShrink: 0, padding: "8px 12px", fontSize: 13, borderRadius: 12, display: "inline-flex", alignItems: "center", gap: 5, ...(on ? { background: `${C.mint}22`, color: C.mint, border: `1px solid ${C.mint}66` } : { background: C.signal, color: C.signalInk || C.ink }) }}><Ico n={on ? "check" : "plus"} size={15} sw={2.4} />{T(on ? "exAdded" : "exAdd")}</button>}
+        {onPick && <button data-lib-pick={id} aria-pressed={on} onClick={e => { e.stopPropagation(); sfxTap(); onPick(id); }} style={{ ...btnBase, flexShrink: 0, padding: "8px 12px", fontSize: 13, borderRadius: 12, display: "inline-flex", alignItems: "center", gap: 5, ...(on ? { background: `${C.mint}22`, color: C.mint, border: `1px solid ${C.mint}66` } : { background: C.signal, color: C.signalInk || C.ink }) }}><Ico n={on ? "check" : "plus"} size={15} />{T(on ? "exAdded" : "exAdd")}</button>}
       </div>
     );
   };
@@ -2464,7 +2470,8 @@ const sectMeta = meta => meta ? <span style={{ fontSize: 13, fontWeight: 600, le
 // 1.7.0 (Michael, Oct 18: "the arrows should be the same in the whole app, I like the ones on Profile"): one arrow for
 // everything that opens something: the main colour, 20 px in rows, 1.25 em after a text link.
 function Arrow({ size = 20, style, dir = "›", ...rest }) {
-  return <span aria-hidden="true" {...rest} style={{ display: "inline-block", fontSize: size, lineHeight: 1, fontWeight: 700, color: SYS.dim, flexShrink: 0, ...style }}>{dir}</span>;
+  const z = typeof size === "number" ? Math.round(size * 0.72) : `calc(${size} * .72)`;
+  return <span aria-hidden="true" {...rest} style={{ display: "inline-block", lineHeight: 1, color: SYS.dim, flexShrink: 0, ...style }}><Ico n={dir === "‹" ? "left" : "right"} style={{ width: z, height: z }} /></span>;
 }
 function Sect({ title, meta, children, style, titlePad, accent, flatTitle, onHead, headLabel, ...rest }) {
   // onHead (1.7.0): the title row is a button (e.g. Profile → Badges opens all badges with the progress), with a ›
@@ -2680,7 +2687,7 @@ function Expand({ open, children, style, ...rest }) {
 }
 // The arrow next to anything that opens: turns from pointing down to up with the same curve.
 function Chevron({ open, color, size = 14 }) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ flexShrink: 0, transform: open ? "rotate(180deg)" : "none", transition: `transform ${MO.t2} ${MO.ease}` }}><path d="M6 9l6 6 6-6" fill="none" stroke={color || C.dim} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+  return <Ico n="down" size={size} color={color || C.dim} style={{ transform: open ? "rotate(180deg)" : "none", transition: `transform ${MO.t2} ${MO.ease}` }} />;
 }
 // A section box whose title row opens and closes it (Calories: Health Connect, logging food).
 // It keeps its own open/closed state (1.5.6: a tap re-renders only this box, not the whole screen behind it).
@@ -2730,7 +2737,7 @@ function ExitPrompt({ onStay, onLeave, history, session }) {
         <div style={{ display: "flex", gap: 8, alignItems: "stretch", marginTop: 18 }}>
           <button data-exit-stay onClick={onStay} aria-label={T("exitStay")}
             style={{ ...btnBase, width: 76, flexShrink: 0, padding: "8px 2px", borderRadius: 14, ...SUNK(), color: C.chalk, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3 }}>
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 010 11H11" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <Ico n="undo" size={22} />
             <span style={{ fontSize: 11, fontWeight: 800, lineHeight: 1.1, maxWidth: "100%", overflowWrap: "anywhere" }}>{T("exitStay")}</span>
           </button>
           <button data-exit-yes onClick={onLeave} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), flex: 1, minWidth: 0, fontSize: 16, padding: "10px 10px", borderRadius: 14 }}>
@@ -2770,7 +2777,7 @@ const navTitle = id => T(id === "history" ? "yourTrail" : SCREEN_TITLE[id]);
 const SCREEN_TITLE = { train: "tabTrain", plans: "tabPlans", calories: "tabCalories", history: "tabHistory", profile: "tabProfile", friends: "tabFriends", game: "tabGame", shop: "tabShop", settings: "tabSettings" };
 
 function MenuButton({ open, onClick, btnRef, label, badge }) {
-  const bar = (y, rot) => ({ position: "absolute", left: 11, width: 20, height: 2.6, borderRadius: 2, background: C.chalk, top: open ? 20 : y, transform: open ? `rotate(${rot}deg)` : "none", transition: `top ${MO.t1} ${MO.ease}, transform ${MO.t1} ${MO.ease}, opacity ${MO.t1}` });
+  const bar = (y, rot) => ({ position: "absolute", left: 11, width: 20, height: 3.6, borderRadius: 1, background: `linear-gradient(172deg, ${C.chalk} 52%, ${mixHex(C.chalk, C.ink, 0.3)} 53%)`, top: open ? 19 : y - 1, transform: open ? `rotate(${rot}deg)` : "none", transition: `top ${MO.t1} ${MO.ease}, transform ${MO.t1} ${MO.ease}, opacity ${MO.t1}` });
   return (
     <button ref={btnRef} onClick={onClick} aria-label={label || (open ? T("menuClose") : T("menuOpen"))} aria-expanded={open} data-menu-btn
       style={{ ...btnBase, position: "relative", width: 42, height: 42, padding: 0, borderRadius: 12, background: open ? C.panelHi : C.panel, border: `1.5px solid ${C.line}`, flexShrink: 0 }}>
@@ -2816,7 +2823,7 @@ function AboutBox({ gh: gh0, dl, onNews, apk, busy }) {
       {apk && <div data-menu-apk style={{ borderTop: `1px solid ${C.line}`, padding: "10px 0 4px" }}><ApkUpdateCard info={apk} busy={busy} inMenu /></div>}
       {!apk && isNative && dl && dl.kind === "ready" && !busy && (
         <button data-menu-dl-now onClick={() => { sfxTap(); applyUpdateNow(dl.id); }} style={{ ...row, color: C.mint, fontSize: 13, fontWeight: 800 }}>
-          <span style={{ flex: 1, minWidth: 0 }}>✓ {T("updReady", { v: dl.v })}</span>
+          <span style={{ flex: 1, minWidth: 0 }}><IcoI n="tick" />{" "}{T("updReady", { v: dl.v })}</span>
           <span style={{ fontSize: 13, padding: "6px 10px", borderRadius: 99, background: C.mint, color: C.ink }}>{T("updReadyNow")}</span>
         </button>
       )}
@@ -2952,7 +2959,7 @@ function InboxBell() {
     <button type="button" data-bell={n} data-bell-on={on ? 1 : 0} aria-expanded={on} data-bell-hot={ib.hot ? 1 : undefined} className={ib.hot && !on ? "bellHot" : undefined} onClick={() => { sfxTap(); inboxSet({ open: !INBOX.open }); }}
       aria-label={n ? TP("inboxBellN", n) : T("inboxT")}
       style={{ ...btnBase, position: "relative", width: 42, height: 42, padding: 0, borderRadius: 12, flexShrink: 0, background: on ? SYS.bgOn : C.panel, border: `1.5px solid ${on ? SYS.fg : C.line}`, color: on ? SYS.fg : C.chalk, /* 1.11.0 (Michael, Dec 22): lit in the system grey, not the theme colour */ /* 1.11.0: calm like ☰ (Michael: no rainbow top bar), only the badge has colour; lit while open */ display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <Ico n="bell" size={21} sw={2.2} />
+      <Ico n="bell" size={21} />
       {n > 0 && !on && <span data-bell-badge={n} aria-hidden="true" style={{ position: "absolute", top: -4, right: -4, minWidth: 17, height: 17, borderRadius: 8, padding: "0 4px", boxSizing: "border-box", background: SYS.alert, color: "#fff", fontSize: 11, fontWeight: 800, lineHeight: "17px", fontFamily: BODY, border: `2px solid ${C.ink}` }}>{n > 9 ? "9+" : n}</span>}
     </button>
   );
@@ -3090,7 +3097,7 @@ function TopBar({ screen, history, menuOpen, onMenu, onGo, dlPct, badge, head, s
           // 1.10.0 (idea 10): one quiet icon instead of error lines: workouts are kept on the phone and sync later
           <button type="button" data-offline onClick={() => { sfxTap(); openInfoGlobal && openInfoGlobal({ title: T("offT"), text: T("offD") }); }} aria-label={T("offT")}
             style={{ ...btnBase, width: 34, height: 34, flexShrink: 0, borderRadius: 99, background: "transparent", border: `1.5px solid ${C.line}`, color: C.dim, display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}>
-            <Ico n="cloudOff" size={17} sw={2.2} />
+            <Ico n="cloudOff" size={17} />
           </button>
         )}
         <button onClick={() => onGo && onGo("profile", { focus: "streak" })} data-chip="streak" style={{ ...btnBase, ...chip(st.n ? "#ffa94d" : C.dim), ...pill, fontSize: "calc(20px / var(--ts, 1))" }} aria-label={T("streakAria", { n: st.n })}><span className={st.n ? "wiggle" : ""}><IcoI n="flame" /></span><RollNum n={st.n} /></button>
@@ -3105,190 +3112,10 @@ function TopBar({ screen, history, menuOpen, onMenu, onGo, dlPct, badge, head, s
   );
 }
 
-// 1.9.0 (Michael, Oct 25: "own icons that react to the theme, on almost everything where it makes sense"): one line set on
-// the menu icons' 24-point grid, 2-point round strokes, colour = currentColor (the theme's quiet colour, the main colour
-// when active). Rewards (badges, ranks, cards, the flame/bolt chips) keep their 3D emoji.
-const ICONS = {
-  cloud: '<path d="M7 18.5a4.3 4.3 0 0 1-.4-8.6 5.6 5.6 0 0 1 10.8 1.2 3.8 3.8 0 0 1-.4 7.4z"/>',
-  chat: '<path d="M20 11.5c0 4-3.6 7-8 7-1 0-2-.1-2.9-.4L4.5 20l1.3-3.5C4.7 15.2 4 13.4 4 11.5c0-4 3.6-7 8-7s8 3 8 7z"/>',
-  cloudOff: '<path d="M7.5 18.5h9.8a3.9 3.9 0 0 0 .7-7.74A6 6 0 0 0 7.1 8.6"/><path d="M4.6 10.4A4.3 4.3 0 0 0 7.5 18.5"/><path d="M3.5 3.5l17 17"/>', // 1.10.0: offline
-  camera: '<path d="M4 8.5h3.2l1.8-2.5h6l1.8 2.5H20V19H4z"/><circle cx="12" cy="13.2" r="3.4"/>',
-  // 1.9.0: plans and the exercise list
-  sort: '<path d="M4 7h16M7 12h10M10 17h4"/>',
-  arrowUp: '<path d="M12 19V5M6 11l6-6 6 6"/>',
-  arrowDown: '<path d="M12 5v14M6 13l6 6 6-6"/>',
-  x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
-  history: '<path d="M3.6 12.6A8.5 8.5 0 1 0 6 5.7"/><path d="M5.6 2.8v3.6h3.6"/><path d="M12 7.5V12l3 2"/>', // 1.9.1 restore points
-  undo: '<path d="M9 6.5 4.5 11 9 15.5"/><path d="M4.5 11h10a5 5 0 0 1 0 10H12"/>',
-  tPush: '<path d="M4 5v14"/><path d="M8 12h12M16 8l4 4-4 4"/>',
-  tPull: '<path d="M4 5v14"/><path d="M20 12H8M12 8l-4 4 4 4"/>',
-  tLegs: '<path d="M10 3c0 4 .6 6.3 2.8 8.6L10.2 18l.8 2.5h6.5"/>',
-  tCore: '<rect x="7" y="3.5" width="10" height="17" rx="4"/><path d="M12 7v10M8.8 10h6.4M8.8 14h6.4"/>',
-  duo: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.4-3.2 2.6-5 5.5-5s5.1 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M16 14.2c2.6 0 4.2 1.6 4.6 4.3"/>',
-  copy: '<rect x="8.5" y="8.5" width="11" height="12" rx="2.2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6.5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
-  gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/>',
-  bulb: '<path d="M9 17.5h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
-  turn3: '<path d="M20.5 10.2C20.5 8 16.7 6.2 12 6.2S3.5 8 3.5 10.2s3.8 4 8.5 4c1.1 0 2.200-.1 3.200-.3"/><path d="M12.8 10.7l3.200 3.200-3.200 3.200"/>', // 1.11.0: turn the 3D person around
-  refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5v4.5h-4.5"/>', // 1.11.0: the tip tile's next button
-  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>', // 1.11.0: the inbox bell
-  compass: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
-  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
-  pencil: '<path d="M4 20l1-4.2L15.6 5.2a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19z"/><path d="M13.5 7.3l3.2 3.2"/>',
-  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11.2v5.3"/><circle cx="12" cy="7.7" r="1.15" fill="currentColor" stroke="none"/>',
-  help: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M12 16.8v.2"/>',
-  phone: '<rect x="6.5" y="3" width="11" height="18" rx="2.5"/><path d="M10.5 18h3"/>',
-  download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
-  alert: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.2M12 16.8v.2"/>',
-  check: '<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.2"/>',
-  snow: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2"/>',
-  cap: '<path d="M2.5 9 12 5l9.5 4L12 13z"/><path d="M6.5 10.9V15c1.6 1.5 3.4 2.2 5.5 2.2s3.9-.7 5.5-2.2v-4.1M21.5 9v5"/>',
-  diamond: '<path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M9.5 4 12 9l2.5-5M12 9v11"/>',
-  bag: '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>',
-  chest: '<path d="M4 11h16v8H4z"/><path d="M4 11V9.5A3.5 3.5 0 0 1 7.5 6h9A3.5 3.5 0 0 1 20 9.5V11"/><path d="M10.5 11v3h3v-3"/>',
-  boost: '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>',
-  frame: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="10.5" r="3"/><path d="M6.8 18.2c1.2-2.2 3-3.2 5.2-3.2s4 1 5.2 3.2"/>',
-  sparkle: '<path d="M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7z"/><path d="M18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
-  timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 2.6M10 2.5h4"/>',
-  ticket: '<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14.5 7.5v1.5M14.5 11v2M14.5 15v1.5"/>',
-  tick: '<path d="M5 12.5l4.2 4.2L19 7"/>',
-  trash: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>',
-  logout: '<path d="M14 4.5H7.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H14M10.5 12H20M16.5 8l4 4-4 4"/>',
-  userX: '<circle cx="9.5" cy="8" r="3.5"/><path d="M3 20c.5-3.6 3-5.6 6.5-5.6s6 2 6.5 5.6M17 9l4 4M21 9l-4 4"/>',
-  ban: '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
-  flag: '<path d="M5.5 21V4M5.5 4.5h11l-2.2 4 2.2 4h-11"/>',
-  flameOff: '<path d="M12 21c-4 0-6.5-2.7-6.5-6.3 0-3.2 2.2-5.4 3.6-7.6.6 1.6 1.4 2.6 2.5 3.1C12 7 13 4.7 14.6 3c.6 2.9 3.9 5.6 3.9 10.2 0 4.4-2.6 7.8-6.5 7.8z"/><path d="M12 21c-1.8 0-3-1.2-3-3 0-1.6 1.2-2.6 2-3.8.6 1.2 1.6 1.7 2.3 1.2.6 1 .7 1.7.7 2.6 0 1.8-.9 3-2 3z"/><path d="M3.5 3.5l17 17"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>',
-  play: '<path d="M8 5.5v13l10.5-6.5z"/>', // 1.10.0 Try a plan
-  bookmark: '<path d="M6.5 4h11v16l-5.5-4-5.5 4z"/>',
-  love: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10C19.5 15.4 12 20 12 20z"/>',
-  checklist: '<path d="M4 6.5l1.6 1.6L8.5 5M4 12.5l1.6 1.6 2.9-3.1M4 18.5l1.6 1.6 2.9-3.1"/><path d="M11.5 7h8.5M11.5 13h8.5M11.5 19h8.5"/>',
-  luggage: '<rect x="5.5" y="7" width="13" height="12.5" rx="2.5"/><path d="M9.5 7V4.8a1.3 1.3 0 0 1 1.3-1.3h2.4a1.3 1.3 0 0 1 1.3 1.3V7M9.5 10.5v5.5M14.5 10.5v5.5M8.5 19.5v1M15.5 19.5v1"/>',
-  // 1.8.2 (Michael: "the emoji look unprofessional"): one line style for badges, stats, challenges and the rest
-  target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.2"/>',
-  calendar: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
-  calCheck: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 14.8l2 2 4-4"/>',
-  calDay: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><rect x="13" y="13" width="3.6" height="3.6" rx=".8"/>',
-  flame: '<path d="M12 21c-4 0-6.5-2.7-6.5-6.3 0-3.2 2.2-5.4 3.6-7.6.6 1.6 1.4 2.6 2.5 3.1C12 7 13 4.7 14.6 3c.6 2.9 3.9 5.6 3.9 10.2 0 4.4-2.6 7.8-6.5 7.8z"/><path d="M12 21c-1.8 0-3-1.2-3-3 0-1.6 1.2-2.6 2-3.8.6 1.2 1.6 1.7 2.3 1.2.6 1 .7 1.7.7 2.6 0 1.8-.9 3-2 3z"/>',
-  trend: '<path d="M3.5 17.5l5.5-5.5 3.5 3.5 7.5-7.5"/><path d="M15 8h5v5"/>',
-  medal: '<path d="M8.5 3h7l-2 5.5h-3z"/><circle cx="12" cy="15" r="5.8"/><path d="M12.00 12.60L12.68 14.37L14.57 14.47L13.09 15.66L13.59 17.48L12.00 16.45L10.41 17.48L10.91 15.66L9.43 14.47L11.32 14.37z"/>',
-  star: '<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.6l5.8-.8z"/>',
-  layers: '<path d="M12 3.5 21 8l-9 4.5L3 8z"/><path d="M3 12l9 4.5 9-4.5M3 16l9 4.5 9-4.5"/>',
-  pushup: '<circle cx="18.6" cy="8.6" r="2.1"/><path d="M3.5 16.5l12-4.3M15.5 12.2l.7 6.8"/><path d="M2.5 19.5h19"/>',
-  bars: '<path d="M5.5 20v-6M10 20V9M14.5 20v-8M19 20V4"/>',
-  cake: '<path d="M4.5 20h15v-6.5a2 2 0 0 0-2-2h-11a2 2 0 0 0-2 2z"/><path d="M4.5 16c1.2.9 2.5.9 3.75 0s2.5-.9 3.75 0 2.5.9 3.75 0 2.5-.9 3.75 0"/><path d="M12 11.5V8"/><path d="M12 3.5c1 1.1 1 2.2 0 3-1-.8-1-1.9 0-3z"/>',
-  sunrise: '<path d="M12 4.5v3M4.6 9.6l2.1 2.1M19.4 9.6l-2.1 2.1M2.5 17h19M7 17a5 5 0 0 1 10 0M8 20.5h8"/>',
-  moon: '<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/><path d="M17 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/>',
-  blocks: '<rect x="3" y="12.5" width="8" height="8" rx="1.8"/><rect x="13" y="12.5" width="8" height="8" rx="1.8"/><rect x="8" y="3.5" width="8" height="8" rx="1.8"/>',
-  lotus: '<path d="M12 20c-2.6-2.2-3.6-5-3.6-7.5S9.9 7 12 4.5c2.1 2.5 3.6 5.5 3.6 8S14.6 17.8 12 20z"/><path d="M12 20c-4.6 0-8-2.4-9-6.2 3.3-.2 6.4 1.6 9 6.2zM12 20c4.6 0 8-2.4 9-6.2-3.3-.2-6.4 1.6-9 6.2z"/>',
-  plank: '<circle cx="18.6" cy="9.4" r="2.1"/><path d="M3.5 16.5l12-3.6M15.5 12.9l-.5 4.1h4.5"/><path d="M2.5 19.5h19"/>',
-  plate: '<path d="M8.5 3v5.5a3.5 3.5 0 0 0 7 0V3M12 3v6M12 12v9"/>',
-  bowl: '<path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M12 12c0-4 2.2-6.8 6.5-7.8 0 4.2-2.3 6.8-6.5 7.8zM12 12c-.6-2.6-2.3-4.3-5-4.8"/>',
-  steps: '<path d="M7.5 3c2 0 3 2 3 4.6s-1 3.9-3 3.9-3-1.4-3-3.9S5.5 3 7.5 3zM5.4 13.5h4.2v1.6a2.1 2.1 0 0 1-4.2 0zM16.5 6.5c2 0 3 2 3 4.6s-1 3.9-3 3.9-3-1.4-3-3.9 1-4.6 3-4.6zM14.4 17h4.2v1.6a2.1 2.1 0 0 1-4.2 0z"/>',
-  heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10C19.5 15.4 12 20 12 20z"/><path d="M7 12.5h2.4l1.4-2.4 2 4 1.4-1.6H17"/>',
-  cards: '<rect x="3.5" y="6" width="10" height="14" rx="2" transform="rotate(-10 8.5 13)"/><path d="M14.5 4.6l4.4.8a2 2 0 0 1 1.6 2.3l-1.8 10a2 2 0 0 1-2.3 1.6l-2.3-.4"/>',
-  crown: '<path d="M3 8l4.5 4 4.5-7 4.5 7L21 8l-2 11H5z"/><path d="M5.6 15.5h12.8"/>',
-  puzzle: '<path d="M4 6.5l1.6 1.6 3-3.1M4 12.5l1.6 1.6 3-3.1M4 18.5l1.6 1.6 3-3.1M12 6.5h8M12 12.5h8M12 18.5h8"/>',
-  comeback: '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/>',
-  runner: '<circle cx="15.5" cy="4.5" r="2"/><path d="M13.6 8.6 9.6 10.2l-2 3.4M13.6 8.6l-2 6 3.4 3.2V21M11.6 14.6 8.4 21M13.6 8.6l2 3.4h3.5"/>',
-  ice: '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/><path d="M7.5 10.6l1.6.9"/>',
-  trophy: '<path d="M7.5 4h9v5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5v1.2a3.3 3.3 0 0 0 3.3 3.3M16.5 6h3v1.2a3.3 3.3 0 0 1-3.3 3.3M12 13.5V17M8.5 20.5h7M9.5 17h5v3.5"/>',
-  burst: '<path d="M15.2 10.0L19.0 10.0M14.3 12.3L16.9 14.9M12.0 13.2L12.0 17.0M9.7 12.3L7.1 14.9M8.8 10.0L5.0 10.0M9.7 7.7L7.1 5.1M12.0 6.8L12.0 3.0M14.3 7.7L16.9 5.1"/><path d="M12 17.5V21"/>',
-  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 12V6.8M12 12l2.8 2.8"/>',
-  party: '<path d="M4 20l4.2-11.2 7 7z"/><path d="M13 7.5c.4-1.8 1.6-3 3.4-3M16.5 11c1.8-.4 3-1.6 3-3.4"/><path d="M15 3v.01M21 9.5v.01M19.5 14.5v.01M10.5 3.5v.01"/>',
-  volcano: '<path d="M2.5 20h19l-6.2-10H8.7z"/><path d="M8.7 10l1.6 2.4 1.7-1.4 1.7 1.4 1.6-2.4"/><path d="M10 6.5c0-1.6 1-2.3 2-3.2 1 .9 2 1.6 2 3.2"/>',
-  dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
-  bolt: '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>',
-  squat: '<circle cx="11" cy="4" r="2"/><path d="M11.5 6.5 10.5 12l5 1-1 6.5M11 8.5h6.5M10.5 12l-2.5 7.5"/>',
-  sick: '<path d="M14 14.6V5.2a2 2 0 0 0-4 0v9.4a4.2 4.2 0 1 0 4 0z"/><path d="M12 9.5v7.3"/>',
-  pain: '<path d="M8.5 5.5l10 10M5.5 8.5l10 10"/><rect x="2.8" y="8.3" width="18.4" height="7.4" rx="3.7" transform="rotate(45 12 12)"/>',
-  work: '<rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5M3 12.5h18"/>',
-  plane: '<rect x="6" y="7" width="12" height="12" rx="2.5"/><path d="M9.5 7V4.5h5V7M10 10.5v5M14 10.5v5M8.5 19v1.5M15.5 19v1.5"/>',
-  dots: '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
-  repeat: '<path d="M4 12a6 6 0 0 1 6-6h9M16 3l3 3-3 3M20 12a6 6 0 0 1-6 6H5M8 21l-3-3 3-3"/>',
-  up: '<path d="M12 19.5v-15M6 10.5l6-6 6 6"/>',
-  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5"/>',
-  sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
-  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5S14.4 18.1 12 20.5M12 3.5C9.6 5.9 8.4 8.7 8.4 12s1.2 6.1 3.6 8.5"/>',
-  robot: '<rect x="4.5" y="8" width="15" height="11.5" rx="3"/><path d="M12 4.5V8M2.5 12.5v3M21.5 12.5v3M9.5 16.5h5"/><circle cx="12" cy="4" r=".6"/><circle cx="9" cy="12.3" r="1.2"/><circle cx="15" cy="12.3" r="1.2"/>',
-  // 1.8.2: Muscle Deck jokers, vouchers, packs and perks (no emoji)
-  jcard: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M12 7.8l1.25 2.55 2.8.4-2.03 1.98.48 2.8L12 14.2l-2.5 1.33.48-2.8-2.03-1.98 2.8-.4z"/>',
-  cards3: '<rect x="2.5" y="5.5" width="5.4" height="13" rx="1.6"/><rect x="9.3" y="5.5" width="5.4" height="13" rx="1.6"/><rect x="16.1" y="5.5" width="5.4" height="13" rx="1.6"/>',
-  ladder: '<path d="M7.5 3v18M16.5 3v18M7.5 7h9M7.5 11.5h9M7.5 16h9"/>',
-  playbox: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M10.2 9v6l5-3z"/>',
-  // 1.10.0 (Michael, Nov 1: "what is this supposed to be?"): redrawn as open strokes: forearm with a fist, the biceps, the arm's underside
-  bicep: '<path d="M3.5 18.2C3.3 12.5 4.8 3.8 10.3 3.5a2.400 2.400 0 0 1 2.500 2.400c0 1.200-.9 2.100-2.100 2.100-.8 0-1.400-.3-1.800-.8"/><path d="M10.200 8c-1.200 1.400-.2 4.200-1.300 6.300"/><path d="M11.800 12.800a4.700 4.700 0 0 1 9.200 1.400c0 3.600-3.700 6.300-8.500 6.300-3.600 0-7-.7-9-2.300"/><path d="M14.800 14.300a4.300 4.300 0 0 0-6.300 1.500"/>',
-  pig: '<path d="M5 12c0-3.4 3.2-5.8 7.3-5.8 1.7 0 3.2.4 4.4 1.1L19 5.8v3.4c.8.7 1.3 1.6 1.5 2.6h1v3.2h-1.2a6 6 0 0 1-2.3 2.6V20h-2.6v-1.7c-1 .2-2 .3-3.1.3s-2.1-.1-3.1-.4V20H6.6v-3c-1-1.2-1.6-3-1.6-5z"/><path d="M10 9.4h3.6"/><path d="M5 12.3c-1.3-.1-2-.8-2-2"/>',
-  orbit: '<circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="4.8" r="1.9"/><circle cx="19.2" cy="12" r="1.9"/><circle cx="12" cy="19.2" r="1.9"/><circle cx="4.8" cy="12" r="1.9"/>',
-  hourglass: '<path d="M6.5 3h11M6.5 21h11M7.5 3c0 4.2 4.5 5.6 4.5 9s-4.5 4.8-4.5 9M16.5 3c0 4.2-4.5 5.6-4.5 9s4.5 4.8 4.5 9"/><path d="M9.6 18.5 12 16.6l2.4 1.9"/>',
-  scale: '<path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7l-2.5 6a2.5 2.5 0 0 0 5 0zM19 7l-2.5 6a2.5 2.5 0 0 0 5 0z"/>',
-  oddone: '<circle cx="7" cy="7" r="2.7"/><circle cx="17" cy="7" r="2.7"/><circle cx="7" cy="17" r="2.7"/><path d="M17 13.3l3.7 3.7-3.7 3.7-3.7-3.7z"/>',
-  rocket: '<path d="M12 3c3 2 4.5 5 4.5 9v4h-9v-4c0-4 1.5-7 4.5-9z"/><path d="M7.5 12.5 5 15v4l2.5-1.6M16.5 12.5 19 15v4l-2.5-1.6M10.2 19.2c.4 1.2 1 1.8 1.8 1.8s1.4-.6 1.8-1.8"/><circle cx="12" cy="9.5" r="1.6"/>',
-  coins: '<ellipse cx="12" cy="6.3" rx="7" ry="2.7"/><path d="M5 6.3v4c0 1.5 3.1 2.7 7 2.7s7-1.2 7-2.7v-4M5 10.3v4c0 1.5 3.1 2.7 7 2.7s7-1.2 7-2.7v-4M5 14.3v3.4c0 1.5 3.1 2.7 7 2.7s7-1.2 7-2.7v-3.4"/>',
-  hand: '<path d="M8 12.5V6a1.5 1.5 0 0 1 3 0v5.5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 10a1.5 1.5 0 0 1 3 0v4.5a6.5 6.5 0 0 1-6.5 6.5h-1.2a6 6 0 0 1-5-2.7L4.4 14a1.5 1.5 0 0 1 2.5-1.7L8 14"/>',
-  body: '<circle cx="12" cy="4.6" r="2.1"/><path d="M4.5 9h15M12 9v5.5M12 14.5 8.8 21M12 14.5l3.2 6.5"/>',
-  kettle: '<path d="M9 10V7.5a3 3 0 0 1 6 0V10"/><circle cx="12" cy="15" r="6"/>',
-  zz: '<path d="M3.5 11h6l-6 8h6M13.5 4.5h7l-7 8h7"/>',
-  scissors: '<circle cx="6.5" cy="17.5" r="2.8"/><circle cx="17.5" cy="17.5" r="2.8"/><path d="M8.4 15.4 18.5 3.5M15.6 15.4 5.5 3.5"/>',
-  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
-  // 1.10.0 (design pass): Settings rows get a leading icon each
-  palette: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-.6-.3-1-.6-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.7 1.8-1.7h2a4.5 4.5 0 0 0 4.5-4.5c0-3.7-3.8-6.5-9-6.5z"/><circle cx="7.6" cy="11.2" r="1"/><circle cx="9.8" cy="7.4" r="1"/><circle cx="14.4" cy="7.4" r="1"/>',
-  speaker: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
-  vibrate: '<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.5 9v6M19.5 9v6M2 11v2M22 11v2"/>',
-  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
-  upload: '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14"/>',
-  folder: '<path d="M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
-  sprout: '<path d="M12 21v-9"/><path d="M12 12c0-4 2.5-6.5 7-7 0 4.5-2.5 7-7 7zM12 14.5c-.3-3.2-2.4-5.2-6.5-5.5.2 3.6 2.3 5.5 6.5 5.5z"/>',
-  eraser: '<path d="M8.5 20 3.6 15.1a2 2 0 0 1 0-2.8L12.3 3.6a2 2 0 0 1 2.8 0l5.3 5.3a2 2 0 0 1 0 2.8L11 20z"/><path d="M8.5 20H21M8.6 8.4l7 7"/>',
-  cardPlus: '<rect x="3" y="4" width="11" height="16" rx="2.2"/><path d="M18.5 9v6M15.5 12h6"/>',
-  percent: '<path d="M18.5 5.5l-13 13"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
-  card1: '<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M10.4 9.3 12.6 7.5v9.5"/>',
-  wind: '<path d="M3 8.5h10.5A2.5 2.5 0 1 0 11 6M3 12.5h15.5a2.5 2.5 0 1 1-2.5 2.5M3 16.5h7"/>',
-  cards2x: '<rect x="3.5" y="6.5" width="10" height="14" rx="2"/><path d="M8 6.5v-1a2 2 0 0 1 2-2h8.5a2 2 0 0 1 2 2V16a2 2 0 0 1-2 2h-5"/>',
-  temple: '<path d="M12 3l8.5 4.5h-17z"/><path d="M3 20.5h18M4.5 17.5h15M6.5 10v7.5M10 10v7.5M14 10v7.5M17.5 10v7.5"/>',
-  megaphone: '<path d="M3.5 10v4a1 1 0 0 0 1 1H7l7 4.5v-15L7 9H4.5a1 1 0 0 0-1 1z"/><path d="M7 15l1.2 5h2.3l-1-4.2M17.5 9.5a3.5 3.5 0 0 1 0 5M19.8 7a7 7 0 0 1 0 10"/>',
-  idcard: '<rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><circle cx="8.5" cy="10.6" r="2"/><path d="M5.5 15.5c.6-1.4 1.6-2 3-2s2.4.6 3 2M14 10h4.5M14 13.5h3"/>',
-  plusCircle: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>',
-  tag: '<path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7a1 1 0 0 1 .7.3l8.3 8.3a1.4 1.4 0 0 1 0 2l-6.9 6.9a1.4 1.4 0 0 1-2 0L3.8 12.9a1 1 0 0 1-.3-.7z"/><circle cx="8" cy="8" r="1.5"/>',
-  backpack: '<rect x="2.5" y="9" width="19" height="10.5" rx="3.5"/><path d="M8.5 9V7a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 7v2M7.5 9v10.5M16.5 9v10.5"/>',
-  jar: '<path d="M8 3.5h8M8.5 3.5v2.8L6.8 8.6A4 4 0 0 0 6 11v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8a4 4 0 0 0-.8-2.4l-1.7-2.3V3.5"/><circle cx="12" cy="14.5" r="2.8"/>',
-  cart: '<circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/><path d="M2.5 3.5H5l2.3 11.2a1.5 1.5 0 0 0 1.5 1.3h8.4a1.5 1.5 0 0 0 1.5-1.2L20.5 7H6"/>',
-  binoc: '<circle cx="6.5" cy="15.5" r="3.5"/><circle cx="17.5" cy="15.5" r="3.5"/><path d="M10 15.5h4M3 15V8.5A2.5 2.5 0 0 1 5.5 6h2a2 2 0 0 1 2 2v7.5M21 15V8.5A2.5 2.5 0 0 0 18.5 6h-2a2 2 0 0 0-2 2v7.5"/>',
-  gift: '<rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8.5V20M12 8.5C10.5 5 7 4.5 7 6.8 7 8.5 12 8.5 12 8.5zM12 8.5c1.5-3.5 5-4 5-1.7 0 1.7-5 1.7-5 1.7z"/>',
-  box: '<path d="M4 8.5h16V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M2.5 4.5h19v4h-19zM10 12h4"/>',
-  moneybag: '<path d="M9 3.5h6l-1.5 3h-3z"/><path d="M10.5 6.5C6.5 8.5 4.5 12 4.5 15a5.5 5.5 0 0 0 5.5 5.5h4a5.5 5.5 0 0 0 5.5-5.5c0-3-2-6.5-6-8.5"/><path d="M10.6 11.2v7M10.6 14.7l3.4-3.5M10.6 14.7l3.4 3.5"/>',
-  battery: '<rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M21.5 10.5v3M6 10v4M9.5 10v4M13 10v4"/>',
-  metronome: '<path d="M6 21h12L14.5 3.5h-5z"/><path d="M12 15.5l5-8.5M8.2 17.5h7.6"/>',
-  disc: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.6"/><path d="M12 6.2v.01M12 17.8v.01M6.2 12h.01M17.8 12h.01"/>',
-  bandLoop: '<path d="M7 5c-5 0-5 14 0 14 4 0 6-14 10-14 5 0 5 14 0 14-4 0-6-14-10-14z"/>',
-  beltIco: '<path d="M2 9h6M2 15h6M16 9h6M16 15h6"/><rect x="8" y="7" width="8" height="10" rx="2"/><path d="M12 12h6"/>',
-  shuffle: '<path d="M3 7h3c5 0 6 10 11 10h4M3 17h3c1.7 0 2.9-1.1 4-2.6M13.6 9.2C14.600 7.9 15.700 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',
-  brain: '<path d="M12 5a3 3 0 0 0-5.600-1A3.200 3.200 0 0 0 4 9a3.500 3.500 0 0 0 0 6 3.200 3.200 0 0 0 3.500 4.600A2.800 2.800 0 0 0 12 18zM12 5a3 3 0 0 1 5.600-1A3.200 3.200 0 0 1 20 9a3.500 3.500 0 0 1 0 6 3.200 3.200 0 0 1-3.500 4.600A2.800 2.800 0 0 1 12 18z"/>',
-  link: '<circle cx="8.5" cy="12" r="5"/><circle cx="15.5" cy="12" r="5"/>',
-  barbell: '<path d="M2.5 12h19M5 8v8M8 6v12M16 6v12M19 8v8"/>',
-  feather: '<path d="M19.5 4.5c-6 0-12.5 4-12.5 11.5v1.5h1.5c7.5 0 11-6.5 11-13z"/><path d="M4.5 19.5 14 10"/>',
-  pin: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
-  kcoin: '<circle cx="12" cy="12" r="8.5"/><path d="M10 8v8M10 12l4-4M10 12l4 4"/>',
-  armband: '<path d="M8 3.5 3.5 6.5l2 4 2-1V20.5h9V9.5l2 1 2-4L16 3.5c-.6 1.5-2 2.4-4 2.4S8.6 5 8 3.5z"/><path d="M10.8 12.3l1.6-1.2v6.2"/>',
-  gauge: '<path d="M3.5 17.5a8.5 8.5 0 1 1 17 0"/><path d="M12 17.5l4.2-5.5M3.5 17.5h17"/>',
-  rosette: '<circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.3 7 21l5-2.5 5 2.5-1.5-7.7"/>',
-  house: '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5M10 20v-5h4v5"/>',
-  grid4: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
-  gemini: '<path d="M5 4.5c4 1.6 10 1.6 14 0M5 19.5c4-1.6 10-1.6 14 0M9 6.2v11.6M15 6.2v11.6"/>',
-  team: '<circle cx="12" cy="7" r="2.5"/><circle cx="5.5" cy="10" r="2"/><circle cx="18.5" cy="10" r="2"/><path d="M7.5 20c0-3 2-5 4.5-5s4.5 2 4.5 5M2 18.5c.3-2 1.6-3.5 3.5-3.5M22 18.5c-.3-2-1.6-3.5-3.5-3.5"/>',
-  pullup: '<path d="M3 4h18M8.5 4l2 5M15.5 4l-2 5"/><circle cx="12" cy="9.8" r="2"/><path d="M12 11.8v4.7M12 16.5l-2.3 4M12 16.5l2.3 4"/>',
-  laurel: '<path d="M9 20.5C5.2 19.3 3 15.8 3.5 11.5M15 20.5c3.8-1.2 6-4.7 5.5-9"/><path d="M3.6 15.6c1.6-.2 2.6-1.3 2.7-2.8M3.8 11.6c1.3.3 2.5-.3 3-1.6M20.4 15.6c-1.6-.2-2.6-1.3-2.7-2.8M20.2 11.6c-1.3.3-2.5-.3-3-1.6"/><path d="M12 6.5l1.4 2.9 3.1.4-2.3 2.2.6 3.1-2.8-1.5-2.8 1.5.6-3.1-2.3-2.2 3.1-.4z"/>',
-  boxPlus: '<path d="M4 8.5h16V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M2.5 4.5h19v4h-19zM12 11.5v6M9 14.5h6"/>',
-  searchStar: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5"/><path d="M10.5 7.6l.95 1.9 2.1.3-1.5 1.5.35 2.1-1.9-1-1.9 1 .35-2.1-1.5-1.5 2.1-.3z"/>',
-  whistle: '<circle cx="9" cy="14" r="5.5"/><path d="M12.6 9.8 20.5 7v4.5H14.3"/><circle cx="9" cy="14" r="1.2"/>',
-  contract: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 15.5h4"/>',
-  shelf: '<path d="M3 20.5h18M3 12h18"/><path d="M5.5 12V5h3v7M10 12V6.5h3V12M15.2 12l1.7-6.3 2.8.8-1.5 5.5M5.5 20.5V15h3v5.5M10 20.5v-4h5v4"/>',
-  shield: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z"/><path d="M8.8 12l2.2 2.2 4.2-4.4"/>',
-  trendDown: '<path d="M3.5 6.5l5.5 5.5 3.5-3.5 7.5 7.5"/><path d="M15 16h5v-5"/>',
-  giftStar: '<rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8.5C10.5 5 7 4.5 7 6.8 7 8.5 12 8.5 12 8.5zM12 8.5c1.5-3.5 5-4 5-1.7 0 1.7-5 1.7-5 1.7z"/><path d="M12 14.2l.8 1.6 1.7.3-1.25 1.2.3 1.7-1.55-.8-1.55.8.3-1.7-1.25-1.2 1.7-.3z"/>',
-};
+// The signs are in src/icons.js: solid shapes folded from flat faces, one colour (`currentColor`), light from the top left (2.0.0).
 // size in px; tone = colour (default: inherit). An Ico inside a tinted square: IcoBox.
-function Ico({ n, size = 22, color, sw = 2, style }) {
-  return <svg data-ico={n} viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" style={{ flexShrink: 0, display: "block", fill: "none", stroke: color || "currentColor", strokeWidth: sw, strokeLinecap: "round", strokeLinejoin: "round", ...style }} dangerouslySetInnerHTML={{ __html: ICONS[n] || "" }} />;
+function Ico({ n, size = 22, color, style }) {
+  return <svg data-ico={n} viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" style={{ flexShrink: 0, display: "block", color: color || undefined, ...style }} dangerouslySetInnerHTML={{ __html: icon(n) }} />;
 }
 // 1.8.2 (Michael: "no emoji, icons"): emoji inside a translated text become the app's line icons; a few that are only decoration go away.
 // Use emo(text) where such a text is drawn (never for aria-labels or string maths: it returns React nodes).
@@ -3302,8 +3129,8 @@ function emo(t) {
   return s.split(new RegExp(EMO_SPLIT.source, "gu")).map((p, i) => (i % 2 ? <IcoI key={i} n={EMO_ICO[p][0]} color={EMO_ICO[p][1]} /> : p.replace(/^\uFE0F/, "")));
 }
 // 1.8.2: an icon inside a line of text (1 em, sits on the text like a letter)
-function IcoI({ n, color, sw = 2.3, style }) {
-  return <svg data-ico={n} viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style={{ display: "inline-block", verticalAlign: "-0.14em", flexShrink: 0, fill: "none", stroke: color || "currentColor", strokeWidth: sw, strokeLinecap: "round", strokeLinejoin: "round", ...style }} dangerouslySetInnerHTML={{ __html: ICONS[n] || "" }} />;
+function IcoI({ n, color, style }) {
+  return <svg data-ico={n} viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style={{ display: "inline-block", verticalAlign: "-0.14em", flexShrink: 0, color: color || undefined, ...style }} dangerouslySetInnerHTML={{ __html: icon(n) }} />;
 }
 // 1.8.2: a badge's picture: its line icon in the colour of the level it reached (grey while locked), on a tinted tile
 // well: 1.8.2 (Michael: "on a bronze row the icon is hard to see; put it in a dark 3D hole, no border, lit from below
@@ -3314,7 +3141,7 @@ function BadgeIco({ n, col, size = 40, glow, well }) {
     return <span aria-hidden="true" data-badge-ico={n} data-well="1" data-keep-color="" style={{ width: size, height: size, borderRadius: R, flexShrink: 0, position: "relative", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", background: "radial-gradient(120% 90% at 50% 20%, #0b0f18 0%, #03050a 70%)", boxShadow: "inset 0 4px 7px rgba(0,0,0,.9), inset 0 -1px 1px rgba(255,255,255,.10), 0 1px 0 rgba(255,255,255,.06)" }}>
       {col && <span style={{ position: "absolute", left: "8%", right: "8%", bottom: 0, height: "70%", background: `radial-gradient(60% 100% at 50% 100%, ${c}77, transparent 75%)`, pointerEvents: "none" }} />}
       {col && <span style={{ position: "absolute", left: "22%", right: "22%", bottom: 1, height: 2, borderRadius: 99, background: c, opacity: 0.9, boxShadow: `0 0 8px 1px ${c}`, pointerEvents: "none" }} />}
-      <span style={{ position: "relative", display: "flex", filter: col ? `drop-shadow(0 0 3px ${c}) drop-shadow(0 2px 6px ${c}88)` : "none" }}><Ico n={n} size={Math.round(size * 0.55)} color={col ? `color-mix(in srgb, ${c} 50%, #fff)` : C.dim} sw={2} style={{ opacity: col ? 1 : 0.45 }} /></span>
+      <span style={{ position: "relative", display: "flex", filter: col ? `drop-shadow(0 0 3px ${c}) drop-shadow(0 2px 6px ${c}88)` : "none" }}><Ico n={n} size={Math.round(size * 0.55)} color={col ? `color-mix(in srgb, ${c} 50%, #fff)` : C.dim} style={{ opacity: col ? 1 : 0.45 }} /></span>
     </span>;
   }
   const c = col || C.dim;
@@ -3324,20 +3151,8 @@ function BadgeIco({ n, col, size = 40, glow, well }) {
 function IcoBox({ n, color = C.signal, size = 40 }) {
   return <span aria-hidden="true" style={{ width: size, height: size, borderRadius: Math.round(size * 0.3), background: `${color}1f`, color, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ico n={n} size={Math.round(size * 0.58)} /></span>;
 }
-function TabIcon({ name, active, ink }) {
-  const c = ink || (active ? C.signal : C.dim);
-  const s = { fill: "none", stroke: c, strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round" };
-  if (name === "train") return <svg width="26" height="26" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" {...s} /></svg>;
-  if (name === "plans") return <svg width="26" height="26" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5" {...s} /><path d="M9 4V3h6v1M8.5 10h7M8.5 14h7M8.5 18h4" {...s} /></svg>;
-  if (name === "history") return <svg width="26" height="26" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3" {...s} /><path d="M3.5 10h17M8 3v4M16 3v4" {...s} /><circle cx="12" cy="15" r="1.6" fill={c} stroke="none" /></svg>;
-  if (name === "calories") return <svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 21c-4 0-6.5-2.7-6.5-6.3 0-3.2 2.2-5.4 3.6-7.6.6 1.6 1.4 2.6 2.5 3.1C12 7 13 4.7 14.6 3c.6 2.9 3.9 5.6 3.9 10.2 0 4.4-2.6 7.8-6.5 7.8z" {...s} /></svg>;
-  if (name === "friends") return <svg width="26" height="26" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.4" {...s} /><path d="M2.8 19.5c.9-3.1 3.2-4.8 6.2-4.8s5.3 1.7 6.2 4.8" {...s} /><circle cx="16.6" cy="9.3" r="2.7" {...s} /><path d="M16.4 14.6c2.4.1 4.1 1.6 4.8 4.2" {...s} /></svg>;
-  if (name === "shop") return <svg width="26" height="26" viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: ICONS.bag.replace(/<path /g, `<path fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" `) }} />;
-  // 1.8.0 Muscle Deck: two fanned cards with a suit (Michael: not the same icon as Settings)
-  if (name === "game") return <svg width="26" height="26" viewBox="0 0 24 24"><rect x="8.5" y="3" width="11.5" height="16" rx="2.2" {...s} /><path d="M8.5 6.6 5.4 7.4a1.9 1.9 0 0 0-1.3 2.3l2.7 10a1.9 1.9 0 0 0 2.3 1.3l4.6-1.3" {...s} /><path d="M14.25 7.4l2.6 3.6-2.6 3.6-2.6-3.6z" fill={c} stroke="none" /></svg>;
-  if (name === "profile") return <svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4" {...s} /><path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" {...s} /></svg>;
-  return <svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" {...s} /><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" {...s} /><circle cx="12" cy="12" r="6.6" {...s} /></svg>;
-}
+const TAB_I = { train: "dumbbell", plans: "plans", history: "calendar", calories: "flame", friends: "duo", shop: "bag", game: "cards", profile: "user" }; // the rest = Settings
+const TabIcon = ({ name, active, ink }) => <Ico n={TAB_I[name] || "gear"} size={26} color={ink || (active ? C.signal : C.dim)} />;
 
 // Slide-in drawer from the right with everything in the app. Rendered into <body> (like Sheet).
 const MenuTop = ({ children }) => <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "12px 14px 4px 18px" }}><span style={{ display: "inline-flex", alignItems: "center", gap: 9, height: 42, padding: "0 14px 0 8px", borderRadius: 12, background: `${C.ink}d9`, color: C.chalk, fontFamily: DISPLAY, fontSize: 18, fontWeight: 800 }}><Logo size={28} />HW App</span>{children}</div>;
@@ -3435,7 +3250,7 @@ function NavRows({ items, screen, onGo }) {
               </button>
               {edit && <span data-nav-handle={it.id} role="button" aria-label={T("plMove")} onPointerDown={e => startDrag(e, i)}
                 style={{ position: "absolute", right: 18, top: 1, width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center", color: INKP, touchAction: "none", cursor: "grab" }}>
-                <svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+                <Ico n="menu" size={20} />
               </span>}
             </div>
           );
@@ -3476,7 +3291,7 @@ function MenuBody({ screen, history, profile, session, onGo, onResume, onNews, g
           <span style={{ display: "flex", gap: 12, fontSize: 15, fontWeight: 700, color: me ? INKP : INKD, marginTop: 4 }}><span><IcoI n="bolt" /> {lv.lvl}</span><span><IcoI n="flame" /> {st.n}</span></span>
         </span>
         {claimN > 0 && <span data-menu-claim={claimN} style={{ flexShrink: 0, minWidth: 24, height: 24, boxSizing: "border-box", padding: "0 7px", borderRadius: 99, background: SYS.alert, color: "#fff", fontSize: 13, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center" }}>{claimN > 99 ? "99+" : claimN}</span>}
-        <svg viewBox="0 0 24 24" width={20} height={20} fill="none" stroke={INKP} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}><path d="M9 5l7 7-7 7" /></svg>
+        <Ico n="right" size={17} color={INKP} />
       </button>
       {session && <button onClick={onResume} className="drawerItem" data-resume style={{ ...btnBase, "--i": 1, position: "relative", marginTop: 8, minHeight: 50, padding: "8px 34px 8px 18px", background: "transparent", color: C.signalInk, display: "flex", alignItems: "center", gap: 10, fontSize: 16, textAlign: "left" }}><SignBoard col={C.signal} /><span style={{ position: "relative", display: "inline-flex", alignItems: "center", gap: 10 }}><Ico n="play" size={18} />{resumeLabel(session)}</span></button>}
       <NavRows items={items} screen={session ? null : screen} onGo={onGo} />
@@ -3586,7 +3401,7 @@ function HomeTiles({ history, onCalories, onHistory, noKcal }) { // noKcal = the
             {bar(pct, kcol)}
           </> : <span style={{ display: "block", fontSize: 15, fontWeight: 800, color: C.chalk, marginTop: 5, lineHeight: 1.3 }}>{T("kcHomeSetup")}</span>}
         </span>
-        {s && s.hit ? <span data-home-kcal-hit style={{ display: "flex", color: KC_HIT, flexShrink: 0 }}><Ico n="check" size={24} sw={2.4} /></span> : <Arrow />}
+        {s && s.hit ? <span data-home-kcal-hit style={{ display: "flex", color: KC_HIT, flexShrink: 0 }}><Ico n="check" size={24} /></span> : <Arrow />}
       </Sect>}
       {/* 1.8.2 (Michael, 18:19): the challenges one under the other: tap an icon to see what it is, a bar beside it */}
       <Sect data-home-ch style={{ marginTop: 12, padding: "14px 16px 16px" }}>
@@ -3666,7 +3481,7 @@ function ChallengeRows({ history }) {
 function CloseX({ onClick, color }) {
   return (
     <button onClick={e => { e.stopPropagation(); sfxTap(); onClick(); }} aria-label={T("hide")}
-      style={{ ...btnBase, position: "absolute", top: 6, right: 6, width: 34, height: 34, padding: 0, borderRadius: 99, background: "transparent", color: color || C.dim, fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>
+      style={{ ...btnBase, position: "absolute", top: 6, right: 6, width: 34, height: 34, padding: 0, borderRadius: 99, background: "transparent", color: color || C.dim, fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center" }}><IcoI n="x" /></button>
   );
 }
 
@@ -3928,7 +3743,7 @@ function TipTile({ onGo }) {
         <Ico n="bulb" size={20} color={C.signal} />
         <div style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 800, color: C.dim, letterSpacing: ".02em" }}>{T("hintTitle")}</div>
         {tip.go ? <button type="button" data-tip-go={tip.go} aria-label={T("hintGo")} onClick={() => { sfxTap(); onGo(tip.go, tip.page ? { page: tip.page } : undefined); }} style={{ ...side, color: SYS.fg }}><Arrow /></button> : null}
-        <button type="button" data-tip-next aria-label={T("hintNext")} onClick={() => { sfxTap(); setOff(o => o + 1); }} style={side}><Ico n="refresh" size={17} sw={2.2} /></button>
+        <button type="button" data-tip-next aria-label={T("hintNext")} onClick={() => { sfxTap(); setOff(o => o + 1); }} style={side}><Ico n="refresh" size={17} /></button>
       </div>
       <div data-tip-text style={{ fontSize: 15, color: C.chalk, lineHeight: "1.45em", height: "5.8em", overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical", marginTop: 4, paddingRight: 4 }}>{emo(T("hint_" + tip.k))}</div>
     </div>
@@ -4007,11 +3822,11 @@ function UpdateBanner({ dl, busy, onClose }) {
   return (
     <div data-dl="ready" role="status" style={{ ...card, padding: "12px 14px", marginBottom: 12, borderColor: `${C.mint}88`, display: "flex", alignItems: "center", gap: 10 }}>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 13, fontWeight: 800, color: C.mint }}>✓ {T("updReady", { v: dl.v })}</div>
+        <div style={{ fontSize: 13, fontWeight: 800, color: C.mint }}><IcoI n="tick" />{" "}{T("updReady", { v: dl.v })}</div>
         <div style={{ fontSize: 13, color: C.dim, marginTop: 2 }}>{T("updReadyLater")}</div>
       </div>
       {!busy && <button data-dl-now onClick={() => { sfxTap(); applyUpdateNow(dl.id); }} style={{ ...btnBase, background: C.mint, color: C.ink, padding: "8px 12px", fontSize: 13, flexShrink: 0 }}>{T("updReadyNow")}</button>}
-      <button onClick={onClose} aria-label={T("close")} style={{ ...btnBase, background: "transparent", color: C.dim, padding: "4px 6px", fontSize: 16, flexShrink: 0 }}>✕</button>
+      <button onClick={onClose} aria-label={T("close")} style={{ ...btnBase, background: "transparent", color: C.dim, padding: "4px 6px", fontSize: 16, flexShrink: 0 }}><IcoI n="x" /></button>
     </div>
   );
 }
@@ -4126,14 +3941,14 @@ function DateField({ value, max, onChange, label, field }) {
       <button data-date-field onClick={() => { sfxTap(); const d = parseKey(value || max); setYm([d.getFullYear(), d.getMonth()]); setOpen(true); }} aria-haspopup="dialog" aria-label={`${label}: ${value ? fmtDate(value, true) : ""}`}
         style={{ ...field, width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, textAlign: "left", cursor: "pointer" }}>
         <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{value ? capFirst(fmtDate(value, true)) : "—"}</span>
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style={{ flexShrink: 0 }}><rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke={C.dim} strokeWidth="2" /><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke={C.dim} strokeWidth="2" strokeLinecap="round" /></svg>
+        <Ico n="calendar" size={18} color={C.dim} />
       </button>
       {open && (
         <Sheet title={label} onClose={() => setOpen(false)} short>
           <div data-date-sheet style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-            <button onClick={() => shift(-1)} aria-label={T("prevMonth")} style={{ ...ghostBtn, color: SYS.fg, padding: "6px 14px", fontSize: 18 }}>‹</button>
+            <button onClick={() => shift(-1)} aria-label={T("prevMonth")} style={{ ...ghostBtn, color: SYS.fg, padding: "6px 14px", fontSize: 18 }}><IcoI n="left" /></button>
             <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.chalk }}>{capFirst(fmtMonthYear(first))}</div>
-            <button onClick={() => canNext && shift(1)} disabled={!canNext} aria-label={T("nextMonth")} style={{ ...ghostBtn, color: SYS.fg, padding: "6px 14px", fontSize: 18, opacity: canNext ? 1 : 0.3 }}>›</button>
+            <button onClick={() => canNext && shift(1)} disabled={!canNext} aria-label={T("nextMonth")} style={{ ...ghostBtn, color: SYS.fg, padding: "6px 14px", fontSize: 18, opacity: canNext ? 1 : 0.3 }}><IcoI n="right" /></button>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 5 }}>
             {weekdaysShort().map(w => <div key={w} style={{ textAlign: "center", fontSize: 11, fontWeight: 700, color: C.dim, paddingBottom: 2 }}>{w}</div>)}
@@ -4278,10 +4093,10 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
   );
   const sub = { fontSize: 13, color: C.chalk, fontWeight: 800, margin: "16px 0 7px" };
   const chipS = { display: "inline-flex", alignItems: "center", gap: 6, margin: "10px 0 18px", padding: "6px 12px", borderRadius: 99, background: `${C.mint}1f`, border: `1px solid ${C.mint}66`, color: C.mint, fontSize: 13, fontWeight: 700 };
-  const hcChip = <div data-ob-fromhc style={chipS}>✓ {T("obFromHc")}</div>;
+  const hcChip = <div data-ob-fromhc style={chipS}><IcoI n="tick" />{" "}{T("obFromHc")}</div>;
   // filled in from the account: the chip takes the place of the step's explanation, like Health Connect's
   const cl = id => fromCloud.includes(id);
-  const about = (step, txt) => (cl(step) ? <div data-ob-fromcloud={step} style={chipS}>✓ {T("obFromCloud")}</div> : desc(txt));
+  const about = (step, txt) => (cl(step) ? <div data-ob-fromcloud={step} style={chipS}><IcoI n="tick" />{" "}{T("obFromCloud")}</div> : desc(txt));
   const ask = askDate && (
         <Sheet title={T("kcNoDateTitle")} onClose={() => setAskDate(false)}>
           <div style={{ fontSize: 15, color: C.chalk, lineHeight: 1.55 }}>{T("kcNoDateBody")}</div>
@@ -4291,7 +4106,7 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
       );
   const head = <>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6, minHeight: 34 }}>
-        {step > 0 ? <button data-ob-back onClick={() => { sfxTap(); goTo(step - 1); }} aria-label={T("back")} style={{ ...btnBase, background: "transparent", color: C.chalk, fontSize: 15, padding: "6px 2px", flexShrink: 0 }}>‹ {T("back")}</button> : <span />}
+        {step > 0 ? <button data-ob-back onClick={() => { sfxTap(); goTo(step - 1); }} aria-label={T("back")} style={{ ...btnBase, background: "transparent", color: C.chalk, fontSize: 15, padding: "6px 2px", flexShrink: 0 }}><IcoI n="left" />{" "}{T("back")}</button> : <span />}
         <span style={{ flex: 1 }} />
         <button data-ob-skipall onClick={() => { sfxTap(); onDone(); }} style={{ ...btnBase, background: "transparent", color: C.dim, fontSize: 13, padding: "6px 2px", flexShrink: 0 }}>{T("obSkipAll")}</button>
       </div>
@@ -4311,7 +4126,7 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
           {desc(T("obAcctD"))}
           {signedIn ? (
             <div data-ob-acct="ok" style={{ ...card, padding: "14px 16px", borderColor: `${C.mint}99` }}>
-              <div style={{ fontSize: 15, fontWeight: 800, color: C.mint }}>✓ {T("obAcctOk")}{gName || (acct.prof && acct.prof.nick) ? ` · ${gName || acct.prof.nick}` : ""}</div>
+              <div style={{ fontSize: 15, fontWeight: 800, color: C.mint }}><IcoI n="tick" />{" "}{T("obAcctOk")}{gName || (acct.prof && acct.prof.nick) ? ` · ${gName || acct.prof.nick}` : ""}</div>
             </div>
           ) : <>
             <button data-ob-age role="checkbox" aria-checked={age16} onClick={() => { sfxTap(); setAge16(v => !v); }}
@@ -4331,12 +4146,12 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
           <input className="obf" data-ob-name value={name} maxLength={needNick ? 20 : 24} autoFocus onChange={e => { setName(needNick ? e.target.value.replace(/\s/g, "_") : e.target.value); setErr(""); }} onKeyDown={e => { if (e.key === "Enter" && name.trim()) next(); }} placeholder={T("obNamePh")} aria-label={T("obNamePh")} style={bigField} />
         </>}
         {id === "hc" && <>
-          <div aria-hidden="true" style={{ display: "flex", gap: 10, color: C.mint }}><Ico n="steps" size={44} sw={1.8} /><Ico n="heart" size={44} sw={1.8} /></div>
+          <div aria-hidden="true" style={{ display: "flex", gap: 10, color: C.mint }}><Ico n="steps" size={44} /><Ico n="heart" size={44} /></div>
           <div style={{ marginTop: 12 }}>{title(T("obHcT"))}</div>
           {desc(T("obHcD"))}
           {hcRes && hcRes.ok ? (
             <div data-ob-hc="ok" style={{ ...card, padding: "14px 16px", borderColor: `${C.mint}99` }}>
-              <div style={{ fontSize: 15, fontWeight: 800, color: C.mint }}>✓ {T("obHcOk")}</div>
+              <div style={{ fontSize: 15, fontWeight: 800, color: C.mint }}><IcoI n="tick" />{" "}{T("obHcOk")}</div>
               <div style={{ fontSize: 13, color: C.chalk, lineHeight: 1.5, marginTop: 4 }}>{hcRes.h || hcRes.w ? T("obHcGot", { what: [hcRes.h ? `${T("setup_height")} ${hcRes.h} cm` : "", hcRes.w ? `${T("setup_weight")} ${hcRes.w} kg` : ""].filter(Boolean).join(", ") }) : T("obHcNone")}</div>
               <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 6 }}>{T("obHcFood")}</div>
             </div>
@@ -4428,7 +4243,7 @@ function SetupCard({ profile, kcal, onFix, onClose }) {
         {lines.map((l, i) => <div key={i} style={{ fontSize: 13, color: C.chalk, lineHeight: 1.45, marginTop: 3 }}>{l}</div>)}
       </div>
       <button data-setup-fix onClick={() => { sfxTap(); onFix(step); }} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 15, flexShrink: 0 }}>{T("setupFix")}</button>
-      <button onClick={onClose} aria-label={T("close")} style={{ ...btnBase, background: "transparent", color: C.dim, padding: "8px 10px", fontSize: 16, flexShrink: 0, position: "absolute", right: 6, top: 6 }}>✕</button>
+      <button onClick={onClose} aria-label={T("close")} style={{ ...btnBase, background: "transparent", color: C.dim, padding: "8px 10px", fontSize: 16, flexShrink: 0, position: "absolute", right: 6, top: 6 }}><IcoI n="x" /></button>
     </div>
   );
 }
@@ -4665,7 +4480,7 @@ function YearCard({ y: r, history, onClose }) {
   const [open, setOpen] = useState(false), [st, setSt] = useState("");
   const mon = i => fmtWith(new Date(r.y, i, 1), { month: "narrow" });
   const monLong = i => fmtWith(new Date(r.y, i, 1), { month: "long" });
-  const stat = (ic, v, col) => <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><Ico n={ic} size={15} color={col} sw={2.3} />{v}</span>;
+  const stat = (ic, v, col) => <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><Ico n={ic} size={15} color={col} />{v}</span>;
   const hours = Math.floor(r.secs / 60);
   const share = async () => {
     if (st === "busy") return;
@@ -4711,7 +4526,7 @@ function YearCard({ y: r, history, onClose }) {
       <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
         <button type="button" data-year-open aria-expanded={open} onClick={() => { sfxTap(); setOpen(o => !o); }} style={{ ...btnBase, background: C.panelHi, color: C.chalk, padding: "10px 14px", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 6 }}>{T(open ? "yearLess" : "yearOpen")}<Chevron open={open} /></button>
         <button type="button" data-year-share data-state={st || "idle"} onClick={share} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 7 }}>
-          <Ico n="upload" size={16} color={C.signalInk} sw={2.3} />{st === "busy" ? "…" : T("sumShare")}
+          <Ico n="upload" size={16} color={C.signalInk} />{st === "busy" ? "…" : T("sumShare")}
         </button>
       </div>
       {(st === "saved" || st === "err") && <div role="status" data-year-share-msg style={{ fontSize: 13, color: st === "err" ? "#ff8a80" : C.mint, marginTop: 6 }}>{T(st === "err" ? "frErr" : "shareSaved")}</div>}
@@ -4721,7 +4536,7 @@ function YearCard({ y: r, history, onClose }) {
 function RecapCard({ recap: r, history, onClose }) {
   const [st, setSt] = useState("");
   const wd = weekdaysShort();
-  const stat = (ic, v, col) => <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><Ico n={ic} size={15} color={col} sw={2.3} />{v}</span>;
+  const stat = (ic, v, col) => <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><Ico n={ic} size={15} color={col} />{v}</span>;
   const share = async () => {
     if (st === "busy") return;
     sfxTap(); setSt("busy");
@@ -4760,7 +4575,7 @@ function RecapCard({ recap: r, history, onClose }) {
         ))}
       </div>
       <button type="button" data-recap-share data-state={st || "idle"} onClick={share} style={{ ...btnBase, marginTop: 12, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 7 }}>
-        <Ico n="upload" size={16} color={C.signalInk} sw={2.3} />{st === "busy" ? "…" : T("sumShare")}
+        <Ico n="upload" size={16} color={C.signalInk} />{st === "busy" ? "…" : T("sumShare")}
       </button>
       {(st === "saved" || st === "err") && <div role="status" data-recap-share-msg style={{ fontSize: 13, color: st === "err" ? "#ff8a80" : C.mint, marginTop: 6 }}>{T(st === "err" ? "frErr" : "shareSaved")}</div>}
     </div>
@@ -4832,7 +4647,7 @@ function Inbox({ screen, history, ui, setUi, active, profile, kcal, onGo, upd, a
       {has("setup") && <SetupCard profile={profile} kcal={kcal} onFix={onSetup} onClose={() => setUi({ ...ui, setupHidden: true })} />}
       {has("upd") && <UpdateCard onOpen={upd.open} onClose={upd.close} />}
       {has("done") && ntBox("done", C.mint, <>
-        <div className="pop" style={{ width: 38, height: 38, borderRadius: 99, background: C.mint, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 900, flexShrink: 0 }}>✓</div>
+        <div className="pop" style={{ width: 38, height: 38, borderRadius: 99, background: C.mint, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 900, flexShrink: 0 }}><IcoI n="tick" /></div>
         <div style={{ minWidth: 0 }}>
           <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, lineHeight: 1, color: C.mint }}>{L.doneTitles[dv.t % L.doneTitles.length]}</div>
           <div style={{ fontSize: 13, color: C.chalk, marginTop: 3, fontWeight: 600 }}>{last.day ? fmt(L.doneSubs[dv.s % L.doneSubs.length], { day: last.day }) : fmt(L.doneSubsPlan[dv.s % L.doneSubsPlan.length], { name: entryTitle(last) })}</div>
@@ -4946,10 +4761,10 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
           warm-up; it is a normal workout (streak, XP, history). 1.11.0: with an own plan it is that plan (one set of its
           first 4 exercises), not day A/B/C */}
       {!active && (!doneToday || canSkip) && <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
-        {!doneToday && <button type="button" data-quick5 title={own ? undefined : T("quick5D", { d: day.id })} onClick={() => { unlockAudio(); sfxTap(); if (weekOn && own) onStartPlan(own, wdSel, true); else onStart(day.id, 1, true); }} style={quietBtn}><Ico n="bolt" size={17} color={C.signal} sw={2.3} style={{ flexShrink: 0 }} /><span>{T("quick5")}</span></button>}
-        {canSkip && <button type="button" data-skip-btn onClick={onFreeze} style={quietBtn}><Ico n="ice" size={17} color={C.sky} sw={2.2} style={{ flexShrink: 0 }} /><span>{noEmo(T("skipBtn"))}</span></button>}
+        {!doneToday && <button type="button" data-quick5 title={own ? undefined : T("quick5D", { d: day.id })} onClick={() => { unlockAudio(); sfxTap(); if (weekOn && own) onStartPlan(own, wdSel, true); else onStart(day.id, 1, true); }} style={quietBtn}><Ico n="bolt" size={17} color={C.signal} style={{ flexShrink: 0 }} /><span>{T("quick5")}</span></button>}
+        {canSkip && <button type="button" data-skip-btn onClick={onFreeze} style={quietBtn}><Ico n="ice" size={17} color={C.sky} style={{ flexShrink: 0 }} /><span>{noEmo(T("skipBtn"))}</span></button>}
       </div>}
-      {active && canSkip && <button type="button" data-skip-btn onClick={onFreeze} style={{ ...quietBtn, width: "100%", marginTop: 12 }}><Ico n="ice" size={17} color={C.sky} sw={2.2} /><span>{noEmo(T("skipBtn"))}</span></button>}
+      {active && canSkip && <button type="button" data-skip-btn onClick={onFreeze} style={{ ...quietBtn, width: "100%", marginTop: 12 }}><Ico n="ice" size={17} color={C.sky} /><span>{noEmo(T("skipBtn"))}</span></button>}
       {st.frozenToday && <div style={{ fontSize: 13, color: C.sky, marginTop: 8 }}><IcoI n="ice" /> {noEmo(T("frozenToday"))}</div>}
       {(META.skips || {})[dateKey()] && <div data-skip-today style={{ fontSize: 13, color: C.dim, marginTop: 4 }}>{T("skipSaved", { r: `${T("skip_" + META.skips[dateKey()].r)}${META.skips[dateKey()].note ? ` (${META.skips[dateKey()].note})` : ""}` })}</div>}
     </>
@@ -5109,13 +4924,13 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "10px 14px" }}>
           <button type="button" data-room-day onClick={() => { sfxTap(); setDaySheet(true); }} aria-haspopup="dialog" style={{ ...btnBase, background: "transparent", color: C.chalk, padding: 0, textAlign: "left", minWidth: 0, flex: long ? "1 1 100%" : "1 1 130px", borderRadius: 10 }}>
             <span data-day-title style={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, overflow: "hidden", fontFamily: DISPLAY, fontWeight: 800, fontSize: long ? `min(${fitFont(title, 30, 20)}, ${split ? 8 : 5}vh)` : `min(${fitFont(title, 44, 11)}, ${split ? 11 : 7.4}vh)`, lineHeight: long ? 1.12 : 1.06, letterSpacing: "-.02em", overflowWrap: "anywhere" }}>{title}</span>
-            <span data-room-sub style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 5, fontSize: 16, fontWeight: 500, lineHeight: 1.25, color: `${C.chalk}e6` }}>{doneToday && <Ico n="check" size={17} sw={3} color={C.mint} />}<span>{sub}</span><Arrow size="1.1em" /></span>
+            <span data-room-sub style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 5, fontSize: 16, fontWeight: 500, lineHeight: 1.25, color: `${C.chalk}e6` }}>{doneToday && <Ico n="check" size={17} color={C.mint} />}<span>{sub}</span><Arrow size="1.1em" /></span>
           </button>
           <div data-home-week data-week-count={weekCount} aria-label={T("weekLine", { count: TP("workouts", weekCount) })} style={{ display: "flex", gap: 1, flex: "0 0 auto", marginRight: -5 }}>
             {week.map((w, i) => {
               const wd = i + 1, pick = weekOn && wd === wdSel && !w.on, planDay = weekOn && !PLN.isRest(P, wd), now = pick || (w.isToday && !weekOn);
               return <button key={w.k} data-week-day={w.k} data-week-kc={w.kc || "none"} data-week-pick={pick ? 1 : 0} onClick={() => pickWeekDay({ ...w, wd })} aria-label={`${w.lb} ${fmtDate(w.k)}${w.on ? " ✓" : ""}`} style={{ ...btnBase, background: "transparent", color: C.chalk, padding: "8px 0 2px", width: 29, fontSize: "calc(13px / var(--ts, 1))", fontWeight: w.isToday ? 800 : 500, lineHeight: 1.2, borderRadius: 8 }}>
-                <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 20, height: 20, boxSizing: "border-box", borderRadius: 99, margin: "0 auto 5px", background: w.on ? C.chalk : now ? C.signal : "transparent", color: C.ink, border: w.on || now ? "none" : `2px solid ${C.chalk}8c` }}>{w.on ? <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 13l5.5 5.5L20 6.5" /></svg> : planDay ? <span style={{ width: 5, height: 5, borderRadius: 99, background: pick ? C.signalInk : C.chalk }} /> : null}</span>{w.lb}</button>;
+                <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 20, height: 20, boxSizing: "border-box", borderRadius: 99, margin: "0 auto 5px", background: w.on ? C.chalk : now ? C.signal : "transparent", color: C.ink, border: w.on || now ? "none" : `2px solid ${C.chalk}8c` }}>{w.on ? <Ico n="tick" size={14} /> : planDay ? <span style={{ width: 5, height: 5, borderRadius: 99, background: pick ? C.signalInk : C.chalk }} /> : null}</span>{w.lb}</button>;
             })}
           </div>
         </div>
@@ -5130,13 +4945,13 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
         <RoomStage k="home" night={night} tail={active ? 104 : 52} minMid={notice ? 230 : "min(210px, 32vh)"} padTop={78} fig={{ "data-room-man": 1, "aria-label": T("tapMan") }} deck={deck}
           top={<div data-notice={notice || "none"} style={{ pointerEvents: "auto" }}>{noticePart}</div>}
           tags={(p, g) => { const hi = g.a + 4, sm = split && g.W < 350, tag = (k2, x, y, text, fn, right) => { const [l, t] = p(x, y); return <button type="button" key={k2} data-room-tag={k2} onClick={fn} className="hitPad" style={{ ...roomTag(), "--hp": "5px", ...(right ? { right: Math.max(8, g.W - l) } : { left: Math.max(8, l) }), top: Math.min(g.b - 40, Math.max(hi + (split && (!right || sm) ? 24 : 0), t)) }}>{text}</button>; }; // split: the date is above the labels on the left
-            const [wx, wy] = p(212, 136), [lx, ly] = p(100, 246), goBadges = () => { PAGER_START.pf = 1; goTo("profile")(); };
+            const V = split ? { win: [192, 0, 151, 158], lamp: [152, 62], kcal: [112, 166, 72, 91], badges: [71, 29, 85, 125], t: [344, 30], tb: [72, 152], tk: [114, 238] } : { win: [212, 136, 176, 240], lamp: [100, 246], kcal: [16, 390, 104, 130], badges: [0, 222, 84, 130], t: [378, 122], tb: [8, 349], tk: [24, 492] } /* where the things are on the picture */, [wx, wy] = p(V.win[0], V.win[1]), [lx, ly] = p(...V.lamp), lw = split ? 48 : 72, goBadges = () => { PAGER_START.pf = 1; goTo("profile")(); };
             const thing = (k2, x, y, w, h, fn) => { const [l, t0] = p(x, y), t = Math.max(hi, t0), b = Math.min(g.b, t0 + h * g.s); return b - t > 20 && <button type="button" aria-hidden="true" tabIndex={-1} data-room-thing={k2} onClick={fn} style={{ ...btnBase, position: "absolute", zIndex: 1, background: "transparent", left: l, top: t, width: w * g.s, height: b - t }} />; }; // the thing itself can be tapped, not only its label
             return <>
-              {thing("kcal", 16, 390, 104, 130, goTo("calories"))}{thing("badges", 0, 222, 84, 130, goBadges)}
-              <button type="button" aria-hidden="true" tabIndex={-1} data-room-window onClick={goTo("history")} style={{ ...btnBase, position: "absolute", zIndex: 1, background: "transparent", left: wx, top: Math.max(hi, wy), width: 176 * g.s, height: Math.max(0, wy + 240 * g.s - Math.max(hi, wy)) }} />
-              <button type="button" data-room-lamp={night ? 1 : 0} aria-label={T(night ? "lampN" : "lampD")} aria-pressed={night} onClick={() => { sfxTap(); setUi({ ...ui, roomLamp: { k: lampKey(), n: !night } }); if (onLamp) onLamp(); }} style={{ ...btnBase, position: "absolute", zIndex: 2, background: "transparent", left: lx, top: Math.max(hi, ly), width: 72 * g.s, height: 72 * g.s, borderRadius: 99 }} />
-              {tag("trail", 378, 122, T("yourTrail"), goTo("history"), true)}{tag("badges", 8, 349, T("badgesTitle"), goBadges)}{tag("kcal", 24, 492, T("kcTile"), goTo("calories"))}
+              {thing("kcal", ...V.kcal, goTo("calories"))}{thing("badges", ...V.badges, goBadges)}
+              <button type="button" aria-hidden="true" tabIndex={-1} data-room-window onClick={goTo("history")} style={{ ...btnBase, position: "absolute", zIndex: 1, background: "transparent", left: wx, top: Math.max(hi, wy), width: V.win[2] * g.s, height: Math.max(0, wy + V.win[3] * g.s - Math.max(hi, wy)) }} />
+              <button type="button" data-room-lamp={night ? 1 : 0} aria-label={T(night ? "lampN" : "lampD")} aria-pressed={night} onClick={() => { sfxTap(); setUi({ ...ui, roomLamp: { k: lampKey(), n: !night } }); if (onLamp) onLamp(); }} style={{ ...btnBase, position: "absolute", zIndex: 2, background: "transparent", left: lx, top: Math.max(hi, ly), width: lw * g.s, height: lw * g.s, borderRadius: 99 }} />
+              {tag("trail", ...V.t, T("yourTrail"), goTo("history"), true)}{tag("badges", ...V.tb, T("badgesTitle"), goBadges)}{tag("kcal", ...V.tk, T("kcTile"), goTo("calories"))}
             </>; }}>
           <div className="rmHome" style={{ paddingTop: 4 }}>
             {todayBits}
@@ -5389,7 +5204,7 @@ function KcalWeekDots({ history, full }) {
                 <circle cx="14" cy="14" r={R} fill={hit ? KC_HIT : "none"} stroke={hit ? KC_HIT : isT && !w.kind ? `${C.chalk}55` : C.line} strokeWidth="2.5" />
                 {!hit && fill > 0 && <circle cx="14" cy="14" r={R} fill="none" stroke={w.pct > 1 ? "#ff8a80" : KC_LOG} strokeWidth="2.5" strokeLinecap="round" strokeDasharray={`${Math.max(2, fill * CIRC)} ${CIRC}`} />}
               </svg>
-              {hit && <span style={{ position: "relative", fontSize: 13, fontWeight: 900, color: C.ink }}>✓</span>}
+              {hit && <span style={{ position: "relative", fontSize: 13, fontWeight: 900, color: C.ink }}><IcoI n="tick" /></span>}
             </div>
           </div>
         );
@@ -5465,7 +5280,7 @@ function HcGuide({ st, onClose, onCheck, onConnect }) {
   const chk = useAct();
   const step = (n, done, title, kids) => (
     <div data-hc-step={n} data-done={done ? 1 : 0} style={{ display: "flex", gap: 12, alignItems: "flex-start", marginTop: n > 1 ? 18 : 0 }}>
-      <span style={{ width: 28, height: 28, borderRadius: 99, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, fontSize: 15, background: done ? C.mint : C.panelHi, color: done ? C.ink : C.chalk }}>{done ? <Ico n="check" size={16} sw={2.6} /> : n}</span>
+      <span style={{ width: 28, height: 28, borderRadius: 99, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, fontSize: 15, background: done ? C.mint : C.panelHi, color: done ? C.ink : C.chalk }}>{done ? <Ico n="check" size={16} /> : n}</span>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk, lineHeight: 1.3 }}>{title}</div>
         <div style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, marginTop: 4 }}>{kids}</div>
@@ -5665,7 +5480,7 @@ function DayEntries({ kcal, day, onRemove, pad = "8px 0", paper }) {
           <span data-entry-time style={{ fontSize: 13, color: K.dim, minWidth: 44, flexShrink: 0, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{time(x.ts)}</span>
           <span style={{ flex: 1, fontSize: 15, color: K.chalk, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{x.hc ? <><span aria-hidden="true"><IcoI n="plate" color={K.log} /> </span><span data-entry-app style={{ color: K.dim }}>{hcAppName(x)}</span></> : x.note}</span>
           <span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, color: x.hc ? K.hit : K.chalk, textDecoration: x.own && ign ? "line-through" : "none" }}>{nf(x.kcal)}</span>
-          {x.own ? <button onClick={() => onRemove(day, x.ts)} aria-label={T("kcDelete")} style={{ ...btnBase, background: "transparent", color: K.dim, padding: "4px 8px", fontSize: 15 }}>✕</button> : <span style={{ width: 31, flexShrink: 0 }} />}
+          {x.own ? <button onClick={() => onRemove(day, x.ts)} aria-label={T("kcDelete")} style={{ ...btnBase, background: "transparent", color: K.dim, padding: "4px 8px", fontSize: 15 }}><IcoI n="x" /></button> : <span style={{ width: 31, flexShrink: 0 }} />}
         </div>
       ))}
       {hc > 0 && !items.length && (
@@ -5834,8 +5649,8 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
           {(isNative || window.__hwHealthSim) && <div style={{ marginTop: 18 }}><HealthCard kcal={kcal} setKcal={setKcal} defOpen={fold("hc")} onToggle={v => (KC_FOLD.hc = v)} /></div>}
           <Sect data-kc-streak-card title={weekT} meta={<KcalStreakChip history={history} small />} style={{ marginTop: 18 }}><KcalWeekDots history={history} full /></Sect>
           {days.length > 0 && <ColdShelves data-kc-notes={days.length} style={{ marginTop: 20 }}>
-            {days.slice(0, 14).map(d => { const tot = dayTotal(kcal, d), q = kcalNow(history, d), k = (parseKey(d).getDate() + parseKey(d).getMonth()) % 3; return (
-              <ColdItem key={d} data-kc-note={d} data-kc-boxes={boxesOf(tot)} pics={Array.from({ length: boxesOf(tot) }, (_, i) => "box" + ((k + i) % 3))} onClick={() => { sfxTap(); setOpenDay(d); pg.goPage(1); }} name={capFirst(fmtWith(parseKey(d), { weekday: "short", day: "numeric", month: "numeric" }))} n={tot} hit={!!(q && q.hit)} />); })}
+            {days.slice(0, 14).map(d => { const tot = dayTotal(kcal, d), q = kcalNow(history, d); return (
+              <ColdItem key={d} data-kc-note={d} data-kc-boxes={boxesOf(tot)} pics={Array.from({ length: boxesOf(tot) }, (_, i) => boxesOf(tot) - 1 - i)} onClick={() => { sfxTap(); setOpenDay(d); pg.goPage(1); }} name={capFirst(fmtWith(parseKey(d), { weekday: "short", day: "numeric", month: "numeric" }))} n={tot} hit={!!(q && q.hit)} />); })}
           </ColdShelves>}
         </div>
         <div {...pg.pageProps(1)}>
@@ -5873,7 +5688,7 @@ function QuickFood({ kcal, typed, onAdd }) {
     <div data-quick-food role="group" aria-label={T("kcAgain")} className="noBar" style={{ display: "flex", gap: 6, overflowX: "auto", overscrollBehaviorX: "contain", margin: "10px -16px 0", padding: "0 16px 2px" }}>
       {list.map(x => <button key={x.k} type="button" data-quick-item={x.kcal} disabled={!!did} onClick={() => { setDid(x.k); onAdd(x.kcal, x.name); }} aria-label={`${T("kcAgain")}: ${x.name}, ${x.kcal} kcal`}
         style={{ ...btnBase, ...(did === x.k ? { background: C.mint, color: C.ink, border: `1px solid ${C.mint}` } : { ...SUNK(), color: C.chalk }), flexShrink: 0, maxWidth: 210, minHeight: 40, padding: "7px 12px", borderRadius: 999, fontSize: 13, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 7, transition: `background ${MO.t1}` }}>
-        <Ico n={did === x.k ? "check" : "plus"} size={13} sw={2.8} color={did === x.k ? C.ink : C.signal} /><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{x.name}</span><span style={{ color: did === x.k ? C.ink : C.dim, fontVariantNumeric: "tabular-nums" }}>{nf(x.kcal)}</span>
+        <Ico n={did === x.k ? "check" : "plus"} size={13} color={did === x.k ? C.ink : C.signal} /><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{x.name}</span><span style={{ color: did === x.k ? C.ink : C.dim, fontVariantNumeric: "tabular-nums" }}>{nf(x.kcal)}</span>
       </button>)}
     </div>
   );
@@ -5900,7 +5715,7 @@ function WeightCard({ kcal, setKcal }) {
           <div data-weight-now style={{ fontFamily: DISPLAY, fontSize: 46, fontWeight: 900, lineHeight: 0.95, color: C.chalk }}>{fmtW(last ? last.kg : kcal.weight)}<span style={{ fontSize: 18, color: C.dim, marginLeft: 5 }}>kg</span></div>
           {delta !== null && <div data-weight-delta style={{ fontSize: 13, color: C.dim, marginTop: 5 }}><b style={{ color: C.chalk }}>{signed(delta, fmtW)} kg</b> · {T("wtSince", { d: fmtShortDM(parseKey(first.d)) })}</div>}
         </div>
-        <button type="button" data-weight-log onClick={() => { sfxTap(); setLog(true); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), width: "auto", padding: "13px 16px", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 7, flexShrink: 0 }}><Ico n="plus" size={16} sw={2.6} />{T("wtLog")}</button>
+        <button type="button" data-weight-log onClick={() => { sfxTap(); setLog(true); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), width: "auto", padding: "13px 16px", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 7, flexShrink: 0 }}><Ico n="plus" size={16} />{T("wtLog")}</button>
       </div>
       {pts.length > 1 ? <WeightChart pts={pts} /> : <div data-weight-empty style={{ fontSize: 13, color: C.dim, lineHeight: 1.5, marginTop: 12 }}>{T("wtNeed")}</div>}
       {all.length > 1 && <Seg label={T("wtT")} value={range} onPick={v => { sfxTap(); setRange(v); }} items={WT_RANGES.map(([d, l]) => [d, l(), { "data-weight-range": d }])} style={{ marginTop: 10 }} />}
@@ -5975,42 +5790,48 @@ function WeightSheet({ kcal, setKcal, list, onClose }) {
   );
 }
 // 2.0.0 (Michael, Dec 28, 2026: "the calories could be in the fridge on shelves, like the shop"): the open fridge. On top the door of the freezer
-// with today's number, under it glass shelves: what you ate today (foods.js picks the picture by its name), then a shelf for every few days before:
-// lunch boxes, the more you ate, the more of them. A shelf repeats both ways (`fr_shelf.webp`, 780 × 370 units), so a list never ends in the middle.
-const FD = { apple: [150, 130], banana: [190, 130], eggs: [200, 150], milk: [120, 205], yogurt: [170, 125], cheese: [180, 130], sandwich: [200, 135], chicken: [220, 150], fish: [210, 115], salad: [200, 130], soup: [200, 130], pasta: [200, 130], pizza: [230, 120], cake: [180, 130], choc: [170, 150], juice: [170, 200], shake: [130, 205], mug: [150, 115], burger: [180, 130], jar: [130, 165], box0: [230, 125], box1: [230, 125], box2: [230, 125] };
+// with today's number, under it glass shelves: what you ate today, then a shelf for every few days before. All food is the same kind of box (Michael, the same
+// day: "if someone writes a schnitzel, a picture can't show it; and Samsung Health doesn't say what I ate"): one box = one meal, its lid says when (0 yellow = morning,
+// 1 green = midday, 2 blue = evening), its size how much. A day before = its boxes on top of each other. A shelf repeats both ways (`fr_shelf.webp`, 780 × 370 units), so a list never ends in the middle.
 const CZ = 0.62, COLD_H = Math.round(370 * CZ), COLD_NIGHT = { filter: "brightness(.84)" }, boxesOf = n => (n < 900 ? 1 : n < 1900 ? 2 : 3);
+const lidOf = ts => { const h = new Date(ts).getHours(); return h >= 4 && h < 11 ? 0 : h >= 11 && h < 17 ? 1 : 2; }, boxSize = n => (n < 250 ? 0.72 : n < 600 ? 0.86 : 1);
+// the meals of a day, oldest first: every own entry is one; what another app wrote within 45 minutes is one meal too (Samsung Health sends every food by itself, without its name)
+function mealsOf(kcal, day) {
+  const hc = hcFood(kcal, day), out = ((kcal.log || {})[day] || []).map(x => ({ ts: x.ts, kcal: x.kcal, own: true, L: [x] })); let last = null;
+  for (const x of hc > 0 ? ((kcal.foodItems || {})[day] || []).slice().sort((a, b) => a.ts - b.ts) : []) { if (last && x.ts - last.end <= 45 * 6e4 && hcAppName(x) === last.app) { last.kcal += x.kcal; last.end = x.ts; last.L.push(x); } else out.push(last = { ts: x.ts, end: x.ts, kcal: x.kcal, hc: true, app: hcAppName(x), L: [x] }); }
+  if (hc > 0 && !last) out.push({ ts: 0, kcal: hc, hc: true, all: true, L: [] }); return out.sort((a, b) => a.ts - b.ts);
+}
+const boxesFor = m => (m.all ? Array.from({ length: boxesOf(m.kcal) }, (_, i) => i) : Array.from({ length: m.kcal > 1000 ? 2 : 1 }, () => lidOf(m.ts)));
 function ColdShelves({ children, style, ...rest }) {
   const night = useNight();
   return <div {...rest} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(104px, 1fr))", gridAutoRows: COLD_H, margin: "0 -18px", padding: "0 14px", background: `url(room/fr_shelf.webp) 50% 0 / ${780 * CZ}px ${COLD_H}px repeat`, ...(night ? COLD_NIGHT : {}), ...style }}>{children}</div>;
 }
-function ColdItem({ pics, name, n, hit, dim, onClick, ...rest }) {
-  const foot = (40 + 250 - 86 + 24) * CZ, up = 66 * CZ; // where it stands; up = the next box on top of the last one
+function ColdItem({ pics, size = 1, name, n, hit, dim, onClick, ...rest }) { // pics = the lids, from the lowest box up
+  const z = CZ * size, foot = (40 + 250 - 86) * CZ + 24 * z, up = 66 * z; // where it stands; up = the next box on top of the last one
   return (
     <button type="button" {...rest} onClick={onClick} style={{ ...btnBase, position: "relative", display: "block", height: COLD_H, minWidth: 0, padding: 0, borderRadius: 12, background: "transparent", color: INKP, textAlign: "center" }}>
-      <span aria-hidden="true" style={{ position: "absolute", inset: 0, opacity: dim ? 0.5 : 1, pointerEvents: "none" }}>{pics.map((k, i) => { const [w, h] = FD[k]; return <img key={i} src={`room/fd_${k}.webp`} alt="" draggable={false} style={{ position: "absolute", left: "50%", top: foot - h * CZ - i * up, width: w * CZ, height: h * CZ, marginLeft: (-w / 2 + (i % 2 ? 5 : 0)) * CZ }} />; })}</span>
+      <span aria-hidden="true" style={{ position: "absolute", inset: 0, opacity: dim ? 0.5 : 1, pointerEvents: "none" }}>{pics.map((k, i) => <img key={i} data-box={k} src={`room/fd_box${k}.webp`} alt="" draggable={false} style={{ position: "absolute", left: "50%", top: foot - 125 * z - i * up, width: 230 * z, height: 125 * z, marginLeft: (-115 + (i % 2 ? 5 : 0)) * z }} />)}</span>
       <span style={{ position: "absolute", left: 3, right: 3, top: 148, display: "flex", justifyContent: "center" }}><span style={{ boxSizing: "border-box", maxWidth: "100%", minWidth: 62, background: "#fdfefe", borderRadius: 4, padding: "4px 7px 5px", boxShadow: "0 0 0 1px #8fa2a833, 0 3px 5px #3a525947", opacity: dim ? 0.75 : 1 }}>
         <span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "anywhere", fontSize: 13, fontWeight: 600, lineHeight: 1.2 }}>{name}</span>
-        <span style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 4, fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, lineHeight: 1.2, textDecoration: dim ? "line-through" : "none" }}>{nf(n)}{hit && <span style={{ color: "#1f7a4d", display: "flex" }}><Ico n="check" size={15} sw={3.2} /></span>}</span>
+        <span style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 4, fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, lineHeight: 1.2, textDecoration: dim ? "line-through" : "none" }}>{nf(n)}{hit && <span style={{ color: "#1f7a4d", display: "flex" }}><Ico n="check" size={15} /></span>}</span>
       </span></span>
     </button>
   );
 }
-// what you ate today, oldest first: your own entries and the ones from Health Connect; a tap opens it (time, delete)
+// what you ate today; a tap on a box opens it (when, what, delete)
 function TodayShelves({ kcal, day, onRemove }) {
-  const [open, setOpen] = useState(null), hc = hcFood(kcal, day), items = hc > 0 ? ((kcal.foodItems || {})[day] || []) : [], ign = ownIgnored(kcal, day);
-  const L = [...((kcal.log || {})[day] || []).map(x => ({ ...x, own: true })), ...items.map(x => ({ ...x, hc: true }))].sort((a, b) => a.ts - b.ts); if (hc > 0 && !items.length) L.push({ ts: 0, kcal: hc, hc: true, all: true });
-  const nameOf = x => (x.all ? T("hcFoodRow") : x.hc ? hcAppName(x) : x.note || T("kcToday")), foodOf = x => (x.hc ? "box" + ((x.ts / 1000 | 0) % 3) : foodPic(x.note));
+  const [open, setOpen] = useState(null), ign = ownIgnored(kcal, day), L = mealsOf(kcal, day), time = ts => fmtWith(new Date(ts), HM), nameOf = m => (m.all ? "Health Connect" : (m.own && m.L[0].note) || time(m.ts));
   return (
     <>
       {ign && L.some(x => x.own) && <div data-own-ignored style={{ fontSize: 13, color: INKP, lineHeight: 1.45, padding: "14px 4px 0" }}>{T("kcOwnIgnored")}</div>}
       <ColdShelves data-kc-today-list={L.length} data-day-entries={day} style={{ marginTop: 10 }}>
         {!L.length && <div data-kc-empty style={{ gridColumn: "1 / -1", position: "relative" }}><span style={{ position: "absolute", left: 4, right: 4, top: 148, display: "flex", justifyContent: "center" }}><span style={{ maxWidth: 420, background: "#fdfefe", color: INKP, borderRadius: 4, padding: "9px 14px 10px", boxShadow: "0 0 0 1px #8fa2a833, 0 3px 5px #3a525947", textAlign: "center", fontSize: 15, fontWeight: 600, lineHeight: 1.35 }}>{T("kcShelfEmpty")}</span></span></div>}
-        {L.map((x, i) => <ColdItem key={(x.hc ? "h" : "o") + x.ts + "-" + i} data-entry={x.hc ? "hc" : "own"} data-food-pic={foodOf(x)} {...(x.all ? { "data-hc-food-row": "" } : {})} pics={[foodOf(x)]} name={nameOf(x)} n={x.kcal} dim={x.own && ign} onClick={() => { sfxTap(); setOpen(x); }} />)}
+        {L.map((m, i) => <ColdItem key={(m.hc ? "h" : "o") + m.ts + "-" + i} data-entry={m.hc ? "hc" : "own"} data-meal={m.L.length} {...(m.all ? { "data-hc-food-row": "" } : {})} pics={boxesFor(m)} size={m.all ? 1 : boxSize(m.kcal)} name={nameOf(m)} n={m.kcal} dim={m.own && ign} onClick={() => { sfxTap(); setOpen(m); }} />)}
       </ColdShelves>
-      {open && <Sheet title={nameOf(open)} onClose={() => setOpen(null)} short><div data-food-open style={{ display: "flex", alignItems: "center", gap: 16 }}>
-        <span aria-hidden="true" style={{ flexShrink: 0, width: 130, height: 118, borderRadius: 14, background: "linear-gradient(#e9f5f5, #cfe0e1)", display: "flex", alignItems: "flex-end", justifyContent: "center", overflow: "hidden" }}><img src={`room/fd_${foodOf(open)}.webp`} alt="" draggable={false} style={{ maxWidth: 128, maxHeight: 112, display: "block" }} /></span>
-        <span style={{ minWidth: 0 }}><span style={{ display: "block", fontFamily: DISPLAY, fontSize: 28, fontWeight: 800, lineHeight: 1.1 }}>{nf(open.kcal)} kcal</span>{open.ts > 0 && <span data-entry-time style={{ display: "block", fontSize: 15, color: C.dim, marginTop: 4 }}>{fmtWith(new Date(open.ts), HM)}</span>}</span>
-      </div>{open.own && <button type="button" data-food-del onClick={() => { onRemove(day, open.ts); setOpen(null); }} style={{ ...ghostBtn, width: "100%", minHeight: 48, marginTop: 18, fontSize: 16, color: "#ff8a80" }}>{T("kcDelete")}</button>}</Sheet>}
+      {open && <Sheet title={open.own ? open.L[0].note || T("kcToday") : open.app || T("hcFoodRow")} onClose={() => setOpen(null)} short><div data-food-open style={{ display: "flex", alignItems: "center", gap: 16 }}>
+        <span aria-hidden="true" style={{ flexShrink: 0, width: 130, height: 104, borderRadius: 14, background: "linear-gradient(#e9f5f5, #cfe0e1)", display: "flex", alignItems: "flex-end", justifyContent: "center", overflow: "hidden" }}><img src={`room/fd_box${boxesFor(open)[0]}.webp`} alt="" draggable={false} style={{ width: 128, display: "block", marginBottom: 6 }} /></span>
+        <span style={{ minWidth: 0 }}><span style={{ display: "block", fontFamily: DISPLAY, fontSize: 28, fontWeight: 800, lineHeight: 1.1 }}>{nf(open.kcal)} kcal</span>{open.ts > 0 && <span data-entry-time style={{ display: "block", fontSize: 15, color: C.dim, marginTop: 4 }}>{time(open.ts)}{open.end > open.ts ? ` – ${time(open.end)}` : ""}</span>}</span>
+      </div>{open.L.length > 1 && <div data-meal-rows style={{ marginTop: 14 }}>{open.L.map((x, i) => <div key={i} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "9px 2px", borderTop: `1px solid ${C.line}`, fontSize: 15, color: C.chalk }}><span style={{ color: C.dim, fontVariantNumeric: "tabular-nums" }}>{time(x.ts)}</span><b>{nf(x.kcal)} kcal</b></div>)}</div>}{open.own && <button type="button" data-food-del onClick={() => { onRemove(day, open.ts); setOpen(null); }} style={{ ...ghostBtn, width: "100%", minHeight: 48, marginTop: 18, fontSize: 16, color: "#ff8a80" }}>{T("kcDelete")}</button>}</Sheet>}
     </>
   );
 }
@@ -6078,12 +5899,12 @@ function KcalCalendar({ history, kcal, sel, onSel }) {
   return (
     <Sect data-kc-cal style={{ marginTop: 0 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-        <button onClick={() => shift(-1)} aria-label={T("prevMonth")} style={{ ...ghostBtn, color: SYS.fg, padding: "4px 12px", fontSize: 16 }}>‹</button>
+        <button onClick={() => shift(-1)} aria-label={T("prevMonth")} style={{ ...ghostBtn, color: SYS.fg, padding: "4px 12px", fontSize: 16 }}><IcoI n="left" /></button>
         <div style={{ textAlign: "center", minWidth: 0 }}>
           <div key={`${y}-${m}`} className="titleIn" style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.chalk }}>{capFirst(fmtMonthYear(first))}</div>
           <div data-kc-cal-count style={{ fontSize: 13, color: C.dim }}>{T("kcMonthLogged", { n: logged })} · <span style={{ color: hits ? KC_HIT : C.dim }}>{T("kcMonthHit", { n: hits })}</span></div>
         </div>
-        <button onClick={() => canNext && shift(1)} disabled={!canNext} aria-label={T("nextMonth")} style={{ ...ghostBtn, color: SYS.fg, padding: "4px 12px", fontSize: 16, opacity: canNext ? 1 : 0.3 }}>›</button>
+        <button onClick={() => canNext && shift(1)} disabled={!canNext} aria-label={T("nextMonth")} style={{ ...ghostBtn, color: SYS.fg, padding: "4px 12px", fontSize: 16, opacity: canNext ? 1 : 0.3 }}><IcoI n="right" /></button>
       </div>
       <div key={`${y}-${m}`} className="titleIn" data-cal-swipe {...swKc} style={{ ...swKc.style, display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 5 }}>
         {weekdaysShort().map(w => <div key={w} style={{ fontSize: 11, color: C.dim, textAlign: "center", fontWeight: 600 }}>{w}</div>)}
@@ -6096,7 +5917,7 @@ function KcalCalendar({ history, kcal, sel, onSel }) {
               style={{ ...btnBase, position: "relative", aspectRatio: "1", minWidth: 0, padding: 0, borderRadius: 10, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, background: bg, color: x ? C.ink : fut ? `${C.dim}66` : C.chalk,
                 border: `1.5px solid ${on ? C.chalk : x ? bg : isT ? C.dim : "transparent"}`, boxShadow: on ? `0 0 0 2px ${C.chalk}` : "none", transition: `box-shadow ${MO.t1}, border-color ${MO.t1}`, cursor: fut ? "default" : "pointer" }}>
               <span style={{ fontSize: 13, fontWeight: x || isT ? 800 : 500, lineHeight: 1 }}>{d}</span>
-              {x && <span style={{ fontSize: 11, fontWeight: 800, lineHeight: 1, opacity: 0.8 }}>{x.kind === "hit" ? "✓" : short(x.tot)}</span>}
+              {x && <span style={{ fontSize: 11, fontWeight: 800, lineHeight: 1, opacity: 0.8 }}>{x.kind === "hit" ? <IcoI n="tick" /> : short(x.tot)}</span>}
             </button>
           );
         })}
@@ -6134,7 +5955,7 @@ function CalLegend() {
       {sw(<span style={{ width: 16, height: 16, borderRadius: 6, background: C.mint }} />, T("calLegTrain"))}
       {sw(dot(KC_LOG), T("calLegLog"))}
       {sw(dot(KC_HIT), T("calLegHit"))}
-      {sw(<span style={{ width: 16, height: 16, borderRadius: 6, background: `${C.sky}2e`, color: C.sky, display: "inline-flex", alignItems: "center", justifyContent: "center" }}><Ico n="ice" size={10} sw={2.4} /></span>, T("shFreeze"))}
+      {sw(<span style={{ width: 16, height: 16, borderRadius: 6, background: `${C.sky}2e`, color: C.sky, display: "inline-flex", alignItems: "center", justifyContent: "center" }}><Ico n="ice" size={10} /></span>, T("shFreeze"))}
     </div>
   );
 }
@@ -6156,7 +5977,7 @@ function MonthCalendar({ history, ym, setYm, sel, onPick }) {
   const shift = k => { if (k > 0 && atNow) return; sfxTap(); dir.current = k; const d = new Date(y, m + k, 1); setYm([d.getFullYear(), d.getMonth()]); };
   const sw = useSwipeX(() => shift(-1), () => shift(1));
   const nav = (k, label) => <button onClick={() => shift(k)} aria-label={label} disabled={k > 0 && atNow} data-cal-nav={k} style={{ ...btnBase, width: 38, height: 38, borderRadius: 12, padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", ...SUNK(), opacity: k > 0 && atNow ? 0.35 : 1 }}><Arrow dir={k < 0 ? "‹" : "›"} size={20} /></button>;
-  const stat = (ic, v, col) => <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><Ico n={ic} size={13} color={col} sw={2.3} />{v}</span>;
+  const stat = (ic, v, col) => <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><Ico n={ic} size={13} color={col} />{v}</span>;
   return (
     <Sect data-month-cal style={{ padding: "14px 14px 14px", marginTop: 0 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 12 }}>
@@ -6188,7 +6009,7 @@ function MonthCalendar({ history, ym, setYm, sel, onPick }) {
           return (
             <button key={i} type="button" {...attrs} data-cal-cell={k} aria-label={label} aria-pressed={picked} disabled={future} onClick={() => { sfxTap(); onPick(picked ? null : k); }} style={st}>
               {d}
-              {(sk || fz) && <Ico n={sk ? skipIcon(sk.r) : "ice"} size={10} sw={2.4} />}
+              {(sk || fz) && <Ico n={sk ? skipIcon(sk.r) : "ice"} size={10} />}
               {kind && <span aria-hidden="true" style={{ position: "absolute", bottom: 4, width: kind === "hit" ? 6 : 5, height: kind === "hit" ? 6 : 5, borderRadius: 3, background: kind === "hit" ? KC_HIT : KC_LOG, boxShadow: on ? `0 0 0 1.5px ${C.mint}` : "none" }} />}
             </button>
           );
@@ -6408,7 +6229,7 @@ function EntryEditor({ entry, nextDay, onSave, onDelete, onClose, date: date0 })
                     {ex && <ExQ id={r.id} />}
                   </div>
                   {free && <span style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><button data-edit-sets-minus onClick={() => setSets(ri, r.vals.length - 1)} aria-label={`${T("plSets")} −`} style={mini}>−</button><button data-edit-sets-plus onClick={() => setSets(ri, r.vals.length + 1)} aria-label={`${T("plSets")} +`} style={mini}>+</button></span>}
-                  <button onClick={() => removeRow(ri)} aria-label={T("removeEx", { name: ex ? ex.name : r.name })} style={{ ...btnBase, background: "transparent", color: "#ff8a80", fontSize: 15, padding: "4px 8px" }}>✕</button>
+                  <button onClick={() => removeRow(ri)} aria-label={T("removeEx", { name: ex ? ex.name : r.name })} style={{ ...btnBase, background: "transparent", color: "#ff8a80", fontSize: 15, padding: "4px 8px" }}><IcoI n="x" /></button>
                 </div>
                 <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
                   {r.vals.map((v, k) => (
@@ -6460,7 +6281,7 @@ function WorkoutBody({ history, idx, profile, onEdit, onDel }) {
                             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                               <div data-hist-ex={it.id} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 7, fontSize: 15, fontWeight: 600, color: C.chalk }}>
                                 {rankAt(it.id) && <span title={T("rankThen", { rank: r.name })} style={{ display: "inline-flex" }}><RankIcon r={RANKS.indexOf(r)} size={16} /></span>}
-                                {pr && <Ico n="trophy" size={14} color={C.signal} sw={2.4} />}
+                                {pr && <Ico n="trophy" size={14} color={C.signal} />}
                                 <span style={{ minWidth: 0, overflowWrap: "anywhere", hyphens: "auto" }}>{exName(it)}</span>{EX[it.id] && <ExQ id={it.id} />}
                               </div>
                               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center", gap: 4, flexShrink: 0, maxWidth: "58%" }}>
@@ -6597,7 +6418,7 @@ function WayList({ history, night, open, onPick, onAdd, scroller }) {
       <button type="button" key={"b" + n} data-way-open={e.date} onClick={() => onPick(r.i)} style={{ ...btnBase, position: "absolute", zIndex: 2, top: y - 29, minHeight: 58, ...side(-28), background: "transparent", padding: 0, display: "flex", flexDirection: right ? "row" : "row-reverse", alignItems: "center", textAlign: "left" }}>
         <span style={{ background: "#fbf3e2", color: "#12251f", borderRadius: 14, padding: "8px 14px 9px", minWidth: 0, boxShadow: `0 2px 0 ${SHADE}33` }}>
           <span style={{ display: "block", fontSize: 16, fontWeight: 700, lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{capFirst(fmtWith(parseKey(e.date), { weekday: "long", day: "numeric", month: "numeric" }))}</span>
-          <span data-hist-title style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 15, fontWeight: 500, lineHeight: 1.3, color: "#12251fd9" }}><span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{entryTitle(e)}{mins ? `, ${fmtHM(mins)}` : ""}</span>{pr > 0 && <span aria-label={`${T("tilePRs")}: ${pr}`} style={{ display: "inline-flex", alignItems: "center", gap: 2, color: "#8a5a00", fontWeight: 700, flexShrink: 0 }}><Ico n="trophy" size={14} sw={2.5} />{pr}</span>}</span>
+          <span data-hist-title style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 15, fontWeight: 500, lineHeight: 1.3, color: "#12251fd9" }}><span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{entryTitle(e)}{mins ? `, ${fmtHM(mins)}` : ""}</span>{pr > 0 && <span aria-label={`${T("tilePRs")}: ${pr}`} style={{ display: "inline-flex", alignItems: "center", gap: 2, color: "#8a5a00", fontWeight: 700, flexShrink: 0 }}><Ico n="trophy" size={14} />{pr}</span>}</span>
         </span>
         <span aria-hidden="true" style={{ width: 60 * s, flexShrink: 0 }} />
       </button>);
@@ -6628,13 +6449,13 @@ function TrailTab({ history, profile = {}, onDelete, onSaveEntry, editDate, onEd
   );
   const bigN = { fontFamily: DISPLAY, fontSize: roomNum(36), fontWeight: 800, lineHeight: 1.05, letterSpacing: "-.02em", color: C.chalk, whiteSpace: "nowrap" }, small = { fontSize: 15, fontWeight: 500, lineHeight: 1.25, color: `${C.chalk}d9` }, title = { fontFamily: DISPLAY, fontSize: roomNum(42), fontWeight: 800, lineHeight: 1.06, letterSpacing: "-.02em", color: C.chalk };
   const stats = list => <div data-trail-stats style={{ display: "grid", gridTemplateColumns: `repeat(${list.length}, auto)`, justifyContent: "space-between", gap: 12, marginTop: "min(14px, 1.8vh)" }}>{list.map(([v, l]) => <div key={l} style={{ minWidth: 0 }}><div style={bigN}>{v}</div><div data-stat-label style={small}>{l}</div></div>)}</div>;
-  const addBtn = <button type="button" data-add-workout onClick={() => add()} style={{ ...roomSoft(), width: "100%", minHeight: 52, borderRadius: 18, fontSize: 16, fontWeight: 700, gap: 8 }}><Ico n="plus" size={18} sw={2.6} />{T("addWorkout")}</button>;
+  const addBtn = <button type="button" data-add-workout onClick={() => add()} style={{ ...roomSoft(), width: "100%", minHeight: 52, borderRadius: 18, fontSize: 16, fontWeight: 700, gap: 8 }}><Ico n="plus" size={18} />{T("addWorkout")}</button>;
   const selHas = sel && idxOf(sel) >= 0, skip = sel && !selHas ? (META.skips || {})[sel] : null, fz = sel && !selHas && (META.freezeDays || []).includes(sel);
   const cal = <>
     <MonthCalendarM history={history} ym={ym} setYm={v => { setYm(v); setSel(null); }} sel={sel} onPick={pick} />
     {sel && !selHas && <div data-day-empty={sel} className="hsRow" style={{ ...card, display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", marginTop: 10 }}>
-      <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 15, fontWeight: 700, color: C.chalk }}>{capFirst(fmtDate(sel, true))}</div><div style={{ fontSize: 13, color: skip || fz ? C.sky : C.dim, marginTop: 2, display: "flex", alignItems: "center", gap: 5 }}>{skip ? <><Ico n={skipIcon(skip.r)} size={13} sw={2.3} />{T("skip_" + skip.r)}{skip.note ? `: ${skip.note}` : ""}</> : fz ? <><Ico n="ice" size={13} sw={2.3} />{T("shFreeze")}</> : T("hsNoWorkout")}</div></div>
-      <button data-day-add onClick={() => add(sel)} style={{ ...btnBase, padding: "10px 14px", fontSize: 15, background: SYS.bg, color: SYS.fg, display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}><Ico n="plus" size={15} sw={2.6} />{T("hsAdd")}</button>
+      <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 15, fontWeight: 700, color: C.chalk }}>{capFirst(fmtDate(sel, true))}</div><div style={{ fontSize: 13, color: skip || fz ? C.sky : C.dim, marginTop: 2, display: "flex", alignItems: "center", gap: 5 }}>{skip ? <><Ico n={skipIcon(skip.r)} size={13} />{T("skip_" + skip.r)}{skip.note ? `: ${skip.note}` : ""}</> : fz ? <><Ico n="ice" size={13} />{T("shFreeze")}</> : T("hsNoWorkout")}</div></div>
+      <button data-day-add onClick={() => add(sel)} style={{ ...btnBase, padding: "10px 14px", fontSize: 15, background: SYS.bg, color: SYS.fg, display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}><Ico n="plus" size={15} />{T("hsAdd")}</button>
     </div>}
   </>;
   const e = show !== null ? history[show] : null, last = history[history.length - 1], next = last && last.day ? DAYS[nextDayIdx(history)].id : null;
@@ -6660,7 +6481,7 @@ function TrailTab({ history, profile = {}, onDelete, onSaveEntry, editDate, onEd
         : <div data-room="way">
             <div style={{ position: "sticky", zIndex: 6, top: "calc(78px + var(--sat))", height: 0 }}><div style={{ padding: "0 20px", maxWidth: 600, margin: "0 auto" }}>{tabs}</div></div>
             <div style={{ background: `linear-gradient(${SHADE}f5, ${SHADE}d9 60%, ${SHADE}00), url(room/way_${night ? "n" : "d"}.webp) 50% 100% / ${780 * Math.min(1.25, window.innerWidth / 390)}px auto ${night ? "#2c5a48" : "#7cc267"}`, height: "calc(var(--sat) + 206px)", display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "0 20px 8px", maxWidth: 600, width: "100%", boxSizing: "border-box", margin: "0 auto" }}><div data-trail-title style={{ ...title, fontSize: 28, flex: 1, minWidth: 0 }}>{TP("workouts", all.n)}</div><button type="button" data-add-workout aria-label={T("addWorkout")} title={T("addWorkout")} onClick={() => add()} style={{ ...btnBase, width: 52, height: 52, borderRadius: 18, background: `${C.ink}e8`, color: C.chalk, display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}><Ico n="plus" size={22} sw={2.6} /></button></div>
+              <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "0 20px 8px", maxWidth: 600, width: "100%", boxSizing: "border-box", margin: "0 auto" }}><div data-trail-title style={{ ...title, fontSize: 28, flex: 1, minWidth: 0 }}>{TP("workouts", all.n)}</div><button type="button" data-add-workout aria-label={T("addWorkout")} title={T("addWorkout")} onClick={() => add()} style={{ ...btnBase, width: 52, height: 52, borderRadius: 18, background: `${C.ink}e8`, color: C.chalk, display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}><Ico n="plus" size={22} /></button></div>
             </div>
             <WayList history={history} night={night} onPick={i => { sfxTap(); setShow(i); }} />
           </div>)}
@@ -6769,7 +6590,7 @@ function SlotTile({ sl, m, i, onTap, own, cols = 2 }) {
   const base = { ...btnBase, fontWeight: 400, textAlign: "left", color: C.chalk, borderRadius: 16, padding: "12px 14px", minHeight: 76, position: "relative", overflow: "hidden", gridColumn: wide && cols > 1 ? "span 2" : undefined, overflowWrap: "break-word", animationDelay: `${120 + i * 60}ms`, display: "flex", flexDirection: "column" };
   if (!sl) return <div className="cardIn" style={{ ...base, background: SOFT(), border: `1px dashed ${C.line}`, justifyContent: "center", alignItems: "center", color: C.dim, fontSize: 13 }}>{T("pfSlotEmpty")}</div>;
   const glow = col => ({ background: `radial-gradient(120% 90% at 100% 0%, ${col}33, transparent 60%), ${SOFT()}`, border: `1px solid ${col}40` });
-  const pen = own && <span aria-hidden="true" style={{ position: "absolute", right: 9, top: 8, opacity: 0.7, color: SYS.dim }}><Ico n="pencil" size={13} /></span>;
+  const pen = own && <span aria-hidden="true" data-slot-pen style={{ position: "absolute", right: 10, top: 10, width: 24, height: 24, borderRadius: 7, display: "flex", alignItems: "center", justifyContent: "center", background: SYS.bg, color: SYS.fg }}><Ico n="pencil" size={12} /></span>; // in a small box of its own, clear of the edge (Michael, Dec 28)
   const mini = (icon, name, sub, col, k) => (
     <div key={k} style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 4 }}>
       {typeof icon === "number" ? <RankIcon r={icon} size={30} /> : <BadgeIco n={icon} col={col} size={34} />}
@@ -6907,6 +6728,7 @@ function RankRack({ m, ids, hid, claim, focus, setOpen, lv, left }) {
     </div>
   );
 }
+const hyph = n => ({ hyphens: String(n).split(/[\s\u00a0-]/).some(w => w.length > 11) ? "auto" : "manual" }); // only a really long word is broken ("He-alth Connect" was)
 function BadgeTable({ m, focus, claim, list, hid, inTier, val, secretLeft, setOpen, all, won, ach, sheet }) {
   const wide = useWide(), night = useNight(), n = night ? "n" : "d", got = list.filter(a => !hid(a) && a.step), order = [...got].sort((a, b) => b.tier - a.tier || (b.single ? 1 : 0) - (a.single ? 1 : 0) || inTier(b) - inTier(a));
   const top = order.slice(0, 3), cups = top.length > 1 ? [top[1], top[0], top[2]].filter(Boolean) : top, rest = list.filter(a => !top.includes(a)), W = "min(33.3%, 170px)";
@@ -6920,7 +6742,7 @@ function BadgeTable({ m, focus, claim, list, hid, inTier, val, secretLeft, setOp
           {cups.map(a => { const big = a === top[0]; return (
             <button type="button" key={a.k} data-cup={a.tier} {...attrs(a)} style={{ ...btnBase, position: "relative", width: W, height: 262, padding: 0, background: "transparent", color: C.chalk }}>
               <img src={`room/cup_${badgeRank(a)}.webp`} alt="" draggable={false} style={{ position: "absolute", left: "50%", bottom: 18, width: big ? 220 : 176, height: big ? 210 : 168, marginLeft: big ? -90 : -72, pointerEvents: "none", ...(big ? {} : { bottom: 24 }) }} />
-              <span aria-hidden="true" style={{ position: "absolute", left: "50%", bottom: big ? 128 : 112, transform: "translateX(-50%)", color: "#12251fd9", display: "flex" }}><Ico n={a.icon} size={big ? 36 : 28} sw={2.2} /></span>
+              <span aria-hidden="true" style={{ position: "absolute", left: "50%", bottom: big ? 128 : 112, transform: "translateX(-50%)", color: "#12251fd9", display: "flex" }}><Ico n={a.icon} size={big ? 36 : 28} /></span>
             </button>); })}
         </div>
       </div>
@@ -6931,8 +6753,8 @@ function BadgeTable({ m, focus, claim, list, hid, inTier, val, secretLeft, setOp
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(104px, 1fr))", gap: "18px 6px", marginTop: 18, alignItems: "start" }}>
           {rest.filter(a => !hid(a)).map(a => { const r = badgeRank(a), near = !a.single && a.next !== null && inTier(a) >= 0.8, p = a.single ? 0 : inTier(a); return (
             <button type="button" key={a.k} {...attrs(a)} style={{ ...btnBase, background: "transparent", padding: "0 2px 6px", color: C.chalk, borderRadius: 16, minWidth: 0, display: "block", textAlign: "center" }}>
-              <span style={{ position: "relative", display: "block", width: 92, height: 92, margin: "0 auto" }}><img src={`room/coin_${r < 0 ? "x" : r}.webp`} alt="" loading="lazy" draggable={false} style={{ position: "absolute", inset: -4, width: 100, height: 100 }} /><span aria-hidden="true" style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", color: r < 0 ? "#2b1a0cb3" : "#12251fe0" }}><Ico n={a.icon} size={34} sw={2.2} /></span></span>
-              <span style={{ display: "block", fontSize: 15, fontWeight: 700, lineHeight: 1.18, overflowWrap: "break-word", hyphens: "auto" }}>{a.name}</span>
+              <span style={{ position: "relative", display: "block", width: 92, height: 92, margin: "0 auto" }}><img src={`room/coin_${r < 0 ? "x" : r}.webp`} alt="" loading="lazy" draggable={false} style={{ position: "absolute", inset: -4, width: 100, height: 100 }} /><span aria-hidden="true" style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", color: r < 0 ? "#2b1a0cb3" : "#12251fe0" }}><Ico n={a.icon} size={34} /></span></span>
+              <span style={{ display: "block", fontSize: 15, fontWeight: 700, lineHeight: 1.18, overflowWrap: "break-word", ...hyph(a.name) }}>{String(a.name).replace(/\u00a0/g, " ")}</span>
               <span data-ach-num {...(near ? { "data-near": 1 } : {})} style={{ display: "block", fontSize: 13, fontWeight: near ? 800 : 500, color: near ? C.chalk : `${C.chalk}e0`, marginTop: 2 }}>{sub(a)}</span>
               {p > 0 && a.next !== null && <span aria-hidden="true" style={{ display: "block", height: 5, width: 68, margin: "5px auto 0", borderRadius: 3, background: "#00000059", overflow: "hidden" }}><span style={{ display: "block", height: 5, borderRadius: 3, background: near ? C.signal : C.chalk, transformOrigin: "0 0", transform: `scaleX(${p})` }} /></span>}
               {m.own && CARD_HIDE.includes(a.k) && <span data-only-you style={{ display: "block", fontSize: 11, color: `${C.chalk}e0`, marginTop: 2 }}>{T("pfOnlyYou")}</span>}
@@ -6965,7 +6787,7 @@ function BadgeSheet({ a, onClose, share }) {
     try {
       try { await Promise.race([document.fonts.ready, new Promise(x => setTimeout(x, 1500))]); } catch (_) {}
       const cv = await drawBadgeCard(document.createElement("canvas"), {
-        name: a.name, level: a.single ? rarityName(a) : RANKS[cur].name, levelColor: col, icon: ICONS[a.icon] || "",
+        name: a.name, level: a.single ? rarityName(a) : RANKS[cur].name, levelColor: col, icon: icon(a.icon),
         line: a.single ? a.desc : achLevelText(a, a.at[Math.max(0, a.step - 1)]), date: fmtDate(dateKey()), foot: T("shareFoot"),
         c: { ink: C.ink, panel: C.panel, chalk: C.chalk, dim: C.dim, signal: C.signal }, font: { display: DISPLAY, body: BODY },
       });
@@ -6981,9 +6803,9 @@ function BadgeSheet({ a, onClose, share }) {
           {!a.single && <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, color: C.chalk, marginTop: 6, lineHeight: 1 }}>{a.next === null ? val(a.v) : `${val(a.v)} / ${val(a.next)}`}</div>}
           {!a.single && a.next === null && <div style={{ fontSize: 13, color: col, fontWeight: 800, marginTop: 6 }}>{emo(T("achMax"))}</div>}
           {a.single && <div style={{ fontSize: 15, color: C.chalk, lineHeight: 1.45, marginTop: 8, maxWidth: 300 }}>{a.desc}</div>}
-          {a.single && a.step > 0 && <div style={{ marginTop: 8, color: C.mint, display: "flex" }}><Ico n="check" size={22} sw={2.8} /></div>}
+          {a.single && a.step > 0 && <div style={{ marginTop: 8, color: C.mint, display: "flex" }}><Ico n="check" size={22} /></div>}
           {share && a.step > 0 && <button type="button" data-badge-share data-state={shSt || "idle"} onClick={doShare} style={{ ...btnBase, marginTop: 12, padding: "9px 16px", borderRadius: 99, fontSize: 15, display: "inline-flex", alignItems: "center", gap: 7, background: `${col}22`, color: col, border: `1px solid ${col}66` }}>
-            <Ico n="upload" size={16} sw={2.3} />{shSt === "busy" ? "…" : T("sumShare")}
+            <Ico n="upload" size={16} />{shSt === "busy" ? "…" : T("sumShare")}
           </button>}
           {(shSt === "saved" || shSt === "err") && <div role="status" data-badge-share-msg style={{ fontSize: 13, color: shSt === "err" ? "#ff8a80" : C.mint, marginTop: 6 }}>{T(shSt === "err" ? "frErr" : "shareSaved")}</div>}
         </SheetHero>
@@ -7000,7 +6822,7 @@ function BadgeSheet({ a, onClose, share }) {
                     <div style={{ fontSize: 13, color: C.chalk, lineHeight: 1.35, marginTop: 1 }}>{achLevelText(a, goal)}</div>
                     {now && <div style={{ height: 5, borderRadius: 3, background: C.line, marginTop: 6, overflow: "hidden" }}><div style={{ width: `${Math.round(p * 100)}%`, height: "100%", background: rk.color }} /></div>}
                   </div>
-                  {done ? <span style={{ color: C.mint, flexShrink: 0 }}><Ico n="check" size={18} sw={2.8} /></span>
+                  {done ? <span style={{ color: C.mint, flexShrink: 0 }}><Ico n="check" size={18} /></span>
                     : now ? <span style={{ fontSize: 13, fontWeight: 800, color: rk.ink || rk.color, flexShrink: 0, whiteSpace: "nowrap" }}>{T("achLeft", { n: val(goal - a.v) })}</span> : null}
                 </div>
               );
@@ -7036,7 +6858,7 @@ function RankSheet({ id, best, onClose, onHowTo }) {
                 <RankIcon r={i} size={28} style={{ filter: done || now ? "none" : "grayscale(.8)" }} />
                 <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 900, color: r.ink || r.color }}>{r.name}{i === R_OBSIDIAN && <span style={{ fontSize: 11, fontWeight: 800, color: C.dim, marginLeft: 6 }}>{T("rankChallenge")}</span>}</span>
                 <span style={{ fontFamily: DISPLAY, fontSize: 16, fontWeight: 900, color: C.chalk, whiteSpace: "nowrap" }}>{i === 0 ? T("rankStart") : `${rankVal(id, at[i - 1])}+`}</span>
-                {done && <span style={{ color: C.mint, flexShrink: 0, display: "flex" }}><Ico n="check" size={16} sw={2.8} /></span>}
+                {done && <span style={{ color: C.mint, flexShrink: 0, display: "flex" }}><Ico n="check" size={16} /></span>}
               </div>
             );
           })}
@@ -7332,7 +7154,7 @@ function ProfileHero({ m, own, onPhoto, onEditProfile, onLooks, onStreak, extra,
             <button type="button" {...(ed ? { "data-pf-photo": true } : {})} onClick={ed ? ed.onPhoto : own && !preview ? onPhoto : undefined} disabled={!ed && (!own || preview)} aria-label={own ? T("changePhoto") : undefined} className="cardIn" style={{ ...btnBase, background: "transparent", padding: 0, borderRadius: 99, position: "relative", flexShrink: 0, cursor: ed || (own && !preview) ? "pointer" : "default", margin: lk.frame ? "12px 0 12px 12px" : 0 }}>
               {own ? <BdayHalo size={80}><Avatar profile={{ name: m.nick, pfp: m.pfp }} size={80} /></BdayHalo> : <Avatar profile={{ name: m.nick, pfp: m.pfp }} size={80} />}
               {lk.frame && <LookFrame id={lk.frame} size={110} style={{ left: -15, top: -15 }} />}
-              {ed && <span aria-hidden="true" style={{ position: "absolute", right: -4, bottom: -2, zIndex: 2, width: 30, height: 30, borderRadius: 99, background: SYS.fg, color: SYS.ink, display: "flex", alignItems: "center", justifyContent: "center", border: `3px solid ${C.over}` }}><Ico n="camera" size={15} sw={2.4} /></span>}
+              {ed && <span aria-hidden="true" style={{ position: "absolute", right: -4, bottom: -2, zIndex: 2, width: 30, height: 30, borderRadius: 99, background: SYS.fg, color: SYS.ink, display: "flex", alignItems: "center", justifyContent: "center", border: `3px solid ${C.over}` }}><Ico n="camera" size={15} /></span>}
               {/* 1.9.0 (Michael, Nov 7): no level circle on the photo any more, the Level tile below shows it once */}
             </button>
             <div style={{ flex: 1, minWidth: 0 }}>
@@ -7683,7 +7505,7 @@ function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, hi
   // (23:54: only the EDGE in the rarity colour: a tinted background changed how the effect itself looks.) Picked = a
   // white ring outside the rarity edge + tick, so the rarity stays visible on the picked one too.
   const tile = (on, col) => ({ ...btnBase, fontWeight: 400, position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 7, padding: "12px 6px 10px", borderRadius: 16, background: RAISE, color: C.chalk, textAlign: "center", border: `2px solid ${col || "transparent"}`, outline: on ? `2px solid ${SYS.fg}` : "2px solid transparent", outlineOffset: 2, minWidth: 0, transition: `outline-color ${MO.t1}` });
-  const tick = <span aria-hidden="true" style={{ position: "absolute", top: 6, right: 6, width: 20, height: 20, borderRadius: 99, background: SYS.fg, color: SYS.ink, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="check" size={13} sw={3} /></span>;
+  const tick = <span aria-hidden="true" style={{ position: "absolute", top: 6, right: 6, width: 20, height: 20, borderRadius: 99, background: SYS.fg, color: SYS.ink, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="check" size={13} /></span>;
   const nameS = { fontSize: 13, fontWeight: 800, lineHeight: 1.2, width: "100%", overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" };
   const vv = v || "friends";
   return (
@@ -7700,7 +7522,7 @@ function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, hi
             {EC.LOOK_KINDS.map(k => { const on = kind === k; return (
               <button key={k} type="button" role="tab" aria-selected={on} data-look-kind={k} aria-pressed={on} onClick={() => { if (on) return; sfxTap(); setKind(k); }}
                 style={{ ...btnBase, position: "relative", flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", gap: 3, padding: "8px 2px 6px", borderRadius: 12, background: on ? C.chalk : "transparent", color: on ? C.ink : C.dim, transition: `background ${MO.t1}, color ${MO.t1}` }}>
-                <Ico n={LOOK_KIND_ICO[k]} size={19} sw={2.2} />
+                <Ico n={LOOK_KIND_ICO[k]} size={19} />
                 <span style={{ fontSize: 11, fontWeight: 800, lineHeight: 1.1, maxWidth: "100%", textAlign: "center", overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{T("lookKind_" + k)}</span>
                 {diff(k) && <span data-look-kind-dot aria-hidden="true" style={{ position: "absolute", top: 5, right: "calc(50% - 17px)", width: 7, height: 7, borderRadius: 99, background: SYS.alert, boxShadow: `0 0 0 2px ${on ? C.chalk : C.ink}` }} />}
               </button>); })}
@@ -7729,7 +7551,7 @@ function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, hi
           </div>
           {signed
             ? <Seg label={T("pvWho")} value={vv} disabled={v === undefined} style={{ flexShrink: 0, flex: "none" }}
-                items={CARD_VIS.map(x => [x, <Ico n={VIS_ICO[x]} size={19} sw={2.2} />, { "data-vis": x, "data-on": vv === x ? 1 : 0, "aria-label": T("pvVis_" + x), title: T("pvVis_" + x), style: { width: 40, flex: "none", padding: "8px 0" } }])}
+                items={CARD_VIS.map(x => [x, <Ico n={VIS_ICO[x]} size={19} />, { "data-vis": x, "data-on": vv === x ? 1 : 0, "aria-label": T("pvVis_" + x), title: T("pvVis_" + x), style: { width: 40, flex: "none", padding: "8px 0" } }])}
                 onPick={(x, on) => { if (on) return; sfxTap(); setErr(""); setV(x); }} />
             : <button type="button" data-pv-signin onClick={() => { sfxTap(); onClose(); onFriends && onFriends(); }} style={{ ...btnBase, background: C.chalk, color: C.ink, padding: "10px 14px", fontSize: 15, borderRadius: 12, flexShrink: 0 }}>{T("pvSignInBtn")}</button>}
         </div>
@@ -7738,7 +7560,7 @@ function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, hi
             style={{ ...btnBase, fontWeight: 400, width: "100%", marginTop: 10, padding: "14px 16px", borderRadius: 18, background: auto ? `${C.signal}1c` : SOFT(), border: `1px solid ${auto ? C.signal + "66" : "transparent"}`, color: C.chalk, fontSize: 15, display: "flex", alignItems: "center", gap: 12, textAlign: "left" }}>
             <Ico n="undo" size={19} color={auto ? C.signal : C.dim} />
             <span style={{ flex: 1, minWidth: 0, fontWeight: 700 }}>{T("pfAutoAll")}</span>
-            {auto && <Ico n="check" size={18} sw={2.6} color={C.signal} />}
+            {auto && <Ico n="check" size={18} color={C.signal} />}
           </button>
         )}
         {err && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", marginTop: 14, textAlign: "center" }}>{err}</div>}
@@ -8200,7 +8022,7 @@ function OtherProfile({ p, isFriend, onBack, setTopHead, me, onAdd, reqIn }) {
     setTopHead && setTopHead(
       <div data-pv-head style={{ display: "flex", alignItems: "center", gap: 10, flex: 1, minWidth: 0, pointerEvents: "auto" }}>
         <button data-pv-back onClick={() => { sfxTap(); onBack(); }} aria-label={T("back")} style={{ ...btnBase, background: SOFT(), color: C.chalk, width: 38, height: 38, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <Ico n="left" size={18} />
         </button>
         <span style={{ flex: 1, minWidth: 0, fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.chalk, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" , ...INK }}>{p.nick}</span>
         {canAdd && (
@@ -8208,7 +8030,7 @@ function OtherProfile({ p, isFriend, onBack, setTopHead, me, onAdd, reqIn }) {
           <button type="button" data-pv-add data-state={addSt || "idle"} disabled={addSt === "sent" || addSt === "busy"} onClick={sendAdd}
             style={{ ...btnBase, flexShrink: 0, height: 36, padding: "0 12px", borderRadius: 99, fontSize: 13, display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap",
               background: addSt === "sent" ? "transparent" : `${C.signal}1f`, color: addSt === "sent" ? C.dim : addSt === "err" ? "#ff8a80" : C.signal, border: `1px solid ${addSt === "sent" ? C.line : addSt === "err" ? "#ff8a8066" : C.signal + "55"}` }}>
-            <Ico n={addSt === "sent" ? "tick" : "plus"} size={15} sw={2.4} />{addSt === "busy" ? "…" : addSt === "sent" ? T("pvReqSent") : addSt === "err" ? T("frErr") : reqIn ? T("pvReqAccept") : T("pvAdd")}
+            <Ico n={addSt === "sent" ? "tick" : "plus"} size={15} />{addSt === "busy" ? "…" : addSt === "sent" ? T("pvReqSent") : addSt === "err" ? T("frErr") : reqIn ? T("pvReqAccept") : T("pvAdd")}
           </button>
         )}
       </div>
@@ -8519,11 +8341,7 @@ function PwInput({ style, ...p }) {
       <button type="button" data-pw-eye aria-pressed={show} aria-label={T(show ? "acPwHide" : "acPwShow")} title={T(show ? "acPwHide" : "acPwShow")}
         onMouseDown={e => e.preventDefault()} onClick={() => { sfxTap(); setShow(v => !v); }}
         style={{ ...btnBase, position: "absolute", right: 3, top: "50%", transform: "translateY(-50%)", width: 44, height: 44, padding: 0, borderRadius: 12, background: "transparent", color: show ? C.signal : C.dim, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-          <circle cx="12" cy="12" r="3" />
-          {!show && <path d="M4 20 20 4" />}
-        </svg>
+        <Ico n={show ? "eye" : "eyeOff"} size={22} />
       </button>
     </div>
   );
@@ -8612,7 +8430,7 @@ function FsChip({ st, uid, size = 15 }) {
   return (
     <span data-fs-row={uid} data-fs-n={st.n} title={T("fsTitle")} aria-label={`${T("fsTitle")}: ${st.n}`}
       style={{ display: "inline-flex", alignItems: "center", gap: 3, flexShrink: 0, padding: "4px 8px", borderRadius: 99, fontSize: size, fontWeight: 900, fontFamily: DISPLAY, color: st.n ? "#ffa94d" : C.dim, background: st.n ? "#ffa94d1f" : SOFT(), border: `1px solid ${st.n ? "#ffa94d55" : C.line}` }}>
-      <Ico n="duo" size={size} color={st.n ? "#ffa94d" : C.dim} sw={2.2} /><IcoI n="flame" />{st.n}{warn ? <IcoI n="alert" color="#ff8a80" /> : null}
+      <Ico n="duo" size={size} color={st.n ? "#ffa94d" : C.dim} /><IcoI n="flame" />{st.n}{warn ? <IcoI n="alert" color="#ff8a80" /> : null}
     </span>
   );
 }
@@ -8688,7 +8506,7 @@ function DuoSheet({ nick, friends, init, cur, onClose, onSave, onEnd }) {
           <>
             <div style={{ ...sectionTitle, margin: "2px 2px 8px" }}>{T("tgWho")}</div>
             <div role="radiogroup" style={{ ...card, ...tileR(), overflow: "hidden", maxHeight: 220, overflowY: "auto" }}>
-              {friends.map((p, i) => <PersonRow key={p.uid} p={p} first={i === 0} onClick={() => { sfxTap(); setV(x => ({ ...x, uid: p.uid })); }} right={<span data-tg-pick={p.uid} data-on={v.uid === p.uid ? 1 : 0} aria-hidden="true" style={{ width: 22, height: 22, borderRadius: 99, flexShrink: 0, border: `2px solid ${v.uid === p.uid ? C.signal : C.line}`, background: v.uid === p.uid ? C.signal : "transparent", display: "flex", alignItems: "center", justifyContent: "center", color: C.signalInk }}>{v.uid === p.uid ? <Ico n="tick" size={14} sw={3} /> : null}</span>} />)}
+              {friends.map((p, i) => <PersonRow key={p.uid} p={p} first={i === 0} onClick={() => { sfxTap(); setV(x => ({ ...x, uid: p.uid })); }} right={<span data-tg-pick={p.uid} data-on={v.uid === p.uid ? 1 : 0} aria-hidden="true" style={{ width: 22, height: 22, borderRadius: 99, flexShrink: 0, border: `2px solid ${v.uid === p.uid ? C.signal : C.line}`, background: v.uid === p.uid ? C.signal : "transparent", display: "flex", alignItems: "center", justifyContent: "center", color: C.signalInk }}>{v.uid === p.uid ? <Ico n="tick" size={14} /> : null}</span>} />)}
             </div>
           </>
         )}
@@ -8762,7 +8580,7 @@ function PersonSheet({ p, isFriend, onAdd, onChat, onRemove, onBlock, onReport, 
             <span style={{ flex: 1, minWidth: 0, display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6 }}>
               {st.map(([ic, v, col, lab]) => (
                 <span key={ic} data-ps-stat={ic} title={lab} aria-label={`${lab}: ${v}`} style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 5, padding: "10px 2px", borderRadius: 14, background: `${col}14`, boxShadow: `inset 0 0 0 1.5px ${col}40` }}>
-                  <Ico n={ic} size={19} color={col} sw={2.2} />
+                  <Ico n={ic} size={19} color={col} />
                   <span style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, lineHeight: 1, color: col }}>{nf(v)}</span>
                 </span>
               ))}
@@ -8786,8 +8604,8 @@ function PersonSheet({ p, isFriend, onAdd, onChat, onRemove, onBlock, onReport, 
             <span style={{ flex: 1, minWidth: 0 }}>
               <span style={{ display: "block", fontSize: 16, fontWeight: 800, color: can || on ? "#ffc58a" : C.dim }}>{noEmo(on ? T("fsHave") : fsState === "sent" ? T("fsSent") : fsState === "full" ? T("fsFull", { n: FS_MAX }) : T("fsInvite"))}</span>
             </span>
-            {can ? <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: 99, background: "#ffa94d", color: "#2a1300", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, boxShadow: "0 0 16px #ffa94d66" }}><Ico n="plus" size={18} sw={2.8} /></span>
-              : on ? <Ico n="tick" size={22} color="#ffa94d" sw={2.6} /> : null}
+            {can ? <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: 99, background: "#ffa94d", color: "#2a1300", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, boxShadow: "0 0 16px #ffa94d66" }}><Ico n="plus" size={18} /></span>
+              : on ? <Ico n="tick" size={22} color="#ffa94d" /> : null}
           </button>
         );
       })()}
@@ -8880,7 +8698,7 @@ function FriendsTab({ acct, history, profile, social, chatWith, setChatWith, onB
         <Sect data-fr-intro title={T("frIntroTitle")}>
           <FrPreview history={history} profile={profile} />
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 12 }}>
-            {[["bars", C.sky, "frF1"], ["trophy", C.signal, "frF2"], ["chat", LK_PINK, "frF3"], ["cloud", C.mint, "frF4"]].map(([ic, c, k]) => <div key={k} data-fr-feat={k} style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, background: SOFT(), borderRadius: 14, padding: "8px 11px" }}><Ico n={ic} size={20} color={c} sw={2.1} /><span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.25, minWidth: 0, overflowWrap: "anywhere" }}>{T(k)}</span></div>)}
+            {[["bars", C.sky, "frF1"], ["trophy", C.signal, "frF2"], ["chat", LK_PINK, "frF3"], ["cloud", C.mint, "frF4"]].map(([ic, c, k]) => <div key={k} data-fr-feat={k} style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, background: SOFT(), borderRadius: 14, padding: "8px 11px" }}><Ico n={ic} size={20} color={c} /><span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.25, minWidth: 0, overflowWrap: "anywhere" }}>{T(k)}</span></div>)}
           </div>
           <div style={{ display: "flex", gap: 8, fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 12 }}><Ico n="lock" size={15} color={C.dim} style={{ marginTop: 1 }} /><span>{T("frShared")}</span></div>
         </Sect>
@@ -9152,7 +8970,7 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
                     </span>
                     {f.ok ? <span data-fs-count style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: st.n ? "#ffa94d" : C.dim, whiteSpace: "nowrap" }}><IcoI n="flame" />{st.n}</span>
                       : f.by !== acct.uid ? <span role="button" tabIndex={0} data-fs-accept={f.other} onClick={() => act(() => fs.accept(f.other))} style={{ ...btnBase, background: "#ffa94d", color: C.ink, padding: "8px 12px", fontSize: 13, borderRadius: 10 }}>{T("frAccept")}</span> : null}
-                    <button type="button" data-fs-end={f.other} aria-label={T("fsEnd")} onClick={() => { sfxTap(); setFsEnd(f.other); }} style={{ ...btnBase, background: "transparent", color: C.dim, padding: "6px 4px", fontSize: 16 }}>✕</button>
+                    <button type="button" data-fs-end={f.other} aria-label={T("fsEnd")} onClick={() => { sfxTap(); setFsEnd(f.other); }} style={{ ...btnBase, background: "transparent", color: C.dim, padding: "6px 4px", fontSize: 16 }}><IcoI n="x" /></button>
                   </div>
                 );
               })}
@@ -9187,7 +9005,7 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
                 <PersonRow key={p.uid} p={p} first={i === 0} onClick={() => { sfxTap(); setSheet(p); }} right={
                   <span style={{ display: "flex", gap: 6, flexShrink: 0 }} onClick={e => e.stopPropagation()}>
                     <span role="button" tabIndex={0} data-fr-accept={p.uid} onClick={() => act(() => cloud().accept(p.uid))} style={{ ...btnBase, background: C.mint, color: C.ink, padding: "8px 12px", fontSize: 13, borderRadius: 10 }}>{T("frAccept")}</span>
-                    <span role="button" tabIndex={0} data-fr-decline={p.uid} onClick={() => act(() => cloud().decline(p.uid))} style={{ ...btnBase, background: C.panelHi, color: C.dim, padding: "8px 10px", fontSize: 13, borderRadius: 10 }} aria-label={T("frDecline")}>✕</span>
+                    <span role="button" tabIndex={0} data-fr-decline={p.uid} onClick={() => act(() => cloud().decline(p.uid))} style={{ ...btnBase, background: C.panelHi, color: C.dim, padding: "8px 10px", fontSize: 13, borderRadius: 10 }} aria-label={T("frDecline")}><IcoI n="x" /></span>
                   </span>} />
               ))}
             </Sect>
@@ -9275,11 +9093,8 @@ function linkify(text, color) {
   return out;
 }
 const buzz = ms => { if ((window._wset || {}).vibrate) vibratePattern([ms]); };
-const MsgIcon = ({ d, c }) => <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style={{ flexShrink: 0 }}><path d={d} fill="none" stroke={c || "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-const ICON_REPLY = "M9 14L4 9l5-5M4 9h10.5A5.5 5.5 0 0 1 20 14.5V20";
-const ICON_COPY = "M9 9h10v11H9zM5 15V4h10";
-const ICON_EDIT = "M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4";
-const ICON_FLAG = "M5 21V4m0 0h11l-2 4 2 4H5";
+const MsgIcon = ({ d, c }) => <Ico n={d} size={20} color={c} />;
+const ICON_REPLY = "reply", ICON_COPY = "copy", ICON_EDIT = "pencil", ICON_FLAG = "flag";
 // Chat colours (1.5.2, Michael): the colour of your own bubbles, chosen in the chat's 🎨 and seen by both of you
 // (stored on the chat, like a theme on Instagram). Text colour per colour keeps the contrast readable.
 const CHAT_THEMES = [
@@ -9467,7 +9282,7 @@ function MsgMenu({ at, m, mine, me, other, th, onClose, onReply, onCopy, onEdit,
             style={{ ...btnBase, width: 40, height: 40, borderRadius: 99, fontSize: 24, lineHeight: 1, background: myRx === e ? `${C.chalk}24` : "transparent", transform: on ? "scale(1)" : "scale(.4)", transition: `transform .35s cubic-bezier(.34,1.56,.64,1) ${40 + i * 30}ms` }}>{e}</button>
         ))}
         <button data-rx-more onClick={onMore} aria-label={T("chMoreEmoji")} style={{ ...btnBase, width: 40, height: 40, borderRadius: 99, background: `${C.chalk}14`, color: C.chalk, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <Ico n="down" size={18} />
         </button>
       </div>
       <div style={{ position: "absolute", top: bubTop, ...side, width: at.width, maxHeight: bh, overflow: "hidden", borderRadius: 18, transform: on ? "scale(1.03)" : "scale(1)", transformOrigin: mine ? "100% 50%" : "0 50%", transition: "transform .28s cubic-bezier(.34,1.56,.64,1)" }}>
@@ -9574,7 +9389,7 @@ function ChatView({ me, other, canWrite, onBack, onOpen, onMenu, onReport, onBlo
   const head = (
     <div data-chat-head style={{ display: "flex", alignItems: "center", gap: 10, flex: 1, minWidth: 0, pointerEvents: "auto" }}>
       <button data-chat-back onClick={() => { sfxTap(); onBack(); }} aria-label={T("back")} style={{ ...btnBase, background: SOFT(), color: C.chalk, width: 38, height: 38, borderRadius: 12, fontSize: 24, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <Ico n="left" size={18} />
       </button>
       {/* 1.8.2 (Michael): a tap on the name opens the friend's card (profile tile, streak, remove/block/report/delete chat) */}
       <button data-chat-who onClick={() => { sfxTap(); if (onMenu) onMenu(); else onOpen(); }}
@@ -9644,7 +9459,7 @@ function ChatView({ me, other, canWrite, onBack, onOpen, onMenu, onReport, onBlo
                   <span style={{ display: "block", fontSize: 13, fontWeight: 800, color: C.signal }}>{editing ? T("chEditing") : reply.from === me ? T("chReplySelf") : T("chReplyTo", { nick: other.nick })}</span>
                   <span style={{ display: "block", fontSize: 13, color: C.dim, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{(editing || reply).text}</span>
                 </span>
-                <button data-chat-bar-x onClick={() => { sfxTap(); cancelBar(); }} aria-label={T("close")} style={{ ...btnBase, width: 30, height: 30, borderRadius: 99, background: "transparent", color: C.dim, fontSize: 18, flexShrink: 0 }}>✕</button>
+                <button data-chat-bar-x onClick={() => { sfxTap(); cancelBar(); }} aria-label={T("close")} style={{ ...btnBase, width: 30, height: 30, borderRadius: 99, background: "transparent", color: C.dim, fontSize: 18, flexShrink: 0 }}><IcoI n="x" /></button>
               </div>
             )}
             <div style={{ display: "flex", gap: 8, alignItems: "flex-end" }}>
@@ -9653,8 +9468,8 @@ function ChatView({ me, other, canWrite, onBack, onOpen, onMenu, onReport, onBlo
                 onFocus={() => { if (atBottom.current) setTimeout(() => toBottom(false), 300); }}
                 style={{ flex: 1, minWidth: 0, resize: "none", fontFamily: BODY, fontSize: 16, padding: "10px 12px", borderRadius: 16, border: "none", background: "transparent", color: C.chalk, outline: "none", maxHeight: 120, lineHeight: 1.35 }} />
               <button data-chat-send onPointerDown={e => e.preventDefault()} onMouseDown={e => e.preventDefault()} onClick={send} disabled={!text.trim()} aria-label={editing ? T("chEdit") : T("chSend")} style={{ ...btnBase, width: 40, height: 40, borderRadius: 20, background: text.trim() ? C.signal : C.panelHi, color: text.trim() ? C.signalInk : C.dim, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                {editing ? <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                  : <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l15-7-5 15-2.6-6.4L4 12z" fill="currentColor" /></svg>}
+                {editing ? <Ico n="tick" size={18} />
+                  : <Ico n="send" size={19} />}
               </button>
             </div>
           </div>
@@ -10287,7 +10102,7 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
                   style={{ ...btnBase, display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", textAlign: "left", fontSize: 16, background: on ? C.panelHi : "transparent", color: on ? C.chalk : "#cdd6f0", border: `1.5px solid ${on ? C.signal : C.line}` }}>
                   <span aria-hidden="true" style={{ fontSize: 24 }}>{l.flag}</span>
                   <span style={{ flex: 1 }}>{l.name}</span>
-                  {on && <span style={{ color: C.signal }}>✓</span>}
+                  {on && <span style={{ color: C.signal }}><IcoI n="tick" /></span>}
                 </button>
               );
             })}
@@ -10630,7 +10445,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
         const v = fmtSet(item.id, prevVal, pk, ""), g = fmtSet(item.id, prevVal + 1, pk, "");
         return (
           <div data-goal data-goal-kg style={roomGoal(hit)}>
-            {hit && <Ico n="check" size={18} sw={3.4} color={C.mint} />}
+            {hit && <Ico n="check" size={18} color={C.mint} />}
             <div style={{ fontSize: sh ? 14 : 16, color: "inherit", lineHeight: 1.3, ...(sh ? { display: "-webkit-box", WebkitLineClamp: 1, WebkitBoxOrient: "vertical", overflow: "hidden" } : {}) }}>{hit ? T("goalHit", { v: fmtSet(item.id, reps, kg, "") }) : up ? T("goalKgNew", { v, kg: fmtKg(heavierKg(item.id, pk) === kg ? kg : kg), a: (repRange(item.id) || [8])[0], b: (repRange(item.id) || [8, 12])[1] }) : sh ? `${v} → ${T("today")} ${g}` : T(LIB[item.id].k === "a" ? "goalHelp" : "goalKg", { v, g })}</div>
           </div>
         );
@@ -10641,7 +10456,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
         const unit = ex.type === "time" || carry ? " s" : unitStr(ex.unit);
         return (
           <div data-goal style={roomGoal(hit)}>
-            {hit && <Ico n="check" size={18} sw={3.4} color={C.mint} />}
+            {hit && <Ico n="check" size={18} color={C.mint} />}
             <div style={{ fontSize: sh ? 14 : 16, color: "inherit", lineHeight: 1.3, ...(sh ? { display: "-webkit-box", WebkitLineClamp: 1, WebkitBoxOrient: "vertical", overflow: "hidden" } : {}) }}>
               {goal === null ? T(ex.type === "time" || carry ? "goalMax" : "goalTop", { v: `${prevVal}${unit}` }) : hit ? T("goalHit", { v: `${goal}${unit}` }) : sh ? `${prevVal}${unit} → ${T("today")} ${goal}${unit}` : T("goalLine", { v: `${prevVal}${unit}`, g: `${goal}${unit}` })}
             </div>
@@ -10661,7 +10476,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
       )}
 
   </>, countPart = <>
-      {wt && <KgField id={item.id} value={kg} onChange={setKg} low={low} />}
+      {wt && <KgField id={item.id} value={kg} onChange={setKg} low />}
       {isReps && (
         <>
           {tempoOn && TEMPO[item.id] && <TempoGuide seq={TEMPO[item.id]} />}
@@ -10695,7 +10510,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
             <div style={{ height: low ? "auto" : 22, marginTop: 0, fontSize: 15, fontWeight: 800, color: C.signal }}>{wt ? (best !== null && setScore(item.id, reps, kg) > best ? <span className="pop" style={{ display: "inline-block" }}>{emo(T("pr"))}</span> : null) : best !== null && reps > best ? <span className="pop" style={{ display: "inline-block" }}>{rankIdx(item.id, reps) > rankIdx(item.id, best) ? `${T("newRank", { rank: RANKS[rankIdx(item.id, reps)].name })}` : emo(T("pr"))}</span> : ""}</div>
           </div>
           {/* 1.8.2: the how-to-count line only for the first workouts (then it's known) */}
-          {history.length < 3 && !low && <div data-count-hint style={{ fontSize: 13, color: C.dim, textAlign: "center", marginTop: 10 }}>{T(prevVal !== null ? "countHint" : "countHint0")}</div>}
+          {history.length < 3 && !low && !wt && !split && <div data-count-hint style={{ fontSize: 13, color: C.dim, textAlign: "center", marginTop: 10 }}>{T(prevVal !== null ? "countHint" : "countHint0")}</div>}
           {split && side === "L" && rightReps !== null && rightReps !== reps && (
             <div data-side-diff style={{ marginTop: 14, border: `1.5px solid ${C.sky}88`, background: `${C.sky}14`, borderRadius: 14, padding: "10px 14px", fontSize: 13, lineHeight: 1.5, color: C.chalk }}>
               <b style={{ color: C.sky }}>{T("sideDiffTitle")}</b> {T("sideDiff", { a: sideName("R"), r: rightReps, b: sideName("L"), l: reps, v: Math.min(rightReps, reps) })}
@@ -10720,7 +10535,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
         <>
           {ph === "ready" && (
             <>
-              {carry && <KgField id={item.id} value={kg} onChange={setKg} low={low} />}
+              {carry && <KgField id={item.id} value={kg} onChange={setKg} low />}
               <div style={{ display: "flex", gap: 3, justifyContent: "center", flexWrap: "wrap", marginTop: 0 }}>
                 {[...ex.durs, 0].map(d => (
                   <button key={d} data-dur={d} onClick={() => setDur(d)} aria-pressed={dur === d} style={{ ...btnBase, padding: (tiny && carry ? "4px 6px" : low ? "8px 6px" : "10px 8px"), fontSize: 15, background: dur === d ? C.chalk : "transparent", color: dur === d ? C.ink : C.chalk, border: `1.5px solid ${dur === d ? C.chalk : "transparent"}` }}>{d ? `${d} s` : T("holdMax")}</button>
@@ -10762,7 +10577,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
       {modals}
       <RoomStage k="work" id={item.id} night={night} tail={52} minMid={low && wt ? "min(150px, 19vh)" : wt || carry ? "min(170px, 24vh)" : "min(200px, 27vh)"} padTop={96} data-work-room={item.id} data-work-low={low ? 1 : 0} tempo={tempoOn} onFig={() => { sfxTap(); setHow(true); }} fig={{ "data-work-fig": 1, "aria-label": `${T("howTo")}: ${ex.name}` }}
         top={<>
-          <div data-work-name style={{ fontFamily: DISPLAY, fontSize: `min(${fitFont(ex.name, (String(ex.name).length > 24 ? (tiny ? 28 : 34) : 42) * (tiny ? (carry || (wt && ex.unit) ? 0.52 : 0.68) : low ? 0.8 : 1), 15)}, 7vh)`, fontWeight: 800, lineHeight: 1.02, letterSpacing: "-.02em", color: C.chalk, hyphens: "auto", overflowWrap: "break-word", textWrap: "balance" }}>{ex.name}<span aria-hidden="true" style={{ display: "inline-flex", verticalAlign: "0.12em", marginLeft: 9, color: `${C.chalk}b3` }}><Ico n="info" size={22} sw={2} /></span></div>
+          <div data-work-name style={{ fontFamily: DISPLAY, fontSize: `min(${fitFont(ex.name, (String(ex.name).length > 24 ? (tiny ? 28 : 34) : 42) * (tiny ? (carry || (wt && ex.unit) ? 0.52 : 0.68) : low || wt || carry ? 0.8 : 1), 15)}, 7vh)`, fontWeight: 800, lineHeight: 1.02, letterSpacing: "-.02em", color: C.chalk, hyphens: "auto", overflowWrap: "break-word", textWrap: "balance" }}>{ex.name}<span aria-hidden="true" style={{ display: "inline-flex", verticalAlign: "0.12em", marginLeft: 9, color: `${C.chalk}b3` }}><Ico n="info" size={22} /></span></div>
           {isLastRound && <div data-work-lastround style={{ fontSize: 16, fontWeight: 600, color: C.signal, marginTop: 7, lineHeight: 1.3 }}>{T("lastRoundS")}</div>}
           {goalOf(tiny)}
           {prevVal === null && !tiny && <div data-work-last={0} style={{ fontSize: 16, color: C.chalk, marginTop: 7, lineHeight: 1.3 }}>{lastLine}</div>}
@@ -10770,7 +10585,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
         deck={<>{countPart}{(ph === "ready") && <div style={{ display: "flex", justifyContent: "center" }}>{tools}</div>}</>}>
         <div data-work-more style={{ paddingTop: 6 }}>
           {low && !isReps && <div data-hold-hint style={{ fontSize: 15, color: C.dim, lineHeight: 1.45, marginTop: 8 }}>{carry ? T("carryHint") : dur ? `${dur} ${T("secondsHint")}` : T("holdMaxHint")}</div>}
-          {low && history.length < 3 && isReps && <div data-count-hint style={{ fontSize: 15, color: C.dim, lineHeight: 1.45, marginTop: 8 }}>{T(prevVal !== null ? "countHint" : "countHint0")}</div>}
+          {(low || wt || split) && history.length < 3 && isReps && <div data-count-hint style={{ fontSize: 15, color: C.dim, lineHeight: 1.45, marginTop: 8 }}>{T(prevVal !== null ? "countHint" : "countHint0")}</div>}
           {tiny && wt && levelUpNow && <div data-goal-full>{goalOf(false)}</div> /* only where it says more than the short one under the name (Michael, Dec 28: "why is it there twice") */}
           {kgStartPart}
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginTop: 12 }}><RankBadge id={item.id} best={best} />{hasFig(item.id) && <MuscleIcons id={item.id} size={22} />}</div>
@@ -10929,7 +10744,7 @@ function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm, tail }) {
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
             <div className={left <= 3 && left > 0 ? "pulse" : ""} data-rest-over={over || undefined} style={{ fontFamily: DISPLAY, fontSize: roomNum(left > 0 ? (left >= 100 ? 84 : 112) : 64), fontWeight: 800, lineHeight: 0.98, letterSpacing: "-.04em", color: left <= 3 ? C.signal : C.chalk, flexShrink: 0 }}><TabNum v={left > 0 ? left : `−${mmss(over)}`} /></div>
             <button type="button" data-rest-fig data-rest-next onClick={() => { sfxTap(); if (openHowToGlobal) openHowToGlobal(nextItem.id); }} aria-label={`${T("howTo")}: ${ex.name}`} style={{ ...btnBase, background: "transparent", color: C.chalk, padding: "8px 0", minHeight: 44, textAlign: "left", fontSize: String(ex.name).length > 26 || tiny ? 16 : 19, fontWeight: 500, lineHeight: 1.25, minWidth: 0, flex: 1, overflowWrap: "break-word" }}>
-              {T("restThen", { name: ex.name })}<Ico n="info" size={17} sw={2.1} color={`${C.chalk}b3`} style={{ display: "inline-block", verticalAlign: "-0.15em", marginLeft: 6 }} />
+              {T("restThen", { name: ex.name })}<Ico n="info" size={17} color={`${C.chalk}b3`} style={{ display: "inline-block", verticalAlign: "-0.15em", marginLeft: 6 }} />
               {(nextItem.n || left <= 0) && <span style={{ display: "block", fontSize: 15, color: `${C.chalk}cc`, marginTop: 2 }}>{left <= 0 ? T("restOver") : T("setN", { r: nextItem.r + 1, n: nextItem.n })}</span>}
             </button>
           </div>
@@ -11082,7 +10897,7 @@ const GEAR_LOOK = { plate: ["disc", "#5aa9ff"], band: ["bandLoop", "#ff6b9d"], c
 const gearTxt = g => ((L.gm || {}).gear || {})[g] || [g, ""];
 function GearMark({ g, size = 20 }) {
   const [ic, col] = GEAR_LOOK[g] || ["gear", "#888"];
-  return <span aria-hidden="true" data-gear-mark={g} style={{ display: "flex", alignItems: "center", justifyContent: "center", width: size, height: size, borderRadius: 99, background: col, color: "#fff", boxShadow: "0 1px 4px rgba(0,0,0,.45), inset 0 0 0 1.5px rgba(255,255,255,.55)" }}><Ico n={ic} size={Math.round(size * 0.66)} color="#fff" sw={2.6} /></span>;
+  return <span aria-hidden="true" data-gear-mark={g} style={{ display: "flex", alignItems: "center", justifyContent: "center", width: size, height: size, borderRadius: 99, background: col, color: "#fff", boxShadow: "0 1px 4px rgba(0,0,0,.45), inset 0 0 0 1.5px rgba(255,255,255,.55)" }}><Ico n={ic} size={Math.round(size * 0.66)} color="#fff" /></span>;
 }
 const PERK_ICON = { streak: "flame", volume: "moneybag", warmup: "runner", endurance: "battery", allround: "blocks", obsidian: "volcano", veteran: "medal", iron: "calCheck" };
 const gameLoad = () => { try { return JSON.parse(localStorage.getItem(GAME_KEY) || "null"); } catch (_) { return null; } };
@@ -11244,7 +11059,7 @@ function RoomJoker({ id, w, h, r, onClick, glow, sellP, Tag, pop, lock }) {
       style={{ ...btnBase, position: "relative", display: "block", width: w, height: h, flexShrink: 0, padding: 0, borderRadius: rr, overflow: "hidden", background: lock ? "#7b5636" : "#f7efdc", boxShadow: `0 ${Math.max(2, Math.round(w * 0.045))}px 0 #00000045`, color: INKP, textShadow: "none", "--gc": col }}>
       <span aria-hidden="true" style={{ position: "absolute", inset: e, borderRadius: rr - e, overflow: "hidden", background: col }}>
         <Facets col={col} seed={id.length + id.charCodeAt(0) + id.charCodeAt(id.length - 1)} soft nx={3} ny={4} />
-        <span style={{ position: "absolute", left: "50%", top: named ? "35%" : "50%", width: z, height: z, marginLeft: -z / 2, marginTop: -z / 2, display: "flex", alignItems: "center", justifyContent: "center", background: lock ? "#c9a274" : "#fdf7ea", clipPath: "polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%)" }}>{lock ? <Ico n="lock" size={Math.round(z * 0.5)} color="#4a3019" sw={2.3} /> : <JkIco id={id} size={Math.round(z * 0.66)} />}</span>
+        <span style={{ position: "absolute", left: "50%", top: named ? "35%" : "50%", width: z, height: z, marginLeft: -z / 2, marginTop: -z / 2, display: "flex", alignItems: "center", justifyContent: "center", background: lock ? "#c9a274" : "#fdf7ea", clipPath: "polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%)" }}>{lock ? <Ico n="lock" size={Math.round(z * 0.5)} color="#4a3019" /> : <JkIco id={id} size={Math.round(z * 0.66)} />}</span>
         <span style={{ position: "absolute", left: Math.round(w * 0.06), top: Math.round(w * 0.06), display: "flex", gap: Math.max(1, Math.round(w * 0.03)) }}>{Array.from({ length: r + 1 }, (_, k) => <span key={k} style={{ width: Math.max(4, Math.round(w * 0.08)), height: Math.max(4, Math.round(w * 0.08)), background: INKP, clipPath: "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)" }} />)}</span>
         {named && <span style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: Math.round(h * 0.33), padding: `0 ${Math.round(w * 0.04)}px`, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", background: lock ? "#c9a274" : "#f7efdc" }}>
           <span lang={LANG} style={{ fontSize: jkFs(id, w), fontWeight: 800, lineHeight: 1.08, textAlign: "center", hyphens: jkFit(id, w) ? "manual" : "auto", WebkitHyphens: jkFit(id, w) ? "manual" : "auto", overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", color: lock ? "#3a2412" : INKP }}>{jName(id)}</span>
@@ -11727,44 +11542,44 @@ function nameFx(id) {
 }
 // Every title has its own plate: colours, shape, letters and a small icon (Michael: "they don't look different").
 const TITLE_ST = () => ({
-  t_iron: { bg: "linear-gradient(180deg, #eef2f8, #9aa3b4 55%, #d5dbe6)", fg: "#1b2230", bd: "#5d6678", rad: 5, ic: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>', ex: { boxShadow: "inset 0 1px 0 #fff8" } },
-  t_rookie: { bg: `${C.sky}24`, fg: C.sky, bd: `${C.sky}99`, ic: '<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.6l5.8-.8z"/>' },
-  t_grind: { bg: "repeating-linear-gradient(135deg, #3a3f47 0 6px, #2f343b 6px 12px)", fg: "#e9edf2", bd: "#8a929e", rad: 3, dash: true, ic: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>' },
-  t_zen: { bg: "linear-gradient(90deg, #b8a9ff2e, #8fe3d02e)", fg: "#ddd6ff", bd: "#b8a9ff77", low: true, ic: '<path d="M19 9a8 8 0 1 1-3.4-4.7"/>' },
-  t_beast: { bg: "linear-gradient(90deg, #ff4d4d, #ff9a3d)", fg: "#2a0a00", bd: "#ffc09a", rad: 6, it: true, ic: '<path d="M8 3l-3 18M13 3l-3 18M18 3l-3 18"/>' },
-  t_legend: { bg: "linear-gradient(100deg, #8a6a12, #ffd76a 35%, #fff3b8 50%, #ffd76a 65%, #8a6a12)", fg: "#2b1d00", bd: "#ffe28a", foil: true, ic: '<path d="M3 8l4.5 4 4.5-7 4.5 7L21 8l-2 11H5z"/>' },
-  t_bird: { bg: "linear-gradient(90deg, #ffb36b, #ff6f91)", fg: "#3a0f12", bd: "#ffd2b0", ic: '<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 7v3M5.5 10.5l2 2M18.5 10.5l-2 2"/>' },
-  t_owl: { bg: "linear-gradient(180deg, #1b1745, #2c2470)", fg: "#d8ceff", bd: "#8a7dff", glow: "#8a7dff", ic: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>' },
-  t_comeback: { bg: `${C.mint}1f`, fg: C.mint, bd: C.mint, ic: '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/>' },
-  t_marathon: { bg: "linear-gradient(90deg, #1e3a2a, #2f5d43)", fg: "#c6f7d8", bd: "#5fe3a1", rad: 8, ic: '<path d="M6.5 9C4 9 2.5 10.3 2.5 12s1.5 3 4 3c4 0 7-6 11-6 2.5 0 4 1.3 4 3s-1.5 3-4 3c-4 0-7-6-11-6z"/>' },
-  t_shark: { bg: "linear-gradient(90deg, #0f3b46, #145a6a)", fg: "#7ff0e0", bd: "#2fb8a8", rad: 8, it: true, ic: '<path d="M3 17c4 0 7-2 9-11 1 5 4 9 9 11z"/>' },
-  t_streak: { bg: "linear-gradient(90deg, #2a1206, #4a1d06)", fg: "#ffc266", bd: "#ff7a1a", glow: "#ff7a1a", flick: true, ic: '<path d="M12 21c-4 0-6.5-2.7-6.5-6.3 0-3.2 2.2-5.4 3.6-7.6.6 1.6 1.4 2.6 2.5 3.1C12 7 13 4.7 14.6 3c.6 2.9 3.9 5.6 3.9 10.2 0 4.4-2.6 7.8-6.5 7.8z"/>' },
-  t_midnight: { bg: "linear-gradient(90deg, #05070f, #1a2140)", fg: "#9fd3ff", bd: "#3d5a9a", glow: "#5aa9ff", ic: '<circle cx="11" cy="13" r="8"/><path d="M11 13V8.5M11 13l1.6-4.2"/><path d="M19.5 2.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/>' },
+  t_iron: { bg: "linear-gradient(180deg, #eef2f8, #9aa3b4 55%, #d5dbe6)", fg: "#1b2230", bd: "#5d6678", rad: 5, ic: "dumbbell", ex: { boxShadow: "inset 0 1px 0 #fff8" } },
+  t_rookie: { bg: `${C.sky}24`, fg: C.sky, bd: `${C.sky}99`, ic: "star" },
+  t_grind: { bg: "repeating-linear-gradient(135deg, #3a3f47 0 6px, #2f343b 6px 12px)", fg: "#e9edf2", bd: "#8a929e", rad: 3, dash: true, ic: "gear" },
+  t_zen: { bg: "linear-gradient(90deg, #b8a9ff2e, #8fe3d02e)", fg: "#ddd6ff", bd: "#b8a9ff77", low: true, ic: "lotus" },
+  t_beast: { bg: "linear-gradient(90deg, #ff4d4d, #ff9a3d)", fg: "#2a0a00", bd: "#ffc09a", rad: 6, it: true, ic: "claws" },
+  t_legend: { bg: "linear-gradient(100deg, #8a6a12, #ffd76a 35%, #fff3b8 50%, #ffd76a 65%, #8a6a12)", fg: "#2b1d00", bd: "#ffe28a", foil: true, ic: "crown" },
+  t_bird: { bg: "linear-gradient(90deg, #ffb36b, #ff6f91)", fg: "#3a0f12", bd: "#ffd2b0", ic: "sunrise" },
+  t_owl: { bg: "linear-gradient(180deg, #1b1745, #2c2470)", fg: "#d8ceff", bd: "#8a7dff", glow: "#8a7dff", ic: "moon" },
+  t_comeback: { bg: `${C.mint}1f`, fg: C.mint, bd: C.mint, ic: "refresh" },
+  t_marathon: { bg: "linear-gradient(90deg, #1e3a2a, #2f5d43)", fg: "#c6f7d8", bd: "#5fe3a1", rad: 8, ic: "runner" },
+  t_shark: { bg: "linear-gradient(90deg, #0f3b46, #145a6a)", fg: "#7ff0e0", bd: "#2fb8a8", rad: 8, it: true, ic: "fin" },
+  t_streak: { bg: "linear-gradient(90deg, #2a1206, #4a1d06)", fg: "#ffc266", bd: "#ff7a1a", glow: "#ff7a1a", flick: true, ic: "flame" },
+  t_midnight: { bg: "linear-gradient(90deg, #05070f, #1a2140)", fg: "#9fd3ff", bd: "#3d5a9a", glow: "#5aa9ff", ic: "clock" },
   // 1.10.0: eight more
-  t_home: { bg: `${C.signal}24`, fg: C.signal, bd: `${C.signal}99`, ic: '<path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9.5h11V10"/>' },
-  t_noexcuse: { bg: "#15171c", fg: "#f4f6ff", bd: "#f4f6ff", rad: 3, ic: '<path d="M6 6l12 12M18 6L6 18"/>' },
-  t_sweat: { bg: "linear-gradient(90deg, #0e3a5c, #1379b8)", fg: "#d6f1ff", bd: "#5cc4ff", ic: '<path d="M12 3.5c3 4 5.5 7 5.5 10.5a5.5 5.5 0 0 1-11 0C6.5 10.5 9 7.5 12 3.5z"/>' },
-  t_ice: { bg: "linear-gradient(180deg, #f2fbff, #bfe8ff)", fg: "#0b3a5c", bd: "#7cc4ff", rad: 6, ic: '<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/>' },
-  t_machine: { bg: "repeating-linear-gradient(90deg, #2b3038 0 3px, #353b45 3px 6px)", fg: "#9effc4", bd: "#4f5a68", rad: 4, glow: "#3dff8f", ic: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/>' },
-  t_titan: { bg: "linear-gradient(90deg, #3a2a12, #6b4a1c)", fg: "#ffe2a8", bd: "#c99a3d", rad: 6, ic: '<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>' },
-  t_champion: { bg: "linear-gradient(100deg, #5c0f1f, #c2283f 40%, #ff7a8a 50%, #c2283f 60%, #5c0f1f)", fg: "#fff1f3", bd: "#ff9aa8", foil: true, ic: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8.5 20h7"/>' },
-  t_unbreak: { bg: "linear-gradient(135deg, #0d1b2a, #1f3a5c 50%, #0d1b2a)", fg: "#bfe1ff", bd: "#5aa9ff", foil: true, glow: "#5aa9ff", ic: '<path d="M12 3l7.5 3v5.5c0 4.5-3 7.8-7.5 9.5-4.5-1.7-7.5-5-7.5-9.5V6z"/>' },
+  t_home: { bg: `${C.signal}24`, fg: C.signal, bd: `${C.signal}99`, ic: "house" },
+  t_noexcuse: { bg: "#15171c", fg: "#f4f6ff", bd: "#f4f6ff", rad: 3, ic: "x" },
+  t_sweat: { bg: "linear-gradient(90deg, #0e3a5c, #1379b8)", fg: "#d6f1ff", bd: "#5cc4ff", ic: "drop" },
+  t_ice: { bg: "linear-gradient(180deg, #f2fbff, #bfe8ff)", fg: "#0b3a5c", bd: "#7cc4ff", rad: 6, ic: "snow" },
+  t_machine: { bg: "repeating-linear-gradient(90deg, #2b3038 0 3px, #353b45 3px 6px)", fg: "#9effc4", bd: "#4f5a68", rad: 4, glow: "#3dff8f", ic: "robot" },
+  t_titan: { bg: "linear-gradient(90deg, #3a2a12, #6b4a1c)", fg: "#ffe2a8", bd: "#c99a3d", rad: 6, ic: "temple" },
+  t_champion: { bg: "linear-gradient(100deg, #5c0f1f, #c2283f 40%, #ff7a8a 50%, #c2283f 60%, #5c0f1f)", fg: "#fff1f3", bd: "#ff9aa8", foil: true, ic: "trophy" },
+  t_unbreak: { bg: "linear-gradient(135deg, #0d1b2a, #1f3a5c 50%, #0d1b2a)", fg: "#bfe1ff", bd: "#5aa9ff", foil: true, glow: "#5aa9ff", ic: "shield" },
   // 1.11.0: ten more
-  t_athlete: { bg: `${C.mint}24`, fg: C.mint, bd: `${C.mint}99`, ic: '<path d="M6.5 7v10M17.5 7v10M4 9.5v5M20 9.5v5M6.5 12h11"/>' },
-  t_focus: { bg: "#11151d", fg: "#9fd3ff", bd: "#3d5a9a", rad: 4, ic: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>' },
-  t_daily: { bg: `${C.sky}24`, fg: C.sky, bd: `${C.sky}99`, ic: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4M9 14.5l2 2 4-4"/>' },
-  t_rocket: { bg: "linear-gradient(90deg, #2a1460, #5b2aa8)", fg: "#e8dcff", bd: "#a98bff", ic: '<path d="M12 2.5c3.5 2.5 5 6.5 4 11l-2.5 2.5h-3L8 13.5c-1-4.5.5-8.5 4-11z"/><circle cx="12" cy="9.5" r="1.8"/><path d="M8 13.5l-3 2 1.5 3 3-1M16 13.5l3 2-1.5 3-3-1M10.5 18.5L12 22l1.5-3.5"/>' },
-  t_warrior: { bg: "linear-gradient(90deg, #4a1010, #7a1c1c)", fg: "#ffd2c2", bd: "#e0624a", rad: 4, ic: '<path d="M4 20L15 9M15 9l2-5 3 3-5 2M20 20L9 9M9 9L7 4 4 7l5 2M6 15l3 3M18 15l-3 3"/>' },
-  t_core: { bg: "linear-gradient(90deg, #0f3a2e, #1d6b52)", fg: "#c2ffe6", bd: "#4fd6a5", ic: '<rect x="7" y="4" width="10" height="16" rx="3"/><path d="M7 9.5h10M7 14.5h10M12 4v16"/>' },
-  t_ninja: { bg: "#0b0b0f", fg: "#f0f0f6", bd: "#ff3d5a", rad: 3, it: true, ic: '<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/><circle cx="12" cy="12" r="1.6"/>' },
-  t_spartan: { bg: "linear-gradient(90deg, #5a3a08, #a8741a)", fg: "#fff0cf", bd: "#ffcf6a", rad: 6, ic: '<path d="M5 14c0-5 3-9.5 7-9.5s7 4.5 7 9.5v5h-4.5v-5.5h-5V19H5z"/><path d="M12 4.5V1.5M9 1.5h6"/>' },
-  t_pushpro: { bg: "linear-gradient(90deg, #103a5c, #1f6fb0)", fg: "#dff1ff", bd: "#6cc0ff", ic: '<path d="M12 20V5M6 11l6-6 6 6"/><path d="M5 20h14"/>' },
-  t_phoenix: { bg: "linear-gradient(100deg, #5c1500, #d94a12 40%, #ffb347 50%, #d94a12 60%, #5c1500)", fg: "#fff2e0", bd: "#ffc58a", foil: true, glow: "#ff7a1a", ic: '<path d="M12 21c-2-3-2-6 0-9 2 3 2 6 0 9z"/><path d="M12 12C9 9 5 9 2.5 6c3 0 6 .5 9.5 3M12 12c3-3 7-3 9.5-6-3 0-6 .5-9.5 3"/>' },
+  t_athlete: { bg: `${C.mint}24`, fg: C.mint, bd: `${C.mint}99`, ic: "barbell" },
+  t_focus: { bg: "#11151d", fg: "#9fd3ff", bd: "#3d5a9a", rad: 4, ic: "target" },
+  t_daily: { bg: `${C.sky}24`, fg: C.sky, bd: `${C.sky}99`, ic: "calCheck" },
+  t_rocket: { bg: "linear-gradient(90deg, #2a1460, #5b2aa8)", fg: "#e8dcff", bd: "#a98bff", ic: "rocket" },
+  t_warrior: { bg: "linear-gradient(90deg, #4a1010, #7a1c1c)", fg: "#ffd2c2", bd: "#e0624a", rad: 4, ic: "swords" },
+  t_core: { bg: "linear-gradient(90deg, #0f3a2e, #1d6b52)", fg: "#c2ffe6", bd: "#4fd6a5", ic: "tCore" },
+  t_ninja: { bg: "#0b0b0f", fg: "#f0f0f6", bd: "#ff3d5a", rad: 3, it: true, ic: "shuriken" },
+  t_spartan: { bg: "linear-gradient(90deg, #5a3a08, #a8741a)", fg: "#fff0cf", bd: "#ffcf6a", rad: 6, ic: "helmet" },
+  t_pushpro: { bg: "linear-gradient(90deg, #103a5c, #1f6fb0)", fg: "#dff1ff", bd: "#6cc0ff", ic: "arrowUp" },
+  t_phoenix: { bg: "linear-gradient(100deg, #5c1500, #d94a12 40%, #ffb347 50%, #d94a12 60%, #5c1500)", fg: "#fff2e0", bd: "#ffc58a", foil: true, glow: "#ff7a1a", ic: "phoenix" },
   // 1.11.0: five more
-  t_slow: { bg: `${C.mint}1f`, fg: C.mint, bd: `${C.mint}88`, low: true, ic: '<path d="M4 17c0-6 3.500-9 8-9s7 3 7 7H4M19 15c2 0 2.500-1 2.500-2.500S20.500 10 19 10.500M7 17v2M15 17v2"/>' },
-  t_gravity: { bg: "linear-gradient(0deg, #101a3a, #3557c4)", fg: "#e6eeff", bd: "#8fb0ff", rad: 99, glow: "#6f95ff", ic: '<path d="M12 20V4M6 10l6-6 6 6M5 21h14"/>' },
-  t_goat: { bg: "linear-gradient(100deg, #1b1b1f, #44444c 40%, #ffd76a 50%, #44444c 60%, #1b1b1f)", fg: "#ffe9a8", bd: "#ffd76a", foil: true, glow: "#ffd76a", ic: '<path d="M7 9C3 8 2.500 4 5 2.500 5 6 8 6 10 7h4c2-1 5-1 5-4.500C21.500 4 21 8 17 9v4l-3 6h-4l-3-6z"/><path d="M12 19v3"/>' },
-  t_obsidian: { bg: "linear-gradient(135deg, #0b0814, #2a1f4a 50%, #0b0814)", fg: "#cbb8ff", bd: LK_VIOLET, foil: true, glow: LK_VIOLET, ic: '<path d="M12 2.5l6 7-6 12-6-12z"/><path d="M6 9.5h12"/>' },
+  t_slow: { bg: `${C.mint}1f`, fg: C.mint, bd: `${C.mint}88`, low: true, ic: "turtle" },
+  t_gravity: { bg: "linear-gradient(0deg, #101a3a, #3557c4)", fg: "#e6eeff", bd: "#8fb0ff", rad: 99, glow: "#6f95ff", ic: "upload" },
+  t_goat: { bg: "linear-gradient(100deg, #1b1b1f, #44444c 40%, #ffd76a 50%, #44444c 60%, #1b1b1f)", fg: "#ffe9a8", bd: "#ffd76a", foil: true, glow: "#ffd76a", ic: "goat" },
+  t_obsidian: { bg: "linear-gradient(135deg, #0b0814, #2a1f4a 50%, #0b0814)", fg: "#cbb8ff", bd: LK_VIOLET, foil: true, glow: LK_VIOLET, ic: "shard" },
 });
 function LookTitle({ id, small }) {
   const st = id && TITLE_ST()[id];
@@ -11773,7 +11588,7 @@ function LookTitle({ id, small }) {
   return (
     <span data-look-title={id} data-keep-color="" className={st.foil ? "foil" : ""} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: fs, fontWeight: 900, letterSpacing: st.low ? 2 : 0.9, textTransform: st.low ? "lowercase" : "uppercase", fontStyle: st.it ? "italic" : "normal",
       padding: small ? "2px 8px 2px 6px" : "3px 11px 3px 8px", borderRadius: st.rad ?? 99, border: `1.5px ${st.dash ? "dashed" : "solid"} ${st.bd}`, color: st.fg, background: st.bg, whiteSpace: "nowrap", lineHeight: 1.3, textShadow: st.glow ? `0 0 8px ${st.glow}` : "none", boxShadow: st.glow ? `0 0 10px ${st.glow}44` : "none", ...(st.ex || {}) }}>
-      <svg viewBox="0 0 24 24" width={fs + 2} height={fs + 2} aria-hidden="true" className={st.flick ? "lkFlickI" : ""} style={{ flexShrink: 0, fill: "none", stroke: "currentColor", strokeWidth: 2.4, strokeLinecap: "round", strokeLinejoin: "round" }} dangerouslySetInnerHTML={{ __html: st.ic }} />
+      <svg viewBox="0 0 24 24" width={fs + 2} height={fs + 2} aria-hidden="true" className={st.flick ? "lkFlickI" : ""} style={{ flexShrink: 0 }} dangerouslySetInnerHTML={{ __html: icon(st.ic) }} />
       {lookName(id)}
     </span>
   );
@@ -11883,23 +11698,23 @@ function CardCollection({ cs, on, own }) {
         <div data-pf-card-big={id || "classic"} data-own={got ? 1 : 0} data-on={id === cur0 ? 1 : 0} role="img" aria-label={nm(id)} style={{ position: "relative", width: w, height: h, flexShrink: 0, textShadow: "none" }}>
           {ready && [2, 1, 0].map(k => one(line[(i + k) % N], { className: k ? undefined : "pcTop" }, { transform: LAY[k] }))}
           {ready && gone && <span key={gone.k} className="pcGone" onAnimationEnd={() => setGone(null)} style={{ position: "absolute", inset: 0 }}>{one(gone.id, {}, { transform: "none" })}</span>}
-          {!got && <span aria-hidden="true" style={{ position: "absolute", right: 14, top: 14, width: 44, height: 44, borderRadius: 99, background: C.ink, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="lock" size={22} color={C.chalk} sw={2.3} /></span>}
+          {!got && <span aria-hidden="true" style={{ position: "absolute", right: 14, top: 14, width: 44, height: 44, borderRadius: 99, background: C.ink, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="lock" size={22} color={C.chalk} /></span>}
         </div>
         {arrow(1)}
       </div>
       <div aria-live="polite" style={{ textAlign: "center", marginTop: 20, padding: "0 6px" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, lineHeight: 1.1, color: C.chalk }}>{nm(id)}{id === cur0 && <Ico n="check" size={20} color={C.mint} sw={3} />}</div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, lineHeight: 1.1, color: C.chalk }}>{nm(id)}{id === cur0 && <Ico n="check" size={20} color={C.mint} />}</div>
         <div style={{ fontSize: 13, color: "var(--on2)", marginTop: 5, lineHeight: 1.45, minHeight: "4.35em" }}>{got ? (own ? T("cardOwnD") : T("cardTheirD")) : T("cardLockedD")}</div>
       </div>
-      <button type="button" data-pf-cards-all aria-expanded={open} onClick={() => { sfxTap(); setOpen(!open); }} style={{ ...btnBase, width: "100%", minHeight: 50, marginTop: 10, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, borderRadius: 14, background: C.ink, border: `2px solid ${SYS.line}`, color: C.chalk, fontSize: 15, fontWeight: 700, textShadow: "none" }}>{T("cardAll")}<svg viewBox="0 0 24 24" width={20} height={20} fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: open ? "rotate(180deg)" : "none", transition: `transform ${MO.t2} ${MO.ease}` }}><path d="M5 9l7 7 7-7" /></svg></button>
+      <button type="button" data-pf-cards-all aria-expanded={open} onClick={() => { sfxTap(); setOpen(!open); }} style={{ ...btnBase, width: "100%", minHeight: 50, marginTop: 10, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, borderRadius: 14, background: C.ink, border: `2px solid ${SYS.line}`, color: C.chalk, fontSize: 15, fontWeight: 700, textShadow: "none" }}>{T("cardAll")}<Chevron open={open} size={19} color={C.chalk} /></button>
       {open && <div className="pcAll" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(92px, 1fr))", gap: 10, marginTop: 12 }}>
         {line.map(x => { const g = has(x), top = x === id; return (
           <button key={x || "classic"} type="button" data-pf-card={x || "classic"} data-own={g ? 1 : 0} data-on={x === cur0 ? 1 : 0} aria-pressed={top} onClick={() => pick(x)}
             style={{ ...btnBase, fontWeight: 400, position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "10px 4px 8px", borderRadius: 14, background: "transparent", color: C.chalk, border: "2px solid transparent", outline: top ? `2px solid ${SYS.fg}` : "2px solid transparent", outlineOffset: -2, opacity: g ? 1 : 0.7, filter: g ? undefined : "grayscale(1)" }}>
             <PlayCard c={12} w={54} still sk={x} />
             <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.2, textAlign: "center", width: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{nm(x)}</span>
-            {!g && <span style={{ position: "absolute", top: 6, right: 8 }}><Ico n="lock" size={14} color={C.chalk} sw={2.4} /></span>}
-            {x === cur0 && <span style={{ position: "absolute", top: 6, right: 8 }}><Ico n="check" size={16} color={C.mint} sw={3} /></span>}
+            {!g && <span style={{ position: "absolute", top: 6, right: 8 }}><Ico n="lock" size={14} color={C.chalk} /></span>}
+            {x === cur0 && <span style={{ position: "absolute", top: 6, right: 8 }}><Ico n="check" size={16} color={C.mint} /></span>}
           </button>); })}
       </div>}
     </Sect>
@@ -11978,39 +11793,55 @@ function LookPreview({ profile, look, history, ed }) {
   return <ProfileHero m={{ ...base, look, ...(ed ? { nick: ed.nick, pfp: ed.pfp } : {}) }} own preview extra={{ fz }} badges={shown} ed={ed} />;
 }
 function DiaNum({ n, size = 15, color = C.chalk }) {
-  return <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 900, color, fontVariantNumeric: "tabular-nums" }}><Ico n="diamond" size={size} color={C.sky} sw={2.4} />{nf(n)}</span>;
+  return <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 900, color, fontVariantNumeric: "tabular-nums" }}><Ico n="diamond" size={size} color={C.sky} />{nf(n)}</span>;
 }
-// A chest drawn by the app (main colour bands), the lid opens with `open`.
-function ChestArt({ open, size = 150, dia = true }) { // dia = there are diamonds in it, otherwise only a light
-  const w = size / 0.72; return <span aria-hidden="true" data-chest-art={open ? (dia ? "open" : "lit") : "shut"} style={{ position: "relative", display: "block", width: size, height: size * (open ? 0.94 : 0.7) }}><img src={`room/sh_chest_${open ? (dia ? "open" : "lit") : "shut"}.webp`} alt="" draggable={false} style={{ position: "absolute", width: w, height: w * 270 / 260, maxWidth: "none", left: size / 2 - w * 122 / 260, bottom: -w * 16 / 260, pointerEvents: "none" }} /></span>;
-  
-  
+// The weekly chest (Blender: tools/room/shop.py). lv = 0 wooden, 1 silver, 2 golden, 3 legendary; dia = there are diamonds in it, otherwise only a light.
+const chestPic = (st, lv) => `sh_chest_${st}${lv || ""}`, CHEST_COL = ["#d9a066", "#c9d6e8", "#ffc83d", "#b98cff"];
+function ChestArt({ open, size = 150, dia = true, lv = 0 }) {
+  const w = size / 0.72, st = open ? (dia ? "open" : "lit") : "shut";
+  return <span aria-hidden="true" data-chest-art={st} data-lv={lv} style={{ position: "relative", display: "block", width: size, height: size * (open ? 0.94 : 0.7) }}><img src={`room/${chestPic(st, lv)}.webp`} alt="" draggable={false} style={{ position: "absolute", width: w, height: w * 270 / 260, maxWidth: "none", left: size / 2 - w * 122 / 260, bottom: -w * 16 / 260, pointerEvents: "none" }} /></span>;
 }
-// Opening a weekly chest: shake, tap, the lid flies open, the reward comes up.
+const chestInfo = () => { const f = l => { const c = EC.chestChance(l); return nf(c < 10 ? Math.round(c * 10) / 10 : Math.round(c)); }; return [T("shChestWaitD"), T("shChestUpD"), T("shChestOddsD", { a: f(0), b: f(1), c: f(2), d: f(3) }), T("shChestInD")]; };
+// Opening it (2.0.0, Michael, Dec 28: "like in Duolingo or Clash Royale: it shakes 3 times and I can get a better chest"): it starts wooden, three
+// taps, each may turn it into a better one (a flash in the new chest's colour and its name), after the third the lid opens by itself. What is
+// inside was drawn when it was opened (EC.weeklyChest), so closing it half way loses nothing.
 function ChestOpen({ res, onClose, onEquip }) {
-  const [st, setSt] = useState("shut"); // shut → shake → open
-  const [worn, setWorn] = useState(false);
+  const ups = res.ups || [0, 0, 0], [n, setN] = useState(0), [st, setSt] = useState("shut"), [up, setUp] = useState(0); // shut → (shake → shut) × 3 → open; up = a better one just now
+  const [worn, setWorn] = useState(false), T0 = useRef([]), later = (f, ms) => T0.current.push(setTimeout(f, ms));
+  useEffect(() => () => T0.current.forEach(clearTimeout), []);
+  useEffect(() => { [1, 2, 3].slice(0, res.lv || 0).forEach(l => { new Image().src = `room/${chestPic("shut", l)}.webp`; }); new Image().src = `room/${chestPic(res.kind === "dia" ? "open" : "lit", res.lv)}.webp`; }, []); // ready before they are needed
   useBack(onClose, true);
+  const lv = ups.slice(0, n).reduce((a, b) => a + b, 0), r = res.kind === "look" ? lookRar(res.id) : res.kind === "boost" ? Math.min(3, (res.days || 1)) : Math.max(1, res.lv || 0), big = res.kind === "look" ? 6 : res.kind === "boost" ? 4 : 2 + (res.lv || 0), col = st === "open" ? (res.kind === "look" ? RAR_COL()[r] : CHEST_COL[res.lv || 0]) : CHEST_COL[lv];
   const tap = () => {
-    if (st !== "shut") return;
-    setSt("shake"); gmSfx.pack(); vibrate([30, 40, 30, 40, 60]);
-    setTimeout(() => { setSt("open"); revealSfx(res.kind === "look" ? 6 : res.kind === "boost" ? 4 : 2); vibrate(REV_BUZZ[res.kind === "look" ? 6 : 3]); }, 750);
+    if (st !== "shut" || n > 2) return;
+    setSt("shake"); setUp(0); gmSfx.pack(); vibrate([30, 40, 30, 40, 60]);
+    later(() => {
+      const better = !!ups[n], next = lv + (better ? 1 : 0); setN(n + 1); setSt("shut");
+      if (better) { setUp(n + 1); revealSfx(next); vibrate(REV_BUZZ[Math.min(6, next * 2)]); }
+      if (n === 2) later(() => { setSt("open"); revealSfx(big); vibrate(REV_BUZZ[res.kind === "look" ? 6 : 3]); }, better ? 1150 : 550);
+    }, 620);
   };
-  const r = res.kind === "look" ? lookRar(res.id) : res.kind === "boost" ? 2 : 1, col = RAR_COL()[r];
+  const key = useRef(null); key.current = tap; useEffect(() => { const f = e => { if ((e.key === " " || e.key === "Enter") && !e.repeat && !e.target.closest?.("[data-chest-open] button")) { e.preventDefault(); key.current(); } }; window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f); }, []); // on a PC the space bar shakes it too
   return createPortal(
-    <div data-chest-open={st} onClick={tap} style={{ position: "fixed", inset: 0, zIndex: 96, background: "rgba(4,7,16,.9)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 18, padding: "calc(var(--sat, 0px) + 20px) 16px calc(var(--sab, 0px) + 20px)", fontFamily: BODY, color: C.chalk, cursor: st === "shut" ? "pointer" : "default" }}>
-      {st === "open" && <><div className="revRays" aria-hidden="true" style={{ position: "absolute", left: "50%", top: "40%", width: 520, height: 520, marginLeft: -260, marginTop: -260, background: `repeating-conic-gradient(${col}33 0 8deg, transparent 8deg 22deg)`, borderRadius: 999, pointerEvents: "none", WebkitMaskImage: "radial-gradient(closest-side, #000, transparent)", maskImage: "radial-gradient(closest-side, #000, transparent)" }} /><RevBurst col={col} n={18} /><Confetti count={res.kind === "look" ? 80 : 40} /></>}
-      <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, textAlign: "center", position: "relative" }}>{st === "open" ? (res.kind === "dia" ? T("shGotDia", { n: res.n }) : res.kind === "boost" ? T("shGotBoost") : T("shGotLook")) : T("shChestReady")}</div>
-      <div className={st === "shake" ? "chShake" : st === "shut" ? "chBob" : ""} style={{ position: "relative" }}><ChestArt open={st === "open"} size={170} dia={res.kind === "dia"} /></div>
+    <div data-chest-open={st} data-chest-n={n} data-chest-lv={lv} onClick={tap} style={{ position: "fixed", inset: 0, zIndex: 96, background: `radial-gradient(70% 46% at 50% 46%, ${col}3d, transparent), ${C.ink}f5`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 18, padding: "calc(var(--sat, 0px) + 20px) 16px calc(var(--sab, 0px) + 20px)", fontFamily: BODY, color: C.chalk, cursor: st === "shut" ? "pointer" : "default" }}>
+      {st === "open" && <><div className="revRays" aria-hidden="true" style={{ position: "absolute", left: "50%", top: "40%", width: 520, height: 520, marginLeft: -260, marginTop: -260, background: `repeating-conic-gradient(${col}33 0 8deg, transparent 8deg 22deg)`, borderRadius: 999, pointerEvents: "none", WebkitMaskImage: "radial-gradient(closest-side, #000, transparent)", maskImage: "radial-gradient(closest-side, #000, transparent)" }} /><RevBurst col={col} n={18} /><Confetti count={res.kind === "look" || res.lv > 2 ? 80 : 40} /></>}
+      <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, textAlign: "center", position: "relative" }}>{st === "open" ? (res.kind === "dia" ? T("shGotDia", { n: res.n }) : res.kind === "boost" ? T("shGotBoost") : T("shGotLook")) : <span key={lv} data-chest-name className={up ? "gmPop" : undefined} style={{ display: "inline-block", color: lv ? col : C.chalk }}>{L.ui.shChestL[lv]}</span>}</div>
+      <div className={st === "shake" ? "chShake" : st === "shut" && n < 3 ? "chBob" : ""} style={{ position: "relative" }}>
+        {up > 0 && st !== "open" && <RevBurst key={up} col={col} n={16} />}
+        <span key={lv} className={up && st === "shut" ? "gmPop" : undefined} style={{ display: "block" }}><ChestArt open={st === "open"} size={190} dia={res.kind === "dia"} lv={lv} /></span>
+      </div>
       {st === "open" ? (
-        <div data-chest-res={res.kind} className="gmFlipIn" style={{ ...card, ...tileR(), position: "relative", display: "flex", alignItems: "center", gap: 14, padding: "14px 16px", border: `2px solid ${col}`, minWidth: 240, maxWidth: 380 }}>
-          {res.kind === "look" ? <LookThumb id={res.id} size={58} /> : <IcoBox n={res.kind === "dia" ? "diamond" : "boost"} color={res.kind === "dia" ? C.sky : C.signal} size={58} />}
+        <div data-chest-res={res.kind} data-dup={res.dup} className="gmFlipIn" style={{ ...FRAME(5, 14), background: C.over, position: "relative", display: "flex", alignItems: "center", gap: 14, padding: "14px 16px", minWidth: 240, maxWidth: 380, boxSizing: "border-box" }}>
+          {res.kind === "look" || res.dup ? <LookThumb id={res.id || res.dup} size={58} /> : <img src={`room/${res.kind === "dia" ? "sh_gem" : "sh_can"}.webp`} alt="" aria-hidden="true" style={{ width: 62, height: 62, objectFit: "contain", flexShrink: 0 }} />}
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: "block", fontWeight: 900, fontSize: 16 }}>{res.kind === "dia" ? <DiaNum n={res.n} size={17} /> : res.kind === "boost" ? T("shBoost") : lookName(res.id)}</span>
-            <span style={{ display: "block", fontSize: 13, color: C.dim, marginTop: 3, lineHeight: 1.35 }}>{res.kind === "dia" ? T("shGotDiaD") : res.kind === "boost" ? T("shBoostD") : <span style={{ color: col, fontWeight: 800 }}>{T("gmRar" + lookRar(res.id))}</span>}</span>
+            <span style={{ display: "block", fontWeight: 900, fontSize: 16 }}>{res.kind === "dia" ? <>{res.dup && <span style={{ display: "block", marginBottom: 3 }}>{lookName(res.dup)}</span>}<DiaNum n={res.n} size={17} /></> : res.kind === "boost" ? TP("shBoostN", res.days || 1) : lookName(res.id)}</span>
+            <span style={{ display: "block", fontSize: 13, color: C.dim, marginTop: 3, lineHeight: 1.35 }}>{res.kind === "dia" ? T(res.dup ? "shDupD" : "shGotDiaD") : res.kind === "boost" ? (res.to ? T("shBoostOn", { t: `${fmtDate(dateKey(new Date(res.to)))} ${fmtWith(new Date(res.to), HM)}` }) : T("shBoostD")) : <span style={{ color: RAR_COL()[r], fontWeight: 800 }}>{T("gmRar" + r)}</span>}</span>
           </span>
         </div>
-      ) : <div style={{ fontSize: 15, color: C.dim }}>{T("shChestTap")}</div>}
+      ) : <div style={{ textAlign: "center", minHeight: 62 }}>
+        <span data-chest-taps={n} aria-hidden="true" style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 12 }}>{[0, 1, 2].map(i => <span key={i} style={{ width: 13, height: 13, transform: "rotate(45deg)", borderRadius: 2, background: i < n ? (ups[i] ? CHEST_COL[ups.slice(0, i + 1).reduce((a, b) => a + b, 0)] : `${C.chalk}8c`) : "transparent", boxShadow: `inset 0 0 0 2px ${i < n ? "transparent" : C.chalk + "8c"}` }} />)}</span>
+        <span style={{ fontSize: 15, color: C.dim }}>{n === 0 ? T("shChestTap") : n < 3 ? T("shChestLeft", { n: 3 - n }) : "\u00a0"}</span>
+      </div>}
       {st === "open" && onEquip && <button type="button" data-chest-equip disabled={worn} onClick={e => { e.stopPropagation(); onEquip(); setWorn(true); }} style={{ ...bigBtn(worn ? C.mint : C.signal, worn ? C.ink : C.signalInk), maxWidth: 300, position: "relative" }}>{worn ? T("shEquipped") : T("shEquipNow")}</button>}
       {st === "open" && <button type="button" data-chest-ok onClick={e => { e.stopPropagation(); sfxTap(); onClose(); }} style={onEquip ? { ...ghostBtn, color: C.chalk, padding: "12px 26px", fontSize: 15, position: "relative" } : { ...bigBtn(C.signal, C.signalInk), maxWidth: 300, position: "relative" }}>{onEquip && !worn ? T("shLater") : T("shOk")}</button>}
     </div>,
@@ -12023,7 +11854,7 @@ function BuyBtn({ k, price, bal, sure, setSure, onBuy, label }) {
   return (
     <button type="button" data-shop-buy={k} data-sure={on ? 1 : 0} disabled={poor} onClick={() => { if (on) { setSure(null); onBuy(); } else { sfxTap(); setSure(k); } }}
       style={{ ...btnBase, flexShrink: 0, padding: "10px 12px", fontSize: 15, borderRadius: 12, background: poor ? SOFT() : on ? C.mint : C.signal, color: poor ? C.dim : on ? C.ink : C.signalInk, display: "inline-flex", alignItems: "center", gap: 5, opacity: poor ? 0.7 : 1, minWidth: 76, justifyContent: "center" }}>
-      {on ? T("shSure") : <>{label || null}<Ico n="diamond" size={14} sw={2.4} />{nf(price)}</>}
+      {on ? T("shSure") : <>{label || null}<Ico n="diamond" size={14} />{nf(price)}</>}
     </button>
   );
 }
@@ -12037,7 +11868,7 @@ function LookShopSheet({ id, week, profile, history, own, bal, onBuy, onEquip, o
     <Sheet title={lookName(id)} onClose={onClose}>
       <div data-look-sheet={id} data-state={st}>
         {st !== "view" && <div className="shRcpt" style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
-          <span style={{ width: 44, height: 44, borderRadius: 99, background: C.mint, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ico n="check" size={24} sw={3} /></span>
+          <span style={{ width: 44, height: 44, borderRadius: 99, background: C.mint, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ico n="check" size={24} /></span>
           <span style={{ minWidth: 0 }}>
             <span style={{ display: "block", fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, lineHeight: 1 }}>{st === "equipped" ? T("shEquipped") : T("shGotIt")}</span>
             <span style={{ display: "block", fontSize: 13, color: C.dim, marginTop: 4, lineHeight: 1.4 }}>{st === "equipped" ? T("shEquippedD") : T("shGotItD")}</span>
@@ -12052,8 +11883,8 @@ function LookShopSheet({ id, week, profile, history, own, bal, onBuy, onEquip, o
         {L0.won && !has && <div data-look-hint style={{ display: "flex", gap: 10, alignItems: "flex-start", marginTop: 12, fontSize: 15, color: C.chalk, lineHeight: 1.45 }}><Ico n="lock" size={18} color={C.dim} style={{ marginTop: 1 }} /><span>{T("shHint_" + L0.won)}</span></div>}
         <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 16 }}>
           {st === "view" && !has && price !== null && (bal >= price
-            ? <button type="button" data-look-buy onClick={() => { if (onBuy(id)) setSt("bought"); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>{T("shBuy")}<Ico n="diamond" size={18} sw={2.4} />{off > 0 && <s style={{ opacity: 0.6, fontWeight: 600 }}>{nf(full)}</s>}{nf(price)}</button>
-            : <button type="button" data-look-buy disabled style={{ ...bigBtn(C.panelHi, C.dim), display: "flex", alignItems: "center", justifyContent: "center", gap: 8, opacity: 0.8 }}>{T("shNotEnough")}<Ico n="diamond" size={16} sw={2.4} />{off > 0 && <s style={{ opacity: 0.6, fontWeight: 600 }}>{nf(full)}</s>}{nf(price)}</button>)}
+            ? <button type="button" data-look-buy onClick={() => { if (onBuy(id)) setSt("bought"); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>{T("shBuy")}<Ico n="diamond" size={18} />{off > 0 && <s style={{ opacity: 0.6, fontWeight: 600 }}>{nf(full)}</s>}{nf(price)}</button>
+            : <button type="button" data-look-buy disabled style={{ ...bigBtn(C.panelHi, C.dim), display: "flex", alignItems: "center", justifyContent: "center", gap: 8, opacity: 0.8 }}>{T("shNotEnough")}<Ico n="diamond" size={16} />{off > 0 && <s style={{ opacity: 0.6, fontWeight: 600 }}>{nf(full)}</s>}{nf(price)}</button>)}
           {st === "bought" && <>
             <button type="button" data-look-equip onClick={() => { onEquip(kind, id); setSt("equipped"); }} className="b3d" style={bigBtn(C.signal, C.signalInk)}>{T("shEquipNow")}</button>
             <button type="button" data-look-later onClick={() => { sfxTap(); onClose(); }} style={{ ...ghostBtn, padding: "14px 14px", fontSize: 15 }}>{T("shLater")}</button>
@@ -12160,7 +11991,7 @@ function StartPicker({ P, history, recDay, onRec, onPlan, onFree, onClose }) {
   const plans = PLN.sortPlans(P.list.filter(p => p.items.length), P.sort, P.dir, planTitle).sort((a, b) => (b === todayPl) - (a === todayPl));
   const lastKey = [["rec", recLast], ...plans.map(p => [p.id, ld[p.id] || ""])].filter(x => x[1]).sort((a, b) => (a[1] < b[1] ? 1 : -1))[0];
   const rel = d => capFirst(d === today ? T("today") : d === yday ? T("yesterday") : fmtDate(d));
-  const lastChip = (key, d) => lastKey && lastKey[0] === key ? <span data-pick-last style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 6, whiteSpace: "nowrap", padding: "4px 8px", borderRadius: 99, background: `${C.mint}22`, color: C.mint, fontSize: 13, fontWeight: 800 }}><Ico n="check" size={13} sw={2.6} />{rel(d)}</span> : null;
+  const lastChip = (key, d) => lastKey && lastKey[0] === key ? <span data-pick-last style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 6, whiteSpace: "nowrap", padding: "4px 8px", borderRadius: 99, background: `${C.mint}22`, color: C.mint, fontSize: 13, fontWeight: 800 }}><Ico n="check" size={13} />{rel(d)}</span> : null;
   const rowS = key => ({ ...btnBase, boxSizing: "border-box", fontWeight: 400, width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "12px 12px", borderRadius: 14, textAlign: "left", color: C.chalk, background: C.panelHi, border: `1.5px solid ${lastKey && lastKey[0] === key ? C.mint : "transparent"}` });
   const sub = { display: "block", fontSize: 13, color: C.dim, marginTop: 2 };
   return (
@@ -12314,7 +12145,7 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
           <button type="button" data-plan-gym onClick={() => pg.goPage(1)} style={{ ...btnBase, fontWeight: 400, width: "100%", textAlign: "left", display: "flex", gap: 10, alignItems: "center", marginTop: 14, padding: "10px 12px", borderRadius: 14, background: SOFT(), fontSize: 15, lineHeight: 1.4, color: C.chalk }}>
             <Ico n="bulb" size={18} color={C.signal} style={{ flexShrink: 0 }} />
             <span style={{ flex: 1, minWidth: 0 }}>{T("plGymHint2")}</span>
-            <span data-plan-gym-go style={{ display: "inline-flex", alignItems: "center", gap: 5, flexShrink: 0, padding: "6px 10px", borderRadius: 12, background: `${C.signal}22`, color: C.signal, fontSize: 13, fontWeight: 800 }}><Ico n="checklist" size={17} sw={2.2} />{T("plMine")}</span>
+            <span data-plan-gym-go style={{ display: "inline-flex", alignItems: "center", gap: 5, flexShrink: 0, padding: "6px 10px", borderRadius: 12, background: `${C.signal}22`, color: C.signal, fontSize: 13, fontWeight: 800 }}><Ico n="checklist" size={17} />{T("plMine")}</span>
           </button>
         </Sect>
       </div><div {...pg.pageProps(1)}>
@@ -12359,11 +12190,11 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
               <div data-plans-empty data-sect style={{ ...card, padding: "22px 18px 18px", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 12 }}>
                 <IcoBox n="checklist" color={C.signal} />
                 <div style={{ fontSize: 15, color: C.dim, lineHeight: 1.45, maxWidth: 300 }}>{T("plEmpty")}</div>
-                <button data-plan-new onClick={newPlan} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), width: "100%", padding: 14, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Ico n="plus" size={18} sw={2.6} />{T("plNew")}</button>
+                <button data-plan-new onClick={newPlan} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), width: "100%", padding: 14, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Ico n="plus" size={18} />{T("plNew")}</button>
               </div>
             ) : <>
               {!list.length && <div data-plans-empty><EmptyAct data="plans" pad="14px 4px" text={T("plEmpty")} label={T("emClear")} icon="eraser" onAct={grp || pq ? () => { setGrp(""); setPq(""); } : null} /></div>}
-              <button data-plan-new onClick={newPlan} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 14, padding: 14, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Ico n="plus" size={18} sw={2.6} />{T("plNew")}</button>
+              <button data-plan-new onClick={newPlan} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 14, padding: 14, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Ico n="plus" size={18} />{T("plNew")}</button>
             </>}
           </div>
         </>
@@ -12472,7 +12303,7 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
             );
           })}
         </div>
-        <button data-plan-add onClick={() => { sfxTap(); setAdding(true); }} disabled={items.length >= PLN.MAX_ITEMS} style={{ ...btnBase, width: "100%", marginTop: items.length ? 10 : 0, padding: "12px 12px", borderRadius: 12, border: `1.5px dashed ${C.line}`, background: "transparent", color: SYS.fg, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Ico n="plus" size={17} sw={2.4} />{T("plAddEx")}</button>
+        <button data-plan-add onClick={() => { sfxTap(); setAdding(true); }} disabled={items.length >= PLN.MAX_ITEMS} style={{ ...btnBase, width: "100%", marginTop: items.length ? 10 : 0, padding: "12px 12px", borderRadius: 12, border: `1.5px dashed ${C.line}`, background: "transparent", color: SYS.fg, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Ico n="plus" size={17} />{T("plAddEx")}</button>
       </Sect>
       {/* 1.10.0 plan library: show this plan on your profile, so friends can save a copy (never your weights) */}
       <Sect data-plan-share-box style={{ padding: 0, overflow: "hidden" }}>
@@ -12573,7 +12404,7 @@ const shelfName = { display: "block", fontSize: 15, fontWeight: 700, lineHeight:
 const offStr = off => (-off / 100).toLocaleString(LANG, { style: "percent" }).replace("-", "\u2212");
 // a red paper label with a string hole: this look costs less this week
 const SaleTag = ({ off, big, style }) => <span data-sale={off} style={{ display: "inline-flex", alignItems: "center", gap: big ? 8 : 6, height: big ? 34 : 28, boxSizing: "border-box", padding: big ? "0 14px 0 9px" : "0 11px 0 7px", background: "linear-gradient(115deg, #cf5238 0 46%, #b8432c 46% 100%)", color: "#fff", clipPath: "polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%)", fontSize: big ? 18 : 15, fontWeight: 800, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", ...style }}><span aria-hidden="true" style={{ width: 6, height: 6, marginLeft: 3, borderRadius: 9, background: "#3a1c12", boxShadow: "0 0 0 1.5px #f0d9b0" }} />{offStr(off)}</span>;
-const PriceTag = ({ n, poor, was }) => <span data-price={n} style={{ display: "inline-flex", alignItems: "center", gap: 5, marginTop: "auto", minHeight: 30, boxSizing: "border-box", fontWeight: 800, fontSize: 15, borderRadius: 6, padding: "4px 10px", ...(poor ? { color: `${C.chalk}d9`, background: "#00000040" } : { color: INKP, background: "#f5ead2", boxShadow: "0 2px 0 #00000040" }) }}><Ico n="diamond" size={14} color={poor ? C.sky : "#1f6fb0"} sw={2.6} />{was > n && <s data-price-was={was} style={{ fontWeight: 600, opacity: 0.72 }}>{nf(was)}</s>}{nf(n)}</span>;
+const PriceTag = ({ n, poor, was }) => <span data-price={n} style={{ display: "inline-flex", alignItems: "center", gap: 5, marginTop: "auto", minHeight: 30, boxSizing: "border-box", fontWeight: 800, fontSize: 15, borderRadius: 6, padding: "4px 10px", ...(poor ? { color: `${C.chalk}d9`, background: "#00000040" } : { color: INKP, background: "#f5ead2", boxShadow: "0 2px 0 #00000040" }) }}><Ico n="diamond" size={14} color={poor ? C.sky : "#1f6fb0"} />{was > n && <s data-price-was={was} style={{ fontWeight: 600, opacity: 0.72 }}>{nf(was)}</s>}{nf(n)}</span>;
 // what is in the picture: the look by itself, big and in the middle (frame, title, name), or over the whole picture (banner, effect, cards)
 function ShelfDemo({ id, on, h, big, room }) { // room = the width of the picture in its own units: long titles and names give way
   const fit = (max, w) => Math.min(max, (room * 0.9) / w);
@@ -12641,7 +12472,8 @@ function ShopTab({ history, profile, setProfile, onGo }) {
   const equip = (kind, id) => { const p = profRef.current, next = { ...p, look: { ...(p.look || {}), [kind]: id } }; profRef.current = next; setProfile(next); revealSfx(2); vibrate([20, 40, 60]); };
   const openChest = () => {
     const wk = chests[0]; if (!wk) return;
-    try { const o = EC.openChest(profile, wk); setProfile({ ...profile, shop: o.shop }); setOpening(o.res); } catch (_) {}
+    const first = history.find(h => !h.manual); // whose chest it is: everybody has different luck, another phone of the same person the same
+    try { const o = EC.openChest(profile, wk, Date.now(), first ? String(first.ts) : ""); setProfile({ ...profile, shop: o.shop }); setOpening(o.res); } catch (_) {}
   };
   const today = dateKey(), week = shopDay(today), daily = EC.shopLooks(week), sale = EC.shopSale(week);
   const wonList = EC.LOOK_IDS.filter(id => EC.LOOKS[id].won).sort((a, b) => (own.includes(b) ? 1 : 0) - (own.includes(a) ? 1 : 0) || EC.LOOKS[a].r - EC.LOOKS[b].r);
@@ -12663,12 +12495,12 @@ function ShopTab({ history, profile, setProfile, onGo }) {
   const wide = pg.wide, two = wide && boxW >= 640, z = Math.max(0.68, Math.min(1.08, (two ? boxW / 2 : boxW || Math.min(window.innerWidth, 460)) / 440)), ready = chests.length > 0, side = "29%", mid = "42%";
     const byRar = l => [...l].sort((a, b) => (own.includes(a) ? 1 : 0) - (own.includes(b) ? 1 : 0) || EC.LOOKS[b].r - EC.LOOKS[a].r), wonBest = [...wonList].sort((a, b) => (own.includes(b) ? 1 : 0) - (own.includes(a) ? 1 : 0) || EC.LOOKS[b].r - EC.LOOKS[a].r);
     const tag = { ...shelfName, marginBottom: 3 }, small = { display: "block", fontSize: 13, lineHeight: 1.3, marginBottom: 8, color: `${C.chalk}e0` };
-    const has = <span data-owned style={{ marginTop: "auto", minHeight: 30, display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 700, fontSize: 15, color: C.mint }}><Ico n="check" size={16} sw={2.8} />{T("shOwned")}</span>;
+    const has = <span data-owned style={{ marginTop: "auto", minHeight: 30, display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 700, fontSize: 15, color: C.mint }}><Ico n="check" size={16} />{T("shOwned")}</span>;
     const look = (attrs, right) => (id, w, px, big) => <ShelfLook key={id} id={id} w={w} px={px} big={big} off={own.includes(id) ? 0 : sale[id]} right={right(id)} onOpen={() => { sfxTap(); setPeek(id); }} extra={attrs(id)} />;
     const parcel = (k, i, ic, title, info) => (
-      <ShelfCol key={k} w="33.333%" {...(k === "pass" ? { "data-shop-pass": 1 } : { "data-shop-soon": k })} aria-disabled="true" pic={<Good src={`sh_box_${i}`} w={170} h={160} z={Math.min(1, z)}><span style={{ position: "absolute", left: `${((85 - 8) / 170) * 100}%`, bottom: `${((24 + [40, 46, 34][i]) / 160) * 100}%`, transform: "translate(-50%, 50%)", color: "#5b3a1c", display: "flex" }}><Ico n={ic} size={30} sw={2.4} /></span></Good>}>
+      <ShelfCol key={k} w="33.333%" {...(k === "pass" ? { "data-shop-pass": 1 } : { "data-shop-soon": k })} aria-disabled="true" pic={<Good src={`sh_box_${i}`} w={170} h={160} z={Math.min(1, z)}><span style={{ position: "absolute", left: `${((85 - 8) / 170) * 100}%`, bottom: `${((24 + [40, 46, 34][i]) / 160) * 100}%`, transform: "translate(-50%, 50%)", color: "#5b3a1c", display: "flex" }}><Ico n={ic} size={30} /></span></Good>}>
         <span style={tag}>{title}</span>
-        <span data-soon style={{ marginTop: "auto", display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", fontSize: 13, color: `${C.chalk}e0` }}><span style={{ display: "inline-flex", alignItems: "center", gap: 4, whiteSpace: "nowrap" }}><Ico n="lock" size={13} sw={2.4} />{soon}</span>{info && <InfoQ title={title} text={info} />}</span>
+        <span data-soon style={{ marginTop: "auto", display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", fontSize: 13, color: `${C.chalk}e0` }}><span style={{ display: "inline-flex", alignItems: "center", gap: 4, whiteSpace: "nowrap" }}><Ico n="lock" size={13} />{soon}</span>{info && <InfoQ title={title} text={info} />}</span>
       </ShelfCol>);
     const shopPage = (
       <div ref={boxRef} data-shop-rack data-night={night ? 1 : 0} style={{ background: shelfBg()[night ? 1 : 0], minHeight: wide ? undefined : "100dvh", boxSizing: "border-box", paddingBottom: wide ? (two ? 0 : 18) : 124, ...(wide ? { borderRadius: 20, overflow: "hidden" } : {}), ...(two ? { display: "grid", gridTemplateColumns: "1fr 1fr" } : {}) }}>
@@ -12687,7 +12519,7 @@ function ShopTab({ history, profile, setProfile, onGo }) {
               </ShelfCol>
               <ShelfCol data-shop-chest={chests.length} w={mid} pic={<span className={ready ? "chBob" : ""} style={{ position: "absolute", inset: 0 }}><Good src="sh_chest_shut" w={260} h={270} foot={26} z={z * 0.92} /></span>}>
                 <span style={tag}>{ready ? T("shChestReady") : T("shChest")}</span>
-                <span style={small}>{ready ? (chests.length > 1 ? TP("shChestN", chests.length) : null) : gotNow ? T("shChestGot") : <>{T("shChestWait", { v: chDone })}<InfoQ title={T("shChest")} text={T("shChestWaitD")} /></>}</span>
+                <span style={small}>{ready ? (chests.length > 1 ? TP("shChestN", chests.length) + " " : null) : (gotNow ? T("shChestGot") : T("shChestWait", { v: chDone })) + " "}<InfoQ title={T("shChest")} text={chestInfo()} /></span>
                 {ready ? <button type="button" data-chest-btn onClick={() => { sfxTap(); openChest(); }} className="b3d" style={{ ...btnBase, marginTop: "auto", background: C.signal, color: C.signalInk, minHeight: 44, padding: "10px 18px", fontSize: 15, borderRadius: 12 }}>{T("shChestOpen")}</button>
                   : !gotNow && <span data-chest-dots={chDone} aria-hidden="true" style={{ display: "flex", gap: 6, marginTop: 2 }}>{[0, 1, 2].map(i => <span key={i} style={{ width: 24, height: 7, borderRadius: 4, background: i < chDone ? C.signal : "#00000059" }} />)}</span>}
               </ShelfCol>
@@ -12707,7 +12539,7 @@ function ShopTab({ history, profile, setProfile, onGo }) {
           <Paper as="button" type="button" pin={1} data-shop-code onClick={() => { sfxTap(); setCodeOpen(true); }} style={{ display: "flex", alignItems: "center", gap: 12, padding: "18px 16px 16px" }}>
             <Ico n="gift" size={24} color={INKP} /><span style={{ flex: 1, minWidth: 0, fontSize: 18, fontWeight: 700 }}>{T("codeTitle")}</span><Arrow style={{ color: INKD }} />
           </Paper>
-          <div data-shop-soon="suggest" aria-disabled="true" style={{ display: "flex", alignItems: "center", gap: 12, padding: "13px 16px", borderRadius: 14, background: `${C.ink}b3`, color: C.chalk, fontSize: 15 }}><Ico n="bulb" size={22} /><span style={{ flex: 1, minWidth: 0, fontWeight: 600 }}>{T("shSuggestT")}</span><span data-soon style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 13, whiteSpace: "nowrap" }}><Ico n="lock" size={13} sw={2.4} />{soon}</span></div>
+          <div data-shop-soon="suggest" aria-disabled="true" style={{ display: "flex", alignItems: "center", gap: 12, padding: "13px 16px", borderRadius: 14, background: `${C.ink}b3`, color: C.chalk, fontSize: 15 }}><Ico n="bulb" size={22} /><span style={{ flex: 1, minWidth: 0, fontWeight: 600 }}>{T("shSuggestT")}</span><span data-soon style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 13, whiteSpace: "nowrap" }}><Ico n="lock" size={13} />{soon}</span></div>
         </div>
         </div>
       </div>);
@@ -12717,7 +12549,7 @@ function ShopTab({ history, profile, setProfile, onGo }) {
         <div {...pg.pagerProps} data-shop-room="">
           <div {...pg.pageProps(0)}>{shopPage}</div>
           <div {...pg.pageProps(1)}>{pg.show(1) && <LookRack data-shop-today title={T("shToday")} meta={T("shTodayMeta")} ids={byRar(daily)} wide={wide} night={night} empty={T("shAllOwned")} render={look(id => ({ "data-shop-look": id, "data-has": own.includes(id) ? 1 : 0 }), id => (own.includes(id) ? has : <PriceTag n={EC.salePrice(id, week)} was={EC.lookPrice(id)} poor={bal < EC.salePrice(id, week)} />))} />}</div>
-          <div {...pg.pageProps(2)}>{pg.show(2) && <LookRack data-shop-won title={T("shWonT")} meta={T("shWonMeta")} ids={wonBest} wide={wide} night={night} render={look(id => ({ "data-shop-wonlook": id, "data-has": own.includes(id) ? 1 : 0 }), id => (own.includes(id) ? <span style={{ marginTop: "auto", minHeight: 30, display: "inline-flex", alignItems: "center", color: C.mint }}><Ico n="check" size={20} sw={2.8} /></span> : <span style={{ marginTop: "auto", minHeight: 30, display: "inline-flex", alignItems: "center" }}><Ico n="lock" size={17} /></span>))} />}</div>
+          <div {...pg.pageProps(2)}>{pg.show(2) && <LookRack data-shop-won title={T("shWonT")} meta={T("shWonMeta")} ids={wonBest} wide={wide} night={night} render={look(id => ({ "data-shop-wonlook": id, "data-has": own.includes(id) ? 1 : 0 }), id => (own.includes(id) ? <span style={{ marginTop: "auto", minHeight: 30, display: "inline-flex", alignItems: "center", color: C.mint }}><Ico n="check" size={20} /></span> : <span style={{ marginTop: "auto", minHeight: 30, display: "inline-flex", alignItems: "center" }}><Ico n="lock" size={17} /></span>))} />}</div>
         </div>
         {howOpen && <Sheet title={T("shGet")} onClose={() => setHowOpen(false)} short><div data-shop-parts style={{ display: "flex", flexDirection: "column" }}>
           {[...parts.map(([k, v]) => [k, T("shE_" + k, v), earned.parts[k]]), ["spent", T("shSpent"), sh.spent ? -sh.spent : 0]].map(([k, t, n], i) => <div key={k} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, fontSize: 15, padding: "11px 0", borderTop: i ? `1px solid ${C.line}` : "none" }}><span style={{ color: C.dim }}>{t}</span><DiaNum n={n} /></div>)}
@@ -12854,12 +12686,12 @@ function GameTab({ history, profile, setProfile, acct, onPlay }) {
         <div data-gm-perks aria-label={T("gmPerksHave", { n: lo.perks.length, max: GM.PERK_IDS.length })} style={{ display: "grid", gridTemplateColumns: `repeat(${GM.PERK_IDS.length}, minmax(0, 52px))`, justifyContent: "space-between", margin: "12px -4px 0" }}>
           {GM.PERK_IDS.map(id => { const on = lo.perks.includes(id), pk = L.gm.perk[id]; return (
             <button key={id} type="button" data-gm-perk-ico={id} data-on={on ? 1 : 0} aria-label={pk[0]} onClick={() => { sfxTap(); if (openInfoGlobal) openInfoGlobal({ title: pk[0], text: [withK(pk[1]), on ? null : pk[2]] }); }} style={{ ...btnBase, position: "relative", width: "100%", height: 52, padding: 0, background: "transparent", display: "flex", alignItems: "center", justifyContent: "center", color: on ? "#12251fe6" : "#2b1a0cb3" }}>
-              <img src={`room/coin_${on ? 3 : "x"}.webp`} alt="" draggable={false} style={{ position: "absolute", left: "50%", top: "50%", width: "min(50px, 114%)", transform: "translate(-50%, -50%)" }} /><Ico n={PERK_ICON[id]} size={19} sw={2.4} style={{ position: "relative" }} />
+              <img src={`room/coin_${on ? 3 : "x"}.webp`} alt="" draggable={false} style={{ position: "absolute", left: "50%", top: "50%", width: "min(50px, 114%)", transform: "translate(-50%, -50%)" }} /><Ico n={PERK_ICON[id]} size={19} style={{ position: "relative" }} />
             </button>); })}
         </div>
       </>} right={<>
         {saved ? <button type="button" data-gm-continue onClick={() => { sfxTap(); onPlay(saved); }} className="b3d" style={{ ...roomMain(), marginTop: 14 }}>{T("gmContinue")}</button>
-          : <button type="button" data-gm-mode="run" onClick={() => { sfxTap(); setPick("run"); }} className="b3d" style={{ ...roomMain(), marginTop: 14 }}><Ico n="cards" size={22} color={C.signalInk} sw={2.3} />{T("gmRun")}</button>}
+          : <button type="button" data-gm-mode="run" onClick={() => { sfxTap(); setPick("run"); }} className="b3d" style={{ ...roomMain(), marginTop: 14 }}><Ico n="cards" size={22} color={C.signalInk} />{T("gmRun")}</button>}
         {modes.filter(m => m.id === "ranked").map(m => (
           <button key={m.id} type="button" data-gm-mode={m.id} data-soon={m.soon ? 1 : undefined} disabled={m.off || !!saved} onClick={() => { sfxTap(); setPick(m.id); }} style={{ ...roomSoft(), background: `${C.ink}d9`, width: "100%", minHeight: 60, marginTop: 14, padding: "10px 16px", gap: 12, textAlign: "left", justifyContent: "flex-start", borderRadius: 18 }}>
             <Ico n={m.off ? "lock" : m.icon} size={24} color={m.off || saved ? `${C.chalk}b3` : C.signal} />
@@ -13091,7 +12923,7 @@ function PackOpen({ g, onMove, onSell }) {
     <div data-gm-pack-open={pk.id} style={{ position: "fixed", inset: 0, zIndex: 92, background: tableBg(night), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "safe center", overflowY: "auto", gap: 14, padding: "calc(var(--sat, 0px) + 20px) 16px calc(var(--sab, 0px) + 20px)", fontFamily: BODY, color: C.chalk }}>
       <div className="gmPop" aria-hidden="true" style={{ position: "relative", width: 126, height: 152, margin: "0 0 -8px", flexShrink: 0 }}><PackPic id={pk.id} style={{ position: "absolute", left: -6, top: -4, width: 150, height: 190, transform: "scale(.88)", transformOrigin: "0 0" }} /></div>
       <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900 }}>{T("gmPackT")}</div>
-      {full && <div data-gm-pack-full style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 15, fontWeight: 700, color: "#ff8a80", textAlign: "center", maxWidth: 360, background: `${C.ink}e8`, borderRadius: 10, padding: "6px 12px" }}><Ico n="lock" size={15} color="#ff8a80" sw={2.4} />{T("gmPackFull2")}</div>}
+      {full && <div data-gm-pack-full style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 15, fontWeight: 700, color: "#ff8a80", textAlign: "center", maxWidth: 360, background: `${C.ink}e8`, borderRadius: 10, padding: "6px 12px" }}><Ico n="lock" size={15} color="#ff8a80" />{T("gmPackFull2")}</div>}
       {/* 1.9.0 (Michael, Nov 1: with full slots the paid pack was lost): your jokers right here, sell one to free a slot */}
       {full && onSell && <div data-gm-pack-own style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", width: "min(100%, 420px)" }}>
         {g.jokers.map((j, i) => <button key={j.id} type="button" data-gm-pack-sell={i} aria-label={`${jName(j.id)}: ${T("gmSell", { n: Math.max(1, Math.floor(j.cost / 2)) }).replace("$", COIN + " ")}`} onClick={() => { sfxTap(); onSell(i); }} style={{ ...btnBase, background: "transparent", padding: 0 }}><JokerCard id={j.id} w={56} still sellP={Math.max(1, Math.floor(j.cost / 2))} /></button>)}
@@ -13129,7 +12961,7 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
   const shownT = useTween(shown), moneyT = useTween(g.money);
   const [fx, setFx] = useState(null); // "shake" (a big hand) | "win" (blind beaten: confetti + shake)
   const [quit, setQuit] = useState(false);
-  const [hands, setHands] = useState(false); // 1.9.0: the hands sheet (levels from drills)
+  const [hands, setHands] = useState(false), drills = useDrills(g, saved); // 1.9.0: the hands sheet (levels from drills)
   const [lvPop, setLvPop] = useState(null); // 1.9.0: {h, lv, k} after a drill: "Pair → lv 2"
   const [insp, setInsp] = useState(null); // 1.9.0: {i, ask} = a joker held up (JokerInspect); ask = straight to "Sell?"
   const [noSave, setNoSave] = useState(false); // 1.9.0: "Quit without saving?" asked
@@ -13229,7 +13061,7 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
         {g.perk && <span data-gm-perk-chip={g.perk} title={L.gm.perk[g.perk][0] + ": " + L.gm.perk[g.perk][1].replace(/\$(\d+)/g, "$1 " + COIN)} style={{ ...gmPill, marginLeft: "auto", color: C.signal, borderColor: `${C.signal}44` }}><Ico n={PERK_ICON[g.perk]} size={15} color={C.signal} /></span>}
       </div>
       {/* jokers (also in the shop, so they show once: the shop draws its own row) */}
-      {g.phase !== "shop" && <div data-gm-tray style={{ marginTop: mini ? 8 : 10, ...board, padding: mini ? "7px 10px 4px" : "9px 10px 10px" }}><JokerRow g={g} w={Math.min(62, Math.floor(((big ? SIDE_W + 28 : W) - 48 - 6 * 5) / 6))} label={!mini} hit={anim && anim.hit && anim.hit.j} hitTxt={anim && anim.hit && anim.hit.j ? hitTxt(anim.hit) : null} hitCol={anim && anim.hit && anim.hit.chips && !anim.hit.mult && !anim.hit.x ? C.sky : C.signal} hitK={anim ? anim.i : 0} onTap={k => setInsp({ i: k })} /><div style={{ marginTop: 8 }}><DrillRow g={g} one={short} onOpen={() => setHands(true)} /></div></div>}
+      {g.phase !== "shop" && <div data-gm-tray style={{ marginTop: mini ? 8 : 10, ...board, padding: mini ? "7px 10px 4px" : "9px 10px 10px" }}><JokerRow g={g} w={Math.min(66, Math.floor(((big ? SIDE_W + 28 : W) - 48 - 6 * (GM.jokerSlots(g) - 1)) / Math.max(5, Math.min(6, GM.jokerSlots(g)))))} label={!mini} hit={anim && anim.hit && anim.hit.j} hitTxt={anim && anim.hit && anim.hit.j ? hitTxt(anim.hit) : null} hitCol={anim && anim.hit && anim.hit.chips && !anim.hit.mult && !anim.hit.x ? C.sky : C.signal} hitK={anim ? anim.i : 0} onTap={k => setInsp({ i: k })} /><div style={{ marginTop: 8 }}><DrillRow g={g} last={drills} onOpen={() => setHands(true)} /></div></div>}
       {big && !low && <div data-gm-side-hands style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 4, minHeight: 0, overflowY: "auto", ...board, padding: 10 }}>
         <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.8, textTransform: "uppercase", color: C.dim, margin: "0 2px 2px", ...GM_LABEL }}>{T("gmHandsT")}</div>
         <HandsList g={g} small />
@@ -13284,7 +13116,7 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
           </div>
         </>
       ) : g.phase === "shop" ? (
-        <GameShop g={g} tut={tut} W={W} onMove={shopMove} onMoves={shopMoves} onTap={k => setInsp({ i: k })} onSell={canSell ? k => setInsp({ i: k, ask: true }) : null} onHands={() => setHands(true)} onQuit={barQuit ? () => setQuit(true) : null} />
+        <GameShop g={g} tut={tut} drills={drills} W={W} onMove={shopMove} onMoves={shopMoves} onTap={k => setInsp({ i: k })} onSell={canSell ? k => setInsp({ i: k, ask: true }) : null} onHands={() => setHands(true)} onQuit={barQuit ? () => setQuit(true) : null} />
       ) : <div style={{ flex: 1 }} />}
       </div>
       {fx === "win" && <Confetti count={45} />}
@@ -13316,29 +13148,42 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
 // 1.9.0 (Michael, Nov 7: "what does a drill do? I don't see it anywhere"): every hand with its level and what it is
 // worth now (chips × multiplier); levelled hands are lit. Opened from the HUD on the table and in the shop.
 const handVal = (g, h) => { const lv = (g.levels || {})[h] || 0; return [GM.HAND_BASE[h][0] + GM.HAND_UP[h][0] * lv, GM.HAND_BASE[h][1] + GM.HAND_UP[h][1] * lv, lv]; };
-// 1.9.0 (Michael, Nov 7: "I still don't know where to see which drills I have"): under the jokers, every hand that a
-// drill raised as a chip with its level; a tap (or the empty chip) opens the full list
-function DrillRow({ g, onOpen, one }) {
-  const up = GM.HANDS.filter(h => (g.levels || {})[h]).reverse(), n = up.reduce((a, h) => a + g.levels[h], 0);
-  if (one) return ( // a small phone: one row, what doesn't fit fades out (the tap opens all of it)
-    <button type="button" data-gm-hands-open data-lv={n} aria-label={T("gmHandsT")} onClick={() => { sfxTap(); onOpen(); }} className="hitPad" style={{ ...btnBase, "--hp": "6px", display: "flex", alignItems: "center", gap: 8, width: "100%", background: "transparent", padding: 0, textAlign: "left", color: C.chalk, fontWeight: 400, minHeight: 32 }}>
-      <Ico n="dumbbell" size={16} color={C.dim} />
-      <span data-gm-drills style={{ flex: 1, minWidth: 0, display: "flex", gap: 10, overflow: "hidden", whiteSpace: "nowrap", WebkitMaskImage: "linear-gradient(90deg, #000 calc(100% - 22px), transparent)", maskImage: "linear-gradient(90deg, #000 calc(100% - 22px), transparent)" }}>
-        {up.length ? up.map(h => <span key={h} data-gm-drill-chip={h} style={{ display: "inline-flex", alignItems: "center", gap: 5, flexShrink: 0, fontSize: 13, fontWeight: 700 }}><HandIcon h={h} size={18} />{handName(h)}<span style={{ fontSize: 11, fontWeight: 800, padding: "1px 6px", borderRadius: 6, background: C.signal, color: C.signalInk }}>{T("gmLv", { n: g.levels[h] + 1 })}</span></span>) : <span data-gm-drill-chip="" style={{ fontSize: 13, fontWeight: 700, color: C.dim }}>{T("gmDrillsT")} 0</span>}
-      </span>
-      <span style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 2, fontSize: 13, fontWeight: 700, color: n ? C.signal : C.dim }}>{T("gmHandsT")}<Arrow size={15} style={{ color: n ? C.signal : C.dim }} /></span>
-    </button>
-  );
+// The drills you have (1.9.0; 2.0.0, Michael, Dec 28: "they can't all be on show, one should see the jokers: only the recent ones, the
+// rest behind an arrow"): one line, the newest first, as many as fit, "+3 ⌄" pulls down all of them over the mat. `last` = the order they came
+// (useDrills): the engine only knows the levels.
+const newer = (list, a, b) => { const up = GM.HANDS.filter(h => ((b || {})[h] || 0) > ((a || {})[h] || 0)); return up.length ? [...up, ...list.filter(h => !up.includes(h))] : list; };
+function useDrills(g, saved) {
+  const r = useRef(null);
+  if (!r.current) {
+    let list = [];
+    try { let st = GM.newGame(saved.opts); for (const m of saved.moves || []) { const n = GM.act(st, m); list = newer(list, st.levels, n.levels); st = n; } } catch (_) {}
+    r.current = { lv: g.levels, list: newer(list, Object.fromEntries(list.map(h => [h, 99])), g.levels) };
+  }
+  if (r.current.lv !== g.levels) r.current = { lv: g.levels, list: newer(r.current.list, r.current.lv, g.levels) };
+  return r.current.list;
+}
+function DrillRow({ g, last, onOpen }) {
+  const lv = g.levels || {}, all = [...(last || []).filter(h => lv[h]), ...GM.HANDS.filter(h => lv[h] && !(last || []).includes(h)).reverse()], n = all.reduce((a, h) => a + lv[h], 0);
+  const box = useRef(null), [fit, setFit] = useState(2), [open, setOpen] = useState(false), rest = all.length - fit;
+  useBack(() => setOpen(false), open);
+  useLayoutEffect(() => {
+    const el = box.current; if (!el) return;
+    const f = () => { const top = el.getBoundingClientRect().top; setFit(Math.max(1, [...el.children].filter(c => c.getBoundingClientRect().top - top < 10).length)); };
+    f(); const o = new ResizeObserver(f); o.observe(el); return () => o.disconnect();
+  }, [all.join()]);
+  const chip = (h, k, big) => <span key={h} data-gm-drill-chip={h} data-new={k === 0 ? "1" : undefined} style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 34, boxSizing: "border-box", maxWidth: "100%", padding: big ? "0 10px" : "0 8px", borderRadius: 8, background: C.over, boxShadow: `inset 0 0 0 1px ${C.chalk}1f`, fontSize: 13, fontWeight: 700, whiteSpace: "nowrap" }}><HandIcon h={h} size={20} /><span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{handName(h)}</span><span style={{ flexShrink: 0, fontSize: 11, fontWeight: 800, padding: "1px 6px", borderRadius: 6, background: C.signal, color: C.signalInk }}>{T("gmLv", { n: lv[h] + 1 })}</span></span>;
   return (
-    <button type="button" data-gm-hands-open data-lv={n} aria-label={T("gmHandsT")} onClick={() => { sfxTap(); onOpen(); }} style={{ ...btnBase, display: "block", width: "100%", background: "transparent", padding: 0, textAlign: "left", color: C.chalk, fontWeight: 400 }}>
-      <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 800, letterSpacing: 0.7, textTransform: "uppercase", color: C.dim, marginBottom: 6, ...GM_LABEL }}>
-        <Ico n="dumbbell" size={14} color={C.dim} />{T("gmDrillsT")}<span style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 2, color: n ? C.signal : C.dim }}>{T("gmHandsT")}<Arrow size={15} style={{ color: n ? C.signal : C.dim }} /></span>
-      </span>
-      <span data-gm-drills style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        {up.length ? up.map(h => <span key={h} data-gm-drill-chip={h} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 10px", borderRadius: 99, background: `${C.signal}18`, border: `1px solid ${C.signal}66`, fontSize: 13, fontWeight: 800 }}><HandIcon h={h} size={18} />{handName(h)}<span style={{ fontSize: 11, fontWeight: 900, padding: "1px 6px", borderRadius: 99, background: C.signal, color: C.signalInk }}>{T("gmLv", { n: g.levels[h] + 1 })}</span></span>)
-          : <span data-gm-drill-chip="" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 99, border: `1.5px dashed ${C.chalk}2e`, color: C.dim, fontSize: 13, fontWeight: 700 }}><Ico n="dumbbell" size={14} color={C.dim} />0</span>}
-      </span>
-    </button>
+    <div data-gm-drill-row data-open={open ? 1 : 0} style={{ position: "relative", display: "flex", alignItems: "center", gap: 8, minHeight: 34 }}>
+      <Ico n="dumbbell" size={18} color={C.dim} />
+      {all.length ? <span ref={box} data-gm-drills={all.length} style={{ flex: 1, minWidth: 0, height: 34, display: "flex", flexWrap: "wrap", gap: 6, overflow: "hidden" }}>{all.slice(0, 4).map((h, k) => chip(h, k))}</span>
+        : <span data-gm-drill-chip="" style={{ flex: 1, fontSize: 13, fontWeight: 700, color: C.dim }}>{T("gmDrillsT")} 0</span>}
+      {rest > 0 && <button type="button" data-gm-drill-more={rest} aria-expanded={open} aria-label={`${T("gmDrillsT")}: ${all.length}`} onClick={() => { sfxTap(); setOpen(!open); }} className="hitPad" style={{ ...btnBase, "--hp": "6px", flexShrink: 0, height: 34, padding: "0 10px", borderRadius: 8, display: "inline-flex", alignItems: "center", gap: 5, background: open ? SYS.bgOn : SYS.bg, color: SYS.fg, fontSize: 13, fontWeight: 800 }}>+{rest}<Chevron open={open} size={13} color={SYS.fg} /></button>}
+      <button type="button" data-gm-hands-open data-lv={n} aria-label={T("gmHandsT")} onClick={() => { sfxTap(); onOpen(); }} className="hitPad" style={{ ...btnBase, "--hp": "6px", flexShrink: 0, minHeight: 34, padding: 0, background: "transparent", display: "inline-flex", alignItems: "center", gap: 3, fontSize: 13, fontWeight: 700, color: n ? C.signal : C.dim }}>{T("gmHandsT")}<Arrow size={15} style={{ color: "inherit" }} /></button>
+      {open && <>
+        <button type="button" data-gm-drills-close aria-label={T("back")} onClick={() => { sfxTap(); setOpen(false); }} style={{ ...btnBase, position: "fixed", inset: 0, zIndex: 40, background: "transparent", cursor: "default" }} />
+        <span data-gm-drills-all role="list" style={{ position: "absolute", zIndex: 41, left: 0, right: 0, top: "calc(100% + 8px)", maxHeight: "46dvh", overflowY: "auto", display: "flex", flexWrap: "wrap", gap: 6, padding: 10, borderRadius: 12, background: C.ink, ...FRAME(5, 12), animation: `gmDrop ${MO.t1} ${MO.ease} backwards` }}>{all.map((h, k) => chip(h, k, true))}</span>
+      </>}
+    </div>
   );
 }
 // The hand types with their levels and values: the Hands sheet, and on a wide screen always on show beside the table.
@@ -13399,7 +13244,7 @@ function ScoreBox({ chips, mult, total, big }) {
 // cards in two columns (a joker as its card, packs and drills as their own cards), the price on a tag, one Buy button;
 // a tap on a card opens its full text. Your jokers sit below as cards with their sell price; a tap holds one up.
 const GmBoard = ({ children }) => <div style={{ background: `${C.ink}e8`, borderRadius: 14, padding: "9px 10px 10px" }}>{children}</div>;
-function GameShop({ g, tut, W = 412, onMove, onMoves, onTap, onSell, onHands, onQuit }) {
+function GameShop({ g, tut, drills, W = 412, onMove, onMoves, onTap, onSell, onHands, onQuit }) {
   const sh = g.shop, pay = sh.pay ?? ((g.last && g.last.pay) || 0);
   // 1.8.0 (Michael, Oct 25: "let me swap them if I like another one more"): with all joker slots taken, Buy becomes
   // Swap: pick one of yours, it is sold and the new one bought in one go
@@ -13422,7 +13267,7 @@ function GameShop({ g, tut, W = 412, onMove, onMoves, onTap, onSell, onHands, on
         {!tut && <button type="button" data-gm-reroll disabled={g.money < sh.rerollCost} onClick={() => onMove({ t: "reroll" })} aria-label={T("gmReroll", { n: sh.rerollCost }).replace("$", COIN + " ")}
           style={{ ...btnBase, display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 12px", borderRadius: 99, ...board, minHeight: 44, color: C.chalk, fontSize: 15, fontWeight: 900, opacity: g.money < sh.rerollCost ? 0.45 : 1 }}><Ico n="repeat" size={16} color={C.chalk} /><span style={{ color: C.signal }}><KSign />{sh.rerollCost}</span></button>}
       </div>
-      {sh.safe && <div data-gm-safe style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontSize: 13, fontWeight: 800, color: C.mint }}><Ico n="shield" size={16} color={C.mint} sw={2.3} />{T("gmSafe")}</div>}
+      {sh.safe && <div data-gm-safe style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontSize: 13, fontWeight: 800, color: C.mint }}><Ico n="shield" size={16} color={C.mint} />{T("gmSafe")}</div>}
       <div data-gm-items style={{ margin: "0 -14px", ...(per > 2 ? { borderRadius: 16, overflow: "hidden", margin: 0 } : {}) }}>{shelves.map((row, n) => (
         <ShelfRow key={n} h={172} night={night}>{row.map(it => {
           const i = sh.items.indexOf(it), jk = it.k === "joker", pk = it.k === "pack", r = jk && GM.JOKERS[it.id] ? GM.JOKERS[it.id].r : 0, sw = jk && full && !it.sold, pfull = pk && GM.isJokerPack(it.id) && full && !it.sold;
@@ -13438,7 +13283,7 @@ function GameShop({ g, tut, W = 412, onMove, onMoves, onTap, onSell, onHands, on
                 <span style={shelfName}>{it.k === "drill" ? handName(it.id) : name}</span>
                 {jk && <span data-rar-chip={r} style={{ display: "inline-block", marginTop: 5, ...rarChip(r) }}>{T("gmRar" + r)}</span>}
                 {it.k === "drill" && (() => { const l = ((g.levels || {})[it.id] || 0) + 1; return <span data-gm-drill-lv style={{ display: "inline-block", marginTop: 5, ...rarChip(0, C.signal) }}>{T("gmLv", { n: it.sold ? l : `${l} → ${l + (GM.hasV(g, "drillmaster") ? 2 : 1)}` })}</span>; })()}
-                {pfull && <span data-gm-full style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 4, marginTop: 5, fontSize: 13, fontWeight: 700, color: "#ffb3ac" }}><Ico n="lock" size={13} color="#ffb3ac" sw={2.4} />{T("gmFull")}</span>}
+                {pfull && <span data-gm-full style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 4, marginTop: 5, fontSize: 13, fontWeight: 700, color: "#ffb3ac" }}><Ico n="lock" size={13} color="#ffb3ac" />{T("gmFull")}</span>}
                 <span data-gm-item-desc style={{ display: isOpen ? "block" : "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", marginTop: 5, fontSize: 13, color: `${C.chalk}e0`, lineHeight: 1.35 }}>{desc}</span>
               </button>
               <button type="button" data-gm-buy={i} data-gm-swap={sw ? 1 : undefined} disabled={off} onClick={() => (sw ? (sfxTap(), setSwap(i)) : onMove({ t: "buy", i }))} className={off ? undefined : "b3d"}
@@ -13467,7 +13312,7 @@ function GameShop({ g, tut, W = 412, onMove, onMoves, onTap, onSell, onHands, on
         <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 800, letterSpacing: 0.7, textTransform: "uppercase", color: C.dim, marginBottom: 6, ...GM_LABEL }}><Ico n="backpack" size={14} color={C.dim} />{T("gmGearT")}<InfoQ id="gear" title={T("gmGearT")} text={[T("gmGearD"), ...GM.GEAR_IDS.map(k => `${gearTxt(k)[0]}: ${gearTxt(k)[1]}`.replace("$", COIN + " "))]} /></div>
         <div style={{ display: "flex", gap: 5, overflowX: "auto", scrollbarWidth: "none", paddingBottom: 4 }}>{Object.entries(g.gear).sort((a, b) => a[0] - b[0]).map(([c, k]) => <PlayCard key={c} c={+c} w={38} still gear={k} />)}</div>
       </div>}
-      <GmBoard><DrillRow g={g} onOpen={onHands} /></GmBoard>
+      <GmBoard><DrillRow g={g} last={drills} onOpen={onHands} /></GmBoard>
       {swap !== null && (
         <Sheet short title={T("gmSwapT")} onClose={() => setSwap(null)}>
           <div data-gm-swap-sheet style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, marginBottom: 10 }}>{T("gmSwapD", { name: jName(sh.items[swap].id) })}</div>
@@ -13512,7 +13357,7 @@ function GameEnd({ res, onClose, onAgain }) {
     <div data-gm-end={won ? "win" : draw ? "draw" : won === null ? "wait" : "lose"} style={{ position: "fixed", inset: 0, zIndex: 91, background: tableBg(night), color: C.chalk, fontFamily: BODY, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "safe center", overflowY: "auto", padding: "calc(var(--sat, 0px) + 20px) 20px calc(var(--sab, 0px) + 20px)", boxSizing: "border-box", textAlign: "center" }}>
       {won && <Confetti />}
       {/* won = the cup, as on the shelf of your badges; anything else = a wooden token */}
-      <div aria-hidden="true" className="gmPop" style={{ position: "relative", width: won ? 230 : 128, height: won ? 216 : 128, flexShrink: 0, maxHeight: "34vh" }}>{won ? <><img src="room/cup_3.webp" alt="" draggable={false} style={{ position: "absolute", left: 24, bottom: -24, width: 220, height: 210 }} /></> : <><img src="room/coin_x.webp" alt="" draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} /><span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "#2b1a0cd9" }}><Ico n={draw ? "duo" : won === null ? "hourglass" : "bicep"} size={52} sw={2.1} /></span></>}</div>
+      <div aria-hidden="true" className="gmPop" style={{ position: "relative", width: won ? 230 : 128, height: won ? 216 : 128, flexShrink: 0, maxHeight: "34vh" }}>{won ? <><img src="room/cup_3.webp" alt="" draggable={false} style={{ position: "absolute", left: 24, bottom: -24, width: 220, height: 210 }} /></> : <><img src="room/coin_x.webp" alt="" draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} /><span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "#2b1a0cd9" }}><Ico n={draw ? "duo" : won === null ? "hourglass" : "bicep"} size={52} /></span></>}</div>
       <Paper style={{ maxWidth: 380, textAlign: "center", padding: "20px 18px 18px", display: "flex", flexDirection: "column", alignItems: "center", gap: 9, flexShrink: 0 }}>
         <div style={{ fontFamily: DISPLAY, fontSize: 32, fontWeight: 800, lineHeight: 1.05, overflowWrap: "break-word", maxWidth: "100%" }}>{head}</div>
         {pend && <div data-gm-rk-pend style={{ fontSize: 15, lineHeight: 1.5 }}>{T("gmRkPend")}</div>}
@@ -13933,7 +13778,7 @@ function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart }) {
         )}
         <div data-tour-text style={{ fontSize: 15, lineHeight: 1.5, marginTop: 8 }}>{emo(step.t || "")}</div>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 14 }}>
-          {step.done && <button type="button" data-tour-again onClick={() => { sfxTap(); onStart(run.ch, run.queue); }} aria-label={T("tourAgainBtn")} style={{ ...btnBase, background: "transparent", color: INKP, padding: "8px 2px", fontSize: 13, fontWeight: 800, display: "inline-flex", alignItems: "center", gap: 5 }}><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>{T("tourAgainBtn")}</button>}
+          {step.done && <button type="button" data-tour-again onClick={() => { sfxTap(); onStart(run.ch, run.queue); }} aria-label={T("tourAgainBtn")} style={{ ...btnBase, background: "transparent", color: INKP, padding: "8px 2px", fontSize: 13, fontWeight: 800, display: "inline-flex", alignItems: "center", gap: 5 }}><Ico n="refresh" size={15} />{T("tourAgainBtn")}</button>}
           {(!step.done || nxt) && <button key={"sk" + nudge} type="button" data-tour-skip className={nudge ? "gmShake" : undefined} onClick={() => { sfxTap(); onEnd(!step.done); }} style={{ ...btnBase, background: "transparent", color: soft, padding: "8px 2px", fontSize: 13, fontWeight: 700 }}>{step.done ? T("tourLater") : T("tourSkip")}</button>}
           <span style={{ flex: 1 }} />
           {step.done ? (
@@ -13972,7 +13817,7 @@ function TourSheet({ done, ui, onStart, on3, onClose, onRestart }) {
         })}
       </div>
       <button type="button" data-tour-restart onClick={() => { sfxTap(); onRestart(); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), width: "100%", marginTop: 14, fontSize: 16, padding: "12px 14px", borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <Ico n="refresh" size={18} />
         {T("tourRestart")}
       </button>
     </Sheet>
@@ -14165,7 +14010,7 @@ function RewardReveal({ items, onDone }) {
           <div className={"revFace" + (r >= 3 ? " foil" : "")} style={{ background: `radial-gradient(100% 70% at 50% 30%, ${col}55, transparent 80%), ${C.ink}`, border: `2px solid ${col}`, boxShadow: `0 0 ${24 + r * 12}px ${col}aa` }}>
             <Facets col={col} seed={i + 7} dark />
             <div style={{ position: "relative", fontSize: 16, fontWeight: 600, color: C.chalk }}>{kindLabel}</div>
-            <div aria-hidden="true" className={open ? "revIcon" : undefined} style={{ fontSize: 84, lineHeight: 1, margin: "18px 0 14px", position: "relative", filter: `drop-shadow(0 0 ${10 + r * 4}px ${col})` }}>{it.kind === "rank" ? <RankIcon r={it.r} size={88} /> : ICONS[it.icon] ? <span style={{ display: "inline-flex", color: col }}><Ico n={it.icon} size={84} sw={1.6} /></span> : it.icon}</div>
+            <div aria-hidden="true" className={open ? "revIcon" : undefined} style={{ fontSize: 84, lineHeight: 1, margin: "18px 0 14px", position: "relative", filter: `drop-shadow(0 0 ${10 + r * 4}px ${col})` }}>{it.kind === "rank" ? <RankIcon r={it.r} size={88} /> : ICONS[it.icon] ? <span style={{ display: "inline-flex", color: col }}><Ico n={it.icon} size={84} /></span> : it.icon}</div>
             <div style={{ position: "relative", fontFamily: DISPLAY, fontSize: it.name.length > 18 ? 24 : 30, fontWeight: 900, lineHeight: 1.05, textAlign: "center" }}>{it.name}</div>
             {it.rank && <div data-reveal-rank className={open ? "revStamp" : undefined} style={{ marginTop: 12, fontFamily: DISPLAY, position: "relative", fontSize: 28 + r * 2, fontWeight: 900, color: col, textShadow: `0 0 ${8 + r * 4}px ${col}` }}>{it.rank.name}</div>}
             {it.sub && <div style={{ position: "relative", marginTop: 10, fontSize: 15, color: C.chalk, textAlign: "center", lineHeight: 1.4 }}>{it.sub}</div>}
@@ -14362,9 +14207,9 @@ function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = []
             <div data-sum-xp style={{ marginTop: "min(14px, 1.8vh)" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 15, fontWeight: 600, color: C.chalk }}>
                 <span style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 800, lineHeight: 1.1, whiteSpace: "nowrap" }}>+<TabNum v={shown} /> XP</span>
-                {EC.boosted(entry.ts, META.boosts) && <span data-sum-boost className="pop" style={{ display: "inline-flex", alignItems: "center", gap: 3, fontFamily: BODY, fontSize: 13, fontWeight: 900, color: C.signalInk, background: C.signal, borderRadius: 99, padding: "4px 10px 4px 6px" }}><Ico n="boost" size={14} sw={2.4} />2×</span>}
+                {EC.boosted(entry.ts, META.boosts) && <span data-sum-boost className="pop" style={{ display: "inline-flex", alignItems: "center", gap: 3, fontFamily: BODY, fontSize: 13, fontWeight: 900, color: C.signalInk, background: C.signal, borderRadius: 99, padding: "4px 10px 4px 6px" }}><Ico n="boost" size={14} />2×</span>}
                 <span style={{ flex: 1, minWidth: 0, textAlign: "right" }} data-sum-lvlup={(leveledUp && shown === gained) || undefined}>{T("level")} {lvNow.lvl}<span style={{ color: `${C.chalk}b3`, fontWeight: 500 }}> · {lvNow.into} / {lvNow.need}</span></span>
-                <span data-sum-streak title={T("streak")} style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#ffb35c", fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, lineHeight: 1 }}><Ico n="flame" size={18} sw={2.3} />{st.n}</span>
+                <span data-sum-streak title={T("streak")} style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#ffb35c", fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, lineHeight: 1 }}><Ico n="flame" size={18} />{st.n}</span>
               </div>
               <div style={{ height: 12, background: `${C.chalk}3d`, borderRadius: 6, marginTop: 7, overflow: "hidden" }}><div data-sum-bar style={{ height: 12, borderRadius: 6, background: C.signal, transformOrigin: "0 0", transform: `scaleX(${lvNow.into / lvNow.need})` }} /></div>
             </div>
@@ -14399,7 +14244,7 @@ function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = []
             return (
               <div key={it.id} data-sum-row={it.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "12px 14px", borderTop: i ? `1px solid ${C.line}` : "none" }}>
                 <div style={{ fontSize: 15, fontWeight: 700, color: C.chalk, minWidth: 0, display: "flex", alignItems: "center", gap: 6 }}>
-                  {pr && <Ico n="trophy" size={15} color={C.signal} sw={2.4} />}
+                  {pr && <Ico n="trophy" size={15} color={C.signal} />}
                   <span style={{ minWidth: 0, overflowWrap: "anywhere", hyphens: "auto" }}>{exName(it)}</span>{EX[it.id] && <ExQ id={it.id} />}
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center", gap: 4, flexShrink: 0, maxWidth: "55%" }}>
@@ -14682,7 +14527,7 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
         return <NoteBox notes={session.notes || {}} targets={targets} onChange={(k, v) => setSession(s => ({ ...s, notes: { ...(s.notes || {}), [k]: v.slice(0, 300) } }))} />;
       })()}
       {(inFlow || session.phase === "cool") && (
-        <button data-add-extra onClick={() => { sfxTap(); setAdding(true); }} style={{ ...btnBase, marginTop: 6, padding: "6px 2px", background: "transparent", color: C.dim, fontSize: 15, display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="plus" size={15} sw={2.2} />{T("addExtra")}</button>
+        <button data-add-extra onClick={() => { sfxTap(); setAdding(true); }} style={{ ...btnBase, marginTop: 6, padding: "6px 2px", background: "transparent", color: C.dim, fontSize: 15, display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="plus" size={15} />{T("addExtra")}</button>
       )}
       {keysOn && inFlow && <div data-keys-hint style={{ fontSize: 13, color: C.dim, marginTop: 16, textAlign: "center" }}>{T("keysHint")}</div>}
     </>
@@ -14802,7 +14647,7 @@ class CrashGuard extends Component {
 export default function App() { return <CrashGuard><AppMain /></CrashGuard>; }
 function AppMain() {
   // 1.11.0: Esc closes the sheet or the question on top, like Android's back button (the menu, the bell, ⓘ and the guide have their own)
-  useEffect(() => { const k = e => { if (e.key === "Escape" && !e.defaultPrevented && document.querySelector(".sheetWrap:not([data-ghost]), [data-confirm], [data-body-near]")) backTopRun(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
+  useEffect(() => { const k = e => { if (e.key === "Escape" && !e.defaultPrevented && document.querySelector(".sheetWrap:not([data-ghost]), [data-confirm], [data-body-near], [data-chest-open]")) backTopRun(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
   useEffect(() => { startDecoWatch(); }, []); // 1.11.0: loops pause off the screen
   const [history, setHistory] = useState(SEED_HISTORY);
   const [session, setSession] = useState(null);
@@ -15918,7 +15763,8 @@ function AppMain() {
         @keyframes celHead{to{transform:scale(1.35);opacity:.75}}
         @media (prefers-reduced-motion: reduce){.celHead{animation:none}.celOut{animation:none;opacity:0}.celIn{animation:none;transform:translateY(-100%)}}
         .gmDeal{animation:gmDeal ${MO.t3} ${MO.pop} backwards;animation-delay:var(--dl,0ms)}
-        @keyframes gmDeal{from{transform:translateY(60px) rotate(-8deg);opacity:0}}
+        @keyframes gmDrop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes gmDeal{from{transform:translateY(60px) rotate(-8deg);opacity:0}}
         .gmPop{animation:gmPop .42s ${MO.spring}}
         @keyframes gmPop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
         .gmBump{animation:gmBump .26s ${MO.spring}}

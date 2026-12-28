@@ -168,48 +168,86 @@ export function buy(profile, bal, what, now = Date.now(), week = null) {
 }
 
 // The shop's looks this week (Michael, Oct 25: "they changed when I bought something; change them every week for
-// now, we have few", then "every Friday"): 6 of the looks for sale, fixed by the week's key (App.jsx shopDay = the
-// latest Friday), the same on every device. Bought ones stay
-// in the list (shown as owned), so a purchase never reshuffles it.
+// now, we have few", then "every Friday"): fixed by the week's key (App.jsx shopDay = the latest Friday), the same on every
+// device. Bought ones stay in the list (shown as owned), so a purchase never reshuffles it.
+// 2.0.0 (Michael, Dec 28, 2026: "sales by themselves every Friday, so that every effect gets its turn"): the looks go round like a deck of cards: all of
+// them, shuffled, nine a week, and only then again. Before ROUND0 (and in older versions) the nine are drawn at random.
 export const DAILY_N = 9; // 1.11.0: 9 a week (was 6; 120 looks for sale now)
+export const ROUND0 = "2026-12-25";
+const forSale = () => LOOK_IDS.filter(id => !LOOKS[id].won), weekNo = w => (/^\d{4}-\d\d-\d\d$/.test(w || "") ? Math.floor((dnum(w) - dnum(ROUND0)) / 7) : -1);
+const shuffled = (list, r) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const DECKS = [];
+function deckOf(k) { // the k-th time round; its first looks are never the ones that were last in the time before
+  if (DECKS[k]) return DECKS[k];
+  const a = shuffled(forSale(), rng("round", k)); if (!k) return (DECKS[0] = a);
+  const last = new Set(shuffled(forSale(), rng("round", k - 1)).slice(-2 * DAILY_N)); let j = 2 * DAILY_N;
+  for (let i = 0; i < 2 * DAILY_N; i++) if (last.has(a[i])) { while (last.has(a[j])) j++; [a[i], a[j]] = [a[j], a[i]]; j++; }
+  return (DECKS[k] = a);
+}
 export function shopLooks(week) {
-  const r = rng("shop", week), list = LOOK_IDS.filter(id => !LOOKS[id].won);
-  const out = [];
+  const n = weekNo(week);
+  if (n >= 0) { const N = forSale().length; return Array.from({ length: DAILY_N }, (_, i) => { const p = n * DAILY_N + i; return deckOf(Math.floor(p / N))[p % N]; }); }
+  const r = rng("shop", week), list = forSale(), out = [];
   while (out.length < DAILY_N && list.length) out.push(list.splice(Math.floor(r() * list.length), 1)[0]);
   return out;
 }
 
-// 2.0.0 (Michael, Dec 28, 2026: "add sales, some random ones % off sometimes"): in about two weeks of three, one or two of
-// the week's looks are 20-50 % off, fixed by the week, so everybody has the same sale and nobody can draw again for a better
-// one. Its own random numbers: the week's looks stay the same as in older versions (those only show the full price).
-export const SALE_ODDS = [[20, 40], [30, 30], [40, 18], [50, 12]];
+// Sales (2.0.0): two to four of the week's nine, every Friday, by themselves and the same for everybody (nobody can draw again for a better one). In three
+// times round (about a year) every look is on sale at least once. How much: by its rarity, so that rare things keep their worth: a common look is
+// often cheap, a legendary one is mostly 10-30 % off and 90 % off only once in a blue moon.
+export const SALE_ODDS = [
+  [[20, 28], [30, 30], [40, 20], [50, 13], [70, 6], [90, 3]],
+  [[20, 38], [30, 31], [40, 17], [50, 9], [70, 3.5], [90, 1.5]],
+  [[10, 24], [20, 36], [30, 25], [40, 9], [50, 4], [90, 2]],
+  [[10, 42], [20, 32], [30, 19], [50, 5.5], [90, 1.5]],
+];
+const SALES = {}, ROUNDS = 3;
 export function shopSale(week) {
-  if (!week) return {};
-  const r = rng("sale", week), x = r(), n = x < 0.35 ? 0 : x < 0.75 ? 1 : 2, list = shopLooks(week), out = {};
-  for (let i = 0; i < n; i++) {
-    const id = list.splice(Math.floor(r() * list.length), 1)[0]; let y = r() * 100, off = SALE_ODDS[0][0];
-    for (const [o, w] of SALE_ODDS) { off = o; if ((y -= w) < 0) break; }
-    out[id] = off;
+  const n = weekNo(week); if (n < 0) return {};
+  const N = forSale().length, len = Math.ceil((ROUNDS * N) / DAILY_N), big = Math.floor(n / len); // a whole plan of `len` weeks at once
+  if (!SALES[big]) {
+    const at = i => shopLooks(new Date((dnum(ROUND0) + 7 * (big * len + i)) * DAY).toISOString().slice(0, 10)), W = Array.from({ length: len }, (_, i) => at(i)), had = new Set();
+    const end = {}; W.forEach((nine, i) => nine.forEach(id => { end[id] = i; })); const crowd = i => Object.keys(end).filter(id => end[id] === i && !had.has(id)).length; // end = its last chance in this plan
+    SALES[big] = W.map((nine, i) => {
+      const r = rng("sales", big, i), left = shuffled(nine.filter(id => !had.has(id)), r), must = left.filter(id => end[id] === i); // first the ones whose last week would be too full
+      const rest = left.filter(id => end[id] !== i).map(id => [crowd(end[id]), id]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+      const want = Math.max(must.length, 2 + Math.floor(r() * 3)), pick = [...must, ...rest, ...shuffled(nine.filter(id => had.has(id)), r)].slice(0, want), out = {};
+      for (const id of pick) { had.add(id); const O = SALE_ODDS[LOOKS[id].r]; let y = r() * 100, off = O[0][0]; for (const [o, w] of O) { off = o; if ((y -= w) < 0) break; } out[id] = off; }
+      return out;
+    });
   }
-  return out;
+  return SALES[big][n % len];
 }
 export const salePrice = (id, week) => { const p = lookPrice(id), off = p === null ? 0 : shopSale(week)[id] || 0; return off ? Math.round((p * (100 - off)) / 100) : p; };
 
-// Weekly chest (all 3 weekly challenges): fixed by the week, so opening it on any device gives the same thing.
-// 70 % 20–60 diamonds, 20 % an XP boost, 10 % a common/uncommon look you don't have (diamonds if you have them all).
-export const CHEST_ODDS = [["dia", 70], ["boost", 20], ["look", 10]];
-export function weeklyChest(week, own = []) {
-  const r = rng("chest", week), x = r() * 100;
-  if (x >= 90) { const list = LOOK_IDS.filter(id => !LOOKS[id].won && LOOKS[id].r <= 1 && !own.includes(id)); if (list.length) return { kind: "look", id: list[Math.floor(r() * list.length)] }; }
-  if (x >= 70 && x < 90) return { kind: "boost" };
-  return { kind: "dia", n: 20 + Math.floor(r() * 41) };
+// Weekly chest (all 3 weekly challenges), only earned, never sold. 2.0.0 (Michael, Dec 28, 2026: "like Duolingo or Clash Royale: it shakes three times and I may
+// get a better chest; the best one can have something for the profile, more diamonds or more 2x XP; a look I already have = diamonds by its rarity"):
+// it starts wooden and each of the three shakes may make it one step better: wooden, silver, golden, legendary. Fixed by the week and by the person
+// (`who` = their first workout), so another phone or opening it again gives the same chest, but friends have different luck.
+export const CHEST_UP = [45, 35, 20]; // the chance of a better one at the 1st, 2nd and 3rd shake, in %
+export const CHEST_ODDS = [
+  { dia: [80, 15, 25], boost: [20, 1] },                       // [chance in %, diamonds from, to] / [chance in %, days] / [chance in %, rarities]
+  { dia: [60, 30, 50], boost: [25, 1], look: [15, [0, 1]] },
+  { dia: [45, 60, 100], boost: [25, 2], look: [30, [1, 2]] },
+  { dia: [25, 250, 400], boost: [15, 3], look: [60, [2, 2, 3]] },
+];
+export const DUP_D = LOOK_PRICE.map(p => Math.round(p / 20) * 5); // a look you already have: a quarter of its price (20, 40, 75, 150)
+export const chestChance = l => { let P = [1, 0, 0, 0]; for (const u of CHEST_UP) P = P.map((p, i) => p * (1 - u / 100) + (i ? P[i - 1] * u / 100 : 0)); return P[l] * 100; };
+export function weeklyChest(week, own = [], who = "") {
+  const r = rng("chest2", week, who), ups = CHEST_UP.map(u => (r() * 100 < u ? 1 : 0)), lv = ups[0] + ups[1] + ups[2], O = CHEST_ODDS[lv], x = r() * 100, base = { lv, ups };
+  if (x < O.dia[0]) return { ...base, kind: "dia", n: O.dia[1] + Math.floor(r() * (O.dia[2] - O.dia[1] + 1)) };
+  if (x < O.dia[0] + O.boost[0]) return { ...base, kind: "boost", days: O.boost[1] };
+  const rar = O.look[1][Math.floor(r() * O.look[1].length)], list = forSale().filter(id => LOOKS[id].r === rar), draw = () => list[Math.floor(r() * list.length)];
+  let id = draw(); if (own.includes(id)) id = draw(); // one more try before it becomes diamonds
+  return own.includes(id) ? { ...base, kind: "dia", n: DUP_D[rar], dup: id } : { ...base, kind: "look", id };
 }
 // Opening: the result goes into profile.shop.chest[week] (diamonds counted in earned(), a boost or look derived by shopOf).
-export function openChest(profile, week, now = Date.now()) {
+// Older versions read the same entry: a longer boost is only a later `to`, a look you already had is `dia`.
+export function openChest(profile, week, now = Date.now(), who = "") {
   const sh = shopOf(profile);
   if (sh.chest[week]) throw new Error("opened");
-  let res = { ...weeklyChest(week, sh.own), ts: now };
-  if (res.kind === "boost") res = { ...res, ...nextBoost(sh, now) };
+  let res = { ...weeklyChest(week, sh.own, who), ts: now };
+  if (res.kind === "boost") { const b = nextBoost(sh, now); res = { ...res, from: b.from, to: b.from + res.days * BOOST_MS }; }
   return { shop: { ...((profile && profile.shop) || {}), buys: sh.buys, chest: { ...sh.chest, [week]: res } }, res };
 }
 // 1.9.0 (Michael, Nov 7: "a field in the Shop for codes, set up on a server so nobody needs an update; I make up any

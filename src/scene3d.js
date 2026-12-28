@@ -152,6 +152,13 @@ export function drawInRoom(cv, id, i, j, k, light, mus, cam, mx) {
 }
 export const roomBounds = (id, cam) => bounds(ptsOf(id), cam, 0); // [left, right, down, up] in metres, at every moment of the exercise
 export const yawOf = id => FIGS3[id].yaw;
+// the person alone at every moment, with what is in his hands but without the machine: this is what must never leave the picture of the room
+const bodies = new Map();
+export function bodyBounds(id, cam) {
+  const key = id + cam.yaw + "_" + cam.pitch; if (bodies.has(key)) return bodies.get(key); const F = FIGS3[id], n = poseCount(id), pts = [];
+  for (let i = 0; i < n; i++) for (const k of n < 2 ? [0] : [0, 0.25, 0.5, 0.75]) { const s = solve(poseAt3(id, i, (i + 1) % n, k)); pts.push(...points(s)); if (F.hold) for (const g of s.gr) pts.push([...g, 0.09]); }
+  const b = bounds(pts, cam, 0); bodies.set(key, b); return b;
+}
 
 // The mat of the room (2.0.0, Michael, Dec 28: "sometimes they are off the mat"). A mat painted in the picture could never fit all exercises: every one
 // is seen from its own side and takes its own place. So the app lays it under the exercise: a normal one (1.83 × 0.72 m) in the middle of everything

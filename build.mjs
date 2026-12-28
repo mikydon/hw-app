@@ -5,7 +5,7 @@
 //               index.html + fonts/ (no service worker, no manifest)
 // Usage: npm install && npm run build
 import { build } from "esbuild";
-import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, readdirSync, existsSync } from "node:fs";
 import path from "node:path";
 
 // Fonts: only the weights the app uses, only the scripts our 11 languages need.
@@ -46,6 +46,9 @@ for (const [pkg, f] of fontFiles) copyFileSync(`node_modules/@fontsource/${pkg}/
   copyFileSync("tools/emoji/LICENSE-fluent-emoji.txt", "fonts/hw-emoji-LICENSE.txt");
   fontCss += `@font-face { font-family: 'HW Emoji'; font-style: normal; font-display: swap; font-weight: 100 900; src:url(fonts/hw-emoji.ttf) format('truetype'); unicode-range: ${cps.join(",")}; }\n`;
 }
+
+// The offline copy (sw.js) is only made when every file in its list is there: a picture that was renamed or deleted would break it for everybody.
+{ const gone = [...readFileSync("sw.js", "utf8").matchAll(/"\.\/((?:room|looks|lang)\/[^"]+)"/g)].map(m => m[1]).filter(f => !f.startsWith("lang/") && !existsSync(f)); if (gone.length) throw new Error("sw.js lists files that are not there: " + gone.join(", ")); }
 
 // Languages: English is in the bundle; the other 14 are files of their own (lang/sk.js …, 2.0.0; they were blocks in the page,
 // which had to be read at every start: a quarter of the time until the app was there). template.html loads the one in use before

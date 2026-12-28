@@ -46,17 +46,30 @@ ok(E.mergeShop(null, devA) === devA && E.mergeShop(devA, undefined) === devA, "o
 console.log("daily shop, chests");
 const a = E.shopLooks("2026-10-19"), b = E.shopLooks("2026-10-19"), c = E.shopLooks("2026-10-26");
 ok(a.length === E.DAILY_N && a.join() === b.join() && a.join() !== c.join() && a.every(id => !E.LOOKS[id].won), `${E.DAILY_N} looks a week, the same on every device, others next week, never won-only ones`);
-{ // 2.0.0: sales
-  const W = Array.from({ length: 600 }, (_, i) => new Date(Date.UTC(2026, 11, 25 + 7 * i)).toISOString().slice(0, 10)), all = W.map(w => [w, E.shopSale(w)]), n = [0, 0, 0]; all.forEach(([, s]) => n[Object.keys(s).length]++);
-  ok(n[0] > 160 && n[0] < 260 && n[1] > 190 && n[2] > 110, `a sale in about two weeks of three, one or two looks (${n.join("/")})`);
-  ok(all.every(([w, s]) => JSON.stringify(s) === JSON.stringify(E.shopSale(w)) && Object.entries(s).every(([id, off]) => E.shopLooks(w).includes(id) && [20, 30, 40, 50].includes(off))), "the same for everybody, only looks that are in the Shop that week");
-  ok(all.every(([w, s]) => Object.entries(s).every(([id, off]) => E.salePrice(id, w) * 100 === E.lookPrice(id) * (100 - off))) && E.salePrice("f_obsidian", W[0]) === null, "the price is exactly the per cent it says, looks from badges stay not for sale");
-  const [w, s] = all.find(([, s]) => Object.keys(s).length), id = Object.keys(s)[0], sp = E.salePrice(id, w), got = E.buy({ shop: {} }, sp, id, 5, w); let no = null; try { E.buy({ shop: {} }, sp, id, 5); } catch (x) { no = x.message; }
+{ // 2.0.0: the looks go round like a deck of cards, sales every Friday
+  const W = Array.from({ length: 600 }, (_, i) => new Date(Date.UTC(2026, 11, 25 + 7 * i)).toISOString().slice(0, 10)), all = W.map(w => [w, E.shopSale(w)]), N = E.LOOK_IDS.filter(id => !E.LOOKS[id].won), round = Math.ceil(N.length / E.DAILY_N);
+  ok(W.every(w => new Set(E.shopLooks(w)).size === E.DAILY_N), "nine different looks every week");
+  let gap = 0, min = 99; for (const id of N) { let last = -1; W.forEach((w, i) => { if (E.shopLooks(w).includes(id)) { if (last >= 0) { gap = Math.max(gap, i - last); min = Math.min(min, i - last); } else gap = Math.max(gap, i); last = i; } }); }
+  ok(gap <= 2 * round && min >= 2, `every one of the ${N.length} looks comes back (at most ${gap} weeks apart, never two weeks running: ${min})`);
+  ok(all.every(([, s]) => Object.keys(s).length >= 2 && Object.keys(s).length <= 5), "two to five looks are on sale every Friday", all.map(([, s]) => Object.keys(s).length).join(""));
+  const len = Math.ceil((3 * N.length) / E.DAILY_N); for (const k of [0, 1, 5]) ok(new Set(all.slice(k * len, (k + 1) * len).flatMap(([, s]) => Object.keys(s))).size === N.length, `in ${len} weeks every look was on sale (plan ${k + 1})`);
+  const by = [[], [], [], []]; all.forEach(([, s]) => Object.entries(s).forEach(([id, off]) => by[E.LOOKS[id].r].push(off))); const avg = by.map(l => l.reduce((a, b) => a + b, 0) / l.length), big = by.map(l => (100 * l.filter(o => o === 90).length) / l.length);
+  ok(avg[0] > avg[1] && avg[1] > avg[2] && avg[2] > avg[3] && avg[3] < 24 && big[3] < 4, `the rarer, the smaller the sale (average ${avg.map(x => x.toFixed(0) + " %").join(", ")}); 90 % off: ${big.map(x => x.toFixed(1) + " %").join(", ")}`);
+  const sum = (l, f) => Math.abs(l.reduce((a, x) => a + f(x), 0) - 100) < 1e-6; ok(E.SALE_ODDS.every(o => sum(o, x => x[1])) && E.CHEST_ODDS.every(o => sum(Object.values(o), x => x[0])) && sum([0, 1, 2, 3], E.chestChance), "the chances add up to 100 %");
+  ok(all.every(([w, s]) => JSON.stringify(s) === JSON.stringify(E.shopSale(w)) && Object.keys(s).every(id => E.shopLooks(w).includes(id))), "the same for everybody, only looks that are in the Shop that week");
+  ok(all.every(([w, s]) => Object.entries(s).every(([id, off]) => E.salePrice(id, w) === Math.round(E.lookPrice(id) * (100 - off) / 100))) && E.salePrice("f_obsidian", W[0]) === null && !Object.keys(E.shopSale("2026-11-06")).length, "the price is the per cent it says, looks from badges stay not for sale, no sales before it starts");
+  const [w, s] = all[0], id = Object.keys(s)[0], sp = E.salePrice(id, w), got = E.buy({ shop: {} }, sp, id, 5, w); let no = null; try { E.buy({ shop: {} }, sp, id, 5); } catch (x) { no = x.message; }
   ok(S(got).spent === sp && S(got).own.includes(id) && no === "money", "bought for the sale price, which is stored with it; outside its week it costs the full price");
 }
-const kinds = { dia: 0, boost: 0, look: 0 };
-for (let w = 0; w < 2000; w++) kinds[E.weeklyChest("2026-W" + w).kind]++;
-ok(Math.abs(kinds.dia / 20 - 70) < 4 && Math.abs(kinds.boost / 20 - 20) < 4 && Math.abs(kinds.look / 20 - 10) < 3, `chest odds 70/20/10 (${kinds.dia / 20}/${kinds.boost / 20}/${kinds.look / 20})`);
+{ // the weekly chest: three shakes, four kinds
+  const lv = [0, 0, 0, 0], K = [{}, {}, {}, {}], M = 20000; let value = 0; for (let w = 0; w < M; w++) { const c = E.weeklyChest("2026-W" + w, [], "7"); lv[c.lv]++; K[c.lv][c.kind] = (K[c.lv][c.kind] || 0) + 1; value += c.kind === "dia" ? c.n : c.kind === "boost" ? c.days * 40 : E.lookPrice(c.id); if (c.ups.reduce((a, b) => a + b) !== c.lv) ok(false, "the shakes give the chest"); }
+  ok(lv.every((n, i) => Math.abs((100 * n) / M - E.chestChance(i)) < 1.2), `chests: ${lv.map((n, i) => ((100 * n) / M).toFixed(1) + " % (" + E.chestChance(i).toFixed(1) + ")").join(", ")}; worth ${(value / M).toFixed(0)} diamonds on average`);
+  ok(K.every((k, i) => Object.entries(E.CHEST_ODDS[i]).every(([n, o]) => Math.abs((100 * (k[n] || 0)) / lv[i] - o[0]) < 5)), "what is in them has the chances that are written in the app", K);
+  ok(E.weeklyChest("2026-W1", [], "1") !== E.weeklyChest("2026-W1", [], "2") && new Set(Array.from({ length: 40 }, (_, i) => JSON.stringify(E.weeklyChest("2026-W1", [], "p" + i)))).size > 20, "friends have different luck");
+  const N = E.LOOK_IDS.filter(id => !E.LOOKS[id].won); let dup = 0, ok2 = true; for (let w = 0; w < 4000; w++) { const c = E.weeklyChest("d" + w, N, "7"); if (c.kind === "look") ok2 = false; if (c.dup) { dup++; if (Math.abs(c.n - E.LOOK_PRICE[E.LOOKS[c.dup].r] / 4) > 2.5 || c.n % 5) ok2 = false; } }
+  ok(ok2 && dup > 300, "a look you already have = a quarter of its price in diamonds, never the same look twice");
+  const old = E.openChest({ shop: {} }, [...Array(900).keys()].map(i => "b" + i).find(w => E.weeklyChest(w, [], "7").days === 3), 1000, "7").shop; ok(S(old).boosts[0].to - S(old).boosts[0].from === 3 * E.BOOST_MS, "a boost for three days");
+}
 const o = E.openChest({ shop: {} }, "2026-W43", 0);
 ok(o.shop.chest["2026-W43"] && o.res.kind === E.weeklyChest("2026-W43").kind && o.res.n === E.weeklyChest("2026-W43").n, "opening stores the week's fixed result");
 let wk = 0, lk; for (; wk < 500; wk++) if (E.weeklyChest("w" + wk).kind === "look") break;

@@ -117,7 +117,7 @@ export function drawShareCard(canvas, d) {
 
 // 1.10.0 (Michael's idea 8, Nov 15): a picture of one badge you earned (1080 × 1350): the badge icon big in a lit well
 // in its level's colour, the badge name, the level (or rarity), what it took, the date, and the footer. icon = the
-// icon's SVG inner markup (24 grid line art, from App.jsx ICONS), drawn through an SVG image (no network).
+// icon's SVG inner markup (24 grid, currentColor, from src/icons.js), drawn through an SVG image (no network).
 // d = { name, level, levelColor, line, date, icon, foot, c: {ink, panel, chalk, dim, signal}, font: {display, body} }
 export async function drawBadgeCard(canvas, d) {
   canvas.width = CARD_W; canvas.height = CARD_H;
@@ -137,7 +137,7 @@ export async function drawBadgeCard(canvas, d) {
   g.fillStyle = col; rr(g, x + W * 0.22, y + W - 8, W * 0.56, 6, 3); g.fill();
   g.strokeStyle = col + "aa"; g.lineWidth = 4; rr(g, x + 2, y + 2, W - 4, W - 4, 108); g.stroke();
   if (d.icon) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="240" height="240" fill="none" stroke="${mix(col)}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d.icon}</svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="240" height="240" color="${mix(col)}">${d.icon}</svg>`;
     const img = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); });
     if (img) { g.save(); g.shadowColor = col; g.shadowBlur = 30; g.drawImage(img, CARD_W / 2 - 120, y + W / 2 - 120, 240, 240); g.restore(); }
   }

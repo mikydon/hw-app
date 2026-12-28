@@ -1,0 +1,31 @@
+// 2.0.0 (Michael, Dec 28, 2026: "he and the machine can't get smaller when he goes on a machine or jumps"): the person has one size in every one of the
+// 140 exercises, the whole of him is in the picture at every moment (above the numbers, under the name and the goal), and the room behind him stays where it is.
+//   node tests/size200_test.mjs [part]   parts: big, de, long, small, wide, same
+import { start, T } from "./harness.mjs";
+import { LIB } from "../src/exlib.js";
+const ids = Object.keys(LIB).filter(i => LIB[i].reps || LIB[i].load || LIB[i].k), only = process.argv[2];
+const plan = id => ({ v: 2, list: [{ id: "pW", n: 1, name: "", grp: null, ts: 1, mts: 1, items: [{ id, sets: 3 }], days: {}, ds: "{}" }], groups: [], seq: 2, del: {}, week: Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map(d => [d, "pW"])) });
+// [part, width, height, language, how many may be smaller (the smallest phones: no room), how much of the size at least]
+const L = [["big", 412, 915, "sk", 0, 1], ["de", 390, 844, "de", 3, 0.9], ["long", 360, 780, "uk", 6, 0.85], ["small", 360, 640, "en", 60, 0.55] /* a very short phone with a weight to write down: there he is smaller on purpose, the numbers and the button come first */, ["wide", 844, 390, "sk", 0, 1], ["wide", 1280, 800, "sk", 0, 1]].filter(l => !only || l[0] === only);
+for (const [, w, hh, lang, few, least] of L) {
+  const out = (await Promise.all([0, 1, 2, 3].map(async k => {
+    const h = await start({ lang, dpr: 1, gl: 1, viewport: { width: w, height: hh }, mobile: w < 900, seed: { ui: { tourOff: true } } }), p = h.page, r = []; await p.emulateMedia({ reducedMotion: "reduce" }); // still pictures: only the size is measured
+    for (let i = k; i < ids.length; i += 4 * (w > 420 ? 3 : 1)) { const id = ids[i];
+      await p.evaluate(({ id, P2 }) => { const k = "domaci-trening-v1-profile", P = JSON.parse(localStorage.getItem(k)); P.plans = P2; localStorage.setItem(k, JSON.stringify(P)); const e = "domaci-trening-v1", D = JSON.parse(localStorage.getItem(e) || "{}"), d = i => ({ date: `2026-12-1${i}`, ts: Date.parse(`2026-12-1${i}T10:00:00`), day: "A", rounds: 3, items: [{ id, name: id, unit: "", res: [12, 11, 10], kg: [24, 24, 24] }], prs: [], rankUps: [] }); D.session = null; D.history = [1, 3, 5].map(d); localStorage.setItem(e, JSON.stringify(D)); }, { id, P2: plan(id) });
+      await p.reload(); await p.waitForSelector("[data-fstart-go]"); await p.waitForTimeout(100); await p.evaluate(() => document.querySelector("[data-fstart-go]").click()); await p.waitForTimeout(150); await p.evaluate(() => document.querySelector("[data-warm-skip]")?.click()); await p.waitForSelector("[data-fig-ppm]", { timeout: 6000 }).catch(() => {}); await p.waitForTimeout(80);
+      r.push(await p.evaluate(id => { const c = document.querySelector("[data-fig-ppm]"), g = document.querySelector("[data-room-pic]"), b = g && g.getBoundingClientRect(); return [id, ...(c ? c.dataset.figPpm.split("/").map(Number) : [0, 1]), b ? Math.round(b.width) : 0]; }, id)); }
+    T.eq(h.errors, [], `${w}x${hh}: no page errors`); await h.close(); return r; }))).flat();
+  const one = [...new Set(out.map(o => o[2]))], small = out.filter(o => o[1] < o[2] - 0.2);
+  T.ok(one.length === 1, `${w}x${hh} ${lang}: one size for all ${out.length} (${one} px in a metre, he is ${Math.round(one[0] * 1.75)} px tall)`, one);
+  T.ok(small.length <= few && small.every(o => o[1] >= o[2] * least), `${w}x${hh} ${lang}: smaller only where there is no room (${small.length}: ${small.map(o => `${o[0]} ${Math.round(100 * o[1] / o[2])} %`).join(", ")})`, small);
+  T.ok(new Set(out.map(o => o[3])).size === 1, `${w}x${hh}: the room behind him has one size`);
+}
+// on its side: Home, warm-up, workout and rest are one room: the same picture on the same place, he stands in the middle and has one size, also while he drinks
+if (!only || only === "same") for (const [w, hh] of [[667, 375], [844, 390], [932, 430], [1024, 768], [1280, 800], [1920, 1080]]) {
+  const h = await start({ lang: "sk", dpr: 1, gl: 1, viewport: { width: w, height: hh }, mobile: w < 900, seed: { ui: { tourOff: true } } }), p = h.page, R = [], see = async n => { await p.waitForTimeout(350); R.push([n, await p.evaluate(() => { const B = e => { const q = e.getBoundingClientRect(); return [q.left, q.top, q.width].map(Math.round); }, c = document.querySelector("[data-room-fig]"), box = document.querySelector("[data-room-split] > section").getBoundingClientRect(), g = c.getContext("2d"), W = c.width, H = c.height, D = g.getImageData(0, 0, W, H).data; let a = W, b = 0, t = H, d = 0;
+    for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (D[(y * W + x) * 4 + 3] > 200) { a = Math.min(a, x); b = Math.max(b, x); t = Math.min(t, y); d = Math.max(d, y); } const q = c.getBoundingClientRect(), k = q.width / W; return { pic: B(document.querySelector("[data-room-pic]")).join(), src: document.querySelector("[data-room-pic]").src.split("/").pop(), mid: (q.left + (a + b) / 2 * k - box.left - box.width / 2) / box.width, wide: box.left, tall: (d - t) * k / innerHeight, ok: q.left + a * k >= box.left - 1 && q.left + b * k <= box.right + 1 && q.top + t * k >= -1 }; })]); }, tap = async s => { await p.evaluate(s => document.querySelector(s)?.click(), s); await p.waitForTimeout(400); };
+  await see("Home"); await tap("[data-fstart-go]"); await see("warm-up"); await tap("[data-warm-skip]"); await see("workout"); await tap("[data-key-main]"); await see("rest"); await p.waitForTimeout(2600); await see("rest, drinking");
+  const zoom = R.map(r => r[1].pic.split(",")[2]); T.ok(new Set(R.map(r => r[1].src)).size === 1 && R[0][1].src.startsWith("wide_"), `${w}x${hh}: one room on all screens`, R.map(r => r[1].src)); const s0 = R.filter(r => r[1].wide === R[1][1].wide); T.ok(new Set(s0.map(r => r[1].pic)).size === 1, `${w}x${hh}: the window stays where it is`, R.map(r => [r[0], r[1].pic])); T.ok(R.every(r => Math.abs(r[1].mid) < 0.09 || r[0] === "warm-up"), `${w}x${hh}: he is in the middle (${R.map(r => `${r[0]} ${Math.round(100 * r[1].mid)} %`).join(", ")})`, R); T.ok(R.every(r => r[1].ok), `${w}x${hh}: all of him is in the picture`, R); T.ok(R[0][1].tall > 0.45 && R[3][1].tall > 0.3, `${w}x${hh}: he is big enough`, R.map(r => r[1].tall));
+  T.eq(h.errors, [], `${w}x${hh}: no page errors`); await h.close();
+}
+T.done();

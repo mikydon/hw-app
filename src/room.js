@@ -8,13 +8,18 @@ export const PW = 390, PH = 844;
 // yaw, pitch = where the camera looks from, T = the point in the middle of the picture, wd = how many metres 844 units are, at = where the person is
 export const ROOMS = {
   home: { yaw: 31, pitch: 19, T: [-0.45, 0.2, 1], wd: 6.5, at: [-0.05, -0.1, 0.022], rot: -28 },
-  work: { yaw: 30, pitch: 15, T: [0.52, 0, 0.12], wd: 4.5, at: [0.1, -0.1, 0.022], rot: 0 },
+  work: { yaw: 30, pitch: 15, T: [0.1, -0.1, 0.14], wd: 6.5, at: [0.1, -0.1, 0.022], rot: 0 }, // the camera is so far away that the highest jump and the widest machine fit: one size of the person for all exercises
   rest: { yaw: 24, pitch: 9, T: [0.05, 0.5, 1.02], wd: 4.6, at: [0.25, 0.55, 0], rot: -21 },
   profile: { yaw: 24, pitch: 9, T: [0.98, 0.9, 0.98], wd: 5.9, at: [0.36, 0.3, 0.022], rot: -80, mir: { y: 1.88, x: [0.36, 1.98], z: [0.13, 2.28] } }, // his back to a mirror on the wall: front and back at once
   trail: { yaw: 0, pitch: 44, T: [0, -1.75, 0.75], wd: 7.7, at: [-0.901, -0.232, 0.849], rot: -40, out: true }, // behind the window: at = the stone of today, trailAt(NOW)
   peak: { yaw: 0, pitch: 24, T: [0, 0, 0.75], wd: 12.4, at: [0, 0, 0], rot: -24, mz: 0.66, out: true, sky: true }, // the mountain of the levels: peakAt(t), mz = how big he is on it
   fire: { yaw: 28, pitch: 16, T: [0, 0, 1.62], wd: 10.604, at: [-0.62, -0.05, 0], rot: -22, own: true }, // a camp by the trail, a small picture of its own (room/fire.webp, 390 × 390)
 };
+// on its side (phone, tablet, PC) Home, warm-up, workout, rest and stretches are one and the same picture, 480 × 360 units: the window stays where it is, he has
+// one size and stands in the middle (Michael, Dec 28: "sometimes he is smaller, sometimes bigger, sometimes the window is there and sometimes not"). widesit = on the stool.
+ROOMS.wide = { yaw: 26, pitch: 15, T: [0.1, -0.1, 0.022 + 1.1 / Math.cos(15 * Math.PI / 180)], wd: 3.6, w: 480, h: 360, at: [0.1, -0.1, 0.022], rot: -33 };
+ROOMS.widesit = { ...ROOMS.wide, at: [0.1 - 0.24 * Math.cos(19 * Math.PI / 180), -0.1 + 0.24 * Math.sin(19 * Math.PI / 180), 0], rot: -19, pic: "wide", over: "stool", own: true };
+export const INDOOR = ["home", "work", "rest"], MAT = { x: [-1.02, 1.02], z: [-0.36, 0.36] }; // MAT = the mat under him while he only stands there
 // a stone on the trail: t = 0 … 1 from the bottom of the picture up, one day = DAY (the path of tools/room/trail2.py)
 export const NOW = 0.52, DAY = 0.1;
 export const trailAt = t => { const y = -4.6 + t * 8.4; return [1.18 * Math.sin(t * Math.PI * 2.1 + 0.5), y, 0.16 * (y + 4.6) + 0.04]; };
@@ -25,7 +30,7 @@ export const peakAt = t => { const y = -4.6 + t * 9.2, x = 1.75 * (1 - t * 0.62)
 export const WAY_H = 938, WAY_N = 8, wayX = y => 104.1 * Math.sin(0.6 - (4 * Math.PI * y) / WAY_H);
 const RAD = Math.PI / 180;
 // a point of the room → its place on the picture; ppm = units in one metre
-export function spot(k, p) { const { yaw, pitch, T, wd } = ROOMS[k], a = yaw * RAD, b = pitch * RAD, d = p.map((v, i) => v - T[i]), ppm = PH / wd; return { x: PW / 2 + (d[0] * Math.cos(a) + d[1] * Math.sin(a)) * ppm, y: PH / 2 - (-d[0] * Math.sin(a) * Math.sin(b) + d[1] * Math.cos(a) * Math.sin(b) + d[2] * Math.cos(b)) * ppm, ppm }; }
+export function spot(k, p) { const { yaw, pitch, T, wd, w = PW, h = PH } = ROOMS[k], a = yaw * RAD, b = pitch * RAD, d = p.map((v, i) => v - T[i]), ppm = h / wd; return { x: w / 2 + (d[0] * Math.cos(a) + d[1] * Math.sin(a)) * ppm, y: h / 2 - (-d[0] * Math.sin(a) * Math.sin(b) + d[1] * Math.cos(a) * Math.sin(b) + d[2] * Math.cos(b)) * ppm, ppm }; }
 // the light of the day (sun through the window) and of the evening (the lamp in the corner)
 const BASE = { skin: "#cfd1d8", wear: "#2f3e74", shoe: "#f2f4f8", sole: "#8b97b5", hair: "#2b3350", hot: "#ff6a3d", wood: "#8a5d3b", wood2: "#a9794f", wall: "#e9dfcc", pad: "#5a6c9a", pad2: "#46567f", metal: "#aab6d2", weight: "#b388ff", towel: "#ff9f5a", band: "#ff9f5a", steel: "#7583a6", cable: "#dbe4f7", grip: "#ff9f5a", cush: "#414a60", rubber: "#2a2f3b", rope: "#5d667c", foot: "#2a2f3b", iron: "#3b4254", seam: "#7f8aa8", cap: "#4a5268", wheel: "#3b4254", plate: "#5c6889", dark: 0.3 };
 const LIGHTS = {

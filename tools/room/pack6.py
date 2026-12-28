@@ -3,7 +3,7 @@ from PIL import Image, ImageChops
 import os
 R=os.environ.get('ROOM_OUT','/tmp/room')+'/r/'; O=os.path.dirname(os.path.abspath(__file__))+'/../../room/'; t=0
 def cut(i,k=14): r,g,b,a=i.split(); a=a.point([0 if v<k else round((v-k)*255/(255-k)) for v in range(256)]); return Image.merge('RGBA',(r,g,b,a))
-for n,k in [('chest_shut',2),('chest_open',2),('chest_lit',2),('ice',2.3),('can',2.3),('box_0',2),('box_1',2),('box_2',2),('gem',2)]: # k = dots of the picture in one unit
+for n,k in [('chest_shut',2),('chest_open',2),('chest_lit',2),*[(f'chest_{a}{t}',2) for t in(1,2,3) for a in('shut','open','lit')],('ice',2.3),('can',2.3),('box_0',2),('box_1',2),('box_2',2),('gem',2)]: # k = dots of the picture in one unit
     f=R+'sh_'+n+'.png'
     if not os.path.exists(f): print('missing',n); continue
     i=cut(Image.open(f).convert('RGBA')); i=i.resize((round(i.width*k/3),round(i.height*k/3)),Image.LANCZOS); w,h=i.size
