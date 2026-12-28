@@ -11751,13 +11751,14 @@ function CardCollection({ cs, on, own }) {
   const [big, setBig] = useState(null);
   const all = [null, ...CARD_IDS()], has = id => !id || cs.includes(id);
   const n = all.filter(has).length;
+  const [drawn, setDrawn] = useState(0); useEffect(() => { if (drawn >= all.length) return; const t = setTimeout(() => setDrawn(drawn + 5), drawn ? 50 : 420); return () => clearTimeout(t); }, [drawn]); // under the screen: the cards are drawn after the Profile is there, a few at a time (half of its elements)
   return (
     <Sect data-pf-cards data-loose="" title={T("pfCards")} meta={`${n}/${all.length}`} style={{ padding: "14px 0 0", background: "transparent", border: "none", boxShadow: "none", marginTop: 16, textShadow: "0 1px 2px #0009" }}>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(92px, 1fr))", gap: 10 }}>
         {all.map((id, i) => { const got = has(id), cur = (on || null) === id; return (
           <button key={id || "classic"} type="button" data-pf-card={id || "classic"} data-own={got ? 1 : 0} data-on={cur ? 1 : 0} onClick={() => { sfxTap(); setBig(id || "classic"); }}
-            className="bdTile" style={{ animationDelay: `${40 + i * 40}ms`, ...btnBase, fontWeight: 400, position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "10px 4px 8px", borderRadius: 14, background: "transparent", color: C.chalk, border: `2px solid transparent`, outline: cur ? `2px solid ${SYS.fg}` : "2px solid transparent", outlineOffset: 2, opacity: got ? 1 : 0.62, filter: got ? undefined : "grayscale(1)" }}>
-            <CardFan sk={id} w={32} />
+            style={{ ...btnBase, fontWeight: 400, position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "10px 4px 8px", borderRadius: 14, background: "transparent", color: C.chalk, border: `2px solid transparent`, outline: cur ? `2px solid ${SYS.fg}` : "2px solid transparent", outlineOffset: 2, opacity: got ? 1 : 0.62, filter: got ? undefined : "grayscale(1)" }}>
+            {i < drawn ? <CardFan sk={id} w={32} /> : <span aria-hidden="true" style={{ height: 53 }} />}
             <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.2, textAlign: "center", width: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{id ? lookName(id) : T("cardClassic")}</span>
             {!got && <span style={{ position: "absolute", top: 6, right: 6 }}><Ico n="lock" size={12} color={SYS.dim} /></span>}
           </button>); })}
@@ -12604,7 +12605,7 @@ function JokerBook({ lvl }) {
       <div style={{ display: "flex", alignItems: "baseline", gap: 8, color: C.chalk }}><span style={{ flex: 1, fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.1 }}>{T("gmJokersT")}</span><span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 700 }}>{have}/{ids.length}</span></div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(76px, 1fr))", gap: "14px 6px", marginTop: 14 }}>
         {ids.map((id, i) => { const J = GM.JOKERS[id], lock = J.lv > lvl; if (i >= n) return <span key={id} style={{ height: lock ? 128 : 105 }} />; return (
-          <span key={id} data-book-joker={id} style={{ display: "flex", flexDirection: "column", alignItems: "center", minWidth: 0, contentVisibility: "auto", containIntrinsicSize: "76px 128px" }}>
+          <span key={id} data-book-joker={id} style={{ display: "flex", flexDirection: "column", alignItems: "center", minWidth: 0 }}>
             <JokerCard id={id} w={74} lock={lock} onClick={() => { sfxTap(); if (openInfoGlobal) openInfoGlobal({ title: jName(id), text: [`${T("gmRar" + J.r)}${lock ? " · " + T("gmLevel", { n: J.lv }) : ""}`, withK(jDesc(id))] }); }} />
             {lock && <span style={{ fontSize: 13, fontWeight: 600, color: C.chalk, marginTop: 6 }}>{T("gmLevel", { n: J.lv })}</span>}
           </span>); })}
