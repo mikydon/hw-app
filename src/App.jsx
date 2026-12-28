@@ -76,13 +76,21 @@ const BODY_SYS = "'Gabarito', 'Rubik', -apple-system, 'Segoe UI', sans-serif";
 // 2.0.0 (Michael, Dec 27, 2026): the design is a room and a trail in low poly, with colours of its own taken from the room's walls,
 // wood and paper; the main colour is still the user's choice. The old look (themes, light mode, layouts) left the code on Dec 28;
 // it is in the history before that day.
-// The colour of the wall (Settings → Appearance; Michael, Dec 27, 2026). WALL "" = green, "_w" = wine red: pictures of its own
-// (room/*_w.webp, tools/room/wine.sh), the windows and boards take the surfaces of the Wine theme, and who had that theme gets it by itself.
-let WALL = "", SHADE = "#0f2a24";
-const wallOf = s => (s && (s.wall === "wine" || s.wall === "green") ? s.wall : s && (s.theme === "wine" || (s.theme === "auto" && s.darkTheme === "wine")) ? "wine" : "green");
-const setWall = w => { WALL = w === "wine" ? "_w" : ""; SHADE = WALL ? "#2a0d16" : "#0f2a24"; };
-const ROOM_PAL = { ink: "#12251f", panel: "#1a342c", panelHi: "#25463c", line: "#32564a", chalk: "#fbf3e2", dim: "#b5c4b4", edge: "#0b1813" };
-const ROOM_WINE = { ...ROOM_PAL, ink: "#22090f", panel: "#34111b", panelHi: "#461a26", line: "#622637", dim: "#d3b3ba", edge: "#18060b" };
+// The colour of the wall (Settings → Appearance; Michael, Dec 27 and 28, 2026: "not only green and wine"). Each one has its own pictures
+// (`s` = the end of their names, made by tools/room/walls.sh) and the windows and boards get dark surfaces of the same colour (`pal`).
+// shade = the dimming under the top bar, surf / shelf / board = what stands behind the pictures until they load (day, evening), deep = the
+// dark behind a window over the whole screen, soft = a quiet button. `from` = the old themes that get it by themselves (wine first of all).
+const WALLS = {
+  green: { s: "", dot: "#3f7f68", shade: "#0f2a24", deep: "#0d1c17", soft: "#35524a", surf: ["#56856c", "#2f4749"], shelf: ["#56856c", "#2f4749"], board: ["#24463c", "#1a2b26"], pal: { ink: "#12251f", panel: "#1a342c", panelHi: "#25463c", line: "#32564a", dim: "#b5c4b4", edge: "#0b1813" } },
+  wine: { s: "_w", dot: "#8a3850", from: ["wine"], shade: "#2a0d16", deep: "#1a070c", soft: "#5a2c3a", surf: ["#784041", "#431f2c"], shelf: ["#80393c", "#401b2a"], board: ["#4a1c2a", "#2a161c"], pal: { ink: "#22090f", panel: "#34111b", panelHi: "#461a26", line: "#622637", dim: "#d3b3ba", edge: "#18060b" } },
+  blue: { s: "_b", dot: "#3a6c9f", from: ["ocean"], shade: "#0d2236", deep: "#091726", soft: "#2f5070", surf: ["#4f6f8d", "#27405a"], shelf: ["#4f6f8d", "#27405a"], board: ["#1f3d5a", "#17283a"], pal: { ink: "#0e2033", panel: "#152b42", panelHi: "#203b57", line: "#2f5072", dim: "#b0c2d4", edge: "#081422" } },
+  purple: { s: "_p", dot: "#6a56a6", from: ["plum"], shade: "#1f1636", deep: "#140e24", soft: "#4c3f70", surf: ["#6b5a8c", "#3c2f5c"], shelf: ["#6b5a8c", "#3c2f5c"], board: ["#3a2d5c", "#251d3a"], pal: { ink: "#1d1630", panel: "#281f41", panelHi: "#372c56", line: "#4d3f73", dim: "#c2b8d6", edge: "#120d20" } },
+  grey: { s: "_g", dot: "#667488", from: ["slate", "black"], shade: "#1d232b", deep: "#12161c", soft: "#465160", surf: ["#697079", "#3f454f"], shelf: ["#697079", "#3f454f"], board: ["#363f4b", "#232931"], pal: { ink: "#1b2027", panel: "#252b34", panelHi: "#343c47", line: "#48525f", dim: "#bcc3cc", edge: "#101318" } },
+  brown: { s: "_c", dot: "#7a5a45", from: ["coffee"], shade: "#281a13", deep: "#1a100b", soft: "#5a4334", surf: ["#6f5444", "#44342b"], shelf: ["#6f5444", "#44342b"], board: ["#47342a", "#2b201a"], pal: { ink: "#231813", panel: "#30221b", panelHi: "#433127", line: "#5c4637", dim: "#d0bfb2", edge: "#160e0a" } },
+};
+let WL = WALLS.green, WALL = "", SHADE = WL.shade;
+const wallOf = s => { if (!s) return "green"; if (WALLS[s.wall]) return s.wall; const old = s.theme === "auto" ? s.darkTheme : s.theme; return Object.keys(WALLS).find(k => (WALLS[k].from || []).includes(old)) || "green"; };
+const setWall = w => { WL = WALLS[w] || WALLS.green; WALL = WL.s; SHADE = WL.shade; };
 // Chinese, Japanese and Korean glyphs are full width (the display font is condensed Latin), so a few big titles get smaller.
 const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
 
@@ -1671,7 +1679,7 @@ function RoomSteps({ list, done, at, onGo, name, data = {} }) {
 // 2.0.0, part 8: a wooden frame (its four sides lit from the top left, corners cut at 45°), what covers the room behind a window,
 // and a board of a signpost (from a photo of one in the Tatras: boards with a tip nailed to a post)
 const FRAME = (w = 7, r = 14) => ({ borderWidth: w > 5 ? `min(${w}px, 1.6vw)` : w, borderStyle: "solid", borderColor: "#d3a56e #ab784b #8a5d38 #c08f5a", borderRadius: r, boxShadow: "0 18px 44px #06100c99, 0 3px 0 #06100c66" });
-const SCRIM = (a, old) => `rgba(${WALL ? "20,7,11" : "8,20,16"},${a})`;
+const SCRIM = a => `rgba(${[1, 3, 5].map(i => Math.round(parseInt(WL.deep.slice(i, i + 2), 16) * 0.72)).join(",")},${a})`;
 function SignBoard({ col = "#efdcb4", ink = "#6b4a2c" }) {
   const lt = mixHex(col, "#ffffff", 0.16), dk = mixHex(col, ink, 0.13), low = mixHex(col, "#2a1a0c", 0.52), P = (pts, f) => <polygon points={pts} fill={f} stroke={f} strokeWidth=".15" />;
   return <svg data-sign aria-hidden="true" viewBox="0 0 100 24" preserveAspectRatio="none" style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "calc(100% + 4px)", pointerEvents: "none", filter: "drop-shadow(0 3px 3px #06100c59)" }}>
@@ -1718,7 +1726,7 @@ function mixHex(a, b, k) {
   return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, "0")).join("");
 }
 function applyTheme(accent) {
-  const t = WALL ? ROOM_WINE : ROOM_PAL;
+  const t = { ...WL.pal, chalk: "#fbf3e2" };
   Object.keys(t).forEach(k => { if (k !== "edge") C[k] = t[k]; });
   const a = ACCENTS[accent] || ACCENTS.yellow, m = a.mint || ["#5fe3a1", "#2b9e66"], k = a.kc || ["#ff8c1a", "#ffd98a"];
   C.signal = a.c[0]; C.signalInk = a.c[1]; EDGE[a.c[0]] = a.c[2];
@@ -2973,7 +2981,7 @@ function TopBar({ screen, history, menuOpen, onMenu, onGo, dlPct, badge, head, s
   }, []);
   // measured after the frame is drawn: reading the layout earlier (in a layout effect) forced a style pass in the middle
   // of the top bar's liquid move and showed the floating box for a moment (tgoo_test)
-  useEffect(() => { const el = dateRef.current; if (el && dl < 2 && el.scrollWidth > el.clientWidth + 1) setFit({ k: fitK, dl: dl + 1 }); }, [fitK, dl, fit.k, fit.n]);
+  useEffect(() => { const el = dateRef.current; if (el && dl < 3 && el.scrollWidth > el.clientWidth + 1) setFit({ k: fitK, dl: dl + 1 }); }, [fitK, dl, fit.k, fit.n]);
   // 1.11.0 (the bell on every screen left less room): a long title ("Налаштування", "Einstellungen") gets smaller instead
   // of being cut off; when even 16 px isn't enough (320 px phones), the level chip makes room (it is in the menu and the
   // Profile too). The answer is remembered per screen and width, so it is right from the first frame the next time.
@@ -2987,7 +2995,7 @@ function TopBar({ screen, history, menuOpen, onMenu, onGo, dlPct, badge, head, s
     TITLE_FIT.set(ttK, r * 24 < 16 && tt.lv ? { r: 1, lv: false, ok: false } : { r: el.scrollWidth <= el.clientWidth && tt.r === 1 ? 1 : Math.max(0.5, Math.floor(r * 48) / 48), lv: tt.lv, ok: true });
     setTtN(n => n + 1);
   }, [ttK, ttN]);
-  const td = parseKey(today), dateText = dl === 0 ? capFirst(fmtDate(today)) : dl === 1 ? `${weekdaysShort()[(td.getDay() + 6) % 7]} ${fmtShortDM(td)}` : fmtShortDM(td);
+  const td = parseKey(today), dateText = dl === 0 ? capFirst(fmtDate(today)) : dl === 1 ? `${weekdaysShort()[(td.getDay() + 6) % 7]} ${fmtShortDM(td)}` : dl === 2 ? fmtShortDM(td) : ""; // 3 = a small phone: better no date than half of one
   const pill = { background: "transparent" };
   // 1.4.2 (Michael): one top bar for every look. At the top of the page it hangs from the top edge (square top
   // corners, rounded bottom corners); once the page scrolls it peels off into a floating rounded box. The box and its
@@ -3073,9 +3081,9 @@ function TopBar({ screen, history, menuOpen, onMenu, onGo, dlPct, badge, head, s
         {head ? head : <>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div key={screen} ref={titleRef} data-title-fit={tt.ok ? tt.r : 0} className="titleIn" style={{ fontFamily: DISPLAY, fontSize: `calc(${(CJK.test(navTitle(screen)) ? 21 : 24) * tt.r}px / var(--ts, 1))`, fontWeight: 900, lineHeight: 1.05, color: C.chalk, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" , ...INK }}>{navTitle(screen)}</div>
-          <div style={{ display: "flex", gap: 5, fontSize: "calc(12px / var(--ts, 1))", color: bdayToday() ? C.signal : C.dim, fontWeight: bdayToday() ? 800 : 400, marginTop: 2, whiteSpace: "nowrap" }}>
+          <div style={{ display: "flex", gap: dl < 3 ? 5 : 0, fontSize: "calc(12px / var(--ts, 1))", color: bdayToday() ? C.signal : C.dim, fontWeight: bdayToday() ? 800 : 400, marginTop: 2, whiteSpace: "nowrap" }}>
             <span ref={dateRef} data-top-date={dl} style={{ overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{bdayToday() ? emo(T("bdayTop")) : dateText}</span>
-            <span data-clock style={{ flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>· {fmtWith(now, HM)}</span>
+            <span data-clock style={{ flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{dl < 3 || bdayToday() ? "· " : ""}{fmtWith(now, HM)}</span>
           </div>
         </div>
         {!online && (
@@ -5996,7 +6004,7 @@ function TodayShelves({ kcal, day, onRemove }) {
     <>
       {ign && L.some(x => x.own) && <div data-own-ignored style={{ fontSize: 13, color: INKP, lineHeight: 1.45, padding: "14px 4px 0" }}>{T("kcOwnIgnored")}</div>}
       <ColdShelves data-kc-today-list={L.length} data-day-entries={day} style={{ marginTop: 10 }}>
-        {!L.length && <div data-kc-empty style={{ gridColumn: "1 / -1", position: "relative" }}><span style={{ position: "absolute", left: 4, right: 4, top: 148, textAlign: "center", fontSize: 15, fontWeight: 600, lineHeight: 1.35 }}>{T("kcShelfEmpty")}</span></div>}
+        {!L.length && <div data-kc-empty style={{ gridColumn: "1 / -1", position: "relative" }}><span style={{ position: "absolute", left: 4, right: 4, top: 148, display: "flex", justifyContent: "center" }}><span style={{ maxWidth: 420, background: "#fdfefe", color: INKP, borderRadius: 4, padding: "9px 14px 10px", boxShadow: "0 0 0 1px #8fa2a833, 0 3px 5px #3a525947", textAlign: "center", fontSize: 15, fontWeight: 600, lineHeight: 1.35 }}>{T("kcShelfEmpty")}</span></span></div>}
         {L.map((x, i) => <ColdItem key={(x.hc ? "h" : "o") + x.ts + "-" + i} data-entry={x.hc ? "hc" : "own"} data-food-pic={foodOf(x)} {...(x.all ? { "data-hc-food-row": "" } : {})} pics={[foodOf(x)]} name={nameOf(x)} n={x.kcal} dim={x.own && ign} onClick={() => { sfxTap(); setOpen(x); }} />)}
       </ColdShelves>
       {open && <Sheet title={nameOf(open)} onClose={() => setOpen(null)} short><div data-food-open style={{ display: "flex", alignItems: "center", gap: 16 }}>
@@ -6481,7 +6489,7 @@ const HistoryView = p => <TrailTab {...p} />;
 // A screen with many things = a surface that goes on for as long as the list is: a table (badges), a cork board (plans), the
 // fridge door (calories). The best or newest stand on top, the others lie or hang under them. Papers = cream sheets with dark
 // letters for what you read; loose words straight on it take `--on` / `--on2` (dark by day, light in the evening); the app's cards become small boards in a wooden frame (`[data-surf]` in the CSS).
-const surfBg = k => (WALL && k === "wall" ? ["#784041", "#431f2c"] : SURF[k]);
+const surfBg = k => (WALL && k === "wall" ? WL.surf : SURF[k]);
 const INKP = "#12251f", INKD = "#12251fc7", SURF = { table: ["#7b5636", "#33241d"], cork: ["#d1a87a", "#5c4238"], fridge: ["#aedbad", "#667c7d"], cold: ["#e4f2f1", "#c0cbca"], wall: ["#4f7d66", "#1f3a37"], peg: ["#d6b68a", "#78594c"] };
 function Surface({ k, children, pad = 78, style, ...rest }) {
   const night = useNight(), n = night ? "n" : "d";
@@ -6855,7 +6863,7 @@ function BadgesList({ m, focus, claim }) {
 // that goes on for as long as the list is; a badge not earned yet = a wooden coin, its place is waiting.
 const badgeRank = a => (a.step ? a.tier - 1 : -1);
 // the wall over a shelf (`room/shelf3`) that starts under the top bar and the tabs
-const shelfBg = () => (WALL ? ["#80393c", "#401b2a"] : ["#56856c", "#2f4749"]);
+const shelfBg = () => WL.shelf;
 const shelfTop = (night, wide, h) => ({ position: "relative", height: wide ? h : `calc(${h + ROOM_PAD - 40}px + var(--sat))`, background: `${wide ? "" : `linear-gradient(${SHADE}f5, ${SHADE}e0 60px, ${SHADE}00 calc(190px + var(--sat))), `}url(${roomPic("shelf3", night)}) 50% 100% / auto 330px repeat-x ${shelfBg()[night ? 1 : 0]}`, overflow: "hidden" });
 // the outline of the exercise itself (src/picto.js); without 3D the muscles it trains. Drawn one after another, a few every moment, so a
 // screen with many of them opens at once
@@ -10290,7 +10298,16 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
         <div style={{ fontSize: 13, color: C.chalk, fontWeight: 800, margin: "2px 0 8px" }}>{T("roomLightT")}</div>
         <div data-room-light><Seg label={T("roomLightT")} value={settings.roomLight || "auto"} items={[["auto", T("roomLightAuto"), { "data-light": "auto" }], ["day", T("roomLightDay"), { "data-light": "day" }], ["night", T("roomLightNight"), { "data-light": "night" }]]} onPick={v => { sfxTap(); set("roomLight", v); setLight && setLight(); }} /></div>
         <div style={{ fontSize: 13, color: C.chalk, fontWeight: 800, margin: "16px 0 8px" }}>{T("wallT")}</div>
-        <div data-room-wall><Seg label={T("wallT")} value={wallOf(settings)} items={[["green", T("wallGreen"), { "data-wall": "green" }], ["wine", T("wallWine"), { "data-wall": "wine" }]]} onPick={v => { sfxTap(); set("wall", v); }} /></div>
+        <div data-room-wall role="radiogroup" aria-label={T("wallT")} style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
+          {Object.keys(WALLS).map(id => { const on = wallOf(settings) === id, name = T("wall" + id[0].toUpperCase() + id.slice(1)); return (
+            <button key={id} type="button" role="radio" aria-checked={on} aria-label={name} data-wall={id} onClick={() => { sfxTap(); set("wall", id); }} style={{ ...btnBase, padding: 4, minWidth: 0, borderRadius: 14, border: `2px solid ${on ? C.signal : C.line}`, background: on ? C.panelHi : "transparent", color: C.chalk, textAlign: "center" }}>
+              <span aria-hidden="true" data-keep-color style={{ position: "relative", display: "block", height: 44, borderRadius: 8, overflow: "hidden", background: `linear-gradient(90deg, #0000 38%, #0000002e 38.5%), ${WALLS[id].dot}` }}>
+                <span style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 11, background: "#b3804f", borderTop: "2px solid #efe6d6" }} />
+                <span style={{ position: "absolute", right: "14%", top: 7, width: "26%", height: 17, boxSizing: "border-box", border: "2px solid #efe6d6", background: "#a9cbe8" }} />
+              </span>
+              <span style={{ display: "block", fontSize: name.length > 9 ? 13 : 15, fontWeight: on ? 800 : 600, lineHeight: 1.15, padding: "6px 1px 4px" }}>{name}</span>
+            </button>); })}
+        </div>
         <div style={{ height: 14 }} />
         {accents}
         {textZoomSupported() && <div style={{ marginTop: 12, borderRadius: 14, background: SOFT(), overflow: "hidden" }}><TextSizeRow settings={settings} set={set} first /></div>}
@@ -11284,7 +11301,7 @@ function JokerInspect({ g, i, canSell, ask, onSell, onClose }) {
   const btn = { ...btnBase, flex: 1, minWidth: 0, padding: "12px 12px", borderRadius: 14, fontSize: 15, fontWeight: 800 };
   return createPortal(
     <div data-gm-inspect={j.id} data-state={step} onClick={e => { if (e.target === e.currentTarget) { sfxTap(); close(); } }}
-      style={{ position: "fixed", inset: 0, zIndex: 106, display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + var(--sat, 0px)) 16px calc(16px + var(--sab, 0px))", background: (WALL ? (on ? "#1a070ce0" : "#1a070c00") : on ? "#0d1c17e0" : "#0d1c1700"), transition: `background ${MO.t2}`, fontFamily: BODY, color: C.chalk }}>
+      style={{ position: "fixed", inset: 0, zIndex: 106, display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + var(--sat, 0px)) 16px calc(16px + var(--sab, 0px))", background: `${WL.deep}${on ? "e0" : "00"}`, transition: `background ${MO.t2}`, fontFamily: BODY, color: C.chalk }}>
       <div style={{ width: "min(100%, 340px)", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", opacity: on ? 1 : 0, transform: on ? "none" : "translateY(18px) scale(.94)", transition: `opacity ${MO.t1}, transform ${MO.t3} ${MO.pop}` }}>
         <div style={{ position: "relative", zIndex: 1 }}>
           <div className={step === "sold" ? "gmSold" : "gmLift"}><JokerCard id={j.id} w={132} still /></div>
@@ -12439,12 +12456,13 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
                   </span>}
                 </div>
                 {/* 2.0.0 (Michael, Dec 28: "they could set the time of the rest after the exercises too"): after every set of it, also the last one */}
-                <div data-plan-restrow style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <Ico n="timer" size={17} color={C.dim} style={{ flexShrink: 0 }} /><span style={{ flex: 1, minWidth: 0, fontSize: 13, color: C.dim, fontWeight: 600, lineHeight: 1.25 }}>{T("plRest")}</span>
-                  {step(() => upd(p => ({ items: PLN.patchItem(p, x.id, { rest: Math.max(PLN.MIN_REST, rest - 15) }).items })), `${T("plRest")} −15 s`, "rest-")}
+                <div data-plan-restrow style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                  <span style={{ flex: "1 0 auto", display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: C.dim, fontWeight: 600, lineHeight: 1.25, whiteSpace: "nowrap" }}><Ico n="timer" size={17} color={C.dim} style={{ flexShrink: 0 }} />{T("plRestSet")}</span>
+                  <span style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: "auto" }}>
+                  {step(() => upd(p => ({ items: PLN.patchItem(p, x.id, { rest: Math.max(PLN.MIN_REST, rest - 15) }).items })), `${T("plRestSet")} −15 s`, "rest-")}
                   <span data-plan-resttime={rest} data-own={x.rest ? 1 : 0} style={{ minWidth: 54, textAlign: "center", fontSize: 15, fontWeight: 700, color: x.rest ? C.signal : C.chalk, lineHeight: 1.1 }}>{fmtHold(rest)}<br /><span style={{ fontSize: 11, fontWeight: 600, color: C.dim }}>{T(x.rest ? "plTimeOwn" : "plTimeApp")}</span></span>
-                  {step(() => upd(p => ({ items: PLN.patchItem(p, x.id, { rest: Math.min(PLN.MAX_REST, rest + 15) }).items })), `${T("plRest")} +15 s`, "rest+")}
-                  {x.rest && <button data-plan-rest-reset onClick={() => { sfxTap(); upd(p => ({ items: PLN.patchItem(p, x.id, { rest: null }).items })); }} aria-label={T("plTimeReset")} style={{ ...btnBase, background: "transparent", color: C.dim, padding: 4, display: "inline-flex" }}><Ico n="undo" size={16} /></button>}
+                  {step(() => upd(p => ({ items: PLN.patchItem(p, x.id, { rest: Math.min(PLN.MAX_REST, rest + 15) }).items })), `${T("plRestSet")} +15 s`, "rest+")}
+                  {x.rest && <button data-plan-rest-reset onClick={() => { sfxTap(); upd(p => ({ items: PLN.patchItem(p, x.id, { rest: null }).items })); }} aria-label={T("plTimeReset")} style={{ ...btnBase, background: "transparent", color: C.dim, padding: 4, display: "inline-flex" }}><Ico n="undo" size={16} /></button>}</span>
                 </div>
               </div>
             );
@@ -12525,7 +12543,7 @@ function CodeSheet({ profile, onDone, onClose }) {
 }
 // 2.0.0: the Shop is a rack on the wall. A shelf = its picture, the board in front of it with names and prices, and the
 // goods: every ShelfCol is one thing from its picture down to its price, so a tap (and the guide) takes all of it.
-const shelfBoard = () => (WALL ? ["#4a1c2a", "#2a161c"] : ["#24463c", "#1a2b26"]);
+const shelfBoard = () => WL.board;
 function ShelfRow({ h, first, wide, night, left, children, ...rest }) {
   const st = first ? shelfTop(night, wide, h) : { position: "relative", height: h, background: `url(${roomPic("shelf3", night)}) 50% 100% / auto 330px repeat-x ${shelfBg()[night ? 1 : 0]}` }, H = typeof st.height === "number" ? st.height + "px" : st.height;
   return (
@@ -13470,7 +13488,7 @@ function GameShop({ g, tut, W = 412, onMove, onMoves, onTap, onSell, onHands, on
         <div data-gm-shopbar style={{ position: "sticky", bottom: "calc(var(--sab, 0px) + 12px)", marginTop: "auto", zIndex: 5, paddingTop: 18 }}>
           {!(W >= 620) && <div aria-hidden="true" style={{ position: "absolute", left: -14, right: -14, top: 0, bottom: `calc(-1 * (var(--sab, 0px) + ${24}px))`, background: `linear-gradient(180deg, ${C.ink}00, ${C.ink}e6 38%, ${C.ink})`, pointerEvents: "none" }} />}
           <div style={{ position: "relative", display: "flex", gap: 10, padding: 0, borderRadius: 24, background: "transparent", border: "none", boxShadow: "none", ...(W >= 620 ? { ...board, background: C.ink, borderRadius: 24, padding: 8, boxShadow: "4px 6px 0 #0000004d" } : {}) }}>
-            {onQuit && <button type="button" data-gm-save-quit onClick={() => { sfxTap(); onQuit(); }} style={{ ...btnBase, flex: 1, minWidth: 0, padding: "12px 10px", borderRadius: 18, background: WALL ? "#5a2c3a" : "#35524a", color: C.chalk, fontSize: 15, lineHeight: 1.2, display: "flex", alignItems: "center", justifyContent: "center", gap: 7 }}><Ico n="logout" size={17} color={C.dim} /><span style={{ minWidth: 0 }}>{T("gmSaveQuit")}</span></button>}
+            {onQuit && <button type="button" data-gm-save-quit onClick={() => { sfxTap(); onQuit(); }} style={{ ...btnBase, flex: 1, minWidth: 0, padding: "12px 10px", borderRadius: 18, background: WL.soft, color: C.chalk, fontSize: 15, lineHeight: 1.2, display: "flex", alignItems: "center", justifyContent: "center", gap: 7 }}><Ico n="logout" size={17} color={C.dim} /><span style={{ minWidth: 0 }}>{T("gmSaveQuit")}</span></button>}
             <button type="button" data-gm-next onClick={() => onMove({ t: "next" })} className="b3d" style={{ ...roomMain(), width: "auto", flex: 1.5, minWidth: 0, padding: "16px 12px", borderRadius: 18, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>{T("gmNext")}<Arrow style={{ color: C.signalInk }} /></button>
           </div>
         </div>
@@ -14125,7 +14143,7 @@ function RewardReveal({ items, onDone }) {
   const kindLabel = it.unlock ? T("revUnlock") : T({ pr: "revRecord", ach: "revBadge", rank: "revRank", lvl: "revLevel" }[it.kind]);
   return createPortal(
     <div data-reveal={items.length} className={open && r >= 5 ? "revShake" : undefined} onClick={flip}
-      style={{ position: "fixed", inset: 0, zIndex: 95, background: `radial-gradient(70% 50% at 50% 45%, ${col}${open ? "40" : "22"}, transparent 70%), ${(WALL ? "#1c080dfa" : "#0f2019fa")}`, transition: `background ${MO.t3}`, display: "flex", flexDirection: low ? "row" : "column", alignItems: "center", justifyContent: "center", padding: "calc(var(--sat, 0px) + 18px) 20px calc(var(--sab, 0px) + 26px)", boxSizing: "border-box", fontFamily: BODY, color: C.chalk, cursor: open ? "default" : "pointer", userSelect: "none", overflow: "hidden" }}>
+      style={{ position: "fixed", inset: 0, zIndex: 95, background: `radial-gradient(70% 50% at 50% 45%, ${col}${open ? "40" : "22"}, transparent 70%), ${WL.deep}fa`, transition: `background ${MO.t3}`, display: "flex", flexDirection: low ? "row" : "column", alignItems: "center", justifyContent: "center", padding: "calc(var(--sat, 0px) + 18px) 20px calc(var(--sab, 0px) + 26px)", boxSizing: "border-box", fontFamily: BODY, color: C.chalk, cursor: open ? "default" : "pointer", userSelect: "none", overflow: "hidden" }}>
       <div style={{ position: "absolute", top: "calc(var(--sat, 0px) + 16px)", left: 18, right: 18, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <span data-reveal-count style={{ fontSize: 13, fontWeight: 800, color: C.dim, letterSpacing: 0.5 }}>{items.length > 1 ? T("revOf", { n: i + 1, max: items.length }) : ""}</span>
         {!last && <button type="button" data-reveal-skip onClick={e => { e.stopPropagation(); sfxTap(); onDone(); }} style={{ ...btnBase, background: "transparent", color: C.dim, fontSize: 13, fontWeight: 700, padding: "8px 4px" }}>{T("revSkip")}</button>}
@@ -14780,7 +14798,7 @@ class CrashGuard extends Component {
 export default function App() { return <CrashGuard><AppMain /></CrashGuard>; }
 function AppMain() {
   // 1.11.0: Esc closes the sheet or the question on top, like Android's back button (the menu, the bell, ⓘ and the guide have their own)
-  useEffect(() => { const k = e => { if (e.key === "Escape" && !e.defaultPrevented && document.querySelector(".sheetWrap:not([data-ghost]), [data-confirm]")) backTopRun(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
+  useEffect(() => { const k = e => { if (e.key === "Escape" && !e.defaultPrevented && document.querySelector(".sheetWrap:not([data-ghost]), [data-confirm], [data-body-near]")) backTopRun(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
   useEffect(() => { startDecoWatch(); }, []); // 1.11.0: loops pause off the screen
   const [history, setHistory] = useState(SEED_HISTORY);
   const [session, setSession] = useState(null);
@@ -14837,8 +14855,8 @@ function AppMain() {
   window._wset = settings;
   setWall(wallOf(settings));
   applyTheme(settings.accent);
-  const wineWall = !!WALL; // on the website the wine pictures are not among the files saved at the first visit: fetched once, so they are there offline too
-  useEffect(() => { if (!wineWall || isNative) return; const t = setTimeout(() => { for (const k of WALLED) for (const n of "dn") fetch(`room/${k}_${n}_w.webp`).catch(() => {}); }, 4000); return () => clearTimeout(t); }, [wineWall]);
+  const otherWall = WALL; // on the website the pictures of the other walls are not among the files saved at the first visit: fetched once, so they are there offline too
+  useEffect(() => { if (!otherWall || isNative) return; const t = setTimeout(() => { for (const k of WALLED) for (const n of "dn") fetch(`room/${k}_${n}${otherWall}.webp`).catch(() => {}); }, 4000); return () => clearTimeout(t); }, [otherWall]);
   useEffect(() => { if (isNative || (settings.lang || detectLang()) === "en") return; const t = setTimeout(() => fetch(`lang/${settings.lang || detectLang()}.js`).catch(() => {}), 4000); return () => clearTimeout(t); }, [settings.lang]); // the same for the language
   ROOM_LAMP = ui.roomLamp || null; ROOM_LIGHT = settings.roomLight || null;
   try { document.body.dataset.design = "room"; } catch (_) {}

@@ -84,11 +84,11 @@ const cloudOut = await build({
   target: "es2020", define: { "process.env.NODE_ENV": '"production"' }, plugins: [capShim],
 });
 const cloudJs = cloudOut.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
-// The page's first paint has the colour of the room (template.html), green or wine red: both come from App.jsx.
-const appSrc = readFileSync("src/App.jsx", "utf8");
-const inkOf = n => (appSrc.match(new RegExp(`const ${n} = \\{[^}]*?ink: "(#[0-9a-fA-F]{6})"`)) || [])[1], inks = [inkOf("ROOM_PAL"), inkOf("ROOM_WINE")];
-if (!inks[0] || !inks[1]) throw new Error("build: could not read ROOM_PAL / ROOM_WINE from App.jsx");
-const html = readFileSync("template.html", "utf8").replace("/*INKS*/[]", () => JSON.stringify(inks)).replace("/*FONTS*/", () => fontCss).replace("/*APP*/", () => js).replace("/*CLOUD*/", () => cloudJs).replace("/*LANGS*/[]", () => JSON.stringify(LANG_CODES));
+// The page's first paint has the colour of the wall (template.html): the colours and the old themes they belong to come from App.jsx (WALLS).
+const appSrc = readFileSync("src/App.jsx", "utf8"), inks = { w: {}, old: {} };
+for (const m of ((appSrc.match(/const WALLS = \{\n([\s\S]*?)\n\};/) || [])[1] || "").split("\n")) { const id = (m.match(/^\s*(\w+): \{/) || [])[1], ink = (m.match(/ink: "(#[0-9a-fA-F]{6})"/) || [])[1], from = (m.match(/from: (\[[^\]]*\])/) || [])[1]; if (id && ink) { inks.w[id] = ink; for (const t of from ? JSON.parse(from) : []) inks.old[t] = id; } }
+if (!inks.w.green || !inks.w.wine || inks.old.wine !== "wine") throw new Error("build: could not read WALLS from App.jsx");
+const html = readFileSync("template.html", "utf8").replace("/*INKS*/{}", () => JSON.stringify(inks)).replace("/*FONTS*/", () => fontCss).replace("/*APP*/", () => js).replace("/*CLOUD*/", () => cloudJs).replace("/*LANGS*/[]", () => JSON.stringify(LANG_CODES));
 writeFileSync("index.html", html);
 
 // Android app / live-update bundle

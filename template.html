@@ -21,8 +21,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>html,body{margin:0;background:#12251f;color:#eef2ff;-webkit-tap-highlight-color:transparent}</style>
-<script>/* first paint in the colour of the room, green or wine red (no flash of another colour before the app runs); the two colours come from App.jsx via build.mjs */
-try{var I=/*INKS*/[],s=JSON.parse(localStorage.getItem("domaci-trening-v1-settings")||"{}"),w=s.wall?s.wall==="wine":s.theme==="wine"||(s.theme==="auto"&&s.darkTheme==="wine"),c=I[w?1:0];if(c){document.documentElement.style.background=c;var m=document.querySelector('meta[name="theme-color"]');m&&m.setAttribute("content",c)}}catch(e){}</script>
+<script>/* first paint in the colour of the room, the wall somebody picked (no flash of another colour before the app runs); the colours come from App.jsx via build.mjs */
+try{var I=/*INKS*/{},s=JSON.parse(localStorage.getItem("domaci-trening-v1-settings")||"{}"),c=I.w[s.wall]||I.w[I.old[s.theme==="auto"?s.darkTheme:s.theme]];if(c){document.documentElement.style.background=c;var m=document.querySelector('meta[name="theme-color"]');m&&m.setAttribute("content",c)}}catch(e){}</script>
 <style>
 /*FONTS*/</style>
 </head>

@@ -15,7 +15,8 @@ def ball(c,r,m,sc=(1,1,1),sub=3):
     me=bpy.data.meshes.new('s'); b=bmesh.new(); bmesh.ops.create_icosphere(b,subdivisions=sub,radius=r); b.to_mesh(me); b.free(); o=link(bpy.data.objects.new('s',me)); o.location=c; o.scale=sc; me.materials.append(m)
     for p in me.polygons: p.use_smooth=sub>1
     return o
-WL=os.environ.get('ROOM_WALL',''); WC={'':('#3f7f78','#4a8f86'),'w':('#672b45','#6f314d') if sys.argv[4]=='n' else ('#803248','#8d3c53')}[WL]; wall=mat('wall',WC[0],.95); wall2=mat('wall2',WC[1],.95); # ROOM_WALL=w: the wine-red wall (files end in _w); the warm lamp turns it bright red, so the evening has a deeper, cooler one
+WL=os.environ.get('ROOM_WALL',''); N_=sys.argv[4]=='n'
+WC={'':('#3f7f78','#4a8f86'),'w':('#672b45','#6f314d') if N_ else ('#803248','#8d3c53'),'b':('#33608f','#3b6b9d'),'p':('#4f4492','#5a4fa0') if N_ else ('#5d4a93','#6856a1'),'g':('#4a5a75','#526380') if N_ else ('#56657d','#61718a'),'c':('#40342f','#4a3d37') if N_ else ('#5c463b','#675045')}[WL]; wall=mat('wall',WC[0],.95); wall2=mat('wall2',WC[1],.95); # ROOM_WALL=w wine red, b blue, p purple, g grey, c brown (files end in _w, _b ...); the warm lamp turns it bright red, so the evening has a deeper, cooler one
 white=mat('white','#f3efe6',.6); wood=[mat('w%d'%i,c,.55) for i,c in enumerate(['#b98a5a','#c2935f','#b08150','#bb8c5c'])]; dark=mat('dark','#23282e',.5); oak=mat('oak','#d3a36c',.5); yel=mat('yel','#ffd23f',.75); red=mat('red','#e2563c',.6); green=mat('green','#5f9f4a',.7); green2=mat('green2','#4a8540',.7); gold=mat('gold','#f2b632',.25,metal=1); silver=mat('sil','#cfd6de',.25,metal=1); bronze=mat('bro','#c17a45',.3,metal=1); blue=mat('blue','#5b7fd6',.8); cream=mat('cream','#efe3cd',.9); pot=mat('pot','#e8e2d6',.6)
 X0,Y1,Hh=-2.05,1.9,3.6
 random.seed(4); PF=which=='profile'

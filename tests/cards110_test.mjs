@@ -12,8 +12,9 @@ const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTi
   await go(p, "profile");
   // the collection
   await p.waitForSelector("[data-pf-cards]");
+  T.eq(await p.locator("[data-pf-card]").count(), 0, "2.0.0: one big card on the table, the rest put away"); await p.click("[data-pf-cards-all]"); await p.waitForSelector("[data-pf-card]");
   T.eq(await p.$$eval("[data-pf-card]", e => e.map(x => x.getAttribute("data-pf-card") + ":" + x.getAttribute("data-own")).join(" ")),
-    "classic:1 c_night:0 c_mint:0 c_carbon:0 c_marble:0 c_gold:1 c_neon:1 c_holo:0 c_obsidian:0 c_paper:0 c_ocean:0 c_sakura:0 c_retro:0 c_emerald:0 c_galaxy:0 c_wood:0 c_lava:0", "the collection: classic + the two owned in colour, the rest locked");
+    "classic:1 c_gold:1 c_neon:1 c_night:0 c_mint:0 c_carbon:0 c_marble:0 c_holo:0 c_obsidian:0 c_paper:0 c_ocean:0 c_sakura:0 c_retro:0 c_emerald:0 c_galaxy:0 c_wood:0 c_lava:0", "the collection: classic + the two owned in colour, the rest locked");
   T.ok((await p.textContent("[data-pf-cards]")).includes("3/17"), "3 of 17 (1.11.0: + 6, 1.11.0: + 2)");
   // wear Gold in the looks
   await p.click("[data-pf-edit]"); await p.waitForSelector("[data-looks-sheet]");
@@ -24,7 +25,7 @@ const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTi
   await shot(p, "cards_looks");
   await p.click("[data-looks-save]"); await p.waitForTimeout(600);
   T.eq(await p.evaluate(() => JSON.parse(localStorage.getItem("domaci-trening-v1-profile")).look.card), "c_gold", "saved in the profile looks");
-  await p.waitForSelector('[data-pf-card="c_gold"][data-on="1"]');
+  await p.waitForSelector('[data-pf-card-big="c_gold"][data-on="1"]'); if (!(await p.locator("[data-pf-card]").count())) await p.click("[data-pf-cards-all]"); await p.waitForSelector('[data-pf-card="c_gold"][data-on="1"]');
   T.ok(true, "the collection marks the one in use");
   await p.locator('[data-pf-card="c_gold"]').scrollIntoViewIfNeeded(); await shot(p, "cards_collection");
   // the game's cards wear it
