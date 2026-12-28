@@ -1377,14 +1377,14 @@ function FigLegend({ id }) {
 // Obsidian. Bronze–Platinum and Diamond kept their 1.7 numbers (nobody drops), Emerald and Amethyst split the old
 // Platinum → Diamond gap, and Obsidian is a challenge feat (e.g. a 10-minute plank, 80 slow push-ups) that only very
 // well trained people reach. Every exercise has ranks (before 1.8.0 only the 12 of the program).
-const RANKS = [
-  { name: "", icon: "⚙️", color: "#8c8279" }, // 1.8.2 (Michael: "Iron and Silver look almost the same"): warm graphite, Silver stays cool and light
+const RANKS = [ // `ink` = the rank as a word, where its colour is too dark to be read on a board (the emblem keeps `color`)
+  { name: "", icon: "⚙️", color: "#8c8279", ink: "#bdb4ab" }, // 1.8.2 (Michael: "Iron and Silver look almost the same"): warm graphite, Silver stays cool and light
   { name: "", icon: "🥉", color: "#e0955a" },
   { name: "", icon: "🥈", color: "#cfd8ea" },
   { name: "", icon: "🥇", color: "#ffd23f" },
   { name: "", icon: "💠", color: "#6fe3d8" },
   { name: "", icon: "🟢", color: "#3ddc84" },
-  { name: "", icon: "🟣", color: "#b77bff" },
+  { name: "", icon: "🟣", color: "#b77bff", ink: "#cda5ff" },
   { name: "", icon: "💎", color: "#9fd8ff" },
   { name: "", icon: "⚫", color: "#ff5c8a" },
 ];
@@ -1447,7 +1447,7 @@ function RankIcon({ r, size = 18, style }) {
 // The rank as a small label: emblem + name in the rank's colour (the same everywhere: badges, ranks, showcase…)
 function RankTag({ r, size = 15, fs = 12, text, style }) {
   const rk = RANKS[r]; if (!rk) return null;
-  return <span data-rank-tag={r} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: fs, fontWeight: 800, color: rk.color, whiteSpace: "nowrap", ...style }}><RankIcon r={r} size={size} />{text != null ? text : rk.name}</span>;
+  return <span data-rank-tag={r} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: fs, fontWeight: 800, color: rk.ink || rk.color, whiteSpace: "nowrap", ...style }}><RankIcon r={r} size={size} />{text != null ? text : rk.name}</span>;
 }
 // The 12 exercises of the program (days A, B, C), for the "all Diamond" badge
 const PROGRAM_IDS = ["k1", "row1", "n1", "b5", "r1", "row2", "n2", "b2", "k3", "row3", "n7", "b4"];
@@ -1488,7 +1488,7 @@ function RankBadge({ id, best, small }) {
   if (!rankAt(id)) return null;
   const r = RANKS[rankIdx(id, best)];
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: small ? 12 : 13, fontWeight: 700, color: r.color, border: `1.5px solid ${r.color}55`, borderRadius: 99, padding: small ? "1px 8px" : "3px 10px", whiteSpace: "nowrap" }}>
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: small ? 12 : 13, fontWeight: 700, color: r.ink || r.color, border: `1.5px solid ${r.color}55`, borderRadius: 99, padding: small ? "1px 8px" : "3px 10px", whiteSpace: "nowrap" }}>
       <RankIcon r={rankIdx(id, best)} size={small ? 14 : 16} />{r.name}
     </span>
   );
@@ -6788,7 +6788,7 @@ function SlotTile({ sl, m, i, onTap, own, cols = 2 }) {
         <RankIcon r={RANKS.indexOf(r)} size={44} />
         <span style={{ minWidth: 0 }}>
           <span style={{ display: "block", fontSize: 16, fontWeight: 800, lineHeight: 1.2 }}>{EX[id].name}</span>
-          <span style={{ display: "block", fontSize: 13, fontWeight: 800, color: r.color, marginTop: 3 }}>{r.name} · {m.rk[id]}{rankUnit(id)}</span>
+          <span style={{ display: "block", fontSize: 13, fontWeight: 800, color: r.ink || r.color, marginTop: 3 }}>{r.name} · {m.rk[id]}{rankUnit(id)}</span>
         </span>
       </div>
     </>); })() : (<>
@@ -6996,12 +6996,12 @@ function BadgeSheet({ a, onClose, share }) {
                 <div key={i} data-badge-level={i} data-done={done ? 1 : 0} style={{ display: "flex", alignItems: "center", gap: 11, padding: "10px 12px", borderRadius: 14, background: now ? `${rk.color}18` : SOFT(), border: `1.5px solid ${now ? rk.color + "88" : done ? rk.color + "44" : "transparent"}`, opacity: done || now ? 1 : 0.55 }}>
                   <RankIcon r={ri} size={30} style={{ filter: done || now ? "none" : "grayscale(.8)" }} />
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 15, fontWeight: 900, color: rk.color }}>{rk.name}</div>
+                    <div style={{ fontSize: 15, fontWeight: 900, color: rk.ink || rk.color }}>{rk.name}</div>
                     <div style={{ fontSize: 13, color: C.chalk, lineHeight: 1.35, marginTop: 1 }}>{achLevelText(a, goal)}</div>
                     {now && <div style={{ height: 5, borderRadius: 3, background: C.line, marginTop: 6, overflow: "hidden" }}><div style={{ width: `${Math.round(p * 100)}%`, height: "100%", background: rk.color }} /></div>}
                   </div>
                   {done ? <span style={{ color: C.mint, flexShrink: 0 }}><Ico n="check" size={18} sw={2.8} /></span>
-                    : now ? <span style={{ fontSize: 13, fontWeight: 800, color: rk.color, flexShrink: 0, whiteSpace: "nowrap" }}>{T("achLeft", { n: val(goal - a.v) })}</span> : null}
+                    : now ? <span style={{ fontSize: 13, fontWeight: 800, color: rk.ink || rk.color, flexShrink: 0, whiteSpace: "nowrap" }}>{T("achLeft", { n: val(goal - a.v) })}</span> : null}
                 </div>
               );
             })}
@@ -7020,7 +7020,7 @@ function RankSheet({ id, best, onClose, onHowTo }) {
     <Sheet title={EX[id].name} onClose={onClose} short>
       <div data-rank-sheet={id}>
         <SheetHero col={rk.color} icon={<RankIcon r={ri} size={80} />}>
-          <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, color: rk.color, marginTop: 10, lineHeight: 1, letterSpacing: 0.5 }}>{rk.name}</div>
+          <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, color: rk.ink || rk.color, marginTop: 10, lineHeight: 1, letterSpacing: 0.5 }}>{rk.name}</div>
           <div style={{ fontSize: 15, color: C.dim, marginTop: 6 }}>{best != null ? T("bestSet", { v: rankVal(id, best) }) : T("bestSetNone")}</div>
           {next !== null && <div style={{ width: "min(260px, 80%)", marginTop: 10 }}>
             <div style={{ height: 6, borderRadius: 3, background: C.line, overflow: "hidden" }}><div style={{ width: `${Math.round(p * 100)}%`, height: "100%", background: `linear-gradient(90deg, ${rk.color}, ${RANKS[ri + 1].color})` }} /></div>
@@ -7034,7 +7034,7 @@ function RankSheet({ id, best, onClose, onHowTo }) {
             return (
               <div key={i} data-rank-level={i} data-done={done ? 1 : 0} style={{ display: "flex", alignItems: "center", gap: 11, padding: "8px 12px", borderRadius: 14, background: i === ri ? `${r.color}1c` : SOFT(), border: `1.5px solid ${i === ri ? r.color + "99" : now ? r.color + "55" : "transparent"}`, opacity: done || now ? 1 : 0.55 }}>
                 <RankIcon r={i} size={28} style={{ filter: done || now ? "none" : "grayscale(.8)" }} />
-                <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 900, color: r.color }}>{r.name}{i === R_OBSIDIAN && <span style={{ fontSize: 11, fontWeight: 800, color: C.dim, marginLeft: 6 }}>{T("rankChallenge")}</span>}</span>
+                <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 900, color: r.ink || r.color }}>{r.name}{i === R_OBSIDIAN && <span style={{ fontSize: 11, fontWeight: 800, color: C.dim, marginLeft: 6 }}>{T("rankChallenge")}</span>}</span>
                 <span style={{ fontFamily: DISPLAY, fontSize: 16, fontWeight: 900, color: C.chalk, whiteSpace: "nowrap" }}>{i === 0 ? T("rankStart") : `${rankVal(id, at[i - 1])}+`}</span>
                 {done && <span style={{ color: C.mint, flexShrink: 0, display: "flex" }}><Ico n="check" size={16} sw={2.8} /></span>}
               </div>
