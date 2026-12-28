@@ -1,7 +1,6 @@
 // 1.9.0: new interface texts (English first; merged into en.ui / en.pl by en.js, keys listed in en-only.json).
 export const UI = {
   // exercise list
-  exLib: "Exercises",
   exSearch: "Search exercises",
   exAka: "also called {name}",
   exNone: "Nothing found.",
@@ -32,14 +31,9 @@ Object.assign(UI, {
   plRecTitle: "Recommended plan",
   plRecD: "Days A, B and C, every other day. Each day trains push, pull, legs and core with no equipment.",
   plInUse: "In use",
-  plUse: "Use this plan",
   plNew: "New plan",
   planDefault: "Workout Plan {n}",
   plEmpty: "No plans yet. Build one from the app's exercises.",
-  plSortDate: "Date created",
-  plSortName: "Name",
-  plAsc: "Ascending",
-  plDesc: "Descending",
   plAllGroups: "All",
   plNoGroup: "No group",
   plNewGroup: "New group",
@@ -47,13 +41,11 @@ Object.assign(UI, {
   plGroup: "Group",
   plName: "Name",
   plRestDay: "Rest day",
-  plRestInfo: "Rest days are part of the plan. You can still train on a rest day: pick any plan day on Home.",
   plAddEx: "Add exercise",
   plSets: "sets",
   plTimeApp: "recommended",
   plTimeOwn: "your time",
   plTimeReset: "Back to recommended",
-  plCopyTo: "Copy this day to",
   plDelete: "Delete plan",
   plDeleteQ: "Delete {name}?",
   plDeleteD: "Your workouts in History stay.",
@@ -98,7 +90,6 @@ Object.assign(PL, {
 Object.assign(UI, {
   wScoreT: "Strength number",
   wScoreD: "For weights the chart shows one number per workout: the best set as kg × (1 + reps ÷ 30), reps counted up to 15. More weight or more reps both raise it, so you see your progress even when you change the weight.",
-  kgLabel: "kg",
   kgEach: "kg per dumbbell",
   kgOne: "kg",
   kgStack: "kg on the machine",
@@ -131,7 +122,6 @@ Object.assign(UI, {
   freePick: "pick exercises",
   startN: "Start ({n})",
   setShort: "Set {r}",
-  soon: "soon",
 });
 Object.assign(UI, {
   noteAdd: "Add a note",
@@ -174,12 +164,6 @@ Object.assign(UI, {
   kgStartMachine: "First time: pick a weight you can lift about {n} times cleanly. Machines differ, so the app adjusts from this set.",
 });
 Object.assign(UI, {
-  homePicked: "Picked day",
-  homeTab: "Home",
-  weekInfo: "Green = a workout that day, tap it to see it. The thin line under a day: yellow = calories logged, orange = calorie target hit. With your own plan, a dot marks the plan's training days; tap a day to pick it.",
-  homeOrderT: "Home pages",
-  homeOrderToday: "Today first",
-  homeOrderEx: "Exercises first",
 });
 Object.assign(PL, {
   exN: { one: "{n} exercise", other: "{n} exercises" },

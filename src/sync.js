@@ -14,7 +14,9 @@ import { mergeWlog, fixNow } from "./weight.js";
 // Pure functions only (tested in tools/sync_test.mjs); App.jsx does the storage, the cloud and the state.
 
 // Settings that follow the account (the rest is per device).
-export const SYNC_SETTINGS = ["theme", "look", "accent", "exOff", "aiCopy", "menuOrder", "homeOrder", "darkTheme"]; // menuOrder, homeOrder: 1.9.0; darkTheme: 1.10.0 (Automatic)
+export const SYNC_SETTINGS = ["theme", "look", "accent", "exOff", "aiCopy", "menuOrder", "homeOrder", "darkTheme", "wall", "roomLight"];
+// wall, roomLight: 2.0.0. theme, look, darkTheme, homeOrder are not used by 2.0.0 itself (only the Wine theme still turns the wall wine red),
+// but the older versions on somebody's other devices still need them, so they stay in the account's copy.
 const PROFILE_LISTS = ["freezeDays", "bdays", "bdayGifts", "tourDone"]; // tourDone: chapters of the guide (1.7.6)
 const PROFILE_MAPS = ["skips"];
 // Calorie data that never leaves the phone (Health Connect) or is a per-device choice.

@@ -9,7 +9,7 @@ for (const d of [20, 21]) {
   const p = h.page; await p.waitForTimeout(1200);
   T.eq(await p.locator("[data-daily], [data-topbar] ~ * [data-hint]").count(), 0, `Dec ${d}: no daily line, no helper hint on Home`);
   const txt = await p.evaluate(() => document.body.innerText);
-  T.ok(![...en.quotes, ...en.restDay].some(q => txt.includes(q)), `Dec ${d}: none of the daily quotes on Home`);
+  T.ok(![...en.quotes].some(q => txt.includes(q)), `Dec ${d}: none of the daily quotes on Home`);
   if (d === 21) {
     await p.click("[data-fstart-go]"); await p.click("[data-warmup-go]");
     await p.locator("[data-reps]").first().click(); await p.locator("[data-reps-input]").first().fill("8"); await p.locator("[data-reps-input]").first().press("Enter");

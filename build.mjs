@@ -10,9 +10,6 @@ import path from "node:path";
 
 // Fonts: only the weights the app uses, only the scripts our 11 languages need.
 const FONTS = {
-  "big-shoulders-display": [700, 800, 900],
-  figtree: [400, 500, 600, 700],
-  oswald: [600, 700], // covers Ukrainian (Big Shoulders has no Cyrillic)
   gabarito: [400, 500, 600, 700, 800, 900], // 2.0.0: the room and trail design
   rubik: [500, 700, 800], // its Ukrainian (Gabarito has no Cyrillic)
 };
@@ -83,13 +80,11 @@ const cloudOut = await build({
   target: "es2020", define: { "process.env.NODE_ENV": '"production"' }, plugins: [capShim],
 });
 const cloudJs = cloudOut.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
-// The page's first paint uses the saved theme's background (template.html): the table comes from THEMES in App.jsx.
+// The page's first paint has the colour of the room (template.html), green or wine red: both come from App.jsx.
 const appSrc = readFileSync("src/App.jsx", "utf8");
-const inks = Object.fromEntries([...appSrc.slice(appSrc.indexOf("const THEMES = {"), appSrc.indexOf("const APP_VERSION")).matchAll(/^\s*(\w+):\s*\{\s*ink:\s*"(#[0-9a-fA-F]{6})"/gm)].map(m => [m[1], m[2]]));
-const roomInk = (appSrc.match(/const ROOM_PAL = \{ ink: "(#[0-9a-fA-F]{6})"/) || [])[1];
-const defTheme = (appSrc.match(/const DEFAULT_SETTINGS = \{ theme: "(\w+)"/) || [])[1];
-if (Object.keys(inks).length < 8 || !inks[defTheme] || !roomInk) throw new Error("build: could not read THEMES / the default theme from App.jsx");
-const html = readFileSync("template.html", "utf8").replace("/*INKS*/{}", () => JSON.stringify(inks)).replace('/*ROOMINK*/""', () => JSON.stringify(roomInk)).replace('/*DEFTHEME*/""', () => JSON.stringify(defTheme)).replace("/*FONTS*/", () => fontCss).replace("/*APP*/", () => js).replace("/*CLOUD*/", () => cloudJs).replace("<!--LANGS-->", () => langBlocks);
+const inkOf = n => (appSrc.match(new RegExp(`const ${n} = \\{[^}]*?ink: "(#[0-9a-fA-F]{6})"`)) || [])[1], inks = [inkOf("ROOM_PAL"), inkOf("ROOM_WINE")];
+if (!inks[0] || !inks[1]) throw new Error("build: could not read ROOM_PAL / ROOM_WINE from App.jsx");
+const html = readFileSync("template.html", "utf8").replace("/*INKS*/[]", () => JSON.stringify(inks)).replace("/*FONTS*/", () => fontCss).replace("/*APP*/", () => js).replace("/*CLOUD*/", () => cloudJs).replace("<!--LANGS-->", () => langBlocks);
 writeFileSync("index.html", html);
 
 // Android app / live-update bundle
