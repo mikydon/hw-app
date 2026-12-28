@@ -29,6 +29,7 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 
 - Themes and the Appearance page are gone: the room has its own colours. The main colour, the text size, the colour of the wall (green, wine red, blue, purple, grey or brown) and the light of the room (by the clock, day or evening) are right in Settings.
 - In the evening fireflies fly around the trail, and between two sets the person drinks from a bottle now and then.
+- On Home the person strikes a pose by themselves now and then, only for a moment, like in the main menu of a game.
 - The person always stays on the mat, in every exercise, warm-up and stretch.
 - Your Muscle Deck cards lie on the table of your Profile in full size: leaf through them with the arrows, or open all of them at once.
 - Guide: every chapter fits the new screens, and people who already saw the old ones get them once more, each on the next visit to its screen.

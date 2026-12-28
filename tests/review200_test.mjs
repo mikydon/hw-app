@@ -64,6 +64,13 @@ const P = {
     for (const [i, nm] of [[1, "all workouts"], [2, "the level"]]) { await tap(p, `[data-hist-tab="${i}"]`); await wait(p, 1200); ok(await n(p) > 0, `${nm} too`); } ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "nothing sticks out"); ok(!h.errors.length, "flies: no errors", h.errors); await h.close();
     const d = await open(); await go(d.page, "history"); ok(!(await n(d.page)), "none by day"); await d.close();
   },
+  // on Home he strikes a pose by himself now and then, for a moment, never the same twice in a row; a tap still works; nothing by itself when motion is reduced or on other screens
+  idle: async () => {
+    const h = await open(), p = h.page, by = () => p.evaluate(() => document.querySelector("[data-room-fig]")?.dataset.roomPose || ""), t0 = Date.now(), log = []; let was = "", from = 0;
+    while (Date.now() - t0 < 62000 && log.length < 3) { const v = await by(); if (v && !was) from = Date.now(); if (!v && was) log.push([was, from - t0, Date.now() - from]); was = v; await wait(p, 50); }
+    ok(log.length === 3, "three poses within a minute", log); ok(log.every(q => /^self:[0-5]$/.test(q[0])), "by himself", log); ok(log.length && log[0][1] > 3500 && log[0][1] < 14000, "the first one after a few seconds", log); ok(log.every(q => q[2] > 2500 && q[2] < 6500), "only for a moment, then he stands again", log); ok(log.every((q, i) => !i || (q[0] !== log[i - 1][0] && q[1] - log[i - 1][1] - log[i - 1][2] > 9000)), "a longer rest between them, always another pose", log);
+    await p.evaluate(() => document.querySelector("[data-room-tap]").click()); await wait(p, 300); ok(/^tap:/.test(await by()), "a tap shows one at once", await by()); ok(!h.errors.length, "no errors", h.errors); await h.close();
+  },
   // every wall: the choice is kept, the first paint has its colour, all its pictures exist, the old themes get theirs by themselves
   walls: async () => {
     const fs = await import("fs"), W = { green: ["", "rgb(18, 37, 31)"], wine: ["_w", "rgb(34, 9, 15)"], blue: ["_b", "rgb(14, 32, 51)"], purple: ["_p", "rgb(29, 22, 48)"], grey: ["_g", "rgb(27, 32, 39)"], brown: ["_c", "rgb(35, 24, 19)"] };

@@ -1552,7 +1552,10 @@ function RoomFig({ k, id, sit, night, g, st, tempo, onPose }) {
       else ok = drawMan(cv, st.current, t, sit, light, cam);
       if (!ok) redraw(x => x + 1);
     };
-    const step = dt => { const o = st && st.current; if (!o || id || sit) return; if (o.k !== o.want) { o.k = o.want ? Math.min(1, o.k + dt / 0.85) : Math.max(0, o.k - dt / 0.8); o.hold = 0; if (!o.k && o.next !== undefined) { o.n = o.next; o.next = undefined; o.want = 1; } } else if (o.k === 1) { o.hold = (o.hold || 0) + dt; if (o.hold > 2.6) o.want = 0; } };
+    // idle = now and then he strikes a pose by himself, only for a moment (Michael, Dec 28: "like in the main menu of games"): the first one after 5–8 s, then every 11–19 s, never the same twice in a row
+    const step = dt => { const o = st && st.current; if (!o || id || sit) return; if (o.idle && !o.k && !o.want) { if (!o.wait) o.wait = 5 + Math.random() * 3; o.rest = (o.rest || 0) + dt; if (o.rest > o.wait && !document.querySelector("[aria-modal=true]")) { o.n = (o.n + 1 + Math.floor(Math.random() * (POSES - 1))) % POSES; o.want = 1; o.self = true; } } else if (o.idle && o.rest) { o.rest = 0; o.wait = 11 + Math.random() * 8; }
+      const by = o.want || o.k ? `${o.self ? "self" : "tap"}:${o.n}` : ""; if (o.by !== by) { o.by = by; cv.dataset.roomPose = by; } if (!o.want && !o.k) o.self = false;
+      if (o.k !== o.want) { o.k = o.want ? Math.min(1, o.k + dt / 0.85) : Math.max(0, o.k - dt / 0.8); o.hold = 0; if (!o.k && o.next !== undefined) { o.n = o.next; o.next = undefined; o.want = 1; } } else if (o.k === 1) { o.hold = (o.hold || 0) + dt; if (o.hold > (o.self ? 1.7 : 2.6)) o.want = 0; } };
     draw(run ? 0.01 : 0); const again = () => draw(0); if (st) st.current.paint = run ? null : () => { st.current.k = st.current.want; again(); };
     const vis = () => { if (!document.hidden) again(); }; if (!run) { document.addEventListener("visibilitychange", vis); return () => document.removeEventListener("visibilitychange", vis); }
     const io = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; }) : null; if (io) io.observe(cv);
@@ -1579,9 +1582,9 @@ function RoomMat({ id, k, night, g, geo, st }) {
 }
 const can3 = id => (id ? is3(id) : !slow3 && !(typeof window !== "undefined" && window.__hwNo3d) && has3d());
 // tags(p) = what hangs on the things in the room: p(x, y) turns a place on the picture (390 × 844) into px of the stage
-function RoomStage({ k: k0, id, at, sit, night, cheer, under, top, deck, tail = 56, minMid = 190, fig: figProps, onFig, tags, tempo, children, padTop = 0, mirror, boxed, lift = 0.4, ...rest }) { // lift = how much of the part under him the picture may leave to plain colour (1 = all of it, for long steps)
+function RoomStage({ k: k0, id, at, sit, night, cheer, idle, under, top, deck, tail = 56, minMid = 190, fig: figProps, onFig, tags, tempo, children, padTop = 0, mirror, boxed, lift = 0.4, ...rest }) { // lift = how much of the part under him the picture may leave to plain colour (1 = all of it, for long steps)
   const split = useSplit() && !boxed, inn = split && INDOOR.includes(k0), k = inn ? (sit ? "widesit" : "wide") : k0, R = ROOMS[k], RW = R.w || PW, RH = R.h || PH, near = !!(mirror && mirror.hold), box = useRef(null), mid = useRef(null), scene = useRef(null), isNear = useRef(near); isNear.current = near;
-  const st = useRef({ n: 0, k: 0, want: 0 }), [m, setM] = useState(null);
+  const st = useRef({ n: 0, k: 0, want: 0 }), [m, setM] = useState(null); st.current.idle = !!idle;
   useLayoutEffect(() => {
     const f = () => { const b = box.current, q = mid.current; if (!b || !q || !b.offsetWidth) return; const n = { L: split ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sideFade")) || 0 : 0, W: b.offsetWidth, H: b.offsetHeight, a: q.offsetTop, b: q.offsetTop + q.offsetHeight }; n.h = n.H; setM(o => { if (o && isNear.current && o.W === n.W) n.h = o.h; /* close to a muscle the words under him are others: the picture must not jump */ return (o && o.L === n.L && o.W === n.W && o.H === n.H && o.a === n.a && o.b === n.b && o.h === n.h ? o : n); }); };
     f(); const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(f) : null; if (ro) { ro.observe(box.current); ro.observe(mid.current); } window.addEventListener("resize", f); return () => { if (ro) ro.disconnect(); window.removeEventListener("resize", f); };
@@ -1613,7 +1616,7 @@ function RoomStage({ k: k0, id, at, sit, night, cheer, under, top, deck, tail = 
     }
     geo = { s, ox, y, g, W: m.W, H: m.H, a: m.a, b: m.b };
   }
-  const tap = e => { if (mirror) { mirror.onTap(st.current.pick ? st.current.pick(e) : null); return; } if (onFig) { onFig(); return; } sfxTap(); const o = st.current; if (o.want) { o.next = (o.n + 1) % POSES; o.want = 0; } else o.want = 1; if (o.paint) { if (o.next !== undefined) { o.n = o.next; o.next = undefined; o.want = 1; } o.paint(); } };
+  const tap = e => { if (mirror) { mirror.onTap(st.current.pick ? st.current.pick(e) : null); return; } if (onFig) { onFig(); return; } sfxTap(); const o = st.current; o.self = false; if (o.want) { o.next = (o.n + 1) % POSES; o.want = 0; } else o.want = 1; if (o.paint) { if (o.next !== undefined) { o.n = o.next; o.next = undefined; o.want = 1; } o.paint(); } };
   const hit = geo && (geo.g || onFig) && !sit ? (id || mirror ? { left: 0, top: geo.a, width: geo.W, height: geo.b - geo.a } : { left: geo.g.x + geo.g.w * 0.24, top: geo.g.y + geo.g.h * 0.12, width: geo.g.w * 0.52, height: geo.g.h * 0.74 }) : null;
   const shade = (at, h, bg) => <div aria-hidden="true" style={{ position: "absolute", left: split ? -96 : 0, right: split ? -56 : 0, [at]: 0, height: h, background: bg, pointerEvents: "none" }} />;
   const sky = !!ROOMS[k].sky, pics = (
@@ -4942,7 +4945,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
     return (
       <div data-room-home style={{ paddingBottom: 124 }}>
         {howEx && <HowTo id={howEx} history={history} onClose={() => setHowEx(null)} />}
-        <RoomStage k="home" night={night} tail={active ? 104 : 52} minMid={notice ? 230 : "min(210px, 32vh)"} padTop={78} fig={{ "data-room-man": 1, "aria-label": T("tapMan") }} deck={deck}
+        <RoomStage k="home" idle night={night} tail={active ? 104 : 52} minMid={notice ? 230 : "min(210px, 32vh)"} padTop={78} fig={{ "data-room-man": 1, "aria-label": T("tapMan") }} deck={deck}
           top={<div data-notice={notice || "none"} style={{ pointerEvents: "auto" }}>{noticePart}</div>}
           tags={(p, g) => { const hi = g.a + 4, sm = split && g.W < 350, tag = (k2, x, y, text, fn, right) => { const [l, t] = p(x, y); return <button type="button" key={k2} data-room-tag={k2} onClick={fn} className="hitPad" style={{ ...roomTag(), "--hp": "5px", ...(right ? { right: Math.max(8, g.W - l) } : { left: Math.max(8, l) }), top: Math.min(g.b - 40, Math.max(hi + (split && (!right || sm) ? 24 : 0), t)) }}>{text}</button>; }; // split: the date is above the labels on the left
             const V = split ? { win: [192, 0, 151, 158], lamp: [152, 62], kcal: [112, 166, 72, 91], badges: [71, 29, 85, 125], t: [344, 30], tb: [72, 152], tk: [114, 238] } : { win: [212, 136, 176, 240], lamp: [100, 246], kcal: [16, 390, 104, 130], badges: [0, 222, 84, 130], t: [378, 122], tb: [8, 349], tk: [24, 492] } /* where the things are on the picture */, [wx, wy] = p(V.win[0], V.win[1]), [lx, ly] = p(...V.lamp), lw = split ? 48 : 72, goBadges = () => { PAGER_START.pf = 1; goTo("profile")(); };
