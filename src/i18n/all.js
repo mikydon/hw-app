@@ -1,5 +1,5 @@
 // Every language except English, by code. The app build (build.mjs) swaps this file for one that reads the
-// language from a JSON block in index.html only when it is used (1.10.0: 14 languages no longer run at start).
+// language from a file of its own only when it is used (lang/<code>.js, 2.0.0).
 // Node tools and tests that import index.js directly get the plain modules below.
 import sk from "./sk.js";
 import cs from "./cs.js";
@@ -18,3 +18,4 @@ import id from "./id.js";
 const ALL = { sk, cs, pl, hu, uk, de, es, fr, it, pt, zh, ja, ko, id };
 export const CODES = Object.keys(ALL);
 export const source = code => ALL[code] || null;
+export const load = async code => !!ALL[code];

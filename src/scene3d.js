@@ -3,19 +3,11 @@ import { solve, mixPose3, mixArm, mesh, bounds, points, draw3, onBody, onCanvas,
 import { FIGS3 } from "./poses3d.js";
 import { part, put, turn } from "./parts3d.js"; // what the parts of the machines look like
 import "./gym3d.js"; // the exercises on machines and cables
-// a limb given by angles next to one given by its end: the first is turned into the second kind, so they can be mixed
-const mid3 = (a, b, m, q) => { const c = [0, 1, 2].map(i => m[i] - (a[i] + b[i]) / 2); const l = Math.hypot(...c); return l < 0.012 ? q : c.map(v => v / l); };
-for (const F of Object.values(FIGS3)) if (Array.isArray(F.poses)) for (const [key, end] of [["arms", "wr"], ["legs", "an"]]) for (const i of [0, 1]) {
-  const has = F.poses.map(p => !!p[key][i].to); if (has.every(x => x === has[0])) continue;
-  F.poses = F.poses.map((p, n) => { if (has[n]) return p; const s = solve(p), l = p[key].slice(), arm = key === "arms";
-    l[i] = arm ? { to: s.wr[i], pole: l[i].pole || mid3(s.sh[i], s.wr[i], s.el[i], s.Rc.slice(0, 3).map(v => -v)), dir: s.Rh[i][0], palm: s.Rh[i][1], grip: l[i].grip || 0 } : { ...l[i], to: s.an[i], pole: s.kf[i], up: undefined, kn: undefined }; return { ...p, [key]: l }; });
-  F.fixed = true;
-}
 const baseCount = id => { const f = FIGS3[id]; return !f ? 0 : typeof f.poses === "function" ? f.n : f.poses.length; };
 // all reps with one side, then the other (units "arm" and "leg", side planks, carries, Pallof): the right side, a short cut, the
 // same thing mirrored, like the cable lateral raise (Michael, Dec 24). Exercises that change sides every rep (dead bug, bird dog) don't.
 const CUT = new Set(["row1", "row3", "n2", "lunge", "sbridge", "bw_towel_biceps_curl", "bw_single_leg_calf_raise", "bw_side_lying_leg_raise", "bw_side_lying_adductor_raise", "bw_short_lever_copenhagen_plank", "bw_copenhagen_plank", "bw_single_leg_romanian_deadlift", "bw_single_leg_hip_thrust", "bw_split_squat", "bw_step_up", "bw_pistol_squat_to_box", "bw_donkey_kick", "bw_side_plank", "bw_knee_side_plank", "fw_one_arm_dumbbell_row", "fw_dumbbell_bulgarian_split_squat", "fw_single_leg_dumbbell_calf_raise", "fw_suitcase_carry", "fw_band_pallof_press", "mx_half_kneeling_pallof_press"]);
-export const isCut = id => CUT.has(id) && !!FIGS3[id];
+export const isCut = id => CUT.has(id) && id in FIGS3;
 export const poseCount = id => baseCount(id) * (isCut(id) ? 2 : 1); // poses n … 2n−1 = the other side
 // st = the steps of one side (it ends where it starts); a quick one is shown twice before the sides change
 export const cutSteps = (id, st) => { const n = baseCount(id), a = st[0][0], e = st[st.length - 1][1], T = st.reduce((x, q) => x + q[2], 0), one = T < 2.6 && n > 1 || FIGS3[id].track ? [...st, ...st] : st; return [...one, [e, n + a, 0.8, "lin"], ...one.map(q => [q[0] + n, q[1] + n, ...q.slice(2)]), [n + e, a, 0.8, "lin"]]; };

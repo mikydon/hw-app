@@ -47,14 +47,18 @@ for (const [pkg, f] of fontFiles) copyFileSync(`node_modules/@fontsource/${pkg}/
   fontCss += `@font-face { font-family: 'HW Emoji'; font-style: normal; font-display: swap; font-weight: 100 900; src:url(fonts/hw-emoji.ttf) format('truetype'); unicode-range: ${cps.join(",")}; }\n`;
 }
 
-// Languages (1.10.0): English is in the bundle; the other 14 are JSON text blocks in index.html
-// (<script type="application/json" id="hw-l-sk">), parsed only when that language is used. Before, all 15 ran at start.
+// Languages: English is in the bundle; the other 14 are files of their own (lang/sk.js …, 2.0.0; they were blocks in the page,
+// which had to be read at every start: a quarter of the time until the app was there). template.html loads the one in use before
+// the app runs (the same choice as detectLang in src/i18n/index.js); another one is loaded when somebody picks it.
 const { CODES: LANG_CODES, source: langSource } = await import("./src/i18n/all.js");
-const langBlocks = LANG_CODES.map(c => `<script type="application/json" id="hw-l-${c}">${JSON.stringify(langSource(c)).replace(/</g, "\\u003c")}</script>`).join("\n");
+rmSync("lang", { recursive: true, force: true }); mkdirSync("lang");
+for (const c of LANG_CODES) writeFileSync(`lang/${c}.js`, `(self.__hwL=self.__hwL||{}).${c}=${JSON.stringify(JSON.stringify(langSource(c)))};\n`);
 const langLazy = { name: "lang-lazy", setup(b) {
   b.onLoad({ filter: /[\\/]src[\\/]i18n[\\/]all\.js$/ }, () => ({ loader: "js", contents:
     `export const CODES = ${JSON.stringify(LANG_CODES)};
-     export const source = code => { try { const el = document.getElementById("hw-l-" + code); return el ? JSON.parse(el.textContent) : null; } catch (e) { return null; } };` }));
+     const all = () => self.__hwL || {};
+     export const source = code => { try { return all()[code] ? JSON.parse(all()[code]) : null; } catch (e) { return null; } };
+     export const load = code => new Promise(ok => { if (all()[code]) return ok(true); const s = document.createElement("script"); s.src = "lang/" + code + ".js"; s.onload = () => ok(!!all()[code]); s.onerror = () => { s.remove(); ok(false); }; document.head.appendChild(s); });` }));
 } };
 const out = await build({
   entryPoints: ["src/main.jsx"],
@@ -84,7 +88,7 @@ const cloudJs = cloudOut.outputFiles[0].text.replace(/<\/script/gi, "<\\/script"
 const appSrc = readFileSync("src/App.jsx", "utf8");
 const inkOf = n => (appSrc.match(new RegExp(`const ${n} = \\{[^}]*?ink: "(#[0-9a-fA-F]{6})"`)) || [])[1], inks = [inkOf("ROOM_PAL"), inkOf("ROOM_WINE")];
 if (!inks[0] || !inks[1]) throw new Error("build: could not read ROOM_PAL / ROOM_WINE from App.jsx");
-const html = readFileSync("template.html", "utf8").replace("/*INKS*/[]", () => JSON.stringify(inks)).replace("/*FONTS*/", () => fontCss).replace("/*APP*/", () => js).replace("/*CLOUD*/", () => cloudJs).replace("<!--LANGS-->", () => langBlocks);
+const html = readFileSync("template.html", "utf8").replace("/*INKS*/[]", () => JSON.stringify(inks)).replace("/*FONTS*/", () => fontCss).replace("/*APP*/", () => js).replace("/*CLOUD*/", () => cloudJs).replace("/*LANGS*/[]", () => JSON.stringify(LANG_CODES));
 writeFileSync("index.html", html);
 
 // Android app / live-update bundle
@@ -99,5 +103,8 @@ for (const f of readdirSync("looks")) copyFileSync(path.join("looks", f), path.j
 // 2.0.0: the painted rooms (tools/room), files too
 mkdirSync("www/room", { recursive: true });
 for (const f of readdirSync("room")) copyFileSync(path.join("room", f), path.join("www/room", f));
+
+mkdirSync("www/lang", { recursive: true });
+for (const f of readdirSync("lang")) copyFileSync(path.join("lang", f), path.join("www/lang", f));
 
 console.log(`index.html written (${(html.length / 1024).toFixed(0)} KB), ${fontFiles.length} font files, www/ ready`);

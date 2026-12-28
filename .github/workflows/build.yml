@@ -35,8 +35,8 @@ jobs:
       - name: Texts in every language match en.js (src/i18n/check.mjs)
         run: node src/i18n/check.mjs
       - run: npm run build
-      - name: The committed index.html and fonts match the source
-        run: git diff --exit-code --stat -- index.html fonts
+      - name: The committed index.html, fonts and languages match the source
+        run: git diff --exit-code --stat -- index.html fonts lang
       - id: ver
         run: node .github/scripts/version.mjs >> "$GITHUB_OUTPUT"
       - run: npx cap sync android

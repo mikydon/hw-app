@@ -2,7 +2,7 @@
 // The current language is a module-level variable (like the theme colours), set by
 // setLang() before each render, so plain helper functions can translate too.
 import en from "./en.js";
-import { CODES, source } from "./all.js";
+import { CODES, source, load } from "./all.js";
 
 // Native names, so people find their language even if the UI is in another one.
 export const LANGS = [
@@ -36,9 +36,12 @@ function merge(base, over) {
 const cache = {};
 export function locale(code) {
   if (!SOURCES[code]) code = "en";
-  if (!cache[code]) cache[code] = code === "en" ? en : merge(en, source(code));
+  if (!cache[code]) { if (code === "en") return (cache.en = en); const s = source(code); if (!s) return en; cache[code] = merge(en, s); } // a file that isn't there (yet): English, asked again next time
   return cache[code];
 }
+// Are the texts of this language here? If not, loadLang fetches them (false = it couldn't, e.g. the website without internet).
+export const langReady = code => !SOURCES[code] || code === "en" || locale(code) !== en;
+export const loadLang = async code => langReady(code) || ((await load(code)) && langReady(code));
 
 // Picks a supported language from the browser/phone settings, English otherwise.
 export function detectLang() {

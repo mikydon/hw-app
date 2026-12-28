@@ -29,7 +29,8 @@ try{var I=/*INKS*/[],s=JSON.parse(localStorage.getItem("domaci-trening-v1-settin
 <body>
 <div id="root"></div>
 <noscript>HW App needs JavaScript. Please turn it on.</noscript>
-<!--LANGS-->
+<script>/* the texts of the language in use (lang/<code>.js), before the app runs; the same choice as detectLang() in src/i18n/index.js */
+(function(){try{var A=/*LANGS*/[],c=null;try{c=JSON.parse(localStorage.getItem("domaci-trening-v1-settings")||"{}").lang}catch(e){}if(!c){var l=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<l.length&&!c;i++){var x=String(l[i]||"").slice(0,2).toLowerCase();if(x==="in")x="id";if(x==="en"||A.indexOf(x)>=0)c=x}}if(A.indexOf(c)>=0)document.write('<script src="lang/'+c+'.js"><\/script>')}catch(e){}})()</script>
 <script type="text/plain" id="hw-cloud">/*CLOUD*/</script>
 <script>
 /*APP*/

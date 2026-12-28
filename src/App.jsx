@@ -26,7 +26,7 @@ import EN from "./i18n/en.js";
 import * as EC from "./economy.js";
 import { field as fxField, frames as fxFrames } from "./lookfx.js";
 import { water, waveForce } from "./water.js";
-import { L, LANG, t as T, tp as TP, fmt, setLang, detectLang, LANGS, fmtLong, fmtShortDM, fmtMonthYear, fmtWith, weekdaysShort, capFirst } from "./i18n/index.js";
+import { L, LANG, t as T, tp as TP, fmt, setLang, detectLang, langReady, loadLang, LANGS, fmtLong, fmtShortDM, fmtMonthYear, fmtWith, weekdaysShort, capFirst } from "./i18n/index.js";
 
 // ─── DESIGN TOKENS ──────────────────────────────────────────────────────────
 // Scoreboard look: deep navy, chalk-white type, one signal yellow for "do this
@@ -1098,7 +1098,7 @@ const canMove = id => { const f = FIGS[id]; return hasFig(id) && (f.length > 1 |
 // 1.11.0: the figure is a 3D person (fig3d.js, poses3d.js); a phone without WebGL, or one that is too slow for it, keeps
 // the drawn figures. `slow3` = measured while drawing.
 let slow3 = false;
-const is3 = id => !slow3 && !!FIGS3[id] && !(typeof window !== "undefined" && window.__hwNo3d) && has3d();
+const is3 = id => !slow3 && id in FIGS3 && !(typeof window !== "undefined" && window.__hwNo3d) && has3d();
 const LOOK_D = { skin: "#c9d2e6", wear: "#3d4c74", shoe: "#e8ecf5", sole: "#8b97b5", hair: "#2f3a58", wood: "#6f86b8", wood2: "#4c5f8c", pad: "#5a6c9a", pad2: "#46567f", wall: "#52648f", metal: "#aab6d2", weight: "#b388ff", towel: "#ff9f5a", band: "#ff9f5a", steel: "#7583a6", cable: "#dbe4f7", grip: "#ff9f5a", cush: "#414a60", rubber: "#2a2f3b", rope: "#5d667c", foot: "#2a2f3b", iron: "#3b4254", seam: "#7f8aa8", cap: "#4a5268", wheel: "#3b4254", plate: "#5c6889" };
 const look3 = () => ({ ...LOOK_D, hot: C.signal });
 const mus3 = id => { const l = LIB[id], m = {}; if (l) { l.s.forEach(x => (m[x] = 0.42)); l.m.forEach(x => (m[x] = 1)); } return m; };
@@ -2501,7 +2501,7 @@ let decoOn = false;
 function startDecoWatch() {
   if (decoOn || typeof IntersectionObserver === "undefined" || typeof MutationObserver === "undefined") return;
   decoOn = true;
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.removeAttribute("data-off"); else e.target.setAttribute("data-off", ""); }), { rootMargin: "120px" });
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.removeAttribute("data-off"); else e.target.setAttribute("data-off", ""); })); // no margin (2.0.0): one that waits just under the screen kept the processor busy 60 times a second
   const each = (n, f) => { if (n.nodeType !== 1) return; if (n.matches(DECO)) f(n); n.querySelectorAll(DECO).forEach(f); };
   each(document.body, x => io.observe(x));
   new MutationObserver(ms => ms.forEach(m => { m.addedNodes.forEach(n => each(n, x => io.observe(x))); m.removedNodes.forEach(n => each(n, x => io.unobserve(x))); }))
@@ -4890,7 +4890,6 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
   const quietBtn = { ...btnBase, flex: "1 1 136px", minWidth: 0, minHeight: 44, padding: "9px 12px", borderRadius: 14, background: SOFT(), color: C.chalk, fontSize: 13, fontWeight: 700, lineHeight: 1.2, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, textAlign: "left" };
   const todayBits = (
     <>
-      {last && !doneToday && gap === 2 && st.n > 0 && false && <div data-day-status style={{ fontSize: 13, color: C.signal, marginTop: 10, lineHeight: 1.45, padding: "0 2px" }}>{emo(status)}</div>}
       {/* 1.10.0 (idea 9, from a review Michael sent: "a 5-minute workout for lazy days"): one round of today's day, no
           warm-up; it is a normal workout (streak, XP, history). 1.11.0: with an own plan it is that plan (one set of its
           first 4 exercises), not day A/B/C */}
@@ -4901,11 +4900,6 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
       {active && canSkip && <button type="button" data-skip-btn onClick={onFreeze} style={{ ...quietBtn, width: "100%", marginTop: 12 }}><Ico n="ice" size={17} color={C.sky} sw={2.2} /><span>{noEmo(T("skipBtn"))}</span></button>}
       {st.frozenToday && <div style={{ fontSize: 13, color: C.sky, marginTop: 8 }}><IcoI n="ice" /> {noEmo(T("frozenToday"))}</div>}
       {(META.skips || {})[dateKey()] && <div data-skip-today style={{ fontSize: 13, color: C.dim, marginTop: 4 }}>{T("skipSaved", { r: `${T("skip_" + META.skips[dateKey()].r)}${META.skips[dateKey()].note ? ` (${META.skips[dateKey()].note})` : ""}` })}</div>}
-      {active && false && (
-        <button onClick={() => { unlockAudio(); onResume(); }} data-home-resume className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 14, fontSize: 16, padding: "14px 10px", borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-          <Ico n="play" size={18} />{resumeLabel(active)}
-        </button>
-      )}
     </>
   );
   // The workout page's top: plan name (own plans), the day's title once, the day picker, what the day trains.
@@ -9327,8 +9321,8 @@ function MsgBubble({ m, mine, me, other, onQuote, lifted, th, burst }) {
   return (
     <div data-msg-bubble style={{ position: "relative", padding: "8px 12px 6px", borderRadius: 18, borderBottomRightRadius: mine ? 6 : 18, borderBottomLeftRadius: mine ? 18 : 6, background: mine ? tc.bg : "linear-gradient(170deg, #fdf7ea, #f5ead2)", color: mine ? tc.ink : INKP, fontWeight: 500, fontSize: 15, lineHeight: 1.4, whiteSpace: "pre-wrap", overflowWrap: "anywhere", opacity: m.pending ? 0.7 : 1, boxShadow: lifted ? "0 14px 34px rgba(0,0,0,.45)" : "none", fontFamily: BODY }}>
       {m.re && (
-        <button data-msg-quote onClick={e => { e.stopPropagation(); onQuote && onQuote(m.re.id); }} style={{ ...btnBase, display: "flex", alignItems: "stretch", gap: 8, width: "100%", textAlign: "left", margin: "0 0 6px", padding: "6px 10px 6px 8px", borderRadius: 12, background: mine || true ? "rgba(0,0,0,.1)" : "rgba(255,255,255,.07)", color: "inherit", fontSize: 13, lineHeight: 1.35, fontWeight: 500 }}>
-          <span aria-hidden="true" style={{ width: 3, borderRadius: 3, flexShrink: 0, background: mine || true ? "currentColor" : C.signal, opacity: mine || true ? 0.45 : 1 }} />
+        <button data-msg-quote onClick={e => { e.stopPropagation(); onQuote && onQuote(m.re.id); }} style={{ ...btnBase, display: "flex", alignItems: "stretch", gap: 8, width: "100%", textAlign: "left", margin: "0 0 6px", padding: "6px 10px 6px 8px", borderRadius: 12, background: "rgba(0,0,0,.1)", color: "inherit", fontSize: 13, lineHeight: 1.35, fontWeight: 500 }}>
+          <span aria-hidden="true" style={{ width: 3, borderRadius: 3, flexShrink: 0, background: "currentColor", opacity: 0.45 }} />
           <span style={{ minWidth: 0 }}>
             <span style={{ display: "block", fontWeight: 800, fontSize: 13, opacity: 0.8 }}>{who(m.re)}</span>
             <span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", opacity: 0.85 }}>{m.re.text}</span>
@@ -10558,9 +10552,6 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
           <b style={{ color: C.signal }}>{emo(T("lvlTitle"))}</b> {T("lvlBody")} {lvl}
         </div>
       )}
-      {isLastRound && false && (
-        <div style={{ marginTop: 10, fontSize: 13, color: C.signal, fontWeight: 600 }}>{emo(T("lastRound"))}</div>
-      )}
 
   </>, countPart = <>
       {wt && <KgField id={item.id} value={kg} onChange={setKg} low={low} />}
@@ -11035,7 +11026,7 @@ Object.assign(CARD_SK, { // 1.11.0: five more
   c_lava: { bg: "radial-gradient(70% 30% at 50% 104%, #ff6a2f, transparent 75%), linear-gradient(118deg, transparent 46%, #ff5a1f88 48%, transparent 51%), linear-gradient(58deg, transparent 62%, #ff5a1f77 64%, transparent 66%), linear-gradient(180deg, #2a1310, #160907)", fg: "#ffe2cf", edge: "#ff6a2f", dark: 1, glow: "#ff6a2f" },
 });
 // lbg: the colours used in Light (bright gold does not survive the page's inversion twice; these come out as gold)
-const skinOf = sk => { const S = CARD_SK[sk === undefined ? CARD_SKIN : sk] || null; return S && false && S.lbg ? { ...S, bg: S.lbg } : S; };
+const skinOf = sk => { const S = CARD_SK[sk === undefined ? CARD_SKIN : sk] || null; return S; };
 // out = selected but not part of the hand (it adds nothing); still = a small picture in a guide or a breakdown
 // sk = a card style id (undefined = the one you wear, null = the classic card)
 function PlayCard({ c, sel, onClick, w = 64, bests, dead, pop, i = 0, deal, out, still, glow, sk, gear }) {
@@ -12955,7 +12946,7 @@ function PackOpen({ g, onMove, onSell }) {
       </div>}
       <div style={{ display: "flex", flexDirection: "column", gap: 10, width: "min(100%, 420px)" }}>
         {pk.opts.map((o, i) => { const gp = pk.id === "gpack", r = jp ? GM.JOKERS[o].r : 0, col = jp ? RAR_COL()[r] : gp ? GEAR_LOOK[o.g][1] : C.signal; return (
-          <button key={gp ? o.g : o} data-gm-gear={gp ? o.g : undefined} type="button" data-gm-pick={i} disabled={full} onClick={() => onMove({ t: "pick", i })} className={"gmFlipIn" + (jp && r === 3 && false ? " foil" : "")}
+          <button key={gp ? o.g : o} data-gm-gear={gp ? o.g : undefined} type="button" data-gm-pick={i} disabled={full} onClick={() => onMove({ t: "pick", i })} className="gmFlipIn"
             style={{ ...btnBase, ...card, ...tileR(), position: "relative", overflow: "hidden", display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", textAlign: "left", color: C.chalk, border: `2px solid ${col}`, animationDelay: `${0.15 + i * 0.16}s`, opacity: full ? 0.5 : 1, ...GM_PAPER(), borderRadius: 6, fontWeight: 500 }}>
             {gp ? <span aria-hidden="true" style={{ display: "flex", flexShrink: 0 }}>{o.c.map((c, k) => <span key={c} style={{ marginLeft: k ? -12 : 0, transform: `rotate(${k ? 5 : -5}deg)` }}><PlayCard c={c} w={46} still gear={o.g} /></span>)}</span> : jp ? <span aria-hidden="true" style={{ flexShrink: 0 }}><JokerCard id={o} w={46} still /></span> : <span aria-hidden="true" style={{ width: 62, height: 48, flexShrink: 0, borderRadius: 12, background: "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28 }}><img src="room/gm_bell.webp" alt="" draggable={false} style={{ width: 78, height: 51, margin: "0 -8px" }} /></span>}
             <span style={{ flex: 1, minWidth: 0 }}>
@@ -14523,7 +14514,7 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
     window.addEventListener("keydown", on); return () => window.removeEventListener("keydown", on);
   }, []);
   const setHead = inFlow && (session.plan || cur.extra);
-  const wide = useWide() && session.phase !== "summary", keysOn = useMQ("(hover: hover) and (pointer: fine) and (min-width: 760px)");
+  const keysOn = useMQ("(hover: hover) and (pointer: fine) and (min-width: 760px)");
   const split = useSplit(); // 2.0.0: the whole workout is in the room (its end on the trail), over the whole screen
   const flowTail = (
     <>
@@ -14539,7 +14530,7 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
     </>
   );
   return (
-    <div ref={rootRef} data-session-wide={(wide && false) || undefined} style={{ position: "relative" }}>
+    <div ref={rootRef} style={{ position: "relative" }}>
       {session.phase !== "summary" && (
         <div style={{ position: "absolute", zIndex: 5, top: "calc(14px + var(--sat))", left: split ? "calc(50% + 28px)" : 18, right: split ? 28 : 18, maxWidth: split ? 584 : 564, margin: "0 auto" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
@@ -14659,6 +14650,7 @@ function AppMain() {
   const [session, setSession] = useState(null);
   const [loaded, setLoaded] = useState(false);
   const [settings, setSettingsState] = useState(DEFAULT_SETTINGS);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
   // A friend's share link (…/hw-app/?add=CODE, 1.5.0) opens Friends with the code filled in.
   const [screen, setScreen] = useState(() => {
     try {
@@ -14711,12 +14703,22 @@ function AppMain() {
   applyTheme(settings.accent);
   const wineWall = !!WALL; // on the website the wine pictures are not among the files saved at the first visit: fetched once, so they are there offline too
   useEffect(() => { if (!wineWall || isNative) return; const t = setTimeout(() => { for (const k of WALLED) for (const n of "dn") fetch(`room/${k}_${n}_w.webp`).catch(() => {}); }, 4000); return () => clearTimeout(t); }, [wineWall]);
+  useEffect(() => { if (isNative || (settings.lang || detectLang()) === "en") return; const t = setTimeout(() => fetch(`lang/${settings.lang || detectLang()}.js`).catch(() => {}), 4000); return () => clearTimeout(t); }, [settings.lang]); // the same for the language
   ROOM_LAMP = ui.roomLamp || null; ROOM_LIGHT = settings.roomLight || null;
   try { document.body.dataset.design = "room"; } catch (_) {}
   sectionTitle = { fontFamily: DISPLAY, fontSize: 18, fontWeight: 700, lineHeight: 1.2, color: C.chalk, margin: "24px 4px 10px" }; // no small capitals in the room
   try { document.documentElement.style.background = C.ink; document.body.style.background = C.ink; } catch (_) {}
   setNativeBg(C.ink);
-  applyLang(settings.lang || detectLang());
+  // 2.0.0: a language is a file of its own. The one in use is there before the app starts; another one is loaded when it is picked, and
+  // until it is here the app stays in the one it has (the website without internet: again when the internet is back)
+  const wantLang = settings.lang || detectLang(), [, langCame] = useState(0), langHere = langReady(wantLang), langShown = useRef("en");
+  if (langHere) langShown.current = wantLang;
+  useEffect(() => {
+    if (langHere || !settingsLoaded) return; // before the settings are read the wanted language isn't known yet
+    let off = false; const go = () => loadLang(wantLang).then(ok => { if (ok && !off) langCame(n => n + 1); });
+    go(); window.addEventListener("online", go); return () => { off = true; window.removeEventListener("online", go); };
+  }, [wantLang, langHere, settingsLoaded]);
+  applyLang(langShown.current);
   const setSettings = n => { setSettingsState(n); saveSettings(n); };
   MENU_ORDER = menuOrderOf(settings);
   setMenuOrderGlobal = order => setSettings({ ...settings, menuOrder: order });
@@ -14782,7 +14784,6 @@ function AppMain() {
     if (!loaded) return;
     saveAll({ history, session: session && session.phase !== "summary" ? session : null });
   }, [history, session, loaded]);
-  const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [newsChecked, setNewsChecked] = useState(false);
   const [updCard, setUpdCard] = useState(false); // "updated, see what's new" card, only on this first start after a small update
   // Automatic backup (app only, 1.4.0): Documents/HW App/hw-app-auto-backup.json, replaced by a fresh copy once a day
@@ -15697,11 +15698,11 @@ function AppMain() {
          
         
         /* a phone on its side: everything you need for the set fits without scrolling (the goal line already says last time) */
-        @media (min-width: 760px) and (max-height: 620px){[data-session-wide]{padding-top:calc(8px + var(--sat))!important} [data-session-wide] [data-ses-bar]{margin:8px 0 12px!important} .wkW{gap:24px} .wkW .wkR [data-key-main]{position:sticky;bottom:calc(8px + var(--sab));z-index:2;margin-top:8px!important;padding:14px!important} .wkW [data-counter],.wkW [data-dur-row]{margin-top:10px!important} .wkW [data-reps],.wkW [data-dur-value]{font-size:76px!important} .wkW [data-work-name]{font-size:28px!important} .wkW [data-work-last="1"],.wkW [data-work-rank]{display:none!important} .wkW [data-rest-timer]{margin-top:8px!important} .wkW [data-rest-adds]{margin-top:10px!important} .wkW [data-rest-adds] button{padding:9px 4px!important} .wkW [data-kg-field]{margin-top:8px!important} .wkW [data-kg]{font-size:44px!important} .wkW [data-kg-field] button:not([data-kg]){width:44px!important;height:44px!important} .wkW [data-kg-field]~* [data-reps],.wkW [data-kg-field]~[data-counter] [data-reps]{font-size:60px!important}} @media (min-width: 760px) and (max-height: 430px){.wkW:has([data-kg-field]) [data-goal]{display:none!important}}
+        @media (min-width: 760px) and (max-height: 620px){ .wkW{gap:24px} .wkW .wkR [data-key-main]{position:sticky;bottom:calc(8px + var(--sab));z-index:2;margin-top:8px!important;padding:14px!important} .wkW [data-counter],.wkW [data-dur-row]{margin-top:10px!important} .wkW [data-reps],.wkW [data-dur-value]{font-size:76px!important} .wkW [data-work-name]{font-size:28px!important} .wkW [data-work-last="1"],.wkW [data-work-rank]{display:none!important} .wkW [data-rest-timer]{margin-top:8px!important} .wkW [data-rest-adds]{margin-top:10px!important} .wkW [data-rest-adds] button{padding:9px 4px!important} .wkW [data-kg-field]{margin-top:8px!important} .wkW [data-kg]{font-size:44px!important} .wkW [data-kg-field] button:not([data-kg]){width:44px!important;height:44px!important} .wkW [data-kg-field]~* [data-reps],.wkW [data-kg-field]~[data-counter] [data-reps]{font-size:60px!important}} @media (min-width: 760px) and (max-height: 430px){.wkW:has([data-kg-field]) [data-goal]{display:none!important}}
         
-        @media (min-width: 1600px) and (min-height: 900px){[data-session-wide]{max-width:1380px!important;--wkFig:600px}}
+        
         /* a tablet held upright: one column, the figure on top, the numbers under it, then the words */
-        @media (min-width: 760px) and (orientation: portrait){.wkW{--wkFig:min(40dvh,calc(100dvh - 690px));grid-template-columns:minmax(0,1fr);max-width:680px;margin:0 auto;gap:20px} .wkW:has([data-kg-field]){--wkFig:min(38dvh,calc(100dvh - 790px))} .wkW[data-rest-wide]{--wkFig:min(32dvh,calc(100dvh - 740px))} [data-work-wide] .wkL{display:contents} [data-work-wide] .wkR{order:1} [data-work-wide] [data-work-tools]{order:2;margin-top:0!important}}
+        @media (min-width: 760px) and (orientation: portrait){.wkW{--wkFig:min(40dvh,calc(100dvh - 690px));grid-template-columns:minmax(0,1fr);max-width:680px;margin:0 auto;gap:20px} .wkW:has([data-kg-field]){--wkFig:min(38dvh,calc(100dvh - 790px))}}
         .sheetBox{box-sizing:border-box;max-height:86vh;max-height:calc(100dvh - 24px - var(--sat) - var(--sab))}
         :root{--shc:0,0,0;--hl:255,255,255} .ibBox [data-inbox]>*:not([data-inbox-soc]),.ibBox [data-inbox-soc]>button{background:rgba(var(--hl),.05)!important;box-shadow:none!important} .exq{position:relative} .exq::before{content:"";position:absolute;inset:-4px} .pfJump{animation:pfJump 1.8s ${MO.ease} both} @keyframes pfJump{0%{box-shadow:0 0 0 0 rgba(255,255,255,0)}18%{box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 26px rgba(255,255,255,.35)}70%{box-shadow:0 0 0 3px rgba(255,255,255,.75),0 0 18px rgba(255,255,255,.2)}100%{box-shadow:0 0 0 3px rgba(255,255,255,0)}} @media (prefers-reduced-motion: reduce){.pfJump{animation:none;box-shadow:0 0 0 3px rgba(255,255,255,.9)}} .tnum{font-variant-numeric:tabular-nums;display:inline-block;width:1ch;text-align:center} .saveOk{animation:saveOk .32s ${MO.pop} both} @keyframes saveOk{0%{transform:scale(1)}45%{transform:scale(1.05)}100%{transform:scale(1)}} .saveChk{stroke-dasharray:24;stroke-dashoffset:24;animation:saveChk .26s ${MO.ease} forwards} @keyframes saveChk{to{stroke-dashoffset:0}} .rollD{position:relative;display:inline-block;width:1ch;text-align:center;clip-path:inset(0 -.4em);--L:1.3em;padding:calc((var(--L) - 1lh) / 2) 0;margin:calc((1lh - var(--L)) / 2) 0} .rollT{color:transparent} .rollD::after{line-height:var(--L);content:"0\\A 1\\A 2\\A 3\\A 4\\A 5\\A 6\\A 7\\A 8\\A 9";white-space:pre;position:absolute;left:0;right:0;top:0;text-align:center;transform:translateY(calc(var(--d) * -10%));transition:transform .6s ${MO.ease}} @media (prefers-reduced-motion: reduce){.rollD::after{transition:none}} .pfNameIn:focus{background:none!important;filter:none!important;text-shadow:none!important;-webkit-text-stroke:0!important;-webkit-text-fill-color:${C.chalk};animation:none!important} [data-pf-name-edit]:focus-within{border-bottom-color:${SYS.fg}!important} .infoQ{border-radius:99px;transition:color .18s ${MO.ease},background .18s ${MO.ease},box-shadow .18s ${MO.ease}} .infoQ:active{transform:scale(.88)} [data-info-on]{color:var(--io)!important;background:color-mix(in srgb,var(--io) 20%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--io) 20%,transparent),0 0 16px color-mix(in srgb,var(--io) 45%,transparent)}
         @keyframes ipIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}} @keyframes ipOut{to{opacity:0;transform:scale(.95)}} .ipIn{animation:ipIn .2s ${MO.pop} both} .ipOut{animation:ipOut .14s ${MO.exit} both}
