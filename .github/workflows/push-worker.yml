@@ -5,8 +5,10 @@ name: Push server
 #   CLOUDFLARE_ACCOUNT_ID     the Cloudflare account id
 #   FIREBASE_SERVICE_ACCOUNT  the service account key JSON (Firebase console → Project settings → Service accounts)
 # Without them the job only says what is missing. The worker's address is shown as a notice after a deploy.
+# Only from main (2.0.0): a branch with unfinished rules must never change the live server.
 on:
   push:
+    branches: [main]
     paths: ["worker/**", "src/fair.js", "src/ranks.js", "src/game/**", ".github/workflows/push-worker.yml"]
   workflow_dispatch:
 permissions:
