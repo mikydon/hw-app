@@ -39,7 +39,7 @@ export default {
     quick5: "Só 5 minutos",
     quick5D: "1 rodada do dia {d}, sem aquecimento. Conta para sua sequência mesmo assim.",
     badgeShareText: "Nova insígnia no HW App: {name} 🏅 https://play.google.com/store/apps/details?id=io.github.mikydon.hwapp",
-    tourPfCards: "Sua coleção de cartas: estilos de cartas do Muscle Deck. Use um na aparência; no Ranked o rival também vê.",
+    tourPfCards: "Sua coleção de cartas: estilos de cartas do Muscle Deck. Passe as cartas com as setas; a seta para baixo mostra todas. Use um na aparência; no Ranked o rival também vê.",
     lookKind_card: "Cartas",
     pfCards: "Coleção de cartas",
     cardClassic: "Clássico",

@@ -39,7 +39,7 @@ export default {
     quick5: "Cuma 5 menit",
     quick5D: "1 putaran hari {d}, tanpa pemanasan. Tetap dihitung untuk runtutanmu.",
     badgeShareText: "Lencana baru di HW App: {name} 🏅 https://play.google.com/store/apps/details?id=io.github.mikydon.hwapp",
-    tourPfCards: "Koleksi kartumu: gaya kartu Muscle Deck. Pakai satu di tampilanmu; di Ranked lawan juga melihatnya.",
+    tourPfCards: "Koleksi kartumu: gaya kartu Muscle Deck. Geser dengan panah, panah ke bawah menampilkan semuanya. Pakai satu di tampilanmu; di Ranked lawan juga melihatnya.",
     lookKind_card: "Kartu",
     pfCards: "Koleksi kartu",
     cardClassic: "Klasik",

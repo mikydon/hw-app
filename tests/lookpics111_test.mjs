@@ -13,7 +13,7 @@ const { LOOKS } = await import("../src/economy.js"); T.ok(pics.every(p => LOOKS[
 
 const it = [{ id: "k1", name: "Push-up", unit: "", res: [12, 10] }], history = Array.from({ length: 12 }, (_, i) => entry(`2026-11-${String(i * 2 + 1).padStart(2, "0")}`, "ABC"[i % 3], it, { dur: 1100 }));
 const run = (theme, look, more = {}) => start({ lang: "sk", clock: new Date(2026, 10, 24, 10).getTime(), viewport: { width: 412, height: 1000 }, seed: { history, settings: { theme }, profile: { name: "Michael", look, shop: { buys: Object.values(look).map((w, i) => ({ i: "l" + i, w, p: 0, ts: i + 1 })) } } }, ...more });
-const go = async p => { await p.click("[data-menu-btn]"); await p.waitForTimeout(250); await p.click('[data-nav-box] [data-screen="profile"]'); await p.waitForSelector("[data-pf-hero]"); };
+const go = async p => { await p.click("[data-menu-btn]"); await p.waitForTimeout(250); await p.click('[data-screen="profile"]'); await p.waitForSelector("[data-pf-hero]"); };
 const lum = `(r,g,b)=>{const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)}`;
 
 const contrast = async (theme, bgs) => { for (const bg of bgs) {

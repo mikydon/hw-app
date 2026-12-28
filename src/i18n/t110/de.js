@@ -39,7 +39,7 @@ export default {
     quick5: "Nur 5 Minuten",
     quick5D: "1 Runde von Tag {d}, ohne Aufwärmen. Zählt trotzdem für deine Serie.",
     badgeShareText: "Neues Abzeichen in HW App: {name} 🏅 https://play.google.com/store/apps/details?id=io.github.mikydon.hwapp",
-    tourPfCards: "Deine Kartensammlung: Kartenstile für Muscle Deck. Leg einen in deinen Looks an; in Ranked sieht ihn auch der Gegner.",
+    tourPfCards: "Deine Kartensammlung: Kartenstile für Muscle Deck. Blättere mit den Pfeilen, der Pfeil nach unten zeigt alle. Leg einen in deinen Looks an; in Ranked sieht ihn auch der Gegner.",
     lookKind_card: "Karten",
     pfCards: "Kartensammlung",
     cardClassic: "Klassisch",

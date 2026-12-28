@@ -14,7 +14,7 @@ import * as PLN from "../src/plans.js";
   T.eq(PLN.planFromLink("?n=x"), null, "no exercises: nothing");
 }
 const plans = { v: 2, seq: 1, list: [{ id: "p1", n: 1, name: "Legs day", grp: null, ts: 1, mts: 1, items: [{ id: "n1", sets: 3 }, { id: "b5", sets: 2, dur: 45 }], days: {}, ds: "{}" }], week: {}, groups: [], del: {} };
-const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click(`[data-nav-box] [data-screen="${s}"]`); await p.waitForTimeout(800); };
+const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click(`:is([data-nav-box] [data-screen="${s}"], [data-menu-me][data-screen="${s}"])`); await p.waitForTimeout(800); };
 // the editor shares it (no share sheet here: copied)
 {
   const h = await start({ viewport: { width: 380, height: 820 }, cloud: {}, seed: { profile: { name: "Michael", plans } } });

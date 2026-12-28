@@ -39,7 +39,7 @@ export default {
     quick5: "Len 5 minút",
     quick5D: "1 kolo dňa {d}, bez rozcvičky. Aj tak sa ráta do série.",
     badgeShareText: "Nový odznak v HW App: {name} 🏅 https://play.google.com/store/apps/details?id=io.github.mikydon.hwapp",
-    tourPfCards: "Tvoja kolekcia kariet: štýly kariet pre Muscle Deck. Jeden si nasaď vo vzhľade; v Rankede ho uvidí aj súper.",
+    tourPfCards: "Tvoja kolekcia kariet: štýly kariet pre Muscle Deck. Prezeraj si ich šípkami, šípka dolu vytiahne všetky. Jeden si nasaď vo vzhľade; v Rankede ho uvidí aj súper.",
     lookKind_card: "Karty",
     pfCards: "Kolekcia kariet",
     cardClassic: "Klasika",

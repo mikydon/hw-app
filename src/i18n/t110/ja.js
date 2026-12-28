@@ -39,7 +39,7 @@ export default {
     quick5: "5分だけ",
     quick5D: "{d}の日を1ラウンド、ウォームアップなし。連続記録にもカウントされます。",
     badgeShareText: "HW Appで新しいバッジ：{name} 🏅 https://play.google.com/store/apps/details?id=io.github.mikydon.hwapp",
-    tourPfCards: "あなたのカードコレクション：Muscle Deckのカードスタイル。見た目で1つ選ぶと、ランク戦の相手にも見えます。",
+    tourPfCards: "あなたのカードコレクション：Muscle Deckのカードスタイル。矢印でめくり、下向きの矢印ですべて表示します。見た目で1つ選ぶと、ランク戦の相手にも見えます。",
     lookKind_card: "カード",
     pfCards: "カードコレクション",
     cardClassic: "クラシック",

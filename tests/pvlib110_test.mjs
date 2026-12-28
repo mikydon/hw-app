@@ -5,7 +5,7 @@ import { start, T, shot } from "./harness.mjs";
 const allPlans = async p => { if (await p.locator("[data-store-all]").count()) { await p.click("[data-store-all]"); await p.waitForTimeout(300); } }; // 1.10.0: the Library opens on sections
 const pub = [{ pid: "emaUUUUUU_p2", o: "emaUUUUUU", nick: "Ema", name: "Core quickie", items: [{ id: "b5", sets: 3 }], fam: ["core"], eq: "none", n: 1, sv: 3, st: 0, sn: 0, avg: 0, ts: 9 }];
 const cards = { emaUUUUUU: { vis: "all", lvl: 7, xp: 900, streak: 4, best: 9, n: 20, reps: 800, min: 300, since: "2026-09-01", ach: {}, av: {}, prs: 3, rk: {}, rr: {}, show: [], ts: Date.now() } };
-const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click(`[data-nav-box] [data-screen="${s}"]`); await p.waitForTimeout(800); };
+const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click(`:is([data-nav-box] [data-screen="${s}"], [data-menu-me][data-screen="${s}"])`); await p.waitForTimeout(800); };
 // 1.11.0: on tablets and PCs the Library stands next to the other parts without a tab; it must load by itself
 for (const [width, height] of [[960, 540], [1280, 720], [800, 1280]]) {
   const h = await start({ viewport: { width, height }, cloud: { pub, cards }, seed: { profile: { name: "Michael" } } }), p = h.page;

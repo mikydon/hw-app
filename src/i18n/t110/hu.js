@@ -39,7 +39,7 @@ export default {
     quick5: "Csak 5 perc",
     quick5D: "A(z) {d} nap 1 köre, bemelegítés nélkül. A szériába így is beszámít.",
     badgeShareText: "Új jelvény a HW Appban: {name} 🏅 https://play.google.com/store/apps/details?id=io.github.mikydon.hwapp",
-    tourPfCards: "A kártyagyűjteményed: Muscle Deck kártyastílusok. Válassz egyet a kinézetben; a Rankedben az ellenfél is látja.",
+    tourPfCards: "A kártyagyűjteményed: Muscle Deck kártyastílusok. A nyilakkal lapozhatsz, a lefelé nyíl mindet kihúzza. Válassz egyet a kinézetben; a Rankedben az ellenfél is látja.",
     lookKind_card: "Kártyák",
     pfCards: "Kártyagyűjtemény",
     cardClassic: "Klasszikus",

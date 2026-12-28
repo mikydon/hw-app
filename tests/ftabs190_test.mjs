@@ -5,7 +5,7 @@ const hist = [entry("2026-11-02", "A", [{ id: "k1", name: "k1", unit: "", res: [
 await Promise.all([["en", 360], ["de", 320], ["uk", 360], ["hu", 320]].map(async ([lang, width]) => {
   const h = await start({ lang, viewport: { width, height: 700 }, clock: new Date(2026, 10, 4, 18).getTime(), seed: { history: hist, profile: { name: "Michael", birth: { y: 1995, m: 5, d: 5 } }, kcal: { sex: "m", weight: 80, height: 180, activity: "light", goal: { type: "maintain", rate: 0 }, log: {} } } }), p = h.page;
   for (const s of Object.keys(N)) {
-    await p.click("[data-menu-btn]"); await p.click(`[data-nav-box] [data-screen="${s}"]`); await p.waitForTimeout(700);
+    await p.click("[data-menu-btn]"); await p.click(`:is([data-nav-box] [data-screen="${s}"], [data-menu-me][data-screen="${s}"])`); await p.waitForTimeout(700);
     const L = p.locator("[data-ftabs] [role=tab], [data-hist-tab]"), n = await L.count(); T.eq(n, N[s], `${lang} ${s}: ${N[s]} tabs`);
     for (let i = 0; i < n; i++) {
       await L.nth(i).click(); await p.waitForTimeout(550);

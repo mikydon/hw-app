@@ -270,6 +270,7 @@ export default {
     bodyGold: ["Arany test", "Gold vagy jobb mind a 9 testrészben"],
     friday13: ["Szerencsés 13", "edzés péntek 13-án"],
     leap: ["Szökőnap", "edzés február 29-én"],
+    lamp: ["Napkapcsoló", "megtaláltad a lámpát, amely a nappalt éjszakává teszi"],
     lifted: ["Megemelt súly", "összesen {x} (súly × ismétlés)"],
     notes: ["Kedves naplóm", "jegyzet edzés közben"],
     plans: ["Saját tervek", "{x} saját tervből"],

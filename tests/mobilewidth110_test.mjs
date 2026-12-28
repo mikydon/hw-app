@@ -16,7 +16,7 @@ for (const [nm, extra] of [["signed in", { cloud: { pub, friends: [{ uid: "f1", 
   const p = h.page; await p.waitForTimeout(900);
   for (const scr of ["train", "plans", "calories", "history", "profile", "friends", "game", "shop", "settings"]) {
     await p.tap("[data-menu-btn]"); await p.waitForTimeout(500);
-    await p.tap(`[data-nav-box] [data-screen="${scr}"]`); await p.waitForTimeout(1300);
+    await p.tap(`:is([data-nav-box] [data-screen="${scr}"], [data-menu-me][data-screen="${scr}"])`); await p.waitForTimeout(1300);
     const tabs = await p.$$eval("[data-ftabs] [role=tab]", e => e.length);
     for (let i = 0; i < Math.max(1, tabs); i++) {
       if (tabs && i > 0) { const ok = await p.locator("[data-ftabs] [role=tab]").nth(i).tap({ timeout: 3000 }).then(() => true, () => false); if (!ok) { T.ok(false, `${nm}: ${scr} page ${i + 1}: its tab can't be tapped (the page is pushed off the screen)`); continue; } await p.waitForTimeout(700); }

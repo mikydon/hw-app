@@ -270,6 +270,7 @@ export default {
     bodyGold: ["Zlaté tělo", "Gold nebo víc ve všech 9 částech těla"],
     friday13: ["Šťastná 13", "trénink v pátek 13."],
     leap: ["Přestupný den", "trénink 29. února"],
+    lamp: ["Vypínač slunce", "objevená lampa, která změní den v noc"],
     lifted: ["Zvednutá váha", "celkem {x} (váha × opakování)"],
     notes: ["Milý deníčku", "poznámka během tréninku"],
     plans: ["Moje plány", "{x} z vlastních plánů"],

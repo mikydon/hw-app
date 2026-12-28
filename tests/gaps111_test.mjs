@@ -16,7 +16,7 @@ await p.touchscreen.tap(r.x + r.width / 2, r.y + r.height + 0.5); await p.waitFo
 T.ok(await p.locator("[data-hist-tab]").count() > 0, "menu: a tap into the upper half of the gap under History opens History");
 for (const scr of ["train", "plans", "calories", "history", "profile", "friends", "game", "shop", "settings"]) {
   await p.tap("[data-menu-btn]"); await p.waitForTimeout(500);
-  await p.tap(`[data-nav-box] [data-screen="${scr}"]`); await p.waitForTimeout(1200);
+  await p.tap(`:is([data-nav-box] [data-screen="${scr}"], [data-menu-me][data-screen="${scr}"])`); await p.waitForTimeout(1200);
   const all = [];
   for (let i = 0; i < 6; i++) { all.push(...list(await deadGaps(p))); await p.mouse.wheel(0, 700); await p.waitForTimeout(250); }
   T.eq([...new Map(all.map(g => [g.a + "|" + g.b, g])).values()], [], `${scr}: no dead gaps between list rows`);

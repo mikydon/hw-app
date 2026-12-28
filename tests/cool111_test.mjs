@@ -1,7 +1,7 @@
 // 1.11.0: Friends before signing in, the workout header on small phones, the guided stretching and the moving warm-up.
 import { start, T, shot, entry } from "./harness.mjs";
 const ses = (x) => ({ day: "A", rounds: 3, base: {}, swaps: {}, startTs: Date.now() - 6e5, warm: [false, false, false, false], cool: [], results: {}, ...x });
-const nav = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click(`[data-nav-box] [data-screen="${s}"]`); await p.waitForTimeout(600); };
+const nav = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click(`:is([data-nav-box] [data-screen="${s}"], [data-menu-me][data-screen="${s}"])`); await p.waitForTimeout(600); };
 await Promise.all([["sk", 360, "black"], ["de", 320, "light"], ["uk", 340, "navy"], ["hu", 360, "black"]].map(async ([lang, width, theme]) => {
   const h = await start({ lang, viewport: { width, height: 740 }, seed: { settings: { theme }, profile: { name: "Janko" } } }), p = h.page;
   await nav(p, "friends");

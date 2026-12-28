@@ -12,8 +12,8 @@ async function one(lang) {
   await p.evaluate(() => document.fonts.ready);
   for (const s of SCR) {
     await p.evaluate(() => document.querySelector("[data-menu-btn]").click());
-    await p.waitForSelector(`[data-nav-box] [data-screen="${s}"]`);
-    await p.evaluate(x => document.querySelector(`[data-nav-box] [data-screen="${x}"]`).click(), s);
+    await p.waitForSelector(`:is([data-nav-box] [data-screen="${s}"], [data-menu-me][data-screen="${s}"])`);
+    await p.evaluate(x => document.querySelector(`:is([data-nav-box] [data-screen="${x}"], [data-menu-me][data-screen="${x}"])`).click(), s);
     for (const w of [360, 320]) {
       await p.setViewportSize({ width: w, height: 760 }); await p.waitForTimeout(160);
       const r = await p.evaluate(() => { const b = document.querySelector("[data-topbar] [data-bell]"), t = document.querySelector("[data-topbar] .titleIn"), m = document.querySelector("[data-menu-btn]").getBoundingClientRect(); return { bell: !!b, cut: t.scrollWidth > t.clientWidth + 1, w: [t.scrollWidth, t.clientWidth], right: m.right, page: document.documentElement.scrollWidth, title: t.textContent }; });

@@ -3,7 +3,7 @@
 import { start, T } from "./harness.mjs";
 const bubble = async p => { await p.waitForSelector("[data-tour-bubble]", { timeout: 8000 }); await p.waitForTimeout(500); return p.locator("[data-tour-bubble]").innerText(); };
 const ui = p => p.evaluate(() => JSON.parse(localStorage.getItem("domaci-trening-v1-ui") || "{}"));
-const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTimeout(400); await p.click(`[data-nav-box] [data-screen="${s}"]`); };
+const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTimeout(400); await p.click(`:is([data-nav-box] [data-screen="${s}"], [data-menu-me][data-screen="${s}"])`); };
 const skip = async p => { await p.click("[data-tour-skip], [data-tour-bubble] button >> text=Skip the guide").catch(() => {}); await p.waitForTimeout(500); };
 
 // ─── saw every chapter before 1.9.3: 5, 9 and 10 come back once each ───

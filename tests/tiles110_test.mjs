@@ -10,7 +10,7 @@ const pub = [
   mk("zoeUUUUUU_c", "zoeUUUUUU", "Zoe", "Zoe core", { sv: 2, ts: 12 }),
   mk("hwapp_core", "hwapp", "HW App", "Quick core", { k: "core", sv: 1, ts: 0 }),
 ];
-const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click(`[data-nav-box] [data-screen="${s}"]`); await p.waitForTimeout(800); };
+const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click(`:is([data-nav-box] [data-screen="${s}"], [data-menu-me][data-screen="${s}"])`); await p.waitForTimeout(800); };
 const h = await start({ viewport: { width: 380, height: 820 }, cloud: { pub, friends: [{ uid: "emaUUUUUU", nick: "Ema", xp: 100 }] }, seed: { profile: { name: "Michael" } } });
 const p = h.page;
 await go(p, "plans");

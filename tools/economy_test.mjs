@@ -46,6 +46,14 @@ ok(E.mergeShop(null, devA) === devA && E.mergeShop(devA, undefined) === devA, "o
 console.log("daily shop, chests");
 const a = E.shopLooks("2026-10-19"), b = E.shopLooks("2026-10-19"), c = E.shopLooks("2026-10-26");
 ok(a.length === E.DAILY_N && a.join() === b.join() && a.join() !== c.join() && a.every(id => !E.LOOKS[id].won), `${E.DAILY_N} looks a week, the same on every device, others next week, never won-only ones`);
+{ // 2.0.0: sales
+  const W = Array.from({ length: 600 }, (_, i) => new Date(Date.UTC(2026, 11, 25 + 7 * i)).toISOString().slice(0, 10)), all = W.map(w => [w, E.shopSale(w)]), n = [0, 0, 0]; all.forEach(([, s]) => n[Object.keys(s).length]++);
+  ok(n[0] > 160 && n[0] < 260 && n[1] > 190 && n[2] > 110, `a sale in about two weeks of three, one or two looks (${n.join("/")})`);
+  ok(all.every(([w, s]) => JSON.stringify(s) === JSON.stringify(E.shopSale(w)) && Object.entries(s).every(([id, off]) => E.shopLooks(w).includes(id) && [20, 30, 40, 50].includes(off))), "the same for everybody, only looks that are in the Shop that week");
+  ok(all.every(([w, s]) => Object.entries(s).every(([id, off]) => E.salePrice(id, w) * 100 === E.lookPrice(id) * (100 - off))) && E.salePrice("f_obsidian", W[0]) === null, "the price is exactly the per cent it says, looks from badges stay not for sale");
+  const [w, s] = all.find(([, s]) => Object.keys(s).length), id = Object.keys(s)[0], sp = E.salePrice(id, w), got = E.buy({ shop: {} }, sp, id, 5, w); let no = null; try { E.buy({ shop: {} }, sp, id, 5); } catch (x) { no = x.message; }
+  ok(S(got).spent === sp && S(got).own.includes(id) && no === "money", "bought for the sale price, which is stored with it; outside its week it costs the full price");
+}
 const kinds = { dia: 0, boost: 0, look: 0 };
 for (let w = 0; w < 2000; w++) kinds[E.weeklyChest("2026-W" + w).kind]++;
 ok(Math.abs(kinds.dia / 20 - 70) < 4 && Math.abs(kinds.boost / 20 - 20) < 4 && Math.abs(kinds.look / 20 - 10) < 3, `chest odds 70/20/10 (${kinds.dia / 20}/${kinds.boost / 20}/${kinds.look / 20})`);

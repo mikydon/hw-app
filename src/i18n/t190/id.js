@@ -270,6 +270,7 @@ export default {
     bodyGold: ["Tubuh emas", "Gold atau lebih di semua 9 bagian tubuh"],
     friday13: ["13 keberuntungan", "berlatih pada Jumat tanggal 13"],
     leap: ["Hari kabisat", "berlatih pada 29 Februari"],
+    lamp: ["Sakelar matahari", "menemukan lampu yang mengubah siang menjadi malam"],
     lifted: ["Beban terangkat", "total {x} (beban × repetisi)"],
     notes: ["Buku harian", "menulis catatan saat latihan"],
     plans: ["Rencanaku", "{x} dari rencanamu sendiri"],

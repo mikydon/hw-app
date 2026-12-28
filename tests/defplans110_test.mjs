@@ -12,7 +12,7 @@ const pub = [
   { pid: "hwapp_zz", o: "hwapp", nick: "HW App", k: "zz", name: "Brand new plan", items: [{ id: "k1", sets: 3 }], fam: ["chest"], eq: "none", n: 1, sv: 0, st: 0, sn: 0, avg: 0, ts: 0 },
 ];
 T.ok(DEF_PLANS.every(p => p.items.every(x => LIB[x.id])), "every exercise of the HW App plans exists");
-const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click(`[data-nav-box] [data-screen="${s}"]`); await p.waitForTimeout(800); };
+const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click(`:is([data-nav-box] [data-screen="${s}"], [data-menu-me][data-screen="${s}"])`); await p.waitForTimeout(800); };
 {
   const h = await start({ viewport: { width: 380, height: 820 }, cloud: { pub }, seed: { profile: { name: "Michael" }, settings: { lang: "sk" } } });
   const p = h.page;

@@ -39,7 +39,7 @@ export default {
     quick5: "只要 5 分钟",
     quick5D: "{d} 日的 1 轮，不热身。照样计入连胜。",
     badgeShareText: "HW App 新徽章：{name} 🏅 https://play.google.com/store/apps/details?id=io.github.mikydon.hwapp",
-    tourPfCards: "你的卡牌收藏：Muscle Deck 的卡牌样式。在外观里选用一种；排位赛中对手也能看到。",
+    tourPfCards: "你的卡牌收藏：Muscle Deck 的卡牌样式。用箭头翻看，向下的箭头会展开全部。在外观里选用一种；排位赛中对手也能看到。",
     lookKind_card: "卡牌",
     pfCards: "卡牌收藏",
     cardClassic: "经典",

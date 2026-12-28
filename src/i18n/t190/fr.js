@@ -270,6 +270,7 @@ export default {
     bodyGold: ["Corps en or", "Gold ou plus dans les 9 parties du corps"],
     friday13: ["13 porte-bonheur", "séance un vendredi 13"],
     leap: ["Jour bissextile", "séance le 29 février"],
+    lamp: ["Interrupteur du soleil", "lampe trouvée, celle qui change le jour en nuit"],
     lifted: ["Charge soulevée", "{x} au total (charge × répétitions)"],
     notes: ["Cher journal", "une note écrite pendant une séance"],
     plans: ["Mes programmes", "{x} avec tes propres programmes"],

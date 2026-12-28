@@ -39,7 +39,7 @@ export default {
     quick5: "딱 5분만",
     quick5D: "{d}일 1라운드, 워밍업 없이. 연속 기록에도 들어가요.",
     badgeShareText: "HW App 새 배지: {name} 🏅 https://play.google.com/store/apps/details?id=io.github.mikydon.hwapp",
-    tourPfCards: "내 카드 컬렉션: Muscle Deck 카드 스타일이에요. 꾸미기에서 하나를 적용하면 랭크에서 상대에게도 보여요.",
+    tourPfCards: "내 카드 컬렉션: Muscle Deck 카드 스타일이에요. 화살표로 넘기고, 아래 화살표를 누르면 모두 펼쳐져요. 꾸미기에서 하나를 적용하면 랭크에서 상대에게도 보여요.",
     lookKind_card: "카드",
     pfCards: "카드 컬렉션",
     cardClassic: "클래식",

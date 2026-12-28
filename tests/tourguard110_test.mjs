@@ -6,7 +6,7 @@ import { start, T, entry } from "./harness.mjs";
 const P = (id, n, ts, items) => ({ id, n, name: "", grp: null, ts, mts: ts, items, days: {}, ds: "{}" });
 const plans = { v: 2, list: [P("pA", 1, 1e12, [{ id: "k1", sets: 3 }])], groups: [], seq: 1, del: {}, week: { 1: "pA" }, wmts: 1, sort: "date", dir: "asc" };
 const seed = { tour: true, profile: { name: "M", plans, tourDone: [1, 2, 4, 5, 6, 7, 8, 9, 10] }, ui: { tourPl3: 1, tourAuto: [1, 2, 4, 5, 6, 7, 8, 9, 10] } };
-const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTimeout(400); await p.click(`[data-nav-box] [data-screen="${s}"]`); };
+const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTimeout(400); await p.click(`:is([data-nav-box] [data-screen="${s}"], [data-menu-me][data-screen="${s}"])`); };
 const state = p => p.evaluate(() => ({ bub: !!document.querySelector("[data-tour-bubble]"), wait: !!document.querySelector("[data-tour-wait]"), skip: !!document.querySelector("[data-tour-wait-skip]"), i: (document.querySelector("[data-tour-step]") || {}).getAttribute ? document.querySelector("[data-tour-step]").getAttribute("data-tour-step") : null }));
 // ─── normal run: bubbles on the screen, never floated without reason ───
 {

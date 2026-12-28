@@ -39,7 +39,7 @@ export default {
     quick5: "Solo 5 minuti",
     quick5D: "1 giro del giorno {d}, senza riscaldamento. Conta comunque per la striscia.",
     badgeShareText: "Nuovo badge in HW App: {name} 🏅 https://play.google.com/store/apps/details?id=io.github.mikydon.hwapp",
-    tourPfCards: "La tua collezione di carte: stili di carte per Muscle Deck. Scegline uno nell'aspetto; in Ranked lo vede anche l'avversario.",
+    tourPfCards: "La tua collezione di carte: stili di carte per Muscle Deck. Sfogliale con le frecce, la freccia in giù le mostra tutte. Scegline uno nell'aspetto; in Ranked lo vede anche l'avversario.",
     lookKind_card: "Carte",
     pfCards: "Collezione di carte",
     cardClassic: "Classico",

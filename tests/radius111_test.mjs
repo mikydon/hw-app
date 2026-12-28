@@ -11,7 +11,7 @@ T.eq(close(await radiusMisses(p)), [], "home: concentric corners");
 await p.tap("[data-menu-btn]"); await p.waitForTimeout(600);
 T.eq(close(await radiusMisses(p)), [], "menu: concentric corners");
 for (const scr of ["plans", "calories", "history", "profile", "friends", "game", "shop", "settings"]) {
-  await p.tap(`[data-nav-box] [data-screen="${scr}"]`); await p.waitForTimeout(1300);
+  await p.tap(`:is([data-nav-box] [data-screen="${scr}"], [data-menu-me][data-screen="${scr}"])`); await p.waitForTimeout(1300);
   T.eq(close(await radiusMisses(p)), [], `${scr}: concentric corners`);
   await p.tap("[data-menu-btn]"); await p.waitForTimeout(500);
 }

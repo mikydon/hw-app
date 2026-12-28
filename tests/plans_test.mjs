@@ -4,7 +4,7 @@
 import { start, T, shot, entry } from "./harness.mjs";
 const h = await start({ clock: new Date(2026, 10, 4, 10, 0).getTime() }); // Wednesday
 const p = h.page;
-const go = async scr => { await p.click("[data-menu-btn]"); await p.click(`[data-nav-box] [data-screen="${scr}"]`); await p.waitForTimeout(500); };
+const go = async scr => { await p.click("[data-menu-btn]"); await p.click(`:is([data-nav-box] [data-screen="${scr}"], [data-menu-me][data-screen="${scr}"])`); await p.waitForTimeout(500); };
 await go("plans");
 T.ok(await p.locator("[data-plans]").count() === 1, "plans screen opens from the menu");
 T.ok(await p.locator("[data-plan-rec] [data-plan-inuse]").count() === 1, "recommended plan is in use by default");

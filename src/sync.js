@@ -92,6 +92,7 @@ export function mergeProfile(lp, rp, ml, mr, first) {
   if (lp.game || rp.game) out.game = mergeGame(lp.game, rp.game, first ? rp.game : (order(lp, rp, ml, mr)[0] === lp ? lp.game : rp.game));
   // 1.10.0 Friends together: the longest shared streak only grows (duo badge)
   if (typeof lp.duoBest === "number" || typeof rp.duoBest === "number") out.duoBest = Math.max(lp.duoBest || 0, rp.duoBest || 0);
+  if (lp.lamp || rp.lamp) out.lamp = Math.max(lp.lamp || 0, rp.lamp || 0); // 2.0.0: when the lamp in the room was found (secret badge)
   if (!out.name) out.name = lp.name || rp.name || "User";
   return out;
 }

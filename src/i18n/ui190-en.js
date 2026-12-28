@@ -280,6 +280,7 @@ export const ACH = {
   xmas: ["Christmas spirit", "trained between December 24 and 26"],
   friday13: ["Lucky 13", "trained on a Friday the 13th"],
   leap: ["Leap day", "trained on February 29"],
+  lamp: ["Sun switch", "found the lamp that turns day into night"],
 };
 Object.assign(PL, {
   kgN: { one: "{n} kg", other: "{n} kg" },

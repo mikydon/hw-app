@@ -5,7 +5,7 @@ import { start, T, shot, entry } from "./harness.mjs";
 import { rankedOpts } from "../worker/index.js";
 const it = [{ id: "k1", name: "Push-up", unit: "", res: [20, 18] }];
 const buys = ["c_gold", "c_neon"].map((w, i) => ({ i: "cd" + i, w, p: 0, ts: 1 + i }));
-const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click(`[data-nav-box] [data-screen="${s}"]`); await p.waitForTimeout(800); };
+const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click(`:is([data-nav-box] [data-screen="${s}"], [data-menu-me][data-screen="${s}"])`); await p.waitForTimeout(800); };
 {
   const h = await start({ viewport: { width: 380, height: 820 }, seed: { history: [entry("2026-11-02", "A", it)], profile: { name: "Michael", shop: { buys } } } });
   const p = h.page;

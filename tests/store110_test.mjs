@@ -9,7 +9,7 @@ const pub = [
   { pid: "u2_p9", o: "u2", nick: "Peter", name: "Gym push", items: [{ id: "fw_dumbbell_bench_press", sets: 4 }, { id: "k1", sets: 3 }], fam: ["chest"], eq: "free", n: 2, sv: 30, st: 0, sn: 0, avg: 0, ts: 1 },
   { pid: "u3_p2", o: "u3", nick: "Ema", name: "Core quickie", items: [{ id: "b5", sets: 3 }], fam: ["core"], eq: "none", n: 1, sv: 2, st: 5, sn: 1, avg: 5, ts: 9 },
 ];
-const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click(`[data-nav-box] [data-screen="${s}"]`); await p.waitForTimeout(800); };
+const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click(`:is([data-nav-box] [data-screen="${s}"], [data-menu-me][data-screen="${s}"])`); await p.waitForTimeout(800); };
 const names = p => p.$$eval("[data-store-plan]", e => e.map(x => x.getAttribute("data-store-plan")));
 {
   const h = await start({ viewport: { width: 380, height: 820 }, cloud: { pub }, seed: { profile: { name: "Michael" } } });

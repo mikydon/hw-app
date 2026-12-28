@@ -8,7 +8,7 @@ const order = () => p.locator("[data-nav-row]").evaluateAll(n => n.map(x => x.da
 T.eq((await order())[0], "train", "default order starts with Home");
 T.eq((await order())[1], "plans", "plans right after Home");
 await p.click("[data-nav-pencil]");
-T.ok(await p.locator("[data-nav-handle]").count() === 9, "handles in edit mode");
+T.ok(await p.locator("[data-nav-handle]").count() === 8, "handles in edit mode");
 // drag Calories (index 2) to the top
 const hd = await p.locator('[data-nav-handle="calories"]').boundingBox();
 const top = await p.locator('[data-nav-row="train"]').boundingBox();

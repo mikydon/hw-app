@@ -3,7 +3,7 @@
 import { start, T, shot } from "./harness.mjs";
 const plan = { id: "pA", n: 1, name: "Push day", grp: null, ts: 1, mts: 1, items: [{ id: "k1", sets: 4 }, { id: "b5", sets: 2, dur: 45 }], days: {}, ds: "{}" };
 const plans = { v: 2, list: [plan], groups: [], seq: 1, del: {}, week: {}, wmts: 1, sort: "date", dir: "desc" };
-const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click(`[data-nav-box] [data-screen="${s}"]`); await p.waitForTimeout(800); };
+const go = async (p, s) => { await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click(`:is([data-nav-box] [data-screen="${s}"], [data-menu-me][data-screen="${s}"])`); await p.waitForTimeout(800); };
 const log = (p, k) => p.evaluate(k => window.__fakeLog.filter(x => x[0] === k), k);
 
 // ─── my side: share a plan, see it on my profile, an edit reaches it ───

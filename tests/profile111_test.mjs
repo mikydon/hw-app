@@ -10,7 +10,7 @@ for (let i = 0; i < 170; i++) { const d = new Date(d0.getTime() + i * 2 * 864000
 const h = await start({ clock: new Date(2026, 11, 21, 17).getTime(), viewport: { width: 412, height: 915 }, mobile: true, seed: { history: hist, profile: { name: "Michael" } } });
 const p = h.page; await p.waitForTimeout(1500);
 await p.tap("[data-menu-btn]"); await p.waitForTimeout(700);
-await p.tap('[data-nav-box] [data-screen="profile"]');
+await p.tap('[data-screen="profile"]');
 await p.waitForSelector('[data-pf-page="0"]');
 const early = await p.evaluate(() => [1, 2, 3].map(i => document.querySelector(`[data-pf-page="${i}"]`).childElementCount));
 T.ok(early[2] === 0, `right after opening Stats (the last page) is not built yet (${early})`);
@@ -30,7 +30,7 @@ if (off === "none") T.ok(true, "no looping card in this profile");
 else { T.ok(off.on, "a looping card on the screen runs"); if (off.away) T.ok(off.off && off.st.every(x => x === "paused"), `scrolled off the screen it pauses (${off.st})`); }
 // going straight to the last page builds it at once
 await p.reload(); await p.waitForTimeout(1200);
-await p.tap("[data-menu-btn]"); await p.waitForTimeout(600); await p.tap('[data-nav-box] [data-screen="profile"]'); await p.waitForTimeout(300);
+await p.tap("[data-menu-btn]"); await p.waitForTimeout(600); await p.tap('[data-screen="profile"]'); await p.waitForTimeout(300);
 await p.locator("[data-ftabs] [role=tab]").nth(3).tap(); await p.waitForTimeout(700);
 T.ok(await p.evaluate(() => document.querySelector('[data-pf-page="3"]').childElementCount > 0), "a tab tap builds its page right away");
 T.eq(h.errors, [], "no page errors");

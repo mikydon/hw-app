@@ -40,7 +40,7 @@ if (process.argv[1] && process.argv[1].endsWith("radius_scan.mjs")) {
   console.log("menu", JSON.stringify(await radiusMisses(p)));
   for (const scr of ["train", "plans", "calories", "history", "profile", "friends", "game", "shop", "settings"]) {
     if (scr !== "train") { await p.tap("[data-menu-btn]"); await p.waitForTimeout(500); }
-    await p.tap(`[data-nav-box] [data-screen="${scr}"]`); await p.waitForTimeout(1200);
+    await p.tap(`:is([data-nav-box] [data-screen="${scr}"], [data-menu-me][data-screen="${scr}"])`); await p.waitForTimeout(1200);
     const all = await radiusMisses(p);
     console.log(scr, JSON.stringify([...new Map(all.map(g => [JSON.stringify(g), g])).values()]));
   }

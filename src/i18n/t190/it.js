@@ -270,6 +270,7 @@ export default {
     bodyGold: ["Corpo d'oro", "Gold o più in tutte le 9 parti del corpo"],
     friday13: ["13 fortunato", "allenamento di venerdì 13"],
     leap: ["Giorno bisestile", "allenamento il 29 febbraio"],
+    lamp: ["Interruttore del sole", "trovata la lampada che trasforma il giorno in notte"],
     lifted: ["Peso sollevato", "{x} in totale (peso × ripetizioni)"],
     notes: ["Caro diario", "una nota scritta durante un allenamento"],
     plans: ["Le mie schede", "{x} dalle tue schede"],

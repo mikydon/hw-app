@@ -270,6 +270,7 @@ export default {
     bodyGold: ["Goldener Körper", "Gold oder höher in allen 9 Körperteilen"],
     friday13: ["Glückliche 13", "an einem Freitag, dem 13., trainiert"],
     leap: ["Schalttag", "am 29. Februar trainiert"],
+    lamp: ["Sonnenschalter", "die Lampe gefunden, die den Tag zur Nacht macht"],
     lifted: ["Gewicht gehoben", "{x} insgesamt (Gewicht × Wiederholungen)"],
     notes: ["Liebes Tagebuch", "eine Notiz im Training geschrieben"],
     plans: ["Meine Pläne", "{x} aus eigenen Plänen"],

@@ -9,7 +9,7 @@ const h = await start({ viewport: { width: 412, height: 919 }, dpr: 2, mobile: t
 const p = h.page; await p.waitForTimeout(700);
 const c = await p.context().newCDPSession(p); let L = [];
 await c.send("DOM.enable"); c.on("LayerTree.layerTreeDidChange", e => { if (e.layers) L = e.layers; }); await c.send("LayerTree.enable");
-await p.tap("[data-menu-btn]"); await p.waitForTimeout(600); await p.tap('[data-nav-box] [data-screen="profile"]'); await p.waitForTimeout(2500);
+await p.tap("[data-menu-btn]"); await p.waitForTimeout(600); await p.tap('[data-screen="profile"]'); await p.waitForTimeout(2500);
 const lights = () => p.evaluate(() => [...document.querySelectorAll(".rkLight")].map(d => { const q = d.getBoundingClientRect(); const row = [...document.querySelectorAll(".rkSweep")].find(r => { const o = r.getBoundingClientRect(); return Math.abs(o.top - q.top) < 1.5 && Math.abs(o.left - q.left) < 1.5 && Math.abs(o.width - q.width) < 1.5 && Math.abs(o.height - q.height) < 1.5; }); return !!row; }));
 for (const [i, name] of [[0, "Profile"], [1, "Badges"], [2, "Ranks"], [3, "Stats"]]) {
   if (i) await p.locator("[data-ftabs] [role=tab]").nth(i).tap();
@@ -29,7 +29,7 @@ T.eq([...new Set(left)], [], "no finished animation in the Profile keeps its pic
 // every other screen of the menu (Michael: "did you check the whole app for this?")
 const screens = await p.evaluate(() => { document.querySelector("[data-menu-btn]").click(); return new Promise(r => setTimeout(() => r([...document.querySelectorAll("[data-nav-box] [data-screen]")].map(x => x.dataset.screen)), 500)); });
 for (const s of screens.filter(x => x !== "profile")) {
-  await p.evaluate(s => { const q = `[data-nav-box] [data-screen="${s}"]`; const go = () => document.querySelector(q).click(); if (document.querySelector(q)) go(); else { document.querySelector("[data-menu-btn]").click(); return new Promise(r => setTimeout(() => { go(); r(); }, 500)); } }, s);
+  await p.evaluate(s => { const q = `:is([data-nav-box] [data-screen="${s}"], [data-menu-me][data-screen="${s}"])`; const go = () => document.querySelector(q).click(); if (document.querySelector(q)) go(); else { document.querySelector("[data-menu-btn]").click(); return new Promise(r => setTimeout(() => { go(); r(); }, 500)); } }, s);
   await p.waitForTimeout(2600);
   const n = L.filter(l => l.drawsContent).length, max = s === "shop" ? 60 : 26; // the Shop shows moving looks: each is its own picture on purpose
   T.ok(n > 0 && n <= max, `${s}: few pictures in memory (${n})`);

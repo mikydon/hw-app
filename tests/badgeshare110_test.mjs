@@ -5,7 +5,7 @@ import fs from "fs";
 const it = [{ id: "k1", name: "Push-up", unit: "", res: [20, 18] }];
 const h = await start({ viewport: { width: 380, height: 820 }, seed: { history: [entry("2026-11-02", "A", it), entry("2026-11-04", "B", it)], profile: { name: "Michael" } } });
 const p = h.page;
-await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click('[data-nav-box] [data-screen="profile"]'); await p.waitForTimeout(900);
+await p.click("[data-menu-btn]"); await p.waitForTimeout(350); await p.click('[data-screen="profile"]'); await p.waitForTimeout(900);
 await p.click('[data-pf-tab="1"]'); await p.waitForTimeout(900);
 await p.click('[data-ach-row="workouts"]'); await p.waitForSelector('[data-badge-sheet="workouts"]');
 T.ok(await p.locator("[data-badge-share]").isVisible(), "an earned badge: Share");

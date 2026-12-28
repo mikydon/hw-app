@@ -155,11 +155,12 @@ const nextBoost = (sh, now) => { const from = Math.max(now, boostUntil(sh.boosts
 const bid = now => now.toString(36) + Math.floor(Math.random() * 1e6).toString(36);
 
 // Buying. Returns the new profile.shop (only buys + chest are stored) or throws (not enough diamonds / owned / not for sale).
-export function buy(profile, bal, what, now = Date.now()) {
+// `week` = the Shop's week the person is looking at: a look on sale costs less (the price paid is stored with the purchase).
+export function buy(profile, bal, what, now = Date.now(), week = null) {
   const sh = shopOf(profile), add = x => ({ ...((profile && profile.shop) || {}), buys: [...sh.buys, { i: bid(now), w: what, ts: now, ...x }], chest: sh.chest });
   if (what === "freeze") { if (bal < PRICE.freeze) throw new Error("money"); return add({ p: PRICE.freeze }); }
   if (what === "boost") { if (bal < PRICE.boost) throw new Error("money"); return add({ p: PRICE.boost, ...nextBoost(sh, now) }); }
-  const p = lookPrice(what);
+  const p = salePrice(what, week);
   if (p === null) throw new Error("not for sale");
   if (sh.own.includes(what)) throw new Error("owned");
   if (bal < p) throw new Error("money");
@@ -177,6 +178,22 @@ export function shopLooks(week) {
   while (out.length < DAILY_N && list.length) out.push(list.splice(Math.floor(r() * list.length), 1)[0]);
   return out;
 }
+
+// 2.0.0 (Michael, Dec 28, 2026: "add sales, some random ones % off sometimes"): in about two weeks of three, one or two of
+// the week's looks are 20-50 % off, fixed by the week, so everybody has the same sale and nobody can draw again for a better
+// one. Its own random numbers: the week's looks stay the same as in older versions (those only show the full price).
+export const SALE_ODDS = [[20, 40], [30, 30], [40, 18], [50, 12]];
+export function shopSale(week) {
+  if (!week) return {};
+  const r = rng("sale", week), x = r(), n = x < 0.35 ? 0 : x < 0.75 ? 1 : 2, list = shopLooks(week), out = {};
+  for (let i = 0; i < n; i++) {
+    const id = list.splice(Math.floor(r() * list.length), 1)[0]; let y = r() * 100, off = SALE_ODDS[0][0];
+    for (const [o, w] of SALE_ODDS) { off = o; if ((y -= w) < 0) break; }
+    out[id] = off;
+  }
+  return out;
+}
+export const salePrice = (id, week) => { const p = lookPrice(id), off = p === null ? 0 : shopSale(week)[id] || 0; return off ? Math.round((p * (100 - off)) / 100) : p; };
 
 // Weekly chest (all 3 weekly challenges): fixed by the week, so opening it on any device gives the same thing.
 // 70 % 20–60 diamonds, 20 % an XP boost, 10 % a common/uncommon look you don't have (diamonds if you have them all).

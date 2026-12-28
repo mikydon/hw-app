@@ -39,7 +39,7 @@ export default {
     quick5: "Лише 5 хвилин",
     quick5D: "1 коло дня {d}, без розминки. Усе одно зараховується в серію.",
     badgeShareText: "Новий значок у HW App: {name} 🏅 https://play.google.com/store/apps/details?id=io.github.mikydon.hwapp",
-    tourPfCards: "Твоя колекція карт: стилі карт для Muscle Deck. Обери один у вигляді; у Ranked його побачить і суперник.",
+    tourPfCards: "Твоя колекція карт: стилі карт для Muscle Deck. Гортай їх стрілками, стрілка вниз показує всі. Обери один у вигляді; у Ranked його побачить і суперник.",
     lookKind_card: "Карти",
     pfCards: "Колекція карт",
     cardClassic: "Класика",
