@@ -6318,14 +6318,14 @@ function WayList({ history, night, open, onPick, onAdd, scroller }) {
     out.push(stone("done"), <span key={"t" + n} aria-hidden="true" style={{ position: "absolute", left: x - 11 * s, top: y - 14 * s, color: "#1d3a30", pointerEvents: "none", transform: "scaleY(.8)", display: "flex" }}><Tick size={22 * s} /></span>,
       <button type="button" key={"b" + n} data-way-open={e.date} onClick={() => onPick(r.i)} style={{ ...btnBase, position: "absolute", zIndex: 2, top: y - 29, minHeight: 58, ...side(-28), background: "transparent", padding: 0, display: "flex", flexDirection: right ? "row" : "row-reverse", alignItems: "center", textAlign: "left" }}>
         <span style={{ background: "#fbf3e2", color: "#12251f", borderRadius: 14, padding: "8px 14px 9px", minWidth: 0, boxShadow: `0 2px 0 ${SHADE}33` }}>
-          <span style={{ display: "block", fontSize: 16, fontWeight: 700, lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{capFirst(fmtWith(parseKey(e.date), { weekday: "long", day: "numeric", month: "numeric" }))}</span>
+          <span style={{ display: "block", fontSize: 16, fontWeight: 700, lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{capFirst(fmtWith(parseKey(e.date), { weekday: W < 400 ? "short" : "long", day: "numeric", month: "numeric" }))}</span>
           <span data-hist-title style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 15, fontWeight: 500, lineHeight: 1.3, color: "#12251fd9" }}><span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{entryTitle(e)}{mins ? `, ${fmtHM(mins)}` : ""}</span>{pr > 0 && <span aria-label={`${T("tilePRs")}: ${pr}`} style={{ display: "inline-flex", alignItems: "center", gap: 2, color: "#8a5a00", fontWeight: 700, flexShrink: 0 }}><Ico n="trophy" size={14} />{pr}</span>}</span>
         </span>
         <span aria-hidden="true" style={{ width: 60 * s, flexShrink: 0 }} />
       </button>);
   }
   return (
-    <div data-way={rows.length} data-way-night={night ? 1 : 0} style={{ position: "relative", background: `url(room/way_${night ? "n" : "d"}.webp) 50% ${pad}px / ${780 * s}px ${WAY_H * s}px repeat ${night ? "#2c5a48" : "#7cc267"}`, paddingTop: pad }}>
+    <div data-way={rows.length} data-way-night={night ? 1 : 0} style={{ position: "relative", overflowX: "clip", background: `url(room/way_${night ? "n" : "d"}.webp) 50% ${pad}px / ${780 * s}px ${WAY_H * s}px repeat ${night ? "#2c5a48" : "#7cc267"}`, paddingTop: pad }}>
       <div ref={box} style={{ position: "relative", height: Math.max(rows.length * rowH + 40, scroller ? 0 : window.innerHeight - 240) }}>{out}</div>
       {night && <span aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: pad, pointerEvents: "none" }}>{Array.from({ length: Math.max(0, Math.ceil((end - win[0]) / 4)) }, (_, i) => win[0] / 4 + i).map(c => <Fireflies key={c} n={4} seed={c + 1} style={{ top: c * 4 * rowH, height: Math.min(4, rows.length - c * 4) * rowH }} />)}</span>}
       <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 150, background: `linear-gradient(${C.ink}00, ${C.ink})`, pointerEvents: "none" }} />

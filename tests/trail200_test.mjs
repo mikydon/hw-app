@@ -43,6 +43,11 @@ const guide = async () => {
   ok(["Your trail", "Forgot", "Calendar", "History:", "Level:", "Everything is saved"].every((k, i) => T[i] && T[i].startsWith(k)), "guide: all six bubbles in order", T); ok(!h.errors.length, "guide: no errors", h.errors); await h.close();
   const g = await start({ viewport: { width: 390, height: 844 }, dpr: 1, gl: 1, mobile: 1, lang: "en", query: "?day", init: clock, seed: { history: H(6), settings: { design: "room" }, ui: { tourAuto: [1, 3, 5, 10], tourPl3: 1, tour110: 1, tour111: 1, tour200: 0 } } }); await wait(g.page, 800); const ui = await g.page.evaluate(() => JSON.parse(localStorage.getItem("domaci-trening-v1-ui"))); ok(!ui.tourAuto.includes(5) && !ui.tourAuto.includes(10), "people who saw the guide get the trail's chapter again", ui.tourAuto); await g.close();
 };
-const parts = { main, long, a: () => size([[320, 568, "de", "day"], [360, 640, "uk", "nite"], [844, 390, "fr", "nite"]]), b: () => size([[1280, 800, "pl", "day"], [800, 1200, "ja", "nite"], [390, 844, "hu", "day"]]), guide };
+// the whole list on a small phone in the evening (Dec 29: the fireflies made the page wider, "Donnerstag, 29.10." was cut off)
+const down = async () => { await Promise.all(["de", "uk"].map(async lang => {
+  const h = await open(360, 640, lang, 40, "nite", { mobile: false }), p = h.page, wide = [], cut = new Set(); await tap(p, '[data-hist-tab="1"]'); await wait(p, 900);
+  for (let y = 0, end = 1; y <= end; y += 500) { end = await p.evaluate(y => { scrollTo(0, y); return document.documentElement.scrollHeight - innerHeight; }, y); await wait(p, 200); const r = await p.evaluate(() => [document.documentElement.scrollWidth, [...document.querySelectorAll("[data-way-open]>span:first-child>span:first-child")].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)]); if (r[0] > 361) wide.push([y, r[0]]); r[1].forEach(x => cut.add(x)); }
+  ok(!wide.length, `${lang}: the page is never wider than the phone`, wide); ok(!cut.size, `${lang}: whole names of days`, [...cut]); ok(!h.errors.length, `${lang}: no errors`, h.errors); await h.close(); })); };
+const parts = { main, long, down, a: () => size([[320, 568, "de", "day"], [360, 640, "uk", "nite"], [844, 390, "fr", "nite"]]), b: () => size([[1280, 800, "pl", "day"], [800, 1200, "ja", "nite"], [390, 844, "hu", "day"]]), guide };
 for (const [k, f] of Object.entries(parts)) if (!only || only === k) await f();
 console.log(bad ? `${bad} FAILED` : "ALL OK"); process.exit(bad ? 1 : 0);
