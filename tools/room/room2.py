@@ -82,6 +82,83 @@ def db(x,y,z,c,r=0):
     cyl((x,y,z),.014,.2,silver,rot=(0,math.pi/2,r))
 db(*((-.62,1.55,.055,blue,.1) if PF else (1.35,.55,.055,blue,.5))); db(*((-.3,1.6,.055,blue,-.1) if PF else (1.62,.75,.055,blue,.35)))
 LX=X0+.33; cyl((LX,1.45,.02),.15,.03,dark); cyl((LX,1.45,.78),.014,1.5,dark); lampm=mat('lamp','#ffe3ae',.8,e=2.2 if night else .35); cyl((LX,1.45,1.62),.2,.26,lampm,.13,28)
+# things that come with the level, each one a picture of its own laid over the room (ROOM_ITEM = its name): the room only catches its shadow
+ITEM=os.environ.get('ROOM_ITEM',''); base=list(bpy.data.objects)
+def rod(a,b,r,m,seg=10):
+    a,b=Vector(a),Vector(b); d=b-a; o=cyl((a+b)/2,r,d.length,m,seg=seg); o.rotation_euler=d.to_track_quat('Z','Y').to_euler(); return o
+def line(P,r,m):
+    for a,b in zip(P,P[1:]): rod(a,b,r,m,8)
+if ITEM=='cactus': # a barrel cactus: a ball with deep ribs, pale spines on their edges, a pot
+    cx,cy,cz=-.3,Y1-.07,.94; terra=mat('terra','#c8683f',.8); cyl((cx,cy,cz+.05),.055,.1,terra,.075,24); cyl((cx,cy,cz+.1),.082,.025,terra,.082,24); cyl((cx,cy,cz+.112),.068,.01,mat('soil','#4a3326',1),seg=24)
+    me=bpy.data.meshes.new('ca'); n,m=36,14; V=[];F=[]
+    for j in range(m+1):
+        t=math.pi*j/m
+        for i in range(n): a=2*math.pi*i/n; r=.098*math.sin(t)**.8*(1+(.09 if i%3==0 else -.07)); V.append((r*math.cos(a),r*math.sin(a),-.112*math.cos(t)*(.86 if t>math.pi/2 else 1)))
+    for j in range(m):
+        for i in range(n): F.append((j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i))
+    me.from_pydata(V,[],F); o=link(bpy.data.objects.new('ca',me)); o.location=(cx,cy,cz+.2); me.materials.append(mat('cact','#4f9a4b',.6)); sp=mat('spine','#f6edc4',.8)
+    for j in range(3,m-1):
+        for i in range(0,n,3): v=Vector(V[j*n+i]); ball(o.location+v*1.03,.0062,sp,sub=1)
+    for k in range(7): a=k*.9; ball((cx+math.cos(a)*.022,cy+math.sin(a)*.022,cz+.306),.017,mat('fl%d'%k,'#ef6a9a',.6),(1,1,.8),2)
+if ITEM=='rope': # a speed rope on a hook: the cable in loops, two long handles that hang down
+    hx,hy,hz2=X0,1.24,2.86; cyl((hx+.05,hy,hz2),.012,.1,chrome,rot=(0,math.pi/2,0)); ball((hx+.1,hy,hz2),.018,chrome); cab=mat('cable','#eef2f0',.4); hm=mat('hand','#ff8a3d',.5)
+    for k in range(4):
+        w,h=.17+.018*k,.36+.02*k; P=[(hx+.045+.012*k,hy+math.sin(a)*w*(.55+.45*math.sin(a/2)),hz2-h+math.cos(a)*h+.012) for a in [2*math.pi*i/40 for i in range(41)]]; line(P,.0065,cab)
+    for g in(-1,1):
+        b=Vector((hx+.1,hy+g*.045,hz2-.3)); line([(hx+.06,hy+g*.01,hz2+.012),(hx+.1,hy+g*.04,hz2-.1),tuple(b)],.0065,cab); cyl((b.x,b.y,b.z-.04),.017,.08,hm,.013,16); cyl((b.x,b.y,b.z-.15),.021,.14,dark,.017,16)
+if ITEM=='ball': # an exercise ball, 60 cm, with fine rings
+    bm=mat('ball','#9a7cf0',.28,coat=.5); bx,by,br=-1.22,-.62,.3; ball((bx,by,br),br,bm,sub=5)
+    for k in range(-4,5):
+        z=k*.058; q=math.sqrt(br*br-z*z); bpy.ops.mesh.primitive_torus_add(location=(bx,by,br+z),major_radius=q-.0005,minor_radius=.0035,major_segments=72); bpy.context.object.data.materials.append(bm)
+if ITEM=='radio': # a boombox from the eighties, twice as wide as high: two big speakers, the cassette between them, a silver strip on top, a handle
+    P=[]; sil2=mat('sil2','#c9ced1',.35,metal=.6); blk=mat('blk','#1d2226',.6); mesh_=mat('mesh','#5a5148',.9); W2,Hr,Dp=.5,.25,.13
+    def pb(c,s,m,b=.004): o=box(c,s,m,b); P.append(o); return o
+    def pc(x,z,r,d,m,off): o=cyl((x,-Dp/2-off,z),r,d,m,rot=(math.pi/2,0,0),seg=32); P.append(o); return o
+    pb((0,0,Hr/2),(W2,Dp,Hr),sil2,.012); pb((0,-Dp/2-.002,Hr-.03),(W2-.03,.006,.036),mat('scale','#efe9d8',.6),.001); pb((.05,-Dp/2-.006,Hr-.03),(.005,.006,.03),red,0)
+    for g in(-1,1): pb((g*.155,-Dp/2-.003,.098),(.17,.008,.18),blk,.004); pc(g*.155,.095,.072,.012,sil2,.004); pc(g*.155,.095,.066,.014,mesh_,.005); pc(g*.155,.095,.022,.02,blk,.006); pc(g*(.155+.066),.17,.011,.012,sil2,.005)
+    pb((0,-Dp/2-.004,.14),(.105,.01,.075),blk,.004); pb((0,-Dp/2-.008,.142),(.078,.006,.045),cream,.003); pb((0,-Dp/2-.003,.055),(.1,.008,.06),sil2,.003)
+    for k in range(5): pb((-.036+k*.018,-Dp/2-.009,.072),(.014,.01,.014),blk if k else red,.001)
+    for g in(-1,1): pb((g*.2,0,Hr+.022),(.016,.02,.05),sil2,.003)
+    pb((0,0,Hr+.05),(.416,.024,.02),blk,.006); an=cyl((.21,.04,Hr+.16),.003,.34,chrome,seg=8); an.rotation_euler=(0,.35,0); an.location=(.265,.04,Hr+.15); P.append(an)
+    e=bpy.data.objects.new('e',None); link(e)
+    for o in P: o.parent=e
+    e.location=(X0+.27,fy,fh); e.rotation_euler=(0,0,math.radians(58))
+if ITEM=='gloves': # boxing gloves on a hook: they hang by the cuff, the fist curls in below, the thumb lies at the side
+    gx,gz,q=-1.63,2.4,1.38; cyl((gx,Y1-.03,gz),.014,.07,chrome,rot=(math.pi/2,0,0),seg=12); lea=mat('leather','#9c1d12' if night else '#d8412f',.5 if night else .32,coat=.15 if night else .45); lace=mat('lace','#f3efe6',.8)
+    for g,dz in((-1,0),(1,-.07)):
+        px,py,top=gx+g*.082*q,Y1-.1-(.03 if g>0 else 0),gz-.13+dz; rod((gx,Y1-.055,gz),(px,py,top),.0045,lace)
+        cyl((px,py,top-.045*q),.047*q,.1*q,dark,.043*q,24); cyl((px,py,top-.1*q),.05*q,.022*q,lea,.05*q,24)
+        ball((px,py,top-.185*q),.076*q,lea,(.92,.72,1.25)); ball((px,py-.012,top-.275*q),.083*q,lea,(.98,.86,.78)); ball((px-g*.07*q,py-.035,top-.19*q),.032*q,lea,(.85,.9,1.75))
+if ITEM=='barbell': # a bar with plates on the floor under the window
+    qx,qy,pr=-.42,1.5,.19; hr=(0,math.pi/2,0); cyl((qx,qy,pr),.015,1.5,chrome,rot=hr)
+    for g in(-1,1):
+        cyl((qx+g*.68,qy,pr),.026,.3,chrome,rot=hr); cyl((qx+g*.54,qy,pr),.036,.02,chrome,rot=hr)
+        for k,(r,w,m) in enumerate(((pr,.05,dark),(pr*.99,.045,dark),(pr*.7,.03,red))): cyl((qx+g*(.58+k*.052),qy,pr),r,w,m,rot=hr,seg=40); cyl((qx+g*(.58+k*.052+w/2),qy,pr),r*.62,.004,grey if k<2 else m,rot=hr,seg=40)
+if ITEM=='lights': # a string of bulbs over the window: a dark cable in three swags, a socket and a round bulb every 19 cm
+    H=[(-1.86,3.02),(-1.12,2.98),(-.34,3.0),(.46,2.98),(1.2,3.02)]; cb=mat('cb','#22302b',.7); bulb=mat('bulb','#ffb347' if night else '#ffcf7a',.3,e=3.2 if night else 1.1)
+    for (x0,z0),(x1,z1) in zip(H,H[1:]):
+        cyl((x0,Y1-.02,z0),.01,.05,chrome,rot=(math.pi/2,0,0),seg=10); P=[(x0+(x1-x0)*t,Y1-.045,z0+(z1-z0)*t-.17*4*t*(1-t)) for t in [i/16 for i in range(17)]]; line(P,.006,cb)
+        for i in(2,6,10,14): p=Vector(P[i]); cyl((p.x,p.y,p.z-.022),.013,.035,cb,seg=12); ball((p.x,p.y,p.z-.066),.032,bulb,(1,1,1.12),3)
+if ITEM=='roller': # a foam roller that stands next to the fridge: a hollow tube, the foam cut into rows of blocks
+    ox,oy,rr,hh=-1.02,.98,.068,.33; fo=mat('foam','#ff7f6b',.75); cyl((ox,oy,hh/2),rr*.86,hh-.01,fo,seg=32); cyl((ox,oy,hh-.004),rr*.7,.012,dark,seg=32); cyl((ox,oy,hh/2),rr*.97,.02,fo,seg=32)
+    for j in range(5):
+        for i in range(12):
+            t=2*math.pi*(i+(.5 if j%2 else 0))/12; b=box((ox+math.cos(t)*rr*.93,oy+math.sin(t)*rr*.93,.04+j*.0625),(.02,.028,.05),fo,.005); b.rotation_euler=(0,0,t)
+    for z in(.012,hh-.012): bpy.ops.mesh.primitive_torus_add(location=(ox,oy,z),major_radius=rr*.88,minor_radius=.011,major_segments=40); bpy.context.object.data.materials.append(fo)
+if ITEM=='disco': # a mirror ball on a chain: small flat mirrors in rows, a cap on top
+    dx,dy,dz,dr=-1.2,.7,3.02,.15; mir=[mat('mi%d'%i,c,.12,metal=.85,e=.25 if night else .1) for i,c in enumerate(('#dfe8ef','#b9c9da','#f3efe2','#9fb4cc','#e8d3ef'))]; ball((dx,dy,dz),dr*.97,mat('dk','#39424c',.5)); cyl((dx,dy,dz+dr+.012),.028,.04,chrome,seg=16); rod((dx,dy,dz+dr),(dx,dy,dz+2.2),.004,chrome); rnd=__import__('random').Random(4); m=11
+    for j in range(m):
+        t=math.pi*(j+.5)/m; n=max(5,round(2*math.pi*math.sin(t)*dr/.041))
+        for i in range(n):
+            a=2*math.pi*(i+.5*(j%2))/n; d=Vector((math.sin(t)*math.cos(a),math.sin(t)*math.sin(a),math.cos(t))); q=box(Vector((dx,dy,dz))+d*dr,(.036,.036,.006),rnd.choice(mir),.001); q.rotation_euler=(d+Vector((rnd.uniform(-.05,.05),)*3)).to_track_quat('Z','Y').to_euler()
+if ITEM=='neon': # a neon sign: a dumbbell drawn with one glass tube, two layers of plates, on small holders
+    ny,nz,k=.5,2.98,.62; gl=mat('neon','#ff5fa2',.3,e=11 if night else 3.2); g2=mat('neon2','#ffd23f',.3,e=9 if night else 2.8)
+    def tube(P,m,r=.0105): line([(X0+.05,ny+y*k,nz+z*k) for y,z in P],r,m); [ball((X0+.05,ny+y*k,nz+z*k),r,m,sub=2) for y,z in P]
+    def rr2(y,z,w,h,c=.03): return [(y-w+c,z-h),(y+w-c,z-h),(y+w,z-h+c),(y+w,z+h-c),(y+w-c,z+h),(y-w+c,z+h),(y-w,z+h-c),(y-w,z-h+c),(y-w+c,z-h)]
+    for g in(-1,1): tube(rr2(g*.21,0,.045,.17),gl); tube(rr2(g*.33,0,.04,.115),gl); tube([(g*.395,0),(g*.44,0)],g2)
+    tube([(-.145,.03),(.145,.03)],g2); tube([(-.145,-.03),(.145,-.03)],g2)
+    for y,z in((-.21,.17),(.21,.17),(-.21,-.17),(.21,-.17)): cyl((X0+.025,ny+y*k,nz+z*k),.008,.05,chrome,rot=(0,math.pi/2,0),seg=10)
+mine=[o for o in bpy.data.objects if o not in base]
 LOOK={'skin':'#c9d2e6','wear':'#2f3e74','shoe':'#f2f4f8','sole':'#8b97b5','hair':'#2b3350','hotwear':'#a8503a'}
 if which=='home':  T=(-.45,.2,1.0); wd=6.5; yaw,pit=31,19
 if which=='work':  T=(.1,-.1,.14); wd=6.5; yaw,pit=30,15 # far enough for every exercise and machine, so the person has one size (Michael, Dec 28)
@@ -116,4 +193,12 @@ P=[tl,tl+R*hw,tl+R*hw-U*hh,tl-U*hh]; me=bpy.data.meshes.new('view'); me.from_pyd
 for k,(a,b) in enumerate([(0,1),(1,1),(1,0),(0,0)]): uv.data[k].uv=(a,b)
 me.materials.append(m); o=link(bpy.data.objects.new('view',me)); o.visible_shadow=False; o.visible_diffuse=False; o.visible_glossy=False
 if not night: b=flat('fill','#ffe2b0'); 
-render(f"{D}r/s_{which}_{sys.argv[4]}{'_'+WL if WL else ''}.png")
+if ITEM:
+    from bpy_extras.object_utils import world_to_camera_view as wcv
+    S_=bpy.context.scene; S_.render.film_transparent=True; o=bpy.data.objects['view']; o.hide_render=True
+    for o in bpy.data.objects:
+        if o.type=='MESH' and o not in mine: o.is_shadow_catcher=True
+    bpy.context.view_layer.update(); Q=[wcv(S_,c,o.matrix_world@v.co) for o in mine if o.type=='MESH' for v in o.data.vertices]; m0,m1=70/390,60/844
+    S_.render.use_border=True; S_.render.border_min_x=max(0,min(q.x for q in Q)-m0); S_.render.border_max_x=min(1,max(q.x for q in Q)+m0); S_.render.border_min_y=max(0,min(q.y for q in Q)-m1); S_.render.border_max_y=min(1,max(q.y for q in Q)+.02)
+    render(f"{D}r/g_{ITEM}_{sys.argv[4]}.png")
+else: render(f"{D}r/s_{which}_{sys.argv[4]}{'_'+WL if WL else ''}.png")

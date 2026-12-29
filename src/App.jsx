@@ -1504,6 +1504,11 @@ const paperVars = night => { try { const s = document.documentElement.style; s.s
 function useNight() { const [, f] = useState(0); useEffect(() => { const t = setInterval(() => f(x => x + 1), 30000); return () => clearInterval(t); }, []); const n = isNight(ROOM_LAMP, undefined, ROOM_LIGHT); if (n !== paperVars.n) { paperVars.n = n; paperVars(n); } return n; }
 const WALLED = ["home", "work", "rest", "wide", "profile", "surf_wall", "shelf3"]; // the pictures with the wall in them
 const roomPic = (k, night) => `room/${k}_${night ? "n" : "d"}${WALLED.includes(k) ? WALL : ""}.webp`;
+// What comes into the room with the level: [name, level]. Every thing is a picture of its own over the room (tools/room/pack13.py), so it fits every wall.
+// GEAR_AT = its box on the picture (390 x 844), GEAR_EYE = where the camera looks when it comes and how close.
+const GEAR = [["cactus", 1], ["rope", 3], ["ball", 5], ["roller", 7], ["radio", 10], ["gloves", 13], ["barbell", 16], ["lights", 20], ["disco", 25], ["neon", 30]];
+const GEAR_AT = {"cactus": [294, 316.5, 87.5, 65.5], "rope": [10.5, 103, 169, 183], "ball": [0, 465.5, 163.5, 147], "radio": [0, 309, 167, 161], "roller": [104.5, 444.5, 137.5, 83.5], "gloves": [74, 144.5, 181, 169], "barbell": [121, 420, 269, 153.5], "lights": [146.5, 68, 243.5, 95.5], "disco": [90, 0, 145, 160], "neon": [9, 98, 53, 55.5]}, GEAR_EYE = {"cactus": [331, 352, 2.1], "rope": [95, 172, 2], "ball": [55, 522, 1.9], "radio": [62, 384, 2.1], "roller": [184, 484, 2.2], "gloves": [169, 208, 2.1], "barbell": [260, 480, 1.5], "lights": [270, 112, 1.45], "disco": [145, 130, 2], "neon": [35, 125, 2.2]}, GEAR_ORDER = ["lights", "neon", "rope", "gloves", "disco", "cactus", "radio", "barbell", "roller", "ball"]; // from the back to the front
+const gearOf = lvl => GEAR.filter(g => lvl >= g[1]).map(g => g[0]);
 const useSplit = () => useMQ("(min-width: 760px) and (orientation: landscape), (min-width: 560px) and (max-height: 480px) and (orientation: landscape)"); // also a small phone on its side
 // day ↔ evening: the new picture fades in over the old one, which is then taken away
 // The person of the Profile in front of the mirror: he goes from pose to pose; between two poses nothing is drawn. `part` = a part
@@ -1562,9 +1567,9 @@ function RoomPic({ k, night, style }) {
 }
 // the person: `id` = an exercise, otherwise he stands (a tap = a pose) or sits. g = the box of the picture on the stage in px, the
 // place of his floor point in it (ox, oy) and px in one metre
-function RoomFig({ k, id, sit, night, g, st, tempo, onPose }) {
+function RoomFig({ k, id, sit, night, g, st, tempo, freeze, onPose }) {
   const ref = useRef(null), [, redraw] = useState(0), cb = useRef(onPose), own = useRef({ n: 0, k: 0, want: 0 }); cb.current = onPose; st = st || own;
-  const steps = useMemo(() => (id && canMove(id) ? moveSteps(id) : null), [id]), run = !reducedMotion() && (!id || !!steps);
+  const steps = useMemo(() => (id && canMove(id) ? moveSteps(id) : null), [id]), run = !reducedMotion() && !freeze && (!id || !!steps);
   useEffect(() => {
     const cv = ref.current; if (!cv) return; let raf = 0, seen = true, last = 0, shown = -1, odd = false, cost = 0; const t0 = performance.now(), R = ROOMS[k], yaw = id ? yawOf(id) : R.yaw - R.rot;
     const cam = { yaw, pitch: R.pitch, box: [-g.ox / g.ppm, (g.w - g.ox) / g.ppm, -(g.h - g.oy) / g.ppm, g.oy / g.ppm] }, light = lightOf(night, R.yaw - yaw, cam, k), mus = id ? mus3(id) : null, flow = id ? FIGS[id][0].flow : 0;
@@ -1604,7 +1609,7 @@ function RoomMat({ id, k, night, g, geo, st }) {
 }
 const can3 = id => (id ? is3(id) : !slow3 && !(typeof window !== "undefined" && window.__hwNo3d) && has3d());
 // tags(p) = what hangs on the things in the room: p(x, y) turns a place on the picture (390 × 844) into px of the stage
-function RoomStage({ k: k0, id, at, sit, night, cheer, idle, under, top, deck, tail = 56, minMid = 190, fig: figProps, onFig, tags, tempo, children, padTop = 0, sticky, mirror, boxed, lift = 0.4, ...rest }) { // lift = how much of the part under him the picture may leave to plain colour (1 = all of it, for long steps)
+function RoomStage({ k: k0, id, at, sit, night, cheer, idle, under, top, deck, tail = 56, minMid = 190, fig: figProps, onFig, tags, tempo, freeze, gear, eye, children, padTop = 0, sticky, mirror, boxed, lift = 0.4, ...rest }) { // lift = how much of the part under him the picture may leave to plain colour (1 = all of it, for long steps)
   const big = useParts() && !boxed, split = useSplit() && !boxed, inn = split && INDOOR.includes(k0), k = inn ? (sit ? "widesit" : "wide") : k0, R = ROOMS[k], RW = R.w || PW, RH = R.h || PH, near = !!(mirror && mirror.hold), box = useRef(null), mid = useRef(null), scene = useRef(null), isNear = useRef(near); isNear.current = near;
   const st = useRef({ n: 0, k: 0, want: 0 }), [m, setM] = useState(null); st.current.idle = !!idle;
   useLayoutEffect(() => {
@@ -1647,6 +1652,7 @@ function RoomStage({ k: k0, id, at, sit, night, cheer, idle, under, top, deck, t
       {sky && <div aria-hidden="true" style={{ position: "absolute", inset: split && big ? "0 -100% 0 0" : "0 -56px 0 0", background: night ? "linear-gradient(#121b3a, #24346b 45%, #3a4d8a)" : "linear-gradient(#7fb8f5, #b9dcff 45%, #e2f1ff)" }} />}
       <div ref={scene} style={{ position: "absolute", inset: 0, transformOrigin: "0 0" }}>
       {geo && <RoomPic k={k} night={night} style={{ left: geo.ox, top: geo.y, width: RW * geo.s, height: RH * geo.s }} />}
+      {geo && gear && k === "home" && GEAR_ORDER.filter(g => gear.list.includes(g)).map(g => { const [x, y, w, h] = GEAR_AT[g], pop = gear.pop === g; return <img key={g} data-gear={g} src={`room/gear_${g}_${night ? "n" : "d"}.webp`} alt="" draggable={false} decoding="sync" className={pop ? "gearPop" : undefined} style={{ position: "absolute", display: "block", pointerEvents: "none", left: geo.ox + x * geo.s, top: geo.y + y * geo.s, width: w * geo.s, height: h * geo.s, transformOrigin: `${(GEAR_EYE[g][0] - x) / w * 100}% ${["rope", "gloves", "lights", "disco"].includes(g) ? 0 : 90}%` }} />; })}
       {geo && split && big && <RoomPic k={k} night={night} style={{ left: geo.ox + RW * geo.s - 1, top: geo.y, width: RW * geo.s, height: RH * geo.s, transform: "scaleX(-1)" }} />}
       {geo && <div aria-hidden="true" style={{ position: "absolute", left: -96, right: split && big ? "-100%" : -56, top: geo.y + RH * geo.s - 1, bottom: 0, background: out ? "#173a2f" : "#2b1a0c" }} />}
       </div>
@@ -1661,7 +1667,7 @@ function RoomStage({ k: k0, id, at, sit, night, cheer, idle, under, top, deck, t
       {geo && !split && !(out && !top) && shade("top", Math.max(130, geo.a + 46), `linear-gradient(${SHADE}f5, ${SHADE}e0 ${Math.round(geo.a > 90 ? 100 * (geo.a - 24) / (geo.a + 46) : 45)}%, ${SHADE}00)`)}
       {geo && !split && shade("bottom", geo.H - geo.b + 70, `linear-gradient(${out ? `${SHADE}00, #12302ae6` : "#24140600, #211509e8"} ${Math.round(9000 / Math.max(1, geo.H - geo.b + 70))}%, ${out ? "#122b25f5" : "#1b1a10f5"} 82%, ${C.ink})`)}
       {geo && geo.g && mirror && <MirrorFig k={k} night={night} geo={geo} st={st} mus={mirror.mus} part={mirror.part || null} scene={scene} />}
-      {geo && geo.g && !mirror && <RoomFig k={k} id={id} sit={sit} night={night} g={geo.g} st={st} tempo={tempo} />}
+      {geo && geo.g && !mirror && <RoomFig k={k} id={id} sit={sit} night={night} g={geo.g} st={st} tempo={tempo} freeze={freeze} />}
       {geo && id && !geo.g && <div style={{ position: "absolute", left: 0, right: 0, top: geo.a, height: geo.b - geo.a, zIndex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>{hasFig(id) ? <Fig2 id={id} style={{ width: "auto", height: "100%", maxWidth: "100%" }} /> : <MuscleIcons id={id} size={110} gap={4} />}</div>}
       {hit && <button type="button" {...figProps} data-room-tap={id || "man"} onClick={tap} style={{ ...btnBase, position: "absolute", zIndex: 2, background: "transparent", padding: 0, borderRadius: 24, color: C.chalk, ...hit }} />}
       {geo && tags && tags((x, y) => [geo.ox + x * geo.s, geo.y + y * geo.s], geo)}
@@ -1677,7 +1683,7 @@ function RoomStage({ k: k0, id, at, sit, night, cheer, idle, under, top, deck, t
   return (
     <div data-room={k0} data-room-night={night ? 1 : 0} {...rest}>
       <section ref={box} data-room-stage style={{ ...sect, minHeight: boxed ? "min(780px, 88dvh)" : `calc(100dvh - ${tail}px - var(--sab))`, ...(boxed ? { borderRadius: 20 } : {}) }}>
-        {pics}
+        {eye === undefined ? pics : <div data-room-eye={eye || ""} style={{ position: "absolute", inset: 0, transformOrigin: "0 0", transition: reducedMotion() ? "none" : "transform 1.15s cubic-bezier(.5,.05,.2,1)", transform: (() => { if (!eye || !geo) return "none"; const [x, y, z] = GEAR_EYE[eye], H = Math.min(m.H, window.innerHeight), px = geo.ox + x * geo.s, py = geo.y + y * geo.s; return `translate(${Math.max(m.W * (1 - z), Math.min(0, m.W / 2 - z * px)).toFixed(1)}px, ${Math.max(m.H * (1 - z), Math.min(0, H * 0.4 - z * py)).toFixed(1)}px) scale(${z})`; })() }}>{pics}</div>}
         <div className="rmIn" style={{ position: "relative", zIndex: 3, padding: `calc(${padTop}px + var(--sat)) ${side}px 0`, width: "100%", maxWidth: 600, margin: "0 auto", boxSizing: "border-box", pointerEvents: "none" }}>{top}</div>
         <div ref={mid} style={near && m ? { flex: "none", height: m.b - m.a } : { flex: "1 1 auto", minHeight: minMid }} />
         <div className="rmIn" style={{ position: "relative", zIndex: 3, padding: `0 ${side}px clamp(8px, 4vh - 16px, 20px)`, width: "100%", maxWidth: 600, margin: "0 auto", boxSizing: "border-box" }}>{deck}</div>
@@ -2572,7 +2578,7 @@ const agoShort = ts => {
 };
 const INBOX = { ids: [], unseen: 0, hot: false, open: false, on: false, subs: new Set() };
 // buttons in the inbox that go somewhere else or open another sheet close the inbox first (sharing, ✕, downloads don't)
-const INBOX_GO = "[data-inbox-msg], [data-setup-fix], [data-update-open], [data-chest-go], [data-tour-offer-go], [data-apk-install], [data-play-update], [data-dl-now]";
+const INBOX_GO = "[data-gear-go], [data-inbox-msg], [data-setup-fix], [data-update-open], [data-chest-go], [data-tour-offer-go], [data-apk-install], [data-play-update], [data-dl-now]";
 const inboxSet = o => { Object.assign(INBOX, o); INBOX.subs.forEach(f => f()); };
 function useInbox() {
   const [, bump] = useState(0);
@@ -4566,6 +4572,7 @@ function Inbox({ screen, history, ui, setUi, active, profile, kcal, onGo, upd, a
     recap && "recap", // 1.10.0: last week, Monday to Wednesday
     chestN > 0 && ui.chestHidden !== weekKey(today) && "chest", // 1.9.0
     tourOffer && "tour",
+    screen !== "train" && !active && gearOf(levelInfo(totalXP(history)).lvl).some(g => !(ui.gearSeen || []).includes(g)) && "gear",
     profile && !(ui && ui.setupHidden) && (() => { const m = missingSetup(profile, kcal); return m.name || m.kcal.length || m.goal; })() && "setup",
   ].filter(Boolean);
   const inboxKeys = [soc.length && "soc", dl && "dl", apk && "apk", ...notices].filter(Boolean);
@@ -4636,6 +4643,14 @@ function Inbox({ screen, history, ui, setUi, active, profile, kcal, onGo, upd, a
           <button type="button" data-chest-go onClick={() => { sfxTap(); onGo("shop"); }} style={{ ...btnBase, marginTop: 9, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 15 }}>{T("shChestGo")}</button>
         </div>
       </>, () => setUi({ ...ui, chestHidden: weekKey(today) }), { "data-chest-notice": 1 })}
+      {has("gear") && ntBox("gear", C.signal, <>
+        <IcoBox n="home" />
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk }}>{T("gearBellT")}</div>
+          <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 2 }}>{T("gearBellD")}</div>
+          <button type="button" data-gear-go onClick={() => { sfxTap(); onGo("train"); }} style={{ ...btnBase, marginTop: 9, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 15 }}>{T("gearBellGo")}</button>
+        </div>
+      </>, () => setUi({ ...ui, gearSeen: gearOf(levelInfo(totalXP(history)).lvl) }), { "data-gear-notice": 1 })}
       {has("tour") && ntBox("tour", C.signal, <>
         <IcoBox n="compass" />
         <div style={{ minWidth: 0 }}>
@@ -4648,7 +4663,7 @@ function Inbox({ screen, history, ui, setUi, active, profile, kcal, onGo, upd, a
     </InboxPanel>
   );
 }
-function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, setUi, active, onResume, profile, onGo, onLamp }) {
+function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, setUi, active, onResume, profile, onGo, onLamp, waits }) {
   const today = dateKey();
   // Make sure today's daily line and the "done" card texts are picked (and saved) before painting.
   useLayoutEffect(() => { const n = uiForToday(ui, history, today, profile); if (n !== ui) setUi(n); });
@@ -4850,9 +4865,13 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
         </Sheet>
       )}
   </>;
-  const split = useSplit(), roomy = useParts() && split, short = useMQ("(max-height: 640px)");
+  const split = useSplit(), roomy = useParts() && split, short = useMQ("(max-height: 640px)"), [stretch, setStretch] = useState(false), off = offDay && wdSel === todayWd && !active;
+  const lvlNow = useMemo(() => levelInfo(totalXP(history)).lvl, [history]), have = useMemo(() => gearOf(lvlNow), [lvlNow]), seenG = ui.gearSeen || [], fresh = have.filter(g => !seenG.includes(g)), [show, setShow] = useState(null);
+  useEffect(() => { if (split || off || active || show || !fresh.length || waits) return; const t = setInterval(() => { if (document.querySelector("[aria-modal=true],[data-tour-bubble]") || document.hidden) return; clearInterval(t); setShow({ list: fresh, i: 0 }); }, 700); return () => clearInterval(t); }, [split, off, !!active, !!show, fresh.join(), waits]);
+  const endShow = () => { setUi({ ...ui, gearSeen: [...new Set([...seenG, ...have])] }); setShow(null); }, inRoom = have.filter(g => !fresh.includes(g) || (show && (show.pop ? !(show.list.length < 3) || show.list.indexOf(g) <= show.i : show.list.indexOf(g) < show.i)));
+  if (stretch) return createPortal(<div data-off-stretch style={{ position: "fixed", inset: 0, zIndex: 60, background: C.ink, overflowY: "auto", fontFamily: BODY, color: C.chalk }}><Cool solo onFinish={any => { setStretch(false); if (any) setUi({ ...ui, offStretch: today }); }} /></div>, document.body);
   const pl = weekOn || hasOwn, kn = kcalNow(history), num = own ? planItems.length : !weekOn ? day.ids.length : 0, mins = own ? planMinutes(planItems) : rounds === 3 ? 19 : 13;
-    const title = weekOn && !own ? T("plRestDay") : own ? planTitle(own) : T("dayN", { d: day.id });
+    const title = off ? T("dayOffT") : weekOn && !own ? T("plRestDay") : own ? planTitle(own) : T("dayN", { d: day.id });
     const go = () => { unlockAudio(); if (!pl) onStart(day.id, rounds); else if (own) onStartPlan(own, wdSel); else { sfxTap(); setPicker(true); } };
     const cap = !pl ? T("startDay", { d: day.id }) : own ? (wdSel === todayWd ? T("start") : T("startWd", { d: wdLong(wdSel) })) : T("start");
     const goTo = (scr, o) => () => { sfxTap(); onGo && onGo(scr, o); };
@@ -4875,23 +4894,25 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
         </div>
         {offDay && wdSel === todayWd && st.n > 0 && st.gap < 2 && !active && <div data-room-safe style={{ fontSize: 15, fontWeight: 500, color: C.chalk, lineHeight: 1.4 }}>{T("streakSafe", { n: st.n })}</div>}
         {last && risk && !active && <div data-room-risk style={{ fontSize: 15, fontWeight: 600, color: C.signal, lineHeight: 1.35 }}>{noEmo(T(weekOn && PLN.isRest(P, todayWd) ? "streakOffRisk" : "streakAtRisk", { n: st.n }))}</div>}
-        {!active && <button type="button" data-key-main data-fstart-go data-start onClick={go} className="b3d" style={roomMain()}>{cap}</button>}
+        {off && <button type="button" data-off-go onClick={() => { unlockAudio(); sfxTap(); setStretch(true); }} className="b3d" style={roomMain()}>{ui.offStretch === today && <Ico n="check" size={20} />}{T("offStretch", { n: Math.round(COOL.reduce((a, c) => a + c.dur + COOL_PREP, 0) / 60) })}</button>}
+        {!active && <button type="button" data-key-main data-fstart-go data-start onClick={go} className="b3d" style={off ? { ...roomSoft(), width: "100%", minHeight: 54, padding: "8px 16px", borderRadius: 18, fontSize: 17, fontWeight: 700 } : roomMain()}>{off ? T("offTrain") : cap}</button>}
+        {off && <div data-off-xp style={{ fontSize: 15, fontWeight: 500, color: C.chalk, lineHeight: 1.4, textAlign: "center" }}>{T("offXp")}</div>}
       </div>
     );
     const below = <><ChalkBoard history={history} /><div style={{ marginTop: 34 }}><TipTile onGo={onGo} /></div></>; // on the wall under the room; on a wide screen in the column with the numbers
     return (
       <div data-room-home>
         {howEx && <HowTo id={howEx} history={history} onClose={() => setHowEx(null)} />}
-        <RoomStage k="home" idle night={night} tail={active ? 104 : 52} minMid={notice ? 230 : "min(210px, 32vh)"} padTop={78} fig={{ "data-room-man": 1, "aria-label": T("tapMan") }} deck={deck}
+        <RoomStage k={off ? "rest" : "home"} sit={off} idle={!off} night={night} gear={off || split ? undefined : { list: inRoom, pop: show && show.pop ? (show.list.length < 3 ? show.list[show.i] : null) : null }} eye={off || split ? undefined : show && show.list.length < 3 ? show.list[show.i] : null} tail={active ? 104 : 52} minMid={notice ? 230 : "min(210px, 32vh)"} padTop={78} fig={{ "data-room-man": 1, "aria-label": T("tapMan") }} deck={deck}
           top={<div data-notice={notice || "none"} style={{ pointerEvents: "auto" }}>{noticePart}</div>}
-          tags={(p, g) => { const hi = g.a + 4, sm = split && g.W < 350, edge = roomy ? 20 : 8, tag = (k2, x, y, text, fn, right) => { const [l, t] = p(x, y); return <button type="button" key={k2} data-room-tag={k2} onClick={fn} className="hitPad" style={{ ...roomTag(), "--hp": "5px", ...(right ? { right: Math.max(edge, g.W - l) } : { left: Math.max(edge, l) }), top: Math.min(g.b - 40, Math.max(hi + (split && (!right || sm) ? 24 : 0), t)) }}>{text}</button>; }; // split: the date is above the labels on the left
-            const V = split ? { win: [192, 0, 151, 158], lamp: [152, 62], kcal: [112, 166, 72, 91], badges: [71, 29, 85, 125], t: [344, 30], tb: [72, 152], tk: [114, 238] } : { win: [212, 136, 176, 240], lamp: [100, 246], kcal: [16, 390, 104, 130], badges: [0, 222, 84, 130], t: [378, 122], tb: [8, 349], tk: [24, 492] } /* where the things are on the picture */, [wx, wy] = p(V.win[0], V.win[1]), [lx, ly] = p(...V.lamp), lw = split ? 48 : 72, goBadges = () => { PAGER_START.pf = 1; goTo("profile")(); };
+          tags={off ? undefined : (p, g) => { const hi = g.a + 4, sm = split && g.W < 350, edge = roomy ? 20 : 8, tag = (k2, x, y, text, fn, right) => { const [l, t] = p(x, y); return <button type="button" key={k2} data-room-tag={k2} onClick={fn} className="hitPad" style={{ ...roomTag(), "--hp": "5px", ...(right ? { right: Math.max(edge, g.W - l) } : { left: Math.max(edge, l) }), top: Math.min(g.b - 40, Math.max(hi + (split && (!right || sm) ? 24 : 0), t)) }}>{text}</button>; }; // split: the date is above the labels on the left
+            const V = split ? { win: [192, 0, 151, 158], lamp: [152, 62], kcal: [112, 166, 72, 91], badges: [71, 29, 85, 125], t: [344, 30], tb: [72, 152], tk: [114, 238] } : { win: [212, 136, 176, 240], lamp: [100, 246], kcal: [16, 390, 104, 130], badges: [0, 222, 84, 130], t: [378, 122], tb: [8, inRoom.includes("radio") ? 322 : 349], tk: [24, inRoom.includes("ball") ? 440 : 492] } /* where the things are on the picture */, [wx, wy] = p(V.win[0], V.win[1]), [lx, ly] = p(...V.lamp), lw = split ? 48 : 72, goBadges = () => { PAGER_START.pf = 1; goTo("profile")(); };
             const thing = (k2, x, y, w, h, fn) => { const [l, t0] = p(x, y), t = Math.max(hi, t0), b = Math.min(g.b, t0 + h * g.s); return b - t > 20 && <button type="button" aria-hidden="true" tabIndex={-1} data-room-thing={k2} onClick={fn} style={{ ...btnBase, position: "absolute", zIndex: 1, background: "transparent", left: l, top: t, width: w * g.s, height: b - t }} />; }; // the thing itself can be tapped, not only its label
             return <>
               {thing("kcal", ...V.kcal, goTo("calories"))}{thing("badges", ...V.badges, goBadges)}
               <button type="button" aria-hidden="true" tabIndex={-1} data-room-window onClick={goTo("history")} style={{ ...btnBase, position: "absolute", zIndex: 1, background: "transparent", left: wx, top: Math.max(hi, wy), width: V.win[2] * g.s, height: Math.max(0, wy + V.win[3] * g.s - Math.max(hi, wy)) }} />
               <button type="button" data-room-lamp={night ? 1 : 0} aria-label={T(night ? "lampN" : "lampD")} aria-pressed={night} onClick={() => { sfxTap(); setUi({ ...ui, roomLamp: { k: lampKey(), n: !night } }); if (onLamp) onLamp(); }} style={{ ...btnBase, position: "absolute", zIndex: 2, background: "transparent", left: lx, top: Math.max(hi, ly), width: lw * g.s, height: lw * g.s, borderRadius: 99 }} />
-              {tag("trail", ...V.t, T("yourTrail"), goTo("history"), true)}{tag("badges", ...V.tb, T("badgesTitle"), goBadges)}{tag("kcal", ...V.tk, T("kcTile"), goTo("calories"))}
+              {tag("trail", ...V.t, T("yourTrail"), goTo("history"), true)}{tag("badges", ...V.tb, T("badgesTitle"), goBadges)}{tag("kcal", ...V.tk, T("kcTile"), goTo("calories"))}<SayBubble kind="home" geo={g} hold={!!show || !!active || (fresh.length > 0 && !split) || waits} />
             </>; }}>
           <div className="rmHome" style={{ paddingTop: 4 }}>
             {todayBits}
@@ -4901,11 +4922,77 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
         {!split && <Surface k="wall" pad={26} data-home-wall style={{ minHeight: 0, marginTop: 28, padding: "34px 20px 124px" }}><div style={{ maxWidth: 564, margin: "0 auto" }}>{below}</div></Surface>}
         {daySheet && <Sheet title={weekOn ? T("tabPlans") : T("pickDay")} onClose={() => setDaySheet(false)}><div data-room-daysheet>{hero}{!weekOn && <Seg style={{ marginTop: 12 }} label={T("wsTitle")} value={rounds} items={[[3, T("roundsBtn", { n: 3, m: 19 }), { "data-rounds": 3 }], [2, T("roundsBtn", { n: 2, m: 13 }), { "data-rounds": 2 }]]} onPick={n => { sfxTap(); setRounds(n); }} />}{exPart}</div></Sheet>}
         {startPart}
+        {show && <GearShow list={show.list} lvl={lvlNow} phase={show} setPhase={setShow} onEnd={endShow} />}
       </div>
     );
 
   
 }
+
+// ─── TALKING TEXT, HIS BUBBLE AND THE NEW THING IN THE ROOM (idea 14) ───
+// Text that comes letter by letter with little sounds, like in low poly games: one blip for every syllable (vowel), its height comes from the letters, so the same
+// word always sounds the same. All blips are planned on the audio clock at once; stop() ends them.
+const TALK_CPS = 30, TALK_NOTES = [0, 2, 4, 7, 9, 12];
+function talkPlan(text) {
+  const ev = []; let t = 0, last = -1; const at = [];
+  [...text].forEach((c, i) => { at.push(t); const low = c.toLowerCase().normalize("NFD")[0]; if (/[aeiouyаеиоуыэюяіїєぁ-んァ-ヶ一-龯가-힣]/.test(low) && t - last > 0.075) { last = t; ev.push({ t, f: 330 * Math.pow(2, TALK_NOTES[(low.charCodeAt(0) + (text.charCodeAt(i - 1) || 0)) % TALK_NOTES.length] / 12) * (/[?!]/.test(text.slice(i, i + 4)) ? 1.19 : 1) }); } t += (/[.!?…]/.test(c) ? 9 : /[,;:]/.test(c) ? 5 : 1) / TALK_CPS; });
+  return { ev, at, end: t };
+}
+function talkOn(ctx, out, ev, t0, vol) { // the voice: a soft square through a low filter with a quick drop
+  ev.forEach(e => { const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(), at = t0 + e.t; o.type = "square"; o.frequency.setValueAtTime(e.f * 1.12, at); o.frequency.exponentialRampToValueAtTime(e.f, at + 0.04); f.type = "lowpass"; f.frequency.value = 1500; f.Q.value = 2; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.075); o.connect(f); f.connect(g); g.connect(out); o.start(at); o.stop(at + 0.09); });
+}
+function talk(ev) {
+  if (setting("sndFx") === false) return () => {}; const ctx = window._wac; if (!ctx || ctx.state !== "running") return () => {};
+  try { const out = ctx.createGain(); out.connect(ctx.destination); talkOn(ctx, out, ev, ctx.currentTime + 0.02, Math.min(1, 0.09 * volMul())); return () => { try { out.gain.setTargetAtTime(0, ctx.currentTime, 0.01); setTimeout(() => out.disconnect(), 120); } catch (_) {} }; } catch (_) { return () => {}; }
+}
+function TypeText({ text, onDone, mute, all }) { // the whole text is there from the start (its box never jumps, screen readers get it at once), the letters only become visible
+  const plan = useMemo(() => talkPlan(text), [text]), L = [...text], [n, setN] = useState(0), cb = useRef(onDone); cb.current = onDone;
+  useEffect(() => {
+    if (all || reducedMotion()) { setN(L.length); if (cb.current) cb.current(); return; }
+    let raf = 0, k = 0; const t0 = performance.now(), stop = mute ? () => {} : talk(plan.ev); if (window.__hwTalk) window.__hwTalk.push({ text, t: t0, ev: plan.ev });
+    const f = () => { const t = (performance.now() - t0) / 1000; while (k < L.length && plan.at[k] <= t) k++; setN(k); if (k >= L.length) { if (cb.current) cb.current(); return; } raf = requestAnimationFrame(f); };
+    setN(0); raf = requestAnimationFrame(f); return () => { cancelAnimationFrame(raf); stop(); };
+  }, [text, all]);
+  return <span data-type-text={n >= L.length ? "done" : n}>{L.slice(0, n).join("")}<span style={{ opacity: 0 }}>{L.slice(n).join("")}</span></span>;
+}
+// His bubble: one when the screen came, a tap = another one, ✕ closes it. home = what motivates and tips, level = only what motivates
+const SAY_AT = { last: "" };
+function sayPool(kind) { const q = (L.quotes || []).filter(x => typeof x === "string"), tips = kind === "home" ? TIPS.map(x => T("hint_" + x.k)).filter(x => x.length < 125) : []; return { q, tips }; }
+function saySomething(kind) { const { q, tips } = sayPool(kind), from = tips.length && Math.random() < 0.5 ? tips : q, L2 = from.filter(x => x !== SAY_AT.last); return (SAY_AT.last = L2[Math.floor(Math.random() * L2.length)] || q[0] || ""); }
+function SayBubble({ kind, geo, wait = 2600, hold }) {
+  const night = useNight(), [txt, setTxt] = useState(null), [gone, setGone] = useState(false), done = useRef(0), [n, setN] = useState(0);
+  useEffect(() => { if (gone || txt || hold) return; const t = setInterval(() => { if (document.querySelector("[aria-modal=true],[data-tour-bubble]")) return; clearInterval(t); setTxt(window.__hwSay || saySomething(kind)); }, wait); return () => clearInterval(t); }, [gone, txt, hold]);
+  useEffect(() => () => clearTimeout(done.current), []);
+  if (!txt || gone || hold || !geo || !geo.g || geo.g.oy === undefined) return null;
+  const g = geo.g, x = g.x + g.ox, head = g.y + g.oy - 1.9 * g.ppm, w = Math.min(290, geo.W - 32), left = Math.max(16, Math.min(geo.W - w - 16, x - w / 2)), under = head - 8, tail = Math.max(24, Math.min(w - 24, x - left));
+  return <div data-say={kind} style={{ position: "absolute", zIndex: 4, left, width: w, bottom: `calc(100% - ${Math.round(under)}px)`, transformOrigin: `${tail}px 100%` }} className="sayIn">
+    <button type="button" onClick={() => { unlockAudio(); clearTimeout(done.current); setTxt(saySomething(kind)); setN(n + 1); }} style={{ ...btnBase, position: "relative", display: "block", width: "100%", textAlign: "left", background: C.ink, color: C.chalk, borderRadius: 16, border: `2px solid ${night ? "#c08f5a" : "#d3a56e"}`, padding: "11px 40px 12px 15px", fontSize: 16, fontWeight: 600, lineHeight: 1.35, boxShadow: "0 8px 20px #06100c80" }}>
+      <TypeText key={n} text={txt} onDone={() => { clearTimeout(done.current); done.current = setTimeout(() => setGone(true), 5200 + txt.length * 45); }} />
+    </button>
+    <svg aria-hidden="true" width="26" height="15" viewBox="0 0 26 15" style={{ position: "absolute", left: tail - 13, top: "calc(100% - 2px)", display: "block" }}><path d="M1 0 13 13 25 0" fill={C.ink} stroke={night ? "#c08f5a" : "#d3a56e"} strokeWidth="2" strokeLinejoin="round" /><path d="M2 -1h22v1.6H2z" fill={C.ink} /></svg>
+    <button type="button" data-say-x aria-label={T("close")} onClick={() => { sfxTap(); setGone(true); }} style={{ ...btnBase, position: "absolute", right: 0, top: 0, width: 44, height: 44, padding: 0, background: "transparent", color: SYS.fg, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="x" size={15} /></button>
+  </div>;
+}
+// The new thing: the camera goes to its place, everything else is dimmed and can't be tapped, the thing jumps in and a board says what it is.
+// It counts as shown only at the end or after Skip, so whoever closes the app during it sees it again next time.
+function GearShow({ list, lvl, phase, setPhase, onEnd }) {
+  const one = list.length < 3, k = one ? list[phase.i] : null, last = !one || phase.i === list.length - 1, [said, setSaid] = useState(false);
+  useBack(onEnd);
+  useEffect(() => { const de = document.documentElement; window.scrollTo(0, 0); de.classList.add("gearOn"); return () => de.classList.remove("gearOn"); }, []);
+  useEffect(() => { setSaid(false); const q = reducedMotion(), a = setTimeout(() => { setPhase(p => ({ ...p, pop: true })); if (window.__hwTalk) window.__hwTalk.push({ pop: performance.now(), n: one ? 1 : list.length }); synth(one ? GEAR_SND : list.flatMap((_, i) => GEAR_SND.slice(0, 2).map(e => ({ ...e, at: (e.at || 0) + i * 0.42, f: e.f * Math.pow(2, i / 12), to: e.to && e.to * Math.pow(2, i / 12) }))), 0.24); vibrate([40, 60, 90]); }, q ? 60 : one ? 1150 : 500), b = setTimeout(() => setPhase(p => ({ ...p, text: true })), q ? 80 : one ? 1900 : 900 + list.length * 420); return () => { clearTimeout(a); clearTimeout(b); }; }, [phase.i]);
+  const next = () => { sfxTap(); if (last) onEnd(); else setPhase({ i: phase.i + 1 }); };
+  return createPortal(<div data-gear-show={k || "all"} role="dialog" aria-modal="true" aria-label={T("gearNew")} style={{ position: "fixed", inset: 0, zIndex: 90, fontFamily: BODY, color: C.chalk, background: k ? "radial-gradient(circle at 50% 40%, #0000 min(34vw, 170px), #06100c8c min(78vw, 420px))" : "linear-gradient(#0000 55%, #06100c99)" }}>
+    {phase.pop && k && !reducedMotion() && <span aria-hidden="true" key={k} className="gearRays" />}
+    <button type="button" data-gear-skip onClick={() => { sfxTap(); onEnd(); }} style={{ ...btnBase, position: "absolute", right: 16, top: "calc(14px + var(--sat))", minHeight: 46, padding: "0 18px", borderRadius: 14, background: `${C.ink}e8`, color: C.chalk, fontSize: 16, fontWeight: 700 }}>{T("gearSkip")}</button>
+    {phase.text && <div key={k || "all"} data-gear-board className="gearBoard" style={{ position: "absolute", left: 16, right: 16, bottom: "calc(26px + var(--sab))", maxWidth: 460, margin: "0 auto", background: C.over, padding: "16px 18px 18px", ...FRAME(8, 18) }}>
+      <div style={{ fontSize: 15, fontWeight: 700, color: C.signal }}>{T("level")} {k ? GEAR.find(g => g[0] === k)[1] : lvl}</div>
+      <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 800, lineHeight: 1.1, margin: "2px 0 7px" }}>{k ? T("gear_" + k) : T("gearMany", { n: list.length })}</div>
+      <div style={{ fontSize: 17, fontWeight: 500, lineHeight: 1.4, minHeight: "2.8em" }}><TypeText text={k ? T("gearT_" + k) : T("gearManyT")} all={said} onDone={() => setSaid(true)} /></div>
+      <button type="button" data-gear-ok onClick={next} className="b3d" style={{ ...roomMain(), marginTop: 13 }}>{last ? T("gearWow") : T("newsNext")}</button>
+    </div>}
+  </div>, document.body);
+}
+const GEAR_SND = [{ f: 180, to: 520, d: 0.16, type: "sine", v: 0.9 }, { at: 0.02, f: 900, to: 2600, d: 0.12, noise: 1, v: 0.35, q: 1 }, { at: 0.16, f: 784, d: 0.12, type: "triangle", v: 0.6 }, { at: 0.26, f: 988, d: 0.12, type: "triangle", v: 0.6 }, { at: 0.36, f: 1319, d: 0.5, type: "triangle", v: 0.7 }];
 
 // ─── CALORIES ───────────────────────────────────────────────────────────────
 // Like calculator.net (default formula): Mifflin-St Jeor BMR × activity factor = maintenance (TDEE).
@@ -5536,7 +5623,7 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
         <div {...pg.pageProps(0)}><div className="wTwo">
           <KcDoor kcal={kcal} age={age} history={history} today={today} target={target} eaten={eaten} left={left} pct={pct} over={over} wk={wk} goalName={goalName} onAdd={() => { sfxTap(); setFood(true); }} />
           <div><TodayShelves kcal={kcal} day={today} onRemove={remove} />
-          {(isNative || window.__hwHealthSim) && <div style={{ marginTop: 18 }}><HealthCard kcal={kcal} setKcal={setKcal} defOpen={fold("hc")} onToggle={v => (KC_FOLD.hc = v)} /></div>}
+          {(isNative || window.__hwHealthSim) && <div style={{ marginTop: 18 }}><HealthCard kcal={kcal} setKcal={setKcal} defOpen={fold("hc")} onToggle={v => (KC_FOLD.hc = v)} /></div>}{!isNative && !window.__hwHealthSim && <div data-sect style={{ ...card, marginTop: 18, padding: 0, overflow: "hidden" }}><AppOnlyRow first icon="steps" title={T("hcTitle")} desc={T("hcWebD")} /></div>}
           {days.length > 0 && <ColdShelves data-kc-notes={days.length} style={{ marginTop: 20 }}>
             {days.slice(0, 14).map(d => { const tot = dayTotal(kcal, d), q = kcalNow(history, d); return (
               <ColdItem key={d} data-kc-note={d} data-kc-boxes={boxesOf(tot)} pics={Array.from({ length: boxesOf(tot) }, (_, i) => boxesOf(tot) - 1 - i)} onClick={() => { sfxTap(); setOpenDay(d); pg.goPage(1); }} name={capFirst(fmtWith(parseKey(d), { weekday: "short", day: "numeric", month: "numeric" }))} n={tot} hit={!!(q && q.hit)} />); })}
@@ -6419,7 +6506,7 @@ function TrailTab({ history, profile = {}, onDelete, onSaveEntry, editDate, onEd
             </div>
             <WayList history={history} night={night} onPick={i => { sfxTap(); setShow(i); }} />
           </div>)}
-      {page === 2 && <RoomStage k="peak" at={peakAt(peakT((lv.lvl - base + frac) / PEAK))} night={night} tail={tail} minMid="min(330px, 42vh)" padTop={78} top={tabs} tags={(p, geo) => <PeakMarks p={p} geo={geo} lvl={lv.lvl} frac={frac} night={night} />}
+      {page === 2 && <RoomStage k="peak" at={peakAt(peakT((lv.lvl - base + frac) / PEAK))} night={night} tail={tail} minMid="min(330px, 42vh)" padTop={78} top={tabs} tags={(p, geo) => <><PeakMarks p={p} geo={geo} lvl={lv.lvl} frac={frac} night={night} /><SayBubble kind="level" geo={geo} /></>}
         deck={<><div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}><div data-trail-title data-trail-lvl={lv.lvl} style={title}>{T("level")} {lv.lvl}</div><div style={{ ...small, fontSize: 16, fontWeight: 600, whiteSpace: "nowrap" }}>{nf(lv.into)} / {nf(lv.need)} XP</div></div>
           <div role="progressbar" aria-valuenow={lv.into} aria-valuemax={lv.need} style={{ height: 12, background: `${C.chalk}3d`, borderRadius: 6, marginTop: 9, overflow: "hidden" }}><div style={{ height: 12, borderRadius: 6, background: C.signal, transformOrigin: "0 0", transform: `scaleX(${frac})` }} /></div>
           <div style={{ ...small, fontSize: 16, marginTop: 9 }}>{T("trLeft", { n: nf(lv.need - lv.into), l: lv.lvl + 1 })}</div></>}>
@@ -9663,7 +9750,7 @@ function NotifSheet({ settings, set, perm, setPerm, signed, onSignIn, onClose })
     <Sheet title={T("notifTitle")} onClose={onClose}>
       <div data-notif-sheet style={{ borderRadius: 18, border: `1px solid ${C.line}`, overflow: "hidden", background: SOFT() }}>
         <div data-notif-all><SettingRow first title={T("notifMaster")} desc={T("notifMasterD")} on={all} onClick={flipAll} /></div>
-        {remindSupported() && <RemindRow settings={settings} set={set} perm={perm} setPerm={setPerm} />}
+        {remindSupported() ? <><TrainAtRow settings={settings} set={set} /><RemindRow settings={settings} set={set} perm={perm} setPerm={setPerm} /></> : !isNative && <><AppOnlyRow title={T("trDay")} desc={T("trDayD")} /><AppOnlyRow title={T("remindRow")} desc={T("remindRowD")} /></>}
         <UpdNotifRow settings={settings} set={set} perm={perm} setPerm={setPerm} />
         {signed ? <PushRow settings={settings} set={set} perm={perm} setPerm={setPerm} />
           : <button type="button" data-notif-signin onClick={() => { sfxTap(); onSignIn(); }} style={{ ...btnBase, width: "100%", background: "transparent", color: C.chalk, padding: "14px 16px", display: "flex", alignItems: "center", gap: 12, textAlign: "left", borderRadius: 0, borderTop: `1px solid ${C.line}`, fontWeight: 400 }}>
@@ -9679,6 +9766,19 @@ function NotifSheet({ settings, set, perm, setPerm, signed, onSignIn, onClose })
   );
 }
 // 1.10.0 (Michael, Nov 15): the evening streak reminder: on/off, and the hour (only while on)
+// on the website: a thing only the Android app can do. It is shown faded; a tap says why
+function AppOnlyRow({ icon, title, desc, first }) {
+  const [open, setOpen] = useState(false);
+  return <><button type="button" data-app-only onClick={() => { sfxTap(); setOpen(true); }} style={{ ...btnBase, width: "100%", background: "transparent", color: C.chalk, padding: "14px 16px", display: "flex", alignItems: "center", gap: 12, textAlign: "left", borderRadius: 0, borderTop: first ? "none" : `1px solid ${C.line}`, fontWeight: 400 }}>
+    {icon && <span style={{ opacity: 0.45 }}><RowIco n={icon} /></span>}<span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontSize: 15, fontWeight: 700, opacity: 0.5 }}>{title}</span>{desc && <span style={{ display: "block", fontSize: 13, color: C.chalk, opacity: 0.5, fontWeight: 500, marginTop: 2, lineHeight: 1.4 }}>{desc}</span>}<span style={{ display: "block", fontSize: 13, fontWeight: 700, color: SYS.fg, marginTop: 3 }}>{capFirst(T("appOnly"))}</span></span>
+    <span aria-hidden="true" style={{ width: 48, height: 28, borderRadius: 99, background: "#ffffff14", position: "relative", flexShrink: 0, opacity: 0.6 }}><span style={{ position: "absolute", left: 4, top: 4, width: 20, height: 20, borderRadius: 99, background: SYS.dim }} /></span></button>
+    {open && <Sheet short title={T("appOnlyT")} onClose={() => setOpen(false)}><div data-app-only-sheet style={{ fontSize: 16, lineHeight: 1.5, color: C.chalk }}>{T("appOnlyD")}</div><button type="button" onClick={() => { sfxTap(); openExternal("https://play.google.com/store/apps/details?id=io.github.mikydon.hwapp"); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 14 }}>Google Play</button></Sheet>}</>;
+}
+function TrainAtRow({ settings, set }) {
+  const hm = h => fmtWith(new Date(2026, 0, 1, h), { hour: "numeric", minute: "2-digit" }), at = settings.trainAt || 17, go = d => () => { sfxTap(); set({ trainAt: Math.max(6, Math.min(21, at + d)) }); }, b = { ...stepBtn(), width: 48, height: 48, fontSize: 24 };
+  return <><SettingRow title={T("trDay")} desc={T("trDayD")} on={settings.trainAt !== false} onClick={() => set({ trainAt: settings.trainAt === false ? 17 : false })} />
+    {settings.trainAt !== false && <div data-train-at style={{ padding: "0 16px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}><button type="button" aria-label="−" onClick={go(-1)} style={b}>−</button><span style={{ fontFamily: DISPLAY, fontSize: 32, fontWeight: 800, color: C.chalk }}>{hm(at)}</span><button type="button" aria-label="+" onClick={go(1)} style={b}>+</button></div>}</>;
+}
 function RemindRow({ settings, set, perm, setPerm }) {
   const want = settings.remind !== false, on = want && (perm === null || perm === "granted");
   const hour = REMIND_HOURS.includes(settings.remindAt) ? settings.remindAt : 19;
@@ -10106,7 +10206,8 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
         <SettingRow icon="vibrate" title={T("vibrate")} info={[T("vibrateD"), T("vibrateHint")]} on={settings.vibrate} onClick={() => { set("vibrate", !settings.vibrate); if (!settings.vibrate) vibratePattern([160]); }} />
         <SettingRow icon="sun" title={T("keepAwake")} on={settings.keepAwake} onClick={() => set("keepAwake", !settings.keepAwake)} />
         {isPlay() && <SettingRow icon="star" title={T("setReview")} info={T("setReviewD")} on={settings.review !== false} onClick={() => set("review", settings.review === false)} />}
-        {pushSupported() && <NotifRow settings={settings} set={set} acct={acct} onAcctOpen={onAcctOpen} />}
+        {pushSupported() ? <NotifRow settings={settings} set={set} acct={acct} onAcctOpen={onAcctOpen} /> : !isNative && <AppOnlyRow icon="megaphone" title={T("notifTitle")} desc={T("notifWebD")} />}
+        {!isNative && !window.__hwHealthSim && <AppOnlyRow icon="steps" title={T("hcTitle")} desc={T("hcWebD")} />}
         {restSupported() && <RestPermRow />}
       </ListSect>
 
@@ -10147,33 +10248,26 @@ function Warmup({ done, setDone, onNext }) {
 }
 
 // ─── SESSION: WORK ──────────────────────────────────────────────────────────
-function SwapSheet({ item, exclude, history, onPick, onClose }) {
-  const opts = altsFor(item.slot, exclude).filter(id => id !== item.base);
-  return (
-    <Sheet title={T("swapTitle")} onClose={onClose}>
-      <div style={{ fontSize: 15, color: C.dim, marginBottom: 12 }}>{T("swapHint", { name: EX[item.id].name })}</div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        {item.base !== item.id && (
-          <button onClick={() => onPick(item.base)} style={{ ...btnBase, textAlign: "left", background: C.panelHi, color: C.chalk, padding: "12px 14px", border: `1.5px solid ${C.line}` }}>
-            <div style={{ fontSize: 15, fontWeight: 700 }}>{T("swapBack", { name: EX[item.base].name })}</div>
-          </button>
-        )}
-        {opts.map(id => {
-          const ex = EX[id]; const l = lastFor(history, id);
-          return (
-            <button key={id} onClick={() => onPick(id)} style={{ ...btnBase, textAlign: "left", background: C.panelHi, color: C.chalk, padding: "12px 14px", border: `1.5px solid ${C.line}`, display: "flex", alignItems: "center", gap: 10 }}>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 15, fontWeight: 700 }}>{ex.name}<NameQ id={id} /></div>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: C.dim, marginTop: 4 }}><MuscleIcons id={id} size={20} />{l ? <span>{T("lastShort", { v: l.res.map(r => fmtRes(r, "")).join("/") }).replace(/^[\s.·,]+/, "")}</span> : null}</div>
-              </div>
-              <DiffChip id={id} pad="2px 8px" />
-              {ex.tag && <span style={{ fontSize: 11, fontWeight: 700, color: C.sky, border: `1.5px solid ${C.sky}55`, borderRadius: 99, padding: "2px 8px", whiteSpace: "nowrap" }}>{T("tag_" + ex.tag)}</span>}
-            </button>
-          );
-        })}
+// two good workouts in a row: every set of the last two times reached the number where the app offers a harder one
+const twoGood = (history, id) => { const at = LEVEL_UP_AT[id], L2 = at ? history.map(e => e.items.find(x => x.id === id)).filter(Boolean).slice(-2) : []; return L2.length === 2 && L2.every(x => { const n = x.res.map(numVal).filter(v => !isNaN(v)); return n.length && Math.min(...n) >= at; }); };
+const HARDER = { kIncl: "kKnee", kKnee: "k1", k1: "k3", k3: "k3e", r1: "r1e", bridge: "sbridge", n1: "n1q", b5: "b5l" };
+const DIFF_N = { easy: 0, mid: 1, hard: 2 };
+function SwapRoom({ item, exclude, history, onPick, onClose }) {
+  const night = useNight(), G = ALT_GROUPS.find(x => x.includes(item.slot)) || [], list = useMemo(() => [...new Set([item.id, ...altsFor(item.slot, exclude), ...(item.base !== item.id ? [item.base] : [])])].sort((a, b) => DIFF_N[EX[a].diff] - DIFF_N[EX[b].diff] || G.indexOf(a) - G.indexOf(b)), []), up = twoGood(history, item.id) && list.includes(HARDER[item.id]) ? HARDER[item.id] : null;
+  const [id, setId] = useState(() => up || list[Math.min(list.length - 1, list.indexOf(item.id) + 1)]), ex = EX[id], l = lastFor(history, id), strip = useRef(null), nm = String(ex.name);
+  useBack(onClose); useEffect(() => { window.scrollTo(0, 0); }, []);
+  useEffect(() => { const b = strip.current, e = b && b.querySelector(`[data-swap-id="${id}"]`); if (e) b.scrollTo({ left: e.offsetLeft - b.clientWidth / 2 + e.offsetWidth / 2, behavior: reducedMotion() ? "auto" : "smooth" }); }, [id]);
+  const pick = x => { sfxTap(); setId(x); };
+  return <RoomStage k="work" id={id} night={night} tail={52} minMid="min(230px, 30vh)" padTop={96} data-swap-room={id} fig={{ "aria-label": nm }} onFig={() => {}}
+    top={<><div style={{ fontFamily: DISPLAY, fontSize: `min(${fitFont(nm, 38, 15)}, 6.4vh)`, fontWeight: 800, lineHeight: 1.04, letterSpacing: "-.02em", color: C.chalk, textWrap: "balance" }}>{nm}</div>
+      <div data-swap-line style={{ fontSize: 16, fontWeight: 600, marginTop: 7, lineHeight: 1.35, color: id === up ? C.signal : C.chalk }}>{id === up ? T("swapUp") : capFirst([T("diff_" + ex.diff), id === item.id ? T("swapNow") : l ? T("lastShort", { v: l.res.map(r => fmtRes(r, "")).join("/") }).replace(/^[\s.·,]+/, "").replace(/^./, c => c.toLowerCase()) : T("swapNew")].join(", "))}</div></>}
+    deck={<div style={{ display: "grid", gap: 12 }}>
+      <div ref={strip} data-swap-strip className="noBar" style={{ position: "relative", display: "flex", gap: 8, overflowX: "auto", margin: "0 -20px", padding: "4px 20px", scrollbarWidth: "none" }}>
+        {list.map(x => { const on = x === id; return <button type="button" key={x} data-swap-id={x} aria-pressed={on} aria-label={EX[x].name} onClick={() => pick(x)} style={{ ...btnBase, position: "relative", flex: "0 0 96px", padding: "5px 5px 8px", borderRadius: 16, background: on ? C.signal : `${C.ink}d9`, color: on ? C.signalInk : C.chalk, fontSize: 13, fontWeight: 700, lineHeight: 1.2, textAlign: "center" }}><PlanPic id={x} style={{ width: 86, borderRadius: 11 }} /><span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", minHeight: "2.4em", marginTop: 6 }}>{EX[x].name}</span>{x === up && <span aria-hidden="true" style={{ position: "absolute", right: 9, top: 9, width: 24, height: 24, borderRadius: 99, background: C.mint, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="up" size={14} /></span>}</button>; })}
       </div>
-    </Sheet>
-  );
+      <button data-key-main data-swap-go onClick={() => (id === item.id ? onClose() : onPick(id))} className="b3d" style={roomMain()}>{T("swapHere")}</button>
+      <button type="button" data-swap-back onClick={() => { sfxTap(); onClose(); }} style={{ ...roomQuiet(), margin: "-6px auto 0" }}>{T("back")}</button>
+    </div>} />;
 }
 
 const MIN_REP_S = 0.6; // nobody does a clean rep faster (fast push-ups ~0.8–1 s)
@@ -10303,7 +10397,10 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
   const [reps, setRepsRaw] = useState(startReps);
   const setReps = n => setRepsRaw(Math.max(0, Math.min(999, Math.round(n) || 0)));
   const [typing, setTyping] = useState(false);
-  const [tempoOn, setTempoOn] = useState(false);
+  const [tempoOn] = useState(false);
+  // idea 9: "Train with me" (only if you want it): he sets the pace and the app counts. off | prep (3 s) | go
+  const [pace2, setPace2] = useState("off"), [paceLeft, setPaceLeft] = useState(3), [paceN, setPaceN] = useState(0), canPace = isReps && !!TEMPO[item.id] && canMove(item.id) && !(is3(item.id) && (isCut(item.id) || bothSides(item.id)));
+  const paceGo = () => { unlockAudio(); sfxTap(); setTyping(false); setReps(0); setPaceN(n => n + 1); setPace2("prep"); }, paceStop = () => { sfxTap(); vibrate([80]); setPace2("off"); };
   // One arm / one leg at a time: right side first, then left (Michael, Oct 9). The weaker side is logged.
   const split = isReps && (ex.unit === "arm" || ex.unit === "leg");
   const [side, setSide] = useState("R");
@@ -10368,9 +10465,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
   const tools = (
       <div data-work-tools style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap", justifyContent: wide ? "center" : undefined }}>
         {onSwap && ph === "ready" && <button data-work-swap onClick={() => { sfxTap(); setSwap(true); }} style={workChip(false)}><Ico n="repeat" size={16} />{T("swap").replace(/^[⇄↔]\s*/, "")}</button>}
-        {isReps && TEMPO[item.id] && <button data-tempo-btn onClick={() => { unlockAudio(); sfxTap(); setTempoOn(!tempoOn); }} aria-pressed={tempoOn} style={workChip(tempoOn)}>
-          <Ico n={tempoOn ? "x" : "play"} size={15} />{(tempoOn ? T("tempoOff") : T("tempoOn", { t: TEMPO[item.id].map(x => x[1]).join("-") })).replace(/^[▶■]\s*/, "")}
-        </button>}
+        {canPace && <button data-pace-btn onClick={paceGo} style={workChip(false)}><Ico n="play" size={15} />{T("paceBtn")}</button>}
       </div>
   );
   const modals = <>
@@ -10382,7 +10477,6 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
           <button type="button" data-fast-back onClick={() => { sfxTap(); setFast(null); }} style={{ ...ghostBtn, width: "100%", marginTop: 8, padding: "14px 14px", fontSize: 15, color: C.chalk }}>{T("fastBack")}</button>
         </Sheet>
       )}
-      {swap && <SwapSheet item={item} exclude={exclude || []} history={history} onClose={() => setSwap(false)} onPick={id => { setSwap(false); sfxCheck(); onSwap(item.slot, id); }} />}
   </>, kgStartPart = <>
       {wt && prevVal === null && (
         <div data-kg-start style={{ display: "flex", gap: 9, alignItems: "flex-start", marginTop: 10, fontSize: 13, color: C.chalk, lineHeight: 1.45, ...SUNK(), borderRadius: 14, padding: "10px 12px" }}>
@@ -10443,7 +10537,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
           )}
           {/* 1.4.0 (Michael): − and + sit exactly in line with the number; the label and the record line go below */}
           <div data-counter style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: (tiny ? 3 : split || wt ? 8 : 0) }}>
-            <button className="b3d" onClick={() => { sfxTap(); setReps(Math.max(0, reps - 1)); }} data-key-less aria-label={T("less")} style={stepBtn()}>−</button>
+            <button className="b3d" onClick={() => { sfxTap(); setReps(Math.max(0, reps - 1)); }} data-key-less aria-label={T("less")} style={{ ...stepBtn(), ...(pace2 !== "off" ? { visibility: "hidden" } : {}) }}>−</button>
             <div style={{ textAlign: "center", minWidth: 120 }}>
               {typing ? (
                 <input data-reps-input type="number" inputMode="numeric" pattern="[0-9]*" min={0} max={999} autoFocus defaultValue={reps} aria-label={T("typeReps")}
@@ -10452,13 +10546,13 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
                   onKeyDown={e => { if (e.key === "Enter") e.target.blur(); }}
                   style={{ width: 150, fontFamily: DISPLAY, fontSize: 76, fontWeight: 900, lineHeight: 1, textAlign: "center", color: C.chalk, background: C.panel, border: `2px solid ${C.signal}`, borderRadius: 18, padding: "4px 0", outline: "none", MozAppearance: "textfield" }} />
               ) : (
-                <button data-reps onClick={() => { sfxTap(); setTyping(true); }} aria-label={`${reps}. ${T("typeReps")}`} style={{ ...btnBase, background: "transparent", padding: 0, fontFamily: DISPLAY, fontSize: roomNum(wt || low ? 84 : 116), letterSpacing: "-.04em", fontWeight: 800, lineHeight: 0.98, color: best !== null && (wt ? setScore(item.id, reps, kg) > best : reps > best) ? C.signal : C.chalk, borderBottom: "none" }}><RollNum n={reps} fmt={String} /></button>
+                <button data-reps disabled={pace2 !== "off"} onClick={() => { sfxTap(); setTyping(true); }} aria-label={`${reps}. ${T("typeReps")}`} style={{ ...btnBase, background: "transparent", padding: 0, fontFamily: DISPLAY, fontSize: roomNum(wt || low ? 84 : 116), letterSpacing: "-.04em", fontWeight: 800, lineHeight: 0.98, opacity: 1, color: pace2 === "prep" ? C.signal : best !== null && (wt ? setScore(item.id, reps, kg) > best : reps > best) ? C.signal : C.chalk, borderBottom: "none" }}>{pace2 === "prep" ? <span key={paceLeft} className="pop" style={{ display: "inline-block" }}>{paceLeft}</span> : <RollNum n={reps} fmt={String} />}</button>
               )}
             </div>
-            <button className="b3d" onClick={() => { const n = reps + 1; if (!wt && best !== null && n === best + 1) sfxRecord(); else sfxTap(); setReps(n); }} data-key-more aria-label={T("more")} style={stepBtn()}>+</button>
+            <button className="b3d" onClick={() => { const n = reps + 1; if (!wt && best !== null && n === best + 1) sfxRecord(); else sfxTap(); setReps(n); }} data-key-more aria-label={T("more")} style={{ ...stepBtn(), ...(pace2 !== "off" ? { visibility: "hidden" } : {}) }}>+</button>
           </div>
           <div style={{ textAlign: "center" }}>
-              {!(tiny && wt) && !(low && best !== null && (wt ? setScore(item.id, reps, kg) : reps) > best) && <div style={{ fontSize: 16, color: `${C.chalk}e6`, marginTop: 0 }}>{T("reps")}{ex.unit ? ` ${perUnit(ex.unit)}` : ""}</div>}
+              {pace2 !== "off" ? <PaceRow key={paceN} id={item.id} on={pace2} onLeft={setPaceLeft} onGo={() => { setPaceN(n => n + 1); setPace2("go"); }} onRep={n => { setReps(n); if (goal !== null && n === goal) sfxRecord(); }} /> : !(tiny && wt) && !(low && best !== null && (wt ? setScore(item.id, reps, kg) : reps) > best) && <div style={{ fontSize: 16, color: `${C.chalk}e6`, marginTop: 0 }}>{T("reps")}{ex.unit ? ` ${perUnit(ex.unit)}` : ""}</div>}
             <div style={{ height: low ? "auto" : 22, marginTop: 0, fontSize: 15, fontWeight: 800, color: C.signal }}>{wt ? (best !== null && setScore(item.id, reps, kg) > best ? <span className="pop" style={{ display: "inline-block" }}>{emo(T("pr"))}</span> : null) : best !== null && reps > best ? <span className="pop" style={{ display: "inline-block" }}>{rankIdx(item.id, reps) > rankIdx(item.id, best) ? `${T("newRank", { rank: RANKS[rankIdx(item.id, reps)].name })}` : emo(T("pr"))}</span> : ""}</div>
           </div>
           {/* 1.8.2: the how-to-count line only for the first workouts (then it's known) */}
@@ -10468,7 +10562,9 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
               <b style={{ color: C.sky }}>{T("sideDiffTitle")}</b> {T("sideDiff", { a: sideName("R"), r: rightReps, b: sideName("L"), l: reps, v: Math.min(rightReps, reps) })}
             </div>
           )}
-          {split && side === "R" ? (
+          {pace2 !== "off" ? (
+            <button data-key-main data-pace-stop onClick={paceStop} className="b3d" style={{ ...roomMain(), marginTop: 6 }}>{T(pace2 === "prep" ? "cancel" : "paceStop")}</button>
+          ) : split && side === "R" ? (
             <button data-key-main data-side-next onClick={() => { unlockAudio(); sfxSet(); setRightReps(reps); setSide("L"); setTyping(false); }} className="b3d" style={{ ...roomMain(), marginTop: 6 }}>
               {T("sideNext", { side: sideName("L") })}
             </button>
@@ -10524,17 +10620,18 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
         </>
       )}
   </>;
+  if (swap) return <SwapRoom item={item} exclude={exclude || []} history={history} onClose={() => setSwap(false)} onPick={id => { setSwap(false); sfxCheck(); onSwap(item.slot, id); }} />;
   return (
     <>
       {modals}
-      <RoomStage k="work" id={item.id} night={night} tail={52} minMid={low && wt ? "min(150px, 19vh)" : wt || carry ? "min(170px, 24vh)" : "min(200px, 27vh)"} padTop={96} data-work-room={item.id} data-work-low={low ? 1 : 0} tempo={tempoOn} onFig={() => { sfxTap(); setHow(true); }} fig={{ "data-work-fig": 1, "aria-label": `${T("howTo")}: ${ex.name}` }}
+      <RoomStage k="work" id={item.id} night={night} tail={52} minMid={low && wt ? "min(150px, 19vh)" : wt || carry ? "min(170px, 24vh)" : "min(200px, 27vh)"} padTop={96} data-work-room={item.id} data-work-low={low ? 1 : 0} tempo={pace2 === "off" ? 0 : `${pace2}${paceN}`} freeze={pace2 === "prep"} onFig={() => { sfxTap(); setHow(true); }} fig={{ "data-work-fig": 1, "aria-label": `${T("howTo")}: ${ex.name}` }}
         top={<>
           <div data-work-name style={{ fontFamily: DISPLAY, fontSize: `min(${fitFont(ex.name, (String(ex.name).length > 24 ? (tiny ? 28 : 34) : snug && !low && String(ex.name).length > 15 ? 35 : 42) * (tiny ? (carry || (wt && ex.unit) ? 0.52 : 0.68) : low || wt || carry ? 0.8 : 1), 15)}, 7vh${low && !tiny ? `, max(23px, ${(172 / String(ex.name).length).toFixed(1)}vw - ${Math.round(125 / String(ex.name).length)}px)` : ""})`, fontWeight: 800, lineHeight: 1.02, letterSpacing: "-.02em", color: C.chalk, hyphens: "auto", overflowWrap: "break-word", textWrap: "balance" }}>{ex.name}<span aria-hidden="true" style={{ display: "inline-flex", verticalAlign: "0.12em", marginLeft: 9, color: `${C.chalk}b3` }}><Ico n="info" size={22} /></span></div>
           {isLastRound && <div data-work-lastround style={{ fontSize: 16, fontWeight: 600, color: C.signal, marginTop: 7, lineHeight: 1.3 }}>{T("lastRoundS")}</div>}
           {goalOf(snug)}
           {prevVal === null && !tiny && <div data-work-last={0} style={{ fontSize: 16, color: C.chalk, marginTop: 7, lineHeight: 1.3 }}>{lastLine}</div>}
         </>}
-        deck={<>{countPart}{(ph === "ready") && <div style={{ display: "flex", justifyContent: "center" }}>{tools}</div>}</>}>
+        deck={<>{countPart}{(ph === "ready" && pace2 === "off") && <div style={{ display: "flex", justifyContent: "center" }}>{tools}</div>}</>}>
         <div data-work-more style={{ paddingTop: 6 }}>
           {snug && !isReps && <div data-hold-hint style={{ fontSize: 15, color: C.dim, lineHeight: 1.45, marginTop: 8 }}>{carry ? T("carryHint") : dur ? `${dur} ${T("secondsHint")}` : T("holdMaxHint")}</div>}
           {(low || wt || split) && history.length < 3 && isReps && <div data-count-hint style={{ fontSize: 15, color: C.dim, lineHeight: 1.45, marginTop: 8 }}>{T(prevVal !== null ? "countHint" : "countHint0")}</div>}
@@ -10584,6 +10681,30 @@ const TEMPO = {
   birddog: [["up", 1, "reach"], ["hold", 2, "hold"], ["down", 1, "back"]],
   legraise: [["up", 2, "up"], ["down", 2, "down"]],
 };
+function PaceRow({ id, on, onGo, onRep, onLeft }) {
+  const seq = TEMPO[id], steps = moveSteps(id), total = steps.reduce((a, x) => a + x[2], 0), bar = useRef(null), cb = useRef({}), [w, setW] = useState([-1, 0]); cb.current = { onGo, onRep };
+  useEffect(() => {
+    const t0 = performance.now(); let raf = 0, n = 0, at = "";
+    const f = ts => {
+      const t = Math.max(0, (ts - t0) / 1000);
+      if (on === "prep") { const l = 3 - Math.floor(t); if (l <= 0) { soundExercise(); cb.current.onGo(); return; } if (at !== l) { at = l; soundPrepEnd(); onLeft(l); } }
+      else {
+        const r = Math.floor(t / total); if (r > n) { n = r; sfxTap(); vibrate([30]); cb.current.onRep(n); }
+        let q = t - r * total, i = 0; while (i < seq.length - 1 && q >= seq[i][1]) { q -= seq[i][1]; i++; }
+        const k = Math.min(1, q / seq[i][1]); if (bar.current) bar.current.style.transform = `scaleX(${seq[i][0] === "up" ? k : seq[i][0] === "down" ? 1 - k : i ? bar.current.dataset.k : 1})`; if (seq[i][0] !== "hold" && bar.current) bar.current.dataset.k = seq[i][0] === "up" ? 1 : 0;
+        const key = `${i}`; if (at !== key) { at = key; setW([i, 0]); }
+      }
+      raf = requestAnimationFrame(f);
+    };
+    raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf);
+  }, []);
+  return (
+    <div data-pace={on} style={{ minHeight: 52 }}>
+      <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.15, color: C.signal }}>{on === "prep" ? capFirst(T("getReady")) : w[0] < 0 ? "\u00a0" : capFirst(T("tp_" + seq[w[0]][2]).toLowerCase())}</div>
+      <div aria-hidden="true" style={{ height: 6, borderRadius: 9, background: `${C.chalk}2e`, margin: "8px auto 0", width: 180, overflow: "hidden" }}><div ref={bar} style={{ height: "100%", borderRadius: 9, background: C.signal, transformOrigin: "0 50%", transform: `scaleX(${on === "prep" ? 0 : 1})` }} /></div>
+    </div>
+  );
+}
 function TempoGuide({ seq }) {
   const total = seq.reduce((a, x) => a + x[1], 0);
   const [t0] = useState(() => performance.now());
@@ -10723,7 +10844,7 @@ function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm, tail }) {
 // that isn't done yet. A tap on ▶ of one stretch starts from that one.
 const COOL_PREP = 5;
 
-function Cool({ onFinish, tail }) {
+function Cool({ onFinish, tail, solo }) { // solo = only the stretches, on a day off: nothing is saved as a workout
   const night = useNight(), [how, setHow] = useState(false);
   const [done, setDone] = useState(COOL.map(() => false));
   const [run, setRun] = useState(null); // {i, ph: "prep" | "hold", endAt} or, paused, {i, ph, rest: ms}
@@ -10770,10 +10891,10 @@ function Cool({ onFinish, tail }) {
             {run ? <>
               <button data-key-main data-cool-pause onClick={pause} className="b3d" style={{ ...roomMain(), flex: 1 }}>{run.endAt ? T("tp_pause") : T("start")}</button>
               <button data-cool-next onClick={() => { sfxTap(); finishOne(run.ph === "hold"); }} aria-label={T("newsNext")} style={{ ...roomSoft(), width: 72, borderRadius: 18, flexShrink: 0 }}><Arrow size="1.9em" style={{ color: C.chalk }} /></button>
-            </> : all ? <button data-key-main data-cool-finish onClick={() => onFinish(any)} className="b3d" style={roomMain()}>{T("saveWorkout")}</button>
+            </> : all ? <button data-key-main data-cool-finish onClick={() => onFinish(any)} className="b3d" style={roomMain()}>{T(solo ? "noteDone" : "saveWorkout")}</button>
               : <button data-key-main data-cool-go onClick={() => go(done.indexOf(false))} className="b3d" style={roomMain()}><Ico n="play" size={18} />{T("start")}</button>}
           </div>
-          {!all && <button type="button" data-cool-finish onClick={() => onFinish(any)} style={roomQuiet()}>{any ? T("saveWorkout") : T("skipSave")}</button>}
+          {!all && <button type="button" data-cool-finish onClick={() => onFinish(any)} style={roomQuiet()}>{solo ? T("back") : any ? T("saveWorkout") : T("skipSave")}</button>}
         </>}>
         {tail}
         {how && <RoomHow id={c.fig} def={c} sub={`${c.dur} s`} onClose={() => setHow(false)} />}
@@ -15754,6 +15875,12 @@ function AppMain() {
         .obIn{animation:obIn ${MO.t2} ${MO.ease} both}.obBack{animation:obBack ${MO.t2} ${MO.ease} both}
         .b3d{transition:transform .08s ease, box-shadow .08s ease; box-shadow:0 5px 0 var(--e, transparent)}
         .b3d:active{transform:translateY(4px); box-shadow:0 1px 0 var(--e, transparent)}
+        .gearOn{overflow:hidden}.gearOn [data-topbar],.gearOn .rmIn,.gearOn [data-room-tag],.gearOn [data-home-wall]{opacity:.1!important;transition:opacity .5s ease}
+        [data-topbar],.rmIn{transition:opacity .5s ease}
+        @keyframes gearPop{0%{transform:scale(0) translateY(-40px);opacity:0}55%{transform:scale(1.14);opacity:1}75%{transform:scale(.95)}100%{transform:none}}.gearPop{animation:gearPop .62s cubic-bezier(.3,.7,.3,1) backwards}
+        @keyframes gearBoard{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}.gearBoard{animation:gearBoard .4s ${MO.ease} backwards}
+        @keyframes gearRays{0%{transform:translate(-50%,-50%) scale(.2) rotate(0);opacity:0}25%{opacity:.75}100%{transform:translate(-50%,-50%) scale(1.15) rotate(50deg);opacity:0}}.gearRays{position:absolute;left:50%;top:40%;width:min(100vw,460px);aspect-ratio:1;pointer-events:none;background:repeating-conic-gradient(#ffd23f 0 9deg,#0000 9deg 30deg);-webkit-mask-image:radial-gradient(#0000 24%,#000 34%,#0000 70%);mask-image:radial-gradient(#0000 24%,#000 34%,#0000 70%);animation:gearRays 1.5s ease-out forwards}
+        @keyframes sayIn{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}.sayIn{animation:sayIn .28s cubic-bezier(.2,1.3,.4,1) backwards}
         @keyframes scrIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
         .scr{animation:scrIn ${MO.t2} ${MO.ease} backwards;isolation:isolate}
         :root{--sat:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sab:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));--colMax:460px}
@@ -16013,7 +16140,7 @@ function AppMain() {
                 upd={updCard ? { open: () => { setUpdCard(false); setNewsAt(APP_VERSION); setNewsOpen(true); }, close: () => setUpdCard(false) } : null} apk={apkUpd && !apkHidden ? { info: apkUpd, close: () => setApkHidden(true) } : null} />
               {/* 1.8.2: the screen's slide-in (translateY 14 px) must not leave 14 px of extra scroll at the end */}
               <div key={screen} style={{ overflowY: "clip" }}>
-                {screen === "train" && <TrainTab history={history} onStart={start} onStartPlan={startPlan} onStartFree={startFree} onFreeze={applyFreeze} ui={ui} setUi={setUi} active={session} onResume={resume} profile={profile} onGo={go} onLamp={foundLamp} />}
+                {screen === "train" && <TrainTab history={history} onStart={start} onStartPlan={startPlan} onStartFree={startFree} onFreeze={applyFreeze} ui={ui} setUi={setUi} active={session} onResume={resume} profile={profile} onGo={go} onLamp={foundLamp} waits={tourWaits || !!tourRun || menuOpen || onboard !== null} />}
                 {screen === "history" && <HistoryView history={history} profile={profile} editDate={histEdit} onEditOpened={() => setHistEdit(null)}
                   onDelete={idx => { const e = history[idx]; if (e) syncTomb("del", entryId(e)); editHistory(h => h.filter((_, i) => i !== idx)); }}
                   onSaveEntry={(idx, entry) => editHistory(h => (idx === null ? [...h, entry] : h.map((e, i) => (i === idx ? entry : e))))} />}
