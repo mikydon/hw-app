@@ -4933,7 +4933,13 @@ const ACTIVITY = [["none", 1.2], ["light", 1.375], ["moderate", 1.465], ["active
 const KCAL_PER_KG = 7700;
 const RATES = [0.25, 0.5, 1];
 const WORKOUT_MET = 6.0; // 2024 Compendium 02032: circuit training, body weight exercises
-const loadKcal = () => readSaved(KCAL_KEY);
+// a day that is not a list or a meal that is not a meal (damaged data) would stop the whole app: they are left out
+const loadKcal = () => readSaved(KCAL_KEY).then(k => {
+  if (!k || typeof k !== "object" || !k.log || typeof k.log !== "object") return k;
+  const okDay = d => Array.isArray(d) && d.every(x => x && typeof x === "object");
+  if (Object.values(k.log).every(okDay)) return k;
+  return { ...k, log: Object.fromEntries(Object.entries(k.log).filter(([, d]) => Array.isArray(d)).map(([d, l]) => [d, l.filter(x => x && typeof x === "object")])) };
+});
 async function saveKcal(k) { await store.set(KCAL_KEY, JSON.stringify(k)); }
 function ageOn(birth, today = dateKey()) {
   if (!birth || !birth.y) return null;
@@ -7852,7 +7858,7 @@ function PlanPeek({ plan, by, uid, onClose, store, P, history, onStore, link }) 
           ? <button type="button" data-plan-by={uid} onClick={() => { sfxTap(); onClose(); openProfileGlobal(uid, by, pid); }} style={{ ...btnBase, background: "transparent", padding: 0, fontSize: 13, color: C.dim, fontWeight: 600, margin: "-4px 2px 12px", display: "flex", alignItems: "center", gap: 6 }}><Ico n="duo" size={15} />{T("plBy", { nick: by })}<Arrow /></button>
           : <div style={{ fontSize: 13, color: C.dim, margin: "-4px 2px 12px", display: "flex", alignItems: "center", gap: 6 }}><Ico n="duo" size={15} />{T("plBy", { nick: by })}{official && <OffBadge />}</div>)}
         <div style={{ ...card, ...tileR(), overflow: "hidden" }}>
-          {plan.items.map((x, i) => { const ex = EX[x.id]; const timed = ex.type === "time" || ex.type === "carry";
+          {knownEx(plan.items).map((x, i) => { const ex = EX[x.id]; const timed = ex.type === "time" || ex.type === "carry";
             return <div key={x.id} data-plan-peek-item={x.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", borderTop: i ? `1px solid ${C.line}` : "none" }}>
               <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 700, color: C.chalk }}>{ex.name}<NameQ id={x.id} /></span>
               <MuscleIcons id={x.id} size={18} />
@@ -11833,6 +11839,8 @@ const planTitle = p => (p && (p.name || T("planDefault", { n: p.n }))) || "";
 // 1.9.2: plans are read through the upgrade (1.9.0/1.9.1 week plans → single workouts); a week plan with different
 // days becomes one workout per day list, named after its days ("Push day · Mon, Thu")
 const splitLabel = (p, wds) => `${planTitle(p)} · ${wds.map(wd => weekdaysShort()[wd - 1]).join(", ")}`;
+// a plan can hold an exercise this version does not know (made on another device with a newer one): it stays saved, only is not shown
+const knownEx = items => (items || []).filter(x => x && EX[x.id]);
 const plansOfP = profile => PLN.plansOf(profile, splitLabel);
 const groupName = (P, id) => ((P.groups || []).find(g => g.id === id) || {}).name || "";
 // The four "what this day trains" marks: bright = the day trains it, faint = it doesn't.
@@ -11927,7 +11935,7 @@ function StartPicker({ P, history, recDay, onRec, onPlan, onFree, onClose }) {
         <ClipGrid>
           {plans.map(p => <ClipBoard as="button" type="button" key={p.id} data-pick-plan={p.id} data-pick-today={p === todayPl ? 1 : 0} onClick={() => { sfxTap(); onPlan(p); }}>
             {p === todayPl && <span style={{ position: "absolute", right: 7, top: 25, zIndex: 1, padding: "3px 8px", borderRadius: "5px 0 0 5px", background: C.signal, color: C.signalInk, fontSize: 13, fontWeight: 800, lineHeight: 1.3 }}>{capFirst(T("today"))}</span>}
-            <PlanFace p={p}><span style={clipSub}>{`${TP("exN", p.items.length)}, ~${planMinutes(p.items)} min`}</span>{p.grp ? <span style={{ ...clipSub, marginTop: 1, overflowWrap: "anywhere" }}>{groupName(P, p.grp)}</span> : null}{done(p.id, ld[p.id])}</PlanFace>
+            <PlanFace p={p}><span style={clipSub}>{`${TP("exN", knownEx(p.items).length)}, ~${planMinutes(p.items)} min`}</span>{p.grp ? <span style={{ ...clipSub, marginTop: 1, overflowWrap: "anywhere" }}>{groupName(P, p.grp)}</span> : null}{done(p.id, ld[p.id])}</PlanFace>
           </ClipBoard>)}
           <ClipBoard as="button" type="button" data-pick-free onClick={() => { sfxTap(); onFree(); }}><span style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, minHeight: 130, textAlign: "center" }}><span style={{ width: 46, height: 46, borderRadius: 14, background: C.signal, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="plus" size={22} color={C.signalInk} /></span><span style={{ ...name, fontSize: 18 }}>{T("freeWorkout")}</span><span style={{ ...clipSub, marginTop: -6 }}>{T("freePick")}</span></span></ClipBoard>
         </ClipGrid>
@@ -11987,7 +11995,7 @@ const ClipGrid = ({ children, style, ...rest }) => <div {...rest} style={{ displ
 // what every plan's clipboard shows: its mark, its first exercise, its name; under it whatever the place needs
 const PlanFace = ({ p, name, children }) => <>
   <PlanMark p={p} style={{ position: "absolute", left: 7, top: 25, borderRadius: "0 5px 5px 0", zIndex: 1 }} />
-  {p.items.length ? <PlanPic id={p.items[0].id} style={{ width: "82%", margin: "0 auto" }} /> : <span aria-hidden="true" style={{ width: "82%", aspectRatio: "6 / 5", margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="checklist" size={44} color="#12251f59" /></span>}
+  {knownEx(p.items).length ? <PlanPic id={knownEx(p.items)[0].id} style={{ width: "82%", margin: "0 auto" }} /> : <span aria-hidden="true" style={{ width: "82%", aspectRatio: "6 / 5", margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="checklist" size={44} color="#12251f59" /></span>}
   <span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, lineHeight: 1.14, marginTop: 6, overflowWrap: "anywhere", hyphens: "auto", hyphenateLimitChars: "12 4 4", display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden", ...INK }}>{name || planTitle(p)}</span>
   {children}
 </>;
@@ -12040,7 +12048,7 @@ function WeekCard({ P, setP, onTips }) {
                   <PlanMark p={p} style={{ minWidth: 42, height: 38 }} />
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: "block", fontSize: 15, fontWeight: 800, overflowWrap: "anywhere" }}>{planTitle(p)}</span>
-                    <span style={{ display: "block", fontSize: 13, color: C.dim, marginTop: 2 }}>{[TP("exN", p.items.length), `~${planMinutes(p.items)} min`, groupName(P, p.grp)].filter(Boolean).join(" · ")}</span>
+                    <span style={{ display: "block", fontSize: 13, color: C.dim, marginTop: 2 }}>{[TP("exN", knownEx(p.items).length), `~${planMinutes(p.items)} min`, groupName(P, p.grp)].filter(Boolean).join(" · ")}</span>
                   </span>
                   <TypeMarks items={p.items} size={15} />
                   {sel && <Ico n="check" size={18} color={C.signal} />}
@@ -12151,7 +12159,7 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
               return (
                 <ClipBoard as="button" type="button" key={p.id} data-plan-card={p.id} data-flash={flash === p.id ? 1 : undefined} className={flash === p.id ? "plFlash" : undefined} onClick={() => { sfxTap(); setEdit(p.id); window.scrollTo(0, 0); }}>
                   <PlanFace p={p}>
-                    <span data-plan-sub style={clipSub}>{p.items.length ? [TP("exN", p.items.length), `~${planMinutes(p.items)} min`, groupName(P, p.grp)].filter(Boolean).join(", ") : [T("plNoEx"), groupName(P, p.grp)].filter(Boolean).join(", ")}</span>
+                    <span data-plan-sub style={clipSub}>{p.items.length ? [TP("exN", knownEx(p.items).length), `~${planMinutes(p.items)} min`, groupName(P, p.grp)].filter(Boolean).join(", ") : [T("plNoEx"), groupName(P, p.grp)].filter(Boolean).join(", ")}</span>
                     {days.length > 0 && <span data-plan-days={days.join(",")} style={{ display: "flex", flexWrap: "wrap", gap: "2px 7px", marginTop: 6, fontSize: 13, fontWeight: 800, color: planTone(p) }}>{days.map(d => <span key={d} data-plan-wd={d}>{wd[d - 1]}</span>)}</span>}
                   </PlanFace>
                 </ClipBoard>

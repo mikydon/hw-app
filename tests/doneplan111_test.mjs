@@ -14,7 +14,8 @@ for (const lang of LANGS) {
     const txt = await p.evaluate(() => document.body.innerText);
     const code = (txt.match(/[^\n]*\{[a-z]+\}[^\n]*/g) || []);
     T.eq(code, [], `${lang}, plan workout ${when}: no {placeholder} left on Home or in the bell sheet`);
-    T.ok(txt.includes("Push day"), `${lang}, plan workout ${when}: Home names the workout`);
+    // 2.0.0: Home has no line about yesterday any more, only the done card behind the bell names the workout
+    if (when === "today") T.ok(txt.includes("Push day"), `${lang}, plan workout ${when}: the bell names the workout`);
     if (when === "today") T.ok(await p.locator("[data-done-card]").count() === 1, `${lang}: the done card is there`);
     T.eq(h.errors, [], `${lang} ${when}: no page errors`);
     await h.close();

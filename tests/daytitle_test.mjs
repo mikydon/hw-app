@@ -3,7 +3,7 @@
 import { start, T } from "./harness.mjs";
 const wk = "ABCDEFG".split(""), plans = { v: 2, list: wk.map((k, i) => ({ id: "p" + k, n: i + 1, name: "", grp: null, ts: 1, mts: 1, items: [{ id: "k1", sets: 3 }], days: {}, ds: "{}" })), groups: [], seq: 8, del: {}, week: Object.fromEntries(wk.map((k, i) => [i + 1, "p" + k])) };
 const LANGS = "en sk cs pl hu uk de es fr it pt zh ja ko id".split(" ");
-for (const w of [360, 412]) {
+for (const w of process.argv[2] ? [+process.argv[2]] : [360, 412]) { // node daytitle_test.mjs 360 | 412 = one half
   for (const lang of LANGS) {
     const h = await start({ lang, viewport: { width: w, height: 800 }, clock: new Date(2026, 10, 2, 18).getTime(), seed: { ui: { setupHidden: true }, profile: { plans } } });
     const p = h.page, bad = [];
