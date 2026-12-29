@@ -42,7 +42,7 @@ T.ok(/kcal/.test(await p.textContent("[data-st-kcal-sel]")), "tap on a day: eate
 await shot(p, "stats_kcal");
 // weekdays
 T.eq((await p.locator("[data-st-wd]").evaluateAll(els => els.reduce((a, e) => a + Number(e.getAttribute("data-n")), 0))), 40, "the weekday bars count every workout");
-await p.locator("[data-st-all]").scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
+await p.locator("[data-pf-stats]").scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
 await shot(p, "stats_bottom");
 T.ok(await p.locator("[data-pf-stats]").isVisible(), "the totals stay under the charts");
 T.eq(h.errors, [], "no page errors"); await h.close();
