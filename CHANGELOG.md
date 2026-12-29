@@ -29,10 +29,14 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 | Home | Under Start were six more dark boxes, half of them links to other screens. | A chalkboard with the challenges of the week and a tip on paper. "What do you train today?" shows your plans on the same clipboards as Workout plans, and the numbers from the Level page are with the others in Profile → Stats. |
 | Days off | Two days off in a row ended the streak, even when they were in your plan. | Days off from your week keep the streak, up to 3 in a row, and Home says what comes next. A change of the week counts from the next day, so a lost streak can't be saved by calling yesterday a day off. |
 | Backups | Six rows in two places in Settings. | One board: when it was last saved, and two buttons, Back up and Restore. |
+| Friends and Inventory | Friends were one long list without a search, and your looks had no place of their own. | Pin up to 4 friends to the top; the rest are one list with a search. In the Shop, Inventory lists all your looks by name and rarity: tap one to see it whole and put it on. |
+| Your numbers | Sets per muscle were nine small boxes and workouts could only be copied as text. | In Profile → Stats the person wears your last 7 days: the more sets, the more colour. And all your workouts can be saved as a table (CSV) for Excel, Google Sheets or an AI, in Settings → Back up. |
 
 - Themes and the Appearance page are gone: the room has its own colours. The main colour, the text size, the colour of the wall (green, wine red, blue, purple, grey or brown) and the light of the room (by the clock, day or evening) are right in Settings.
 - In the evening fireflies fly around the trail, and between two sets the person drinks from a bottle now and then.
 - On a tablet on its side and on a computer the room goes on to the edge of the screen, blurred behind the numbers and buttons, and the Shop is one long wall: shelves from edge to edge, everything on them has its paper label.
+- On a computer and a tablet every screen has the same tabs as on a phone and shows one page at a time over the whole width; in Profile, Friends and Your trail the picture stays on the left while the right side changes.
+- Your weight, the chart and your calorie settings share one board under the scale; "Copy for AI" is gone, because the table (CSV) can do more.
 - The streak and the level in the top bar keep one size however big the number gets.
 - On Home the person strikes a pose by themselves now and then, only for a moment, like in the main menu of a game.
 - The person always stays on the mat, in every exercise, warm-up and stretch.

@@ -36,7 +36,7 @@ const P = {
   async stats() {
     const h = await start({ clock: at(5), lang: "en", seed: { history: H } }), p = h.page; await go(p, "history"); await p.click('[data-hist-tab="2"]'); await p.waitForTimeout(900);
     T.eq(await p.locator("[data-st-card], [data-stat-grid]").count(), 0, "Level: only the mountain"); await go(p, "profile"); await p.click('[data-pf-tab="3"]'); await p.waitForTimeout(1500);
-    T.eq([await p.locator('[data-st-card="muscles"]').count(), await p.locator('[data-st-card="progress"]').count()], [1, 1], "Statistics: sets per muscle and progress"); T.ok((await p.textContent("[data-pf-stats]")).includes("18"), "Statistics: all sets (6 × 3)");
+    T.eq([await p.locator("[data-week-body]").count(), await p.locator('[data-st-card="progress"]').count()], [1, 1], "Statistics: sets per muscle and progress"); T.ok((await p.textContent("[data-pf-stats]")).includes("18"), "Statistics: all sets (6 × 3)");
     T.eq(h.errors, [], "no page errors"); await h.close();
   },
   async backup() {

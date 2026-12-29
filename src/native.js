@@ -120,9 +120,9 @@ export async function askReview() {
 // ─── Backup file ───────────────────────────────────────────────────────────
 // Website: downloads the file. App: writes it to the app cache and opens Android's share sheet
 // (save to Files / Drive, or send it). Resolves to "saved", "shared" or "cancelled".
-export async function saveBackupFile(name, text) {
+export async function saveBackupFile(name, text, type = "application/json") {
   if (!isNative) {
-    const blob = new Blob([text], { type: "application/json" });
+    const blob = new Blob([text], { type });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = name;

@@ -1,4 +1,4 @@
-import { Component, useState, useEffect, useLayoutEffect, useRef, useMemo, useId, useCallback, memo, startTransition, Fragment } from "react";
+import { cloneElement, Component, useState, useEffect, useLayoutEffect, useRef, useMemo, useId, useCallback, memo, startTransition, Fragment, createContext, useContext } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { remindSupported, remindSet, remindClear, shareImage, askReview, restSupported, restPermission, restStart, restStop, restNativeBeeps, restOpenSettings, isNative, pushBack, setRootBack, exitApp, vibratePattern, keepScreenOn, openExternal, saveBackupFile, bkSupported, bkWrite, bkWriteAuto, bkList, bkRead, bkDelete, bkShare, BK_DIR, bkAutoFile, checkForUpdate, lastUpdate, lastGh, applyUpdateNow, latestApk, isTestBuild, apkState, onApk, apkSupported, apkRestore, apkDownload, apkCanInstall, apkAllow, apkInstall, onAppResume, healthState, healthConnect, healthSettings, healthSteps, healthFoodItems, healthBody, shareText, copyText, pushSupported, pushPermission, pushChannel, pushTokenWhy, pushDeleteToken, onPushTap, onPushToken, onPushReceived, hzSupported, hzInfo, hzSet, textZoomSupported, setTextZoom, isPlay, playCheck, playUpdate, PLAY_STORE_LINK, updTopic, onAppUrl, installCheck, openNotifSettings, showNotif, setNativeBg, backIsTop, backTopRun } from "./native.js";
 import { cloud, NICK_RE, SHARE_BASE, cleanCode, fmtCode } from "./cloud-lazy.js";
@@ -752,11 +752,6 @@ function nextDayIdx(history) {
   const i = DAYS.findIndex(d => d.id === lastRec.day);
   return i < 0 ? 0 : (i + 1) % DAYS.length;
 }
-function logText(entry) {
-  const head = entryTitle(entry, true);
-  const lines = entry.items.map(it => `${exName(it)}: ${it.res.map((r, i) => `${i + 1}. ${fmtRes(r, it.unit)}`).join("  ")}`);
-  return [head, ...lines].join("\n");
-}
 
 // Storage: Claude's artifact storage when available, otherwise the browser's
 // localStorage (GitHub Pages / home-screen app). Data stays on the device.
@@ -1505,7 +1500,8 @@ function RankBadge({ id, best, small }) {
 // room is on the left and the rest on the right. The picture is moved so that the person's floor is right above the deck.
 let ROOM_LIGHT = null; // Settings: always day / always evening (settings.roomLight)
 let ROOM_LAMP = null; // the lamp switched by hand (ui.roomLamp), see room.js
-function useNight() { const [, f] = useState(0); useEffect(() => { const t = setInterval(() => f(x => x + 1), 30000); return () => clearInterval(t); }, []); return isNight(ROOM_LAMP, undefined, ROOM_LIGHT); }
+const paperVars = night => { try { const s = document.documentElement.style; s.setProperty("--pp1", night ? "#c6ab7c" : "#e4cda0"); s.setProperty("--pp2", night ? "#b3966a" : "#d3b783"); } catch (_) {} };
+function useNight() { const [, f] = useState(0); useEffect(() => { const t = setInterval(() => f(x => x + 1), 30000); return () => clearInterval(t); }, []); const n = isNight(ROOM_LAMP, undefined, ROOM_LIGHT); if (n !== paperVars.n) { paperVars.n = n; paperVars(n); } return n; }
 const WALLED = ["home", "work", "rest", "wide", "profile", "surf_wall", "shelf3"]; // the pictures with the wall in them
 const roomPic = (k, night) => `room/${k}_${night ? "n" : "d"}${WALLED.includes(k) ? WALL : ""}.webp`;
 const useSplit = () => useMQ("(min-width: 760px) and (orientation: landscape), (min-width: 560px) and (max-height: 480px) and (orientation: landscape)"); // also a small phone on its side
@@ -1528,7 +1524,7 @@ function MirrorFig({ k, night, geo, st, mus, part, scene }) {
     const loop = ts => { raf = 0; if (dead) return; if (!pace.due(ts)) { raf = requestAnimationFrame(loop); return; } const c0 = performance.now(), mv = o.step(last ? Math.min(0.05, (ts - last) / 1000) : 0.016); last = ts; draw(); pace.add(performance.now() - c0); if (pace.slow && !window.__hwTestHooks) { slow3 = true; redraw(x => x + 1); return; } if (mv) raf = requestAnimationFrame(loop); else rest(); };
     const rest = () => { last = 0; clearTimeout(tm); const n = o.next(); if (dead || !seen || document.hidden || !isFinite(n)) return; tm = setTimeout(() => { o.step(n + 0.01); if (!raf) raf = requestAnimationFrame(loop); }, n * 1000); };
     const go = () => { draw(); if (!raf && !dead) { clearTimeout(tm); raf = requestAnimationFrame(loop); } }; wake.current = go;
-    st.current.pick = e => { const b = cv.getBoundingClientRect(), n = o.now(geo); return pickMirror(k, n.p, at(n.view), e.clientX - b.left, e.clientY - b.top, n.rot); }; if (window.__hwTestHooks) window.__hwMirror = Object.assign(o, { look: () => o.now(geo).view, pickAt: (x, y) => { const n = o.now(geo); return pickMirror(k, n.p, at(n.view), x - g.x, y - g.y, n.rot); }, fam: PLN.MUSCLE_FAMILY });
+    st.current.pick = e => { const b = cv.getBoundingClientRect(), n = o.now(geo); return pickMirror(k, n.p, at(n.view), e.clientX - b.left, e.clientY - b.top, n.rot); }; if (window.__hwTestHooks && !cv.closest("[data-week-body]")) window.__hwMirror = Object.assign(o, { look: () => o.now(geo).view, pickAt: (x, y) => { const n = o.now(geo); return pickMirror(k, n.p, at(n.view), x - g.x, y - g.y, n.rot); }, fam: PLN.MUSCLE_FAMILY });
     o.set(part, geo); go();
     const io = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(e => { const v = e[e.length - 1].isIntersecting; if (v === seen) return; seen = v; if (v) go(); else { clearTimeout(tm); cancelAnimationFrame(raf); raf = 0; } }) : null; if (io) io.observe(cv);
     const vis = () => { if (!document.hidden) go(); else clearTimeout(tm); }; document.addEventListener("visibilitychange", vis);
@@ -1608,7 +1604,7 @@ function RoomMat({ id, k, night, g, geo, st }) {
 }
 const can3 = id => (id ? is3(id) : !slow3 && !(typeof window !== "undefined" && window.__hwNo3d) && has3d());
 // tags(p) = what hangs on the things in the room: p(x, y) turns a place on the picture (390 × 844) into px of the stage
-function RoomStage({ k: k0, id, at, sit, night, cheer, idle, under, top, deck, tail = 56, minMid = 190, fig: figProps, onFig, tags, tempo, children, padTop = 0, mirror, boxed, lift = 0.4, ...rest }) { // lift = how much of the part under him the picture may leave to plain colour (1 = all of it, for long steps)
+function RoomStage({ k: k0, id, at, sit, night, cheer, idle, under, top, deck, tail = 56, minMid = 190, fig: figProps, onFig, tags, tempo, children, padTop = 0, sticky, mirror, boxed, lift = 0.4, ...rest }) { // lift = how much of the part under him the picture may leave to plain colour (1 = all of it, for long steps)
   const big = useParts() && !boxed, split = useSplit() && !boxed, inn = split && INDOOR.includes(k0), k = inn ? (sit ? "widesit" : "wide") : k0, R = ROOMS[k], RW = R.w || PW, RH = R.h || PH, near = !!(mirror && mirror.hold), box = useRef(null), mid = useRef(null), scene = useRef(null), isNear = useRef(near); isNear.current = near;
   const st = useRef({ n: 0, k: 0, want: 0 }), [m, setM] = useState(null); st.current.idle = !!idle;
   useLayoutEffect(() => {
@@ -1636,7 +1632,7 @@ function RoomStage({ k: k0, id, at, sit, night, cheer, idle, under, top, deck, t
     } else {
       if (inn) y = lim(m.b - 0.42 * Math.min(q.ppm * s, one0) - spot("wide", R.T).y * s - 1.1 * q.ppm * s, low, 0);
       else if (ROOMS[k].sky) y = Math.max(low, Math.min(m.a + (split ? 0 : 26) - 60 * s, m.b - 16 - q.y * s)); // the flag under the tabs, but he is always in sight
-      else y = lim((out && !split ? Math.min(m.b - 18, Math.max(m.b * 0.56, 190 * s, m.a ? m.a + 10 + 1.62 * q.ppm * s : 0)) /* his head under the tabs */ : m.b - (split ? (m.b - m.a) * 0.24 : 18)) - (q.y + 0.1 * q.ppm) * s, low, 0); if (split && !inn) y = Math.min(0, Math.max(y, 14 - (q.y - 1.86 * q.ppm) * s)); // his head is always in the picture
+      else y = lim((out && !split ? Math.min(m.b - 18, Math.max(m.b * 0.56, 190 * s, m.a ? m.a + 10 + 1.62 * q.ppm * s : 0)) /* his head under the tabs */ : m.b - (split ? (m.b - m.a) * (mirror && m.H < 520 ? 0.04 : 0.24) : 18)) - (q.y + 0.1 * q.ppm) * s, low, 0); if (split && !inn) y = Math.min(0, Math.max(y, 14 - (q.y - 1.86 * q.ppm) * s)); // his head is always in the picture
       if (three && mirror) { const p = q.ppm * s; const y0 = Math.max(0, Math.min(m.a - 40, y + q.y * s - 2.5 * p)); g = { x: 0, y: y0, w: m.W, h: Math.min(m.h, Math.max(m.b + 46, y + q.y * s + 0.5 * p)) - y0, ox: ox + q.x * s, oy: y + q.y * s - y0, ppm: p }; }
       else if (three) { const p = Math.min(q.ppm * s * (R.mz || 1), inn ? one0 : 1e9), w = (out ? 4 : 2.3) * p, up = 2.3 * p; /* outside the shadow is long */ g = { x: ox + q.x * s - w / 2, y: y + q.y * s - up, w, h: up + 0.5 * p, ox: w / 2, oy: up, ppm: p }; }
     }
@@ -1675,7 +1671,7 @@ function RoomStage({ k: k0, id, at, sit, night, cheer, idle, under, top, deck, t
   if (split) return (
     <div data-room={k0} data-room-night={night ? 1 : 0} data-room-split {...rest} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", alignItems: "start" }}>
       <section ref={box} style={{ ...sect, position: "sticky", top: 0, height: "100dvh", background: "transparent", overflow: "visible", clipPath: big ? "inset(0 -100% 0 0)" : "inset(0 -56px 0 0)" }}>{pics}<div ref={mid} style={{ position: "absolute", left: 0, right: 0, top: inn ? "4%" : "8%", bottom: "4%" }} /></section>
-      <div className="rmR" style={{ position: "relative", zIndex: 1, minHeight: "100dvh", boxSizing: "border-box", padding: `calc(${padTop}px + var(--sat)) ${side}px calc(40px + var(--sab))`, display: "flex", flexDirection: "column", maxWidth: 640, width: "100%", margin: "0 auto" }}><div className="rmIn">{top}</div><div className="rmIn" style={{ marginTop: "min(18px, 2vh)" }}>{deck}</div>{children}</div>
+      <div className="rmR" style={{ position: "relative", zIndex: 1, minHeight: "100dvh", boxSizing: "border-box", padding: `calc(${padTop}px + var(--sat)) ${side}px calc(40px + var(--sab))`, display: "flex", flexDirection: "column", maxWidth: 640, width: "100%", margin: "0 auto" }}><div className={sticky ? "rmStick" : "rmIn"} style={sticky ? { "--stkBg": C.over } : undefined}>{top}</div><div className="rmIn" style={{ marginTop: "min(18px, 2vh)" }}>{deck}</div>{children}</div>
     </div>
   );
   return (
@@ -1965,7 +1961,7 @@ function InfoPop({ info, onClose }) {
     window.addEventListener("resize", place); window.addEventListener("keydown", k);
     return () => { cancelAnimationFrame(t); window.removeEventListener("resize", place); window.removeEventListener("keydown", k); a.removeAttribute("data-info-on"); a.removeAttribute("aria-expanded"); };
   }, [info]);
-  const paras = (Array.isArray(info.text) ? info.text : [info.text]).filter(Boolean), bg = "#fbf3e2", fg = INKP; // 2.0.0: a note of paper
+  const paras = (Array.isArray(info.text) ? info.text : [info.text]).filter(Boolean), bg = "var(--pp1)", fg = INKP; // 2.0.0: a note of paper
   return createPortal(
     <div data-info-pop-wrap onPointerDown={e => { if (!box.current || !box.current.contains(e.target)) { e.preventDefault(); close(); } }} style={{ position: "fixed", inset: 0, zIndex: 120 }}>
       <div ref={box} role="dialog" aria-label={info.title} data-info-sheet data-info-pop className={out ? "ipOut" : "ipIn"}
@@ -2183,7 +2179,7 @@ const stamp = d => `${dateKey(d)}-${String(d.getHours()).padStart(2, "0")}${Stri
 // 1.10.0 (Michael, Nov 11: "the main theme should be the universal black, OLED"): new installs start in Black;
 // everyone who already has saved settings keeps the theme stored there (Navy was always saved explicitly).
 const REVIEW_MIN = 6, REVIEW_DAYS = 10; // 1.10.0 Google Play rating: workouts and days of use before the first ask
-const DEFAULT_SETTINGS = { sndTap: true, sndFx: true, sndTimer: true, volume: "mid", vibrate: true, keepAwake: true, aiCopy: false, exOff: [] };
+const DEFAULT_SETTINGS = { sndTap: true, sndFx: true, sndTimer: true, volume: "mid", vibrate: true, keepAwake: true, exOff: [] };
 const loadSettings = () => readSaved(SETTINGS_KEY);
 async function saveSettings(st) { await store.set(SETTINGS_KEY, JSON.stringify(st)); }
 const loadProfile = () => readSaved(PROFILE_KEY);
@@ -2789,22 +2785,6 @@ function ExitPrompt({ onStay, onLeave, history, session }) {
 }
 // Section title with a quiet count on the right (Profile: ranks, badges).
 // One number tile (Profile): label top left, icon top right, the number below (same spot in every tile), a quiet line at the bottom.
-function StatTile({ label, value, icon, icoCol, color, sub, children, data, compact }) {
-  const ico = ICONS[icon] ? <Ico n={icon} size={compact ? 17 : 20} color={icoCol || C.dim} /> : <span aria-hidden="true" style={{ fontSize: compact ? 14 : 17, lineHeight: 1, flexShrink: 0 }}>{icon}</span>;
-  // 1.11.0: in the small tiles the icon took the room of the label ("Sorozato/k" in Hungarian at 360 px): there it stands
-  // next to the number and the label has the whole width
-  return (
-    <div data-stat={data} style={{ ...card, ...tileR(), padding: compact ? "11px 9px 11px 11px" : "13px 15px", display: "flex", flexDirection: "column", minWidth: 0 }}>
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 6 }}>
-        <span data-stat-label style={{ fontSize: 13, color: C.dim, fontWeight: 600, minWidth: 0, lineHeight: 1.25, overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{label}</span>
-        {!compact && ico}
-      </div>
-      <div style={{ fontFamily: DISPLAY, fontSize: compact ? 30 : 36, fontWeight: 900, color: color || C.chalk, lineHeight: 1, marginTop: sub || children ? 8 : "auto", paddingTop: sub || children ? 0 : 8, fontVariantNumeric: "tabular-nums", ...(compact ? { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 4 } : {}) }}>{compact ? <><span style={{ minWidth: 0 }}>{value}</span>{ico}</> : value}</div>
-      {children}
-      {sub && <div style={{ fontSize: 13, color: C.dim, marginTop: "auto", paddingTop: 8, lineHeight: 1.35 }}>{sub}</div>}
-    </div>
-  );
-}
 
 // ─── TOP BAR + MENU ─────────────────────────────────────────────────────────
 // Screens: train (home), calories, history, profile, friends (1.5.0), settings. One menu button (☰) top right
@@ -3321,7 +3301,7 @@ function MenuBody({ screen, history, profile, session, onGo, onResume, onNews, g
   const items = MENU_ORDER.map(id => ({ id, label: navTitle(id), badge: id === "friends" ? badge : id === "shop" ? chestN : 0 })), me = screen === "profile" && !session;
   return (
     <SignPost>
-      <button onClick={() => onGo("profile")} data-menu-me data-screen="profile" aria-current={me ? "page" : undefined} aria-label={`${navTitle("profile")}: ${profile.name || T("defaultName")}`} className="drawerItem" style={{ ...btnBase, "--i": 0, position: "relative", display: "flex", alignItems: "center", gap: 12, padding: "11px 14px 12px", borderRadius: 8, background: me ? C.signal : "linear-gradient(170deg, #fbf3e2, #efdcb4)", borderBottom: `4px solid ${me ? EDGE[C.signal] : "#a98a5c"}`, color: INKP, textAlign: "left", boxShadow: "0 4px 8px #06100c4d" }}>
+      <button onClick={() => onGo("profile")} data-menu-me data-screen="profile" aria-current={me ? "page" : undefined} aria-label={`${navTitle("profile")}: ${profile.name || T("defaultName")}`} className="drawerItem" style={{ ...btnBase, "--i": 0, position: "relative", display: "flex", alignItems: "center", gap: 12, padding: "11px 14px 12px", borderRadius: 8, background: me ? C.signal : "linear-gradient(170deg, var(--pp1), var(--pp2))", borderBottom: `4px solid ${me ? EDGE[C.signal] : "#a98a5c"}`, color: INKP, textAlign: "left", boxShadow: "0 4px 8px #06100c4d" }}>
         <BdayHalo size={50}><Avatar profile={profile} size={50} /></BdayHalo>
         <span style={{ minWidth: 0, flex: 1, display: "block" }}>
           <span style={{ display: "block", fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.05, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{profile.name || T("defaultName")}</span>
@@ -3409,6 +3389,22 @@ function MiniPlayer({ session, live, onOpen }) {
 // The boxes for History and the workout switches are gone from here: the trail, the week and Settings have them.
 const CHK = "#f4f1e4", CHY = "#ffdc6b", CHG = "#9be8b4";
 const CHK_BOX = ["M4 5C11 4 19 4.500 25 4 26 11 25 18 25.500 25 18 26 11 25 4.500 25.500 4 18 5 11 4 4", "M5 4C12 5 18 3.500 26 4.500 25 12 26 18 25 25.500 18 25 11 26 4 25 5 18 4 11 5 3"];
+const chalkIt = () => ({ color: CHK, ...FRAME(9, 8), boxShadow: "4px 7px 0 #00000033, 6px 12px 18px #00000040", background: "radial-gradient(60% 340px at 22% 180px, #ffffff14, #fff0), radial-gradient(50% 300px at 78% 66%, #ffffff12, #fff0), linear-gradient(160deg, #26463d, #1c382f)" });
+const ChalkDust = () => <span aria-hidden="true" style={{ position: "absolute", inset: 0, background: "url(room/ch_dust.webp) 0 0 / 160px", pointerEvents: "none" }} />;
+const ChalkLine = ({ style, w = 2.4 }) => <svg aria-hidden="true" viewBox="0 0 300 8" preserveAspectRatio="none" style={{ display: "block", width: "100%", height: 8, margin: "3px 0 12px", ...style }}><path d="M2 5C60 2 120 6 180 3.5S270 3 298 5" fill="none" stroke={CHK} strokeWidth={w} strokeLinecap="round" vectorEffect="non-scaling-stroke" /></svg>;
+// Slate = one chalkboard for as many parts as there are; inside it a StatCard is only a title with a chalk line and what belongs to it.
+// `mag` = it hangs on the fridge on four magnets instead of on the wall
+const SlateCtx = createContext(false);
+function Slate({ mag, tray, children, style, ...rest }) {
+  const night = useNight() ? "n" : "d";
+  return (
+    <div data-slate="" {...rest} style={{ position: "relative", ...style }}>
+      <div style={{ ...chalkIt(), position: "relative", overflow: "hidden", padding: "18px 15px 20px", boxSizing: "border-box" }}><ChalkDust /><div style={{ position: "relative" }}><SlateCtx.Provider value={true}>{children}</SlateCtx.Provider></div></div>
+      {mag && [0, 1].map(i => <span key={i} aria-hidden="true" style={{ position: "absolute", top: -7, left: i ? "auto" : 26, right: i ? 26 : "auto", width: 24, height: 24, borderRadius: 99, background: i ? "radial-gradient(circle at 36% 30%, #ffe89a, #f2bd2e 48%, #c18e16)" : "radial-gradient(circle at 36% 30%, #ff9d86, #d9573f 48%, #a53a26)", boxShadow: "2px 4px 5px #0000006b" }} />)}
+      {tray && <div aria-hidden="true" style={{ position: "relative", zIndex: 1, height: 11, margin: "-3px 14px 0", borderRadius: "2px 2px 5px 5px", background: "linear-gradient(#c98f57, #a06a38 55%, #7f5129)", boxShadow: "4px 7px 0 #00000030", pointerEvents: "none" }}><img src={`room/ch_tray_${night}.webp`} alt="" draggable={false} style={{ position: "absolute", left: "7%", bottom: 1, width: 190, height: 33 }} /></div>}
+    </div>
+  );
+}
 function ChalkBoard({ history }) {
   const [sheet, setSheet] = useState(false);
   const night = useNight() ? "n" : "d", wk = weekKey(dateKey()), list = challengeStatus(history, wk), left = daysBetween(dateKey(), addDays(wk, 6)) + 1, doneN = list.filter(c => c.done).length;
@@ -4240,17 +4236,18 @@ function SetupCard({ profile, kcal, onFix, onClose }) {
 const PAGER_START = {};
 // same (1.8.2, Michael: Home jumped when the two pages fitted the bar each on their own): the strip always has the
 // height of the tallest page, so switching pages never changes the scroll length
-function usePager(name, n, lay, same, start) {
+function usePager(name, n, { same, start, flat } = {}) {
   const pager = useRef(null), pages = useRef([]), knob = useRef(null), ctl = useRef({});
   const [page, setPage] = useState(() => { const s = PAGER_START[name] !== undefined ? PAGER_START[name] : start || 0; delete PAGER_START[name]; return Math.max(0, Math.min(n - 1, s)); });
   const [pagerEl, setPagerEl] = useState(null); // the strip may appear later (Calories shows a form first)
-  const wide = useWide(); // 1.7.0: on a wide screen the pages stand side by side (no tabs, no swiping)
+  const mq = useWide(), wide = mq || !!flat; // 2.0.0 (Michael, Dec 29: "on a PC it looks like a mess"): a wide screen has the same tabs, one page at a time over the whole width; nothing to swipe there
   // 1.11.0: a screen opens with only the page you see; its neighbours are drawn right after the slide-in, one at a time
   // (the Profile drew ~50 badges, every rank and all the charts before its first frame: 1.7 s on a mid-range phone).
   // A tap on a tab or the first sideways move draws the rest at once, so a page is never empty when it slides in.
   // show(i) = is this page drawn yet; a page once drawn stays drawn.
   const first = useRef(page), [warm, setWarm] = useState(0);
-  const show = i => wide || i === page || Math.abs(i - first.current) <= warm;
+  const been = useRef(new Set()); been.current.add(page);
+  const show = i => i === page || been.current.has(i) || (!wide && Math.abs(i - first.current) <= warm);
   ctl.current.warm = warm;
   const warmAll = now => { if (ctl.current.warm >= n) return; ctl.current.warm = n; if (now) flushSync(() => setWarm(n)); else setWarm(n); };
   useEffect(() => {
@@ -4258,20 +4255,12 @@ function usePager(name, n, lay, same, start) {
     const t = setTimeout(() => startTransition(() => setWarm(w => w + 1)), warm ? 120 : 420);
     return () => clearTimeout(t);
   }, [warm, wide]);
-  const [cols, setCols] = useState(n); // how many pages fit next to each other (at least ~340 px each)
-  useLayoutEffect(() => {
-    const el = pager.current; if (!wide || !el) return;
-    const fit = () => setCols(Math.max(1, Math.min(n, Math.floor((el.clientWidth + 18) / 358))));
-    fit();
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fit) : null;
-    if (ro) ro.observe(el); else window.addEventListener("resize", fit);
-    return () => { if (ro) ro.disconnect(); else window.removeEventListener("resize", fit); };
-  }, [pagerEl, wide]);
   // 1.5.7 (Michael, video: a tab tap jumped instantly or swung back and forth): a tab tap no longer uses the browser's
   // smooth scroll, which on Android fights with scroll-snap (and with any size change) and can jump or bounce. The app
   // moves the strip itself with the app's ease curve while snapping is off, and the knob follows the strip. A finger
   // on the strip stops that move at once and the normal swipe takes over.
   const goPage = i => {
+    if (wide) { if (i === page) return; sfxTap(); setPage(i); window.scrollTo(0, 0); return; }
     const el = pager.current; if (!el) return; sfxTap();
     warmAll(true);
     const c = ctl.current, W = Math.max(1, el.clientWidth), from = el.scrollLeft, to = i * W;
@@ -4390,7 +4379,6 @@ function usePager(name, n, lay, same, start) {
   ctl.current.page = page;
   // labels: [label, icon] or {label, icon, badge, data, attrs}
   const tabItems = (labels, onHold) => {
-    if (wide) return null;
     const items = labels.map(lb => (Array.isArray(lb) ? { label: lb[0], icon: lb[1] } : typeof lb === "object" ? lb : { label: lb, icon: "dots" }));
     return {
       name, active: page, onPick: i => goPage(i), knob: knobFn.current, items,
@@ -4402,12 +4390,8 @@ function usePager(name, n, lay, same, start) {
   // which restarted everything (and stopped a page move halfway)
   const refFn = useRef(null);
   if (!refFn.current) refFn.current = node => { pager.current = node; setPagerEl(node); };
-  const ly = wide && lay && lay[cols];
-  const pagerProps = { ref: refFn.current, className: wide ? "swGrid" : "swPager", [`data-${name}-pager`]: page, ...(wide ? { "data-wide": cols, style: { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, ...(ly ? { gridTemplateRows: ly.rows } : {}) } } : {}) };
-  // three pages in two columns: the second one stands on the right next to the other two (no gap under the first)
-  // (or a layout the screen gives per column count, e.g. Profile: four pages)
-  const span3 = !wide ? null : ly ? ly.at : n === 3 && cols === 2 ? [{ gridColumn: 1, gridRow: 1 }, { gridColumn: 2, gridRow: "1 / span 2" }, { gridColumn: 1, gridRow: 2 }] : null;
-  const pageProps = i => ({ ref: el => (pages.current[i] = el), className: "swPage", [`data-${name}-page`]: String(i), "aria-hidden": wide ? undefined : page !== i, ...(span3 ? { style: span3[i] } : {}) });
+  const pagerProps = { ref: refFn.current, className: wide ? "wPages" : "swPager", [`data-${name}-pager`]: page };
+  const pageProps = i => ({ ref: el => (pages.current[i] = el), className: "swPage", [`data-${name}-page`]: String(i), "aria-hidden": page !== i, ...(wide && page !== i ? { style: { display: "none" } } : {}) });
   return { page, goPage, jumpPage, tabs, tabItems, pagerProps, pageProps, show, wide };
 }
 
@@ -4891,7 +4875,6 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
         </div>
         {offDay && wdSel === todayWd && st.n > 0 && st.gap < 2 && !active && <div data-room-safe style={{ fontSize: 15, fontWeight: 500, color: C.chalk, lineHeight: 1.4 }}>{T("streakSafe", { n: st.n })}</div>}
         {last && risk && !active && <div data-room-risk style={{ fontSize: 15, fontWeight: 600, color: C.signal, lineHeight: 1.35 }}>{noEmo(T(weekOn && PLN.isRest(P, todayWd) ? "streakOffRisk" : "streakAtRisk", { n: st.n }))}</div>}
-        {(!short || split) && <button type="button" data-home-kcal={kn ? "on" : "setup"} onClick={goTo("calories")} style={{ ...btnBase, background: "transparent", color: C.chalk, padding: 0, minHeight: 40, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, fontSize: 16, fontWeight: 600, textAlign: "left" }}>{kn ? <><span>{T("kcTile")}</span><span style={{ fontWeight: 500 }}><b data-home-kcal-eaten style={{ fontWeight: 800 }}>{nf(kn.eaten)}</b> / {nf(kn.target)} kcal</span></> : <><span>{T("kcHomeSetup")}</span><Arrow /></>}</button>}
         {!active && <button type="button" data-key-main data-fstart-go data-start onClick={go} className="b3d" style={roomMain()}>{cap}</button>}
       </div>
     );
@@ -5530,7 +5513,7 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
             <button data-kc-add onClick={() => { if (!Number(amount)) return; add(); setFood(false); }} disabled={!Number(amount)} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 14, padding: 16, opacity: Number(amount) ? 1 : 0.5 }}>{Number(amount) ? T("kcAddBtn", { n: nf(Number(amount)) }) : T("kcAddBtn0")}</button>
   </>;
   const meCard = (
-          <Sect title={<>{T("kcSettings")}<InfoQ id="kc" title={T("kcSettings")} text={[T("kcAutoAge"), T("kcDisclaimer")]} /></>} data-kcsettings style={{ marginTop: 10 }}>
+          <div data-kcsettings><StatCard data="kcme" title={<>{T("kcSettings")}<InfoQ id="kc" title={T("kcSettings")} text={[T("kcAutoAge"), T("kcDisclaimer")]} /></>}>
             <div style={{ fontSize: 15, color: C.chalk, lineHeight: 1.6 }}>
               {T("kcSummary", { sex: T(kcal.sex === "f" ? "kcFemale" : "kcMale"), age, h: kcal.height, w: fmtW0(kcal.weight) })}<br />
               <span style={{ color: C.dim }}>{T("kcAct_" + kcal.activity)}</span>
@@ -5544,30 +5527,30 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
               <button onClick={() => { sfxTap(); setEditing(true); }} style={{ ...ghostBtn, flex: 1 }}>{T("kcEdit")}</button>
               <button onClick={() => { sfxTap(); setChangingGoal(true); }} style={{ ...ghostBtn, flex: 1, color: SYS.fg, borderColor: SYS.line }}>{T("kcChangeGoal")}</button>
             </div>
-          </Sect>
+          </StatCard></div>
   );
   return (
-    <Surface k="cold" data-kc-room="" pad={pg.wide ? 92 : 78 + 52 + 4}>
+    <Surface k={pg.page === 2 ? "table" : "cold"} data-kc-room="" pad={78 + 52 + 4}>
       {pg.tabs([[T("kcToday"), "plate"], [T("kcTabCal"), "calendar"], [T("kcTabMe"), "scale"]], undefined, true)}
       <div {...pg.pagerProps}>
-        <div {...pg.pageProps(0)}>
+        <div {...pg.pageProps(0)}><div className="wTwo">
           <KcDoor kcal={kcal} age={age} history={history} today={today} target={target} eaten={eaten} left={left} pct={pct} over={over} wk={wk} goalName={goalName} onAdd={() => { sfxTap(); setFood(true); }} />
-          <TodayShelves kcal={kcal} day={today} onRemove={remove} />
+          <div><TodayShelves kcal={kcal} day={today} onRemove={remove} />
           {(isNative || window.__hwHealthSim) && <div style={{ marginTop: 18 }}><HealthCard kcal={kcal} setKcal={setKcal} defOpen={fold("hc")} onToggle={v => (KC_FOLD.hc = v)} /></div>}
           {days.length > 0 && <ColdShelves data-kc-notes={days.length} style={{ marginTop: 20 }}>
             {days.slice(0, 14).map(d => { const tot = dayTotal(kcal, d), q = kcalNow(history, d); return (
               <ColdItem key={d} data-kc-note={d} data-kc-boxes={boxesOf(tot)} pics={Array.from({ length: boxesOf(tot) }, (_, i) => boxesOf(tot) - 1 - i)} onClick={() => { sfxTap(); setOpenDay(d); pg.goPage(1); }} name={capFirst(fmtWith(parseKey(d), { weekday: "short", day: "numeric", month: "numeric" }))} n={tot} hit={!!(q && q.hit)} />); })}
           </ColdShelves>}
-        </div>
+        </div></div></div>
         <div {...pg.pageProps(1)}>
-          {pg.show(1) && <KcalCalendar history={history} kcal={kcal} profile={profile} age={age} sel={openDay || today} onSel={d => { sfxTap(); setOpenDay(d); }} />}
-          {pg.show(1) && (() => { const d = openDay || today, tot = dayTotal(kcal, d), tg = kcalTarget(kcal, ageOn(profile.birth, d) ?? age, history, d), has = tot > 0 || ((kcal.log || {})[d] || []).length > 0; return (
-            <Paper data-kc-day-detail={d} key={d} className="titleIn" style={{ marginTop: 30 }}>
-              <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, flexWrap: "wrap", marginBottom: 6 }}><span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800 }}>{capFirst(fmtDate(d, true))}</span><span style={{ fontSize: 15, fontWeight: 700 }}>{nf(tot)} / {nf(tg)}</span></div>
-              {has ? <DayEntries paper kcal={kcal} day={d} onRemove={remove} /> : <div style={{ fontSize: 15, color: INKD, lineHeight: 1.5 }}>{T("kcDayEmpty")}</div>}
-            </Paper>); })()}
+          {pg.show(1) && <Slate mag style={{ marginTop: 12 }}><div className="wTwo"><div><KcalCalendar history={history} kcal={kcal} profile={profile} age={age} sel={openDay || today} onSel={d => { sfxTap(); setOpenDay(d); }} /></div>
+          {(() => { const d = openDay || today, tot = dayTotal(kcal, d), tg = kcalTarget(kcal, ageOn(profile.birth, d) ?? age, history, d), has = tot > 0 || ((kcal.log || {})[d] || []).length > 0; return (
+            <div data-kc-day-detail={d} key={d} className="titleIn" style={{ marginTop: 24 }}>
+              <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}><span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800 }}>{capFirst(fmtDate(d, true))}</span><span style={{ fontSize: 16, fontWeight: 700, color: CHY }}>{nf(tot)} / {nf(tg)}</span></div>
+              <ChalkLine style={{ margin: "3px 0 2px" }} />{has ? <DayEntries kcal={kcal} day={d} onRemove={remove} /> : <div style={{ fontSize: 15, lineHeight: 1.5, paddingTop: 8 }}>{T("kcDayEmpty")}</div>}
+            </div>); })()}</div></Slate>}
         </div>
-        <div {...pg.pageProps(2)}>{pg.show(2) && <WeightCard kcal={kcal} setKcal={setKcal} />}{meCard}</div>
+        <div {...pg.pageProps(2)} data-kc-floor=""><div style={{ containerType: "inline-size" }}>{pg.show(2) && <WeightCard kcal={kcal} setKcal={setKcal}>{meCard}</WeightCard>}</div></div>
       </div>
       {food && <Sheet title={T("kcAddTitle")} onClose={() => setFood(false)} short><div data-kc-log>{logForm}</div></Sheet>}
     </Surface>
@@ -5607,7 +5590,30 @@ const fmtW0 = v => Number(v).toLocaleString(LANG, { maximumFractionDigits: 1 });
 const signed = (v, f) => (Math.abs(v) < 0.05 ? f(0) : `${v > 0 ? "+" : "−"}${f(Math.abs(v))}`);
 const unitTxt = (n, unit) => { try { return new Intl.NumberFormat(LANG, { style: "unit", unit, unitDisplay: "long" }).format(n); } catch (_) { return `${n}`; } };
 const WT_RANGES = [[30, () => unitTxt(30, "day")], [90, () => unitTxt(90, "day")], [365, () => unitTxt(1, "year")]];
-function WeightCard({ kcal, setKcal }) {
+// The scale (2.0.0, from photos of mechanical ones): the picture is the plate and the chrome ring, the numbers and the needle are drawn here.
+// The dial goes to 150 kg; whoever weighs more gets one to 200 or 300. The needle swings to your weight when you open the page and after every new one.
+function DialScale({ kg, children }) {
+  const night = useNight(), max = kg <= 150 ? 150 : kg <= 200 ? 200 : 300, step = max === 300 ? 50 : 25, [v, setV] = useState(reducedMotion() ? kg : 0);
+  useEffect(() => { const t = setTimeout(() => setV(Math.max(0, Math.min(max, kg))), 160); return () => clearTimeout(t); }, [kg, max]);
+  const at = (x, r) => { const a = (x / max) * Math.PI * 2; return [-r * Math.sin(a), r * Math.cos(a)]; }, n = max / (max === 300 ? 5 : 2.5), ticks = Array.from({ length: n }, (_, i) => (i * max) / n);
+  return (
+    <div data-dial-scale={kg} style={{ position: "relative", width: "100%", maxWidth: 372, margin: "0 auto", aspectRatio: "360 / 350" }}>
+      <img src={`room/kc_scale_${night ? "n" : "d"}.webp`} alt="" draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
+      <svg aria-hidden="true" viewBox="0 0 360 350" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}>
+        <g transform="translate(172 98.5) scale(1 .883)">
+          <circle r="70.500" fill={night ? "#101e1b" : "#15272a"} /><circle r="70.500" fill="none" stroke="#000" strokeOpacity=".35" strokeWidth="5" />
+          {ticks.map((x, i) => { const m = Math.abs(x / step - Math.round(x / step)) < 1e-6, h = i % 2 === 0, a = at(x, 66), b = at(x, m ? 56 : h ? 60 : 62.500); return <line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#f4f1e4" strokeOpacity={m ? 1 : 0.6} strokeWidth={m ? 2.6 : 1.2} />; })}
+          {Array.from({ length: Math.round(max / step) }, (_, i) => { const p = at(i * step, 44); return <text key={i} x={p[0]} y={p[1] + 5} textAnchor="middle" fill="#f4f1e4" fontSize="15" fontWeight="800" style={{ fontFamily: DISPLAY }}>{i * step}</text>; })}
+          <g style={{ transform: `rotate(${(v / max) * 360}deg)`, transition: reducedMotion() ? "none" : "transform 1.5s cubic-bezier(.3, 1.45, .45, 1)" }}><path d="M-2 4L-1.300 61 0 65 1.300 61 2 4z" fill="#ff6a4d" /><path d="M0 4L0 65 1.300 61 2 4z" fill="#d84a30" /><path d="M-3.500 0L-2.500-18 2.500-18 3.500 0z" fill="#d84a30" /></g>
+          <circle r="9" fill="#d5dcda" /><path d="M-9 0A9 9 0 0 0 6.400 6.400L-6.400-6.400A9 9 0 0 0-9 0" fill="#9ca8a6" />
+          <path d="M-58-32A66 66 0 0 1 10-65L-6-48A50 50 0 0 0-44-24z" fill="#fff" fillOpacity=".08" />
+        </g>
+      </svg>
+      {children}
+    </div>
+  );
+}
+function WeightCard({ kcal, setKcal, children }) { // children = the rest of the board under the scale
   const today = dateKey(), [range, setRange] = useState(90), [log, setLog] = useState(false);
   const all = useMemo(() => weightTrend(weightSeries(kcal)), [kcal]);
   const pts = all.filter(p => dayNo(today) - dayNo(p.d) <= range), pace = weightPace(all, today), last = all[all.length - 1];
@@ -5615,22 +5621,25 @@ function WeightCard({ kcal, setKcal }) {
   const first = pts[0], delta = pts.length > 1 ? last.kg - first.kg : null;
   const box = (l, v, extra) => <div {...extra} style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 13, color: C.dim, fontWeight: 600 }}>{l}</div><div style={{ fontSize: 15, fontWeight: 800, color: C.chalk, marginTop: 2, fontVariantNumeric: "tabular-nums" }}>{v}</div></div>;
   return (
-    <Sect data-weight title={<>{T("wtT")}<InfoQ id="weight" title={T("wtT")} text={[T("wtI1"), T("wtI2")]} /></>} style={{ marginTop: 0 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div data-weight-now style={{ fontFamily: DISPLAY, fontSize: 46, fontWeight: 900, lineHeight: 0.95, color: C.chalk }}>{fmtW(last ? last.kg : kcal.weight)}<span style={{ fontSize: 18, color: C.dim, marginLeft: 5 }}>kg</span></div>
-          {delta !== null && <div data-weight-delta style={{ fontSize: 13, color: C.dim, marginTop: 5 }}><b style={{ color: C.chalk }}>{signed(delta, fmtW)} kg</b> · {T("wtSince", { d: fmtShortDM(parseKey(first.d)) })}</div>}
+    <div data-weight className="wTwo"><div>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, color: "var(--on)", margin: "0 2px 6px" }}>{T("wtT")}<InfoQ id="weight" title={T("wtT")} text={[T("wtI1"), T("wtI2")]} /></div>
+      <DialScale kg={last ? last.kg : Number(kcal.weight) || 0}>
+        <div style={{ position: "absolute", left: "13%", right: "15%", top: "56%", bottom: "17%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "space-between" }}>
+          <div data-weight-now style={{ fontFamily: DISPLAY, fontSize: "min(46px, 11.500cqw)", fontWeight: 900, lineHeight: 1, color: C.chalk, textShadow: "0 2px 0 #00000059" }}>{fmtW(last ? last.kg : kcal.weight)}<span style={{ fontSize: 18, marginLeft: 5 }}>kg</span></div>
+          <button type="button" data-weight-log onClick={() => { sfxTap(); setLog(true); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), width: "auto", minWidth: "62%", minHeight: 44, padding: "10px 20px", fontSize: 16, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7 }}><Ico n="plus" size={16} color={C.signalInk} />{T("wtLog")}</button>
         </div>
-        <button type="button" data-weight-log onClick={() => { sfxTap(); setLog(true); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), width: "auto", padding: "13px 16px", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 7, flexShrink: 0 }}><Ico n="plus" size={16} />{T("wtLog")}</button>
-      </div>
+      </DialScale></div>
+    <Slate tray style={{ marginTop: 10 }}><StatCard data="weight" title={T("progress")} meta={null}>
+      {delta !== null && <div data-weight-delta style={{ fontSize: 15, color: C.dim }}><b style={{ color: C.chalk }}>{signed(delta, fmtW)} kg</b> · {T("wtSince", { d: fmtShortDM(parseKey(first.d)) })}</div>}
       {pts.length > 1 ? <WeightChart pts={pts} /> : <div data-weight-empty style={{ fontSize: 13, color: C.dim, lineHeight: 1.5, marginTop: 12 }}>{T("wtNeed")}</div>}
       {all.length > 1 && <Seg label={T("wtT")} value={range} onPick={v => { sfxTap(); setRange(v); }} items={WT_RANGES.map(([d, l]) => [d, l(), { "data-weight-range": d }])} style={{ marginTop: 10 }} />}
       {all.length > 1 && <div style={{ display: "flex", gap: 12, marginTop: 12, paddingTop: 12, borderTop: `1px solid ${C.line}` }}>
         {box(T("wtPace"), pace === null ? <span style={{ fontSize: 13, fontWeight: 600, color: C.dim }}>{T("wtPaceNeed")}</span> : T("wtWeek", { kg: signed(pace, v => fmtW0(v)) }), { "data-weight-pace": pace === null ? "" : pace })}
         {box(T("kcGoalNow"), want ? T("wtWeek", { kg: signed(want, v => Number(v).toLocaleString(LANG)) }) : T("kcMaintainT"), { "data-weight-goal": want })}
       </div>}
+      </StatCard>{children}</Slate>
       {log && <WeightSheet kcal={kcal} setKcal={setKcal} list={all} onClose={() => setLog(false)} />}
-    </Sect>
+    </div>
   );
 }
 function WeightChart({ pts, h = 150 }) {
@@ -5699,7 +5708,7 @@ function WeightSheet({ kcal, setKcal, list, onClose }) {
 // with today's number, under it glass shelves: what you ate today, then a shelf for every few days before. All food is the same kind of box (Michael, the same
 // day: "if someone writes a schnitzel, a picture can't show it; and Samsung Health doesn't say what I ate"): one box = one meal, its lid says when (0 yellow = morning,
 // 1 green = midday, 2 blue = evening), its size how much. A day before = its boxes on top of each other. A shelf repeats both ways (`fr_shelf.webp`, 780 × 370 units), so a list never ends in the middle.
-const CZ = 0.62, COLD_H = Math.round(370 * CZ), COLD_NIGHT = { filter: "brightness(.84)" }, boxesOf = n => (n < 900 ? 1 : n < 1900 ? 2 : 3);
+const CZ = 0.62, COLD_H = Math.round(370 * CZ), COLD_NIGHT = { filter: "brightness(.86)" }, boxesOf = n => (n < 900 ? 1 : n < 1900 ? 2 : 3);
 const lidOf = ts => { const h = new Date(ts).getHours(); return h >= 4 && h < 11 ? 0 : h >= 11 && h < 17 ? 1 : 2; }, boxSize = n => (n < 250 ? 0.72 : n < 600 ? 0.86 : 1);
 // the meals of a day, oldest first: every own entry is one; what another app wrote within 45 minutes is one meal too (Samsung Health sends every food by itself, without its name)
 function mealsOf(kcal, day) {
@@ -5710,14 +5719,14 @@ function mealsOf(kcal, day) {
 const boxesFor = m => (m.all ? Array.from({ length: boxesOf(m.kcal) }, (_, i) => i) : Array.from({ length: m.kcal > 1000 ? 2 : 1 }, () => lidOf(m.ts)));
 function ColdShelves({ children, style, ...rest }) {
   const night = useNight();
-  return <div {...rest} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(104px, 1fr))", gridAutoRows: COLD_H, margin: "0 -18px", padding: "0 14px", background: `url(room/fr_shelf.webp) 50% 0 / ${780 * CZ}px ${COLD_H}px repeat`, ...(night ? COLD_NIGHT : {}), ...style }}>{children}</div>;
+  return <div {...rest} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(104px, 1fr))", gridAutoRows: COLD_H, margin: "0 -18px", padding: "0 14px", overflowX: "clip", background: `url(room/fr_shelf.webp) 50% 0 / ${780 * CZ}px ${COLD_H}px repeat`, ...(night ? COLD_NIGHT : {}), ...style }}>{children}</div>;
 }
 function ColdItem({ pics, size = 1, name, n, hit, dim, onClick, ...rest }) { // pics = the lids, from the lowest box up
   const z = CZ * size, foot = (40 + 250 - 86) * CZ + 24 * z, up = 66 * z; // where it stands; up = the next box on top of the last one
   return (
     <button type="button" {...rest} onClick={onClick} style={{ ...btnBase, position: "relative", display: "block", height: COLD_H, minWidth: 0, padding: 0, borderRadius: 12, background: "transparent", color: INKP, textAlign: "center" }}>
       <span aria-hidden="true" style={{ position: "absolute", inset: 0, opacity: dim ? 0.5 : 1, pointerEvents: "none" }}>{pics.map((k, i) => <img key={i} data-box={k} src={`room/fd_box${k}.webp`} alt="" draggable={false} style={{ position: "absolute", left: "50%", top: foot - 125 * z - i * up, width: 230 * z, height: 125 * z, marginLeft: (-115 + (i % 2 ? 5 : 0)) * z }} />)}</span>
-      <span style={{ position: "absolute", left: 3, right: 3, top: 148, display: "flex", justifyContent: "center" }}><span style={{ boxSizing: "border-box", maxWidth: "100%", minWidth: 62, background: "#fdfefe", borderRadius: 4, padding: "4px 7px 5px", boxShadow: "0 0 0 1px #8fa2a833, 0 3px 5px #3a525947", opacity: dim ? 0.75 : 1 }}>
+      <span style={{ position: "absolute", left: 3, right: 3, top: 148, display: "flex", justifyContent: "center" }}><span style={{ boxSizing: "border-box", maxWidth: "100%", minWidth: 62, background: "#dde9e6", borderRadius: 4, padding: "4px 7px 5px", boxShadow: "0 0 0 1px #8fa2a833, 0 3px 5px #3a525947", opacity: dim ? 0.75 : 1 }}>
         <span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "anywhere", fontSize: 13, fontWeight: 600, lineHeight: 1.2 }}>{name}</span>
         <span style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 4, fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, lineHeight: 1.2, textDecoration: dim ? "line-through" : "none" }}>{nf(n)}{hit && <span style={{ color: "#1f7a4d", display: "flex" }}><Ico n="check" size={15} /></span>}</span>
       </span></span>
@@ -5731,7 +5740,7 @@ function TodayShelves({ kcal, day, onRemove }) {
     <>
       {ign && L.some(x => x.own) && <div data-own-ignored style={{ fontSize: 13, color: INKP, lineHeight: 1.45, padding: "14px 4px 0" }}>{T("kcOwnIgnored")}</div>}
       <ColdShelves data-kc-today-list={L.length} data-day-entries={day} style={{ marginTop: 10 }}>
-        {!L.length && <div data-kc-empty style={{ gridColumn: "1 / -1", position: "relative" }}><span style={{ position: "absolute", left: 4, right: 4, top: 148, display: "flex", justifyContent: "center" }}><span style={{ maxWidth: 420, background: "#fdfefe", color: INKP, borderRadius: 4, padding: "9px 14px 10px", boxShadow: "0 0 0 1px #8fa2a833, 0 3px 5px #3a525947", textAlign: "center", fontSize: 15, fontWeight: 600, lineHeight: 1.35 }}>{T("kcShelfEmpty")}</span></span></div>}
+        {!L.length && <div data-kc-empty style={{ gridColumn: "1 / -1", position: "relative" }}><span style={{ position: "absolute", left: 4, right: 4, top: 148, display: "flex", justifyContent: "center" }}><span style={{ maxWidth: 420, background: "#dde9e6", color: INKP, borderRadius: 4, padding: "9px 14px 10px", boxShadow: "0 0 0 1px #8fa2a833, 0 3px 5px #3a525947", textAlign: "center", fontSize: 15, fontWeight: 600, lineHeight: 1.35 }}>{T("kcShelfEmpty")}</span></span></div>}
         {L.map((m, i) => <ColdItem key={(m.hc ? "h" : "o") + m.ts + "-" + i} data-entry={m.hc ? "hc" : "own"} data-meal={m.L.length} {...(m.all ? { "data-hc-food-row": "" } : {})} pics={boxesFor(m)} size={m.all ? 1 : boxSize(m.kcal)} name={nameOf(m)} n={m.kcal} dim={m.own && ign} onClick={() => { sfxTap(); setOpen(m); }} />)}
       </ColdShelves>
       {open && <Sheet title={open.own ? open.L[0].note || T("kcToday") : open.app || T("hcFoodRow")} onClose={() => setOpen(null)} short><div data-food-open style={{ display: "flex", alignItems: "center", gap: 16 }}>
@@ -5745,7 +5754,7 @@ function TodayShelves({ kcal, day, onRemove }) {
 function KcDoor({ kcal, age, history, today, target, eaten, left, pct, over, wk, goalName, onAdd }) {
   const [how, setHow] = useState(false), night = useNight(), st = stepsKcal(kcal, today), row = { fontSize: 15, color: INKD, lineHeight: 1.45 };
   return (
-    <div data-paper="" data-kctoday style={{ position: "relative", boxSizing: "border-box", padding: "20px 20px 28px", color: INKP, fontWeight: 500, borderRadius: "10px 10px 6px 6px", background: night ? "linear-gradient(#d9dfdf, #cdd5d5 70%, #c0caca)" : "linear-gradient(#ffffff, #f1f7f7 70%, #e4eeee)", boxShadow: `0 0 0 1px #9fb3b740, 0 2px 0 #ffffff${night ? "80" : ""} inset, 0 7px 14px #4a636a4d` }}>
+    <div data-paper="" data-kctoday style={{ position: "relative", boxSizing: "border-box", padding: "20px 20px 28px", color: INKP, fontWeight: 500, borderRadius: "10px 10px 6px 6px", background: night ? "linear-gradient(#b6c8c8, #a9bdbd 70%, #9bb0b1)" : "linear-gradient(#d4e4e2, #c6dad8 70%, #b6cccb)", boxShadow: `0 0 0 1px #9fb3b740, 0 2px 0 #ffffff${night ? "80" : ""} inset, 0 7px 14px #4a636a4d` }}>
       <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "0 12px" }}><span key={eaten} className="bump" data-kc-eaten style={{ fontFamily: DISPLAY, fontSize: `calc(min(64px, 17vw) / var(--ts, 1))`, fontWeight: 800, lineHeight: 1, letterSpacing: "-.02em" }}>{nf(eaten)}</span><span style={{ fontSize: 16, fontWeight: 600, color: INKD }}>{T("kcOf", { n: nf(target) })}</span></div>
       <div role="progressbar" aria-valuenow={eaten} aria-valuemax={target} style={{ height: 12, borderRadius: 6, background: "#12251f26", overflow: "hidden", margin: "12px 0 10px" }}><div style={{ height: 12, borderRadius: 6, background: over ? "#c23b2e" : "#2f8f5b", transformOrigin: "0 0", transform: `scaleX(${pct})`, transition: `transform ${MO.fill} ${MO.ease}` }} /></div>
       <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.15, color: over ? "#a82a1f" : "#1f6b45" }}>{over ? T("kcOver", { n: nf(-left) }) : T("kcLeft", { n: nf(left) })}</div>
@@ -5785,6 +5794,8 @@ function useSwipeX(onPrev, onNext) {
     style: { touchAction: "pan-y" },
   };
 }
+// circles drawn by hand, three of them so the days don't look printed
+const CHO = "#ffb066", KC_RING = ["M30 5C20 1 7 6 4 18S9 40 21 41 41 34 41 22 34 5 21 3", "M14 5C5 9 2 20 5 29S19 43 30 39 43 24 40 15 27 0 12 7", "M38 11C32 3 18 0 9 8S1 28 8 36 28 44 36 35 43 16 33 6"];
 function KcalCalendar({ history, kcal, sel, onSel }) {
   const today = dateKey(), t = parseKey(sel || today);
   const [ym, setYm] = useState([t.getFullYear(), t.getMonth()]);
@@ -5803,36 +5814,36 @@ function KcalCalendar({ history, kcal, sel, onSel }) {
   }
   const short = n => (n >= 1000 ? (n / 1000).toLocaleString(LANG, { maximumFractionDigits: 1 }) + "k" : String(n));
   return (
-    <Sect data-kc-cal style={{ marginTop: 0 }}>
+    <div data-kc-cal>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
         <button onClick={() => shift(-1)} aria-label={T("prevMonth")} style={{ ...ghostBtn, color: SYS.fg, padding: "4px 12px", fontSize: 16 }}><IcoI n="left" /></button>
         <div style={{ textAlign: "center", minWidth: 0 }}>
-          <div key={`${y}-${m}`} className="titleIn" style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.chalk }}>{capFirst(fmtMonthYear(first))}</div>
-          <div data-kc-cal-count style={{ fontSize: 13, color: C.dim }}>{T("kcMonthLogged", { n: logged })} · <span style={{ color: hits ? KC_HIT : C.dim }}>{T("kcMonthHit", { n: hits })}</span></div>
+          <div key={`${y}-${m}`} className="titleIn" style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 800, color: CHK, lineHeight: 1.1 }}>{capFirst(fmtMonthYear(first))}</div>
+          <div data-kc-cal-count style={{ fontSize: 13, color: `${CHK}cc` }}>{T("kcMonthLogged", { n: logged })} · <span style={{ color: hits ? CHO : `${CHK}cc` }}>{T("kcMonthHit", { n: hits })}</span></div>
         </div>
         <button onClick={() => canNext && shift(1)} disabled={!canNext} aria-label={T("nextMonth")} style={{ ...ghostBtn, color: SYS.fg, padding: "4px 12px", fontSize: 16, opacity: canNext ? 1 : 0.3 }}><IcoI n="right" /></button>
       </div>
       <div key={`${y}-${m}`} className="titleIn" data-cal-swipe {...swKc} style={{ ...swKc.style, display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 5 }}>
-        {weekdaysShort().map(w => <div key={w} style={{ fontSize: 11, color: C.dim, textAlign: "center", fontWeight: 600 }}>{w}</div>)}
+        {weekdaysShort().map(w => <div key={w} style={{ fontSize: 11, color: `${CHK}cc`, textAlign: "center", fontWeight: 600 }}>{w}</div>)}
         {cells.map((d, i) => {
           if (!d) return <span key={"e" + i} />;
           const k = `${y}-${pad(m + 1)}-${pad(d)}`, fut = k > today, x = info[k], on = k === sel, isT = k === today;
-          const bg = x ? (x.kind === "hit" ? KC_HIT : KC_LOG) : "transparent";
+          const col = x ? (x.kind === "hit" ? CHO : CHY) : CHK;
           return (
             <button key={k} data-kc-cal-day={k} data-kc-cal-kind={x ? x.kind : "none"} disabled={fut} aria-pressed={on} onClick={() => onSel(k)} aria-label={`${fmtDate(k)}${x ? ` · ${nf(x.tot)} kcal` : ""}`}
-              style={{ ...btnBase, position: "relative", aspectRatio: "1", minWidth: 0, padding: 0, borderRadius: 10, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, background: bg, color: x ? C.ink : fut ? `${C.dim}66` : C.chalk,
-                border: `1.5px solid ${on ? C.chalk : x ? bg : isT ? C.dim : "transparent"}`, boxShadow: on ? `0 0 0 2px ${C.chalk}` : "none", transition: `box-shadow ${MO.t1}, border-color ${MO.t1}`, cursor: fut ? "default" : "pointer" }}>
-              <span style={{ fontSize: 13, fontWeight: x || isT ? 800 : 500, lineHeight: 1 }}>{d}</span>
-              {x && <span style={{ fontSize: 11, fontWeight: 800, lineHeight: 1, opacity: 0.8 }}>{x.kind === "hit" ? <IcoI n="tick" /> : short(x.tot)}</span>}
+              style={{ ...btnBase, position: "relative", aspectRatio: "1", minWidth: 0, padding: 0, borderRadius: 10, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, background: on ? `${CHK}26` : "transparent", color: x ? col : fut ? `${CHK}80` : CHK, cursor: fut ? "default" : "pointer" }}>
+              {(x || isT) && <svg aria-hidden="true" viewBox="0 0 44 44" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}><path d={KC_RING[d % 3]} fill={x && x.kind === "hit" ? `${col}33` : "none"} stroke={x ? col : CHK} strokeWidth={x ? 2.6 : 1.8} strokeDasharray={x ? undefined : "4 5"} strokeLinecap="round" /></svg>}
+              <span style={{ position: "relative", fontSize: 15, fontWeight: x || isT ? 800 : 500, lineHeight: 1 }}>{d}</span>
+              {x && <span style={{ position: "relative", fontSize: 11, fontWeight: 700, lineHeight: 1 }}>{x.kind === "hit" ? <IcoI n="tick" /> : short(x.tot)}</span>}
             </button>
           );
         })}
       </div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 14px", fontSize: 11, color: C.dim, marginTop: 10 }}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><span style={{ width: 12, height: 12, borderRadius: 4, background: KC_LOG }} />{T("calLegLog")}</span>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><span style={{ width: 12, height: 12, borderRadius: 4, background: KC_HIT }} />{T("calLegHit")}</span>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 14px", fontSize: 11, color: `${CHK}cc`, marginTop: 10 }}>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><span style={{ width: 12, height: 12, borderRadius: 4, border: `2.4px solid ${CHY}`, boxSizing: "border-box" }} />{T("calLegLog")}</span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><span style={{ width: 12, height: 12, borderRadius: 4, border: `2.4px solid ${CHO}`, background: `${CHO}33`, boxSizing: "border-box" }} />{T("calLegHit")}</span>
       </div>
-    </Sect>
+    </div>
   );
 }
 
@@ -5858,7 +5869,7 @@ function CalLegend() {
   const dot = c => <span style={{ width: 7, height: 7, borderRadius: 4, background: c }} />;
   return (
     <div data-cal-legend style={{ display: "flex", flexWrap: "wrap", gap: "10px 16px", fontSize: 15, color: C.chalk }}>
-      {sw(<span style={{ width: 16, height: 16, borderRadius: 6, background: C.mint }} />, T("calLegTrain"))}
+      {sw(<svg width="18" height="18" viewBox="0 0 44 44" aria-hidden="true" style={{ overflow: "visible" }}><path d={KC_RING[0]} fill={`${CHG}33`} stroke={CHG} strokeWidth="4" /></svg>, T("calLegTrain"))}
       {sw(dot(KC_LOG), T("calLegLog"))}
       {sw(dot(KC_HIT), T("calLegHit"))}
       {sw(<span style={{ width: 16, height: 16, borderRadius: 6, background: `${C.sky}2e`, color: C.sky, display: "inline-flex", alignItems: "center", justifyContent: "center" }}><Ico n="ice" size={10} /></span>, T("shFreeze"))}
@@ -5882,22 +5893,22 @@ function MonthCalendar({ history, ym, setYm, sel, onPick }) {
   const tNow = parseKey(today), atNow = y === tNow.getFullYear() && m === tNow.getMonth();
   const shift = k => { if (k > 0 && atNow) return; sfxTap(); dir.current = k; const d = new Date(y, m + k, 1); setYm([d.getFullYear(), d.getMonth()]); };
   const sw = useSwipeX(() => shift(-1), () => shift(1));
-  const nav = (k, label) => <button onClick={() => shift(k)} aria-label={label} disabled={k > 0 && atNow} data-cal-nav={k} style={{ ...btnBase, width: 38, height: 38, borderRadius: 12, padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", ...SUNK(), opacity: k > 0 && atNow ? 0.35 : 1 }}><Arrow dir={k < 0 ? "‹" : "›"} size={20} /></button>;
+  const nav = (k, label) => <button onClick={() => shift(k)} aria-label={label} disabled={k > 0 && atNow} data-cal-nav={k} style={{ ...btnBase, width: 38, height: 38, borderRadius: 12, padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", background: "transparent", color: CHK, opacity: k > 0 && atNow ? 0.35 : 1 }}><Arrow dir={k < 0 ? "‹" : "›"} size={20} /></button>;
   const stat = (ic, v, col) => <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><Ico n={ic} size={13} color={col} />{v}</span>;
   return (
-    <Sect data-month-cal style={{ padding: "14px 14px 14px", marginTop: 0 }}>
+    <Slate tray data-month-cal style={{ marginBottom: 26 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 12 }}>
         {nav(-1, T("prevMonth"))}
         <div style={{ textAlign: "center", minWidth: 0 }}>
-          <div data-cal-title style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.chalk, lineHeight: 1.1, display: "inline-flex", alignItems: "center", gap: 2 }}>{capFirst(fmtMonthYear(first))}<InfoQ id="histcal" title={T("kcTabCal")} text={<CalLegend />} /></div>
-          <div data-cal-month-sum aria-label={`${TP("workouts", n)}, ${TP("sets", sets)}`} style={{ display: "flex", justifyContent: "center", gap: 12, marginTop: 5, fontSize: 13, fontWeight: 700, color: n ? C.chalk : C.dim, fontVariantNumeric: "tabular-nums" }}>
-            {stat("dumbbell", n, C.dim)}{n > 0 && stat("layers", sets, C.dim)}{secs >= 60 && stat("timer", fmtMins(Math.floor(secs / 60)), C.dim)}
+          <div data-cal-title style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, color: CHK, lineHeight: 1.1, whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 2 }}>{capFirst(fmtMonthYear(first))}<InfoQ id="histcal" title={T("kcTabCal")} text={<CalLegend />} /></div>
+          <div data-cal-month-sum aria-label={`${TP("workouts", n)}, ${TP("sets", sets)}`} style={{ display: "flex", justifyContent: "center", gap: 12, marginTop: 5, fontSize: 13, fontWeight: 700, color: `${CHK}cc`, fontVariantNumeric: "tabular-nums" }}>
+            {stat("dumbbell", n, `${CHK}cc`)}{n > 0 && stat("layers", sets, `${CHK}cc`)}{secs >= 60 && stat("timer", fmtMins(Math.floor(secs / 60)), `${CHK}cc`)}
           </div>
         </div>
         {nav(1, T("nextMonth"))}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 5, marginBottom: 5 }}>
-        {weekdaysShort().map(d => <div key={d} style={{ fontSize: 11, color: C.dim, textAlign: "center", fontWeight: 700, letterSpacing: ".04em", textTransform: "uppercase" }}>{d}</div>)}
+        {weekdaysShort().map(d => <div key={d} style={{ fontSize: 11, color: `${CHK}cc`, textAlign: "center", fontWeight: 600 }}>{d}</div>)}
       </div>
       <div key={pre} className={dir.current < 0 ? "hsInL" : "hsInR"} data-cal-swipe {...sw} style={{ ...sw.style, display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 5 }}>
         {cells.map((d, i) => {
@@ -5908,20 +5919,20 @@ function MonthCalendar({ history, ym, setYm, sel, onPick }) {
           const kc = future ? null : kcalNow(history, k);
           const kind = kc && kc.hit ? "hit" : kc && kc.logged ? "log" : null;
           const label = [capFirst(fmtDate(k, true)), on ? T("calLegTrain") : null, sk ? T("skip_" + sk.r) : fz ? T("shFreeze") : null, kind ? T(kind === "hit" ? "calKcalHit" : "calKcalLog") : null].filter(Boolean).join(", ");
-          const ring = picked ? `0 0 0 2px ${C.ink}, 0 0 0 4px ${C.signal}` : isToday ? `inset 0 0 0 1.5px ${on ? C.ink : C.chalk}` : "none";
-          const st = { ...btnBase, position: "relative", aspectRatio: "1", minWidth: 0, padding: 0, borderRadius: 12, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, fontFamily: BODY, fontSize: 15, lineHeight: 1, fontVariantNumeric: "tabular-nums", boxShadow: ring, transition: `box-shadow ${MO.t1} ${MO.ease}, transform ${MO.t1} ${MO.ease}`, transform: picked ? "scale(.94)" : "none",
-            background: on ? C.mint : sk || fz ? `${C.sky}2e` : "transparent", color: on ? C.ink : sk || fz ? C.sky : future ? `${C.dim}77` : C.chalk, fontWeight: on || sk || fz || isToday ? 800 : 500, cursor: future ? "default" : "pointer" };
+          const mark = on ? CHG : sk || fz ? "#a9d4f5" : null; // chalk circles: a workout, a day off or a freeze, today
+          const st = { ...btnBase, position: "relative", aspectRatio: "1", minWidth: 0, padding: 0, borderRadius: 10, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, fontFamily: BODY, fontSize: 15, lineHeight: 1, fontVariantNumeric: "tabular-nums",             background: picked ? `${CHK}26` : "transparent", color: mark || (future ? `${CHK}80` : CHK), fontWeight: on || sk || fz || isToday ? 800 : 500, cursor: future ? "default" : "pointer" };
           const attrs = sk || fz ? { "data-cal-skip": k } : { "data-cal-day": k, "data-cal-train": on ? 1 : 0, "data-cal-kcal": kind || "none" };
           return (
             <button key={i} type="button" {...attrs} data-cal-cell={k} aria-label={label} aria-pressed={picked} disabled={future} onClick={() => { sfxTap(); onPick(picked ? null : k); }} style={st}>
-              {d}
+              {(mark || isToday) && <svg aria-hidden="true" viewBox="0 0 44 44" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}><path d={KC_RING[d % 3]} fill={on ? `${CHG}33` : "none"} stroke={mark || CHK} strokeWidth={on ? 2.8 : mark ? 2 : 1.8} strokeDasharray={mark ? undefined : "4 5"} strokeLinecap="round" /></svg>}
+              <span style={{ position: "relative" }}>{d}</span>
               {(sk || fz) && <Ico n={sk ? skipIcon(sk.r) : "ice"} size={10} />}
-              {kind && <span aria-hidden="true" style={{ position: "absolute", bottom: 4, width: kind === "hit" ? 6 : 5, height: kind === "hit" ? 6 : 5, borderRadius: 3, background: kind === "hit" ? KC_HIT : KC_LOG, boxShadow: on ? `0 0 0 1.5px ${C.mint}` : "none" }} />}
+              {kind && <span aria-hidden="true" style={{ position: "absolute", bottom: 4, width: kind === "hit" ? 6 : 5, height: kind === "hit" ? 6 : 5, borderRadius: 3, background: kind === "hit" ? CHO : CHY }} />}
             </button>
           );
         })}
       </div>
-    </Sect>
+    </Slate>
   );
 }
 const MonthCalendarM = memo(MonthCalendar);
@@ -6011,13 +6022,28 @@ function ProgressChart({ history, h0, max = PC_MAX }) {
 }
 // Sets per muscle in the last 7 days (1.11.0): the same count as the tips for own plans (main muscle 1 set, helping ½),
 // but from workouts that really happened. The bar is full at 10 sets, the week's volume ACSM (2026) names for growth.
+// the week on the person: a muscle gets more colour with every set, full = green; under him only what is still missing
+const weekCol = (cov, G, f) => { const n = cov[f].sets; return n >= G ? "#4fd18b" : n ? mixHex("#5c5a4c", C.signal, 0.25 + 0.75 * Math.min(1, n / G)) : null; };
+function weekLook(history) {
+  const today = dateKey(), from = dateKey(new Date(parseKey(today).getTime() - 6 * 86400000 + 43200000)), G = PLN.WEEK_SETS;
+  const cov = PLN.coverage((history || []).filter(e => e.date >= from && e.date <= today).map(e => e.items.map(it => ({ id: it.id, sets: (it.res || []).filter(v => numVal(v) > 0).length })).filter(x => x.sets)), LIB), mus = {};
+  Object.entries(PLN.MUSCLE_FAMILY).forEach(([m, f]) => { const c = weekCol(cov, G, f); if (c) mus[m] = c; });
+  return { cov, mus, G };
+}
+function WeekBody({ cov, mus, G, half }) {
+  const night = useNight(), split = useSplit(), [part, setPart] = useState(null), col = f => weekCol(cov, G, f);
+  const miss = PLN.FAMILIES.filter(f => cov[f].sets < G).sort((a, b) => cov[a].sets - cov[b].sets), chip = (f, on) => <button type="button" key={f} data-mw-chip={f} data-sets={cov[f].sets} aria-pressed={part === f} onClick={() => { sfxTap(); setPart(part === f ? null : f); }} style={{ ...btnBase, minHeight: 40, padding: "7px 13px", borderRadius: 99, fontSize: 15, fontWeight: 700, background: part === f ? C.chalk : "#0c211bb0", color: part === f ? C.ink : C.chalk, display: "inline-flex", alignItems: "center", gap: 7 }}><span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 9, background: col(f) || "#8c9793" }} />{T("fam_" + f)} <span style={{ fontWeight: 500 }}>{half(cov[f].sets)} / {G}</span></button>;
+  const head = <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}><span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, color: C.chalk, pointerEvents: "auto" }}>{T("mwT")}<InfoQ id="musclesets" title={T("mwT")} text={[T("mwI1", { n: G })]} /></span><span style={{ fontSize: 15, fontWeight: 600, color: C.chalk, whiteSpace: "nowrap" }}>{T("sec7d")}</span></div>;
+  const under = <div style={{ paddingBottom: 8 }}><div style={{ fontSize: 16, fontWeight: 700, color: C.chalk, marginBottom: 9 }}>{miss.length ? T("mwMiss") : T("mwAll")}</div><div style={{ display: "flex", flexWrap: "wrap", gap: 7 }}>{[...new Set([...(part ? [part] : []), ...(split ? miss : miss.slice(0, 3))])].map(f => chip(f))}</div></div>;
+  if (split) return <div data-week-body="side" style={{ padding: "4px 4px 14px" }}>{head}<div style={{ marginTop: 10 }}>{under}</div></div>; // the person of the Profile next to it wears the colours
+  return <div data-week-body="" style={{ marginBottom: 16 }}><RoomStage k="profile" night={night} boxed tail={0} minMid="min(330px, 84vw)" padTop={16} mirror={{ mus, part: null, onTap: p => { const f = p && PLN.MUSCLE_FAMILY[p]; sfxTap(); setPart(f || null); } }} fig={{ "aria-label": T("mwT") }} top={head} deck={under} /></div>;
+}
 function MuscleWeek({ history }) {
-  const today = dateKey(), from = dateKey(new Date(parseKey(today).getTime() - 6 * 86400000 + 43200000));
-  const cov = useMemo(() => PLN.coverage(history.filter(e => e.date >= from && e.date <= today).map(e => e.items.map(it => ({ id: it.id, sets: (it.res || []).filter(v => numVal(v) > 0).length })).filter(x => x.sets)), LIB), [history, from]);
+  const today = dateKey(), { cov, mus, G } = useMemo(() => weekLook(history), [history, today]);
   if (!history.length) return null;
-  const G = PLN.WEEK_SETS, half = v => `${Math.floor(v) || (v ? "" : 0)}${v % 1 ? "½" : ""}`;
+  const half = v => `${Math.floor(v) || (v ? "" : 0)}${v % 1 ? "½" : ""}`;
   return (
-    <StatCard data="muscles" title={<>{T("mwT")}<InfoQ id="musclesets" title={T("mwT")} text={[T("mwI1", { n: G })]} /></>} meta={T("sec7d")}>
+    can3() ? <WeekBody cov={cov} mus={mus} G={G} half={half} /> : <StatCard data="muscles" title={<>{T("mwT")}<InfoQ id="musclesets" title={T("mwT")} text={[T("mwI1", { n: G })]} /></>} meta={T("sec7d")}>
       <div data-muscle-week style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
         {PLN.FAMILIES.map(k => { const n = cov[k].sets, full = n >= G, col = full ? C.mint : n ? C.signal : C.dim; return (
           <div key={k} data-mw={k} data-sets={n} aria-label={`${T("fam_" + k)}: ${half(n)} / ${G}`} style={{ borderRadius: 12, padding: "9px 10px 10px", background: SOFT(), minWidth: 0, display: "flex", flexDirection: "column" }}>
@@ -6220,7 +6246,7 @@ const HistoryView = p => <TrailTab {...p} />;
 const dimWood = (k, night) => (k === "table" && !night ? "linear-gradient(#0000002e, #0000002e), " : "");
 const surfBg = k => (WALL && k === "wall" ? WL.surf : SURF[k]);
 const DELC = "#ff8a80", DELP = "#b8281f"; // delete is always red: on a dark board, on paper
-const INKP = "#12251f", INKD = "#12251fc7", SURF = { table: ["#7b5636", "#33241d"], cork: ["#d1a87a", "#5c4238"], fridge: ["#aedbad", "#667c7d"], cold: ["#e4f2f1", "#c0cbca"], wall: ["#4f7d66", "#1f3a37"], peg: ["#d6b68a", "#78594c"] };
+const INKP = "#12251f", INKD = "#12251fd6", SURF = { table: ["#7b5636", "#33241d"], cork: ["#d1a87a", "#5c4238"], fridge: ["#aedbad", "#667c7d"], cold: ["#a5c4c5", "#8ca2a4"], wall: ["#4f7d66", "#1f3a37"], peg: ["#d6b68a", "#78594c"] };
 function Surface({ k, children, pad = 78, style, ...rest }) {
   const night = useNight(), n = night ? "n" : "d";
   return (
@@ -6239,7 +6265,7 @@ function SurfPage({ k, wide, full, children, style, ...rest }) {
     <div data-surf={k} data-surf-night={night ? 1 : 0} {...rest} style={{ "--on": C.chalk, "--on2": `${C.chalk}d9`, position: "relative", boxSizing: "border-box", minHeight: wide || full ? undefined : "100dvh", padding: wide ? "16px 14px 18px" : full ? "26px 18px 124px" : `calc(${ROOM_PAD + 10}px + var(--sat)) 18px 124px`, background: `${dimWood(k, night)}url(${roomPic("surf_" + k, night)}) 50% 0 / 780px 780px repeat ${surfBg(k)[night ? 1 : 0]}`, ...(wide ? { borderRadius: 20, overflow: "hidden" } : {}), ...style }}>
       {full && !wide && <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 70, background: `linear-gradient(${C.ink}, ${C.ink}00)`, pointerEvents: "none" }} />}
       {!wide && !full && <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: "calc(190px + var(--sat))", background: `linear-gradient(${SHADE}f5, ${SHADE}e0 58%, ${SHADE}00)`, pointerEvents: "none" }} />}
-      <div style={{ position: "relative" }}>{children}</div>
+      <div style={{ position: "relative", ...(wide ? {} : { maxWidth: 720, margin: "0 auto" }) }}>{children}</div>
     </div>
   );
 }
@@ -6247,13 +6273,13 @@ const ROOM_PAD = 136; // the top bar and the tabs under it
 // a sheet of paper on it: pin = 0…3 (red, yellow, blue, white), tilt in degrees (small ones only)
 function Paper({ as: Tag = "div", pin, tilt = 0, children, style, ...rest }) {
   return (
-    <Tag data-paper="" {...rest} style={{ ...(Tag === "button" ? btnBase : {}), position: "relative", display: "block", width: "100%", boxSizing: "border-box", textAlign: "left", fontWeight: 500, color: INKP, background: "linear-gradient(170deg, #fdf7ea, #f5ead2)", borderRadius: 4, padding: "20px 18px 18px", boxShadow: "0 1px 0 #ffffff80 inset, 3px 5px 0 #1f150d30, 5px 9px 16px #1f150d38", ...(tilt ? { transform: `rotate(${tilt}deg)` } : {}), ...style }}>
+    <Tag data-paper="" {...rest} style={{ ...(Tag === "button" ? btnBase : {}), position: "relative", display: "block", width: "100%", boxSizing: "border-box", textAlign: "left", fontWeight: 500, color: INKP, background: "linear-gradient(170deg, var(--pp1), var(--pp2))", borderRadius: 4, padding: "20px 18px 18px", boxShadow: "0 1px 0 #ffffff80 inset, 3px 5px 0 #1f150d30, 5px 9px 16px #1f150d38", ...(tilt ? { transform: `rotate(${tilt}deg)` } : {}), ...style }}>
       {pin !== undefined && <img src={`room/pin_${pin}.webp`} alt="" aria-hidden="true" draggable={false} style={{ position: "absolute", left: "50%", top: -19, width: 44, height: 44, marginLeft: -22, pointerEvents: "none" }} />}
       {children}
     </Tag>
   );
 }
-// the tabs of a room screen: under the top bar, always in sight (a wide screen shows the pages side by side, without tabs)
+// the tabs of a room screen: under the top bar, always in sight (a phone on its side: they scroll away with the page)
 function RoomTabs({ name, items, active, onPick, extra = {}, light }) {
   return (
     <div role="tablist" {...{ [`data-${name}-tabs`]: 1 }} style={{ display: "flex", gap: 4, padding: 4, borderRadius: 18, background: light ? "#fbf3e21f" : C.ink, pointerEvents: "auto" }}>
@@ -6263,10 +6289,10 @@ function RoomTabs({ name, items, active, onPick, extra = {}, light }) {
   );
 }
 // a menu screen on a surface; in the classic look the plain screen it was
-const Screen = ({ k, tabs, children, ...rest }) => <Surface k={k} pad={tabs ? 78 + 52 + 4 : 92} {...rest}><div style={{ padding: "0 18px", maxWidth: "var(--colMax)", margin: "0 auto" }}>{children}</div></Surface>;
+const Screen = ({ k, tabs, max = "var(--colMax)", children, ...rest }) => <Surface k={k} pad={tabs ? 78 + 52 + 4 : 92} {...rest}><div style={{ padding: "0 18px", maxWidth: max, margin: "0 auto" }}>{children}</div></Surface>;
 // loose things (a name field, chips) on a surface get a small board of their own
 const Boarded = ({ children, style }) => <Sect style={{ padding: "8px 14px 14px", ...style }}>{children}</Sect>;
-const TopTabs = p => createPortal(<div data-ftabs={p.name} style={{ position: "fixed", zIndex: 39, left: "var(--side, 0px)", right: 0, top: "calc(78px + var(--sat))", padding: "0 min(20px, 4.4vw)", pointerEvents: "none" }}><div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: -14, bottom: -16, background: `linear-gradient(${SHADE}, ${SHADE} 66%, ${SHADE}00)`, zIndex: -1 }} /><div style={{ maxWidth: 600, margin: "0 auto" }}><RoomTabs {...p} onPick={(i, e) => { sfxTap(); p.onPick(i, e); }} /></div></div>, document.body);
+const TopTabs = p => createPortal(<div data-ftabs={p.name} data-toptabs="" style={{ position: "fixed", zIndex: 39, left: "var(--side, 0px)", right: 0, top: "calc(78px + var(--sat))", padding: "0 min(20px, 4.4vw)", pointerEvents: "none" }}><div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: -14, bottom: -16, background: `linear-gradient(${SHADE}, ${SHADE} 66%, ${SHADE}00)`, zIndex: -1 }} /><div style={{ maxWidth: 600, margin: "0 auto" }}><RoomTabs {...p} onPick={(i, e) => { sfxTap(); p.onPick(i, e); }} /></div></div>, document.body);
 // ─── 2.0.0: YOUR TRAIL (the history behind the window) ─────────────────────────────────────────────────────
 // Week = he stands on today's stone, under it the calendar; History = one stone for every workout, the newest on top, the trail
 // goes on for as long as you train; Level = the mountain, its top is the next ten levels, under it the totals and the charts.
@@ -6491,66 +6517,29 @@ const rankUnit = id => (EX[id].type === "time" ? " s" : "");
 
 // One showcase field. Others (and you, outside edit) tap it to see the whole list on the page below.
 const slotCap = () => ({ fontSize: 13, fontWeight: 600 });
-function SlotTile({ sl, m, i, onTap, own, cols = 2 }) {
-  const wide = sl && sl.kind.endsWith("3");
-  const base = { ...btnBase, fontWeight: 400, textAlign: "left", color: C.chalk, borderRadius: 16, padding: "12px 14px", minHeight: 76, position: "relative", overflow: "hidden", gridColumn: wide && cols > 1 ? "span 2" : undefined, overflowWrap: "break-word", animationDelay: `${120 + i * 60}ms`, display: "flex", flexDirection: "column" };
-  if (!sl) return <div className="cardIn" style={{ ...base, background: SOFT(), border: `1px dashed ${C.line}`, justifyContent: "center", alignItems: "center", color: C.dim, fontSize: 13 }}>{T("pfSlotEmpty")}</div>;
-  const glow = col => ({ background: `radial-gradient(120% 90% at 100% 0%, ${col}33, transparent 60%), ${SOFT()}`, border: `1px solid ${col}40` });
-  const pen = own && <span aria-hidden="true" data-slot-pen style={{ position: "absolute", right: 10, top: 10, width: 24, height: 24, borderRadius: 7, display: "flex", alignItems: "center", justifyContent: "center", background: SYS.bg, color: SYS.fg }}><Ico n="pencil" size={12} /></span>; // in a small box of its own, clear of the edge (Michael, Dec 28)
-  const mini = (icon, name, sub, col, k) => (
-    <div key={k} style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 4 }}>
-      {typeof icon === "number" ? <RankIcon r={icon} size={30} /> : <BadgeIco n={icon} col={col} size={34} />}
-      <span style={{ fontSize: 13, fontWeight: 800, lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{name}</span>
-      <span style={{ fontSize: 11, fontWeight: 800, color: col }}>{sub}</span>
-    </div>
+function ShowThing({ k, id, m, z }) {
+  if (k === "rk") { const ri = rankIdx(id, m.rk[id]); return <Good src={`kb_${ri}`} w={170} h={190} foot={24} sx={10} z={z}><span style={{ position: "absolute", left: `${(75 / 170) * 100}%`, bottom: 61 * z + 2, transform: "translate(-50%, 50%)", width: 70 * z, height: 70 * z, borderRadius: "50%", background: "linear-gradient(135deg, #fff3d6, #efdcb4)", display: "flex", alignItems: "center", justifyContent: "center" }}><ExSign id={id} size={Math.round(52 * z)} /></span></Good>; }
+  if (k === "ach") { const a = m.ach.find(x => x.k === id); return <Good src={`cup_${badgeRank(a)}`} w={220} h={210} foot={30} sx={20} z={z}><span style={{ position: "absolute", left: `${(90 / 220) * 100}%`, bottom: 110 * z, transform: "translateX(-50%)", color: "#12251fd9", display: "flex" }}><Ico n={a.icon} size={Math.round(36 * z)} /></span></Good>; }
+  const v = fmtStat(m, id), L = String(v).length;
+  return <Good src="pf_plate" w={190} h={170} z={z}><span style={{ position: "absolute", left: 87 * z, top: 108 * z, width: 98 * z, transform: "translate(-50%, -50%)", display: "flex", flexDirection: "column", alignItems: "center", color: "#2a1c08", textAlign: "center" }}><Ico n={STAT_UI[id][1]} size={Math.round(19 * z)} color="#5a3d12" /><span style={{ fontFamily: DISPLAY, fontSize: Math.round((L > 9 ? 15 : L > 7 ? 20 : L > 5 ? 25 : 32) * z), fontWeight: 900, lineHeight: 1.05, marginTop: 3 * z }}>{v}</span></span></Good>;
+}
+function ShowShelves({ slots, m, own, onTap, onEdit, nextLv, title, meta, wide }) {
+  const night = useNight(), rows = []; let half = null;
+  slots.forEach((sl, i) => { if (sl && sl.kind.endsWith("3")) rows.push([[sl, i]]); else if (half) { half.push([sl, i]); half = null; } else { half = [[sl, i]]; rows.push(half); } });
+  const nm = (k, id) => (k === "rk" ? [EX[id].name, `${RANKS[rankIdx(id, m.rk[id])].name}, ${m.rk[id]}${rankUnit(id)}`] : k === "ach" ? (a => [a.name, a.single ? rarityName(a) : RANKS[a.tier - 1].name])(m.ach.find(x => x.k === id)) : [T(STAT_UI[id][0]), ""]);
+  return (
+    <section data-pf-showcase data-night={night ? 1 : 0} style={{ position: "relative", margin: wide ? "14px 0 0" : 0, background: shelfBg()[night ? 1 : 0], color: C.chalk, overflow: "hidden", ...(wide ? { borderRadius: 20 } : {}) }}>
+      <div style={{ position: "relative", display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, padding: "20px 20px 10px", textShadow: "0 1px 2px #0009", background: `linear-gradient(${C.ink}${wide ? "80" : ""}, ${C.ink}00)` }}><span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, display: "inline-flex", alignItems: "center" }}>{title}</span><span style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13, fontWeight: 600, whiteSpace: "nowrap" }}>{meta}{own && onEdit && <button type="button" data-show-edit aria-label={`${T("chEdit")}: ${T("pfShowcase")}`} onClick={() => { sfxTap(); onEdit(); }} style={{ ...btnBase, width: 44, height: 44, margin: "-12px 0", borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", background: C.ink, color: SYS.fg, padding: 0 }}><Ico n="pencil" size={17} /></button>}</span></div>
+      {rows.map((row, j) => { const three = row[0][0] && row[0][0].kind.endsWith("3"), n = three ? 3 : row.length; return (
+        <ShelfRow key={j} h={three ? 182 : 206} night={night} data-show-shelf={j}>{row.flatMap(([sl, i]) => (sl ? sl.ids : [null]).map((id, q) => { const k = sl && sl.kind.replace("3", ""), [a, b] = id ? nm(k, id) : [T("pfSlotEmpty"), ""]; return (
+          <ShelfCol as={onTap && id ? "button" : "div"} type={onTap && id ? "button" : undefined} key={i + "-" + q} data-slot={q ? undefined : i} data-slot-kind={sl && !q ? sl.kind : undefined} w={`${100 / Math.max(n, 2)}%`} style={{ position: "relative" }} onClick={onTap && id ? () => { sfxTap(); onTap(sl, i); } : undefined}
+            pic={<>{id && <ShowThing k={k} id={id} m={m} z={three ? 0.74 : k === "st" ? 0.98 : 0.94} />}</>}>
+            <span style={{ ...shelfName, ...hyph(a) }}>{a}</span>{b && <span style={{ display: "block", fontSize: 13, fontWeight: 500, marginTop: 2 }}>{b}</span>}
+          </ShelfCol>); }))}</ShelfRow>); })}
+      {own && nextLv && <div data-slot-next={nextLv} style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "22px 18px 16px", fontSize: 13, fontWeight: 600, textShadow: "0 1px 2px #0009" }}><Ico n="lock" size={17} />{T("pfSlotNext", { lv: nextLv })}</div>}
+      {!(own && nextLv) && <div style={{ height: 22 }} />}
+    </section>
   );
-  let body, style = {}, rar = 0; // Gold and up get the moving foil shine
-  if (sl.kind === "rk" || sl.kind === "rk3") {
-    const items = sl.ids.map(id => { const r = RANKS[rankIdx(id, m.rk[id])]; return { id, r }; });
-    rar = Math.max(...sl.ids.map(id => rankIdx(id, m.rk[id])));
-    style = glow(items[0].r.color);
-    body = sl.kind === "rk" ? (() => { const { id, r } = items[0]; return (<>
-      <div style={{ ...slotCap(), color: C.dim }}>{T("pfT_rk")}</div>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 8 }}>
-        <RankIcon r={RANKS.indexOf(r)} size={44} />
-        <span style={{ minWidth: 0 }}>
-          <span style={{ display: "block", fontSize: 16, fontWeight: 800, lineHeight: 1.2 }}>{EX[id].name}</span>
-          <span style={{ display: "block", fontSize: 13, fontWeight: 800, color: r.ink || r.color, marginTop: 3 }}>{r.name} · {m.rk[id]}{rankUnit(id)}</span>
-        </span>
-      </div>
-    </>); })() : (<>
-      <div style={{ ...slotCap(), color: C.dim }}>{T("pfT_rk3")}</div>
-      <div style={{ display: "flex", gap: 8, marginTop: 10 }}>{items.map(({ id, r }) => mini(RANKS.indexOf(r), EX[id].name, `${r.name} · ${m.rk[id]}${rankUnit(id)}`, r.color, id))}</div>
-    </>);
-  } else if (sl.kind === "ach" || sl.kind === "ach3") {
-    const items = sl.ids.map(k => m.ach.find(a => a.k === k));
-    rar = Math.max(...items.map(a => a.tier - 1));
-    style = glow(RANKS[items[0].tier - 1].color);
-    body = sl.kind === "ach" ? (() => { const a = items[0], r = RANKS[a.tier - 1]; return (<>
-      <div style={{ ...slotCap(), color: C.dim }}>{T("pfT_ach")}</div>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 8 }}>
-        <BadgeIco n={a.icon} col={r.color} size={46} />
-        <span style={{ minWidth: 0 }}>
-          <span style={{ display: "block", fontSize: 16, fontWeight: 800, lineHeight: 1.2 }}>{a.name}</span>
-          <span style={{ display: "block", marginTop: 4 }}><RankTag r={a.tier - 1} size={15} fs={12.5} /></span>
-        </span>
-      </div>
-    </>); })() : (<>
-      <div style={{ ...slotCap(), color: C.dim }}>{T("pfT_ach3")}</div>
-      <div style={{ display: "flex", gap: 8, marginTop: 10 }}>{items.map(a => { const r = RANKS[a.tier - 1]; return mini(a.icon, a.name, <RankTag r={a.tier - 1} size={13} fs={11} />, r.color, a.k); })}</div>
-    </>);
-  } else {
-    const k = sl.ids[0], [lab, icon] = STAT_UI[k];
-    style = glow(k === "best" ? "#ffa94d" : k === "xp" ? C.sky : C.signal);
-    body = (<>
-      <div style={{ display: "flex", justifyContent: "space-between", gap: 6 }}>
-        <span style={{ ...slotCap(), color: C.dim }}>{T(lab)}</span>
-        <span style={{ marginRight: own ? 14 : 0 }}><Ico n={icon} size={18} color={STAT_COL()[k]} /></span>
-      </div>
-      <div style={{ fontFamily: DISPLAY, fontSize: k === "since" ? 22 : 34, fontWeight: 900, lineHeight: 1, marginTop: "auto", paddingTop: 10, fontVariantNumeric: "tabular-nums" }}>{fmtStat(m, k)}</div>
-    </>);
-  }
-  return <button type="button" data-slot={i} data-slot-kind={sl.kind} data-slot-set={sl.set ? 1 : 0} className={"cardIn" + (rar >= 3 ? " foil" : "")} onClick={() => { sfxTap(); onTap(sl, i); }} style={{ ...base, ...style }}>{pen}{body}</button>;
 }
 
 // ─── 1.8.0 rank rows (Michael, Oct 24: "the whole box in the colour of the rank, and as you get closer to the next
@@ -6606,9 +6595,9 @@ function ExSign({ id, size, style, color = "#12251f" }) {
 }
 // 2.0.0: Ranks = kettlebells in the colours of the ranks: the best three on the top shelf, the others on shelves under it, three on each
 function RankRack({ m, ids, hid, claim, focus, setOpen, lv, left }) {
-  const wide = useWide(), night = useNight(), vis = ids.filter(id => !hid(id)), W = "33.333%", rows = []; for (let i = 0; i < vis.length; i += 3) rows.push(vis.slice(i, i + 3)); if (rows[0] && rows[0].length > 1) rows[0] = [rows[0][1], rows[0][0], rows[0][2]].filter(Boolean);
+  const wide = useSplit() /* in a box next to the room */, night = useNight(), vis = ids.filter(id => !hid(id)), W = "33.333%", rows = []; for (let i = 0; i < vis.length; i += 3) rows.push(vis.slice(i, i + 3)); if (rows[0] && rows[0].length > 1) rows[0] = [rows[0][1], rows[0][0], rows[0][2]].filter(Boolean);
   const info = id => { const b = m.rk[id], ri = rankIdx(id, b), at = rankAt(id), prev = ri ? at[ri - 1] : 0, next = ri < at.length ? at[ri] : null, p = next === null ? 1 : Math.max(0, Math.min(1, ((b || 0) - prev) / (next - prev))); return { b, ri, next, p, near: next !== null && p >= 0.8 }; };
-  const bell = (id, big) => { const { ri } = info(id), z = big ? Math.min(1.2, wide ? 1.2 : window.innerWidth / 318) : 1; return (
+  const bell = (id, big) => { const { ri } = info(id), z = big ? Math.min(1.2, window.innerWidth / (wide ? 700 : 318)) : 1; return (
     <button type="button" key={id} data-rank-row={id} data-rank={ri} className={focus && focus.k === id ? "achFlash" : undefined} onClick={() => { sfxTap(); setOpen(id); }} aria-label={`${EX[id].name}, ${RANKS[ri].name}`} style={{ ...btnBase, position: "relative", width: W, height: big ? 220 : 168, padding: 0, background: "transparent", color: C.chalk, borderRadius: 16 }}>
       <img src={`room/kb_${ri}.webp`} alt="" loading="lazy" draggable={false} style={{ position: "absolute", left: "50%", bottom: big ? 12 : 18, width: 170 * z, height: 190 * z, marginLeft: -75 * z, pointerEvents: "none" }} />
       <span aria-hidden="true" style={{ position: "absolute", left: "50%", bottom: (big ? 12 : 18) + 61 * z, transform: "translate(-50%, 50%)", width: 70 * z, height: 70 * z, borderRadius: "50%", background: "linear-gradient(135deg, #fff3d6, #efdcb4)", display: "flex", alignItems: "center", justifyContent: "center" }}><ExSign id={id} size={Math.round(52 * z)} /></span>
@@ -6636,7 +6625,7 @@ function RankRack({ m, ids, hid, claim, focus, setOpen, lv, left }) {
 }
 const hyph = n => ({ hyphens: String(n).split(/[\s\u00a0-]/).some(w => w.length > 11) ? "auto" : "manual" }); // only a really long word is broken ("He-alth Connect" was)
 function BadgeTable({ m, focus, claim, list, hid, inTier, val, secretLeft, setOpen, all, won, ach, sheet }) {
-  const wide = useWide(), night = useNight(), n = night ? "n" : "d", got = list.filter(a => !hid(a) && a.step), order = [...got].sort((a, b) => b.tier - a.tier || (b.single ? 1 : 0) - (a.single ? 1 : 0) || inTier(b) - inTier(a));
+  const wide = useSplit(), night = useNight(), n = night ? "n" : "d", got = list.filter(a => !hid(a) && a.step), order = [...got].sort((a, b) => b.tier - a.tier || (b.single ? 1 : 0) - (a.single ? 1 : 0) || inTier(b) - inTier(a));
   const top = order.slice(0, 3), cups = top.length > 1 ? [top[1], top[0], top[2]].filter(Boolean) : top, rest = list.filter(a => !top.includes(a)), W = "min(33.3%, 170px)";
   const sub = a => (a.single ? rarityName(a) : a.next === null ? RANKS[a.tier - 1].name : `${val(a, a.v)} / ${val(a, a.next)}`), attrs = a => ({ "data-ach-row": a.k, "data-ach": a.k, "data-tier": a.tier, "data-single": a.single ? 1 : undefined, "data-pct": Math.round(inTier(a) * 100), className: focus && focus.k === a.k ? "achFlash" : undefined, onClick: () => { sfxTap(); setOpen(a.k); } });
   return (
@@ -6789,10 +6778,10 @@ function RanksList({ m, onPick, focus, claim }) {
 function StatsGrid({ m }) {
   const ks = [...PF_STATS.slice(0, 2), "sets", ...PF_STATS.slice(2)].filter(k => (k !== "since" || m.since) && m[k] !== undefined && m[k] !== null);
   return (
-    <div data-pf-stats style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-      {ks.map((k, i) => <div key={k} style={{ display: "grid", gridColumn: ks.length % 2 && i === ks.length - 1 ? "1 / -1" : undefined }}><StatTile compact data={"pf-" + k} label={T(STAT_UI[k][0])} icon={STAT_UI[k][1]} icoCol={STAT_COL()[k]} value={fmtStat(m, k)} color={k === "best" ? "#ffa94d" : k === "xp" ? C.sky : undefined} /></div>)}
-    </div>
-  );
+    <div data-pf-stats style={{ marginBottom: -20 }}>{ks.map((k, i) => <div key={k} data-stat={"pf-" + k} style={{ display: "flex", alignItems: "baseline", gap: 9, minHeight: 46, color: CHK }}>
+      <span aria-hidden="true" style={{ alignSelf: "center", display: "flex" }}><Ico n={STAT_UI[k][1]} size={19} color={STAT_COL()[k] || CHK} /></span>
+      <span data-stat-label style={{ fontSize: 15, fontWeight: 600, minWidth: 0, lineHeight: 1.25 }}>{T(STAT_UI[k][0])}</span><span aria-hidden="true" style={{ flex: 1, minWidth: 14, borderBottom: `2px dotted ${CHK}59`, transform: "translateY(-3px)" }} />
+      <span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, whiteSpace: "nowrap", color: k === "best" ? "#ffb566" : k === "xp" ? C.sky : CHY }}>{fmtStat(m, k)}</span></div>)}</div>);
 }
 
 // 1.9.0 (Michael, Nov 7: "make Stats nicer, add calories, modern and minimal but beautiful, some graphs, artistic"):
@@ -6810,6 +6799,13 @@ function statDays(history) {
 }
 const weekStart = k => { const d = parseKey(k); return addDays(k, -((d.getDay() + 6) % 7)); };
 function StatCard({ title, meta, children, data }) {
+  const slate = useContext(SlateCtx);
+  if (slate) return (
+    <div data-st-card={data} data-st-chalk style={{ minWidth: 0, marginBottom: 34 }}>
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}><span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.1, color: CHK }}>{title}</span>{meta && <span style={{ fontSize: 13, color: CHK, fontWeight: 600, textAlign: "right" }}>{meta}</span>}</div>
+      <ChalkLine />{children}
+    </div>
+  );
   return (
     <div data-st-card={data} style={{ ...card, ...tileR(), borderRadius: 20, padding: "16px 16px 14px", marginBottom: 10, minWidth: 0 }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginBottom: 12 }}>
@@ -6975,31 +6971,27 @@ function StKcal({ history, onKcal }) {
     </StatCard>
   );
 }
-function OwnStats({ history, onKcal }) {
+function OwnStats({ history, onKcal, all }) {
   const today = dateKey(), days = useMemo(() => statDays(history), [history]);
   return (
     <div data-st-own>
       <style>{`.stDraw{stroke-dasharray:1;stroke-dashoffset:0;animation:stDraw .9s ${MO.ease} backwards}.stFade{animation:stFade .9s ease backwards}.stGrow{transform-origin:bottom;animation:stGrow .55s ${MO.ease} backwards}.stRing{animation:stRing .9s ${MO.ease} backwards}
 .stPop{animation:stPop .45s ${MO.pop || MO.ease} backwards}@keyframes stPop{from{transform:scale(0)}}@keyframes stDraw{from{stroke-dashoffset:1}}@keyframes stFade{from{opacity:0}}@keyframes stGrow{from{transform:scaleY(0)}}@keyframes stRing{from{stroke-dasharray:0 999}}
 @media (prefers-reduced-motion: reduce){.stDraw,.stFade,.stGrow,.stRing,.stPop{animation:none}}`}</style>
-      <StHeat days={days} today={today} />
+      {can3() && <MuscleWeekM history={history} />}
+      <Slate tray><StHeat days={days} today={today} />
       <StWeeks days={days} today={today} />
       <StKcal history={history} onKcal={onKcal} />
       {history.length > 0 && <StRhythm history={history} />}
-      <MuscleWeekM history={history} /><ProgressChartM history={history} />
+      {!can3() && <MuscleWeekM history={history} />}<ProgressChartM history={history} />{all}</Slate>
     </div>
   );
 }
 
 // The whole profile page; the same for you and for others (own = edit buttons, freezes behind the streak).
 // 1.7.0 (Michael, Oct 18, 16:36: "nie že pôjdeš dole, ale že slidneš doprava na ďalšiu stranu"): four swipe pages like
-// Home: Profile (photo, level, streak, showcase) | Badges | Ranks | Stats. Wide screens: Profile + Stats on the left,
-// Badges and Ranks as long columns next to them.
-const PF_LAY = {
-  // the long columns span one extra 1fr row, so their height never stretches the short rows on the left
-  3: { rows: "auto auto 1fr", at: [{ gridColumn: 1, gridRow: 1 }, { gridColumn: 2, gridRow: "1 / span 3" }, { gridColumn: 3, gridRow: "1 / span 3" }, { gridColumn: 1, gridRow: 2 }] },
-  2: { rows: "auto auto auto 1fr", at: [{ gridColumn: 1, gridRow: 1 }, { gridColumn: 2, gridRow: "1 / span 4" }, { gridColumn: 1, gridRow: 3 }, { gridColumn: 1, gridRow: 2 }] },
-};
+// Home: Profile (photo, level, streak, showcase) | Badges | Ranks | Stats. On its side
+// (2.0.0) the room stays on the left, the tabs and the page you picked are on the right.
 // 1.9.0 (Michael, Nov 7: "the 'since' line is useless, do it like Discord"): the badges you earned as small icons under
 // the name ("Training for" first: it says how long you train). A tap shows a small card above the icon (the badge, its
 // level, how far you are); a tap on that card opens the badge with all its levels. More than fit: "+N" opens the Badges page.
@@ -7245,7 +7237,7 @@ function BodyRanks({ br, onPick, onClose }) {
   </div></Sheet>;
 }
 function ProfilePage({ jump, m, own, onEditProfile, onEditSlot, onStreak, onPhoto, onPickRank, onLooks, extra, top, claim, stats, plansEl, foot }) {
-  const pg = usePager("pf", 4, PF_LAY);
+  const split = useSplit(), pg = usePager("pf", 4, { flat: split });
   const [focus, setFocus] = useState(null);
   // 1.11.0 (Michael, Dec 21: "I tap the level, it takes me to the profile, but I don't know why"): the chip you tapped
   // (level / streak) is brought into view on the first page and glows a moment, so you see what it led to.
@@ -7267,7 +7259,6 @@ function ProfilePage({ jump, m, own, onEditProfile, onEditSlot, onStreak, onPhot
   // 1.7.5: columns of at least 150 px of text room (more with a bigger phone font), so names are never cut
   const slotsRef = useRef(null), sw = useWidth(slotsRef), sts = useTextScale(), slotCols = sw && sw / sts > 640 ? 2 : 1; // 1.8.2 (Michael): one field per row on a phone, so names never squeeze
   const open = (sl, i) => {
-    if (own) return onEditSlot(i);
     const page = sl.kind.startsWith("ach") ? 1 : sl.kind.startsWith("rk") ? 2 : 3;
     setFocus({ k: sl.ids[0], t: Date.now() }); pg.goPage(page);
     setTimeout(() => { const el = document.querySelector(`[data-pf-page="${page}"] .achFlash`); if (el) try { toView(el); } catch (_) {} }, 380);
@@ -7282,42 +7273,59 @@ function ProfilePage({ jump, m, own, onEditProfile, onEditSlot, onStreak, onPhot
             </span>
             <span style={{ flexShrink: 0, fontSize: 15, fontWeight: 900, color: C.signalInk, background: C.signal, borderRadius: 12, padding: "10px 14px" }}>{T("claimOpen")}</span>
           </button>);
-  const show = (<Sect data-pf-showcase title={own ? <>{T("pfShowcase")}<InfoQ title={T("pfShowcase")} text={T("pfShowcaseD")} /></> : T("pfShowcase")} meta={T("pfSlots", { n, max: SLOT_LV.length })}>
-          <div ref={slotsRef} data-pf-slots data-cols={slotCols} style={{ display: "grid", gridTemplateColumns: `repeat(${slotCols}, minmax(0, 1fr))`, gridAutoFlow: "row dense", gap: 8 }}>
-            {slots.map((sl, i) => <SlotTile key={i + (sl ? slotStr(sl) : "")} sl={sl} m={sm} i={i} own={own} onTap={open} cols={slotCols} />)}
-            {own && nextLv && <div data-slot-next={nextLv} className="cardIn" style={{ animationDelay: `${120 + n * 60}ms`, borderRadius: 16, border: `1.5px dashed ${C.line}`, minHeight: 58, padding: "12px 14px", boxSizing: "border-box", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, color: C.dim, textAlign: "center" }}>
-              <Ico n="lock" size={20} color={C.dim} />
-              <span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.35 }}>{T("pfSlotNext", { lv: nextLv })}</span>
-            </div>}
-          </div>
-        </Sect>);
+  const show = <><i ref={slotsRef} data-pf-slots data-cols={slotCols} style={{ display: "block" }} /><ShowShelves slots={slots} m={sm} own={own} onTap={open} onEdit={onEditSlot} nextLv={nextLv} wide={split} title={own ? <>{T("pfShowcase")}<InfoQ title={T("pfShowcase")} text={T("pfShowcaseD")} /></> : T("pfShowcase")} meta={T("pfSlots", { n, max: SLOT_LV.length })} /></>;
   // 2.0.0: the room with a mirror (you, front and back, the muscles in the colours of their ranks), under it a table with what you
   // show; badges = shelf + table, ranks = a rack of kettlebells, stats = boards on the wall
   const night = useNight(), [body, setBody] = useState(null), br = useMemo(() => bodyRanks(sm), [m.rk, m.rr, sm.rk]), cols = useMemo(() => flexCols(br.fam), [br]), d3 = can3(), pickEx = onPickRank && (id => { setBody(null); onPickRank(id); });
   const stage = useRef(null), near = v => { setBody(v); const e = stage.current; if (v && e && e.getBoundingClientRect().top < -40) window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" }); };
   useBack(() => setBody(null), d3 && !!body);
   useEffect(() => { const e = body && d3 && document.querySelector("[data-body-near]"); if (!e) return; const r = e.getBoundingClientRect(), miss = r.top + Math.min(r.height, body === "all" ? 260 : 124) + 12 - window.innerHeight; if (miss > 0) window.scrollBy({ top: miss, behavior: reducedMotion() ? "auto" : "smooth" }); }, [body]); // a phone on its side: what belongs to the muscle must be in sight
+  const labels = [[T("tabProfile"), "idcard"], [T("badgesTitle"), "medal"], [T("ranksTitle"), "shield"], [T("pfStats"), "bars"]];
+  // on the page Stats the person next to it (on its side) wears the week: how many sets every muscle got
+  const wkMus = useMemo(() => (split && pg.page === 3 && stats ? weekLook(stats.props.history).mus : null), [split, pg.page, stats && stats.props.history]);
+  const badges = i => pg.show(i) && <BadgesList m={m} focus={focus} claim={claim} />, ranks = i => pg.show(i) && <RanksList m={m} focus={focus} onPick={onPickRank} claim={claim} />;
+  const nums = i => pg.show(i) && <SurfPage k="wall" wide={split}>{stats ? cloneElement(stats, { all: <StatCard data="all" title={T("stAllTime")}><StatsGrid m={m} /></StatCard> }) : <Slate tray><StatsGrid m={m} /></Slate>}</SurfPage>;
+  const hero = <>{top}{claimBan}<ProfileHero m={m} own={own} onPhoto={onPhoto} onEditProfile={onEditProfile} onLooks={onLooks} onStreak={onStreak} extra={extra} badges={heroBadges(sm)} onAllBadges={() => pg.goPage(1)} /></>;
+  const table = <SurfPage k="table" full wide={split} data-under-shelf="" style={split ? { marginTop: 14 } : {}}>{plansEl}<CardCollection cs={m.cs || []} on={(m.look || {}).card || null} own={own} />{foot}</SurfPage>;
+  const nearBody = d3 && !!body, room = { k: "profile", night, tail: 0, minMid: "min(340px, max(44vh, 90vw))", mirror: { mus: (!body && wkMus) || cols, hold: nearBody, part: nearBody && body !== "all" ? body : null, onTap: p => { const f = p && PLN.MUSCLE_FAMILY[p]; if (f && f === body) return; sfxTap(); near(f || (body ? null : "all")); } }, fig: { "aria-label": T("bodyTitle"), "data-body-tap": true },
+    tags: (p, geo) => <>{!geo.g && <button type="button" data-body-drawn data-keep-color="" aria-label={T("bodyTitle")} onClick={() => { sfxTap(); setBody("all"); }} style={{ ...btnBase, position: "absolute", zIndex: 1, left: 0, right: 0, top: geo.a + 8, height: geo.b - geo.a - 70, padding: "0 16px", background: "transparent", display: "flex", justifyContent: "center", gap: "8%" }}>{["front", "back"].map(side => <svg key={side} viewBox={`-2 0 ${BD.BODY_W + 4} ${BD.BODY_H}`} style={{ height: "100%", width: "auto", maxWidth: "46%", filter: "drop-shadow(0 6px 4px #0006)" }} dangerouslySetInnerHTML={{ __html: RK_METAL_DEFS + BD.bodySvg(side, { base: "#7d86a0", plate: "#5d6680", gap: "#2b3245", col: q => (br.fam[q.f].r === null ? null : FLEX_COL[br.fam[q.f].r]), pop: true }) }} />)}</button>}{nearBody ? <BackPill data-body-both label={T(body === "all" ? "back" : "bodyBoth")} onBack={() => near(null)} style={{ ...roomTag(), left: 16, top: geo.a + 6, zIndex: 3, minHeight: 44 }} /> : <button type="button" data-body-more onClick={() => { sfxTap(); near("all"); }} style={{ ...roomTag(), right: 16, top: geo.b - 52, minHeight: 44, display: "flex", alignItems: "center", gap: 7 }}>{T("bodyTitle")}{br.all >= 0 && <RankTag r={br.all} size={16} />}<Arrow size={16} /></button>}</> };
+  const aside = body && !d3 && <BodyRanks br={br} onPick={pickEx} onClose={() => setBody(null)} />, mark = <div ref={stage} data-pf-room-top="" style={{ height: 0 }} />;
+  // on its side the room stays where it is on every tab, only the right half changes
+  if (split) return <>{flash}{aside}{mark}<div data-pf-room="" {...{ "data-pf-pager": pg.page }}><RoomStage {...room} padTop={78} sticky top={<RoomTabs {...pg.tabItems(labels)} onPick={i => { setBody(null); pg.goPage(i); }} light />}
+    deck={nearBody ? <BodyNear br={br} part={body} onPart={near} onPick={pickEx} /> : <div data-side-page="" {...{ "data-pf-page": String(pg.page) }}>{pg.page === 0 ? <>{hero}{show}{table}</> : pg.page === 1 ? badges(1) : pg.page === 2 ? ranks(2) : nums(3)}</div>} /></div></>;
   return (
     <>
       {flash}
-      {pg.tabs([[T("tabProfile"), "idcard"], [T("badgesTitle"), "medal"], [T("ranksTitle"), "shield"], [T("pfStats"), "bars"]], null, true)}
-      {body && !d3 && <BodyRanks br={br} onPick={pickEx} onClose={() => setBody(null)} />}
-      <div ref={stage} data-pf-room-top="" style={{ height: 0 }} /><div data-pf-room {...pg.pagerProps}>
+      {pg.tabs(labels, null, true)}
+      {aside}{mark}
+      <div data-pf-room {...pg.pagerProps}>
         <div {...pg.pageProps(0)}>
-          <RoomStage k="profile" night={night} boxed={pg.wide} tail={0} minMid={pg.wide ? "330px" : "min(340px, max(44vh, 90vw))"} padTop={pg.wide ? 8 : ROOM_PAD} mirror={{ mus: cols, hold: d3 && !!body, part: d3 && body && body !== "all" ? body : null, onTap: p => { const f = p && PLN.MUSCLE_FAMILY[p]; if (f && f === body) return; sfxTap(); near(f || (body ? null : "all")); } }} fig={{ "aria-label": T("bodyTitle"), "data-body-tap": true }}
-            tags={(p, geo) => <>{!geo.g && <button type="button" data-body-drawn data-keep-color="" aria-label={T("bodyTitle")} onClick={() => { sfxTap(); setBody("all"); }} style={{ ...btnBase, position: "absolute", zIndex: 1, left: 0, right: 0, top: geo.a + 8, height: geo.b - geo.a - 70, padding: "0 16px", background: "transparent", display: "flex", justifyContent: "center", gap: "8%" }}>{["front", "back"].map(side => <svg key={side} viewBox={`-2 0 ${BD.BODY_W + 4} ${BD.BODY_H}`} style={{ height: "100%", width: "auto", maxWidth: "46%", filter: "drop-shadow(0 6px 4px #0006)" }} dangerouslySetInnerHTML={{ __html: RK_METAL_DEFS + BD.bodySvg(side, { base: "#7d86a0", plate: "#5d6680", gap: "#2b3245", col: q => (br.fam[q.f].r === null ? null : FLEX_COL[br.fam[q.f].r]), pop: true }) }} />)}</button>}{d3 && body ? <BackPill data-body-both label={T(body === "all" ? "back" : "bodyBoth")} onBack={() => near(null)} style={{ ...roomTag(), left: 16, top: geo.a + 6, zIndex: 3, minHeight: 44 }} /> : <button type="button" data-body-more onClick={() => { sfxTap(); near("all"); }} style={{ ...roomTag(), right: 16, top: geo.b - 52, minHeight: 44, display: "flex", alignItems: "center", gap: 7 }}>{T("bodyTitle")}{br.all >= 0 && <RankTag r={br.all} size={16} />}<Arrow size={16} /></button>}</>}
-            deck={d3 && body ? <BodyNear br={br} part={body} onPart={near} onPick={pickEx} /> : <>{top}{claimBan}<ProfileHero m={m} own={own} onPhoto={onPhoto} onEditProfile={onEditProfile} onLooks={onLooks} onStreak={onStreak} extra={extra} badges={heroBadges(sm)} onAllBadges={() => pg.goPage(1)} /></>} />
-          <SurfPage k="table" full wide={pg.wide} style={pg.wide ? { marginTop: 14 } : {}}>{show}{plansEl}<CardCollection cs={m.cs || []} on={(m.look || {}).card || null} own={own} />{foot}</SurfPage>
+          <RoomStage {...room} padTop={ROOM_PAD} deck={nearBody ? <BodyNear br={br} part={body} onPart={near} onPick={pickEx} /> : hero} />
+          {show}{table}
         </div>
-        <div {...pg.pageProps(1)}>{pg.show(1) && <BadgesList m={m} focus={focus} claim={claim} />}</div>
-        <div {...pg.pageProps(2)}>{pg.show(2) && <RanksList m={m} focus={focus} onPick={onPickRank} claim={claim} />}</div>
-        <div {...pg.pageProps(3)}>{pg.show(3) && <SurfPage k="wall" wide={pg.wide}>{stats}{stats && <div data-st-all style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 700, color: "var(--on)", margin: "20px 2px 9px" }}>{T("stAllTime")}</div>}<StatsGrid m={m} /></SurfPage>}</div>
+        <div {...pg.pageProps(1)}>{badges(1)}</div>
+        <div {...pg.pageProps(2)}>{ranks(2)}</div>
+        <div {...pg.pageProps(3)}>{nums(3)}</div>
       </div>
     </>
   );
-  
 }
 
+// The pencil of the showcase (Michael, Dec 29: "only one pencil for all of them"): every field on one list, a tap changes that field
+function ShowEditSheet({ m, onPick, onClose }) {
+  const slots = showcase(m), name = (k, id) => (k === "rk" ? EX[id].name : k === "ach" ? (m.ach.find(x => x.k === id) || {}).name : T(STAT_UI[id][0]));
+  return (
+    <Sheet title={T("pfShowcase")} onClose={onClose}>
+      <div data-show-list={slots.length} style={{ margin: "-4px -20px 0" }}>
+        {slots.map((sl, i) => { const k = sl && sl.kind.replace("3", ""); return (
+          <button key={i} type="button" data-show-field={i} onClick={() => { sfxTap(); onPick(i); }} style={{ ...btnBase, display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 62, padding: "10px 20px", borderRadius: 0, borderTop: i ? `1px solid ${C.line}` : "none", background: "transparent", color: C.chalk, textAlign: "left", fontWeight: 500 }}>
+            <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: 10, background: SOFT(), display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontFamily: DISPLAY, fontSize: 18, fontWeight: 800 }}>{i + 1}</span>
+            <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontSize: 16, fontWeight: 700, lineHeight: 1.25, overflowWrap: "anywhere" }}>{sl ? sl.ids.map(id => name(k, id)).join(", ") : T("pfSlotEmpty")}</span><span style={{ display: "block", fontSize: 13, color: C.dim, marginTop: 2 }}>{sl && sl.set ? T("pfT_" + sl.kind) : T("pfAuto")}</span></span><Arrow />
+          </button>); })}
+      </div>
+    </Sheet>
+  );
+}
 // Choose what one showcase field shows: automatic (the best), a rank, three ranks, a badge, three badges, a number.
 function SlotSheet({ m, i, cur, onSave, onClose }) {
   const sl0 = parseSlot(cur, m);
@@ -7477,7 +7485,6 @@ function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, hi
     </Sheet>
   );
 }
-const pfWide = () => (window.innerWidth >= 760 ? { padding: "calc(86px + var(--sat)) 0 40px" } : { maxWidth: "none" });
 function ProfileTab({ jump, history, profile, setProfile, onFreeze, kcal, acct, vis, onVis, onFriends, onShop, onKcal, plans, onPlans }) {
   const fz = freezesAvailable(history);
   const [howEx, setHowEx] = useState(null);
@@ -7497,17 +7504,18 @@ function ProfileTab({ jump, history, profile, setProfile, onFreeze, kcal, acct, 
     const n = slotsFor(m.lvl), cur = showcase(sm).map(sl => (sl && sl.set ? slotStr(sl) : ""));
     const arr = Array.from({ length: n }, (_, k) => (k === i ? v : cur[k] || ""));
     while (arr.length && !arr[arr.length - 1]) arr.pop();
-    sfxCheck(); setProfile({ ...profile, show: arr }); setSheet(null);
+    sfxCheck(); setProfile({ ...profile, show: arr }); setSheet("show");
   };
   return (
-    <><RoomBehind /><div className="scr" style={{ padding: 0, maxWidth: "var(--colMax)", margin: "0 auto", ...pfWide() }}>
+    <><div className="scr" style={{ padding: 0 }}>
       {howEx && <HowTo id={howEx} history={history} onClose={() => setHowEx(null)} />}
       {rev && <RewardReveal items={rev} onDone={() => { setProfile({ ...profile, claim2: withClaims(claimOf(profile), rev) }); setRev(null); setParty(Date.now()); }} />}
       {party > 0 && <Confetti key={party} />}
       <ProfilePage jump={jump} m={m} own claim={claim} plansEl={acct && acct.st === "in" ? <ProfilePlans own plans={plans || []} onOpen={x => onPlans(x.id)} onMore={() => onPlans(null)} /> : null} extra={{ fz }} stats={<OwnStats history={history} onKcal={onKcal} />} onPhoto={() => { sfxTap(); setSheet("edit"); }} onEditProfile={() => setSheet("edit")}
-        onStreak={() => setSheet("freeze")} onEditSlot={i => setSheet({ slot: i })} onPickRank={setHowEx} onLooks={() => setSheet("looks")}
+        onStreak={() => setSheet("freeze")} onEditSlot={() => setSheet("show")} onPickRank={setHowEx} onLooks={() => setSheet("looks")}
         top={err ? <div role="alert" style={{ fontSize: 13, color: "#ff8a80", marginBottom: 10 }}>{err}</div> : null} />
-      {sheet && sheet.slot !== undefined && <SlotSheet m={sm} i={sheet.slot} cur={(showcase(sm)[sheet.slot] || {}).set ? slotStr(showcase(sm)[sheet.slot]) : ""} onSave={v => saveSlot(sheet.slot, v)} onClose={() => setSheet(null)} />}
+      {sheet && sheet.slot !== undefined && <SlotSheet m={sm} i={sheet.slot} cur={(showcase(sm)[sheet.slot] || {}).set ? slotStr(showcase(sm)[sheet.slot]) : ""} onSave={v => saveSlot(sheet.slot, v)} onClose={() => setSheet("show")} />}
+      {sheet === "show" && <ShowEditSheet m={sm} onPick={i => setSheet({ slot: i })} onClose={() => setSheet(null)} />}
       {sheet === "looks" && <ProfileEditSheet profile={profile} setProfile={setProfile} acct={acct} vis={vis} onVis={onVis} onFriends={onFriends} history={history} own={econState(history, profile).own} onShop={onShop} onClose={() => setSheet(null)} />}
       {sheet === "freeze" && (
         <Sheet title={T("streak")} onClose={() => setSheet(null)} short>
@@ -7940,7 +7948,7 @@ function OtherProfile({ p, isFriend, onBack, setTopHead, me, onAdd, reqIn }) {
   const m = st.card ? cardModel(st.card, { nick: p.nick, pfp: isFriend ? p.pfp : null }) : null;
   const updated = m && st.card && cardNum(st.card.ts) > 0 && <div style={{ fontSize: 13, color: "var(--on2)", marginTop: 6, textAlign: "center" }}>{T("pvUpdated", { when: fmtWhen(cardNum(st.card.ts)) })}</div>;
   return (
-    <><RoomBehind /><div className="scr" data-pv={p.uid} data-pv-state={st.loading ? "loading" : st.hidden ? "hidden" : st.err ? "err" : "ok"} style={{ padding: 0, maxWidth: "var(--colMax)", margin: "0 auto", ...(m ? pfWide() : { maxWidth: "none" }) }}>
+    <>{!m && <RoomBehind />}<div className="scr" data-pv={p.uid} data-pv-state={st.loading ? "loading" : st.hidden ? "hidden" : st.err ? "err" : "ok"} style={{ padding: 0 }}>
       {howEx && <HowTo id={howEx} history={[]} onClose={() => setHowEx(null)} />}
       {peek && <PlanPeek plan={peek} by={p.nick} uid={p.uid} onClose={() => setPeek(null)} />}
       {m ? <ProfilePage m={m} onPickRank={setHowEx} plansEl={plib && plib.length ? <ProfilePlans plans={plib} onOpen={setPeek} /> : null} foot={updated} /> : (
@@ -8448,7 +8456,7 @@ function PersonRow({ p, rank, me, onClick, right, first }) {
 }
 
 // Someone's card: stats, and add / remove / block / report.
-function PersonSheet({ p, isFriend, onAdd, onChat, onRemove, onBlock, onReport, onProfile, onClose, fsState, onFs, onDelChat, onFsEnd, delChatOff }) {
+function PersonSheet({ p, isFriend, onAdd, onChat, onRemove, onBlock, onReport, onProfile, onClose, fsState, onFs, onDelChat, onFsEnd, delChatOff, onPin, pinned, pinsFull }) {
   const [ask, setAsk] = useState(null); // the action waiting for its confirmation
   const [msg, setMsg] = useState("");
   const [reported, setReported] = useState(false);
@@ -8508,6 +8516,10 @@ function PersonSheet({ p, isFriend, onAdd, onChat, onRemove, onBlock, onReport, 
           </button>
         );
       })()}
+      {isFriend && onPin && (() => { const off = pinsFull && !pinned; return (
+        <button type="button" data-ps-pin={pinned ? 1 : 0} disabled={off} onClick={() => onPin(p)} style={{ ...btnBase, width: "100%", minHeight: 52, marginTop: 10, padding: "8px 14px", borderRadius: 14, background: SOFT(), color: off ? C.dim : C.chalk, display: "flex", alignItems: "center", gap: 12, textAlign: "left", fontSize: 15, cursor: off ? "default" : "pointer" }}>
+          <Ico n="tack" size={20} color={off ? C.dim : SYS.fg} /><span style={{ lineHeight: 1.3 }}>{off ? T("frPinFull", { n: PINS_MAX }) : T(pinned ? "frUnpin" : "frPin")}</span>
+        </button>); })()}
       <div data-ps-acts style={{ display: "grid", gridTemplateColumns: `repeat(${acts.length}, 1fr)`, gap: 8, marginTop: 10 }}>
         {acts.map(x => (
           <button key={x.k} type="button" {...x.data} disabled={!!x.off} data-off={x.off ? 1 : 0} aria-label={x.label} title={x.label} onClick={() => { sfxTap(); setAsk(x.k); }}
@@ -8602,6 +8614,21 @@ function FrPreview({ history, profile }) {
   );
 }
 const FrOutBox = ({ children }) => <Screen k="wall" data-fr-out><div style={{ maxWidth: 460, margin: "0 auto" }}>{children}</div></Screen>;
+// Friends = every one of them in rows, with a search (Michael, Dec 29: "remove the lockers, leave the friends scrolling and the search, don't fold them").
+// At most four can be pinned: they stay on top. A very long list is drawn as you scroll.
+const PINS_MAX = 4, FR_STEP = 40;
+function FriendRows({ all, row }) {
+  const [q, setQ] = useState(""), [n, setN] = useState(FR_STEP), end = useRef(null), f = normTxt(q), hit = f ? all.filter(x => normTxt(x.p.nick).includes(f)) : all, more = hit.length > n;
+  useEffect(() => { const el = end.current; if (!el || !more) return; const io = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) setN(v => v + FR_STEP); }, { rootMargin: "900px" }); io.observe(el); return () => io.disconnect(); }, [more, n]);
+  return (
+    <Sect data-fr-rows={all.length} style={{ padding: "12px 0 4px" }}>
+      {all.length > 5 && <label style={{ display: "flex", alignItems: "center", gap: 10, margin: "0 14px 8px", padding: "0 14px", minHeight: 46, borderRadius: 12, background: C.ink, border: `1px solid ${C.line}` }}><Ico n="search" size={17} color={C.dim} /><input data-fr-search value={q} onChange={e => setQ(e.target.value)} placeholder={T("frSearch")} aria-label={T("frSearch")} style={{ flex: 1, minWidth: 0, border: "none", outline: "none", background: "transparent", color: C.chalk, fontSize: 16, fontFamily: BODY, userSelect: "text", WebkitUserSelect: "text" }} /></label>}
+      {hit.slice(0, n).map(row)}
+      {!hit.length && <div data-fr-none style={{ padding: "12px 16px 16px", fontSize: 15, color: C.dim }}>{T("frSearchNone")}</div>}
+      {more && <div ref={end} style={{ height: 1 }} />}
+    </Sect>
+  );
+}
 function FriendsTab({ acct, history, profile, social, chatWith, setChatWith, onBlocked, onSignIn, onCreate, onRename, setTopHead, fx, pvOpen, onPvUsed, onPvBack }) {
   const [age16, setAge16] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -8683,32 +8710,32 @@ function NickSetup({ initial, onSave, onCancel, title }) {
 // 2.0.0: you and your friends on the mountain: the one with the most XP is by the flag, the others lower the less they have
 // (you = the 3D person, friends = their photos). At most six: the first three and the people around you.
 const HILL_N = 6;
-function hillSpots(board, me) {
+function hillSpots(board, me, deep = 1e9) { // deep = how far down the picture is seen
   const i = board.findIndex(p => p.uid === me); let L = board; if (board.length > HILL_N) { const k = new Set([0, 1, 2, i]); for (let d = 1; k.size < HILL_N; d++) { if (i - d >= 0) k.add(i - d); if (k.size < HILL_N && i + d < board.length) k.add(i + d); } L = board.filter((_, j) => k.has(j)); }
   // places are kept apart by their height on the picture (the path is flat in its bends), so no name lies on another
   const yOf = t => spot("peak", peakAt(t)).y, tOf = y => { let a = 0, b = 1; for (let k = 0; k < 24; k++) { const m = (a + b) / 2; if (yOf(m) > y) a = m; else b = m; } return (a + b) / 2; };
-  const best = Math.max(1, L[0] ? L[0].xp || 0 : 1), y1 = yOf(1), y0 = yOf(0.16), gap = Math.min(66, (y0 - y1) / Math.max(1, L.length - 1)); let last = y1 - gap;
+  const best = Math.max(1, L[0] ? L[0].xp || 0 : 1), y1 = yOf(1), y0 = Math.min(yOf(0.16), deep), gap = Math.min(66, (y0 - y1) / Math.max(1, L.length - 1)); let last = y1 - gap;
   const out = L.map(p => { const y = Math.max(last + gap, yOf(0.2 + 0.8 * Math.sqrt((p.xp || 0) / best))); last = y; return { p, y }; }); let low = y0; for (let k = out.length - 1; k >= 0; k--) { out[k].y = Math.min(out[k].y, low); low = out[k].y - gap; }
   return out.map(({ p, y }) => ({ p, t: tOf(y) }));
 }
-function FriendsHill({ board, me, boxed, onPick }) {
-  const night = useNight(), L = board ? hillSpots(board, me) : [], low = Math.max(420, ...L.map(x => spot("peak", peakAt(x.t)).y)), mine = L.find(x => x.p.uid === me) || { t: 0.3 }, n = board ? board.findIndex(p => p.uid === me) + 1 : 0;
+function FriendsHill({ board, me, onPick, tabs, title = true, children }) { // tabs, children = on its side: what stands on the right of the mountain
+  const night = useNight(), split = useSplit(), W = (window.innerWidth - (useParts() ? 276 : 0)) / 2, H = window.innerHeight, L = board ? hillSpots(board, me, split ? 60 + (0.92 * H - 44) / Math.max((W + 56) / PW, H / PH) : 1e9) : [], low = Math.max(420, ...L.map(x => spot("peak", peakAt(x.t)).y)), mine = L.find(x => x.p.uid === me) || { t: 0.3 }, n = board ? board.findIndex(p => p.uid === me) + 1 : 0;
   return (
-    <div data-fr-hill={L.length} style={{ containerType: "inline-size" }}><RoomStage k="peak" boxed={boxed} at={peakAt(mine.t)} top={boxed ? null : <span />} night={night} tail={boxed ? 0 : 190} minMid={`calc(${((low - 60) / 3.9).toFixed(1)}cqw + 50px)`} /* from the flag to the last one: everybody fits */ padTop={boxed ? 8 : ROOM_PAD}
+    <div data-fr-hill={L.length} style={{ containerType: "inline-size" }}><RoomStage k="peak" at={peakAt(mine.t)} sticky={!!tabs} top={tabs || <span />} night={night} tail={190} minMid={`calc(${((low - 60) / 3.9).toFixed(1)}cqw + 50px)`} /* from the flag to the last one: everybody fits */ padTop={split ? 78 : ROOM_PAD}
       tags={(p, geo) => L.map(({ p: x, t }) => { const q = spot("peak", peakAt(t)), [X, Y] = p(q.x, q.y), own = x.uid === me, l = X > geo.W / 2, z = 44; return own
         ? <span key={x.uid} data-hill-me={board.indexOf(x) + 1} style={{ ...roomTag(), pointerEvents: "none", display: "flex", alignItems: "center", minHeight: 32, fontWeight: 700, background: C.signal, color: C.signalInk, top: Y - 40 * geo.s, ...(l ? { right: geo.W - X + 26 * geo.s } : { left: X + 26 * geo.s }) }}>{T("trYou")}</span>
         : <button key={x.uid} type="button" data-hill={x.uid} onClick={() => onPick(x)} style={{ ...btnBase, position: "absolute", zIndex: 3, left: l ? undefined : X - z / 2, right: l ? geo.W - X - z / 2 : undefined, top: Y - z - 5, maxWidth: geo.W * 0.5, padding: 0, background: "transparent", color: C.chalk, display: "flex", flexDirection: l ? "row-reverse" : "row", alignItems: "center", gap: 6 }}>
             <span style={{ position: "relative", width: z, height: z, flexShrink: 0, borderRadius: 99, boxShadow: `0 0 0 3px ${C.chalk}, 0 5px 0 3px #1f150d38` }}><PersonAvatar p={x} size={z} /></span>
             <span style={{ minWidth: 0, padding: "6px 10px", borderRadius: 10, background: `${C.ink}e8`, fontSize: "calc(15px / var(--ts, 1))", fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{x.nick}</span></button>; })}
-      deck={<div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}><div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 800, color: C.chalk, lineHeight: 1.1, textShadow: "0 1px 3px #0009" }}>{T("frBoard")}</div>{n > 0 && <div data-hill-place style={{ fontSize: 18, fontWeight: 700, color: C.chalk, whiteSpace: "nowrap", textShadow: "0 1px 3px #0009" }}>{n}. / {board.length}</div>}</div>} /></div>
+      deck={title && <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}><div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 800, color: C.chalk, lineHeight: 1.1, textShadow: "0 1px 3px #0009" }}>{T("frBoard")}</div>{n > 0 && <div data-hill-place style={{ fontSize: 18, fontWeight: 700, color: C.chalk, whiteSpace: "nowrap", textShadow: "0 1px 3px #0009" }}>{n}. / {board.length}</div>}</div>}>{children}</RoomStage></div>
   );
 }
 function FriendsMain({ acct, history, profile, social, onRename, chatWith, setChatWith, onBlocked, setTopHead, fx = {}, pvOpen, onPvUsed, onPvBack }) {
-  const wide = useWide();
+  const split = useSplit();
   const me = { uid: acct.uid, ...acct.prof, ...cloudStats(history) };
   // 1.8.2: friends and chats are one list, shown first. 1.9.0 (Michael, Nov 7: "in Friends I can't swipe with the
   // finger, only tap below"): the two views are swipe pages like Home
-  const pg = usePager("fr", 2);
+  const pg = usePager("fr", 2, { flat: split });
   const tab = pg.page ? "together" : "friends";
   const blocked = social.blocked || [];
   const friends = social.friends ? social.friends.filter(f => !blocked.includes(f.uid)) : null;
@@ -8781,11 +8808,14 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
   const unread = c => c.last.from !== acct.uid && c.last.ts > Math.max((social.read || {})[c.cid] || 0, clr[c.cid] || 0);
   // 1.8.2: one list of friends and chats: chats newest first, then friends without a chat (highest level first);
   // a chat with someone who isn't a friend any more stays (read-only)
+  const pins = (profile.pins || []).filter(u => friendIds.includes(u)).slice(0, PINS_MAX);
+  const pinIt = fx.onPins ? x => { sfxTap(); fx.onPins(pins.includes(x.uid) ? pins.filter(u => u !== x.uid) : [...pins, x.uid].slice(0, PINS_MAX)); setSheet(null); } : null;
   const convo = (() => {
     const byOther = Object.fromEntries(chats.map(c => [c.other, c]));
     const list = (friends || []).map(p => ({ p, c: byOther[p.uid] || null }));
     for (const c of chats) if (!friendIds.includes(c.other)) list.push({ p: people[c.other] || { uid: c.other, nick: "…" }, c });
-    return list.sort((a, b) => (b.c ? b.c.last.ts : 0) - (a.c ? a.c.last.ts : 0) || (b.p.xp || 0) - (a.p.xp || 0));
+    const at = x => { const i = pins.indexOf(x.p.uid); return i < 0 ? PINS_MAX : i; };
+    return list.sort((a, b) => at(a) - at(b) || (b.c ? b.c.last.ts : 0) - (a.c ? a.c.last.ts : 0) || (b.p.xp || 0) - (a.p.xp || 0));
   })();
   const deleteChat = c => { const m = { ...(cloudMem().clr || {}), [c.cid]: Date.now() }; setClr(m); setCloudMem({ clr: m }); setDelChat(null); sfxTap(); window.dispatchEvent(new Event("hw-read")); };
   // a chat deleted on another device of this account disappears here too
@@ -8804,12 +8834,13 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
       onReport={text => report(p, "message: " + text.slice(0, 280))} onBlock={block} />;
   }
   return (
-    <div className="scr" data-fr-main style={{ padding: wide ? "calc(86px + var(--sat)) 18px 40px" : 0, maxWidth: "var(--colMax)", margin: "0 auto", ...(wide ? {} : { maxWidth: "none" }) }}>
+    <div className="scr" data-fr-main style={{ padding: 0 }}>
       <PullRefresh onRefresh={() => (fx.fs && fx.fs.refresh ? fx.fs.refresh() : null)} />
       {sheet && <PersonSheet p={sheet} isFriend={friendIds.includes(sheet.uid)} fsState={fsStateOf(sheet.uid)} onFs={fsInvite} onClose={() => setSheet(null)} onChat={friendIds.includes(sheet.uid) ? x => { setSheet(null); setChatWith(x.uid); } : null}
         delChatOff={!chats.some(c => c.other === sheet.uid)} onDelChat={x => { const c = chats.find(cc => cc.other === x.uid); setSheet(null); if (c) deleteChat(c); }}
         onFsEnd={fsStateOf(sheet.uid) === "on" ? x => { setSheet(null); act(() => fs.end(x.uid)); } : null}
         onAdd={p => sendTo(p.uid, p.nick).catch(cloudErr)} onRemove={p => act(() => cloud().removeFriend(p.uid), () => setSheet(null))}
+        onPin={pinIt} pinned={pins.includes(sheet.uid)} pinsFull={pins.length >= PINS_MAX}
         onBlock={block} onReport={p => report(p)} onProfile={x => { setSheet(null); setView(x); }} />}
       {delChat && (() => { const dp = people[delChat.other] || { nick: "…" }; return (
         <ConfirmBox icon="trash" danger title={T("chDelTitle", { nick: dp.nick })} text={T("chDelBody", { nick: dp.nick })} yes={T("chDelYes")} yesData={{ "data-chat-del-yes": true }} onYes={() => deleteChat(delChat)} onNo={() => setDelChat(null)} />); })()}
@@ -8818,19 +8849,19 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
         // 1.7.0 (tablet/PC): you and your friends on the left; the leaderboard and messages on the right
         // 2.0.0: your code and "add a friend" on one sheet of paper pinned to the wall, under the people
         const addPaper = (
-          <Paper data-fr-paper pin={2} style={{ marginTop: 30, padding: "24px 16px 18px" }}>
+          <Paper data-fr-paper pin={2} style={{ margin: "6px 0 26px", padding: "20px 16px 16px" }}>
             <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.1 }}>{T("frAdd")}</div>
             <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
               <input data-fr-add value={add} onChange={e => { setAdd(e.target.value); setAddMsg(""); }} onKeyDown={e => { if (e.key === "Enter") addFriend(); }} placeholder={T("frAddPh")} aria-label={T("frAddPh")}
-                style={{ fontFamily: BODY, fontSize: 16, fontWeight: 600, padding: "12px 12px", borderRadius: 12, border: `1.5px solid ${INKP}73`, background: "#fffdf6", color: INKP, outline: "none", boxSizing: "border-box", minWidth: 0, flex: 1, "--ph": INKD }} />
+                style={{ fontFamily: BODY, fontSize: 16, fontWeight: 600, padding: "12px 12px", borderRadius: 12, border: `1.5px solid ${INKP}73`, background: "#ffffff57", color: INKP, outline: "none", boxSizing: "border-box", minWidth: 0, flex: 1, "--ph": INKD }} />
               <button data-fr-add-go onClick={addFriend} disabled={busy || !add.trim()} style={{ ...btnBase, padding: "0 16px", minHeight: 48, borderRadius: 12, background: add.trim() ? C.signal : `${INKP}1f`, color: add.trim() ? C.signalInk : INKD, fontSize: 15, flexShrink: 0 }}>{busy ? "…" : T("frAddGo")}</button>
             </div>
             {addMsg && <div role="status" data-fr-add-msg style={{ fontSize: 15, color: addMsg.startsWith("✓") ? "#1f7a3f" : INKP, marginTop: 8 }}>{emo(addMsg)}</div>}
-            <div style={{ borderTop: `1.5px dashed ${INKP}40`, margin: "18px -16px 14px" }} />
+            <div style={{ borderTop: `1.5px dashed ${INKP}40`, margin: "14px -16px 8px" }} />
             <button data-fr-rename onClick={() => { sfxTap(); setRename(true); }} style={{ ...btnBase, background: "transparent", color: INKP, padding: 0, minHeight: 40, display: "flex", alignItems: "center", gap: 10, maxWidth: "100%" }}>
               <Avatar profile={{ name: me.nick, pfp: profile.pfp }} size={40} /><span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{me.nick}</span><span aria-hidden="true" style={{ color: INKD, display: "flex" }}><Ico n="pencil" size={15} /></span>
             </button>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6 }}>
               <button data-fr-code onClick={copy} aria-label={T("frCopy")} style={{ ...btnBase, flex: 1, minWidth: 0, minHeight: 50, padding: "8px 8px", borderRadius: 12, background: `${INKP}14`, color: INKP, fontFamily: DISPLAY, fontSize: "min(22px, 5.6vw)", fontWeight: 800, letterSpacing: ".02em", whiteSpace: "nowrap", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>{fmtCode(me.code)}<span aria-hidden="true" style={{ display: "flex", color: INKD }}><Ico n="copy" size={16} /></span></button>
               <button data-fr-share onClick={share} style={{ ...btnBase, padding: "0 16px", minHeight: 50, borderRadius: 12, background: INKP, color: "#fdf7ea", fontSize: 15, flexShrink: 0 }}>{T("frShare")}</button>
             </div>
@@ -8914,6 +8945,7 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
               onEnd={() => { setDuoSet(null); setFsEnd(f.other); }} />; })()}
         </>
         );
+        const toAdd = () => { const el = document.querySelector("[data-fr-add]"); if (el) { try { toView(el); } catch (_) {} setTimeout(() => el.focus(), 350); } };
         const friendsView = (
         <>
           {fsEnd && <ConfirmBox icon="flameOff" danger title={T("fsEnd")} text={T("fsEndD", { nick: (people[fsEnd] || {}).nick || "…" })} yes={T("fsEnd")} yesData={{ "data-fs-end-yes": true }} onYes={() => { const u = fsEnd; setFsEnd(null); act(() => fs.end(u)); }} onNo={() => setFsEnd(null)} />}
@@ -8931,15 +8963,17 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
           {/* 1.8.2 (Michael): friends and messages are one list, like a messenger. A row opens the chat (the newest
               chats first, unread ones marked); the photo opens the person's card (profile, remove, block). Chats with
               someone who is no longer a friend stay in the list (read-only). Hold a row with a chat to delete it for you. */}
-          <Sect data-fr-list title={T("frFriends")} meta={friends ? String(friends.length) : ""} style={{ padding: "16px 0 4px" }} titlePad="0 16px">
-            {friends === null ? <SkelRows n={3} avatar pad="10px 16px" />
-              : !convo.length ? <div data-ch-empty><EmptyAct data="friends" pad="6px 16px 12px" text={T("frNoFriends")} label={T("frAdd")} icon="duo" onAct={() => { const el = document.querySelector("[data-fr-add]"); if (el) { try { toView(el); } catch (_) {} setTimeout(() => el.focus(), 350); } }} /></div>
-              : convo.map(({ p, c }, i) => {
-                const u = c && unread(c), fsn = friendIds.includes(p.uid) ? fsOf(p.uid) : null;
+          {friends === null ? <Sect data-fr-list title={T("frFriends")}><SkelRows n={3} avatar pad="10px 16px" /></Sect>
+            : !convo.length ? <Sect data-fr-list title={T("frFriends")} style={{ padding: "16px 0 4px" }} titlePad="0 16px"><div data-ch-empty><EmptyAct data="friends" pad="6px 16px 12px" text={T("frNoFriends")} label={T("frAdd")} icon="duo" onAct={() => toAdd()} /></div></Sect>
+            : <div data-fr-list={convo.length}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "0 2px 12px", color: "var(--on)" }}><span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800 }}>{T("frFriends")}</span><span style={{ fontSize: 15, fontWeight: 600, flex: 1 }}>{friends.length}</span>
+</div>
+              <FriendRows all={convo} row={({ p, c }, i) => {
+                const u = c && unread(c), fsn = friendIds.includes(p.uid) ? fsOf(p.uid) : null, pin = pins.includes(p.uid);
                 // 1.8.2 (Michael): tap = the chat at once; the photo = their profile (or "private"); hold (or right-click) = the menu
                 const menuOpen = () => { holdRef.current.fired = true; vibrate([30]); setSheet(p); };
                 return (
-                  <div key={p.uid} data-fr-row={p.uid} style={{ display: "flex", alignItems: "center", borderTop: i ? `1px solid ${C.line}` : "none" }}>
+                  <div key={p.uid} data-fr-row={p.uid} data-fr-pinned={pin ? 1 : undefined} style={{ display: "flex", alignItems: "center", borderTop: i ? `1px solid ${C.line}` : "none" }}>
                     <button type="button" data-person={p.uid} aria-label={`${T("pvOpen")}: ${p.nick}`} onClick={() => { sfxTap(); setView(p); }} style={{ ...btnBase, background: "transparent", padding: "10px 0 10px 14px", borderRadius: 0, flexShrink: 0 }}>
                       <PersonAvatar p={p} size={42} />
                     </button>
@@ -8950,7 +8984,7 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
                       {/* Michael, Dec 22, 11:02 (Instagram picture): an unread chat stands out (name and text bold and
                           white, the time after the text, a dot at the far right); a read one is quiet (name not bold, text grey) */}
                       <span style={{ flex: "0 1 66%", minWidth: 0 }}>
-                        <span style={{ display: "block", fontSize: 15, fontWeight: u ? 800 : 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...INK }}>{p.nick}</span>
+                        <span style={{ display: "block", fontSize: 15, fontWeight: u ? 800 : 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...INK }}>{pin && <span aria-label={T("frPinned")} role="img" style={{ display: "inline-flex", verticalAlign: -2, marginRight: 5 }}><Ico n="tack" size={14} color={SYS.fg} /></span>}{p.nick}</span>
                         {c && <span data-chat-last style={{ display: "flex", alignItems: "baseline", marginTop: 2, fontSize: 13, color: u ? C.chalk : C.dim, fontWeight: u ? 700 : 400 }}>
                           <span className="sysEmo" style={{ minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.last.from === acct.uid ? `${T("chYou")}: ` : ""}{c.last.text}</span>
                           <span data-chat-time style={{ flexShrink: 0, whiteSpace: "nowrap", fontWeight: 400, color: u ? C.chalk : C.dim }}>{"\u00a0· "}{chTime(c.last.ts)}</span>
@@ -8963,8 +8997,8 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
                     </button>
                   </div>
                 );
-              })}
-          </Sect>
+              }} />
+            </div>}
         </>
         );
         // 1.9.0: floating at the bottom like every page switch (FloatTabs); keeps data-seg on the buttons
@@ -8973,10 +9007,11 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
         const errLine = err && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", marginTop: 10 }}>{err}</div>;
         const nTg = fsPending.filter(f => f.by !== acct.uid).length;
         const tabL = [["friends", T("frFriends"), nReq + nChat, "team"], ["together", T("frTogether"), nTg, "duo"]].map(([id, l, n, ic]) => ({ label: l, icon: ic, badge: n, data: id, attrs: { "data-seg": id, "aria-pressed": id === tab } }));
-        if (!wide) return <>{pg.tabs(tabL, null, true)}<div data-fr-room {...pg.pagerProps}>
-          <div {...pg.pageProps(0)}><SurfPage k="wall">{errLine}{view("friends", friendsView)}{addPaper}</SurfPage></div>
+        if (!split) return <>{pg.tabs(tabL, null, true)}<div data-fr-room {...pg.pagerProps}>
+          <div {...pg.pageProps(0)}><SurfPage k="wall">{errLine}{addPaper}{view("friends", friendsView)}</SurfPage></div>
           <div {...pg.pageProps(1)}>{pg.show(1) && <><FriendsHill board={board} me={acct.uid} onPick={p => { sfxTap(); setSheet(p); }} /><SurfPage k="wall" full>{view("together", togetherView)}</SurfPage></>}</div></div></>;
-        return <Cols left={<SurfPage k="wall" wide><div data-fr-view="friends">{friendsView}</div>{addPaper}</SurfPage>} right={<>{errLine}<FriendsHill boxed board={board} me={acct.uid} onPick={p => { sfxTap(); setSheet(p); }} /><SurfPage k="wall" wide style={{ marginTop: 14 }}><div data-fr-view="together">{togetherView}</div></SurfPage></>} />;
+        const items = pg.tabItems(tabL, null), hill = { board, me: acct.uid, onPick: p => { sfxTap(); setSheet(p); } };
+        return <div data-fr-room="" {...{ "data-fr-pager": pg.page }}><FriendsHill {...hill} title={pg.page === 1} tabs={<RoomTabs {...items} light />}><div data-side-page="" style={{ paddingTop: 16 }}>{errLine}{pg.page ? <div data-fr-page="1"><div data-fr-view="together">{togetherView}</div></div> : <div data-fr-page="0">{addPaper}<div data-fr-view="friends">{friendsView}</div></div>}</div></FriendsHill></div>;
         
         
       })()}
@@ -9150,7 +9185,7 @@ function MsgBubble({ m, mine, me, other, onQuote, lifted, th, burst }) {
   const who = r => (r.from === me ? T("chYou") : other.nick);
   const tc = chatTheme(th);
   return (
-    <div data-msg-bubble style={{ position: "relative", padding: "8px 12px 6px", borderRadius: 18, borderBottomRightRadius: mine ? 6 : 18, borderBottomLeftRadius: mine ? 18 : 6, background: mine ? tc.bg : "linear-gradient(170deg, #fdf7ea, #f5ead2)", color: mine ? tc.ink : INKP, fontWeight: 500, fontSize: 15, lineHeight: 1.4, whiteSpace: "pre-wrap", overflowWrap: "anywhere", opacity: m.pending ? 0.7 : 1, boxShadow: lifted ? "0 14px 34px rgba(0,0,0,.45)" : "none", fontFamily: BODY }}>
+    <div data-msg-bubble style={{ position: "relative", padding: "8px 12px 6px", borderRadius: 18, borderBottomRightRadius: mine ? 6 : 18, borderBottomLeftRadius: mine ? 18 : 6, background: mine ? tc.bg : "linear-gradient(170deg, var(--pp1), var(--pp2))", color: mine ? tc.ink : INKP, fontWeight: 500, fontSize: 15, lineHeight: 1.4, whiteSpace: "pre-wrap", overflowWrap: "anywhere", opacity: m.pending ? 0.7 : 1, boxShadow: lifted ? "0 14px 34px rgba(0,0,0,.45)" : "none", fontFamily: BODY }}>
       {m.re && (
         <button data-msg-quote onClick={e => { e.stopPropagation(); onQuote && onQuote(m.re.id); }} style={{ ...btnBase, display: "flex", alignItems: "stretch", gap: 8, width: "100%", textAlign: "left", margin: "0 0 6px", padding: "6px 10px 6px 8px", borderRadius: 12, background: "rgba(0,0,0,.1)", color: "inherit", fontSize: 13, lineHeight: 1.35, fontWeight: 500 }}>
           <span aria-hidden="true" style={{ width: 3, borderRadius: 3, flexShrink: 0, background: "currentColor", opacity: 0.45 }} />
@@ -9479,7 +9514,12 @@ function AccountBox({ acct, onOpen, onSignOut, onDelete }) {
 
 // 2.0.0 (Michael, Dec 28, 2026: "yes" to one place for backups): a line that says it is saved by itself and when, and two buttons.
 // Each opens a window with the ways there are: the cloud, a file, the phone's folder, an older point.
-function BackupBox({ inn, cloudBk, onCloud, onCloudBack, onPoint, file, onFile, onPick, folder, auto, onCopy, copied, msg }) {
+// the whole history as a table (one row = one set); ";" and the mark at the start so that Excel opens it with the right letters
+function historyCsv(history) {
+  const q = v => { const x = String(v ?? ""); return /[";\n]/.test(x) || /^[=+\-@]/.test(x) ? `"${/^[=+\-@]/.test(x) ? "'" : ""}${x.replace(/"/g, '""')}"` : x; };
+  return "\ufeff" + [[T("csvDate"), T("csvEx"), T("csvSet"), T("csvReps"), T("csvSec"), "kg"], ...history.flatMap(e => e.items.flatMap(it => (it.res || []).map((r, i) => numVal(r) > 0 ? [e.date, exName(it), i + 1, exType(it.id) === "time" ? "" : numVal(r), exType(it.id) === "time" ? numVal(r) : "", (it.kg || [])[i] ?? ""] : null).filter(Boolean)))].map(r => r.map(q).join(";")).join("\r\n");
+}
+function BackupBox({ inn, cloudBk, onCloud, onCloudBack, onPoint, file, onFile, onPick, folder, auto, onCsv, msg }) {
   const [open, setOpen] = useState(null); // "save" | "back" | "points"
   const [busy, setBusy] = useState(""), [note, setNote] = useState("");
   const run = (k, fn) => { setOpen(null); setBusy(k); setNote(""); fn().then(m => m && setNote(m)).catch(e => setNote(cloudErr(e))).finally(() => setBusy("")); };
@@ -9504,7 +9544,7 @@ function BackupBox({ inn, cloudBk, onCloud, onCloudBack, onPoint, file, onFile, 
         {inn && onCloud && row("upload", T("bkToCloud"), T("acBackupD"), () => run("bk", onCloud), { "data-cloud-bk-now": 1 })}
         {row("download", T("bkToFile"), file, () => { setOpen(null); setNote(""); onFile(); }, { "data-bk-file-save": 1 })}
         {auto && <div style={{ background: SOFT(), borderRadius: 14, overflow: "hidden" }}><SettingRow first icon="history" title={noEmo(T("autoBk"))} desc={<>{auto.info}{auto.on && <span data-autobk-status={auto.last ? (auto.last.ok ? "ok" : "err") : "none"} style={{ display: "block", marginTop: 4, color: auto.last && !auto.last.ok ? "#ff8a80" : auto.last ? C.mint : C.dim }}>{!auto.last ? T("autoBkNone") : auto.last.ok ? T("autoBkLast", { time: fmtWhen(auto.last.ts) }) : T("autoBkErr", { e: auto.last.err || "?" })}</span>}</>} on={auto.on} onClick={auto.flip} /></div>}
-        {onCopy && row("copy", copied ? T("copied") : emo(T("copyAllAI")), "", onCopy, { "data-bk-copy": 1 })}
+        {row("bars", T("bkCsv"), T("bkCsvD"), () => { setOpen(null); onCsv(); }, { "data-bk-csv": 1 })}
       </div></Sheet>}
       {open === "back" && <Sheet title={T("bkBackT")} onClose={() => setOpen(null)} short><div data-bk-ways="back" style={{ display: "grid", gap: 8 }}>
         {inn && onCloudBack && row("download", T("bkFromCloud"), T("acRestoreD"), () => run("rs", onCloudBack), { "data-acct-restore": 1 })}
@@ -9903,7 +9943,6 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
   const back = () => (ret && initPage === page ? ret.go() : setPage(null));
   useBack(back, page === "exercises" || page === "look");
   const [langOpen, setLangOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [msg, setMsg] = useState("");
   const [pending, setPending] = useState(null);
   const fileRef = useRef(null);
@@ -9939,12 +9978,6 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
     const fr = new FileReader();
     fr.onload = () => loadBackupText(fr.result);
     fr.readAsText(f);
-  };
-  const copyAll = async () => {
-    const text = history.map(logText).join("\n\n");
-    try { await navigator.clipboard.writeText(text); }
-    catch (_) { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (__) {} document.body.removeChild(t); }
-    setCopied(true); setTimeout(() => setCopied(false), 2500);
   };
 
   const rowBtn = (first) => ({ ...btnBase, width: "100%", background: "transparent", color: C.chalk, padding: "14px 16px", textAlign: "left", borderRadius: 0, borderTop: first ? "none" : `1px solid ${C.line}`, fontSize: 15 });
@@ -9990,7 +10023,7 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
       <BackupBox inn={!!acct && acct.st === "in"} cloudBk={cloudBk} onCloud={onCloudBackupNow} onCloudBack={onCloudRestore} onPoint={onCloudPoint} msg={msg}
         file={isNative ? T("backupSaveDApp", { dir: `Documents/${BK_DIR}` }) : T("backupSaveD")} onFile={exportBackup} onPick={() => fileRef.current && fileRef.current.click()} folder={bkSupported() ? () => setBkOpen(true) : null}
         auto={bkSupported() ? { on: !!settings.autoBackup, last: autoBk, info: T("autoBkD", { dir: `Documents/${BK_DIR}` }), flip: () => { const v = !settings.autoBackup; set("autoBackup", v); if (v) onAutoBackup(true); } } : null}
-        onCopy={settings.aiCopy ? copyAll : null} copied={copied} />
+        onCsv={() => saveBackupFile(`hw-app-${dateKey()}.csv`, historyCsv(history), "text/csv")} />
         {pending && <ConfirmBox icon="download" title={T("cfRestoreT")} text={`${pending.exportedAt ? fmtDate(dateKey(new Date(pending.exportedAt)), true) : T("unknownDate")} · ${TP("workouts", pending.history.length)}. ${T("cfRestoreD")}`} yes={T("yesRestore")} yesData={{ "data-restore-yes": true }} onNo={() => setPending(null)} onYes={() => { onImport(pending); setPending(null); setMsg(T("msgRestored")); sfxCheck(); }} />}
 
   </>);
@@ -10072,7 +10105,6 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
         </button>
         <SettingRow icon="vibrate" title={T("vibrate")} info={[T("vibrateD"), T("vibrateHint")]} on={settings.vibrate} onClick={() => { set("vibrate", !settings.vibrate); if (!settings.vibrate) vibratePattern([160]); }} />
         <SettingRow icon="sun" title={T("keepAwake")} on={settings.keepAwake} onClick={() => set("keepAwake", !settings.keepAwake)} />
-        <SettingRow icon="robot" title={T("aiCopy")} info={T("aiCopyD")} on={settings.aiCopy} onClick={() => set("aiCopy", !settings.aiCopy)} />
         {isPlay() && <SettingRow icon="star" title={T("setReview")} info={T("setReviewD")} on={settings.review !== false} onClick={() => set("review", settings.review === false)} />}
         {pushSupported() && <NotifRow settings={settings} set={set} acct={acct} onAcctOpen={onAcctOpen} />}
         {restSupported() && <RestPermRow />}
@@ -11830,7 +11862,6 @@ function LookShopSheet({ id, week, profile, history, own, bal, onBuy, onEquip, o
 const LOOK_KIND_ICO = { frame: "frame", bg: "layers", title: "tag", name: "sparkle", fx: "burst", card: "cards" };
 // 1.8.2 (Michael: Shop and Muscle Deck started right under the top bar, "remember it so it never happens again"):
 // every screen is a .scr with the same 16 px gap under the top bar, side padding and room at the bottom.
-const SCR_STYLE = { padding: "16px 18px 124px", maxWidth: "var(--colMax)", margin: "0 auto" };
 // ─── WORKOUT PLANS (1.9.0) ───────────────────────────────────────────────────
 // Recommended = today's A/B/C (bodyweight, every other day). My plans = plans built from the app's exercises, one list
 // per weekday (Mon … Sun; an empty weekday is a rest day), in groups, sorted by date or name. Logic in src/plans.js.
@@ -11978,7 +12009,7 @@ function PlanPic({ id, style }) {
   }, [on, seen]);
   return <span ref={ref} aria-hidden="true" data-plan-pic={id} data-seen={seen ? 1 : 0} style={{ display: "flex", alignItems: "center", justifyContent: "center", aspectRatio: "6 / 5", overflow: "hidden", opacity: seen ? 1 : 0, transition: "opacity .18s ease-out", ...style }}>{seen && <Fig3 id={id} pose={picOf(id, 0)} />}</span>;
 }
-const paperIt = () => ({ color: INKP, background: "linear-gradient(170deg, #fdf7ea, #f5ead2)" });
+const paperIt = () => ({ color: INKP, background: "linear-gradient(170deg, var(--pp1), var(--pp2))" });
 const inkBtn = () => ({ ...btnBase, background: "#12251f12", border: "1px solid #12251f30", color: INKP, display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0, flexShrink: 0 });
 const INKL = "1px solid #12251f26"; // a line on paper
 // a clipboard: the board, the paper on it and the steel clip that hangs on a nail
@@ -11991,7 +12022,7 @@ function ClipBoard({ as: Tag = "div", big, children, style, paper, ...rest }) {
     </Tag>
   );
 }
-const ClipGrid = ({ children, style, ...rest }) => <div {...rest} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(132px, 100%), 1fr))", gap: "26px 14px", marginTop: 28, ...style }}>{children}</div>;
+const ClipGrid = ({ children, style, ...rest }) => <div {...rest} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(var(--clip, 132px), 100%), 1fr))", gap: "26px 14px", marginTop: 28, ...style }}>{children}</div>;
 // what every plan's clipboard shows: its mark, its first exercise, its name; under it whatever the place needs
 const PlanFace = ({ p, name, children }) => <>
   <PlanMark p={p} style={{ position: "absolute", left: 7, top: 25, borderRadius: "0 5px 5px 0", zIndex: 1 }} />
@@ -12019,7 +12050,7 @@ function WeekCard({ P, setP, onTips }) {
         {on && <button data-week-tips onClick={() => { sfxTap(); onTips(); }} aria-label={T("plTips")} style={{ ...iconBtn, position: "relative" }}><Ico n="bulb" size={17} color={INKP} />{run > REST_MAX && <span aria-hidden="true" style={{ position: "absolute", top: 4, right: 4, width: 8, height: 8, borderRadius: 99, background: "#c2452d" }} />}</button>}
         {on && <button data-week-clear onClick={() => { sfxTap(); setClear(true); }} aria-label={T("plWeekClear")} style={iconBtn}><Ico n="trash" size={16} color={DELP} /></button>}
       </div>
-      <div {...(opts.length ? {} : { "data-week-compact": "" })} style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", border: INKL, borderRadius: 3, background: "#fffdf6" }}>
+      <div {...(opts.length ? {} : { "data-week-compact": "" })} style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", border: INKL, borderRadius: 3, background: "#ffffff57" }}>
         {PLN.WEEKDAYS.map((wd, i) => {
           const pl = opts.length ? PLN.planOn(P, wd) : null, today = wd === todayWd;
           return (
@@ -12070,7 +12101,7 @@ function WeekCard({ P, setP, onTips }) {
 function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], onShare, pub = [], onPub, signedIn, friendIds = [], onSignIn }) {
   const P = plansOfP(profile), weekOn = PLN.hasWeek(P);
   // 1.9.0 (Michael, Nov 7): Recommended | My plans are swipe pages like Home
-  const pg = usePager("plans", 3, null, false, weekOn || P.list.length ? 1 : 0);
+  const pg = usePager("plans", 3, { start: weekOn || P.list.length ? 1 : 0 });
   const tab = ["rec", "mine", "store"][pg.page] || "rec";
   const [edit, setEdit] = useState(null); // plan id being edited
   const [grp, setGrp] = useFltMem("plans", "grp", "");      // group filter ("" = all, "-" = no group)
@@ -12108,7 +12139,7 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
     <button type="button" data-plan-sort={P.sort} data-plan-dir={P.dir} onClick={() => { sfxTap(); setPf(true); }} style={{ ...btnBase, background: "transparent", color: "var(--on)", fontSize: 13, padding: "4px 2px", display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="sort" size={15} color="var(--on2)" />{T(P.sort === "name" ? (P.dir === "asc" ? "plSortAZ" : "plSortZA") : (P.dir === "asc" ? "plSortOld" : "plSortNew"))}</button>
   </div>;
   return (
-    <Screen k="wall" tabs={!pg.wide} data-plans>
+    <Screen k="wall" tabs max={1000} data-plans>
       <style>{`@keyframes plFlash{0%,100%{box-shadow:0 0 0 0 transparent}20%,60%{box-shadow:0 0 0 2px ${C.signal}}} .plFlash{animation:plFlash 1.8s ease .35s}`}</style>
       {pg.tabs([{ label: T("plRec"), icon: "star", data: "rec", attrs: { "data-plans-seg": "rec", "aria-pressed": tab === "rec" } }, { label: T("plMine"), icon: "checklist", data: "mine", attrs: { "data-plans-seg": "mine", "aria-pressed": tab === "mine" } }, { label: T("plStore"), icon: "globe", data: "store", attrs: { "data-plans-seg": "store", "aria-pressed": tab === "store" } }], undefined, true)}
       <div style={{ margin: "0 -18px" }}><div {...pg.pagerProps}><div {...pg.pageProps(0)}>
@@ -12116,11 +12147,11 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}><span style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 800, lineHeight: 1.1 }}>{T("plRecTitle")}</span>{!weekOn && <span data-plan-inuse style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 13, fontWeight: 800, color: C.mint, background: C.ink, borderRadius: 8, padding: "5px 9px" }}><Ico n="tick" size={14} />{T("plInUse")}</span>}</div>
           <div style={{ fontSize: 15, lineHeight: 1.5, marginTop: 8 }}>{T("plRecD")}</div>
           {weekOn && <div data-plan-rec-week style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 15, lineHeight: 1.45, marginTop: 10 }}><Ico n="calendar" size={18} color="var(--on)" style={{ flexShrink: 0, marginTop: 2 }} /><span>{T("plRecWeekOn")}</span></div>}
-          {DAYS.map((d, i) => { const ids = d.ids.map(id => effId(id)); return (
-            <ClipBoard key={d.id} data-rec-day={d.id} style={{ marginTop: i ? 28 : 34 }} paper={{ flexDirection: "row", gap: 12, alignItems: "center", padding: "26px 14px 14px 12px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(290px, 100%), 1fr))", gap: "28px 18px", marginTop: 34 }}>{DAYS.map((d, i) => { const ids = d.ids.map(id => effId(id)); return (
+            <ClipBoard key={d.id} data-rec-day={d.id} paper={{ flexDirection: "row", gap: 12, alignItems: "center", padding: "26px 14px 14px 12px" }}>
               <span style={{ width: "36%", maxWidth: 150, flexShrink: 0 }}><PlanMark p={{ n: i + 1, name: d.id }} size={18} style={{ position: "absolute", left: 7, top: 27, minWidth: 34, height: 32, borderRadius: "0 5px 5px 0", fontFamily: DISPLAY, zIndex: 1 }} /><PlanPic id={ids[0]} style={{ width: "100%" }} /></span>
               <span style={{ flex: 1, minWidth: 0 }}>{ids.map((id, k) => <span key={id} style={{ display: "block", fontSize: 15, fontWeight: 600, lineHeight: 1.25, padding: "7px 0", borderTop: k ? INKL : "none", overflowWrap: "anywhere" }}>{EX[id].name}</span>)}</span>
-            </ClipBoard>); })}
+            </ClipBoard>); })}</div>
           {/* 1.9.0 (Michael, Nov 7: "add the icon so nobody has to guess which one"): the tip names My plans with the
               same icon as its tab, and a tap takes you there */}
           <button type="button" data-plan-gym data-sect onClick={() => pg.goPage(1)} style={{ ...btnBase, ...card, fontWeight: 400, width: "100%", textAlign: "left", display: "flex", gap: 10, alignItems: "center", marginTop: 24, padding: "12px 12px", fontSize: 15, lineHeight: 1.4, color: C.chalk }}>
@@ -12160,7 +12191,7 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
                 <ClipBoard as="button" type="button" key={p.id} data-plan-card={p.id} data-flash={flash === p.id ? 1 : undefined} className={flash === p.id ? "plFlash" : undefined} onClick={() => { sfxTap(); setEdit(p.id); window.scrollTo(0, 0); }}>
                   <PlanFace p={p}>
                     <span data-plan-sub style={clipSub}>{p.items.length ? [TP("exN", knownEx(p.items).length), `~${planMinutes(p.items)} min`, groupName(P, p.grp)].filter(Boolean).join(", ") : [T("plNoEx"), groupName(P, p.grp)].filter(Boolean).join(", ")}</span>
-                    {days.length > 0 && <span data-plan-days={days.join(",")} style={{ display: "flex", flexWrap: "wrap", gap: "2px 7px", marginTop: 6, fontSize: 13, fontWeight: 800, color: planTone(p) }}>{days.map(d => <span key={d} data-plan-wd={d}>{wd[d - 1]}</span>)}</span>}
+                    {days.length > 0 && <span data-plan-days={days.join(",")} style={{ display: "flex", flexWrap: "wrap", gap: "2px 7px", marginTop: 6, fontSize: 13, fontWeight: 800, color: INKP }}>{days.map(d => <span key={d} data-plan-wd={d}>{wd[d - 1]}</span>)}</span>}
                   </PlanFace>
                 </ClipBoard>
               );
@@ -12169,7 +12200,7 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
           </ClipGrid>}
         </>
       )}
-      </div><div {...pg.pageProps(2)}>{pg.show(2) && <PlanStore on={tab === "store" || pg.wide /* wide: no tabs, the Library is always in view (it never loaded there until 1.11.0) */} signedIn={signedIn} P={P} history={history} openPid={storePid} friendIds={friendIds} onSignIn={onSignIn} />}</div></div></div>
+      </div><div {...pg.pageProps(2)}>{pg.show(2) && <PlanStore on={tab === "store"} signedIn={signedIn} P={P} history={history} openPid={storePid} friendIds={friendIds} onSignIn={onSignIn} />}</div></div></div>
       {newGrp !== null && (
         <Sheet title={T("plNewGroup")} onClose={() => setNewGrp(null)} short>
           <input data-plan-grp-input autoFocus value={newGrp} maxLength={40} onChange={e => setNewGrp(e.target.value)} placeholder={T("plGroupName")} aria-label={T("plGroupName")}
@@ -12227,7 +12258,7 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
       {/* the weekdays this plan is in your week (its colour), another plan's day (that plan's mark, pale), a rest day (empty) */}
       <div data-plan-days-set style={{ marginTop: 18 }}>
         <div style={{ display: "flex", alignItems: "center" }}><span style={head}>{T("plDaysT")}</span><InfoQ id="pldays" title={T("plDaysT")} text={[T("plDaysD")]} style={{ color: INKD }} /></div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", marginTop: 8, border: INKL, borderRadius: 3, background: "#fffdf6" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", marginTop: 8, border: INKL, borderRadius: 3, background: "#ffffff57" }}>
           {PLN.WEEKDAYS.map((d, i) => {
             const mine = P.week[d] === plan.id, op = !mine ? PLN.planOn(P, d) : null, other = !!op;
             return <button key={d} data-plan-day={d} data-on={mine ? 1 : 0} data-other={other ? 1 : 0} aria-pressed={mine} disabled={!items.length} aria-label={`${wdLongName(d)}${other ? ` · ${planTitle(op)}` : ""}`}
@@ -12235,7 +12266,7 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
               style={{ ...btnBase, minWidth: 0, padding: "0 0 4px", borderRadius: 0, background: "transparent", color: INKP, display: "flex", flexDirection: "column", alignItems: "stretch", borderLeft: i ? INKL : "none", opacity: items.length ? 1 : 0.5 }}>
               <span style={{ height: 24, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 600, background: "#12251f12", borderBottom: INKL }}>{wdNames[d - 1]}</span>
               <span style={{ height: 34, margin: "4px 3px 0", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                {mine ? <PlanMark p={plan} style={{ minWidth: 0, width: "100%", height: "100%", padding: 0 }} /> : other ? <span style={{ fontSize: [...planMark(op)].length > 3 ? "clamp(11px, 3.4vw, 13px)" : 13, fontWeight: 700, color: planTone(op), border: `1.5px solid ${planTone(op)}66`, borderRadius: 5, width: "100%", height: "100%", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center" }}>{planMark(op)}</span> : <Ico n="plus" size={15} color="#12251f80" />}
+                {mine ? <PlanMark p={plan} style={{ minWidth: 0, width: "100%", height: "100%", padding: 0 }} /> : other ? <span style={{ fontSize: [...planMark(op)].length > 3 ? "clamp(11px, 3.4vw, 13px)" : 13, fontWeight: 700, color: INKP, border: `1.5px solid ${planTone(op)}66`, borderRadius: 5, width: "100%", height: "100%", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center" }}>{planMark(op)}</span> : <Ico n="plus" size={15} color="#12251f80" />}
               </span>
             </button>;
           })}
@@ -12405,7 +12436,7 @@ const shelfName = { display: "block", fontSize: 15, fontWeight: 700, lineHeight:
 const offStr = off => (-off / 100).toLocaleString(LANG, { style: "percent" }).replace("-", "\u2212");
 // a red paper label with a string hole: this look costs less this week
 const SaleTag = ({ off, big, style }) => <span data-sale={off} style={{ display: "inline-flex", alignItems: "center", gap: big ? 8 : 6, height: big ? 34 : 28, boxSizing: "border-box", padding: big ? "0 14px 0 9px" : "0 11px 0 7px", background: "linear-gradient(115deg, #cf5238 0 46%, #b8432c 46% 100%)", color: "#fff", clipPath: "polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%)", fontSize: big ? 18 : 15, fontWeight: 800, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", ...style }}><span aria-hidden="true" style={{ width: 6, height: 6, marginLeft: 3, borderRadius: 9, background: "#3a1c12", boxShadow: "0 0 0 1.5px #f0d9b0" }} />{offStr(off)}</span>;
-const PriceTag = ({ n, poor, was, label }) => <span data-price={n} style={{ display: "inline-flex", alignItems: "center", gap: 5, marginTop: "auto", minHeight: 30, boxSizing: "border-box", fontWeight: 800, fontSize: 15, borderRadius: 6, padding: "4px 10px", ...(label ? (poor ? { color: INKD, background: `${INKP}1a` } : { color: C.chalk, background: C.ink }) : poor ? { color: `${C.chalk}d9`, background: "#00000040" } : { color: INKP, background: "#f5ead2", boxShadow: "0 2px 0 #00000040" }) }}><Ico n="diamond" size={14} color={label ? (poor ? "#1f6fb0" : C.sky) : poor ? C.sky : "#1f6fb0"} />{was > n && <s data-price-was={was} style={{ fontWeight: 600, opacity: 0.72 }}>{nf(was)}</s>}{nf(n)}</span>;
+const PriceTag = ({ n, poor, was, label }) => <span data-price={n} style={{ display: "inline-flex", alignItems: "center", gap: 5, marginTop: "auto", minHeight: 30, boxSizing: "border-box", fontWeight: 800, fontSize: 15, borderRadius: 6, padding: "4px 10px", ...(label ? (poor ? { color: INKD, background: `${INKP}1a` } : { color: C.chalk, background: C.ink }) : poor ? { color: `${C.chalk}d9`, background: "#00000040" } : { color: INKP, background: "var(--pp1)", boxShadow: "0 2px 0 #00000040" }) }}><Ico n="diamond" size={14} color={label ? (poor ? "#1f6fb0" : C.sky) : poor ? C.sky : "#1f6fb0"} />{was > n && <s data-price-was={was} style={{ fontWeight: 600, opacity: 0.72 }}>{nf(was)}</s>}{nf(n)}</span>;
 // what is in the picture: the look by itself, big and in the middle (frame, title, name), or over the whole picture (banner, effect, cards)
 function ShelfDemo({ id, on, h, big, room }) { // room = the width of the picture in its own units: long titles and names give way
   const fit = (max, w) => Math.min(max, (room * 0.9) / w);
@@ -12440,30 +12471,57 @@ function ShelfLook({ id, w, px, big, right, onOpen, extra, off = 0, label, k: k0
     </ShelfCol>
   );
 }
-// a wall of looks: the rarest one on top by itself, the others in twos (threes, fours on a wide screen) on shelves under it
-function LookRack({ title, meta, ids, wide, night, render, empty, ...rest }) {
-  const box = useRef(null), W = useWidth(box) || 390, per = W >= 500 ? 3 : 2, rows = [];
-  const [top, ...rest2] = ids;
-  if (wide) { // the rarest one and a few more on the first shelf, the others under them
-    const w = Math.min(W, 1180) - 36, n = w >= 1060 ? 6 : w >= 780 ? 5 : 4, m = n - 2, u = w / (m + 1.7), sh = [rest2.slice(0, m)]; for (let i = m; i < rest2.length; i += n) sh.push(rest2.slice(i, i + n));
-    const k = Math.min(0.95, Math.max(0.64, w / n / 215)), kb = Math.min(1.15, k * 1.3);
-    return (
-      <div ref={box} {...rest} data-look-rack={ids.length} data-night={night ? 1 : 0} style={{ position: "relative", paddingTop: 10 }}>
-        <StoreSign data-rack-head title={title} meta={meta} />
-        {top && sh.map((row, i) => <StoreShelf key={i} gh={i ? 138 * k + 62 : 150 * kb + 62} night={night} cols={i ? `repeat(${n}, minmax(0, 1fr))` : `minmax(0, 1.7fr) repeat(${m}, minmax(0, 1fr))`}>{!i && render(top, undefined, u * 1.7, true, kb)}{row.map(id => render(id, undefined, i ? w / n : u, false, i ? k : k))}</StoreShelf>)}
-        {!top && <div style={{ ...STORE_W, paddingTop: 16, paddingBottom: 40 }}><Paper pin={1} style={{ maxWidth: 420, fontSize: 15 }}>{empty}</Paper></div>}
-      </div>
-    );
-  }
-  for (let i = 0; i < rest2.length; i += per) rows.push(rest2.slice(i, i + per));
+// a group of looks under a title, for a page with more of them: big = its first one stands alone
+function RackPart({ title, meta, ids, wide, night, render, big, empty, ...rest }) {
+  const box = useRef(null), W = useWidth(box) || 390;
+  if (wide) return <LookRack title={title} meta={meta} ids={ids} night={night} render={render} empty={empty} {...rest} />;
+  const per = W >= 500 ? 3 : 2, list = big ? ids.slice(1) : ids, rows = []; for (let i = 0; i < list.length; i += per) rows.push(list.slice(i, i + per));
   return (
-    <div ref={box} {...rest} data-look-rack={ids.length} data-night={night ? 1 : 0} style={{ background: shelfBg()[night ? 1 : 0], minHeight: "100dvh", boxSizing: "border-box", paddingBottom: 124 }}>
-      <div style={{ position: "relative" }}>
-        <div data-rack-head style={{ position: "absolute", zIndex: 1, left: 20, right: 20, top: `calc(${ROOM_PAD + 6}px + var(--sat))`, textAlign: "center", textShadow: "0 1px 2px #0009" }}><div style={{ fontFamily: DISPLAY, fontSize: Math.max(18, Math.min(28, (W - 32) / (title.length * 0.57))), fontWeight: 800, lineHeight: 1.1, color: C.chalk }}>{title}</div><div style={{ fontSize: 15, fontWeight: 500, color: C.chalk, marginTop: 2 }}>{meta}</div></div>
-        <ShelfRow first h={top ? 300 : 150} night={night}>{top && render(top, "min(100%, 340px)", Math.min(340, W), true)}</ShelfRow>
-      </div>
-      {rows.map((row, i) => <ShelfRow key={i} h={160} night={night} left={row.length < per}>{row.map(id => render(id, `${100 / per}%`, W / per))}</ShelfRow>)}
-      {!top && <div style={{ fontSize: 15, color: C.chalk, padding: "20px 20px", textAlign: "center" }}>{empty}</div>}
+    <div ref={box} {...rest} data-look-rack={ids.length} data-night={night ? 1 : 0} style={{ background: shelfBg()[night ? 1 : 0] }}>
+      <div data-rack-head style={{ padding: "30px 20px 22px", textAlign: "center", textShadow: "0 1px 2px #0009", color: C.chalk }}><div style={{ fontFamily: DISPLAY, fontSize: 26, fontWeight: 800, lineHeight: 1.1 }}>{title}</div><div style={{ fontSize: 15, fontWeight: 500, marginTop: 3, lineHeight: 1.35 }}>{meta}</div></div>
+      {big && ids[0] && <ShelfRow h={198} night={night}>{render(ids[0], "min(100%, 340px)", Math.min(340, W), true)}</ShelfRow>}
+      {rows.map((row, i) => <ShelfRow key={i} h={154} night={night} left={row.length < per}>{row.map(id => render(id, `${100 / per}%`, W / per))}</ShelfRow>)}
+      {!ids.length && <div style={{ fontSize: 15, color: C.chalk, padding: "14px 20px 20px", textAlign: "center" }}>{empty}</div>}
+    </div>
+  );
+}
+// the same on a wide screen: the rarest one and a few more on the first shelf, the others under them
+function LookRack({ title, meta, ids, night, render, empty, ...rest }) {
+  const box = useRef(null), W = useWidth(box) || 390, [top, ...rest2] = ids;
+  const w = Math.min(W, 1180) - 36, n = w >= 1060 ? 6 : w >= 780 ? 5 : 4, m = n - 2, u = w / (m + 1.7), sh = [rest2.slice(0, m)]; for (let i = m; i < rest2.length; i += n) sh.push(rest2.slice(i, i + n));
+  const k = Math.min(0.95, Math.max(0.64, w / n / 215)), kb = Math.min(1.15, k * 1.3);
+  return (
+    <div ref={box} {...rest} data-look-rack={ids.length} data-night={night ? 1 : 0} style={{ position: "relative", paddingTop: 10 }}>
+      <StoreSign data-rack-head title={title} meta={meta} />
+      {top && sh.map((row, i) => <StoreShelf key={i} gh={i ? 138 * k + 62 : 150 * kb + 62} night={night} cols={i ? `repeat(${n}, minmax(0, 1fr))` : `minmax(0, 1.7fr) repeat(${m}, minmax(0, 1fr))`}>{!i && render(top, undefined, u * 1.7, true, kb)}{row.map(id => render(id, undefined, i ? w / n : u, false, k))}</StoreShelf>)}
+      {!top && <div style={{ ...STORE_W, paddingTop: 16, paddingBottom: 40 }}><Paper pin={1} style={{ maxWidth: 420, fontSize: 15 }}>{empty}</Paper></div>}
+    </div>
+  );
+}
+// what you own, as short as it can be (Michael, Dec 29: "a list with names, rarity and whether it is on; with a lot of them it would take terribly much
+// room"): one line for a look, a tap shows it in full. A kind at a time (what is on comes first), the last kind = the looks for badges, also the missing ones
+function InvList({ mine, worn, onOpen, wide }) {
+  const has = id => mine.includes(id), by = l => [...l].sort((a, b) => (worn[EC.LOOKS[b].kind] === b) - (worn[EC.LOOKS[a].kind] === a) || has(b) - has(a) || EC.LOOKS[b].r - EC.LOOKS[a].r || lookName(a).localeCompare(lookName(b), LANG));
+  const kinds = [...EC.LOOK_KINDS.map(k => [k, T("lookKind_" + k), by(mine.filter(id => EC.LOOKS[id].kind === k && !EC.LOOKS[id].won))]), ["won", T("shEarnT"), by(EC.LOOK_IDS.filter(id => EC.LOOKS[id].won))]];
+  const [k, setK] = useState(() => (kinds.find(x => x[2].length) || kinds[0])[0]), cur = kinds.find(x => x[0] === k), COL = RAR_COL(), night = useNight();
+  return (
+    <div style={{ padding: "28px 18px 6px", maxWidth: wide ? 1144 : 560, margin: "0 auto" }}>
+      <Sect data-inv-list={k} style={{ padding: "14px 0 6px", border: `3px solid ${night ? "#7d5b3c" : "#b98a5a"}`, borderRadius: 12, boxShadow: "3px 5px 0 #1f150d30, 5px 9px 16px #1f150d38" }}>
+        <div role="tablist" className="noBar" style={{ display: "flex", flexWrap: "wrap", gap: 7, padding: "0 14px 12px" }}>
+          {kinds.map(([id, l, list]) => <button key={id} type="button" role="tab" aria-selected={k === id} data-inv-kind={id} onClick={() => { sfxTap(); setK(id); }} style={{ ...btnBase, minHeight: 44, padding: "8px 13px", borderRadius: 13, fontSize: 15, fontWeight: 700, background: k === id ? C.chalk : SOFT(), color: k === id ? C.ink : C.chalk, whiteSpace: "nowrap" }}>{l} <span style={{ fontWeight: 500 }}>{id === "won" ? `${list.filter(has).length}/${list.length}` : list.length}</span></button>)}
+        </div>
+        {k === "won" && <div style={{ padding: "0 16px 10px", fontSize: 13, color: C.dim, lineHeight: 1.4 }}>{T("shEarnMeta")}</div>}
+        <div style={{ display: "grid", gridTemplateColumns: wide ? "repeat(2, minmax(0, 1fr))" : "minmax(0, 1fr)", columnGap: 1 }}>
+          {cur[2].map(id => { const L = EC.LOOKS[id], on = worn[L.kind] === id, own = has(id); return (
+            <button key={id} type="button" data-inv={id} data-has={own ? 1 : 0} data-inv-worn={on ? 1 : 0} onClick={() => onOpen(id)} style={{ ...btnBase, display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 52, padding: "8px 14px 8px 16px", borderRadius: 0, borderTop: `1px solid ${C.line}`, background: on ? `${C.signal}1f` : "transparent", color: own ? C.chalk : C.dim, textAlign: "left", fontWeight: 500 }}>
+              <span style={{ flex: 1, minWidth: 0, fontSize: 16, fontWeight: 700, lineHeight: 1.2, overflowWrap: "anywhere" }}>{lookName(id)}</span>
+              {on && <span data-inv-on style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 13, fontWeight: 700, color: C.mint, whiteSpace: "nowrap" }}><Ico n="check" size={14} />{T("shEquipped")}</span>}
+              {!own && <Ico n="lock" size={15} color={C.dim} />}
+              <span data-rar-chip={L.r} style={{ fontSize: 13, fontWeight: 700, color: COL[L.r], whiteSpace: "nowrap" }}>{T("gmRar" + L.r)}</span><Arrow size={16} />
+            </button>); })}
+        </div>
+        {!cur[2].length && <div data-inv-none style={{ padding: "12px 16px 14px", fontSize: 15, color: C.dim, borderTop: `1px solid ${C.line}` }}>{T("shInvNone")}</div>}
+      </Sect>
     </div>
   );
 }
@@ -12489,7 +12547,6 @@ function ShopTab({ history, profile, setProfile, onGo }) {
     try { const o = EC.openChest(profile, wk, Date.now(), first ? String(first.ts) : ""); setProfile({ ...profile, shop: o.shop }); setOpening(o.res); } catch (_) {}
   };
   const today = dateKey(), week = shopDay(today), daily = EC.shopLooks(week), sale = EC.shopSale(week);
-  const wonList = EC.LOOK_IDS.filter(id => EC.LOOKS[id].won).sort((a, b) => (own.includes(b) ? 1 : 0) - (own.includes(a) ? 1 : 0) || EC.LOOKS[a].r - EC.LOOKS[b].r);
   const fzHave = freezesAvailable(history), fzMax = 2 + (META.giftThisYear ? 1 : 0), boostTo = EC.boostUntil(sh.boosts, now);
   const wkNow = weekKey(today), chNow = challengeStatus(history, wkNow), chDone = chNow.filter(c => c.done).length, gotNow = !!sh.chest[wkNow];
   const timeStr = ts => { const d = new Date(ts); return (dateKey(d) === today ? "" : fmtDate(dateKey(d), false) + " ") + fmtWith(d, HM); };
@@ -12498,26 +12555,20 @@ function ShopTab({ history, profile, setProfile, onGo }) {
   // 1.8.2 (Michael): bigger cards that show the look on a grey sample profile, with an artistic name
   // 1.10.0: the Shop was one page ten screens long. Now the diamonds stay on top and three pages swipe under them:
   // Shop (chest, freezes and boosts, what is coming, codes) | Looks (this week's) | Earned (looks from badges).
-  const pg = usePager("shop", 3, null), night = useNight(), boxRef = useRef(null), boxW = useWidth(boxRef);
-  const soon = T("gmSoon").replace(/[.。]\s*$/, "");
+  const pg = usePager("shop", 2), night = useNight(), boxRef = useRef(null), boxW = useWidth(boxRef);
   const sheets = <>
     {codeOpen && <CodeSheet profile={profile} onDone={shop => { const p = profRef.current, next = { ...p, shop }; profRef.current = next; setProfile(next); }} onClose={() => setCodeOpen(false)} />}
     {peek && <LookShopSheet key={peek} id={peek} week={week} profile={profile} history={history} own={own} bal={bal} onBuy={buy} onEquip={equip} onGo={onGo} onClose={() => setPeek(null)} />}
     {opening && <ChestOpen res={opening} onEquip={opening.kind === "look" ? () => equip(EC.LOOKS[opening.id].kind, opening.id) : null} onClose={() => setOpening(null)} />}
   </>;
   const wide = pg.wide, sw = Math.min(boxW || 1000, 1180) - 36, z = wide ? Math.max(0.62, Math.min(1.12, sw / 1000)) : Math.max(0.68, Math.min(1.08, (boxW || Math.min(window.innerWidth, 460)) / 440)), ready = chests.length > 0, side = "29%", mid = "42%";
-    const byRar = l => [...l].sort((a, b) => (own.includes(a) ? 1 : 0) - (own.includes(b) ? 1 : 0) || EC.LOOKS[b].r - EC.LOOKS[a].r), wonBest = [...wonList].sort((a, b) => (own.includes(b) ? 1 : 0) - (own.includes(a) ? 1 : 0) || EC.LOOKS[b].r - EC.LOOKS[a].r);
+    const byRar = l => [...l].sort((a, b) => (own.includes(a) ? 1 : 0) - (own.includes(b) ? 1 : 0) || EC.LOOKS[b].r - EC.LOOKS[a].r);
     const tag = { ...shelfName, marginBottom: 3 }, small = { display: "block", fontSize: 13, lineHeight: 1.3, marginBottom: 8, color: wide ? INKD : `${C.chalk}e0` }, okc = wide ? OKP : C.mint, inf = wide ? { color: INKD } : undefined;
     const has = <span data-owned style={{ marginTop: "auto", minHeight: 30, display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 700, fontSize: 15, color: okc }}><Ico n="check" size={16} />{T("shOwned")}</span>;
     const look = (attrs, right) => (id, w, px, big, k) => <ShelfLook key={id} id={id} w={w} px={px} big={big} k={k} label={wide} off={own.includes(id) ? 0 : sale[id]} right={right(id)} onOpen={() => { sfxTap(); setPeek(id); }} extra={attrs(id)} />;
-    const parcel = (k, i, ic, title, info) => (
-      <ShelfCol key={k} label={wide} w={wide ? undefined : "33.333%"} {...(k === "pass" ? { "data-shop-pass": 1 } : { "data-shop-soon": k })} aria-disabled="true" pic={<Good src={`sh_box_${i}`} w={170} h={160} z={Math.min(1, z)}><span style={{ position: "absolute", left: `${((85 - 8) / 170) * 100}%`, bottom: `${((24 + [40, 46, 34][i]) / 160) * 100}%`, transform: "translate(-50%, 50%)", color: "#5b3a1c", display: "flex" }}><Ico n={ic} size={30} /></span></Good>}>
-        <span style={tag}>{title}</span>
-        <span data-soon style={{ marginTop: "auto", display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", fontSize: 13, color: wide ? INKD : `${C.chalk}e0` }}><span style={{ display: "inline-flex", alignItems: "center", gap: 4, whiteSpace: "nowrap" }}><Ico n="lock" size={13} />{soon}</span>{info && <InfoQ title={title} text={info} style={inf} />}</span>
-      </ShelfCol>);
     const how = <button type="button" data-shop-how onClick={() => { sfxTap(); setHowOpen(true); }} aria-haspopup="dialog" style={{ ...roomTag(), position: "static", minHeight: 40, marginLeft: 10 }}>{T("shHow")}</button>;
     const balance = <><img src="room/sh_gem.webp" alt="" aria-hidden="true" draggable={false} style={{ width: 84, height: 80, flexShrink: 0 }} />
-      <span><span data-shop-num style={{ fontFamily: DISPLAY, fontSize: roomNum(44), fontWeight: 800, display: "block", lineHeight: 1 }}><RollNum n={bal} /></span><span style={{ display: "block", fontSize: 15, fontWeight: 600 }}>{T("shDia")}</span></span>{how}</>;
+      <span data-shop-num role="img" aria-label={`${nf(bal)} ${T("shDia")}`} style={{ fontFamily: DISPLAY, fontSize: roomNum(48), fontWeight: 800, lineHeight: 1 }}><RollNum n={bal} /></span>{how}</>;
     const goods = <>
       <ShelfCol data-shop-item="freeze" label={wide} w={wide ? undefined : side} pic={<Good src="sh_ice" w={150} h={160} z={z} />}>
         <span style={tag}>{T("shFreeze")}</span>
@@ -12536,20 +12587,24 @@ function ShopTab({ history, profile, setProfile, onGo }) {
         <span style={{ marginTop: "auto" }}><BuyBtn k="boost" price={EC.PRICE.boost} bal={bal} sure={sure} setSure={setSure} onBuy={() => buy("boost")} paper={wide} /></span>
       </ShelfCol>
     </>;
-    const parcels = <>{parcel("pass", 0, "crown", T("shPassT"), T("shPassD"))}{parcel("ad", 1, "playbox", T("shAdT"))}{parcel("buy", 2, "cart", T("shBuyT"))}</>;
     const code = <Paper as="button" type="button" pin={1} data-shop-code onClick={() => { sfxTap(); setCodeOpen(true); }} style={{ display: "flex", alignItems: "center", gap: 12, padding: "18px 16px 16px" }}>
       <Ico n="gift" size={24} color={INKP} /><span style={{ flex: 1, minWidth: 0, fontSize: 18, fontWeight: 700 }}>{T("codeTitle")}</span><Arrow style={{ color: INKD }} />
     </Paper>;
-    const suggest = <div data-shop-soon="suggest" aria-disabled="true" style={{ display: "flex", alignItems: "center", gap: 12, padding: "13px 16px", borderRadius: 14, background: wide ? `${C.ink}d9` : `${C.ink}b3`, color: C.chalk, fontSize: 15 }}><Ico n="bulb" size={22} /><span style={{ flex: 1, minWidth: 0, fontWeight: 600 }}>{T("shSuggestT")}</span><span data-soon style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 13, whiteSpace: "nowrap" }}><Ico n="lock" size={13} />{soon}</span></div>;
     // a wide screen: the diamonds and the code over the first shelf, everything you can take from it next to each other
+    const weekLooks = <RackPart big data-shop-today title={T("shToday")} meta={T("shTodayMeta")} ids={byRar(daily)} wide={wide} night={night} empty={T("shAllOwned")} render={look(id => ({ "data-shop-look": id, "data-has": own.includes(id) ? 1 : 0 }), id => (own.includes(id) ? has : <PriceTag n={EC.salePrice(id, week)} was={EC.lookPrice(id)} label={wide} poor={bal < EC.salePrice(id, week)} />))} />;
+    const ownGoods = <>
+      <ShelfCol data-inv-item="dia" label={wide} w={wide ? undefined : side} pic={<Good src="sh_gem" w={200} h={190} foot={44} z={z * 0.62} />}><span role="img" aria-label={`${nf(bal)} ${T("shDia")}`} style={{ fontFamily: DISPLAY, fontSize: 30, fontWeight: 800, lineHeight: 1.2 }}>{nf(bal)}</span></ShelfCol>
+      <ShelfCol data-inv-item="freeze" label={wide} w={wide ? undefined : mid} pic={<Good src="sh_ice" w={150} h={160} z={z} dim={!fzHave} />}><span style={tag}>{T("shFreeze")}</span><span style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 800 }}>{fzHave}/{fzMax}</span></ShelfCol>
+      <ShelfCol data-inv-item="boost" label={wide} w={wide ? undefined : side} pic={<Good src="sh_can" w={120} h={190} z={z} dim={!boostTo} />}><span style={tag}>{T("shBoost")}</span><span style={small}>{boostTo ? T("shBoostOn", { t: timeStr(boostTo) }) : "0"}</span></ShelfCol>
+    </>;
     const shopPage = wide ? (
       <div ref={boxRef} data-shop-rack data-night={night ? 1 : 0}>
         <div style={{ ...STORE_W, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "26px 28px", paddingTop: 12 }}>
           <div data-shop-bal={bal} style={{ ...FRAME(5, 14), borderWidth: 5, boxShadow: "4px 6px 0 #0000002e", background: C.ink, color: C.chalk, display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", padding: "4px 14px 4px 8px" }}>{balance}</div>
           <div style={{ flex: "0 1 340px", minWidth: 260 }}>{code}</div>
-          <div style={{ flex: "0 1 340px", minWidth: 260 }}>{suggest}</div>
         </div>
-        <div data-shop-items><StoreShelf data-shop-more gh={196 * z + 24} night={night} cols="minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, 1fr) repeat(3, minmax(0, 1fr))">{goods}{parcels}</StoreShelf></div>
+        <div data-shop-items><StoreShelf data-shop-more gh={196 * z + 24} night={night} cols="minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, 1fr)">{goods}</StoreShelf></div>
+        {weekLooks}
       </div>
     ) : (
       <div ref={boxRef} data-shop-rack data-night={night ? 1 : 0} style={{ background: shelfBg()[night ? 1 : 0], minHeight: "100dvh", boxSizing: "border-box", paddingBottom: 124 }}>
@@ -12557,18 +12612,23 @@ function ShopTab({ history, profile, setProfile, onGo }) {
           <div data-shop-bal={bal} style={{ position: "absolute", zIndex: 1, left: "50%", transform: "translateX(-50%)", top: `calc(${ROOM_PAD + 2}px + var(--sat))`, display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", textShadow: "0 1px 2px #0009", color: C.chalk }}>{balance}</div>
           <div data-shop-items><ShelfRow first h={326} night={night}>{goods}</ShelfRow></div>
         </div>
-        <ShelfRow h={176} night={night} data-shop-more>{parcels}</ShelfRow>
-        <div style={{ padding: "34px 18px 6px", display: "flex", flexDirection: "column", gap: 14, maxWidth: 520, margin: "0 auto" }}>{code}{suggest}</div>
+        {weekLooks}
+        <div style={{ padding: "34px 18px 6px", maxWidth: 520, margin: "0 auto" }}>{code}</div>
+      </div>);
+    const worn = lookOn(profile, own), mine = own.filter(id => EC.LOOKS[id]);
+    const invPage = (
+      <div data-shop-inv={mine.length} data-night={night ? 1 : 0} style={wide ? { paddingTop: 10 } : { background: shelfBg()[night ? 1 : 0], minHeight: "100dvh", boxSizing: "border-box", paddingBottom: 124 }}>
+        {wide ? <StoreShelf gh={196 * z + 24} night={night} cols="repeat(3, minmax(0, 1fr))">{ownGoods}</StoreShelf> : <ShelfRow first h={258} night={night}>{ownGoods}</ShelfRow>}
+        <InvList mine={mine} worn={worn} onOpen={id => { sfxTap(); setPeek(id); }} wide={wide} />
       </div>);
     const pages = <>
       <div {...pg.pageProps(0)}>{shopPage}</div>
-      <div {...pg.pageProps(1)}>{pg.show(1) && <LookRack data-shop-today title={T("shToday")} meta={T("shTodayMeta")} ids={byRar(daily)} wide={wide} night={night} empty={T("shAllOwned")} render={look(id => ({ "data-shop-look": id, "data-has": own.includes(id) ? 1 : 0 }), id => (own.includes(id) ? has : <PriceTag n={EC.salePrice(id, week)} was={EC.lookPrice(id)} label={wide} poor={bal < EC.salePrice(id, week)} />))} />}</div>
-      <div {...pg.pageProps(2)}>{pg.show(2) && <LookRack data-shop-won title={T("shWonT")} meta={T("shWonMeta")} ids={wonBest} wide={wide} night={night} render={look(id => ({ "data-shop-wonlook": id, "data-has": own.includes(id) ? 1 : 0 }), id => (own.includes(id) ? <span style={{ marginTop: "auto", minHeight: 30, display: "inline-flex", alignItems: "center", color: okc }}><Ico n="check" size={20} /></span> : <span style={{ marginTop: "auto", minHeight: 30, display: "inline-flex", alignItems: "center" }}><Ico n="lock" size={17} /></span>))} />}</div>
+      <div {...pg.pageProps(1)}>{pg.show(1) && invPage}</div>
     </>;
     return (
       <div className="scr" data-shop style={{ padding: 0 }}>
-        {!wide && pg.tabs([[T("tabShop"), "bag"], [T("shTabLooks"), "sparkle"], [T("shTabWon"), "medal"]], null, true)}
-        {wide ? <Surface k="wall" pad={78}><div {...pg.pagerProps} style={{ display: "block" }} className="shopW" data-shop-room="">{pages}</div></Surface> : <div {...pg.pagerProps} data-shop-room="">{pages}</div>}
+        {pg.tabs([[T("tabShop"), "bag"], [T("shInv"), "medal"]], null, true)}
+        {wide ? <Surface k="wall" pad={78 + 52 + 4}><div {...pg.pagerProps} data-shop-room="">{pages}</div></Surface> : <div {...pg.pagerProps} data-shop-room="">{pages}</div>}
         {howOpen && <Sheet title={T("shGet")} onClose={() => setHowOpen(false)} short><div data-shop-parts style={{ display: "flex", flexDirection: "column" }}>
           {[...parts.map(([k, v]) => [k, T("shE_" + k, v), earned.parts[k]]), ["spent", T("shSpent"), sh.spent ? -sh.spent : 0]].map(([k, t, n], i) => <div key={k} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, fontSize: 15, padding: "11px 0", borderTop: i ? `1px solid ${C.line}` : "none" }}><span style={{ color: C.dim }}>{t}</span><DiaNum n={n} /></div>)}
         </div></Sheet>}
@@ -12579,7 +12639,7 @@ function ShopTab({ history, profile, setProfile, onGo }) {
 // ─── 2.0.0: MUSCLE DECK ON THE TABLE (part 7) ──────────────────────────────────────────────────────────────
 // Lobby = the wooden table: your deck on a card player's mat, the perks as tokens, all jokers under it. The game = the same mat,
 // the blinds are weight plates. The game's shop = a shelf on the wall. A pack is opened on the table, the end = a cup.
-const GM_PAPER = () => ({ color: INKP, background: "linear-gradient(170deg, #fdf7ea, #f5ead2)", border: "none", borderRadius: 14, boxShadow: "3px 6px 0 #0000004d" });
+const GM_PAPER = () => ({ color: INKP, background: "linear-gradient(170deg, var(--pp1), var(--pp2))", border: "none", borderRadius: 14, boxShadow: "3px 6px 0 #0000004d" });
 const PAPER_BTN = () => ({ background: `${C.ink}1f`, border: "none", boxShadow: "none", color: INKP });
 const rarChip = (r, col) => ({ color: INKP, background: RAR_ROOM[r], borderRadius: 6, padding: "2px 8px", textTransform: "none", letterSpacing: 0, fontWeight: 700, fontSize: 13 });
 // the mat: cloth of flat triangles with a sewn edge; it lies behind whatever stands on it
@@ -13063,7 +13123,7 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
             <span data-gm-target style={{ display: "block", fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, lineHeight: 1.05, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{nf(shownT)} <span style={{ color: C.dim, fontSize: 15 }}>/ {nf(g.target)}</span></span>
           </span>
         </div>
-        <div data-gm-money className={moneyT !== g.money ? "gmMoneyUp" : undefined} style={{ display: "flex", alignItems: "center", padding: "0 12px", borderRadius: 14, background: "#f5ead2", border: "none", fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: INKP, flexShrink: 0 }}><KSign />{moneyT}</div>
+        <div data-gm-money className={moneyT !== g.money ? "gmMoneyUp" : undefined} style={{ display: "flex", alignItems: "center", padding: "0 12px", borderRadius: 14, background: "var(--pp1)", border: "none", fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: INKP, flexShrink: 0 }}><KSign />{moneyT}</div>
       </div>
       <div style={{ height: 10, borderRadius: 5, background: `${C.ink}d9`, marginTop: 8, overflow: "hidden", flexShrink: 0 }}><div data-gm-bar style={{ width: `${pct}%`, height: "100%", background: pct >= 100 ? C.mint : C.signal, borderRadius: 5, boxShadow: "none", transition: `width ${MO.t3} ${MO.ease}` }} /></div>
       <div data-gm-stats style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8 }}>
@@ -13324,7 +13384,7 @@ function GameShop({ g, tut, drills, W = 412, onMove, onMoves, onTap, onSell, onH
             {it.sold ? <Ico n="check" size={16} color={C.mint} /> : <><span style={{ display: "block", fontFamily: DISPLAY, fontSize: 16, fontWeight: 900 }}><KSign />{it.cost}</span>{T("gmBuy")}</>}
           </button>
         </div>); })}
-      {g.vouchers && g.vouchers.length > 0 && <div data-gm-vouchers style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{g.vouchers.map(v => <span key={v} title={((L.gm.v || {})[v] || [v])[0] + ": " + ((L.gm.v || {})[v] || ["", ""])[1]} style={{ display: "inline-flex", padding: 6, borderRadius: 5, border: "none", background: "#f5ead2" }}><Ico n={VOUCHER_ICON[v] || "ticket"} size={16} color={INKP} /></span>)}</div>}
+      {g.vouchers && g.vouchers.length > 0 && <div data-gm-vouchers style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{g.vouchers.map(v => <span key={v} title={((L.gm.v || {})[v] || [v])[0] + ": " + ((L.gm.v || {})[v] || ["", ""])[1]} style={{ display: "inline-flex", padding: 6, borderRadius: 5, border: "none", background: "var(--pp1)" }}><Ico n={VOUCHER_ICON[v] || "ticket"} size={16} color={INKP} /></span>)}</div>}
       {g.pack && <PackOpen g={g} onMove={onMove} onSell={onSell} />}
       <GmBoard><JokerRow g={g} w={Math.min(60, Math.floor((W - 48 - 6 * 5) / 6))} sell={!tut} onTap={k => onTap(k)} /></GmBoard>
       {g.gear && Object.keys(g.gear).length > 0 && <div data-gm-gear-row={Object.keys(g.gear).length} style={{ ...board, padding: "9px 10px 10px" }}>
@@ -13498,6 +13558,7 @@ function tourSteps(ch, x) {
     s("[data-pf-edit]", 1, { opt: true, t: T("tourPfEdit") }), // 1.11.0: the one pencil also opens the looks (the ✨ button is gone)
     s("[data-body-more]", 9, { opt: true, t: T("tourMirror") }), // 1.9.0: body ranks
     s("[data-pf-showcase]", 2, { opt: true }),
+    s("[data-show-edit]", 2, { opt: true, t: T("tourShowPen") }), // 2.0.0: one pencil for all fields
     s("[data-pf-plans]", 2, { opt: true, t: T("tourPfPlans") }), // 1.10.0: plans shown on the profile (signed in)
     s("[data-pf-cards]", 2, { opt: true, t: T("tourPfCards") }), // 1.10.0: the card collection
     s('[data-pf-tab="2"]', 3, { tap: true, opt: true }),
@@ -13505,6 +13566,7 @@ function tourSteps(ch, x) {
     s("[data-pf-ranks]", 4, { opt: true }),
     s('[data-pf-tab="3"]', 5, { tap: true, opt: true }),
     s("[data-st-own] [data-st-card], [data-pf-stats]", 6, { opt: true }), // 1.9.0: the charts first (heat map)
+    s("[data-week-body]", 6, { opt: true, wait: 800, t: T("tourWeekBody") }), // 2.0.0: the week on the person
     s('[data-st-card="muscles"]', 6, { opt: true, wait: 800, t: T("tourMuscles") }), // 2.0.0: all numbers are here, not on the Level page
     s('[data-st-card="progress"]', 6, { opt: true, wait: 800, t: T("tourHsProg") }),
     { done: true, t: X[7], prep: async () => { await tourTab("pf", 0); } },
@@ -13569,22 +13631,21 @@ function tourSteps(ch, x) {
     s("[data-shop-bal]", 0, { prep: screen("shop", ["shop", 0]) }),
     s("[data-shop-chest]", 1, { opt: true }),
     s("[data-shop-items]", 2, { opt: true }), // 1.8.1 (Michael): the whole box, freezes and XP boosts
-    s("[data-shop-more]", 5, { opt: true, t: T("tourShSoon") }), // 1.10.0: what is coming (locked)
     s("[data-shop-code]", 5, { opt: true }), // 1.9.0: diamond codes
-    // 1.10.0: looks live on their own pages
-    s('[data-shop-tab="1"]', 3, { tap: true, opt: true, wait: 400, t: fmt(L.tour.c6[6] || "", { t: T("shTabLooks") }) }),
     s("[data-shop-today] [data-shop-look]", 3, { opt: true, wait: 800 }), // 1.8.2: the cards are big now: light the first one ("tap one")
     s("[data-shop-today] [data-shop-look]:has([data-sale])", 3, { opt: true, wait: 400, t: T("tourShSale") }), // 2.0.0: only in weeks with a sale
-    s('[data-shop-tab="2"]', 3, { tap: true, opt: true, wait: 400, t: fmt(L.tour.c6[6] || "", { t: T("shTabWon") }) }),
-    s("[data-shop-won] [data-shop-wonlook]", 3, { opt: true, wait: 800, t: T("tourShWon") }),
+    s('[data-shop-tab="1"]', 3, { tap: true, opt: true, wait: 400, t: fmt(L.tour.c6[6] || "", { t: T("shInv") }) }), // 2.0.0: what you own
+    s("[data-inv-list]", 3, { opt: true, wait: 800, t: T("tourInv") }),
+    s('[data-inv-kind="won"]', 3, { opt: true, wait: 400, t: T("tourShWon") }),
     { done: true, t: X[4], prep: async () => { await tourTab("shop", 0); } },
   ];
   if (ch === 7) return [ // friends
     s("[data-fr-signin]", 0, { opt: true, wait: 1500, skipIf: "[data-fr-code], [data-fr-main]", prep: screen("friends") }),
     ...[],
     s('[data-seg="friends"]', 2, { tap: true, opt: true, wait: 400, t: tt(2, "frFriends") }),
+    s("[data-fr-code]", 1, { opt: true, wait: 600 }), // 2.0.0: the code is on the paper above the list
     s('[data-fr-view="friends"]', 3, { opt: true, wait: 600 }),
-    s("[data-fr-code]", 1, { opt: true, wait: 600 }), // 2.0.0: the code is on the paper under the list
+    s("[data-fr-row]", 3, { opt: true, wait: 400, t: T("tourPins") }), // 2.0.0: up to four friends stay on top
     // 1.10.0 Together: invite, duos, the friends leaderboard
     s('[data-seg="together"]', 4, { tap: true, opt: true, wait: 400, t: tt(4, "frTogether") }),
     s("[data-hill], [data-hill-me]", 5, { opt: true, wait: 600, t: T("tourHill") }),
@@ -13761,7 +13822,7 @@ function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart }) {
   const roomB = hole ? vh - hole.b - 8 : 0, roomA = hole ? hole.t - 12 : 0;
   const below = hole && roomB >= need && (roomA < need || (hole.t + hole.b) / 2 < vh * 0.55);
   const float = hole && !hole.open && roomB < need && roomA < need;
-  const dim = SCRIM(0.72, "rgba(3,8,20,.72)"), bg = "#fbf3e2", fg = INKP, soft = INKD; // 2.0.0: a note of paper
+  const dim = SCRIM(0.72, "rgba(3,8,20,.72)"), bg = "var(--pp1)", fg = INKP, soft = INKD; // 2.0.0: a note of paper
   const block = e => { e.stopPropagation(); e.preventDefault(); };
   const nSteps = steps.filter(z => !z.done).length, pos = steps.slice(0, run.i + 1).filter(z => !z.done).length;
   const title = `${T("tourChN", { n: run.ch })} · ${tourName(run.ch)}`;
@@ -14117,7 +14178,6 @@ function TrialSave({ trial }) {
   );
 }
 function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = [], history, onClose, onClaim }) {
-  const [copied, setCopied] = useState(false);
   const gained = entry ? (xpGained ?? xpFor(entry)) : 0;
   const [shown, setShown] = useState(0);
   useEffect(() => {
@@ -14136,7 +14196,6 @@ function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = []
   const leveledUp = levelInfo(xpBefore + gained).lvl > levelInfo(xpBefore).lvl;
   const st = entry ? streakInfo(history, entry.date) : { n: 0 };
   const [finishLine] = useState(() => (bdayToday() ? T("bdayFinish") : pick(L.finish)));
-  const text = entry ? logText(entry) : "";
   // tests turn the card reveal off (window.__hwNoReveal) unless they test it
   const [rev] = useState(() => (window.__hwNoReveal ? [] : revealList(entry, newAch, xpBefore, gained)));
   const [revOn, setRevOn] = useState(rev.length > 0);
@@ -14167,11 +14226,6 @@ function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = []
       const r = await shareImage(cv.toDataURL("image/png").split(",")[1], `hw-app-${entry.date}.png`, T("shareText"));
       setShareSt(r === "saved" ? "saved" : "");
     } catch (_) { setShareSt("err"); }
-  };
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(text); }
-    catch (_) { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (__) {} document.body.removeChild(t); }
-    setCopied(true); setTimeout(() => setCopied(false), 2500);
   };
   const night = useNight();
   if (!entry) {
@@ -14307,7 +14361,6 @@ function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = []
       )}
           <div style={{ fontSize: 13, color: C.dim, marginTop: 14 }}>{entryTitle(entry, true)}</div>
           {trial && entry && <TrialSave trial={trial} />}
-          {setting("aiCopy") && <button onClick={copy} className="b3d" style={{ ...bigBtn(copied ? C.mint : C.panelHi, copied ? C.ink : C.chalk), marginBottom: 8 }}>{copied ? T("copied") : T("copyAI")}</button>}
         </RoomStage>
       </div>
     );
@@ -15023,7 +15076,7 @@ function AppMain() {
   const duoNow = fstreaks.filter(f => f.ok).map(f => duoState(f, duoMine, fsDays[f.other], dateKey()).n);
   const duoTop = Math.max(0, ...duoNow);
   useEffect(() => { const p = profRef.current; if (profLoaded && p && duoTop > (p.duoBest || 0)) setProfile({ ...p, duoBest: duoTop }); }, [duoTop, profLoaded]);
-  const friendsFx = { vdaySeq, rew, fs: { list: fstreaks, days: fsDays, mine: duoMine, refresh: () => loadFsDays(),
+  const friendsFx = { onPins: pins => patchProfile(p => ({ ...p, pins })), vdaySeq, rew, fs: { list: fstreaks, days: fsDays, mine: duoMine, refresh: () => loadFsDays(),
     invite: (uid, k, g) => cloud().fsInvite(uid, k, g), accept: uid => cloud().fsAccept(uid, dateKey()), end: uid => cloud().fsEnd(uid),
     set: (uid, ch) => cloud().fsSet(uid, ch),
     nudge: uid => cloud().nudge(uid, dateKey()).then(r => { if (r && (r.why === "ok" || r.why === "dup" || r.why === "no-phone" || r.why === "off")) setCloudMem({ nudged: { ...(cloudMem().nudged || {}), [uid]: dateKey() } }); return r; }) } };
@@ -15715,13 +15768,16 @@ function AppMain() {
         [data-surf] [data-empty]{background:${C.panel};border-radius:12px}
         :is([data-pf-room],[data-fr-room],[data-shop-room]).swPager>.swPage{padding:0!important}
         [data-surf] .swPager>.swPage{padding-top:22px}
-        .shopW>.swPage{padding:0 0 52px!important;scroll-snap-align:none}
+        .wPages>.swPage{box-sizing:border-box;padding:22px 18px 0;max-width:var(--colMax);margin:0 auto}
+        :is([data-pf-room],[data-fr-room],[data-shop-room]).wPages>.swPage{padding:0;max-width:none}
+        .wTwo>*{min-width:0}@media (min-width:760px){.wTwo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}.wTwo>:nth-child(n){margin-top:0!important}:root{--clip:176px}}
+        @media (max-height:520px) and (orientation:landscape){[data-toptabs]{position:absolute!important}}
+        @media (min-height:521px){.rmStick{position:sticky;z-index:6;top:calc(78px + var(--sat))}.rmStick [role=tablist]{background:var(--stkBg)!important}}
         .scr:has([data-badge-table]){padding-bottom:0!important}.scr:has([data-badge-table]) .swPage:not(:has([data-badge-table])){padding-bottom:124px}.swPage:has(>[data-badge-table]){padding-bottom:0!important}.scr:has([data-badge-table]) .swPager{margin-bottom:0;padding-bottom:0}
-        [data-surf] :is([data-sect]:not([data-loose]),[data-st-card],[data-pf-stats]>div>*){border:3px solid #b98a5a!important;border-radius:12px!important;box-shadow:0 1px 0 #ffffff40 inset,3px 5px 0 #1f150d30,5px 9px 16px #1f150d38}
+        [data-surf] :is([data-sect]:not([data-loose]),[data-st-card]:not([data-st-chalk])){border:3px solid #b98a5a!important;border-radius:12px!important;box-shadow:0 1px 0 #ffffff40 inset,3px 5px 0 #1f150d30,5px 9px 16px #1f150d38}
         [data-surf-night="1"] [data-sect]{border-color:#7d5b3c!important}
         [data-surf="cold"] [data-sect]:not([data-loose]){border-color:${"#f4f9f9"}!important;box-shadow:0 0 0 1px #8fa2a840,0 6px 12px #3a525947}[data-surf="cold"][data-surf-night="1"] [data-sect]:not([data-loose]){border-color:#c9d4d5!important}
-        .swGrid{display:grid;align-items:start;padding:0 9px}.swGrid>.swPage{min-width:0;box-sizing:border-box;padding:0 9px 12px}
-        .colsW{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px;align-items:start}.colsW>div{min-width:0}.colsW>div>:first-child,.swGrid>.swPage>:first-child{margin-top:0!important}
+        .colsW{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px;align-items:start}.colsW>div{min-width:0}.colsW>div>:first-child{margin-top:0!important}
         @keyframes shIn{from{opacity:0;transform:translateY(48px)}to{opacity:1;transform:none}} @keyframes shOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(48px)}}
         .sheetDim{animation:dFadeIn ${MO.t2} ease both} .sheetWrap>.sheetBox{animation:shIn ${MO.t3} ${MO.pop} both}
         .sheetGhost>.sheetDim{animation:dFadeOut ${MO.out} ease-in both} .sheetGhost>.sheetGhostBox{box-sizing:border-box;animation:shOut ${MO.out} ${MO.exit} both}
