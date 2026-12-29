@@ -10,4 +10,9 @@ flushSync(() => createRoot(document.getElementById("root")).render(<App />));
 if (!window.__hwCrashed) appReady();
 if (!isNative && "serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+  // 2.0.0: the texts of the language in use were loaded before the offline copy existed: without this the app was in English offline until the second visit
+  navigator.serviceWorker.ready.then(async () => {
+    const x = [...document.scripts].find(e => /\/lang\/\w+\.js$/.test(e.src)); if (!x || !window.caches || await caches.match(x.src)) return;
+    const k = (await caches.keys()).find(n => n.startsWith("hw-app-")); if (k) await (await caches.open(k)).add(x.src);
+  }).catch(() => {});
 }
