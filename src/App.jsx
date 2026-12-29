@@ -11611,7 +11611,7 @@ function CardCollection({ cs, on, own }) {
   const [i, setI] = useState(0), [gone, setGone] = useState(null), [open, setOpen] = useState(false), [ready, setReady] = useState(false), box = useRef(null);
   useEffect(() => { setI(0); setGone(null); }, [cur0]);
   useEffect(() => { const t = setTimeout(() => setReady(true), 420); return () => clearTimeout(t); }, []); // the Profile first, the cards under it a moment later
-  const id = line[i % N], got = has(id), nm = x => (x ? lookName(x) : T("cardClassic")), w = Math.min(230, window.innerWidth - 164), h = Math.round(w * 1.4);
+  const id = line[i % N], got = has(id), nm = x => (x ? lookName(x) : T("cardClassic")), w = Math.max(110, Math.min(230, window.innerWidth - 164)), h = Math.round(w * 1.4);
   const go = d => { sfxTap(); if (d > 0) setGone({ id, k: Date.now() }); else setGone(null); setI((i + d + N) % N); };
   const pick = x => { sfxTap(); setGone(null); setI(line.indexOf(x)); toView(box.current); };
   const LAY = ["none", "translate(7px, 5px) rotate(3.2deg)", "translate(-6px, 8px) rotate(-3.6deg)"];
