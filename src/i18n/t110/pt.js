@@ -328,6 +328,7 @@ export default {
     ["Os seus números", "As séries por músculo eram nove quadrinhos e os treinos só podiam ser copiados como texto.", "Em Perfil → Estatísticas a figura veste os seus últimos 7 dias: mais séries, mais cor. E todos os treinos podem ser salvos como tabela (CSV) para Excel, Planilhas Google ou uma IA, nas Configurações, no backup."],
     ["Sons", "Um só botão para todos os efeitos sonoros, e alguns eram desagradáveis.", "Todos os sons são novos: toques em madeira, uma kalimba para séries e recordes, tons suaves de jogo para os níveis e o Muscle Deck. Seis grupos, cada um com o seu botão."],
     ["Lembrete no dia de treino", "O app só lembrava da sequência, na noite em que ela ia acabar.", "No dia de treino o celular lembra você de treinar, no horário que você escolher. Só no app para Android."],
+    ["O guia no treino", "“Próximo” apertava botões de verdade: pulava o aquecimento e anotava a primeira série como 0.", "O guia só mostra. Ele espera enquanto você treina e volta na primeira série e no primeiro descanso."],
   ],
   news1_11_2: [
     "Rolagem: mais suave no topo de cada tela, principalmente no visual Vidro líquido. A barra superior era redesenhada sem parar, com os botões, enquanto mudava de forma.",

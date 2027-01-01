@@ -328,6 +328,7 @@ export default {
     ["Deine Zahlen", "Sätze pro Muskel waren neun kleine Kästchen, und Trainings ließen sich nur als Text kopieren.", "In Profil → Statistik trägt die Figur deine letzten 7 Tage: mehr Sätze, mehr Farbe. Und alle Trainings kannst du als Tabelle (CSV) für Excel, Google Tabellen oder eine KI speichern, in den Einstellungen beim Sichern."],
     ["Töne", "Ein Schalter für alle Soundeffekte, und manche klangen unangenehm.", "Alle Töne sind neu: Tippen auf Holz, eine Kalimba für Sätze und Rekorde, sanfte Spieltöne für Level und Muscle Deck. Sechs Gruppen, jede mit eigenem Schalter."],
     ["Erinnerung am Trainingstag", "Die App hat nur an die Serie erinnert, am Abend vor ihrem Ende.", "Am Trainingstag erinnert dich dein Handy ans Training, zu der Stunde, die du wählst. Nur in der Android-App."],
+    ["Anleitung im Training", "„Weiter“ drückte echte Knöpfe: Es übersprang das Aufwärmen und trug den ersten Satz als 0 ein.", "Die Anleitung zeigt nur noch. Sie wartet, während du trainierst, und kommt beim ersten Satz und bei der ersten Pause wieder."],
   ],
   news1_11_2: [
     "Scrollen: oben auf jedem Bildschirm flüssiger, vor allem im Look Flüssigglas. Die obere Leiste wurde beim Verformen samt Knöpfen immer wieder neu gezeichnet.",

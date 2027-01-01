@@ -328,6 +328,7 @@ export default {
     ["A számaid", "Az izmonkénti sorozatok kilenc kis dobozban voltak, az edzéseket pedig csak szövegként lehetett másolni.", "A Profil → Statisztika lapon a figura az utolsó 7 napodat viseli: több sorozat, több szín. Az összes edzésedet pedig táblázatként (CSV) mentheted Excelhez, Google Táblázatokhoz vagy egy AI-hoz a Beállítások mentés ablakában."],
     ["Hangok", "Egyetlen kapcsoló az összes hanghatáshoz, és néhány kellemetlen volt.", "Minden hang új: koppintások fán, kalimba a sorozatokhoz és rekordokhoz, lágy játékhangok a szintekhez és a Muscle Deckhez. Hat csoport, mindegyik külön kapcsolóval."],
     ["Emlékeztető edzésnapon", "Az app csak a szériára emlékeztetett, a vége előtti estén.", "Edzésnapon a telefonod szól, hogy ideje edzeni, az általad választott órában. Csak az Android appban."],
+    ["Útmutató edzés közben", "A „Tovább” valódi gombokat nyomott meg: átugrotta a bemelegítést, és az első sorozatot 0-nak írta be.", "Az útmutató már csak mutat. Megvárja, amíg edzel, és az első sorozatnál meg az első pihenőnél visszatér."],
   ],
   news1_11_2: [
     "Görgetés: minden képernyő tetején simább, leginkább a Folyékony üveg megjelenésnél. A felső sáv alakváltás közben a gombokkal együtt folyton újrarajzolódott.",

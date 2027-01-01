@@ -328,6 +328,7 @@ export default {
     ["Tes chiffres", "Les séries par muscle étaient neuf petites cases, et les séances ne se copiaient qu'en texte.", "Dans Profil → Statistiques, le personnage porte tes 7 derniers jours : plus de séries, plus de couleur. Et toutes tes séances s'enregistrent en tableau (CSV) pour Excel, Google Sheets ou une IA, dans les Réglages, à la sauvegarde."],
     ["Sons", "Un seul interrupteur pour tous les effets sonores, et certains étaient désagréables.", "Tous les sons sont nouveaux : des touches sur du bois, une kalimba pour les séries et les records, des sons de jeu doux pour les niveaux et Muscle Deck. Six groupes, chacun avec son interrupteur."],
     ["Rappel les jours d'entraînement", "L'appli ne rappelait que la flamme, le soir où elle allait s'éteindre.", "Un jour d'entraînement, ton téléphone te rappelle que c'est l'heure, à celle que tu choisis. Seulement dans l'appli Android."],
+    ["Le guide pendant l’entraînement", "« Suivant » appuyait sur de vrais boutons : il passait l’échauffement et notait la première série à 0.", "Le guide montre seulement. Il attend pendant que tu t’entraînes et revient à la première série et au premier repos."],
   ],
   news1_11_2: [
     "Défilement : plus fluide en haut de chaque écran, surtout avec le style Verre liquide. La barre du haut se redessinait sans cesse, boutons compris, pendant qu'elle changeait de forme.",

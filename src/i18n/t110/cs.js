@@ -328,6 +328,7 @@ export default {
     ["Tvoje čísla", "Série na sval byly devět malých boxů a tréninky šly jen zkopírovat jako text.", "V Profil → Statistiky má postavička na sobě tvých posledních 7 dní: čím víc sérií, tím víc barvy. A všechny tréninky si uložíš jako tabulku (CSV) pro Excel, Tabulky Google nebo AI v Nastavení → Zálohovat."],
     ["Zvuky", "Jeden přepínač pro všechny zvukové efekty a některé nebyly příjemné.", "Všechny zvuky jsou nové: ťukání na dřevo, kalimba za série a rekordy, jemné herní tóny za level a v Muscle Decku. Je jich šest skupin a každou si zapneš nebo vypneš zvlášť."],
     ["Připomínka v den tréninku", "Appka připomněla jen šňůru, večer před jejím koncem.", "Telefon ti v den tréninku připomene, že je čas cvičit, v hodině, kterou si vybereš. Jen v Android appce."],
+    ["Návod v tréninku", "„Další“ mačkalo skutečná tlačítka: přeskočilo rozcvičku a první sérii zapsalo jako 0.", "Návod už jen ukazuje. Počká, než docvičíš, a vrátí se u první série a u první pauzy."],
   ],
   news1_11_2: [
     "Posouvání: nahoře na každé obrazovce je plynulejší, nejvíc ve vzhledu Tekuté sklo. Horní lišta se při změně tvaru kreslila pořád znovu i s tlačítky.",

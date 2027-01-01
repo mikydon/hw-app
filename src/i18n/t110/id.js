@@ -328,6 +328,7 @@ export default {
     ["Angka-angkamu", "Set per otot berupa sembilan kotak kecil, dan latihan hanya bisa disalin sebagai teks.", "Di Profil → Statistik sosok ini memakai 7 hari terakhirmu: makin banyak set, makin kuat warnanya. Semua latihan juga bisa disimpan sebagai tabel (CSV) untuk Excel, Google Spreadsheet, atau AI, di Pengaturan, saat mencadangkan."],
     ["Suara", "Satu tombol untuk semua efek suara, dan beberapa kurang enak didengar.", "Semua suara baru: ketukan kayu, kalimba untuk set dan rekor, nada gim yang lembut untuk level dan Muscle Deck. Enam kelompok, masing-masing dengan tombolnya sendiri."],
     ["Pengingat di hari latihan", "Aplikasi hanya mengingatkan soal runtutan, malam sebelum berakhir.", "Di hari latihan ponselmu mengingatkan untuk latihan, pada jam yang kamu pilih. Hanya di aplikasi Android."],
+    ["Panduan saat latihan", "“Berikutnya” menekan tombol sungguhan: pemanasan terlewati dan set pertama tercatat 0.", "Panduan kini hanya menunjukkan. Ia menunggu saat kamu berlatih dan kembali pada set pertama dan istirahat pertama."],
   ],
   news1_11_2: [
     "Gulir: lebih mulus di bagian atas setiap layar, terutama pada tampilan Kaca cair. Bilah atas dulu terus digambar ulang bersama tombolnya saat berubah bentuk.",

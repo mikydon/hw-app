@@ -35,6 +35,7 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 | Backups | Six rows in two places in Settings. | One board: when it was last saved, and two buttons, Back up and Restore. |
 | Friends and Inventory | Friends were one long list without a search, and your looks had no place of their own. | Pin up to 4 friends to the top; the rest are one list with a search. In the Shop, Inventory is a chest of small drawers, one for each kind of look: open one, tap a look, see it whole and put it on. |
 | Your numbers | Sets per muscle were nine small boxes and workouts could only be copied as text. | In Profile → Stats the person wears your last 7 days: the more sets, the more colour. And all your workouts can be saved as a table (CSV) for Excel, Google Sheets or an AI, in Settings → Back up. |
+| Guide in the workout | "Next" pressed real buttons: it skipped the warm-up and logged the first set as 0. | The guide only shows things. It waits while you train and comes back with the first set and the first rest. |
 
 - Themes and the Appearance page are gone: the room has its own colours. The main colour, the text size, the colour of the wall (green, wine red, blue, purple, grey or brown) and the light of the room (by the clock, day or evening) are right in Settings.
 - In the evening fireflies fly around the trail, and between two sets the person drinks from a bottle now and then.
@@ -44,6 +45,9 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 - The person's quotes and tips are in a thought bubble that types itself, letter by letter; a tap closes it.
 - What only the Android app can do (reminders, Health Connect) is shown on the website in pale colours with a note, instead of being hidden.
 - The streak and the level in the top bar keep one size however big the number gets.
+- When a streak freeze would save your streak, Home says so calmly instead of warning you that the streak ends.
+- The first time you do an exercise, its last round asks you to keep a little in reserve; before, one line said "give it everything" and the next one "start easy".
+- Hints in text fields fit on small phones in every language, and the signs in the room and the chips in the top bar are easier to hit with a finger.
 - On Home the person strikes a pose by themselves now and then, only for a moment, like in the main menu of a game.
 - The person always stays on the mat, in every exercise, warm-up and stretch.
 - Your Muscle Deck cards lie on the table of your Profile in full size: leaf through them with the arrows, or open all of them at once.

@@ -2091,6 +2091,7 @@ const en = {
     ["Your numbers", "Sets per muscle were nine small boxes and workouts could only be copied as text.", "In Profile → Stats the person wears your last 7 days: the more sets, the more colour. And all your workouts can be saved as a table (CSV) for Excel, Google Sheets or an AI, in Settings → Back up."],
     ["Sounds", "One switch for all sound effects, and some of them were unpleasant.", "All sounds are new: taps on wood, the thumb piano for your sets and records, soft game tones for levels and Muscle Deck. Six groups, each with its own switch."],
     ["A reminder on training days", "The app only reminded you of your streak, on the evening it would end.", "On a training day your phone reminds you that it's time to train, at the hour you choose. Only in the Android app."],
+    ["Guide in the workout", "“Next” pressed real buttons: it skipped the warm-up and logged the first set as 0.", "The guide only shows things. It waits while you train and comes back with the first set and the first rest."],
   ],
   news1_11_2: [
     "Scrolling: smoother at the top of every screen, most of all in the Liquid glass look. The top bar was drawn again, buttons and all, in every picture while it changed its shape.",
