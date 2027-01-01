@@ -5918,7 +5918,7 @@ function KcalCalendar({ history, kcal, sel, onSel }) {
           const col = x ? (x.kind === "hit" ? CHO : CHY) : CHK;
           return (
             <button key={k} data-kc-cal-day={k} data-kc-cal-kind={x ? x.kind : "none"} disabled={fut} aria-pressed={on} onClick={() => onSel(k)} aria-label={`${fmtDate(k)}${x ? ` · ${nf(x.tot)} kcal` : ""}`}
-              style={{ ...btnBase, position: "relative", aspectRatio: "1", minWidth: 0, padding: 0, borderRadius: 10, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, background: on ? `${CHK}26` : "transparent", color: x ? col : fut ? `${CHK}80` : CHK, cursor: fut ? "default" : "pointer" }}>
+              style={{ ...btnBase, position: "relative", aspectRatio: "1", minWidth: 0, padding: 0, borderRadius: 10, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, background: on ? `${CHK}26` : "transparent", color: x ? col : fut ? `${CHK}a6` : CHK, cursor: fut ? "default" : "pointer" }}>
               {(x || isT) && <svg aria-hidden="true" viewBox="0 0 44 44" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}><path d={KC_RING[d % 3]} fill={x && x.kind === "hit" ? `${col}33` : "none"} stroke={x ? col : CHK} strokeWidth={x ? 2.6 : 1.8} strokeDasharray={x ? undefined : "4 5"} strokeLinecap="round" /></svg>}
               <span style={{ position: "relative", fontSize: 15, fontWeight: x || isT ? 800 : 500, lineHeight: 1 }}>{d}</span>
               {x && <span style={{ position: "relative", fontSize: 11, fontWeight: 700, lineHeight: 1 }}>{x.kind === "hit" ? <IcoI n="tick" /> : short(x.tot)}</span>}
@@ -5988,8 +5988,8 @@ function MonthCalendar({ history, ym, setYm, sel, onPick }) {
         {nav(-1, T("prevMonth"))}
         <div style={{ textAlign: "center", minWidth: 0 }}>
           <div data-cal-title style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, color: CHK, lineHeight: 1.1, whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 2 }}>{capFirst(fmtMonthYear(first))}<InfoQ id="histcal" title={T("kcTabCal")} text={<CalLegend />} /></div>
-          <div data-cal-month-sum aria-label={`${TP("workouts", n)}, ${TP("sets", sets)}`} style={{ display: "flex", justifyContent: "center", gap: 12, marginTop: 5, fontSize: 13, fontWeight: 700, color: `${CHK}cc`, fontVariantNumeric: "tabular-nums" }}>
-            {stat("dumbbell", n, `${CHK}cc`)}{n > 0 && stat("layers", sets, `${CHK}cc`)}{secs >= 60 && stat("timer", fmtMins(Math.floor(secs / 60)), `${CHK}cc`)}
+          <div data-cal-month-sum aria-label={`${TP("workouts", n)}, ${TP("sets", sets)}`} style={{ display: "flex", justifyContent: "center", gap: 12, marginTop: 5, fontSize: 13, fontWeight: 700, color: `${CHK}e6`, fontVariantNumeric: "tabular-nums" }}>
+            {stat("dumbbell", n, `${CHK}e6`)}{n > 0 && stat("layers", sets, `${CHK}e6`)}{secs >= 60 && stat("timer", fmtMins(Math.floor(secs / 60)), `${CHK}e6`)}
           </div>
         </div>
         {nav(1, T("nextMonth"))}
@@ -6007,12 +6007,12 @@ function MonthCalendar({ history, ym, setYm, sel, onPick }) {
           const kind = kc && kc.hit ? "hit" : kc && kc.logged ? "log" : null;
           const label = [capFirst(fmtDate(k, true)), on ? T("calLegTrain") : null, sk ? T("skip_" + sk.r) : fz ? T("shFreeze") : null, kind ? T(kind === "hit" ? "calKcalHit" : "calKcalLog") : null].filter(Boolean).join(", ");
           const mark = on ? CHG : sk || fz ? "#a9d4f5" : null; // chalk circles: a workout, a day off or a freeze, today
-          const st = { ...btnBase, position: "relative", aspectRatio: "1", minWidth: 0, padding: 0, borderRadius: 10, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, fontFamily: BODY, fontSize: 15, lineHeight: 1, fontVariantNumeric: "tabular-nums",             background: picked ? `${CHK}26` : "transparent", color: mark || (future ? `${CHK}80` : CHK), fontWeight: on || sk || fz || isToday ? 800 : 500, cursor: future ? "default" : "pointer" };
+          const st = { ...btnBase, position: "relative", aspectRatio: "1", minWidth: 0, padding: 0, borderRadius: 10, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, fontFamily: BODY, fontSize: 15, lineHeight: 1, fontVariantNumeric: "tabular-nums",             background: picked ? `${CHK}26` : "transparent", color: mark || (future ? `${CHK}a6` : CHK), fontWeight: on || sk || fz || isToday ? 800 : 500, cursor: future ? "default" : "pointer" };
           const attrs = sk || fz ? { "data-cal-skip": k } : { "data-cal-day": k, "data-cal-train": on ? 1 : 0, "data-cal-kcal": kind || "none" };
           return (
             <button key={i} type="button" {...attrs} data-cal-cell={k} aria-label={label} aria-pressed={picked} disabled={future} onClick={() => { sfxTap(); onPick(picked ? null : k); }} style={st}>
               {(mark || isToday) && <svg aria-hidden="true" viewBox="0 0 44 44" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}><path d={KC_RING[d % 3]} fill={on ? `${CHG}33` : "none"} stroke={mark || CHK} strokeWidth={on ? 2.8 : mark ? 2 : 1.8} strokeDasharray={mark ? undefined : "4 5"} strokeLinecap="round" /></svg>}
-              <span style={{ position: "relative" }}>{d}</span>
+              <span style={{ position: "relative", color: on ? mixHex(CHG, "#ffffff", 0.45) : undefined }}>{d}</span>
               {(sk || fz) && <Ico n={sk ? skipIcon(sk.r) : "ice"} size={10} />}
               {kind && <span aria-hidden="true" style={{ position: "absolute", bottom: 4, width: kind === "hit" ? 6 : 5, height: kind === "hit" ? 6 : 5, borderRadius: 3, background: kind === "hit" ? CHO : CHY }} />}
             </button>
@@ -6122,8 +6122,8 @@ function WeekBody({ cov, mus, G, half }) {
   const miss = PLN.FAMILIES.filter(f => cov[f].sets < G).sort((a, b) => cov[a].sets - cov[b].sets), chip = (f, on) => <button type="button" key={f} data-mw-chip={f} data-sets={cov[f].sets} aria-pressed={part === f} onClick={() => { sfxTap(); setPart(part === f ? null : f); }} style={{ ...btnBase, minHeight: 40, padding: "7px 13px", borderRadius: 99, fontSize: 15, fontWeight: 700, background: part === f ? C.chalk : "#0c211bb0", color: part === f ? C.ink : C.chalk, display: "inline-flex", alignItems: "center", gap: 7 }}><span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 9, background: col(f) || "#8c9793" }} />{T("fam_" + f)} <span style={{ fontWeight: 500 }}>{half(cov[f].sets)} / {G}</span></button>;
   const head = <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}><span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, color: C.chalk, pointerEvents: "auto" }}>{T("mwT")}<InfoQ id="musclesets" title={T("mwT")} text={[T("mwI1", { n: G })]} /></span><span style={{ fontSize: 15, fontWeight: 600, color: C.chalk, whiteSpace: "nowrap" }}>{T("sec7d")}</span></div>;
   const under = <div style={{ paddingBottom: 8 }}><div style={{ fontSize: 16, fontWeight: 700, color: C.chalk, marginBottom: 9 }}>{miss.length ? T("mwMiss") : T("mwAll")}</div><div style={{ display: "flex", flexWrap: "wrap", gap: 7 }}>{[...new Set([...(part ? [part] : []), ...(split ? miss : miss.slice(0, 3))])].map(f => chip(f))}</div></div>;
-  if (split) return <div data-week-body="side" style={{ padding: "4px 4px 14px" }}>{head}<div style={{ marginTop: 10 }}>{under}</div></div>; // the person of the Profile next to it wears the colours
-  return <div data-week-body="" style={{ marginBottom: 16 }}><RoomStage k="profile" night={night} boxed tail={0} minMid="min(330px, 84vw)" padTop={16} mirror={{ mus, part: null, onTap: p => { const f = p && PLN.MUSCLE_FAMILY[p]; sfxTap(); setPart(f || null); } }} fig={{ "aria-label": T("mwT") }} top={head} deck={under} /></div>;
+  if (split) return <div data-week-body="side" data-week-sets={PLN.FAMILIES.map(f => `${f}:${cov[f].sets}`).join(" ")} style={{ padding: "4px 4px 14px" }}>{head}<div style={{ marginTop: 10 }}>{under}</div></div>; // the person of the Profile next to it wears the colours
+  return <div data-week-body="" data-week-sets={PLN.FAMILIES.map(f => `${f}:${cov[f].sets}`).join(" ")} style={{ marginBottom: 16 }}><RoomStage k="profile" night={night} boxed tail={0} minMid="min(330px, 84vw)" padTop={16} mirror={{ mus, part: null, onTap: p => { const f = p && PLN.MUSCLE_FAMILY[p]; sfxTap(); setPart(f || null); } }} fig={{ "aria-label": T("mwT") }} top={head} deck={under} /></div>;
 }
 function MuscleWeek({ history }) {
   const today = dateKey(), { cov, mus, G } = useMemo(() => weekLook(history), [history, today]);
@@ -6333,7 +6333,7 @@ const HistoryView = p => <TrailTab {...p} />;
 const dimWood = (k, night) => (k === "table" && !night ? "linear-gradient(#0000002e, #0000002e), " : "");
 const surfBg = k => (WALL && k === "wall" ? WL.surf : SURF[k]);
 const DELC = "#ff8a80", DELP = "#b8281f"; // delete is always red: on a dark board, on paper
-const INKP = "#12251f", INKD = "#12251fd6", SURF = { table: ["#7b5636", "#33241d"], cork: ["#d1a87a", "#5c4238"], fridge: ["#aedbad", "#667c7d"], cold: ["#a5c4c5", "#8ca2a4"], wall: ["#4f7d66", "#1f3a37"], peg: ["#d6b68a", "#78594c"] };
+const INKP = "#12251f", INKD = "#10211c", SURF = { table: ["#7b5636", "#33241d"], cork: ["#d1a87a", "#5c4238"], fridge: ["#aedbad", "#667c7d"], cold: ["#a5c4c5", "#8ca2a4"], wall: ["#4f7d66", "#1f3a37"], peg: ["#d6b68a", "#78594c"] };
 function Surface({ k, children, pad = 78, style, ...rest }) {
   const night = useNight(), n = night ? "n" : "d";
   return (
