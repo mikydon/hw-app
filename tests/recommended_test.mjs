@@ -18,9 +18,9 @@ await p.click("[data-rest-ready]");
 await p.click("[data-side-next]"); await p.click("[data-done-btn]"); await p.click("[data-rest-ready]");
 // swap squat for lunge
 await p.click('[data-work-swap]');
-const swapped = await p.locator(".sheetBox").count();
-if (swapped) { await p.locator('.sheetBox button:has-text("Reverse lunge")').first().click(); }
-T.ok(swapped === 1, "swap sheet opens");
+const swapped = await p.locator("[data-swap-room]").count();
+if (swapped) { await p.click('[data-swap-id="lunge"]'); await p.click("[data-swap-go]"); }
+T.ok(swapped === 1, "swapping opens in the room");
 await p.waitForTimeout(300);
 if ((await p.locator("[data-side-next]").count())) await p.click("[data-side-next]");
 await p.click("[data-done-btn]"); await p.click("[data-rest-ready]");

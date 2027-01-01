@@ -34,7 +34,7 @@ await Promise.all([
     const name = await p.locator("[data-work-name]").innerText();
     await p.click("[data-work-fig]"); await p.waitForSelector(".sheetBox"); T.ok((await p.locator(".sheetBox").innerText()).toLowerCase().includes(name.toLowerCase().slice(0, 5)), "a tap opens the how-to"); await p.keyboard.press("Escape"); 
     await p.locator(".sheetBox button[aria-label]").first().click().catch(() => {}); await p.waitForTimeout(450);
-    await p.click("[data-work-swap]"); await p.waitForTimeout(400); T.ok(await p.locator(".sheetBox").isVisible(), "Swap still opens the list"); await p.locator(".sheetBox button[aria-label]").first().click(); await p.waitForTimeout(450);
+    await p.click("[data-work-swap]"); await p.waitForTimeout(400); T.ok(await p.locator("[data-swap-room]").isVisible(), "Swap opens in the room, the person shows the exercise"); await p.keyboard.press("Escape"); await p.waitForTimeout(450);
     if (await p.locator("[data-side-next]").count()) await p.click("[data-side-next]");
     await p.click("[data-done-btn]"); await p.waitForSelector("[data-rest-timer]"); await p.waitForTimeout(400);
     T.eq(await p.locator("[data-rest-next]").count(), 1, "rest: the next exercise is named, a tap shows how");
