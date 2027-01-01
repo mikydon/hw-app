@@ -1420,7 +1420,7 @@ function MirrorFig({ k, night, geo, st, mus, part, scene }) {
     const draw = () => {
       const d = Math.min(pace.res, window.devicePixelRatio || 1), w = Math.round(g.w * d), h = Math.round(g.h * d); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       const n = o.now(geo), v = n.view, near = Math.min(1, Math.abs(v.f - 1)); if (scene.current) scene.current.style.transform = v.f === 1 && !v.x && !v.y ? "" : `translate(${v.x.toFixed(2)}px, ${v.y.toFixed(2)}px) scale(${v.f.toFixed(4)})`;
-      if (!drawMirror(cv, k, n.p, night, cols(n.dim), at(v), n.rot, 0.24 + 0.2 * near)) { redraw(x => x + 1); return; }
+      if (!drawMirror(cv, k, n.p, night, cols(n.dim), at(v), n.rot, 0.3 + 0.4 * near)) { redraw(x => x + 1); return; }
       if (near > 0.01) { const c = cv.getContext("2d"); c.globalCompositeOperation = "destination-out"; [[geo.a - 34, geo.a + 14], [geo.b + 44, geo.b - 26]].forEach(([y0, y1]) => { const q = c.createLinearGradient(0, (y0 - g.y) * d, 0, (y1 - g.y) * d), up = y1 > y0; q.addColorStop(0, `rgba(0,0,0,${near})`); q.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = q; if (up) c.fillRect(0, 0, w, (y1 - g.y) * d); else c.fillRect(0, (y1 - g.y) * d, w, h); }); c.globalCompositeOperation = "source-over"; } // under the tabs and the words he fades out
     };
     const loop = ts => { raf = 0; if (dead) return; if (!pace.due(ts)) { raf = requestAnimationFrame(loop); return; } const c0 = performance.now(), mv = o.step(last ? Math.min(0.05, (ts - last) / 1000) : 0.016); last = ts; draw(); pace.add(performance.now() - c0); if (pace.slow && !window.__hwTestHooks) { slow3 = true; redraw(x => x + 1); return; } if (mv) raf = requestAnimationFrame(loop); else rest(); };
@@ -14077,7 +14077,7 @@ function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart, onPart }) {
   const float = hole && !hole.open && roomB < need && roomA < need;
   const dim = SCRIM(0.72, "rgba(3,8,20,.72)"), bg = "var(--pp1)", fg = INKP, soft = INKD; // 2.0.0: a note of paper
   const block = e => { e.stopPropagation(); e.preventDefault(); };
-  const mine = z => !z.done && z.part === step.part, nSteps = steps.filter(mine).length, pos = steps.slice(0, run.i + 1).filter(mine).length;
+  const mine = z => !z.done && z.part === step.part && !(run.ch === 1 && !run.full && z.opt && z !== step && !tourFind(z.sel)), /* what isn't on Home today is not counted: 1, 2, 3 and not 1, 2, 4 */ nSteps = steps.filter(mine).length, pos = steps.slice(0, run.i + 1).filter(mine).length;
   const title = run.hint ? T("hintTitle") : `${T("tourChN", { n: run.ch })} · ${tourName(run.ch)}`, lastHint = !!run.hint && !after;
   // 1.8.1: chapters come by themselves when a screen is first opened; "next" only for another chapter of the same screen
   const nxt = step.done && run.queue && run.queue.length ? run.queue.find(c => !done.has(c) && c !== run.ch) || null : null;
