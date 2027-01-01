@@ -111,7 +111,7 @@ const volMul = () => VOLUME[setting("volume")] || 1;
 const FX_KINDS = [["done", "check"], ["win", "trophy"], ["talk", "chat"], ["pace", "dumbbell"], ["game", "cards"], ["room", "house"]];
 const fxOn = cat => (cat === "timer" ? setting("sndTimer") !== false : cat === "tap" ? setting("sndTap") !== false : setting("sndFx") !== false && !(setting("fxOff") || []).includes(cat));
 // a sound from src/sounds.js, returns what ends it
-function play(kind, cat, k, wait) { const s = scoreOf(PICK[kind], kind, k); return playNotes(wait ? s.map(e => ({ ...e, at: (e.at || 0) + wait })) : s, cat, loudOf(PICK[kind], kind), kind); }
+function playSound(kind, cat, k, wait) { const s = scoreOf(PICK[kind], kind, k); return playNotes(wait ? s.map(e => ({ ...e, at: (e.at || 0) + wait })) : s, cat, loudOf(PICK[kind], kind), kind); }
 const playMore = (kind, cat, ...a) => playNotes(MORE[kind](...a), cat, loudOf("", kind), kind); // the ones that are worked out (the count of a hand, a card that turns)
 function playNotes(score, cat, vol = 1, kind) {
   if (window.__hwPlay && fxOn(cat)) window.__hwPlay.push([performance.now(), score, vol, kind]); // the videos of the app are given their sound from this
@@ -119,20 +119,20 @@ function playNotes(score, cat, vol = 1, kind) {
   if (ctx.state === "suspended") ctx.resume().then(go); else go(); return () => { off = true; if (end) end(); };
 }
 // The timer: 3, 2, 1 and the start are always the same, so you know them without looking
-const soundPrepEnd = () => play("count", "timer"), soundExercise = () => play("go", "timer");
+const soundPrepEnd = () => playSound("count", "timer"), soundExercise = () => playSound("go", "timer");
 // Muscle Deck (one plan per sound on the audio clock; the count's steps come at the same moments as the numbers on the screen)
 const gmSfx = {
   pick: (v, on) => playMore("pick", "game", v, on), deal: c => playMore("deal", "game", c), discard: () => playMore("discard", "game"), score: (steps, STEP, big) => playMore("score", "game", steps, STEP, big),
-  blind: () => play("win", "game"), lose: () => play("lose", "game"), buy: () => play("coin", "game"), sell: () => playMore("sell", "game"), pack: () => playMore("pack", "game"), reveal: big => playMore("reveal", "game", big), reroll: () => playMore("reroll", "game"),
+  blind: () => playSound("win", "game"), lose: () => playSound("lose", "game"), buy: () => playSound("coin", "game"), sell: () => playMore("sell", "game"), pack: () => playMore("pack", "game"), reveal: big => playMore("reveal", "game", big), reroll: () => playMore("reroll", "game"),
 };
-const sfxTap = () => play("tap", "tap");
-const sfxBack = () => { const t = performance.now(); if (t - sfxBack.t > 60) play("back", "tap"); sfxBack.t = t; }; sfxBack.t = -99; // closing and going back; a button and the window it closes may both ask for it: one sound
-const sfxCheck = () => play("check", "done");
-const sfxSet = () => play("set", "done");
-const sfxRecord = () => play("record", "win");
-const sfxFinish = () => play("finish", "win");
-const sfxLevel = () => play("level", "win");
-const sfxPage = () => play("page", "tap");
+const sfxTap = () => playSound("tap", "tap");
+const sfxBack = () => { const t = performance.now(); if (t - sfxBack.t > 60) playSound("back", "tap"); sfxBack.t = t; }; sfxBack.t = -99; // closing and going back; a button and the window it closes may both ask for it: one sound
+const sfxCheck = () => playSound("check", "done");
+const sfxSet = () => playSound("set", "done");
+const sfxRecord = () => playSound("record", "win");
+const sfxFinish = () => playSound("finish", "win");
+const sfxLevel = () => playSound("level", "win");
+const sfxPage = () => playSound("page", "tap");
 function vibrate(pat) { if (setting("vibrate") === false) return; vibratePattern(pat); }
 if (typeof document !== "undefined") {
   document.addEventListener("click", unlockAudio, { once: true });
@@ -1471,7 +1471,7 @@ function RoomFig({ k, id, sit, night, g, st, tempo, freeze, onPose, glug }) {
     const loop = ts => { raf = requestAnimationFrame(loop); if (!seen || !pace.due(ts)) return; 
       // only breathing, the bottle on his thigh (0.1 of a pixel per picture): every second picture is enough and costs half the battery; showing off and exercises get all of them
       const o = st && st.current; if (!id && (sit ? !drinking((ts - t0) / 1000) : o && !o.k && !o.want) && (odd = !odd)) { pace.add(cost); return; }
-      if (sit && glug) { const n = gulpsAt((ts - t0) / 1000); if (n === gulps + 1 && ts - last < 400 && !document.hidden && !restNativeBeeps()) play("gulp", "room", (n - 1) % 2); gulps = n; }
+      if (sit && glug) { const n = gulpsAt((ts - t0) / 1000); if (n === gulps + 1 && ts - last < 400 && !document.hidden && !restNativeBeeps()) playSound("gulp", "room", (n - 1) % 2); gulps = n; }
       const c0 = performance.now(); step(Math.min(0.07, last ? (ts - last) / 1000 : 0)); last = ts; draw(Math.max(0, (ts - t0) / 1000)); cost = performance.now() - c0; pace.add(cost); if (pace.slow && !window.__hwTestHooks) { slow3 = true; redraw(x => x + 1); } };
     raf = requestAnimationFrame(loop); return () => { cancelAnimationFrame(raf); if (io) io.disconnect(); };
   }, [k, id, sit, night, run, tempo, g.w, g.h, g.ox, g.oy, g.ppm, g.up, slow3]);
@@ -4797,7 +4797,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
             return <>
               {thing("kcal", ...V.kcal, goTo("calories"))}{thing("badges", ...V.badges, goBadges)}
               <button type="button" aria-hidden="true" tabIndex={-1} data-room-window onClick={goTo("history")} style={{ ...btnBase, position: "absolute", zIndex: 1, background: "transparent", left: wx, top: Math.max(hi, wy), width: V.win[2] * g.s, height: Math.max(0, wy + V.win[3] * g.s - Math.max(hi, wy)) }} />
-              <button type="button" data-room-lamp={night ? 1 : 0} aria-label={T(night ? "lampN" : "lampD")} aria-pressed={night} onClick={() => { play("lamp", "room"); setUi({ ...ui, roomLamp: { k: lampKey(), n: !night } }); if (onLamp) onLamp(); }} style={{ ...btnBase, position: "absolute", zIndex: 2, background: "transparent", left: lx, top: Math.max(hi, ly), width: lw * g.s, height: lw * g.s, borderRadius: 99 }} />
+              <button type="button" data-room-lamp={night ? 1 : 0} aria-label={T(night ? "lampN" : "lampD")} aria-pressed={night} onClick={() => { playSound("lamp", "room"); setUi({ ...ui, roomLamp: { k: lampKey(), n: !night } }); if (onLamp) onLamp(); }} style={{ ...btnBase, position: "absolute", zIndex: 2, background: "transparent", left: lx, top: Math.max(hi, ly), width: lw * g.s, height: lw * g.s, borderRadius: 99 }} />
               {tag("trail", ...V.t, T("yourTrail"), goTo("history"), true)}{tag("badges", ...V.tb, T("badgesTitle"), goBadges)}{tag("kcal", ...V.tk, T("kcTile"), goTo("calories"))}<SayBubble kind="home" geo={g} hold={!!show || !!active || (fresh.length > 0 && !split) || waits} />
             </>; }}>
           <div className="rmHome" style={{ paddingTop: 4 }}>
@@ -4896,7 +4896,7 @@ function GearShow({ list, lvl, phase, setPhase, onEnd }) {
   useLayoutEffect(() => { const el = k && phase.pop && document.querySelector(`[data-gear="${k}"]`), q = el && el.offsetParent; if (!q) { setAt(null); return; } const b = q.getBoundingClientRect(), z = b.width / (q.offsetWidth || 1); setAt([b.left + (el.offsetLeft + el.offsetWidth / 2) * z, b.top + (el.offsetTop + el.offsetHeight / 2) * z].map(Math.round)); }, [k, !!phase.pop]);
   useBack(onEnd);
   useEffect(() => { const de = document.documentElement; window.scrollTo(0, 0); de.classList.add("gearOn"); return () => de.classList.remove("gearOn"); }, []);
-  useEffect(() => { setSaid(false); const q = reducedMotion(), a = setTimeout(() => { setPhase(p => ({ ...p, pop: true })); if (window.__hwTalk) window.__hwTalk.push({ pop: performance.now(), n: one ? 1 : list.length }); play("gear", "room"); vibrate([40, 60, 90]); }, q ? 60 : one ? 1150 : 500), b = setTimeout(() => setPhase(p => ({ ...p, text: true })), q ? 80 : one ? 1900 : 900 + list.length * 420); return () => { clearTimeout(a); clearTimeout(b); }; }, [phase.i]);
+  useEffect(() => { setSaid(false); const q = reducedMotion(), a = setTimeout(() => { setPhase(p => ({ ...p, pop: true })); if (window.__hwTalk) window.__hwTalk.push({ pop: performance.now(), n: one ? 1 : list.length }); playSound("gear", "room"); vibrate([40, 60, 90]); }, q ? 60 : one ? 1150 : 500), b = setTimeout(() => setPhase(p => ({ ...p, text: true })), q ? 80 : one ? 1900 : 900 + list.length * 420); return () => { clearTimeout(a); clearTimeout(b); }; }, [phase.i]);
   const next = () => { sfxTap(); if (last) onEnd(); else setPhase({ i: phase.i + 1 }); };
   return createPortal(<div data-gear-show={k || "all"} role="dialog" aria-modal="true" aria-label={T("gearNew")} style={{ position: "fixed", inset: 0, zIndex: 90, fontFamily: BODY, color: C.chalk, background: k ? `radial-gradient(circle at ${at ? `${at[0]}px ${at[1]}px` : "50% 40%"}, #0000 min(34vw, 170px), #06100c8c min(78vw, 420px))` : "linear-gradient(#0000 55%, #06100c99)" }}>
     {phase.pop && k && !reducedMotion() && <span aria-hidden="true" key={k} className="gearRays" style={at ? { left: at[0], top: at[1] } : undefined} />}
@@ -5749,7 +5749,7 @@ function TodayShelves({ kcal, day, onRemove, busy }) {
     const r = b.getBoundingClientRect(), live = Date.now() - KC_PLAY.at < 6000 && !reducedMotion() && r.top < window.innerHeight - 60 && r.bottom + COLD_H > 130, add = {};
     if (live) for (const m of L) { const k = mealKey(m), a = was.get(k) || 0, n = boxesFor(m).length; if (n > a) add[k] = a; }
     const grow = live && rows > old; if (live && rows !== old && b.animate) b.animate([{ height: `${old * COLD_H}px` }, { height: `${rows * COLD_H}px` }], { duration: rows > old ? 420 : 260, easing: rows > old ? MO.ease : "ease-in-out" });
-    setFresh(Object.keys(add).length ? { ...add, late: grow } : {}); if (Object.keys(add).length) { play(grow ? "shelf" : "box", "room"); KC_PLAY.at = 0; }
+    setFresh(Object.keys(add).length ? { ...add, late: grow } : {}); if (Object.keys(add).length) { playSound(grow ? "shelf" : "box", "room"); KC_PLAY.at = 0; }
   }, [sig]);
   return (
     <>
@@ -9977,7 +9977,7 @@ function ExercisesPage({ settings, set, history, onBack, backLabel }) {
 // Sound effects: the switch is for all of them, a tap on the name unfolds the groups (Michael, Jan 1, 2027)
 function FxRow({ settings, set, flip }) {
   const [open, setOpen] = useState(false), off = settings.fxOff || [], on = settings.sndFx, left = FX_KINDS.filter(([k]) => !off.includes(k)).length;
-  const test = { done: () => sfxCheck(), win: () => sfxRecord(), talk: () => talk(talkPlan(T("fx_talk")).ev), pace: () => play("up", "pace", 2), game: () => gmSfx.buy(), room: () => play("gear", "room") };
+  const test = { done: () => sfxCheck(), win: () => sfxRecord(), talk: () => talk(talkPlan(T("fx_talk")).ev), pace: () => playSound("up", "pace", 2), game: () => gmSfx.buy(), room: () => playSound("gear", "room") };
   const one = k => { unlockAudio(); const was = off.includes(k); set({ fxOff: was ? off.filter(x => x !== k) : [...off, k] }); if (was) test[k](); };
   return <div data-fx-row={open ? 1 : 0} style={{ borderTop: `1px solid ${C.line}` }}>
     <div style={{ display: "flex", alignItems: "stretch" }}>
@@ -10650,7 +10650,7 @@ function PaceRow({ id, on, onGo, onRep, onLeft }) {
         const r = Math.floor(t / total); if (r > n) { n = r; vibrate([30]); cb.current.onRep(n); }
         let q = t - r * total, i = 0; while (i < seq.length - 1 && q >= seq[i][1]) { q -= seq[i][1]; i++; }
         const k = Math.min(1, q / seq[i][1]); if (bar.current) bar.current.style.transform = `scaleX(${seq[i][0] === "up" ? k : seq[i][0] === "down" ? 1 - k : i ? bar.current.dataset.k : 1})`; if (seq[i][0] !== "hold" && bar.current) bar.current.dataset.k = seq[i][0] === "up" ? 1 : 0;
-        const key = `${i}`; if (at !== key || r !== lastR) { at = key; lastR = r; setW([i, 0]); if (seq[i][0] !== "hold") play(seq[i][0], "pace", r); }
+        const key = `${i}`; if (at !== key || r !== lastR) { at = key; lastR = r; setW([i, 0]); if (seq[i][0] !== "hold") playSound(seq[i][0], "pace", r); }
       }
       raf = requestAnimationFrame(f);
     };
@@ -13163,7 +13163,7 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
     timers.current.push(setTimeout(() => setFx(f => (f === "win" ? null : f)), end + 2900));
     timers.current.push(setTimeout(() => {
       setAnim(null); setG(next); setShown(next.phase === "blind" && next.blind === g.blind && next.ante === g.ante ? next.score : next.score || g.score + sc.score);
-      if (next.phase === "shop") gmSfx.blind(); else if (next.phase === "won") { gmSfx.blind(); play("finish", "game", 0, 1); } else if (next.phase === "over") gmSfx.lose(); else gmSfx.deal(cards.length);
+      if (next.phase === "shop") gmSfx.blind(); else if (next.phase === "won") { gmSfx.blind(); playSound("finish", "game", 0, 1); } else if (next.phase === "over") gmSfx.lose(); else gmSfx.deal(cards.length);
       setDealKey(k => k + 1);
       if (tut) setTs(t => t + 1);
     }, end + 1100));
@@ -14613,7 +14613,7 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
     const rankUp = !!rankAt(it.id) && (pr || oldBest === null) && newRank > rankIdx(it.id, oldBest);
     const cheer = rankUp ? `${T("newRank", { rank: RANKS[newRank].name })}` : pr ? T("newPR") : pick(L.cheers);
     if (rankUp) { sfxLevel(); vibrate([120, 60, 120, 60, 260]); } else if (pr) { sfxRecord(); vibrate([80, 40, 80]); } else if (seq.slice(session.pos + 1).some(x => x.id === it.id)) sfxCheck(); else sfxSet();
-    play("rest", "timer", 0, rankUp ? 1.5 : pr ? 1.1 : 0.55);
+    playSound("rest", "timer", 0, rankUp ? 1.5 : pr ? 1.1 : 0.55);
     // 1.9.0 (Michael, Nov 6): the weight level is shown after the set, on the rest, as a reward: the bar fills from
     // what this weight had before (an earlier set today, else last time's set at the same weight) to this set's reps
     let lvl = null;
