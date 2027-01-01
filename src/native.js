@@ -666,4 +666,6 @@ const HwRemind = registerPlugin("HwRemind");
 const rmImpl = () => (typeof window !== "undefined" && window.__hwRemind) || (isNative && Capacitor.isPluginAvailable("HwRemind") ? HwRemind : null);
 export const remindSupported = () => !!rmImpl();
 export async function remindSet(at, title, body, channelName) { const i = rmImpl(); if (!i) return; try { await i.set({ at, title, body, channelName }); } catch (_) {} }
+// 2.0.0: the reminders on the next training days: `items` = [{at, title, body}], all of them at once; [] = none (APK 2.0.0+)
+export async function remindDays(items, channelName) { const i = rmImpl(); if (!i || !i.days) return; try { await i.days({ items, channelName }); } catch (_) {} }
 export async function remindClear() { const i = rmImpl(); if (!i) return; try { await i.clear(); } catch (_) {} }

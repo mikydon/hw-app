@@ -6,11 +6,10 @@ const h = await start({ seed: { kcal: { sex: "m", weight: 80, height: 180, activ
 const p = h.page;
 await p.evaluate(() => { window.__hcState = { available: false, reason: "Health Connect is unavailable on this device." }; window.__hwHealthSim = async () => { await new Promise(r => setTimeout(r, 200)); return window.__hcState; }; });
 await p.click("[data-menu-btn]"); await p.click('[data-nav-box] [data-screen="calories"]'); await p.waitForTimeout(800);
-const card = p.locator("[data-health-card]");
-if (!(await p.locator('[data-hc="unavailable"]').count())) await card.locator("[data-fold-head]").first().click().catch(() => {});
+await p.click("[data-hc-open]"); // 2.0.0: the display of the fridge opens it in a window
 await p.waitForTimeout(500);
 T.ok(await p.locator('[data-hc="unavailable"]').count() === 1, "card: Health Connect not installed");
-await p.click("[data-health-card] [data-hc-guide-open]");
+await p.click("[data-hc-guide-open]");
 T.ok(await p.locator("[data-hc-guide]").count() === 1, "guide opens");
 T.eq(await p.getAttribute('[data-hc-step="1"]', "data-done"), "0", "step 1 not done");
 T.ok(await p.locator("[data-hc-install]").count() === 1, "install button");
