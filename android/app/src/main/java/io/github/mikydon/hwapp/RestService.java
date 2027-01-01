@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
+import android.media.SoundPool;
 import android.media.ToneGenerator;
 import android.os.Build;
 import android.os.Handler;
@@ -60,6 +61,10 @@ public class RestService extends Service {
     // and vibration settings come with every start.
     private boolean sound = true, buzz = true;
     private int vol = 90;
+    // 2.0.0: the same 3-2-1 and start as in the app (rendered from src/sounds.js); a plain tone if they can't be loaded
+    private SoundPool pool;
+    private int countId, goId;
+    private boolean countReady, goReady;
 
     @Override
     public IBinder onBind(Intent intent) { return null; }
@@ -78,6 +83,7 @@ public class RestService extends Service {
         sound = intent.getBooleanExtra("sound", true);
         buzz = intent.getBooleanExtra("buzz", true);
         vol = Math.max(0, Math.min(100, intent.getIntExtra("vol", 90)));
+        loadSounds();
         channels(str(intent, "channelName"), str(intent, "alertName"));
         boolean back;
         try {
@@ -193,14 +199,36 @@ public class RestService extends Service {
         if (dismissed) { dismissed = false; show(); handler.postDelayed(this::ensureShown, 300); }
         else show();
         if (appInFront) return; // the app is on screen and beeps itself
-        tone(ToneGenerator.TONE_PROP_BEEP2, 450);
+        sound(true);
         if (buzz) vibrate(new long[] {0, 250, 120, 250});
     }
 
     /** 3, 2, 1 before the end: a short beep, like the app's own countdown (only while the app is off screen). */
     private void countBeep() {
         if (appInFront) return;
-        tone(ToneGenerator.TONE_PROP_BEEP, 120);
+        sound(false);
+    }
+
+    private void loadSounds() {
+        if (pool != null) return;
+        try {
+            pool = new SoundPool.Builder().setMaxStreams(2).setAudioAttributes(new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build();
+            pool.setOnLoadCompleteListener((p, id, status) -> {
+                if (status != 0) return;
+                if (id == countId) countReady = true; else if (id == goId) goReady = true;
+            });
+            countId = pool.load(this, R.raw.rest_count, 1);
+            goId = pool.load(this, R.raw.rest_go, 1);
+        } catch (Exception e) { pool = null; }
+    }
+
+    private void sound(boolean go) {
+        if (!sound || vol <= 0) return;
+        try {
+            if (pool != null && (go ? goReady : countReady) && pool.play(go ? goId : countId, vol / 100f, vol / 100f, 1, 0, 1f) != 0) return;
+        } catch (Exception ignored) {}
+        if (go) tone(ToneGenerator.TONE_PROP_BEEP2, 450); else tone(ToneGenerator.TONE_PROP_BEEP, 120);
     }
 
     private void tone(int type, int ms) {
@@ -268,6 +296,8 @@ public class RestService extends Service {
     public void onDestroy() {
         handler.removeCallbacksAndMessages(null);
         try { if (lock != null && lock.isHeld()) lock.release(); } catch (Exception ignored) {}
+        try { if (pool != null) pool.release(); } catch (Exception ignored) {}
+        pool = null;
         super.onDestroy();
     }
 }

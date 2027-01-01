@@ -326,7 +326,7 @@ export default {
     ["Velocità", "A ogni avvio l’app leggeva tutte le 15 lingue e tutti gli esercizi.", "Legge solo quello che le serve: si avvia quasi due volte più in fretta e il Profilo si apre in circa metà tempo."],
     ["Amici e Inventario", "Gli amici erano una lunga lista senza ricerca e i tuoi look non avevano un posto loro.", "Fissa in alto fino a 4 amici; gli altri sono una lista con la ricerca. Nel Negozio l'Inventario mostra tutti i tuoi look per nome e rarità: toccane uno per vederlo intero e indossarlo."],
     ["I tuoi numeri", "Le serie per muscolo erano nove riquadri piccoli e gli allenamenti si potevano solo copiare come testo.", "In Profilo → Statistiche la figura indossa i tuoi ultimi 7 giorni: più serie, più colore. E tutti gli allenamenti si salvano come tabella (CSV) per Excel, Fogli Google o un'IA, nelle Impostazioni, dal backup."],
-    ["Suoni", "Un solo interruttore per tutti gli effetti sonori.", "Sei gruppi, ognuno con il suo interruttore."],
+    ["Suoni", "Un solo interruttore per tutti gli effetti sonori, e alcuni erano sgradevoli.", "Tutti i suoni sono nuovi: tocchi sul legno, una kalimba per serie e record, toni di gioco morbidi per i livelli e Muscle Deck. Sei gruppi, ognuno con il suo interruttore."],
     ["Promemoria nei giorni di allenamento", "L'app ricordava solo la striscia, la sera in cui stava per finire.", "Nei giorni di allenamento il telefono ti ricorda di allenarti, all'ora che scegli tu. Solo nell'app Android."],
   ],
   news1_11_2: [

@@ -1,6 +1,6 @@
 // The room (2.0.0): pictures made in Blender (tools/room) and, in front of them, the app's own 3D person seen by the same camera
 // and lit by the same light. Metres: x to the right along the back wall, y away from you, z up; a picture is 390 × 844 units.
-import { drinkAt, bottle, moving } from "./drink3d.js";
+import { drinkAt, bottle, moving, gulpsAt } from "./drink3d.js";
 import { solve, draw3, project, pick3 } from "./fig3d.js";
 import { poseAt3 } from "./scene3d.js";
 import { FRONT, path } from "./flex3d.js";
@@ -58,7 +58,7 @@ export function drawMan(cv, st, t, sit, light, cam) {
   p = path(0, FRONT[st.n], ease(st.k)); p = { ...p, tor: p.tor + Math.sin(t * 1.7) * 0.5 };
   return draw3(cv, solve(p), cam, light(false), null, null);
 }
-export { moving as drinking };
+export { moving as drinking, gulpsAt };
 export const POSES = FRONT.length;
 // The person of the Profile and his picture in the mirror: the same pose seen from the other side and turned over. `g` = the
 // canvas (CSS units, ox/oy = where he stands on it, ppm), mus = colours of the muscles, rot = how far he has turned round (mirror3d.js)

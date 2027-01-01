@@ -24,15 +24,17 @@ const lap = p => aim(p, s => hold(LAP.pt, LAP.u, fore(s, LAP.pt), [-0.7, -0.5, 0
 // at the mouth: up = how much higher the bottom of the bottle is than the nozzle (degrees)
 export const SIP = { side: 0.5, pole: [0.1, -1, 0.35] };
 const sip = (p, up) => { const q = aim(p, s => { const m = onBody(s, MOUTH, "head"), c = Math.cos(up * RAD), u = unit([-c, -Math.sin(up * RAD), -SIP.side]), pt = add(m, u, -(SPOUT - HOLD)); return hold(pt, u, fore(s, pt), SIP.pole); }); return q; };
-export const T = { lap: 3.4, up: 1.35, gulp: 0.95, n: 3, down: 1.45, again: 6.5 }; // seconds
+export const T = { lap: 3.4, up: 1.35, gulp: 0.72, n: 2, down: 1.45, again: 7.9 }; // seconds; two gulps, each one is heard (Michael, Jan 1, 2027)
 export const ROUND = T.lap + T.up + T.gulp * T.n + T.down + T.again;
 // base = the seated pose; t = seconds; → the pose with the bottle in his hand
 export function drinkAt(base, t) {
   t %= ROUND; const a = t - T.lap, g = T.gulp * T.n, b = a - T.up - g, k = b < 0 ? ease(a / T.up) : 1 - ease(b / T.down), q = Math.max(0, Math.min(1, (a - T.up * 0.86) / (g + T.up * 0.14 + T.down * 0.1)));
   // the head goes back while he drinks, a small nod with every gulp; the bottle goes up a little as it gets emptier
-  const w = ease(Math.min(1, q * 5)) * (1 - ease((q - 0.86) / 0.14)), nod = w * Math.sin(Math.max(0, a - T.up) / T.gulp * 2 * Math.PI) ** 2;
+  const w = ease(Math.min(1, q * 5)) * (1 - ease((q - 0.86) / 0.14)), nod = w * Math.sin(Math.max(0, a - T.up) / T.gulp * Math.PI) ** 2;
   const p = { ...base, hd: (base.hd || 0) - 4 * k - 4 * w - nod * 1.4, tor: (base.tor || 0) - 1 * k };
   const L = lap(p); if (k <= 0) return L; const S = sip(p, 2 + 10 * w + nod * 2); return k >= 1 ? S : { ...p, arms: [mixArm(L, S, 0, k), p.arms[1]] };
 }
 export const moving = t => { t %= ROUND; return t > T.lap - 0.1 && t < ROUND - T.again + 0.1; };
+// how many times he has swallowed since the start (the sound comes with the nod of the head)
+export const gulpsAt = t => { const g = T.lap + T.up + T.gulp * 0.3, q = t % ROUND; return Math.floor(t / ROUND) * T.n + Math.max(0, Math.min(T.n, Math.floor((q - g) / T.gulp) + 1)); };
 export function bottle(s) { const { u, foot } = bottleOf(s); const m = mesh(); m.lathe(foot, add(foot, u, 0.24), BOTTLE, BLUE, 16); return m; }

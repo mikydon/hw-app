@@ -326,7 +326,7 @@ export default {
     ["Kecepatan", "Setiap kali dibuka, aplikasi membaca semua 15 bahasa dan semua latihan.", "Aplikasi hanya membaca yang diperlukan: terbuka hampir dua kali lebih cepat, dan Profil terbuka dalam sekitar setengah waktu."],
     ["Teman dan Inventaris", "Teman adalah daftar panjang tanpa pencarian, dan tampilanmu tidak punya tempat sendiri.", "Sematkan sampai 4 teman di atas; sisanya daftar dengan pencarian. Di Toko, Inventaris memuat semua tampilanmu menurut nama dan kelangkaan: ketuk satu untuk melihatnya utuh dan memakainya."],
     ["Angka-angkamu", "Set per otot berupa sembilan kotak kecil, dan latihan hanya bisa disalin sebagai teks.", "Di Profil → Statistik sosok ini memakai 7 hari terakhirmu: makin banyak set, makin kuat warnanya. Semua latihan juga bisa disimpan sebagai tabel (CSV) untuk Excel, Google Spreadsheet, atau AI, di Pengaturan, saat mencadangkan."],
-    ["Suara", "Satu tombol untuk semua efek suara.", "Enam kelompok, masing-masing dengan tombolnya sendiri."],
+    ["Suara", "Satu tombol untuk semua efek suara, dan beberapa kurang enak didengar.", "Semua suara baru: ketukan kayu, kalimba untuk set dan rekor, nada gim yang lembut untuk level dan Muscle Deck. Enam kelompok, masing-masing dengan tombolnya sendiri."],
     ["Pengingat di hari latihan", "Aplikasi hanya mengingatkan soal runtutan, malam sebelum berakhir.", "Di hari latihan ponselmu mengingatkan untuk latihan, pada jam yang kamu pilih. Hanya di aplikasi Android."],
   ],
   news1_11_2: [

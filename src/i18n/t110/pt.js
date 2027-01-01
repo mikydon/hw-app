@@ -326,7 +326,7 @@ export default {
     ["Velocidade", "A cada início, o app lia os 15 idiomas e todos os exercícios.", "Ele lê só o que precisa: abre quase duas vezes mais rápido e o Perfil abre em cerca de metade do tempo."],
     ["Amigos e Inventário", "Os amigos eram uma lista longa sem busca e os seus visuais não tinham lugar próprio.", "Fixe até 4 amigos no topo; o resto é uma lista com busca. Na Loja, o Inventário mostra todos os seus visuais por nome e raridade: toque em um para vê-lo inteiro e usá-lo."],
     ["Os seus números", "As séries por músculo eram nove quadrinhos e os treinos só podiam ser copiados como texto.", "Em Perfil → Estatísticas a figura veste os seus últimos 7 dias: mais séries, mais cor. E todos os treinos podem ser salvos como tabela (CSV) para Excel, Planilhas Google ou uma IA, nas Configurações, no backup."],
-    ["Sons", "Um só botão para todos os efeitos sonoros.", "Seis grupos, cada um com o seu botão."],
+    ["Sons", "Um só botão para todos os efeitos sonoros, e alguns eram desagradáveis.", "Todos os sons são novos: toques em madeira, uma kalimba para séries e recordes, tons suaves de jogo para os níveis e o Muscle Deck. Seis grupos, cada um com o seu botão."],
     ["Lembrete no dia de treino", "O app só lembrava da sequência, na noite em que ela ia acabar.", "No dia de treino o celular lembra você de treinar, no horário que você escolher. Só no app para Android."],
   ],
   news1_11_2: [

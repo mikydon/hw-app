@@ -12,7 +12,7 @@ import { EX_NAMES } from "./exnames.js";
 import { FIGS2, FIG_LAB, FIGS_WARM } from "./figs2.js";
 import { has3d, project } from "./fig3d.js";
 import { pace } from "./pace3d.js";
-import { ROOMS, INDOOR, MAT, spot, lightOf, drawMan, drinking, POSES, isNight, lampKey, PW, PH, NOW, DAY, trailAt, peakAt, wayX, WAY_H, WAY_N, drawMirror, pickMirror, MIRROR_SKIN } from "./room.js";
+import { ROOMS, INDOOR, MAT, spot, lightOf, drawMan, drinking, gulpsAt, POSES, isNight, lampKey, PW, PH, NOW, DAY, trailAt, peakAt, wayX, WAY_H, WAY_N, drawMirror, pickMirror, MIRROR_SKIN } from "./room.js";
 import { drawInRoom, matOf, flipOf, roomBounds, bodyBounds, yawOf, drawFigure, turned, PITCH, labelOf, picOf, stepsOf, bothSides, backOf, isCut, cutSteps, baseCount } from "./scene3d.js";
 import { FIGS3 } from "./poses3d.js";
 import { mirrorShow } from "./mirror3d.js";
@@ -20,7 +20,7 @@ import { jokerArt, handArt, suitArt } from "./jokerart.js";
 import { picto } from "./picto.js";
 import { ART as ICONS, icon } from "./icons.js";
 import * as PLN from "./plans.js";
-import { playScore, scoreOf, levelOf as loudOf } from "./sounds.js";
+import { playScore, scoreOf, levelOf as loudOf, PICK, MORE } from "./sounds.js";
 import { isDefOwner, DEF_PLANS, DEF_OWNER, DEF_NICK } from "./defplans.js";
 import { drawShareCard, drawBadgeCard } from "./sharecard.js";
 import * as BD from "./body.js";
@@ -105,182 +105,34 @@ function unlockAudio() {
 const VOLUME = { low: 0.45, mid: 1, high: 1.6 };
 const setting = k => (window._wset ? window._wset[k] : undefined);
 const volMul = () => VOLUME[setting("volume")] || 1;
-function beep(freq, dur, vol) {
-  try {
-    if (setting("sndTimer") === false) return;
-    vol = Math.min(1, vol * volMul());
-    const ctx = window._wac;
-    if (!ctx) return;
-    const play = () => {
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.connect(g); g.connect(ctx.destination);
-      o.frequency.value = freq;
-      g.gain.setValueAtTime(vol, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-      o.start(ctx.currentTime);
-      o.stop(ctx.currentTime + dur);
-    };
-    if (ctx.state === "suspended") ctx.resume().then(play); else play();
-  } catch (_) {}
-}
-const soundExercise = () => beep(1047, 0.2, 0.5);
-const soundRest = () => beep(659, 0.2, 0.5);
-const soundPrepEnd = () => beep(880, 0.12, 0.4);
-
 // Fun effects: all notes are scheduled on the audio clock inside ONE play call.
 // No setTimeout chains — those are what broke the sound on Android before.
 // The effects can be switched off all at once or one group at a time (Settings → Sounds; Michael, Jan 1, 2027): `fxOff` = the groups that are off
 const FX_KINDS = [["done", "check"], ["win", "trophy"], ["talk", "chat"], ["pace", "dumbbell"], ["game", "cards"], ["room", "house"]];
-const fxOn = cat => (cat === "tap" ? setting("sndTap") !== false : setting("sndFx") !== false && !(setting("fxOff") || []).includes(cat));
+const fxOn = cat => (cat === "timer" ? setting("sndTimer") !== false : cat === "tap" ? setting("sndTap") !== false : setting("sndFx") !== false && !(setting("fxOff") || []).includes(cat));
 // a sound from src/sounds.js, returns what ends it
-function play(kind, cat, k) { return playNotes(scoreOf(SND_FAM, kind, k), cat, loudOf(SND_FAM, kind)); }
-const SND_FAM = "wood";
-function playNotes(score, cat, vol = 1) {
-  if (window.__hwPlay && fxOn(cat)) window.__hwPlay.push([performance.now(), score, vol]); // the videos of the app are given their sound from this
+function play(kind, cat, k, wait) { const s = scoreOf(PICK[kind], kind, k); return playNotes(wait ? s.map(e => ({ ...e, at: (e.at || 0) + wait })) : s, cat, loudOf(PICK[kind], kind), kind); }
+const playMore = (kind, cat, ...a) => playNotes(MORE[kind](...a), cat, loudOf("", kind), kind); // the ones that are worked out (the count of a hand, a card that turns)
+function playNotes(score, cat, vol = 1, kind) {
+  if (window.__hwPlay && fxOn(cat)) window.__hwPlay.push([performance.now(), score, vol, kind]); // the videos of the app are given their sound from this
   if (!fxOn(cat) || !window._wac) return () => {}; const ctx = window._wac; let end = null, off = false; const go = () => { if (!off) try { end = playScore(ctx, score, Math.min(1.6, volMul()) * vol); } catch (_) {} };
   if (ctx.state === "suspended") ctx.resume().then(go); else go(); return () => { off = true; if (end) end(); };
 }
-function melody(notes, type = "triangle", vol = 0.3, cat = "win") {
-  if (!fxOn(cat)) return;
-  vol = Math.min(1, vol * volMul());
-  try {
-    const ctx = window._wac;
-    if (!ctx) return;
-    const play = () => {
-      const t0 = ctx.currentTime + 0.02;
-      notes.forEach(([f, at, d]) => {
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-        o.type = type; o.connect(g); g.connect(ctx.destination);
-        o.frequency.value = f;
-        g.gain.setValueAtTime(0.0001, t0 + at);
-        g.gain.exponentialRampToValueAtTime(vol, t0 + at + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.001, t0 + at + d);
-        o.start(t0 + at);
-        o.stop(t0 + at + d + 0.03);
-      });
-    };
-    if (ctx.state === "suspended") ctx.resume().then(play); else play();
-  } catch (_) {}
-}
-// 1.8.0 Muscle Deck sounds (Michael, Oct 25: "more addictive"): a small synth on the audio clock (one schedule per
-// sound, never chained with setTimeout): ev = {f, at, d, type, v, to (slide to this pitch), noise (a filtered noise
-// burst at f), q}. Scoring climbs: every chip step a semitone higher, multiplier steps a "zap", × steps a big sweep,
-// then a cash register; picks are pitched by the card's value. Off with the sound-effects switch like the rest.
-function synth(evs, vol = 0.22, cat = "game") {
-  if (!fxOn(cat)) return;
-  vol = Math.min(1, vol * volMul());
-  try {
-    const ctx = window._wac;
-    if (!ctx) return;
-    const play = () => {
-      const t0 = ctx.currentTime + 0.02;
-      if (!window._wacNoise) { const b = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; window._wacNoise = b; }
-      evs.forEach(e => {
-        const g = ctx.createGain(), at = t0 + (e.at || 0), d = e.d || 0.08, v = vol * (e.v ?? 1);
-        g.connect(ctx.destination);
-        g.gain.setValueAtTime(0.0001, at);
-        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v), at + Math.min(0.012, d / 3));
-        g.gain.exponentialRampToValueAtTime(0.0001, at + d);
-        if (e.noise) {
-          const n = ctx.createBufferSource(), f = ctx.createBiquadFilter();
-          n.buffer = window._wacNoise; f.type = "bandpass"; f.frequency.setValueAtTime(e.f || 2000, at); if (e.to) f.frequency.exponentialRampToValueAtTime(e.to, at + d); f.Q.value = e.q || 1.2;
-          n.connect(f); f.connect(g); n.start(at); n.stop(at + d + 0.02);
-        } else {
-          const o = ctx.createOscillator();
-          o.type = e.type || "triangle"; o.frequency.setValueAtTime(e.f, at); if (e.to) o.frequency.exponentialRampToValueAtTime(e.to, at + d * 0.8);
-          o.connect(g); o.start(at); o.stop(at + d + 0.03);
-        }
-      });
-    };
-    if (ctx.state === "suspended") ctx.resume().then(play); else play();
-  } catch (_) {}
-}
-const semi = (base, n) => base * Math.pow(2, n / 12);
+// The timer: 3, 2, 1 and the start are always the same, so you know them without looking
+const soundPrepEnd = () => play("count", "timer"), soundExercise = () => play("go", "timer");
+// Muscle Deck (one plan per sound on the audio clock; the count's steps come at the same moments as the numbers on the screen)
 const gmSfx = {
-  // picking a card: a short pluck, higher for higher cards; putting it back: lower and softer
-  pick: (v, on) => synth(on ? [{ f: semi(392, v - 2), to: semi(392, v), d: 0.07, type: "triangle", v: 0.9 }, { f: 2600, d: 0.02, noise: 1, v: 0.25, q: 4 }] : [{ f: semi(330, v - 4), to: semi(330, v - 6), d: 0.06, type: "triangle", v: 0.6 }], 0.18),
-  // new cards: a quick riffle
-  deal: n => synth(Array.from({ length: Math.min(8, Math.max(2, n)) }, (_, k) => ({ at: k * 0.045, f: 2600 - k * 120, d: 0.05, noise: 1, v: 1, q: 0.8 })), 0.45),
-  discard: () => synth([{ f: 900, to: 3800, d: 0.22, noise: 1, v: 0.6, q: 0.9 }, { f: 520, to: 260, d: 0.16, type: "sine", v: 0.35 }], 0.22),
-  // the count: steps = the scoring steps in order; STEP = seconds between them (the animation uses the same)
-  score: (steps, STEP, big) => {
-    const ev = []; let k = 0;
-    steps.forEach((s, i) => {
-      const at = 0.25 + i * STEP;
-      if (s.x) { ev.push({ at, f: 220, to: 880, d: 0.28, type: "sawtooth", v: 0.35 }, { at, f: 330, to: 1320, d: 0.28, type: "square", v: 0.18 }, { at: at + 0.02, f: 1800, to: 6000, d: 0.25, noise: 1, v: 0.35 }); }
-      else if (s.mult) ev.push({ at, f: semi(196, k), to: semi(392, k), d: 0.12, type: "square", v: 0.32 }, { at, f: semi(587, k), d: 0.09, type: "triangle", v: 0.5 });
-      else ev.push({ at, f: semi(523, k), d: 0.07, type: "triangle", v: 0.75 }, { at, f: semi(1046, k), d: 0.04, type: "sine", v: 0.3 });
-      k++;
-    });
-    const end = 0.35 + steps.length * STEP;
-    // cash register: a bright two-note ding with a shimmer, bigger when the hand clears the blind
-    ev.push({ at: end, f: 1568, d: 0.12, type: "triangle", v: 0.8 }, { at: end + 0.09, f: 2093, d: 0.35, type: "triangle", v: 0.8 }, { at: end + 0.09, f: 5000, d: 0.3, noise: 1, v: 0.25, q: 3 });
-    if (big) ev.push({ at: end + 0.2, f: 2637, d: 0.4, type: "sine", v: 0.5 }, { at: end + 0.3, f: 3136, d: 0.5, type: "sine", v: 0.4 });
-    synth(ev, 0.2);
-  },
-  // blind beaten: a short fanfare over a bass note
-  blind: () => synth([[523, 0], [659, 0.09], [784, 0.18], [1046, 0.27], [1318, 0.36]].map(([f, at]) => ({ f, at, d: 0.16, type: "square", v: 0.32 })).concat([{ at: 0.36, f: 1046, d: 0.6, type: "triangle", v: 0.7 }, { at: 0, f: 131, d: 0.7, type: "sine", v: 0.8 }, { at: 0.36, f: 6000, d: 0.5, noise: 1, v: 0.2, q: 2 }]), 0.22),
-  lose: () => synth([{ f: 392, to: 370, d: 0.22, type: "triangle", v: 0.8 }, { at: 0.2, f: 330, to: 311, d: 0.22, type: "triangle", v: 0.8 }, { at: 0.4, f: 262, to: 196, d: 0.6, type: "triangle", v: 0.8 }, { at: 0.4, f: 98, d: 0.6, type: "sine", v: 0.6 }], 0.22),
-  // money: coins (buy = two up, sell = two down), reroll = a shuffle
-  buy: () => synth([{ f: 988, d: 0.07, type: "square", v: 0.35 }, { at: 0.07, f: 1319, d: 0.25, type: "square", v: 0.35 }, { at: 0.07, f: 7000, d: 0.2, noise: 1, v: 0.2, q: 3 }], 0.32),
-  sell: () => synth([{ f: 1319, d: 0.07, type: "square", v: 0.3 }, { at: 0.07, f: 880, d: 0.2, type: "square", v: 0.3 }], 0.32),
-  // a pack tears open: a rising swoosh and sparkles; a pick: a bright reveal (bigger for rare and legendary)
-  pack: () => synth([{ f: 400, to: 4000, d: 0.35, noise: 1, v: 0.8, q: 0.7 }, ...[0, 1, 2, 3].map(k => ({ at: 0.25 + k * 0.07, f: semi(1568, k * 4), d: 0.18, type: "triangle", v: 0.5 }))], 0.25),
-  reveal: big => synth([{ f: 784, d: 0.1, type: "triangle", v: 0.7 }, { at: 0.08, f: 1175, d: 0.14, type: "triangle", v: 0.7 }, { at: 0.16, f: 1568, d: big ? 0.6 : 0.3, type: "triangle", v: 0.8 }].concat(big ? [{ at: 0.16, f: 2349, d: 0.6, type: "sine", v: 0.5 }, { at: 0.2, f: 6000, d: 0.5, noise: 1, v: 0.3, q: 2 }] : []), 0.24),
-  reroll: () => synth(Array.from({ length: 6 }, (_, k) => ({ at: k * 0.035, f: 2400 + (k % 2) * 900, d: 0.03, noise: 1, v: 0.5, q: 3 })).concat([{ at: 0.22, f: 784, to: 1175, d: 0.12, type: "triangle", v: 0.6 }]), 0.2),
+  pick: (v, on) => playMore("pick", "game", v, on), deal: c => playMore("deal", "game", c), discard: () => playMore("discard", "game"), score: (steps, STEP, big) => playMore("score", "game", steps, STEP, big),
+  blind: () => play("win", "game"), lose: () => play("lose", "game"), buy: () => play("coin", "game"), sell: () => playMore("sell", "game"), pack: () => playMore("pack", "game"), reveal: big => playMore("reveal", "game", big), reroll: () => playMore("reroll", "game"),
 };
-// Reward sounds come in several variants; the same one never plays twice in a row.
-// (Timer beeps above stay fixed on purpose, so you recognise them without looking.)
-const SFX = {
-  check: [
-    [[[880, 0, 0.09], [1318, 0.07, 0.16]], "triangle", 0.3],
-    [[[1175, 0, 0.07], [1568, 0.06, 0.15]], "sine", 0.3],
-    [[[740, 0, 0.07], [1109, 0.06, 0.16]], "triangle", 0.3],
-    [[[1319, 0, 0.16]], "triangle", 0.32],
-  ],
-  set: [
-    [[[784, 0, 0.1], [1175, 0.09, 0.22]], "triangle", 0.3],
-    [[[659, 0, 0.08], [880, 0.07, 0.08], [1319, 0.14, 0.22]], "triangle", 0.3],
-    [[[1047, 0, 0.09], [1568, 0.08, 0.22]], "sine", 0.32],
-    [[[523, 0, 0.07], [784, 0.06, 0.07], [1047, 0.12, 0.2]], "square", 0.12],
-    [[[880, 0, 0.06], [988, 0.06, 0.06], [1175, 0.12, 0.24]], "triangle", 0.3],
-    [[[988, 0, 0.07], [1319, 0.07, 0.32]], "square", 0.11],
-  ],
-  record: [
-    [[[523, 0, 0.12], [659, 0.1, 0.12], [784, 0.2, 0.12], [1047, 0.3, 0.42]], "triangle", 0.3],
-    [[[392, 0, 0.1], [494, 0.1, 0.1], [587, 0.2, 0.1], [784, 0.3, 0.45]], "triangle", 0.32],
-    [[[523, 0, 0.09], [523, 0.12, 0.09], [523, 0.24, 0.09], [698, 0.36, 0.45]], "square", 0.12],
-    [[[659, 0, 0.1], [831, 0.1, 0.1], [988, 0.2, 0.1], [1319, 0.3, 0.45]], "triangle", 0.3],
-  ],
-  finish: [
-    [[[523, 0, 0.14], [659, 0.14, 0.14], [784, 0.28, 0.14], [1047, 0.42, 0.22], [784, 0.64, 0.12], [1047, 0.78, 0.55]], "triangle", 0.3],
-    [[[392, 0, 0.12], [523, 0.12, 0.12], [659, 0.24, 0.12], [784, 0.36, 0.12], [1047, 0.5, 0.55]], "triangle", 0.3],
-    [[[523, 0, 0.15], [784, 0.15, 0.15], [1047, 0.3, 0.15], [1319, 0.45, 0.6]], "sine", 0.32],
-    [[[587, 0, 0.1], [740, 0.1, 0.1], [880, 0.2, 0.1], [1175, 0.32, 0.12], [880, 0.46, 0.1], [1175, 0.58, 0.55]], "square", 0.11],
-  ],
-  level: [
-    [[[523, 0, 0.12], [659, 0.12, 0.12], [784, 0.24, 0.12], [1047, 0.36, 0.12], [1319, 0.48, 0.12], [1568, 0.6, 0.6]], "square", 0.13],
-    [[[659, 0, 0.1], [784, 0.1, 0.1], [988, 0.2, 0.1], [1319, 0.3, 0.1], [988, 0.42, 0.08], [1319, 0.52, 0.08], [1760, 0.62, 0.6]], "triangle", 0.3],
-    [[[440, 0, 0.12], [554, 0.12, 0.12], [659, 0.24, 0.12], [880, 0.36, 0.12], [1109, 0.48, 0.12], [1319, 0.6, 0.65]], "triangle", 0.3],
-  ],
-};
-const lastSfx = {};
-function playSfx(kind) {
-  const list = SFX[kind];
-  let i = Math.floor(Math.random() * list.length);
-  if (list.length > 1 && i === lastSfx[kind]) i = (i + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
-  lastSfx[kind] = i;
-  const [notes, type, vol] = list[i];
-  melody(notes, type, vol, kind === "check" || kind === "set" ? "done" : "win");
-}
-const sfxTap = () => melody([[1180 + Math.floor(Math.random() * 6) * 50, 0, 0.05]], "sine", 0.12, "tap");
-const sfxCheck = () => playSfx("check");
-const sfxSet = () => playSfx("set");
-const sfxRecord = () => playSfx("record");
-const sfxFinish = () => playSfx("finish");
-const sfxLevel = () => playSfx("level");
+const sfxTap = () => play("tap", "tap");
+const sfxBack = () => { const t = performance.now(); if (t - sfxBack.t > 60) play("back", "tap"); sfxBack.t = t; }; sfxBack.t = -99; // closing and going back; a button and the window it closes may both ask for it: one sound
+const sfxCheck = () => play("check", "done");
+const sfxSet = () => play("set", "done");
+const sfxRecord = () => play("record", "win");
+const sfxFinish = () => play("finish", "win");
+const sfxLevel = () => play("level", "win");
+const sfxPage = () => play("page", "tap");
 function vibrate(pat) { if (setting("vibrate") === false) return; vibratePattern(pat); }
 if (typeof document !== "undefined") {
   document.addEventListener("click", unlockAudio, { once: true });
@@ -1239,7 +1091,7 @@ function Fig3({ id, still, at, pose: only, onPose, style }) {
 const VIEW0 = { yaw: 0, pitch: 0, zoom: 1, x: 0, y: 0 };
 function FigView({ id, name, onClose }) {
   const ref = useRef(null), v = useRef({ ...VIEW0 }), anim = useRef(null), spin = useRef(0), held = useRef(false), wake = useRef(true), [pose, setPose] = useState(0), [moved, setMoved] = useState(false), [stop, setStop] = useState(() => reducedMotion() || !canMove(id));
-  const halt = useRef(stop); halt.current = stop; const mouse = useMQ("(hover: hover) and (pointer: fine)"), close = () => { sfxTap(); onClose(); };
+  const halt = useRef(stop); halt.current = stop; const mouse = useMQ("(hover: hover) and (pointer: fine)"), close = () => { sfxBack(); onClose(); };
   useBack(onClose);
   const touch = () => { anim.current = null; spin.current = 0; };
   const set = o => { const q = { ...v.current, ...o }, F = FIGS3[id]; q.zoom = Math.max(1, Math.min(4, q.zoom)); q.pitch = Math.max(PITCH[0] - F.pitch, Math.min(PITCH[1] - F.pitch, q.pitch)); const c = turned(id, q), fx = c.w * (1 - 1 / q.zoom), fy = c.h * (1 - 1 / q.zoom); q.x = Math.max(-fx, Math.min(fx, q.x)); q.y = Math.max(-fy, Math.min(fy, q.y)); v.current = q; wake.current = true; const m = Math.abs(((q.yaw + 180) % 360 + 360) % 360 - 180) > 0.5 || Math.abs(q.pitch) > 0.5 || q.zoom > 1.01; setMoved(m); };
@@ -1597,11 +1449,11 @@ function RoomPic({ k, night, style }) {
 }
 // the person: `id` = an exercise, otherwise he stands (a tap = a pose) or sits. g = the box of the picture on the stage in px, the
 // place of his floor point in it (ox, oy) and px in one metre
-function RoomFig({ k, id, sit, night, g, st, tempo, freeze, onPose }) {
+function RoomFig({ k, id, sit, night, g, st, tempo, freeze, onPose, glug }) {
   const ref = useRef(null), [, redraw] = useState(0), cb = useRef(onPose), own = useRef({ n: 0, k: 0, want: 0 }); cb.current = onPose; st = st || own;
   const steps = useMemo(() => (id && canMove(id) ? moveSteps(id) : null), [id]), run = !reducedMotion() && !freeze && (!id || !!steps);
   useEffect(() => {
-    const cv = ref.current; if (!cv) return; let raf = 0, seen = true, last = 0, shown = -1, odd = false, cost = 0; const t0 = performance.now(), R = ROOMS[k], yaw = id ? yawOf(id) : R.yaw - R.rot;
+    const cv = ref.current; if (!cv) return; let raf = 0, seen = true, last = 0, shown = -1, odd = false, cost = 0, gulps = 0; const t0 = performance.now(), R = ROOMS[k], yaw = id ? yawOf(id) : R.yaw - R.rot;
     const cam = { yaw, pitch: R.pitch, box: [-g.ox / g.ppm, (g.w - g.ox) / g.ppm, -(g.h - g.oy) / g.ppm, g.oy / g.ppm] }, light = lightOf(night, R.yaw - yaw, cam, k), mus = id ? mus3(id) : null, flow = id ? FIGS[id][0].flow : 0;
     const draw = t => {
       const d = Math.min(pace.res, window.devicePixelRatio || 1), w = Math.round(g.w * d), h = Math.round(g.h * d); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
@@ -1619,6 +1471,7 @@ function RoomFig({ k, id, sit, night, g, st, tempo, freeze, onPose }) {
     const loop = ts => { raf = requestAnimationFrame(loop); if (!seen || !pace.due(ts)) return; 
       // only breathing, the bottle on his thigh (0.1 of a pixel per picture): every second picture is enough and costs half the battery; showing off and exercises get all of them
       const o = st && st.current; if (!id && (sit ? !drinking((ts - t0) / 1000) : o && !o.k && !o.want) && (odd = !odd)) { pace.add(cost); return; }
+      if (sit && glug) { const n = gulpsAt((ts - t0) / 1000); if (n === gulps + 1 && ts - last < 400 && !document.hidden && !restNativeBeeps()) play("gulp", "room", (n - 1) % 2); gulps = n; }
       const c0 = performance.now(); step(Math.min(0.07, last ? (ts - last) / 1000 : 0)); last = ts; draw(Math.max(0, (ts - t0) / 1000)); cost = performance.now() - c0; pace.add(cost); if (pace.slow && !window.__hwTestHooks) { slow3 = true; redraw(x => x + 1); } };
     raf = requestAnimationFrame(loop); return () => { cancelAnimationFrame(raf); if (io) io.disconnect(); };
   }, [k, id, sit, night, run, tempo, g.w, g.h, g.ox, g.oy, g.ppm, g.up, slow3]);
@@ -1639,7 +1492,7 @@ function RoomMat({ id, k, night, g, geo, st }) {
 }
 const can3 = id => (id ? is3(id) : !slow3 && !(typeof window !== "undefined" && window.__hwNo3d) && has3d());
 // tags(p) = what hangs on the things in the room: p(x, y) turns a place on the picture (390 × 844) into px of the stage
-function RoomStage({ k: k0, id, at, sit, night, cheer, idle, under, top, deck, tail = 56, minMid = 190, fig: figProps, onFig, tags, tempo, freeze, gear, eye, children, padTop = 0, sticky, mirror, boxed, airy, lift = 0.4, ...rest }) { // lift = how much of the part under him the picture may leave to plain colour (1 = all of it, for long steps)
+function RoomStage({ k: k0, id, at, sit, night, cheer, idle, under, top, deck, tail = 56, minMid = 190, fig: figProps, onFig, tags, tempo, freeze, gear, eye, children, padTop = 0, sticky, mirror, boxed, glug, airy, lift = 0.4, ...rest }) { // lift = how much of the part under him the picture may leave to plain colour (1 = all of it, for long steps)
   const big = useParts() && !boxed, split = useSplit() && !boxed, inn = split && INDOOR.includes(k0), k = inn ? (sit ? "widesit" : "wide") : k0, R = ROOMS[k], RW = R.w || PW, RH = R.h || PH, near = !!(mirror && mirror.hold), box = useRef(null), mid = useRef(null), scene = useRef(null), isNear = useRef(near); isNear.current = near;
   const st = useRef({ n: 0, k: 0, want: 0 }), [m, setM] = useState(null); st.current.idle = !!idle;
   useLayoutEffect(() => {
@@ -1701,7 +1554,7 @@ function RoomStage({ k: k0, id, at, sit, night, cheer, idle, under, top, deck, t
       {geo && !split && !(out && !top) && shade("top", Math.max(130, geo.a + 46), airy ? `linear-gradient(${SHADE}f0, ${SHADE}c4 ${Math.round(100 * Math.max(40, geo.a - 20) / Math.max(130, geo.a + 46))}%, ${SHADE}00)` : `linear-gradient(${SHADE}f5, ${SHADE}e0 ${Math.round(geo.a > 90 ? 100 * (geo.a - 24) / (geo.a + 46) : 45)}%, ${SHADE}00)`)}
       {geo && !split && shade("bottom", geo.H - geo.b + 70, `linear-gradient(${out ? `${SHADE}00, #12302ae6` : "#24140600, #211509e8"} ${Math.round(9000 / Math.max(1, geo.H - geo.b + 70))}%, ${out ? "#122b25f5" : "#1b1a10f5"} 82%, ${C.ink})`)}
       {geo && geo.g && mirror && <MirrorFig k={k} night={night} geo={geo} st={st} mus={mirror.mus} part={mirror.part || null} scene={scene} />}
-      {geo && geo.g && !mirror && <RoomFig k={k} id={id} sit={sit} night={night} g={geo.g} st={st} tempo={tempo} freeze={freeze} />}
+      {geo && geo.g && !mirror && <RoomFig k={k} id={id} sit={sit} night={night} g={geo.g} st={st} tempo={tempo} freeze={freeze} glug={glug} />}
       {geo && id && !geo.g && <div style={{ position: "absolute", left: 0, right: 0, top: geo.a, height: geo.b - geo.a, zIndex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>{hasFig(id) ? <Fig2 id={id} style={{ width: "auto", height: "100%", maxWidth: "100%" }} /> : <MuscleIcons id={id} size={110} gap={4} />}</div>}
       {hit && <button type="button" {...figProps} data-room-tap={id || "man"} onClick={tap} style={{ ...btnBase, position: "absolute", zIndex: 2, background: "transparent", padding: 0, borderRadius: 24, color: C.chalk, ...hit }} />}
       {geo && tags && tags((x, y) => [geo.ox + x * geo.s, geo.y + y * geo.s], geo)}
@@ -1913,7 +1766,7 @@ function sheetGhost(wrap) {
 }
 function Sheet({ title, onClose, children, short, sysEmo, wide }) { // wide = the width on a big screen (px)
   const wrap = useRef(null), done = useRef(false);
-  const close = () => { if (done.current) return; done.current = true; onClose(); };
+  const close = () => { if (done.current) return; done.current = true; sfxBack(); onClose(); };
   useBack(close);
   // however it closes (✕, outside, back, or the screen behind it removing it after an action), it slides down
   useLayoutEffect(() => { const node = wrap.current; return () => { if (node && node.isConnected && !reducedMotion()) sheetGhost(node); }; }, []);
@@ -3449,7 +3302,7 @@ function ChalkBoard({ history }) {
   const night = useNight() ? "n" : "d", wk = weekKey(dateKey()), list = challengeStatus(history, wk), left = daysBetween(dateKey(), addDays(wk, 6)) + 1, doneN = list.filter(c => c.done).length;
   return (
     <div data-home-ch data-home-ch-n={doneN} style={{ position: "relative" }}>
-      <button type="button" data-home-ch-head aria-haspopup="dialog" onClick={() => { sfxTap(); setSheet(true); }}
+      <button type="button" data-home-ch-head aria-haspopup="dialog" onClick={() => { sfxPage(); setSheet(true); }}
         style={{ ...btnBase, display: "block", width: "100%", boxSizing: "border-box", position: "relative", overflow: "hidden", textAlign: "left", color: CHK, ...FRAME(9, 8), boxShadow: "4px 7px 0 #00000033, 6px 12px 18px #00000040", background: "radial-gradient(60% 40% at 22% 30%, #ffffff14, #fff0), radial-gradient(50% 34% at 78% 66%, #ffffff12, #fff0), linear-gradient(160deg, #26463d, #1c382f)", padding: "15px 15px 26px" }}>
         <span style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}><span style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 800, lineHeight: 1.05, minWidth: 0, overflowWrap: "anywhere" }}>{T("chTile")}</span><span style={{ fontSize: 15, fontWeight: 700, color: CHY, whiteSpace: "nowrap" }}>{TP("days", left)}</span></span>
         <svg aria-hidden="true" viewBox="0 0 300 8" preserveAspectRatio="none" style={{ display: "block", width: "100%", height: 8, margin: "5px 0 4px" }}><path d="M2 5C60 2 120 6 180 3.5S270 3 298 5" fill="none" stroke={CHK} strokeWidth="2.4" strokeLinecap="round" vectorEffect="non-scaling-stroke" /></svg>
@@ -3495,7 +3348,7 @@ function ChallengeRows({ history }) {
 // Small ✕ in the top-right corner of a card that can be hidden.
 function CloseX({ onClick, color }) {
   return (
-    <button onClick={e => { e.stopPropagation(); sfxTap(); onClick(); }} aria-label={T("hide")}
+    <button onClick={e => { e.stopPropagation(); sfxBack(); onClick(); }} aria-label={T("hide")}
       style={{ ...btnBase, position: "absolute", top: 6, right: 6, width: 34, height: 34, padding: 0, borderRadius: 99, background: "transparent", color: color || C.dim, fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center" }}><IcoI n="x" /></button>
   );
 }
@@ -3558,7 +3411,7 @@ function WhatsNew({ onClose, at }) {
     const f = Math.max(0, Math.min(pages.length - 1, t.scrollLeft / t.clientWidth));
     setProg(f);
     const i = Math.round(f);
-    if (i !== pg) { setPg(i); try { const b = t.closest(".sheetBox"); b && b.scrollTo({ top: 0, behavior: "smooth" }); } catch (_) {} }
+    if (i !== pg) { setPg(i); sfxPage(); try { const b = t.closest(".sheetBox"); b && b.scrollTo({ top: 0, behavior: "smooth" }); } catch (_) {} }
   };
   const p = pages[pg] || pages[0];
   const arrow = (dis, on, label, ch) => (
@@ -3949,7 +3802,7 @@ function DateField({ value, max, onChange, label, field }) {
   const [y, m] = ym;
   const first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate(), lead = (first.getDay() + 6) % 7;
   const maxD = parseKey(max), canNext = y < maxD.getFullYear() || (y === maxD.getFullYear() && m < maxD.getMonth());
-  const shift = n => { sfxTap(); const d = new Date(y, m + n, 1); setYm([d.getFullYear(), d.getMonth()]); };
+  const shift = n => { sfxPage(); const d = new Date(y, m + n, 1); setYm([d.getFullYear(), d.getMonth()]); };
   const today = dateKey();
   const cells = [...Array(lead).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
   return (
@@ -4122,7 +3975,7 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
       );
   const head = <>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6, minHeight: 34 }}>
-        {step > 0 ? <button data-ob-back onClick={() => { sfxTap(); goTo(step - 1); }} aria-label={T("back")} style={{ ...btnBase, background: "transparent", color: C.chalk, fontSize: 15, padding: "6px 2px", flexShrink: 0 }}><IcoI n="left" />{" "}{T("back")}</button> : <span />}
+        {step > 0 ? <button data-ob-back onClick={() => { sfxBack(); goTo(step - 1); }} aria-label={T("back")} style={{ ...btnBase, background: "transparent", color: C.chalk, fontSize: 15, padding: "6px 2px", flexShrink: 0 }}><IcoI n="left" />{" "}{T("back")}</button> : <span />}
         <span style={{ flex: 1 }} />
         <button data-ob-skipall onClick={() => { sfxTap(); onDone(); }} style={{ ...btnBase, background: "transparent", color: C.dim, fontSize: 13, padding: "6px 2px", flexShrink: 0 }}>{T("obSkipAll")}</button>
       </div>
@@ -4944,7 +4797,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
             return <>
               {thing("kcal", ...V.kcal, goTo("calories"))}{thing("badges", ...V.badges, goBadges)}
               <button type="button" aria-hidden="true" tabIndex={-1} data-room-window onClick={goTo("history")} style={{ ...btnBase, position: "absolute", zIndex: 1, background: "transparent", left: wx, top: Math.max(hi, wy), width: V.win[2] * g.s, height: Math.max(0, wy + V.win[3] * g.s - Math.max(hi, wy)) }} />
-              <button type="button" data-room-lamp={night ? 1 : 0} aria-label={T(night ? "lampN" : "lampD")} aria-pressed={night} onClick={() => { sfxTap(); setUi({ ...ui, roomLamp: { k: lampKey(), n: !night } }); if (onLamp) onLamp(); }} style={{ ...btnBase, position: "absolute", zIndex: 2, background: "transparent", left: lx, top: Math.max(hi, ly), width: lw * g.s, height: lw * g.s, borderRadius: 99 }} />
+              <button type="button" data-room-lamp={night ? 1 : 0} aria-label={T(night ? "lampN" : "lampD")} aria-pressed={night} onClick={() => { play("lamp", "room"); setUi({ ...ui, roomLamp: { k: lampKey(), n: !night } }); if (onLamp) onLamp(); }} style={{ ...btnBase, position: "absolute", zIndex: 2, background: "transparent", left: lx, top: Math.max(hi, ly), width: lw * g.s, height: lw * g.s, borderRadius: 99 }} />
               {tag("trail", ...V.t, T("yourTrail"), goTo("history"), true)}{tag("badges", ...V.tb, T("badgesTitle"), goBadges)}{tag("kcal", ...V.tk, T("kcTile"), goTo("calories"))}<SayBubble kind="home" geo={g} hold={!!show || !!active || (fresh.length > 0 && !split) || waits} />
             </>; }}>
           <div className="rmHome" style={{ paddingTop: 4 }}>
@@ -4972,7 +4825,7 @@ function talkPlan(text) {
   [...text].forEach((c, i) => { at.push(t); if (/[\p{L}\p{N}]/u.test(c)) ev.push({ t, k: c.toLowerCase().normalize("NFD").charCodeAt(0) % 6 }); t += (/[.!?…。！？]/.test(c) ? 6 : /[,;:、，]/.test(c) ? 3.5 : /\s/.test(c) ? 0.6 : 1) / TALK_CPS; });
   return { ev, at, end: t };
 }
-const talk = ev => playNotes(ev.flatMap(e => scoreOf(SND_FAM, "talk", e.k).map(x => ({ ...x, at: (x.at || 0) + e.t }))), "talk", loudOf(SND_FAM, "talk"));
+const talk = ev => playNotes(ev.flatMap(e => scoreOf(PICK.talk, "talk", e.k).map(x => ({ ...x, at: (x.at || 0) + e.t }))), "talk", loudOf(PICK.talk, "talk"));
 // how many letters are out; done() once all are
 function useTyping(text, { all, mute, onDone }) {
   const plan = useMemo(() => talkPlan(text || ""), [text]), len = plan.at.length, [n, setN] = useState(0), cb = useRef(onDone); cb.current = onDone;
@@ -4994,25 +4847,26 @@ const SAID = {};
 function saySomething(kind) { const q = (L.quotes || []).filter(x => typeof x === "string"), tips = kind === "home" ? TIPS.map(x => T("hint_" + x.k)).filter(x => x.length < 125) : [], from = tips.length && Math.random() < 0.5 ? tips : q; return from[Math.floor(Math.random() * from.length)] || ""; }
 const PUFF_LIGHT = a => Math.cos(a + Math.PI * 0.72); // the light comes from the top left
 function puffs(w, h) { // where the puffs sit around the full-grown cloud, as a share of its size; each one a fan of flat triangles
-  let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, P = [], per = 2 * (w + h), N = Math.max(9, Math.round(per / 36));
+  let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, P = [], per = 2 * (w + h), N = Math.max(9, Math.round(per / 29));
   for (let i = 0; i < N; i++) { let d = (i / N) * per, x, y; if (d < w) { x = d; y = 0; } else if ((d -= w) < h) { x = w; y = d; } else if ((d -= h) < w) { x = w - d; y = h; } else { x = 0; y = h - (d - w); }
     const r = 17 + rnd() * 8, m = 8, t0 = rnd() * 0.8, pt = Array.from({ length: m }, (_, j) => { const a = t0 + (j / m) * 2 * Math.PI, q = r * (0.93 + rnd() * 0.12); return [Math.cos(a) * q, Math.sin(a) * q, a]; });
     const ox = x / w - 0.5, oy = y / h - 0.5, side = Math.abs(ox) > 0.49 ? (Math.abs(oy) > 0.49 ? Math.atan2(oy, ox) : ox > 0 ? 0 : Math.PI) : oy > 0 ? Math.PI / 2 : -Math.PI / 2; // only what looks outwards is shaded, the rest melts into the middle
     P.push({ u: x / w, v: y / h, T: pt.map((p, j) => { const p2 = pt[(j + 1) % m]; return { d: `M0 0L${p[0].toFixed(1)} ${p[1].toFixed(1)}L${p2[0].toFixed(1)} ${p2[1].toFixed(1)}Z`, l: PUFF_LIGHT(p[2] + Math.PI / m), o: Math.max(0, Math.min(1, Math.cos(p[2] + Math.PI / m - side) * 1.25)) }; }) }); }
   return P;
 }
+const SAY_X = 18, SAY_Y = 12; // the room around the words, the same from the first letter to the last
 function Thought({ text, x, y, W, onGone }) { // (x, y) = just above his head, W = the width of the place
-  const night = useNight(), box = useRef(null), [M, setM] = useState(null), [out, setOut] = useState(false), t = useRef(0), L0 = useMemo(() => [...text], [text]), side = W - x > 180 && y < 142 + 22 * Math.ceil(text.length * 8.8 / Math.min(236, W - 92)), maxW = Math.min(236, side ? W - x - 76 : W - 92); // side = no room over his head (a phone on its side): it stands next to it
+  const night = useNight(), box = useRef(null), [M, setM] = useState(null), [out, setOut] = useState(false), t = useRef(0), L0 = useMemo(() => [...text], [text]), side = W - x > 196 && y < 152 + 22 * Math.ceil(text.length * 8.8 / Math.min(236, W - 92)), maxW = Math.min(236, side ? W - x - 96 : W - 92); // side = no room over his head (a phone on its side): it stands next to it
   useLayoutEffect(() => { // where every letter stands in the finished text, so no word jumps to the next line while it is being written
     const el = box.current, tn = el.firstChild, B = el.getBoundingClientRect(), z = B.width / el.offsetWidth || 1, at = []; let i = 0, line = -1, top = -99, wide = 0; const g = document.createRange();
     for (const c of L0) { g.setStart(tn, i); g.setEnd(tn, i += c.length); const r = g.getClientRects(), q = r[r.length - 1]; if (q && q.width > 0 && (q.top - B.top) / z > top + 8) { line++; top = (q.top - B.top) / z; } const right = q ? (q.right - B.left) / z : 0; wide = Math.max(wide, c === " " ? 0 : right); at.push([Math.max(0, line), wide]); }
-    if (!side && y - 50 - (line + 1) * 22 - 14 < 78) { onGone(); return; } // the smallest phones: it would lie over the top bar, so he says nothing
+    if (!side && y - 50 - (line + 1) * 22 - 2 * SAY_Y < 78) { onGone(); return; } // the smallest phones: it would lie over the top bar, so he says nothing
     setM({ at, w: wide, n: line + 1 });
   }, [text, maxW]);
   const close = () => { clearTimeout(t.current); setOut(true); t.current = setTimeout(onGone, reducedMotion() ? 0 : 190); }, n = useTyping(M ? text : "", { onDone: () => { t.current = setTimeout(close, 5200 + text.length * 45); } });
   useEffect(() => () => clearTimeout(t.current), []);
-  const LH = 22, font = { fontFamily: BODY, fontSize: "calc(16px / var(--ts, 1))", fontWeight: 600, lineHeight: LH + "px" }, full = M && { w: M.w + 22, h: M.n * LH + 14 }, P = useMemo(() => (full ? puffs(full.w, full.h) : []), [M]);
-  const base = mixHex(WL.dot, "#ffffff", night ? 0.6 : 0.74), shade = l => (l > 0 ? mixHex(base, "#ffffff", l * 0.42) : mixHex(base, WL.dot, -l * 0.34)), cur = M && M.at[Math.max(0, n - 1)], w = M ? (n ? cur[1] : 6) + 22 : 0, h = M ? ((n ? cur[0] : 0) + 1) * LH + 14 : 0;
+  const LH = 22, font = { fontFamily: BODY, fontSize: "calc(16px / var(--ts, 1))", fontWeight: 600, lineHeight: LH + "px" }, full = M && { w: M.w + 2 * SAY_X, h: M.n * LH + 2 * SAY_Y }, P = useMemo(() => (full ? puffs(full.w, full.h) : []), [M]);
+  const base = mixHex(WL.dot, "#ffffff", night ? 0.6 : 0.74), shade = l => (l > 0 ? mixHex(base, "#ffffff", l * 0.42) : mixHex(base, WL.dot, -l * 0.34)), cur = M && M.at[Math.min(L0.length, n + 3) - 1], w = M ? cur[1] + 2 * SAY_X : 0, h = M ? (cur[0] + 1) * LH + 2 * SAY_Y : 0; // the cloud knows the next three letters: it is there before them, so no letter ever comes near its edge
   const mid = M ? Math.max(26 + full.w / 2, Math.min(W - 26 - full.w / 2, x)) : 0, fr = M ? (x - (mid - full.w / 2)) / full.w : 0.5, left = side ? x + 52 : x - w * fr, top = side ? Math.max(70, y + 8) : y - 50 - h, lines = []; if (M) for (let i = 0; i < n; i++) { const k = M.at[i][0]; lines[k] = (lines[k] || "") + L0[i]; }
   const dir = fr > 0.5 ? -1 : 1, mv = { transition: "transform 90ms linear" };
   return <>
@@ -5024,8 +4878,8 @@ function Thought({ text, x, y, W, onGone }) { // (x, y) = just above his head, W
         <rect width="1" height="1" fill={base} style={{ ...mv, transform: `translate(${left - 3}px, ${top - 3}px) scale(${w + 6}, ${h + 6})` }} />
       </svg>
       
-      <span data-type-text={n >= L0.length ? "done" : n} style={{ ...mv, position: "absolute", left: 0, top: 0, transform: `translate(${left + 11}px, ${top + 7}px)`, whiteSpace: "pre", pointerEvents: "none" }}>{lines.map((l, i) => <span key={i} style={{ display: "block" }}>{l}</span>)}</span>
-      <button type="button" data-say-box aria-label={text} onClick={() => { sfxTap(); close(); }} style={{ ...btnBase, position: "absolute", left: left - 18, top: top - 18, width: w + 36, height: h + 36, padding: 0, background: "transparent", borderRadius: 24 }} />
+      <span data-type-text={n >= L0.length ? "done" : n} style={{ ...mv, position: "absolute", left: 0, top: 0, transform: `translate(${left + SAY_X}px, ${top + SAY_Y}px)`, whiteSpace: "pre", pointerEvents: "none" }}>{lines.map((l, i) => <span key={i} style={{ display: "block" }}>{l}</span>)}</span>
+      <button type="button" data-say-box aria-label={text} onClick={() => { sfxBack(); close(); }} style={{ ...btnBase, position: "absolute", left: left - 18, top: top - 18, width: w + 36, height: h + 36, padding: 0, background: "transparent", borderRadius: 24 }} />
     </div>}
   </>;
 }
@@ -5960,7 +5814,7 @@ function KcalCalendar({ history, kcal, sel, onSel }) {
   const [y, m] = ym;
   const first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate(), lead = (first.getDay() + 6) % 7;
   const td = parseKey(today), canNext = y < td.getFullYear() || (y === td.getFullYear() && m < td.getMonth());
-  const shift = n => { sfxTap(); const d = new Date(y, m + n, 1); setYm([d.getFullYear(), d.getMonth()]); };
+  const shift = n => { sfxPage(); const d = new Date(y, m + n, 1); setYm([d.getFullYear(), d.getMonth()]); };
   const swKc = useSwipeX(() => shift(-1), () => { if (canNext) shift(1); });
   const cells = [...Array(lead).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
   let logged = 0, hits = 0;
@@ -6049,7 +5903,7 @@ function MonthCalendar({ history, ym, setYm, sel, onPick }) {
   for (let i = 0; i < lead; i++) cells.push(null);
   for (let d = 1; d <= days; d++) cells.push(d);
   const tNow = parseKey(today), atNow = y === tNow.getFullYear() && m === tNow.getMonth();
-  const shift = k => { if (k > 0 && atNow) return; sfxTap(); dir.current = k; const d = new Date(y, m + k, 1); setYm([d.getFullYear(), d.getMonth()]); };
+  const shift = k => { if (k > 0 && atNow) return; sfxPage(); dir.current = k; const d = new Date(y, m + k, 1); setYm([d.getFullYear(), d.getMonth()]); };
   const sw = useSwipeX(() => shift(-1), () => shift(1));
   const nav = (k, label) => <button onClick={() => shift(k)} aria-label={label} disabled={k > 0 && atNow} data-cal-nav={k} style={{ ...btnBase, width: 38, height: 38, borderRadius: 12, padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", background: "transparent", color: CHK, opacity: k > 0 && atNow ? 0.35 : 1 }}><Arrow dir={k < 0 ? "‹" : "›"} size={20} /></button>;
   const stat = (ic, v, col) => <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><Ico n={ic} size={13} color={col} />{v}</span>;
@@ -8100,7 +7954,7 @@ function OtherProfile({ p, isFriend, onBack, setTopHead, me, onAdd, reqIn }) {
   useEffect(() => {
     setTopHead && setTopHead(
       <div data-pv-head style={{ display: "flex", alignItems: "center", gap: 10, flex: 1, minWidth: 0, pointerEvents: "auto" }}>
-        <button data-pv-back onClick={() => { sfxTap(); onBack(); }} aria-label={T("back")} style={{ ...btnBase, background: SOFT(), color: C.chalk, width: 38, height: 38, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <button data-pv-back onClick={() => { sfxBack(); onBack(); }} aria-label={T("back")} style={{ ...btnBase, background: SOFT(), color: C.chalk, width: 38, height: 38, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <Ico n="left" size={18} />
         </button>
         <span style={{ flex: 1, minWidth: 0, fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.chalk, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" , ...INK }}>{p.nick}</span>
@@ -9511,7 +9365,7 @@ function ChatView({ me, other, canWrite, onBack, onOpen, onMenu, onReport, onBlo
   const pickTheme = id => { setThLocal(id); cloud().setChatTheme(other.uid, id).catch(er => { setThLocal(null); setErr(cloudErr(er)); }); };
   const head = (
     <div data-chat-head style={{ display: "flex", alignItems: "center", gap: 10, flex: 1, minWidth: 0, pointerEvents: "auto" }}>
-      <button data-chat-back onClick={() => { sfxTap(); onBack(); }} aria-label={T("back")} style={{ ...btnBase, background: SOFT(), color: C.chalk, width: 38, height: 38, borderRadius: 12, fontSize: 24, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <button data-chat-back onClick={() => { sfxBack(); onBack(); }} aria-label={T("back")} style={{ ...btnBase, background: SOFT(), color: C.chalk, width: 38, height: 38, borderRadius: 12, fontSize: 24, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
         <Ico n="left" size={18} />
       </button>
       {/* 1.8.2 (Michael): a tap on the name opens the friend's card (profile tile, streak, remove/block/report/delete chat) */}
@@ -9582,7 +9436,7 @@ function ChatView({ me, other, canWrite, onBack, onOpen, onMenu, onReport, onBlo
                   <span style={{ display: "block", fontSize: 13, fontWeight: 800, color: C.signal }}>{editing ? T("chEditing") : reply.from === me ? T("chReplySelf") : T("chReplyTo", { nick: other.nick })}</span>
                   <span style={{ display: "block", fontSize: 13, color: C.dim, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{(editing || reply).text}</span>
                 </span>
-                <button data-chat-bar-x onClick={() => { sfxTap(); cancelBar(); }} aria-label={T("close")} style={{ ...btnBase, width: 30, height: 30, borderRadius: 99, background: "transparent", color: C.dim, fontSize: 18, flexShrink: 0 }}><IcoI n="x" /></button>
+                <button data-chat-bar-x onClick={() => { sfxBack(); cancelBar(); }} aria-label={T("close")} style={{ ...btnBase, width: 30, height: 30, borderRadius: 99, background: "transparent", color: C.dim, fontSize: 18, flexShrink: 0 }}><IcoI n="x" /></button>
               </div>
             )}
             <div style={{ display: "flex", gap: 8, alignItems: "flex-end" }}>
@@ -10048,7 +9902,7 @@ function SwitchAccountSheet({ fresh, onFresh, onKeep, onCancel }) {
 // 1.10.0 (Michael: "one kind of thing always opens the same way"): the header of every Settings sub-page
 // The ‹ back pill of every page opened inside a screen (Settings sub-pages, the plan editor)
 function BackPill({ label, onBack, style, ...rest }) {
-  return <button {...rest} onClick={() => { sfxTap(); onBack(); }} style={{ ...ghostBtn, padding: "8px 12px", ...style }}><Arrow dir="‹" size="1.25em" style={{ verticalAlign: "-0.08em", marginRight: 6 }} />{label}</button>;
+  return <button {...rest} onClick={() => { sfxBack(); onBack(); }} style={{ ...ghostBtn, padding: "8px 12px", ...style }}><Arrow dir="‹" size="1.25em" style={{ verticalAlign: "-0.08em", marginRight: 6 }} />{label}</button>;
 }
 function SubHead({ title, backLabel, onBack }) {
   return <>
@@ -10370,7 +10224,7 @@ function SwapRoom({ item, exclude, history, onPick, onClose }) {
         {list.map(x => { const on = x === id; return <button type="button" key={x} data-swap-id={x} aria-pressed={on} aria-label={EX[x].name} onClick={() => pick(x)} style={{ ...btnBase, position: "relative", flex: "0 0 96px", padding: "5px 5px 8px", borderRadius: 16, background: on ? C.signal : `${C.ink}d9`, color: on ? C.signalInk : C.chalk, fontSize: 13, fontWeight: 700, lineHeight: 1.2, textAlign: "center" }}><PlanPic id={x} style={{ width: 86, borderRadius: 11 }} /><span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", minHeight: "2.4em", marginTop: 6 }}>{EX[x].name}</span>{x === up && <span aria-hidden="true" style={{ position: "absolute", right: 9, top: 9, width: 24, height: 24, borderRadius: 99, background: C.mint, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="up" size={14} /></span>}</button>; })}
       </div>
       <button data-key-main data-swap-go onClick={() => (id === item.id ? onClose() : onPick(id))} className="b3d" style={roomMain()}>{T("swapHere")}</button>
-      <button type="button" data-swap-back onClick={() => { sfxTap(); onClose(); }} style={{ ...roomQuiet(), margin: "-6px auto 0" }}>{T("back")}</button>
+      <button type="button" data-swap-back onClick={() => { sfxBack(); onClose(); }} style={{ ...roomQuiet(), margin: "-6px auto 0" }}>{T("back")}</button>
     </div>} />;
 }
 
@@ -10796,7 +10650,7 @@ function PaceRow({ id, on, onGo, onRep, onLeft }) {
         const r = Math.floor(t / total); if (r > n) { n = r; vibrate([30]); cb.current.onRep(n); }
         let q = t - r * total, i = 0; while (i < seq.length - 1 && q >= seq[i][1]) { q -= seq[i][1]; i++; }
         const k = Math.min(1, q / seq[i][1]); if (bar.current) bar.current.style.transform = `scaleX(${seq[i][0] === "up" ? k : seq[i][0] === "down" ? 1 - k : i ? bar.current.dataset.k : 1})`; if (seq[i][0] !== "hold" && bar.current) bar.current.dataset.k = seq[i][0] === "up" ? 1 : 0;
-        const key = `${i}`; if (at !== key || r !== lastR) { at = key; lastR = r; setW([i, 0]); if (seq[i][0] !== "hold") play(seq[i][0], "pace", Math.min(9, r)); }
+        const key = `${i}`; if (at !== key || r !== lastR) { at = key; lastR = r; setW([i, 0]); if (seq[i][0] !== "hold") play(seq[i][0], "pace", r); }
       }
       raf = requestAnimationFrame(f);
     };
@@ -10882,7 +10736,7 @@ function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm, tail }) {
     // 1.9.1: off screen with a 1.9.1+ APK, the rest service plays these on time (marked as done here all the same)
     const quiet = restNativeBeeps();
     if (left <= 3 && left >= 1 && !counted.current.has(left)) { counted.current.add(left); if (!quiet) soundPrepEnd(); }
-    if (left <= 0 && !beeped.current) { beeped.current = true; if (!quiet) { soundRest(); vibrate([250, 120, 250]); } }
+    if (left <= 0 && !beeped.current) { beeped.current = true; if (!quiet) { soundExercise(); vibrate([250, 120, 250]); } }
   }, [left]);
   const over = Math.max(0, -left);
   const [askLong, setAskLong] = useState(false);
@@ -10915,7 +10769,7 @@ function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm, tail }) {
   return (
     <>
       {askBox}{rest.pr && <Confetti count={55} />}
-      <RoomStage k="rest" sit night={night} tail={52} minMid={tiny ? "min(210px, 22vh)" : "min(210px, 29vh)"} padTop={96} data-rest-room
+      <RoomStage k="rest" sit glug night={night} tail={52} minMid={tiny ? "min(210px, 22vh)" : "min(210px, 29vh)"} padTop={96} data-rest-room
         top={<div data-rest-cheer style={{ fontFamily: DISPLAY, fontSize: tiny ? 24 : "clamp(24px, 3.9vh, 30px)", textShadow: `0 0 3px ${C.ink}, 0 0 9px ${C.ink}, 0 0 16px ${C.ink}`, fontWeight: 800, lineHeight: 1.05, letterSpacing: "-.015em", color: rest.pr ? C.signal : C.chalk, textWrap: "balance" }}>{noEmo(rest.cheer || T("cheerDefault"))}{newRound && <div style={{ fontSize: tiny ? 15 : 16, fontWeight: 500, letterSpacing: 0, lineHeight: 1.3, marginTop: tiny ? 3 : 6, color: C.chalk }}>{T("roundDone", { r: nextItem.r + 1, n: rounds })}</div>}</div>}
         deck={<div data-rest-timer data-rest-left={left}>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
@@ -11297,7 +11151,7 @@ function JokerInspect({ g, i, canSell, ask, onSell, onClose }) {
   const sell = () => { sfxTap(); setStep("sold"); gmSfx.buy(); vibrate([25, 40, 25]); setTimeout(() => onSell(i), 620); };
   const btn = { ...btnBase, flex: 1, minWidth: 0, padding: "12px 12px", borderRadius: 14, fontSize: 15, fontWeight: 800 };
   return createPortal(
-    <div data-gm-inspect={j.id} data-state={step} onClick={e => { if (e.target === e.currentTarget) { sfxTap(); close(); } }}
+    <div data-gm-inspect={j.id} data-state={step} onClick={e => { if (e.target === e.currentTarget) { sfxBack(); close(); } }}
       style={{ position: "fixed", inset: 0, zIndex: 106, display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + var(--sat, 0px)) 16px calc(16px + var(--sab, 0px))", background: `${WL.deep}${on ? "e0" : "00"}`, transition: `background ${MO.t2}`, fontFamily: BODY, color: C.chalk }}>
       <div style={{ width: "min(100%, 340px)", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", opacity: on ? 1 : 0, transform: on ? "none" : "translateY(18px) scale(.94)", transition: `opacity ${MO.t1}, transform ${MO.t3} ${MO.pop}` }}>
         <div style={{ position: "relative", zIndex: 1 }}>
@@ -11322,10 +11176,10 @@ function JokerInspect({ g, i, canSell, ask, onSell, onClose }) {
         )}
         <div style={{ display: "flex", gap: 8, width: "100%", marginTop: 18, visibility: step === "sold" ? "hidden" : "visible" }}>
           {step === "ask" ? <>
-            <button type="button" data-confirm-no onClick={() => { sfxTap(); if (ask) onClose(); else setStep("view"); }} style={{ ...btn, ...PAPER_BTN() }}>{T("cancel")}</button>
+            <button type="button" data-confirm-no onClick={() => { sfxBack(); if (ask) onClose(); else setStep("view"); }} style={{ ...btn, ...PAPER_BTN() }}>{T("cancel")}</button>
             <button type="button" data-gm-sell-yes onClick={sell} className="b3d" style={{ ...btn, ...bigBtn("#d64545", "#fff"), "--e": "#8a1f1f", width: "auto", fontSize: 15, padding: "12px 12px" }}>{T("gmSellYes")} +<KSign />{price}</button>
           </> : <>
-            <button type="button" data-gm-inspect-close onClick={() => { sfxTap(); close(); }} style={{ ...btn, ...PAPER_BTN() }}>{T("close")}</button>
+            <button type="button" data-gm-inspect-close onClick={() => { sfxBack(); close(); }} style={{ ...btn, ...PAPER_BTN() }}>{T("close")}</button>
             {canSell && <button type="button" data-gm-joker-sell={i} onClick={() => { sfxTap(); setStep("ask"); }} style={{ ...btn, background: C.signal, border: "none", color: C.signalInk, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Ico n="coins" size={17} color={C.signalInk} /><span>{withK(T("gmSell", { n: price }))}</span></button>}
           </>}
         </div>
@@ -11998,11 +11852,11 @@ function ChestOpen({ res, onClose, onEquip }) {
   const lv = ups.slice(0, n).reduce((a, b) => a + b, 0), r = res.kind === "look" ? lookRar(res.id) : res.kind === "boost" ? Math.min(3, (res.days || 1)) : Math.max(1, res.lv || 0), big = res.kind === "look" ? 6 : res.kind === "boost" ? 4 : 2 + (res.lv || 0), col = st === "open" ? (res.kind === "look" ? RAR_COL()[r] : CHEST_COL[res.lv || 0]) : CHEST_COL[lv];
   const tap = () => {
     if (st !== "shut" || n > 2) return;
-    setSt("shake"); setUp(0); gmSfx.pack(); vibrate([30, 40, 30, 40, 60]);
+    setSt("shake"); setUp(0); playMore("shake", "win"); vibrate([30, 40, 30, 40, 60]);
     later(() => {
       const better = !!ups[n], next = lv + (better ? 1 : 0); setN(n + 1); setSt("shut");
-      if (better) { setUp(n + 1); revealSfx(next); vibrate(REV_BUZZ[Math.min(6, next * 2)]); }
-      if (n === 2) later(() => { setSt("open"); revealSfx(big); vibrate(REV_BUZZ[res.kind === "look" ? 6 : 3]); }, better ? 1150 : 550);
+      if (better) { setUp(n + 1); playMore("better", "win", next); vibrate(REV_BUZZ[Math.min(6, next * 2)]); }
+      if (n === 2) later(() => { setSt("open"); playMore("open", "win", big); vibrate(REV_BUZZ[res.kind === "look" ? 6 : 3]); }, better ? 1150 : 550);
     }, 620);
   };
   const key = useRef(null); key.current = tap; useEffect(() => { const f = e => { if ((e.key === " " || e.key === "Enter") && !e.repeat && !e.target.closest?.("[data-chest-open] button")) { e.preventDefault(); key.current(); } }; window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f); }, []); // on a PC the space bar shakes it too
@@ -12027,7 +11881,7 @@ function ChestOpen({ res, onClose, onEquip }) {
         <span style={{ fontSize: 15, color: C.dim }}>{n === 0 ? T("shChestTap") : n < 3 ? T("shChestLeft", { n: 3 - n }) : "\u00a0"}</span>
       </div>}
       {st === "open" && onEquip && <button type="button" data-chest-equip disabled={worn} onClick={e => { e.stopPropagation(); onEquip(); setWorn(true); }} style={{ ...bigBtn(worn ? C.mint : C.signal, worn ? C.ink : C.signalInk), maxWidth: 300, position: "relative" }}>{worn ? T("shEquipped") : T("shEquipNow")}</button>}
-      {st === "open" && <button type="button" data-chest-ok onClick={e => { e.stopPropagation(); sfxTap(); onClose(); }} style={onEquip ? { ...ghostBtn, color: C.chalk, padding: "12px 26px", fontSize: 15, position: "relative" } : { ...bigBtn(C.signal, C.signalInk), maxWidth: 300, position: "relative" }}>{onEquip && !worn ? T("shLater") : T("shOk")}</button>}
+      {st === "open" && <button type="button" data-chest-ok onClick={e => { e.stopPropagation(); sfxBack(); onClose(); }} style={onEquip ? { ...ghostBtn, color: C.chalk, padding: "12px 26px", fontSize: 15, position: "relative" } : { ...bigBtn(C.signal, C.signalInk), maxWidth: 300, position: "relative" }}>{onEquip && !worn ? T("shLater") : T("shOk")}</button>}
     </div>,
     document.body
   );
@@ -12071,7 +11925,7 @@ function LookShopSheet({ id, week, profile, history, own, bal, onBuy, onEquip, o
             : <button type="button" data-look-buy disabled style={{ ...bigBtn(C.panelHi, C.dim), display: "flex", alignItems: "center", justifyContent: "center", gap: 8, opacity: 0.8 }}>{T("shNotEnough")}<Ico n="diamond" size={16} />{off > 0 && <s style={{ opacity: 0.6, fontWeight: 600 }}>{nf(full)}</s>}{nf(price)}</button>)}
           {st === "bought" && <>
             <button type="button" data-look-equip onClick={() => { onEquip(kind, id); setSt("equipped"); }} className="b3d" style={bigBtn(C.signal, C.signalInk)}>{T("shEquipNow")}</button>
-            <button type="button" data-look-later onClick={() => { sfxTap(); onClose(); }} style={{ ...ghostBtn, padding: "14px 14px", fontSize: 15 }}>{T("shLater")}</button>
+            <button type="button" data-look-later onClick={() => { sfxBack(); onClose(); }} style={{ ...ghostBtn, padding: "14px 14px", fontSize: 15 }}>{T("shLater")}</button>
           </>}
           {(st === "equipped" || (st === "view" && has)) && <>
             {st === "view" && <div data-look-owned style={{ fontSize: 15, color: C.mint, fontWeight: 700 }}>{worn ? T("shEquippedD") : T("shUnlockedD")}</div>}
@@ -12280,7 +12134,7 @@ function WeekCard({ P, setP, onTips }) {
         {PLN.WEEKDAYS.map((wd, i) => {
           const pl = opts.length ? PLN.planOn(P, wd) : null, today = wd === todayWd;
           return (
-            <button type="button" key={wd} data-week-row={wd} data-week-plan={pl ? pl.id : ""} disabled={!opts.length} aria-label={`${wdLongName(wd)}: ${pl ? planTitle(pl) : T("plRestDay")}`} onClick={() => { sfxTap(); setDay(wd); }}
+            <button type="button" key={wd} data-week-row={wd} data-week-plan={pl ? pl.id : ""} disabled={!opts.length} aria-label={`${wdLongName(wd)}: ${pl ? planTitle(pl) : T("plRestDay")}`} onClick={() => { sfxPage(); setDay(wd); }}
               style={{ ...btnBase, borderRadius: 0, background: "transparent", color: INKP, padding: "0 0 5px", minWidth: 0, display: "flex", flexDirection: "column", alignItems: "stretch", borderLeft: i ? INKL : "none", position: "relative" }}>
               <span style={{ height: 26, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: today ? 800 : 600, background: today ? C.signal : "#12251f12", color: today ? C.signalInk : INKP, borderBottom: INKL }}>{wdNames[wd - 1]}</span>
               <span style={{ height: 50, margin: "5px 4px 0", display: "flex" }}>
@@ -12349,7 +12203,7 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
       setTimeout(() => setFlash(f => (f === id ? null : f)), 2200); }
     onOpened && onOpened(); } }, [open]);
   const editing = edit && P.list.find(p => p.id === edit);
-  if (editing) return <PlanEditor plan={editing} P={P} setP={setP} shared={shared.includes(editing.id)} nShared={shared.length} onShare={onShare} pub={pub.includes(editing.id)} onPub={onPub} onBack={() => { sfxTap(); setEdit(null); window.scrollTo(0, 0); }} />;
+  if (editing) return <PlanEditor plan={editing} P={P} setP={setP} shared={shared.includes(editing.id)} nShared={shared.length} onShare={onShare} pub={pub.includes(editing.id)} onPub={onPub} onBack={() => { sfxBack(); setEdit(null); window.scrollTo(0, 0); }} />;
   const wd = weekdaysShort();
   const newPlan = () => { sfxTap(); let id; setP(cur => { const r = PLN.addPlan(cur); id = r.plan.id; const g = grp && grp !== "-" ? grp : null; return g ? PLN.updatePlan(r.P, id, { grp: g }) : r.P; }); setEdit(id); window.scrollTo(0, 0); };
   const list = PLN.sortPlans(P.list.filter(p => (!grp || (grp === "-" ? !p.grp : p.grp === grp)) && (!pq || normTxt(planTitle(p)).includes(normTxt(pq)))), P.sort, P.dir, planTitle);
@@ -12588,7 +12442,7 @@ function CodeSheet({ profile, onDone, onClose }) {
     try {
       const promo = await cloud().getPromo(c);
       const r = EC.redeemCode(profile, c, promo);
-      onDone(r.shop); setGot(r); sfxRecord(); vibrate([20, 40, 60]);
+      onDone(r.shop); setGot(r); gmSfx.buy(); vibrate([20, 40, 60]);
     } catch (e) {
       const k = e && e.message;
       setErr(T(k === "code-used" ? "codeUsed" : k === "code-old" ? "codeOld" : k === "code-none" || k === "code-bad" ? "codeNone" : "codeNet")); sfxTap();
@@ -12735,12 +12589,12 @@ function InvList({ mine, worn, onOpen, wide }) {
   const wood = night ? ["#a98253", "#b98f5d", "#8e6b42", "#5d4127"] : ["#cfa46b", "#dcb47c", "#b58a54", "#7a5533"], box = night ? "#33221a" : "#402a1d", pick = id => { if (id === k) return; sfxTap(); setK(id); };
   return (
     <div data-inv-list={k} style={{ padding: "26px 18px 6px", maxWidth: wide ? 1144 : 560, margin: "0 auto", ...(wide ? { display: "grid", gridTemplateColumns: "minmax(0, 420px) minmax(0, 1fr)", gap: 26, alignItems: "start" } : {}) }}>
-      <div role="tablist" data-inv-chest="" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 5, padding: 9, borderRadius: 8, background: wood[3], boxShadow: `inset 0 0 0 4px ${wood[1]}, inset 0 7px 9px #0007, 4px 7px 0 #1f150d33, 6px 12px 18px #1f150d40` }}>
+      <div role="tablist" data-inv-chest="" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 4, padding: 7, borderRadius: 7, background: wood[3], boxShadow: `inset 0 0 0 3px ${wood[1]}, inset 0 6px 8px #0007, 4px 6px 0 #1f150d33, 6px 10px 16px #1f150d40` }}>
         {kinds.map(([id, l, list]) => { const on = k === id; return (
-          <button key={id} type="button" role="tab" aria-selected={on} data-inv-kind={id} onClick={() => pick(id)} style={{ ...btnBase, position: "relative", gridColumn: id === "won" ? "1 / -1" : undefined, minHeight: 66, padding: "24px 12px 9px", borderRadius: 3, overflow: "hidden", textAlign: "left", display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 8, fontSize: 15, fontWeight: 700, lineHeight: 1.15, background: on ? box : wood[0], color: on ? C.chalk : "#1e1207", boxShadow: on ? "inset 0 9px 12px #000a, inset 0 0 0 1px #0006" : "0 2px 2px #0005" }}>
+          <button key={id} type="button" role="tab" aria-selected={on} data-inv-kind={id} onClick={() => pick(id)} style={{ ...btnBase, position: "relative", gridColumn: id === "won" ? "1 / -1" : undefined, minHeight: 46, padding: "13px 7px 4px", borderRadius: 3, overflow: "hidden", textAlign: "left", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 5, fontSize: 13, fontWeight: 700, lineHeight: 1.1, background: on ? box : wood[0], color: on ? C.chalk : "#1e1207", boxShadow: on ? "inset 0 9px 12px #000a, inset 0 0 0 1px #0006" : "0 2px 2px #0005" }}>
             {!on && <svg aria-hidden="true" viewBox="0 0 100 60" preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}><polygon points="0,0 58,0 30,34 0,26" fill={wood[1]} /><polygon points="58,0 100,0 100,22 74,40 30,34" fill={mixHex(wood[0], wood[1], 0.45)} /><polygon points="100,22 100,60 46,60 74,40" fill={wood[2]} opacity={night ? 0.3 : 0.55} /><polygon points="0,57 100,57 100,60 0,60" fill={wood[2]} /></svg>}
-            {!on && <span aria-hidden="true" style={{ position: "absolute", left: "50%", top: -2, width: 30, height: 20, marginLeft: -15, borderRadius: "0 0 15px 15px", background: "#22140b", boxShadow: `0 1px 0 ${wood[1]}` }} />}
-            <span style={{ position: "relative", minWidth: 0, overflowWrap: "anywhere" }}>{l}</span><span style={{ position: "relative", fontWeight: 600, fontSize: 15, whiteSpace: "nowrap", color: on ? C.signal : "inherit" }}>{id === "won" ? `${list.filter(has).length}/${list.length}` : list.length}</span>
+            {!on && <span aria-hidden="true" style={{ position: "absolute", left: "50%", top: -2, width: 22, height: 12, marginLeft: -11, borderRadius: "0 0 11px 11px", background: "#22140b", boxShadow: `0 1px 0 ${wood[1]}` }} />}
+            <span style={{ position: "relative", minWidth: 0, overflowWrap: "anywhere", hyphens: "auto" }}>{l}</span><span style={{ position: "relative", fontWeight: 700, fontSize: 13, whiteSpace: "nowrap", color: on ? C.signal : "inherit" }}>{id === "won" ? `${list.filter(has).length}/${list.length}` : list.length}</span>
           </button>); })}
       </div>
       <div key={k} data-inv-drawer={k} className="drwIn" style={{ position: "relative", marginTop: wide ? 0 : 20, borderRadius: "5px 5px 7px 7px", background: box, boxShadow: `inset 0 0 0 7px ${wood[0]}, inset 0 0 0 8px ${wood[2]}, inset 0 20px 18px -4px #0009, 4px 7px 0 #1f150d33, 6px 12px 18px #1f150d40`, padding: "16px 8px 54px" }}>
@@ -13309,7 +13163,7 @@ function GameTable({ saved, history, onEnd, onQuit, onTutDone }) {
     timers.current.push(setTimeout(() => setFx(f => (f === "win" ? null : f)), end + 2900));
     timers.current.push(setTimeout(() => {
       setAnim(null); setG(next); setShown(next.phase === "blind" && next.blind === g.blind && next.ante === g.ante ? next.score : next.score || g.score + sc.score);
-      if (next.phase === "shop") gmSfx.blind(); else if (next.phase === "won") { gmSfx.blind(); sfxFinish(); } else if (next.phase === "over") gmSfx.lose(); else gmSfx.deal(cards.length);
+      if (next.phase === "shop") gmSfx.blind(); else if (next.phase === "won") { gmSfx.blind(); play("finish", "game", 0, 1); } else if (next.phase === "over") gmSfx.lose(); else gmSfx.deal(cards.length);
       setDealKey(k => k + 1);
       if (tut) setTs(t => t + 1);
     }, end + 1100));
@@ -13494,7 +13348,7 @@ function DrillRow({ g, last, mini, onOpen }) {
       {rest > 0 && <button type="button" data-gm-drill-more={rest} aria-expanded={open} aria-label={`${T("gmDrillsT")}: ${all.length}`} onClick={() => { sfxTap(); setOpen(!open); }} className="hitPad" style={{ ...btnBase, "--hp": mini ? "8px" : "6px", flexShrink: 0, height: RH, padding: "0 10px", borderRadius: 8, display: "inline-flex", alignItems: "center", gap: 5, background: open ? SYS.bgOn : SYS.bg, color: SYS.fg, fontSize: 13, fontWeight: 800 }}>+{rest}<Chevron open={open} size={13} color={SYS.fg} /></button>}
       <button type="button" data-gm-hands-open data-lv={n} aria-label={T("gmHandsT")} onClick={() => { sfxTap(); onOpen(); }} className="hitPad" style={{ ...btnBase, "--hp": mini ? "8px" : "6px", flexShrink: 0, minHeight: RH, padding: 0, background: "transparent", display: "inline-flex", alignItems: "center", gap: 3, fontSize: 13, fontWeight: 700, color: n ? C.signal : C.dim }}>{T("gmHandsT")}<Arrow size={15} style={{ color: "inherit" }} /></button>
       {open && <>
-        <button type="button" data-gm-drills-close aria-label={T("back")} onClick={() => { sfxTap(); setOpen(false); }} style={{ ...btnBase, position: "fixed", inset: 0, zIndex: 40, background: "transparent", cursor: "default" }} />
+        <button type="button" data-gm-drills-close aria-label={T("back")} onClick={() => { sfxBack(); setOpen(false); }} style={{ ...btnBase, position: "fixed", inset: 0, zIndex: 40, background: "transparent", cursor: "default" }} />
         <span data-gm-drills-all role="list" style={{ position: "absolute", zIndex: 41, left: 0, right: 0, top: "calc(100% + 8px)", maxHeight: "46dvh", overflowY: "auto", display: "flex", flexWrap: "wrap", gap: 6, padding: 10, borderRadius: 12, background: C.ink, ...FRAME(5, 12), animation: `gmDrop ${MO.t1} ${MO.ease} backwards` }}>{all.map((h, k) => chip(h, k, true))}</span>
       </>}
     </div>
@@ -13684,7 +13538,7 @@ function GameEnd({ res, onClose, onAgain }) {
         {lvlUp && <div data-gm-levelup className="gmPop" style={{ fontSize: 16, fontWeight: 700 }}>{T("gmLevelUp", { n: lvlUp })}</div>}
       </Paper>
       <div style={{ display: "flex", gap: 10, width: "100%", maxWidth: 380, marginTop: 20, flexShrink: 0 }}>
-        <button type="button" data-gm-close onClick={() => { sfxTap(); onClose(); }} style={{ ...roomSoft(), background: `${C.ink}e0`, flex: 1, padding: 12, fontSize: 16, fontWeight: 600, borderRadius: 18 }}>{T("gmBack")}</button>
+        <button type="button" data-gm-close onClick={() => { sfxBack(); onClose(); }} style={{ ...roomSoft(), background: `${C.ink}e0`, flex: 1, padding: 12, fontSize: 16, fontWeight: 600, borderRadius: 18 }}>{T("gmBack")}</button>
         {won !== null && <button type="button" data-gm-again onClick={() => { sfxTap(); onAgain(); }} className="b3d" style={{ ...roomMain(), flex: 1.3, width: "auto" }}>{T("gmAgain")}</button>}
       </div>
     </div>,
@@ -14158,7 +14012,7 @@ function TourAsk({ onGo, onNo }) {
         <div data-tour-ask-title style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: CJK.test(title) ? 26 : 32, lineHeight: 1, letterSpacing: -0.4, color: C.chalk, marginTop: 6, overflowWrap: "anywhere" }}>{title}</div>
         <div style={{ fontSize: 15, color: C.dim, marginTop: 10, lineHeight: 1.5 }}>{T("tourAskD")}</div>
         <div style={{ display: "flex", gap: 8, alignItems: "stretch", marginTop: 18 }}>
-          <button type="button" data-tour-ask-no onClick={() => { sfxTap(); onNo(); }} style={{ ...btnBase, flex: "0 0 auto", padding: "10px 16px", borderRadius: 14, ...SUNK(), color: C.chalk, fontSize: 15, fontWeight: 800 }}>{T("tourSkip")}</button>
+          <button type="button" data-tour-ask-no onClick={() => { sfxBack(); onNo(); }} style={{ ...btnBase, flex: "0 0 auto", padding: "10px 16px", borderRadius: 14, ...SUNK(), color: C.chalk, fontSize: 15, fontWeight: 800 }}>{T("tourSkip")}</button>
           <button type="button" data-tour-ask-go onClick={() => { sfxTap(); onGo(); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), flex: 1, minWidth: 0, fontSize: 16, padding: "10px 10px", borderRadius: 14 }}>{T("tourAskGo")}</button>
         </div>
       </div>
@@ -14178,14 +14032,14 @@ function ConfirmBox({ icon, title, text, yes, no, danger, onYes, onNo, onDismiss
   const col = danger ? "#ff6b6b" : C.signal;
   const box = { background: C.over, border: `1px solid ${C.line}`, borderRadius: 20, boxShadow: ELEV.float, ...FRAME() };
   return createPortal(
-    <div data-confirm-back onClick={e => { if (e.target === e.currentTarget) { sfxTap(); dismiss(); } }} style={{ position: "fixed", inset: 0, zIndex: 106, display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + var(--sat)) 16px calc(16px + var(--sab))", background: on ? SCRIM(0.72, "rgba(0,0,0,.6)") : SCRIM(0, "rgba(0,0,0,0)"), transition: "background .25s", fontFamily: BODY }}>
+    <div data-confirm-back onClick={e => { if (e.target === e.currentTarget) { sfxBack(); dismiss(); } }} style={{ position: "fixed", inset: 0, zIndex: 106, display: "flex", alignItems: "center", justifyContent: "center", padding: "calc(16px + var(--sat)) 16px calc(16px + var(--sab))", background: on ? SCRIM(0.72, "rgba(0,0,0,.6)") : SCRIM(0, "rgba(0,0,0,0)"), transition: "background .25s", fontFamily: BODY }}>
       <div data-confirm role="alertdialog" aria-modal="true" aria-label={title}
         style={{ ...box, width: "min(100%, 360px)", boxSizing: "border-box", padding: "22px 18px 18px", textAlign: "center", opacity: on ? 1 : 0, transform: on ? "scale(1)" : "scale(.92)", transition: `opacity ${MO.t1}, transform ${MO.t3} ${MO.pop}` }}>
         <div style={{ display: "flex", justifyContent: "center" }}><BadgeIco n={icon} col={col} size={56} /></div>
         <div data-confirm-title style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: CJK.test(title) ? 24 : 28, lineHeight: 1.05, color: C.chalk, marginTop: 14, overflowWrap: "anywhere" }}>{title}</div>
         {text && <div data-confirm-text style={{ fontSize: 15, color: C.dim, marginTop: 10, lineHeight: 1.5 }}>{emo(text)}</div>}
         <div style={{ display: "flex", gap: 8, alignItems: "stretch", marginTop: 18 }}>
-          <button type="button" data-confirm-no onClick={() => { sfxTap(); onNo(); }} style={{ ...btnBase, flex: 1, padding: "12px 12px", borderRadius: 14, ...SUNK(), color: C.chalk, fontSize: 15, fontWeight: 800 }}>{no || T("cancel")}</button>
+          <button type="button" data-confirm-no onClick={() => { sfxBack(); onNo(); }} style={{ ...btnBase, flex: 1, padding: "12px 12px", borderRadius: 14, ...SUNK(), color: C.chalk, fontSize: 15, fontWeight: 800 }}>{no || T("cancel")}</button>
           <button type="button" data-confirm-yes {...(yesData || {})} onClick={() => { sfxTap(); onYes(); }} className="b3d" style={{ ...(danger ? bigBtn("#d64545", "#fff") : bigBtn(C.signal, C.signalInk)), ...(danger ? { "--e": "#8a1f1f" } : {}), flex: 1, minWidth: 0, fontSize: 15, padding: "12px 10px", borderRadius: 14 }}>{yes}</button>
         </div>
         {children}
@@ -14257,25 +14111,8 @@ function ClaimRow({ it, onOpen }) {
     </button>
   );
 }
-// One melody per flip (scheduled on the audio clock): a quick riser, then an arpeggio that climbs higher and longer
-// with the rarity, a chord, and sparkles from Gold up.
-function revealSfx(r) {
-  const S = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093, 2349, 2637];
-  const n = [];
-  // the charge while the card shakes (faster and higher for rarer cards), then the reveal when it turns
-  [330, 370, 392, 440, 494, 523, 587].forEach((f, k) => n.push([f * (1 + r * 0.05), k * 0.055, 0.05]));
-  const len = 3 + Math.ceil(r / 1.5), off = Math.floor(r / 2); let t = 0.44;
-  for (let k = 0; k < len; k++) { n.push([S[Math.min(S.length - 1, k + off)], t, 0.11]); t += 0.07; }
-  const top = S[Math.min(S.length - 1, len + off)], d = 0.55 + r * 0.09;
-  n.push([top, t, d], [top * 0.75, t, d], [top * 0.5, t, d]);
-  if (r >= 3) [2093, 2637, 3136, 2637, 3136, 4186, 3136, 4186].slice(0, r).forEach((f, k) => n.push([f, t + 0.14 + k * 0.07, 0.09]));
-  if (r >= 2) n.push([98, t + 0.22, 0.22], [131, t + 0.22, 0.18]); // a low thud when the rank lands
-  melody(n, "triangle", 0.26);
-}
-// a card being dealt: a quick swish down, a bit brighter for rare ones
-const dealSfx = r => melody([[1500 + r * 120, 0, 0.03], [1150 + r * 90, 0.03, 0.03], [850 + r * 60, 0.06, 0.04], [620, 0.1, 0.06]], "sine", 0.14);
-// taking a card: a bright two-note ding
-const collectSfx = () => melody([[1319, 0, 0.06], [1760, 0.06, 0.16]], "sine", 0.2);
+// One melody per flip: a quick riser while the card shakes, then notes that climb higher and longer with the rarity (MORE.turn has the times of the picture)
+const revealSfx = r => playMore("turn", "win", r), dealSfx = r => playMore("dealt", "win", r);
 function RevBurst({ col, n }) {
   const [bits] = useState(() => Array.from({ length: n }, (_, k) => {
     const a = (k / n) * Math.PI * 2 + Math.random() * 0.5, dist = 120 + Math.random() * 170;
@@ -14305,7 +14142,7 @@ function RewardReveal({ items, onDone }) {
   if (!it) return null;
   const col = it.col, r = it.r, last = i + 1 >= items.length;
   const flip = () => { if (open) return; setOpen(true); revealSfx(r); vibrate(REV_BUZZ[Math.max(0, Math.min(R_OBSIDIAN, r))]); };
-  const next = e => { e.stopPropagation(); collectSfx(); if (last) onDone(); else { setI(i + 1); setOpen(false); } };
+  const next = e => { e.stopPropagation(); sfxCheck(); if (last) onDone(); else { setI(i + 1); setOpen(false); } };
   const low = window.innerHeight < 480 && window.innerWidth > 600; // a phone on its side: the card on the left, the button on the right (it did not fit under it)
   const kindLabel = it.unlock ? T("revUnlock") : T({ pr: "revRecord", ach: "revBadge", rank: "revRank", lvl: "revLevel" }[it.kind]);
   return createPortal(
@@ -14356,7 +14193,7 @@ function StreakCelebration({ n, history, entry, onDone }) {
   const [step, setStep] = useState(0); // 0 flame, 1 number rolled, 2 bar filled
   useBack(() => onDone(), true);
   useEffect(() => {
-    melody([[392, 0.05, 0.12], [523, 0.17, 0.12], [659, 0.29, 0.12], [784, 0.62, 0.1], [1047, 0.72, 0.4], [1319, 1.25, 0.12], [1568, 1.37, 0.35]], "triangle", 0.24);
+    playMore("streak", "win");
     vibrate([25, 60, 40]);
     const t1 = setTimeout(() => setStep(1), 650), t2 = setTimeout(() => setStep(2), 1150);
     return () => { clearTimeout(t1); clearTimeout(t2); };
@@ -14775,7 +14612,8 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
     const newRank = rankIdx(it.id, score);
     const rankUp = !!rankAt(it.id) && (pr || oldBest === null) && newRank > rankIdx(it.id, oldBest);
     const cheer = rankUp ? `${T("newRank", { rank: RANKS[newRank].name })}` : pr ? T("newPR") : pick(L.cheers);
-    if (rankUp) { sfxLevel(); vibrate([120, 60, 120, 60, 260]); } else if (pr) { sfxRecord(); vibrate([80, 40, 80]); } else sfxSet();
+    if (rankUp) { sfxLevel(); vibrate([120, 60, 120, 60, 260]); } else if (pr) { sfxRecord(); vibrate([80, 40, 80]); } else if (seq.slice(session.pos + 1).some(x => x.id === it.id)) sfxCheck(); else sfxSet();
+    play("rest", "timer", 0, rankUp ? 1.5 : pr ? 1.1 : 0.55);
     // 1.9.0 (Michael, Nov 6): the weight level is shown after the set, on the rest, as a reward: the bar fills from
     // what this weight had before (an earlier set today, else last time's set at the same weight) to this set's reps
     let lvl = null;

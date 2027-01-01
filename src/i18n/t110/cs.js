@@ -326,7 +326,7 @@ export default {
     ["Rychlost", "Při každém spuštění aplikace četla všech 15 jazyků i všechny cviky.", "Čte jen to, co právě potřebuje: spustí se téměř dvakrát rychleji a Profil se otevře asi za polovinu času."],
     ["Přátelé a Inventář", "Přátelé byli jeden dlouhý seznam bez hledání a tvoje vzhledy neměly vlastní místo.", "Nejvýš 4 kamarády si připneš nahoru, ostatní jsou v seznamu s hledáním. V Obchodě je Inventář: všechny tvoje vzhledy podle jména a vzácnosti. Ťukni na některý, uvidíš ho celý a můžeš si ho nasadit."],
     ["Tvoje čísla", "Série na sval byly devět malých boxů a tréninky šly jen zkopírovat jako text.", "V Profil → Statistiky má postavička na sobě tvých posledních 7 dní: čím víc sérií, tím víc barvy. A všechny tréninky si uložíš jako tabulku (CSV) pro Excel, Tabulky Google nebo AI v Nastavení → Zálohovat."],
-    ["Zvuky", "Jeden přepínač pro všechny zvukové efekty.", "Šest skupin a každou si zapneš nebo vypneš zvlášť."],
+    ["Zvuky", "Jeden přepínač pro všechny zvukové efekty a některé nebyly příjemné.", "Všechny zvuky jsou nové: ťukání na dřevo, kalimba za série a rekordy, jemné herní tóny za level a v Muscle Decku. Je jich šest skupin a každou si zapneš nebo vypneš zvlášť."],
     ["Připomínka v den tréninku", "Appka připomněla jen šňůru, večer před jejím koncem.", "Telefon ti v den tréninku připomene, že je čas cvičit, v hodině, kterou si vybereš. Jen v Android appce."],
   ],
   news1_11_2: [

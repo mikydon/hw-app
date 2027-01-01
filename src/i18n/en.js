@@ -2084,7 +2084,7 @@ const en = {
     ["Speed", "At every start the app read all 15 languages and all the exercises.", "It reads only what it needs: it starts almost twice as fast and the Profile opens in about half the time."],
     ["Friends and Inventory", "Friends were one long list without a search, and your looks had no place of their own.", "Pin up to 4 friends to the top; the rest are one list with a search. In the Shop, Inventory lists all your looks by name and rarity: tap one to see it whole and put it on."],
     ["Your numbers", "Sets per muscle were nine small boxes and workouts could only be copied as text.", "In Profile → Stats the person wears your last 7 days: the more sets, the more colour. And all your workouts can be saved as a table (CSV) for Excel, Google Sheets or an AI, in Settings → Back up."],
-    ["Sounds", "One switch for all sound effects.", "Six groups, each with its own switch."],
+    ["Sounds", "One switch for all sound effects, and some of them were unpleasant.", "All sounds are new: taps on wood, the thumb piano for your sets and records, soft game tones for levels and Muscle Deck. Six groups, each with its own switch."],
     ["A reminder on training days", "The app only reminded you of your streak, on the evening it would end.", "On a training day your phone reminds you that it's time to train, at the hour you choose. Only in the Android app."],
   ],
   news1_11_2: [

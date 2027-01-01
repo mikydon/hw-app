@@ -326,7 +326,7 @@ export default {
     ["Szybkość", "Przy każdym uruchomieniu aplikacja wczytywała wszystkie 15 języków i wszystkie ćwiczenia.", "Wczytuje tylko to, czego potrzebuje: uruchamia się prawie dwa razy szybciej, a Profil otwiera się w około połowę krótszym czasie."],
     ["Znajomi i Ekwipunek", "Znajomi byli jedną długą listą bez wyszukiwania, a twoje wyglądy nie miały własnego miejsca.", "Do 4 znajomych przypniesz na górze, reszta to lista z wyszukiwaniem. W Sklepie jest Ekwipunek: wszystkie twoje wyglądy według nazwy i rzadkości. Stuknij jeden, żeby zobaczyć go w całości i założyć."],
     ["Twoje liczby", "Serie na mięsień były dziewięcioma małymi polami, a treningi można było tylko skopiować jako tekst.", "W Profil → Statystyki postać ma na sobie twoje ostatnie 7 dni: im więcej serii, tym więcej koloru. A wszystkie treningi zapiszesz jako tabelę (CSV) do Excela, Arkuszy Google albo AI w Ustawieniach, w kopii zapasowej."],
-    ["Dźwięki", "Jeden przełącznik dla wszystkich efektów dźwiękowych.", "Sześć grup, każda z własnym przełącznikiem."],
+    ["Dźwięki", "Jeden przełącznik dla wszystkich efektów dźwiękowych, a niektóre były nieprzyjemne.", "Wszystkie dźwięki są nowe: stuknięcia w drewno, kalimba za serie i rekordy, łagodne tony z gier za poziomy i w Muscle Decku. Sześć grup, każda z własnym przełącznikiem."],
     ["Przypomnienie w dzień treningu", "Aplikacja przypominała tylko o passie, wieczorem przed jej końcem.", "W dzień treningu telefon przypomni ci, że czas poćwiczyć, o godzinie, którą wybierzesz. Tylko w aplikacji na Androida."],
   ],
   news1_11_2: [

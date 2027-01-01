@@ -326,7 +326,7 @@ export default {
     ["Sebesség", "Az app minden indításkor beolvasta mind a 15 nyelvet és az összes gyakorlatot.", "Csak azt olvassa be, amire szüksége van: majdnem kétszer gyorsabban indul, a Profil pedig nagyjából feleannyi idő alatt nyílik meg."],
     ["Barátok és Felszerelés", "A barátok egy hosszú, kereső nélküli listában voltak, a kinézeteidnek pedig nem volt saját helyük.", "Legfeljebb 4 barátot kitűzhetsz felülre, a többi egy kereshető lista. A Boltban ott a Felszerelés: minden kinézeted név és ritkaság szerint. Koppints egyre, hogy egészben lásd és felvedd."],
     ["A számaid", "Az izmonkénti sorozatok kilenc kis dobozban voltak, az edzéseket pedig csak szövegként lehetett másolni.", "A Profil → Statisztika lapon a figura az utolsó 7 napodat viseli: több sorozat, több szín. Az összes edzésedet pedig táblázatként (CSV) mentheted Excelhez, Google Táblázatokhoz vagy egy AI-hoz a Beállítások mentés ablakában."],
-    ["Hangok", "Egyetlen kapcsoló az összes hanghatáshoz.", "Hat csoport, mindegyik külön kapcsolóval."],
+    ["Hangok", "Egyetlen kapcsoló az összes hanghatáshoz, és néhány kellemetlen volt.", "Minden hang új: koppintások fán, kalimba a sorozatokhoz és rekordokhoz, lágy játékhangok a szintekhez és a Muscle Deckhez. Hat csoport, mindegyik külön kapcsolóval."],
     ["Emlékeztető edzésnapon", "Az app csak a szériára emlékeztetett, a vége előtti estén.", "Edzésnapon a telefonod szól, hogy ideje edzeni, az általad választott órában. Csak az Android appban."],
   ],
   news1_11_2: [

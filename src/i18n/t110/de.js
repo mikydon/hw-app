@@ -326,7 +326,7 @@ export default {
     ["Tempo", "Bei jedem Start hat die App alle 15 Sprachen und alle Übungen eingelesen.", "Sie liest nur, was sie braucht: Sie startet fast doppelt so schnell, und das Profil öffnet sich in etwa der halben Zeit."],
     ["Freunde und Inventar", "Freunde waren eine lange Liste ohne Suche, und deine Looks hatten keinen eigenen Platz.", "Bis zu 4 Freunde heftest du oben an, der Rest ist eine Liste mit Suche. Im Shop zeigt das Inventar alle deine Looks nach Name und Seltenheit: Tippe einen an, um ihn ganz zu sehen und anzulegen."],
     ["Deine Zahlen", "Sätze pro Muskel waren neun kleine Kästchen, und Trainings ließen sich nur als Text kopieren.", "In Profil → Statistik trägt die Figur deine letzten 7 Tage: mehr Sätze, mehr Farbe. Und alle Trainings kannst du als Tabelle (CSV) für Excel, Google Tabellen oder eine KI speichern, in den Einstellungen beim Sichern."],
-    ["Töne", "Ein Schalter für alle Soundeffekte.", "Sechs Gruppen, jede mit eigenem Schalter."],
+    ["Töne", "Ein Schalter für alle Soundeffekte, und manche klangen unangenehm.", "Alle Töne sind neu: Tippen auf Holz, eine Kalimba für Sätze und Rekorde, sanfte Spieltöne für Level und Muscle Deck. Sechs Gruppen, jede mit eigenem Schalter."],
     ["Erinnerung am Trainingstag", "Die App hat nur an die Serie erinnert, am Abend vor ihrem Ende.", "Am Trainingstag erinnert dich dein Handy ans Training, zu der Stunde, die du wählst. Nur in der Android-App."],
   ],
   news1_11_2: [

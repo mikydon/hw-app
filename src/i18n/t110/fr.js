@@ -326,7 +326,7 @@ export default {
     ["Rapidité", "À chaque démarrage, l’app lisait les 15 langues et tous les exercices.", "Elle ne lit que ce qu’il lui faut : elle démarre presque deux fois plus vite et le Profil s’ouvre en deux fois moins de temps environ."],
     ["Amis et Inventaire", "Les amis étaient une longue liste sans recherche, et tes looks n'avaient pas leur propre place.", "Épingle jusqu'à 4 amis en haut ; les autres sont une liste avec recherche. Dans la Boutique, l'Inventaire montre tous tes looks par nom et rareté : touche-en un pour le voir en entier et le porter."],
     ["Tes chiffres", "Les séries par muscle étaient neuf petites cases, et les séances ne se copiaient qu'en texte.", "Dans Profil → Statistiques, le personnage porte tes 7 derniers jours : plus de séries, plus de couleur. Et toutes tes séances s'enregistrent en tableau (CSV) pour Excel, Google Sheets ou une IA, dans les Réglages, à la sauvegarde."],
-    ["Sons", "Un seul interrupteur pour tous les effets sonores.", "Six groupes, chacun avec son interrupteur."],
+    ["Sons", "Un seul interrupteur pour tous les effets sonores, et certains étaient désagréables.", "Tous les sons sont nouveaux : des touches sur du bois, une kalimba pour les séries et les records, des sons de jeu doux pour les niveaux et Muscle Deck. Six groupes, chacun avec son interrupteur."],
     ["Rappel les jours d'entraînement", "L'appli ne rappelait que la flamme, le soir où elle allait s'éteindre.", "Un jour d'entraînement, ton téléphone te rappelle que c'est l'heure, à celle que tu choisis. Seulement dans l'appli Android."],
   ],
   news1_11_2: [

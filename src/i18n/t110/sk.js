@@ -326,7 +326,7 @@ export default {
     ["Rýchlosť", "Pri každom spustení apka čítala všetkých 15 jazykov aj všetky cviky.", "Číta len to, čo práve potrebuje: spustí sa takmer dvakrát rýchlejšie a Profil sa otvorí asi za polovicu času."],
     ["Priatelia a Inventár", "Priatelia boli jeden dlhý zoznam bez vyhľadávania a tvoje vzhľady nemali vlastné miesto.", "Najviac 4 kamarátov si pripneš navrch, ostatní sú v zozname s vyhľadávaním. V Obchode je Inventár: všetky tvoje vzhľady podľa mena a vzácnosti. Ťukni na niektorý, uvidíš ho celý a môžeš si ho nasadiť."],
     ["Tvoje čísla", "Série na sval boli deväť malých boxov a tréningy sa dali len skopírovať ako text.", "V Profil → Štatistiky má postavička na sebe tvojich posledných 7 dní: čím viac sérií, tým viac farby. A všetky tréningy si uložíš ako tabuľku (CSV) pre Excel, Google Tabuľky alebo AI v Nastavenia → Zálohovať."],
-    ["Zvuky", "Jeden prepínač pre všetky zvukové efekty.", "Šesť skupín a každú si zapneš alebo vypneš zvlášť."],
+    ["Zvuky", "Jeden prepínač pre všetky zvukové efekty a niektoré neboli príjemné.", "Všetky zvuky sú nové: ťukanie na drevo, kalimba za série a rekordy, jemné herné tóny za level a v Muscle Decku. Je ich šesť skupín a každú si zapneš alebo vypneš zvlášť."],
     ["Pripomienka v deň tréningu", "Apka pripomenula len sériu, večer pred jej koncom.", "Telefón ti v deň tréningu pripomenie, že je čas cvičiť, v hodine, ktorú si vyberieš. Len v Android appke."],
   ],
   news1_11_2: [
