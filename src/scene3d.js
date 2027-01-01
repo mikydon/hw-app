@@ -106,7 +106,7 @@ export function drawFigure(cv, id, i, j, k, look, mus, view) { // view = turned 
 }
 function drawScene(cv, id, F, p, look, mus, view) {
   const s = solve(p), cam = view ? turned(id, view, p.flip) : camera(id), m = things(F, s, look, p, view && cam); if (F.view2 && !view) return twoViews(cv, id, F, s, cam, look, mus, m, p.flip); const ok = draw3(cv, s, cam, look, mus, m); if (!ok) return ok;
-  if (F.line) bodyLine(cv, s, cam, p.bad); if (F.lens && !view) lensOver(cv, id, F, look, mus); return ok;
+  if (F.line) bodyLine(cv, s, cam, p.bad); if (F.lens && !view && !(cv.clientHeight > 0 && cv.clientHeight < 120)) /* on a thumbnail it is only a black dot */ lensOver(cv, id, F, look, mus); return ok;
 }
 // the same moment from a second side, next to the first one (Michael, Dec 24: the Pallof press "also from above", so it is
 // clear that the band pulls from the side). F.view2 = { yaw, pitch, fit: more points that must be seen }

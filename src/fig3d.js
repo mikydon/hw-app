@@ -58,7 +58,7 @@ export function solve(p) {
     const S = s ? "L" : "R", g = JS(s), sg = s ? -1 : 1, a = p.arms ? p.arms[s] : p.arm, dn = nrm(sub(g("elbow"), g("sh"))), cla = go(Rc, ch, J.chest, g("cla"));
     // free arm: up = raised forward (90 = level, 180 = overhead), out = away from the side, el = bend of the elbow, tw = turn
     // of the upper arm (+ = the forearm swings outwards); from the trunk (or from the world with `w`); fg = how far the fingers are bent (knuckles, tips) when they lie over an edge, th = thumb
-    const Rb = a.w ? RY(-(p.yaw || 0)) : Rc, W = a.q ? null : a.to; let u, v, f, sh, Rcl = Rc;
+    const Rb = a.w ? RY(-(p.yaw || 0)) : Rc, W = a.q ? null : a.toF && WHO.fem ? a.toF : a.to; /* toF = where this hand lies on the woman (her shoulder is smaller) */ let u, v, f, sh, Rcl = Rc;
     const fk = () => { if (a.nat) { const c = a.nat, d0 = nrm([c[0], c[1], c[2] * sg]), m0 = nrm([0.75, 0.05, 0.65 * sg]), R = mm(Rcl, mm(swing(m0, d0), swing(dn, m0))); u = app(Rcl, d0); f = app(rot(u, -(a.tw || 0) * sg), app(R, [1, 0, 0])); const e = (a.el || 0) * D; v = add(mul(u, Math.cos(e)), mul(f, Math.sin(e))); return; } if (a.q) { const B = mm(Rc, qmat(a.q.U)); u = B.slice(0, 3); f = B.slice(3, 6); const e = a.q.e; v = add(mul(u, Math.cos(e)), mul(f, Math.sin(e))); return; } const o = (a.out || 0) * sg, B = mm(Rb, mm(RZ(a.up || 0), RX(-o))), t = -(a.tw || 0) * sg; u = app(B, [0, -1, 0]); f = app(mm(B, RY(t)), [1, 0, 0]); const e = (a.el || 0) * D; v = add(mul(u, Math.cos(e)), mul(f, Math.sin(e))); };
     for (let n = 0; n < 5; n++) {
       sh = add(cla, app(Rcl, sub(g("sh"), g("cla"))));
@@ -116,7 +116,7 @@ const qmat = q => { const [x, y, z, w] = q; return [1 - 2 * (y * y + z * z), 2 *
 const slerp = (a, b, k) => { let d = a.reduce((q, v, i) => q + v * b[i], 0), g = 1; if (d < 0) { d = -d; g = -1; } const t = Math.acos(Math.min(1, d)), n = Math.sin(t), x = n < 1e-4 ? 1 - k : Math.sin((1 - k) * t) / n, y = (n < 1e-4 ? k : Math.sin(k * t) / n) * g; return a.map((v, i) => v * x + b[i] * y); };
 // An arm on its way from one pose to another moves in its joints, like a real one: the shoulder turns the shortest way,
 // the elbow bends, the wrist follows (mixing the places in the room made hands and forearms spin). a, b = full poses.
-const done = new WeakMap(), jointsOf = p => { let s = done.get(p); if (!s) done.set(p, (s = solve(p))); return s; };
+let done = new WeakMap(); const jointsOf = p => { let s = done.get(p); if (!s) done.set(p, (s = solve(p))); return s; };
 export function mixArm(a, b, h, k, more = 0) { const x = jointsOf(a).q[h], y = jointsOf(b).q[h], l = a.arms[h], r = b.arms[h], m = (i, j) => (i || 0) + ((j || 0) - (i || 0)) * k; return { q: { U: slerp(x.U, y.U, k), e: m(x.e, y.e) + more * D * Math.sin(Math.PI * k) ** 2, H: slerp(x.H, y.H, k) }, fg: x.fg.map((v, i) => m(v, y.fg[i])), wr: m(x.wr, y.wr), th: m(x.th, y.th), tb: x.tb.map((v, i) => m(v, y.tb[i])), grip: m(l.grip, r.grip), sg: m(l.sg, r.sg), pr: m(l.pr, r.pr) }; }
 // an arm on a longer way: from the first pose to the last one in one soft curve that the poses between pull to their side (a Bezier curve
 // of turns). Neighbours must be less than half a turn apart. Between two turns that are far apart `mixArm` may change the side and the arm jumps.
@@ -167,9 +167,20 @@ export function flatten(props) {
   const ps = props.parts || []; if (!ps.length) return props.v; let n = props.v.length; for (const p of ps) n += p.geo.length; const o = new Float32Array(n); o.set(props.v); let q = props.v.length;
   for (const { geo: g, M } of ps) for (let k = 0; k < g.length; k += 9) { for (let r = 0; r < 3; r++) { o[q + r] = M[r * 4] * g[k] + M[r * 4 + 1] * g[k + 1] + M[r * 4 + 2] * g[k + 2] + M[r * 4 + 3]; o[q + 3 + r] = M[r * 4] * g[k + 3] + M[r * 4 + 1] * g[k + 4] + M[r * 4 + 2] * g[k + 5]; o[q + 6 + r] = g[k + 6 + r]; } q += 9; } return o;
 }
-let B0 = null;
+// Two bodies with the same bones and muscles (2.0.0): the man is in the app, the woman's skin is a file of its own (room/body_f.js, 62 KB), loaded
+// only when she trains. `skinOf` = whose skin is on the bones now; the file comes at the start with the page when she is picked (template.html)
+let B0 = null, WHO = BODY; const womanHere = () => typeof self !== "undefined" && self.__hwBodyF;
+let wants = "m", asked = null; const seen = new Set();
+export const bodyNow = () => (WHO.fem ? "f" : "m");
+export const onBodyChange = f => { seen.add(f); return () => seen.delete(f); };
+export function setBody(k) { // "m" | "f"
+  wants = k === "f" ? "f" : "m"; if (wants === bodyNow()) return;
+  const put = () => { const to = wants === "f" ? womanHere() : BODY; if (!to || to === WHO) return; WHO = to; B0 = null; done = new WeakMap(); if (G) { const f = G.fast; Object.assign(G, body()); if (f) { G.gl.deleteBuffer(f.st); f.cols.forEach(b => G.gl.deleteBuffer(b)); f.cols.clear(); f.st = skinBuffer(G.gl, G); } } seen.forEach(f => f()); };
+  if (wants === "m" || womanHere()) return put(); if (asked || typeof document === "undefined") return;
+  asked = document.createElement("script"); asked.src = "room/body_f.js"; asked.onload = put; asked.onerror = () => { asked.remove(); asked = null; /* offline and never loaded: the man trains until the next try */ }; document.head.appendChild(asked);
+}
 function body() { // the model unpacked
-  if (B0) return B0; const raw = Uint8Array.from(atob(BODY.data), c => c.charCodeAt(0)), n = BODY.n, t = BODY.t, i16 = new Int16Array(raw.buffer.slice(0, n * 6)), ix = new Uint16Array(raw.buffer.slice(n * 6, n * 6 + t * 6)), o1 = n * 6 + t * 6, pos = new Float32Array(n * 3);
+  if (B0) return B0; const raw = Uint8Array.from(atob(WHO.data), c => c.charCodeAt(0)), n = WHO.n, t = WHO.t, i16 = new Int16Array(raw.buffer.slice(0, n * 6)), ix = new Uint16Array(raw.buffer.slice(n * 6, n * 6 + t * 6)), o1 = n * 6 + t * 6, pos = new Float32Array(n * 3);
   for (let i = 0; i < n * 3; i++) pos[i] = i16[i] / 10000;
   const done_ = () => { const F = []; for (let f = 0; f < t; f++) if (B0.fa[f * 2 + 1] & 32) for (let k = 0; k < 3; k++) { const v = ix[f * 3 + k]; if (!F.some(q => q[0] === v)) F.push([v, pos[v * 3 + 2] > 0 ? 0 : 1, /^arm/.test(BODY.bones[B0.bi[v * 4]]) ? 0 : 1]); } B0.fold = F; return B0; }; // the points of the folds of the armpits, their side and where they are (1 = on the trunk)
   B0 = { pos, ix, n, t, bi: raw.slice(o1, o1 + n * 4), bw: raw.slice(o1 + n * 4, o1 + n * 8), fa: raw.slice(o1 + n * 8, o1 + n * 8 + t * 2), fold: null, P: new Float32Array(n * 3), out: new Float32Array(t * 27) }; return done_();
@@ -177,6 +188,15 @@ function body() { // the model unpacked
 // every point of the skin of a solved pose and the bone it follows most (for the tests: nothing may go through a chair)
 export const skinPoints = s => { const g = body(); return { P: skinned(g, s), bone: Array.from({ length: g.n }, (_, i) => BODY.bones[g.bi[i * 4]]), n: g.n }; };
 const hex = h => { const v = parseInt(h.slice(1), 16); return [(v >> 16) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255]; };
+// the skin on the graphics chip: every point with its bones, and the bones its light follows
+function skinBuffer(gl, g) {
+  const m = g.t * 3, f = new ArrayBuffer(m * 32), F = new Float32Array(f), U = new Uint8Array(f), I = new Int8Array(f); for (let i = 0; i < m; i++) { const v = g.ix[i]; for (let k = 0; k < 3; k++) F[i * 8 + k] = g.pos[v * 3 + k]; for (let k = 0; k < 4; k++) { U[i * 32 + 12 + k] = g.bi[v * 4 + k]; U[i * 32 + 16 + k] = g.bw[v * 4 + k]; } const q = g.fold.find(x => x[0] === v); if (q) U[i * 32 + 15] = 200 + q[1] + 2 * q[2]; /* a point of the fold (its fourth bone has no weight) */ }
+  for (let t = 0; t < g.t; t++) { const n = g.fa[t * 2 + 1] & 16 ? 2 : 1, N = [0, 0, 0], W = {}; for (let j = 0; j < n * 3; j++) { const v = g.ix[t * 3 + j]; for (let k = 0; k < 4; k++) W[g.bi[v * 4 + k]] = (W[g.bi[v * 4 + k]] || 0) + g.bw[v * 4 + k]; }
+    for (let j = 0; j < n; j++) { const [A, B, C] = [0, 1, 2].map(k => { const v = g.ix[(t + j) * 3 + k] * 3; return [g.pos[v], g.pos[v + 1], g.pos[v + 2]]; }); cross(sub(B, A), sub(C, A)).forEach((v, k) => { N[k] += v; }); }
+    if (g.fa[t * 2 + 1] & 32) { /* the fold of the armpit is inside out while the arm hangs: its light comes from the place on the ribs */ const cb = BI.chest; N.fill(0); for (let j = 0; j < n * 3; j++) { const v = g.ix[t * 3 + j]; if (!/^arm/.test(BODY.bones[g.bi[v * 4]])) { N[0] += g.pos[v * 3] + 0.02; N[2] += (Math.abs(g.pos[v * 3 + 2]) - 0.128) * 2.5 * Math.sign(g.pos[v * 3 + 2]); } } for (const b in W) delete W[b]; W[cb] = 1; }
+    const nn = nrm(N), top = Object.entries(W).sort((a, b) => b[1] - a[1]).slice(0, 4), sum = top.reduce((a, x) => a + x[1], 0); for (let j = 0; j < n * 3; j++) { const o = (t * 3 + j) * 32; for (let k = 0; k < 3; k++) I[o + 20 + k] = Math.round(nn[k] * 127); top.forEach(([b, w], k) => { U[o + 24 + k] = +b; U[o + 28 + k] = Math.round(w / sum * 255); }); } t += n - 1; }
+  const st = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, st); gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW); return st;
+}
 function init() {
   if (G || dead) return G;
   try {
@@ -185,12 +205,7 @@ function init() {
     const prog = (v, f, at) => { const q = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(([t, s]) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(q, h); }); at.forEach((x, i) => gl.bindAttribLocation(q, i, x)); gl.linkProgram(q); if (!gl.getProgramParameter(q, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(q)); const u = {}; for (let i = gl.getProgramParameter(q, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) { const nm = gl.getActiveUniform(q, i).name; u[nm.replace("[0]", "")] = gl.getUniformLocation(q, nm); } return { q, u }; };
     G = { cv, gl, prop: prog(VP, FSP, ["p", "n", "c"]), dyn: gl.createBuffer(), ...body() };
     if (gl.getParameter(gl.MAX_VERTEX_UNIFORM_VECTORS) >= NB * 3 + 12 && gl.getParameter(gl.MAX_VERTEX_ATTRIBS) >= 7) try {
-      const g = G, m = g.t * 3, f = new ArrayBuffer(m * 32), F = new Float32Array(f), U = new Uint8Array(f), I = new Int8Array(f); for (let i = 0; i < m; i++) { const v = g.ix[i]; for (let k = 0; k < 3; k++) F[i * 8 + k] = g.pos[v * 3 + k]; for (let k = 0; k < 4; k++) { U[i * 32 + 12 + k] = g.bi[v * 4 + k]; U[i * 32 + 16 + k] = g.bw[v * 4 + k]; } const q = g.fold.find(x => x[0] === v); if (q) U[i * 32 + 15] = 200 + q[1] + 2 * q[2]; /* a point of the fold (its fourth bone has no weight) */ }
-      for (let t = 0; t < g.t; t++) { const n = g.fa[t * 2 + 1] & 16 ? 2 : 1, N = [0, 0, 0], W = {}; for (let j = 0; j < n * 3; j++) { const v = g.ix[t * 3 + j]; for (let k = 0; k < 4; k++) W[g.bi[v * 4 + k]] = (W[g.bi[v * 4 + k]] || 0) + g.bw[v * 4 + k]; }
-        for (let j = 0; j < n; j++) { const [A, B, C] = [0, 1, 2].map(k => { const v = g.ix[(t + j) * 3 + k] * 3; return [g.pos[v], g.pos[v + 1], g.pos[v + 2]]; }); cross(sub(B, A), sub(C, A)).forEach((v, k) => { N[k] += v; }); }
-        if (g.fa[t * 2 + 1] & 32) { /* the fold of the armpit is inside out while the arm hangs: its light comes from the place on the ribs */ const cb = BI.chest; N.fill(0); for (let j = 0; j < n * 3; j++) { const v = g.ix[t * 3 + j]; if (!/^arm/.test(BODY.bones[g.bi[v * 4]])) { N[0] += g.pos[v * 3] + 0.02; N[2] += (Math.abs(g.pos[v * 3 + 2]) - 0.128) * 2.5 * Math.sign(g.pos[v * 3 + 2]); } } for (const b in W) delete W[b]; W[cb] = 1; }
-        const nn = nrm(N), top = Object.entries(W).sort((a, b) => b[1] - a[1]).slice(0, 4), sum = top.reduce((a, x) => a + x[1], 0); for (let j = 0; j < n * 3; j++) { const o = (t * 3 + j) * 32; for (let k = 0; k < 3; k++) I[o + 20 + k] = Math.round(nn[k] * 127); top.forEach(([b, w], k) => { U[o + 24 + k] = +b; U[o + 28 + k] = Math.round(w / sum * 255); }); } t += n - 1; }
-      const q = prog(VPB, FSP, ["p", "b", "w", "c", "n", "e", "f"]), st = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, st); gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW); G.fast = { q, st, cols: new Map(), M: new Float32Array(NB * 12) };
+      const q = prog(VPB, FSP, ["p", "b", "w", "c", "n", "e", "f"]), st = skinBuffer(gl, G); G.fast = { q, st, cols: new Map(), M: new Float32Array(NB * 12) };
       const np = Math.min(80, Math.floor((gl.getParameter(gl.MAX_VERTEX_UNIFORM_VECTORS) - 12) / 3)); G.fast.gear = { q: prog(VPM(np), FSP, ["p", "n", "c"]), np, sets: [], made: 0, M: new Float32Array(np * 12) };
     } catch (e) { if (typeof console !== "undefined") console.warn("3D body on the processor:", e && e.message); }
     cv.addEventListener("webglcontextlost", e => { e.preventDefault(); G = null; });
@@ -254,7 +269,7 @@ export function draw3(out, s, cam, look, mus, props, keep = false, alpha = 1) {
   // the body: every point follows its bones, every face gets its own direction and one colour (low poly)
   const { ix, fa, out: o } = g, fast = !cam.cut && !window.__hwSlow3d && g.fast; let q = 0, lx = 0, ly = 0, lz = 0;
   // a muscle: how much it works (1 = main, less = helps → the main colour), or its own colour (the ranks on the Profile)
-  const base = ["skin", "wear", "shoe", "sole", "hair"].map(k => hex(look[k])), hot = hex(look.hot), mixc = (a, b, k) => a.map((c, i) => c + (b[i] - c) * k), of = (k, cloth) => { const v = mus && mus[k], b = base[cloth]; if (!v) return b; if (typeof v === "string") return mixc(b, hex(v), cloth ? 0.72 : 1); return cloth ? mixc(b, hot, v < 1 ? 0.24 : 0.55) : mixc(b, hot, v < 1 ? 0.45 : 1); };
+  const base = ["skin", "wear", "shoe", "sole", "hair", "trim"].map(k => hex(look[k])), hot = hex(look.hot), mixc = (a, b, k) => a.map((c, i) => c + (b[i] - c) * k), of = (k, cloth) => { const v = mus && mus[k], b = base[cloth]; if (!v) return b; if (typeof v === "string") return mixc(b, hex(v), cloth ? look.cloth || 0.24 : 1); return cloth ? mixc(b, hot, v < 1 ? 0.2 : 0.46) : mixc(b, hot, v < 1 ? 0.45 : 1); };
   const cut = cam.cut && BODY.bones.map(b => cam.cut.test(b)); // only these parts of the body
   // from very near, the pieces of a finger lie in the same place and flicker through each other like a pattern: the front piece comes 1–2 mm nearer (towards the eye, so its place in the picture stays)
   const near = cam.cut && BODY.bones.map(b => (/^fin3/.test(b) ? 0.0032 : /^fin2/.test(b) ? 0.0025 : /^fin1/.test(b) ? 0.0014 : /^thb/.test(b) ? 0.0008 : 0));

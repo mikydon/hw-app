@@ -1,9 +1,9 @@
 // 2.0.0, measured without a browser: (1) every exercise, warm-up and stretch keeps everything that touches the floor on its mat
 // (Michael, Dec 28, 2026: "sometimes they are off the mat"); (2) between the sets he drinks from a bottle: the fingers hold it, nothing
 // goes into it, the spout meets the mouth, joints stay within what people's joints can do and the hand never jerks.
-import { build } from "esbuild"; import { tmpdir } from "os"; import { join } from "path"; import { pathToFileURL, fileURLToPath } from "url";
+import { build } from "esbuild"; import { who } from "./who.mjs"; import { tmpdir } from "os"; import { join } from "path"; import { pathToFileURL, fileURLToPath } from "url";
 const W = fileURLToPath(new URL("..", import.meta.url)), o = join(tmpdir(), `hw-mat-${process.pid}.mjs`); let bad = 0; const ok = (c, n, x = "") => { if (!c) bad++; console.log(`${c ? "ok" : "FAIL"}  ${n}${c ? "" : "  " + JSON.stringify(x)}`); };
-await build({ stdin: { contents: `export * from "./src/drink3d.js"; export { matOf, poseAt3, baseCount } from "./src/scene3d.js"; export { FIGS3 } from "./src/poses3d.js"; export { solve, skinPoints } from "./src/fig3d.js";`, resolveDir: W }, bundle: true, format: "esm", platform: "node", outfile: o });
+await build({ stdin: { contents: `export * from "./src/drink3d.js"; export { matOf, poseAt3, baseCount } from "./src/scene3d.js"; export { FIGS3 } from "./src/poses3d.js"; export { solve, skinPoints } from "./src/fig3d.js";`, resolveDir: W }, bundle: true, plugins: [who], format: "esm", platform: "node", outfile: o });
 const D = await import(pathToFileURL(o).href), { matOf, FIGS3, poseAt3, baseCount, solve, skinPoints } = D;
 const only = process.argv[2];
 if (!only || only === "mat") {

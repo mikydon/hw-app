@@ -32,7 +32,7 @@ const RAD = Math.PI / 180;
 // a point of the room → its place on the picture; ppm = units in one metre
 export function spot(k, p) { const { yaw, pitch, T, wd, w = PW, h = PH } = ROOMS[k], a = yaw * RAD, b = pitch * RAD, d = p.map((v, i) => v - T[i]), ppm = h / wd; return { x: w / 2 + (d[0] * Math.cos(a) + d[1] * Math.sin(a)) * ppm, y: h / 2 - (-d[0] * Math.sin(a) * Math.sin(b) + d[1] * Math.cos(a) * Math.sin(b) + d[2] * Math.cos(b)) * ppm, ppm }; }
 // the light of the day (sun through the window) and of the evening (the lamp in the corner)
-const BASE = { skin: "#cfd1d8", wear: "#2f3e74", shoe: "#f2f4f8", sole: "#8b97b5", hair: "#2b3350", hot: "#ff6a3d", wood: "#8a5d3b", wood2: "#a9794f", wall: "#e9dfcc", pad: "#5a6c9a", pad2: "#46567f", metal: "#aab6d2", weight: "#b388ff", towel: "#ff9f5a", band: "#ff9f5a", steel: "#7583a6", cable: "#dbe4f7", grip: "#ff9f5a", cush: "#414a60", rubber: "#2a2f3b", rope: "#5d667c", foot: "#2a2f3b", iron: "#3b4254", seam: "#7f8aa8", cap: "#4a5268", wheel: "#3b4254", plate: "#5c6889", dark: 0.3 };
+const BASE = { skin: "#cfd1d8", wear: "#2f3e74", shoe: "#f2f4f8", sole: "#8b97b5", hair: "#2b3350", trim: "#8ea2e0", hot: "#ff6a3d", wood: "#8a5d3b", wood2: "#a9794f", wall: "#e9dfcc", pad: "#5a6c9a", pad2: "#46567f", metal: "#aab6d2", weight: "#b388ff", towel: "#ff9f5a", band: "#ff9f5a", steel: "#7583a6", cable: "#dbe4f7", grip: "#ff9f5a", cush: "#414a60", rubber: "#2a2f3b", rope: "#5d667c", foot: "#2a2f3b", iron: "#3b4254", seam: "#7f8aa8", cap: "#4a5268", wheel: "#3b4254", plate: "#5c6889", dark: 0.3 };
 const LIGHTS = {
   day: { sky: [0.95, 0.92, 0.88], sun: [0.92, 0.84, 0.74], world: [0.5, 0.8, 0.75], cast: [0.1, 0.95, -1.0] },
   outday: { sky: [0.98, 1.1, 1.25], sun: [1.15, 1.08, 0.94], world: [-0.75, 0.8, 0.45], cast: [-0.75, 0.8, 0.45] },
@@ -67,8 +67,8 @@ function mirrorCams(k, g, rot) {
   return [{ yaw: R.yaw - R.rot + rot, pitch: R.pitch, box: box(g.ox, g.oy) }, { yaw: 180 - R.yaw - R.rot + rot, pitch: R.pitch, box: box(g.w - g.ox - dx, g.oy - up) }];
 }
 export const MIRROR_SKIN = "#7d86a0";
-export function drawMirror(cv, k, p, night, mus, g, rot = 0) {
-  const R = ROOMS[k], w = cv.width, h = cv.height, d = w / g.w, c = cv.getContext("2d"), s = solve(p), [front, back] = mirrorCams(k, g, rot), look = { ...lightOf(night, R.rot - rot, front, k)(false), skin: MIRROR_SKIN }, o = spot(k, R.at), { x, y, z } = R.mir;
+export function drawMirror(cv, k, p, night, mus, g, rot = 0, cloth) { // cloth = how much of a muscle's colour goes through the clothes (more from near, or the buttock has no colour there)
+  const R = ROOMS[k], w = cv.width, h = cv.height, d = w / g.w, c = cv.getContext("2d"), s = solve(p), [front, back] = mirrorCams(k, g, rot), look = { ...lightOf(night, R.rot - rot, front, k)(false), skin: MIRROR_SKIN, cloth }, o = spot(k, R.at), { x, y, z } = R.mir;
   c.clearRect(0, 0, w, h); c.save(); c.beginPath(); [[x[0], z[0]], [x[1], z[0]], [x[1], z[1]], [x[0], z[1]]].forEach(([u, v], i) => { const q = spot(k, [u, y, v]), f = g.ppm / o.ppm; c[i ? "lineTo" : "moveTo"]((g.ox + (q.x - o.x) * f) * d, (g.oy + (q.y - o.y) * f) * d); }); c.closePath(); c.clip();
   c.translate(w, 0); c.scale(-1, 1); const ok = draw3(cv, s, back, { ...look, dark: 0.18 }, mus, null, true, 0.93); c.restore();
   return ok && draw3(cv, s, front, look, mus, null, true);

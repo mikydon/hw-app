@@ -30,7 +30,9 @@ try{var I=/*INKS*/{},s=JSON.parse(localStorage.getItem("domaci-trening-v1-settin
 <div id="root"></div>
 <noscript>HW App needs JavaScript. Please turn it on.</noscript>
 <script>/* the texts of the language in use (lang/<code>.js), before the app runs; the same choice as detectLang() in src/i18n/index.js */
-(function(){try{var A=/*LANGS*/[],c=null;try{c=JSON.parse(localStorage.getItem("domaci-trening-v1-settings")||"{}").lang}catch(e){}if(!c){var l=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<l.length&&!c;i++){var x=String(l[i]||"").slice(0,2).toLowerCase();if(x==="in")x="id";if(x==="en"||A.indexOf(x)>=0)c=x}}if(A.indexOf(c)>=0)document.write('<script src="lang/'+c+'.js"><\/script>')}catch(e){}})()</script>
+(function(){try{var A=/*LANGS*/[],c=null;try{c=JSON.parse(localStorage.getItem("domaci-trening-v1-settings")||"{}").lang}catch(e){}if(!c){var l=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<l.length&&!c;i++){var x=String(l[i]||"").slice(0,2).toLowerCase();if(x==="in")x="id";if(x==="en"||A.indexOf(x)>=0)c=x}}if(A.indexOf(c)>=0)document.write('<script src="lang/'+c+'.js"><\/script>')}catch(e){}
+/* the woman's skin, when she is the one who trains (whoTrains in App.jsx) */
+try{var g=function(k){return JSON.parse(localStorage.getItem('domaci-trening-v1-'+k)||'{}')||{}},w=g('settings').person||g('kcal').sex;if(w==='f')document.write('<script src="room/body_f.js"><\/script>')}catch(e){}})()</script>
 <script type="text/plain" id="hw-cloud">/*CLOUD*/</script>
 <script>
 /*APP*/

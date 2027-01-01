@@ -1,4 +1,4 @@
-import { cloneElement, Component, useState, useEffect, useLayoutEffect, useRef, useMemo, useId, useCallback, memo, startTransition, Fragment, createContext, useContext } from "react";
+import { cloneElement, Component, useState, useSyncExternalStore, useEffect, useLayoutEffect, useRef, useMemo, useId, useCallback, memo, startTransition, Fragment, createContext, useContext } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { remindSupported, remindSet, remindClear, remindDays, shareImage, askReview, restSupported, restPermission, restStart, restStop, restNativeBeeps, restOpenSettings, isNative, pushBack, setRootBack, exitApp, vibratePattern, keepScreenOn, openExternal, saveBackupFile, bkSupported, bkWrite, bkWriteAuto, bkList, bkRead, bkDelete, bkShare, BK_DIR, bkAutoFile, checkForUpdate, lastUpdate, lastGh, applyUpdateNow, latestApk, isTestBuild, apkState, onApk, apkSupported, apkRestore, apkDownload, apkCanInstall, apkAllow, apkInstall, onAppResume, healthState, healthConnect, healthSettings, healthSteps, healthFoodItems, healthBody, shareText, copyText, pushSupported, pushPermission, pushChannel, pushTokenWhy, pushDeleteToken, onPushTap, onPushToken, onPushReceived, hzSupported, hzInfo, hzSet, textZoomSupported, setTextZoom, isPlay, playCheck, playUpdate, PLAY_STORE_LINK, updTopic, onAppUrl, installCheck, openNotifSettings, showNotif, setNativeBg, backIsTop, backTopRun } from "./native.js";
 import { cloud, NICK_RE, SHARE_BASE, cleanCode, fmtCode } from "./cloud-lazy.js";
@@ -10,7 +10,7 @@ import { RANK_AT, EX_GROUPS } from "./ranks.js";
 import { LIB, W_RANK, wSetScore, wRankAt, REP_CAP, GROUPS_ORDER, EQUIP_ORDER } from "./exlib.js";
 import { EX_NAMES } from "./exnames.js";
 import { FIGS2, FIG_LAB, FIGS_WARM } from "./figs2.js";
-import { has3d, project } from "./fig3d.js";
+import { has3d, project, setBody, bodyNow, onBodyChange } from "./fig3d.js";
 import { pace } from "./pace3d.js";
 import { ROOMS, INDOOR, MAT, spot, lightOf, drawMan, drinking, gulpsAt, POSES, isNight, lampKey, PW, PH, NOW, DAY, trailAt, peakAt, wayX, WAY_H, WAY_N, drawMirror, pickMirror, MIRROR_SKIN } from "./room.js";
 import { drawInRoom, matOf, flipOf, roomBounds, bodyBounds, yawOf, drawFigure, turned, PITCH, labelOf, picOf, stepsOf, bothSides, backOf, isCut, cutSteps, baseCount } from "./scene3d.js";
@@ -259,7 +259,12 @@ const dayOfMain = id => (DAYS.find(d => d.ids.includes(id)) || {}).id;
 // another exercise of the same type (push/pull/legs/core), so every workout still trains all four.
 // It looks from the slot onwards and first skips exercises another day already uses, so A, B and C
 // keep different exercises where possible.
+// exSwap (2.0.0) = {slot: exercise}: replaced for good, from "For good" in the swap room or from the first start.
+const exSwap = slot => { const x = (setting("exSwap") || {})[slot]; return x && x !== slot && EX[x] && groupOf(x) === groupOf(slot) ? x : null; };
+// runs f as if these settings were saved already (the first start shows and starts the workout before the app is drawn again)
+const withSet = (st, f) => { const w = window._wset; window._wset = { ...(w || {}), ...st }; try { return f(); } finally { window._wset = w; } };
 function effId(slot, off = exOff()) {
+  const own = exSwap(slot); if (own && !off.has(own)) return own;
   if (!off.has(slot)) return slot;
   const g = ALT_GROUPS[groupOf(slot)] || [slot];
   const i = g.indexOf(slot);
@@ -283,6 +288,14 @@ const LEVEL_UP_AT = {
   b4: 25,
 };
 
+// The first start (2.0.0; an evaluation, Jan 1, 2027: "nobody is asked what they can do"): what each answer changes in the days A, B and C.
+// Leave-out lists = the exercises that load that part the most: knees = squats, lunges, wall sit, kneeling; wrists = hands under the body (the incline one
+// stays, it carries the least); shoulders = pressing overhead; lower back = lying back extensions and leg raises. Only the list of turned-off exercises is
+// saved, never what hurts.
+const START_SWAP = { no: { k1: "kIncl", r1: "kIncl", k3: "kIncl", row1: "superman", row2: "ytw", n1: "bridge", n2: "n1", n7: "bridge", b5: "birddog" }, some: { k1: "kKnee", r1: "kIncl", k3: "kKnee", n2: "lunge" }, many: {} };
+const START_OFF = { knee: ["n1", "n1q", "n2", "lunge", "wallsit", "kKnee"], wrist: ["k1", "k3", "k3e", "kKnee", "r1", "r1e", "birddog"], shoulder: ["r1", "r1e"], back: ["superman", "ytw", "legraise", "hollow"] };
+const START_FIG = { no: "kIncl", some: "kKnee", many: "k1" }, START_MIN = { 1: 5, 2: 13, 3: 19 };
+const startSet = a => ({ exSwap: { ...START_SWAP[a.can] }, exOff: [...new Set(a.hurt.flatMap(h => START_OFF[h]))], rounds: a.time });
 const WARMUP = [
   { id: "w1" },
   { id: "w2" },
@@ -989,7 +1002,10 @@ const canMove = id => { const f = FIGS[id]; return hasFig(id) && (f.length > 1 |
 // the drawn figures. `slow3` = measured while drawing.
 let slow3 = false;
 const is3 = id => !slow3 && id in FIGS3 && !(typeof window !== "undefined" && window.__hwNo3d) && has3d();
-const LOOK_D = { skin: "#c9d2e6", wear: "#3d4c74", shoe: "#e8ecf5", sole: "#8b97b5", hair: "#2f3a58", wood: "#6f86b8", wood2: "#4c5f8c", pad: "#5a6c9a", pad2: "#46567f", wall: "#52648f", metal: "#aab6d2", weight: "#b388ff", towel: "#ff9f5a", band: "#ff9f5a", steel: "#7583a6", cable: "#dbe4f7", grip: "#ff9f5a", cush: "#414a60", rubber: "#2a2f3b", rope: "#5d667c", foot: "#2a2f3b", iron: "#3b4254", seam: "#7f8aa8", cap: "#4a5268", wheel: "#3b4254", plate: "#5c6889" };
+const LOOK_D = { skin: "#c9d2e6", wear: "#3d4c74", shoe: "#e8ecf5", sole: "#8b97b5", hair: "#2f3a58", trim: "#8ea2e0", wood: "#6f86b8", wood2: "#4c5f8c", pad: "#5a6c9a", pad2: "#46567f", wall: "#52648f", metal: "#aab6d2", weight: "#b388ff", towel: "#ff9f5a", band: "#ff9f5a", steel: "#7583a6", cable: "#dbe4f7", grip: "#ff9f5a", cush: "#414a60", rubber: "#2a2f3b", rope: "#5d667c", foot: "#2a2f3b", iron: "#3b4254", seam: "#7f8aa8", cap: "#4a5268", wheel: "#3b4254", plate: "#5c6889" };
+// Who trains: the man or the woman (2.0.0, Settings → Appearance). Nothing picked yet = the sex from Calories, else the man. `useBody` redraws a figure after a change
+const whoTrains = (settings, kcal) => (settings && settings.person) || (kcal && kcal.sex === "f" ? "f" : "m");
+const useBody = () => useSyncExternalStore(onBodyChange, bodyNow);
 const look3 = () => ({ ...LOOK_D, hot: C.signal });
 const mus3 = id => { const l = LIB[id], m = {}; if (l) { l.s.forEach(x => (m[x] = 0.42)); l.m.forEach(x => (m[x] = 1)); } return m; };
 const mix = (a, b, k) => a + (b - a) * k, mixP = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k)];
@@ -1066,7 +1082,7 @@ function moment(steps, now, flow) {
   const [a, b, sec, how] = steps[i]; return [a, b, a === b ? 0 : (flow || how === "lin" ? x => x : how === "in" ? x => x * x : how === "out" ? x => x * (2 - x) : easeIO)(Math.min(1, t / sec))];
 }
 function Fig3({ id, still, at, pose: only, onPose, style }) {
-  const steps = useMemo(() => (canMove(id) ? moveSteps(id) : null), [id]), ref = useRef(null), cb = useRef(onPose), [, redraw] = useState(0); cb.current = onPose;
+  const steps = useMemo(() => (canMove(id) ? moveSteps(id) : null), [id]), ref = useRef(null), cb = useRef(onPose), [, redraw] = useState(0), who = useBody(); cb.current = onPose;
   const run = !!steps && !still && at === undefined && only === undefined && !reducedMotion(), flow = FIGS[id][0].flow, col = C.signal + C.ink + false;
   useEffect(() => {
     const cv = ref.current; if (!cv) return; let raf = 0, t0 = performance.now(), seen = true, shown = -1; const look = look3(), mus = mus3(id);
@@ -1081,7 +1097,7 @@ function Fig3({ id, still, at, pose: only, onPose, style }) {
     const loop = ts => { raf = requestAnimationFrame(loop); if (!seen || !pace.due(ts)) return; const c0 = performance.now(); draw(Math.max(0, (ts - t0) / 1000)); pace.add(performance.now() - c0); if (pace.slow && !window.__hwTestHooks) { slow3 = true; redraw(x => x + 1); } };
     raf = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); };
-  }, [run, id, still, at, only, col]);
+  }, [run, id, still, at, only, col, who]);
   if (!is3(id)) return hasFig(id) ? <Fig2 {...{ id, still, at, onPose, style }} /> : <MuscleIcons id={id} size={64} gap={2} />;
   return <canvas ref={ref} data-fig-move={only === undefined ? id : undefined} data-fig3={id} data-fig-run={run ? 1 : 0} aria-hidden="true" style={{ width: "100%", aspectRatio: "6 / 5", display: "block", ...style }} />;
 }
@@ -1395,7 +1411,7 @@ const useSplit = () => useMQ("(min-width: 760px) and (orientation: landscape), (
 // The person of the Profile in front of the mirror: he goes from pose to pose; between two poses nothing is drawn. `part` = a part
 // of the body the camera is close to (src/mirror3d.js): the picture of the room (`scene`) moves with the camera.
 function MirrorFig({ k, night, geo, st, mus, part, scene }) {
-  const ref = useRef(null), show = useRef(null), wake = useRef(null), [, redraw] = useState(0), g = geo.g, key = JSON.stringify(mus);
+  const ref = useRef(null), show = useRef(null), wake = useRef(null), [, redraw] = useState(0), who = useBody(), g = geo.g, key = JSON.stringify(mus);
   if (!show.current) show.current = mirrorShow(reducedMotion(), k);
   useEffect(() => {
     const cv = ref.current; if (!cv) return; const o = show.current; let raf = 0, tm = 0, last = 0, seen = true, dead = false;
@@ -1404,7 +1420,7 @@ function MirrorFig({ k, night, geo, st, mus, part, scene }) {
     const draw = () => {
       const d = Math.min(pace.res, window.devicePixelRatio || 1), w = Math.round(g.w * d), h = Math.round(g.h * d); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       const n = o.now(geo), v = n.view, near = Math.min(1, Math.abs(v.f - 1)); if (scene.current) scene.current.style.transform = v.f === 1 && !v.x && !v.y ? "" : `translate(${v.x.toFixed(2)}px, ${v.y.toFixed(2)}px) scale(${v.f.toFixed(4)})`;
-      if (!drawMirror(cv, k, n.p, night, cols(n.dim), at(v), n.rot)) { redraw(x => x + 1); return; }
+      if (!drawMirror(cv, k, n.p, night, cols(n.dim), at(v), n.rot, 0.24 + 0.2 * near)) { redraw(x => x + 1); return; }
       if (near > 0.01) { const c = cv.getContext("2d"); c.globalCompositeOperation = "destination-out"; [[geo.a - 34, geo.a + 14], [geo.b + 44, geo.b - 26]].forEach(([y0, y1]) => { const q = c.createLinearGradient(0, (y0 - g.y) * d, 0, (y1 - g.y) * d), up = y1 > y0; q.addColorStop(0, `rgba(0,0,0,${near})`); q.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = q; if (up) c.fillRect(0, 0, w, (y1 - g.y) * d); else c.fillRect(0, (y1 - g.y) * d, w, h); }); c.globalCompositeOperation = "source-over"; } // under the tabs and the words he fades out
     };
     const loop = ts => { raf = 0; if (dead) return; if (!pace.due(ts)) { raf = requestAnimationFrame(loop); return; } const c0 = performance.now(), mv = o.step(last ? Math.min(0.05, (ts - last) / 1000) : 0.016); last = ts; draw(); pace.add(performance.now() - c0); if (pace.slow && !window.__hwTestHooks) { slow3 = true; redraw(x => x + 1); return; } if (mv) raf = requestAnimationFrame(loop); else rest(); };
@@ -1415,7 +1431,7 @@ function MirrorFig({ k, night, geo, st, mus, part, scene }) {
     const io = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(e => { const v = e[e.length - 1].isIntersecting; if (v === seen) return; seen = v; if (v) go(); else { clearTimeout(tm); cancelAnimationFrame(raf); raf = 0; } }) : null; if (io) io.observe(cv);
     const vis = () => { if (!document.hidden) go(); else clearTimeout(tm); }; document.addEventListener("visibilitychange", vis);
     return () => { dead = true; clearTimeout(tm); cancelAnimationFrame(raf); if (io) io.disconnect(); document.removeEventListener("visibilitychange", vis); };
-  }, [k, night, key, part, geo.W, geo.a, geo.b, g.w, g.h, g.ox, g.oy, g.y, g.ppm, slow3]);
+  }, [k, night, key, part, geo.W, geo.a, geo.b, g.w, g.h, g.ox, g.oy, g.y, g.ppm, slow3, who]);
   return <canvas ref={ref} data-room-fig="mirror" data-room-near={part || undefined} data-keep-color="" aria-hidden="true" style={{ position: "absolute", left: g.x, top: g.y, width: g.w, height: g.h, zIndex: 1, pointerEvents: "none" }} />;
 }
 // the room under the numbers on a wide screen: the same picture (and after its end the same one turned over), blurred and darkened. It is painted once on a
@@ -1450,7 +1466,7 @@ function RoomPic({ k, night, style }) {
 // the person: `id` = an exercise, otherwise he stands (a tap = a pose) or sits. g = the box of the picture on the stage in px, the
 // place of his floor point in it (ox, oy) and px in one metre
 function RoomFig({ k, id, sit, night, g, st, tempo, freeze, onPose, glug }) {
-  const ref = useRef(null), [, redraw] = useState(0), cb = useRef(onPose), own = useRef({ n: 0, k: 0, want: 0 }); cb.current = onPose; st = st || own;
+  const ref = useRef(null), [, redraw] = useState(0), who = useBody(), cb = useRef(onPose), own = useRef({ n: 0, k: 0, want: 0 }); cb.current = onPose; st = st || own;
   const steps = useMemo(() => (id && canMove(id) ? moveSteps(id) : null), [id]), run = !reducedMotion() && !freeze && (!id || !!steps);
   useEffect(() => {
     const cv = ref.current; if (!cv) return; let raf = 0, seen = true, last = 0, shown = -1, odd = false, cost = 0, gulps = 0; const t0 = performance.now(), R = ROOMS[k], yaw = id ? yawOf(id) : R.yaw - R.rot;
@@ -1474,7 +1490,7 @@ function RoomFig({ k, id, sit, night, g, st, tempo, freeze, onPose, glug }) {
       if (sit && glug) { const n = gulpsAt((ts - t0) / 1000); if (n === gulps + 1 && ts - last < 400 && !document.hidden && !restNativeBeeps()) playSound("gulp", "room", (n - 1) % 2); gulps = n; }
       const c0 = performance.now(); step(Math.min(0.07, last ? (ts - last) / 1000 : 0)); last = ts; draw(Math.max(0, (ts - t0) / 1000)); cost = performance.now() - c0; pace.add(cost); if (pace.slow && !window.__hwTestHooks) { slow3 = true; redraw(x => x + 1); } };
     raf = requestAnimationFrame(loop); return () => { cancelAnimationFrame(raf); if (io) io.disconnect(); };
-  }, [k, id, sit, night, run, tempo, g.w, g.h, g.ox, g.oy, g.ppm, g.up, slow3]);
+  }, [k, id, sit, night, run, tempo, g.w, g.h, g.ox, g.oy, g.ppm, g.up, slow3, who]);
   return <canvas ref={ref} data-room-fig={id || (sit ? "sit" : "man")} data-fig-move={id || undefined} data-fig3={id || undefined} data-fig-run={run ? 1 : 0} data-fig-ppm={id ? `${g.ppm.toFixed(1)}/${g.one.toFixed(1)}` : undefined} aria-hidden="true" style={{ position: "absolute", left: g.x, top: g.y, width: g.w, height: g.h, zIndex: 1, pointerEvents: "none", ...(g.fade ? { WebkitMaskImage: g.fade, maskImage: g.fade } : {}) }} />;
 }
 const fadeOf = (a, b) => `linear-gradient(${a > 0 ? `transparent ${Math.max(0, Math.round(a - 34))}px, #000 ${Math.round(a)}px` : "#000 0"}, #000 ${Math.round(b - 4)}px, transparent ${Math.round(b + 24)}px)`;
@@ -2072,7 +2088,7 @@ const stamp = d => `${dateKey(d)}-${String(d.getHours()).padStart(2, "0")}${Stri
 // 1.10.0 (Michael, Nov 11: "the main theme should be the universal black, OLED"): new installs start in Black;
 // everyone who already has saved settings keeps the theme stored there (Navy was always saved explicitly).
 const REVIEW_MIN = 6, REVIEW_DAYS = 10; // 1.10.0 Google Play rating: workouts and days of use before the first ask
-const DEFAULT_SETTINGS = { sndTap: true, sndFx: true, sndTimer: true, volume: "mid", vibrate: true, keepAwake: true, exOff: [] };
+const DEFAULT_SETTINGS = { sndTap: true, sndFx: true, sndTimer: true, volume: "mid", vibrate: true, keepAwake: true, exOff: [], exSwap: {} };
 const loadSettings = () => readSaved(SETTINGS_KEY);
 async function saveSettings(st) { await store.set(SETTINGS_KEY, JSON.stringify(st)); }
 const loadProfile = () => readSaved(PROFILE_KEY);
@@ -2465,7 +2481,7 @@ const agoShort = ts => {
 };
 const INBOX = { ids: [], unseen: 0, hot: false, open: false, on: false, subs: new Set() };
 // buttons in the inbox that go somewhere else or open another sheet close the inbox first (sharing, ✕, downloads don't)
-const INBOX_GO = "[data-gear-go], [data-inbox-msg], [data-setup-fix], [data-update-open], [data-chest-go], [data-tour-offer-go], [data-apk-install], [data-play-update], [data-dl-now]";
+const INBOX_GO = "[data-gear-go], [data-late-go], [data-inbox-msg], [data-setup-fix], [data-update-open], [data-chest-go], [data-tour-offer-go], [data-apk-install], [data-play-update], [data-dl-now]";
 const inboxSet = o => { Object.assign(INBOX, o); INBOX.subs.forEach(f => f()); };
 function useInbox() {
   const [, bump] = useState(0);
@@ -3187,11 +3203,13 @@ function SignPost({ children }) {
 }
 // What the menu holds (profile, back to the workout, the screens, about): in the ☰ drawer, or on a wide screen in the
 // side panel that stays open (1.7.0).
+// 2.0.0: somebody new sees the Shop and Muscle Deck after the third workout (settings.obNew is set only by the first start: who trained before notices nothing)
+const LATE = ["shop", "game"], LATE_N = 3, lateHidden = n => setting("obNew") === 1 && n < LATE_N;
 function MenuBody({ screen, history, profile, session, onGo, onResume, onNews, gh, dl, badge, apk, busy, claimN = 0, chestN = 0, onTour, tourN = 0 }) {
   const lv = levelInfo(totalXP(history));
   const st = streakInfo(history, dateKey());
   // 1.8.2 (a tester: "too much text"): icon + name only; counts stay as the red badge (no description lines)
-  const items = MENU_ORDER.map(id => ({ id, label: navTitle(id), badge: id === "friends" ? badge : id === "shop" ? chestN : 0 })), me = screen === "profile" && !session;
+  const late = lateHidden(history.length), items = MENU_ORDER.filter(id => !late || !LATE.includes(id)).map(id => ({ id, label: navTitle(id), badge: id === "friends" ? badge : id === "shop" ? chestN : 0 })), me = screen === "profile" && !session;
   return (
     <SignPost>
       <button onClick={() => onGo("profile")} data-menu-me data-screen="profile" aria-current={me ? "page" : undefined} aria-label={`${navTitle("profile")}: ${profile.name || T("defaultName")}`} className="drawerItem" style={{ ...btnBase, "--i": 0, position: "relative", display: "flex", alignItems: "center", gap: 12, padding: "11px 14px 12px", borderRadius: 8, background: me ? C.signal : "linear-gradient(170deg, var(--pp1), var(--pp2))", borderBottom: `4px solid ${me ? EDGE[C.signal] : "#a98a5c"}`, color: INKP, textAlign: "left", boxShadow: "0 4px 8px #06100c4d" }}>
@@ -3591,7 +3609,7 @@ function ApkUpdateCard({ info, busy, onClose, inMenu }) {
 // 1.11.0 (Michael, Dec 21, 22:45: "put the tips at the bottom, as a tile that doesn't change, so it doesn't jump"; "and add
 // many more"): one tile at the end of Home's Today page, always there, always the same height (a title row + 4 lines in em, so it
 // also holds with bigger text); a tip a day in turn, ↻ shows the next one, › opens the place the tip is about.
-const TIPS = [
+const ALL_TIPS = [
   { k: "reps" }, { k: "bell" }, { k: "themes", go: "settings", page: "look" }, { k: "quick5" }, { k: "plans", go: "plans" },
   { k: "lastRound" }, { k: "exercises", go: "settings", page: "exercises" }, { k: "badges", go: "profile" }, { k: "minimize" },
   { k: "calories", go: "calories" }, { k: "goal" }, { k: "deck", go: "game" }, { k: "backup", go: "settings" }, { k: "sides" },
@@ -3600,7 +3618,8 @@ const TIPS = [
   { k: "stats", go: "profile" }, { k: "profile", go: "profile" }, { k: "kcalWorkout", go: "calories" }, { k: "tour" },
   { k: "language", go: "settings" }, { k: "sounds", go: "settings" }, { k: "news" }, { k: "birthday", go: "calories" },
 ];
-function TipTile({ onGo }) {
+function TipTile({ onGo, n = 99 }) {
+  const TIPS = lateHidden(n) ? ALL_TIPS.filter(t => !LATE.includes(t.go)) : ALL_TIPS;
   const day = Math.floor(new Date(dateKey() + "T12:00:00").getTime() / 864e5);
   const [off, setOff] = useState(0);
   const tip = TIPS[(((day + off) % TIPS.length) + TIPS.length) % TIPS.length];
@@ -3854,11 +3873,12 @@ function DayGrid({ value, max, onChange }) {
     </div>
   );
 }
+const OB_THREE = ["can", "time", "hurt", "mine"];
 const OB_LONG = ["acct", "birth", "activity", "goal", "hc"]; // steps with more under him
-function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acct = { st: "out" }, onSignIn, onCreate }) {
+function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, onGo, acct = { st: "out" }, onSignIn, onCreate }) {
   const thisYear = parseKey(dateKey()).getFullYear();
   const k0 = kcal || {}, b0 = profile.birth || {};
-  const [id, setId] = useState(typeof start === "number" ? (start === 0 && acct.st !== "in" && onSignIn ? "acct" : OB_STEPS[start] || "name") : start);
+  const [id, setId] = useState(typeof start === "number" ? (start === 0 ? "can" : OB_STEPS[start] || "name") : start);
   const [dir, setDir] = useState(1);
   // App only: offer Health Connect right after the name (steps, weight and height come from there; age and gender don't).
   const [hcAvail, setHcAvail] = useState(false);
@@ -3873,7 +3893,9 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
   const [fromCloud, setFromCloud] = useState([]); // steps filled in from the account's cloud backup (1.5.0)
   const signedIn = acct.st === "in";
   const needNick = signedIn && !acct.prof && !!onCreate;
-  const steps = [...(acctStep ? ["acct"] : []), "name", ...(hcAvail ? ["hc"] : []), "sex", "birth", "height", "weight", "activity", "goal"];
+  // 2.0.0: three questions, the first workout, then the account and the calories (after the workout, start = "acct")
+  const [ans, setAns] = useState({ can: "some", time: 3, hurt: [] }), three = OB_THREE.includes(id), back3 = start === 0 && !three;
+  const steps = three ? OB_THREE : [...(acctStep ? ["acct"] : []), "name", ...(hcAvail ? ["hc"] : []), "sex", "birth", "height", "weight", "activity", "goal"];
   const step = Math.max(0, steps.indexOf(id));
   const [name, setName] = useState(profile.name && profile.name !== "User" ? profile.name : "");
   const [sex, setSex] = useState(k0.sex || "");
@@ -3886,7 +3908,7 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
   const [err, setErr] = useState("");
   const [askDate, setAskDate] = useState(false);
   const last = steps.length - 1;
-  const goTo = n => { setErr(""); setDir(n >= step ? 1 : -1); if (n > last) onDone(); else { setId(steps[n]); window.scrollTo(0, 0); } };
+  const goTo = n => { setErr(""); setDir(n >= step ? 1 : -1); if (n > last) { if (three) { onGo(ans); return; } if (back3) { setId("can"); window.scrollTo(0, 0); return; } onDone(); } else { setId(steps[n]); window.scrollTo(0, 0); } };
   const connectHc = async () => {
     unlockAudio(); sfxTap(); setHcRes("busy");
     const ok = await healthConnect(false);
@@ -3902,7 +3924,7 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
   const saveK = patch => setKcal({ ...(kcal || {}), ...patch, log: (kcal && kcal.log) || {} });
   const daysIn = month ? new Date(Number(year) || 2000, month, 0).getDate() : 31;
   const num = (v, max) => v.replace(/[^0-9]/g, "").slice(0, max);
-  const filled = { acct: signedIn, name: !!name.trim(), hc: !!(hcRes && hcRes.ok), sex: !!sex, birth: year.length === 4, height: !!height, weight: !!weight, activity: !!activity, goal: true }[id];
+  const filled = { acct: signedIn, name: !!name.trim(), hc: !!(hcRes && hcRes.ok), sex: !!sex, birth: year.length === 4, height: !!height, weight: !!weight, activity: !!activity, goal: true }[id] ?? true;
   const [busy, setBusy] = useState(false);
   const signIn = cred => {
     if (!age16 || busy) return;
@@ -3944,13 +3966,13 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
     } else if (id === "height") { const h = Number(height); if (h < 100 || h > 250) { setErr(T("kcErrHeight")); return; } if (h !== (kcal || {}).height) saveK({ height: h, hTs: Date.now(), hSrc: "me" }); }
     else if (id === "weight") { const w = Number(weight); if (w < 30 || w > 300) { setErr(T("kcErrWeight")); return; } if (w !== (kcal || {}).weight) saveK(addWeight(kcal || {}, w, dateKey(), Date.now())); }
     else if (id === "activity") saveK({ activity });
-    sfxCheck(); goTo(step + 1);
+    unlockAudio(); sfxCheck(); goTo(step + 1);
   };
   const age = ageOn(profile.birth, dateKey());
   const miss = missingSetup(profile, kcal).kcal;
   const night = useNight();
-  const title = txt => <div data-ob-title style={{ fontFamily: DISPLAY, fontSize: 36, fontWeight: 900, lineHeight: 1, color: C.chalk }}>{txt}</div>;
-  const desc = txt => <div data-ob-desc style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, margin: "8px 0 18px" }}>{txt}</div>;
+  const title = txt => <div data-ob-title style={{ fontFamily: DISPLAY, fontSize: three ? "min(36px, 4.9vh)" : 36, fontWeight: 900, lineHeight: 1, color: C.chalk }}>{txt}</div>;
+  const desc = txt => <div data-ob-desc style={{ fontSize: 15, color: C.dim, lineHeight: 1.5, margin: three ? "min(8px, 1vh) 0 min(18px, 2vh)" : "8px 0 18px" }}>{txt}</div>;
   const bigField = { display: "block", width: "100%", boxSizing: "border-box", fontFamily: BODY, fontSize: 24, fontWeight: 800, padding: "14px 16px", borderRadius: 16, border: `1.5px solid ${C.line}`, background: C.panel, color: C.chalk, outline: "none" };
   const numField = (val, set, max, ph, unit, label) => (
     <div style={{ position: "relative" }}>
@@ -3975,20 +3997,27 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
       );
   const head = <>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6, minHeight: 34 }}>
-        {step > 0 ? <button data-ob-back onClick={() => { sfxBack(); goTo(step - 1); }} aria-label={T("back")} style={{ ...btnBase, background: "transparent", color: C.chalk, fontSize: 15, padding: "6px 2px", flexShrink: 0 }}><IcoI n="left" />{" "}{T("back")}</button> : <span />}
+        {step > 0 || back3 ? <button data-ob-back onClick={() => { sfxBack(); if (step > 0) goTo(step - 1); else { setErr(""); setDir(-1); setId("can"); window.scrollTo(0, 0); } }} aria-label={T("back")} style={{ ...btnBase, background: "transparent", color: C.chalk, fontSize: 15, padding: "6px 2px", flexShrink: 0 }}><IcoI n="left" />{" "}{T("back")}</button> : <span />}
         <span style={{ flex: 1 }} />
         <button data-ob-skipall onClick={() => { sfxTap(); onDone(); }} style={{ ...btnBase, background: "transparent", color: C.dim, fontSize: 13, padding: "6px 2px", flexShrink: 0 }}>{T("obSkipAll")}</button>
       </div>
-      <div aria-label={T("obStep", { n: step + 1, m: steps.length })} role="img" style={{ display: "flex", gap: 5, marginBottom: 8 }}>
-        {/* 1.11.0 (design video "the biggest onboarding mistake is a progress bar that starts empty"): the first piece
-            stands for "you got the app" and is always full, so step 1 never starts at 0 */}
-        <span data-ob-seg="got" style={{ flex: 1, height: 5, borderRadius: 99, background: C.signal }} />
-        {steps.map((_, i) => <span key={i} data-ob-seg={i < step ? "done" : i === step ? "now" : "todo"} style={{ flex: 1, height: 5, borderRadius: 99, background: i < step ? C.signal : i === step ? `${C.signal}aa` : C.panelHi, transition: "background .3s" }} />)}
+      <div aria-label={T("obStep", { n: Math.min(step + 1, three ? 3 : 99), m: three ? 3 : steps.length })} role="img" style={{ display: "flex", gap: 5, marginBottom: 8 }}>
+        {/* 2.0.0: as many pieces as there are steps (an extra one that was always full read as a mistake) */}
+        {steps.slice(0, three ? 3 : 99).map((_, i) => <span key={i} data-ob-seg={i < step ? "done" : i === step ? "now" : "todo"} style={{ flex: 1, height: 5, borderRadius: 99, background: i < step ? C.signal : i === step ? `${C.signal}aa` : C.panelHi, transition: "background .3s" }} />)}
       </div>
-      <div style={{ fontSize: 13, color: C.dim, fontWeight: 700, marginBottom: 18 }}>{T("obStep", { n: step + 1, m: steps.length })}</div>
+      <div style={{ fontSize: 13, color: C.dim, fontWeight: 700, marginBottom: 18 }}>{id === "mine" ? T("ob3Ready") : T("obStep", { n: step + 1, m: three ? 3 : steps.length })}</div>
   </>;
   const body = (
       <div key={id} className={dir > 0 ? "obIn" : "obBack"}>
+        {three && (() => {
+          const look = on => ({ ...btnBase, minHeight: "clamp(48px, 7vh, 56px)", borderRadius: 16, background: on ? C.signal : `${C.ink}d9`, color: on ? C.signalInk : C.chalk, fontSize: 16, fontWeight: 700, lineHeight: 1.25 });
+          const pickOne = (k, v, rows, lb) => <div role="radiogroup" aria-label={lb} style={{ display: "grid", gap: 8 }}>{rows.map(([x, a, b]) => <button type="button" key={x} role="radio" aria-checked={v === x} data-ob3={x} onClick={() => { sfxTap(); setAns({ ...ans, [k]: x }); }} className="hitPad" style={{ ...look(v === x), "--hp": "4px", display: "flex", alignItems: "center", gap: 12, width: "100%", textAlign: "left", padding: "9px 16px" }}><span style={{ flex: 1, minWidth: 0 }}>{a}</span><span style={{ flexShrink: 0, maxWidth: "50%", textAlign: "right", fontSize: 15, fontWeight: 500 }}>{b}</span></button>)}</div>;
+          if (id === "can") return <>{title(T("ob3Can"))}{desc(T("ob3CanD"))}{pickOne("can", ans.can, [["no", T("ob3No"), T("ob3NoD")], ["some", T("ob3Some"), T("ob3SomeD")], ["many", T("ob3Many"), T("ob3ManyD")]], T("ob3Can"))}</>;
+          if (id === "time") return <>{title(T("ob3Time"))}{desc(T("ob3TimeD"))}{pickOne("time", ans.time, [1, 2, 3].map(n => [n, T("pvMin", { n: START_MIN[n] }), TP("rounds", n)]), T("ob3Time"))}</>;
+          if (id === "hurt") return <>{title(T("ob3Hurt"))}{desc(T("ob3HurtD"))}<div role="group" aria-label={T("ob3Hurt")} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>{Object.keys(START_OFF).map(h => { const on = ans.hurt.includes(h); return <button type="button" key={h} role="checkbox" aria-checked={on} data-ob3={h} onClick={() => { sfxTap(); setAns({ ...ans, hurt: on ? ans.hurt.filter(x => x !== h) : [...ans.hurt, h] }); }} className="hitPad" style={{ ...look(on), "--hp": "4px", padding: "8px 10px", overflowWrap: "anywhere" }}>{T("ob3_" + h)}</button>; })}</div></>;
+          const st = startSet(ans), ids = withSet(st, () => DAYS[0].ids.map(x => effId(x)));
+          return <>{title(T("ob3Mine"))}{desc(T("ob3MineD", { ex: TP("exN", ids.length), min: T("pvMin", { n: START_MIN[ans.time] }) }).replace("..", "."))}<div data-ob3-ex={ids.join(" ")} style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8 }}>{ids.map(x => <div key={x} style={{ padding: "5px 5px 9px", borderRadius: 16, background: `${C.ink}d9`, color: C.chalk, fontSize: "clamp(11px, 3.4vw, 13px)", fontWeight: 700, lineHeight: 1.2, textAlign: "center", minWidth: 0 }}><PlanPic id={x} style={{ width: "100%", borderRadius: 11 }} /><span lang={LANG} style={{ display: "block", marginTop: 6, overflowWrap: "anywhere", hyphens: "auto" }}>{EX[x].name}</span></div>)}</div></>;
+        })()}
         {id === "acct" && <>
           <Logo size={56} />
           <div style={{ marginTop: 14 }}>{title(T("obAcctT"))}</div>
@@ -4078,8 +4107,9 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
             : <div data-ob-nodata style={{ fontSize: 15, color: C.signal, lineHeight: 1.5 }}>{T("setupNoKcal", { what: miss.map(f => T("setup_" + f)).join(", ") })}</div>}
         </>}
         {err && <div role="alert" style={{ fontSize: 15, color: "#ff8a80", fontWeight: 700, marginTop: 12 }}>{err}</div>}
-        {(id !== "goal" || (cl("goal") && kcal && kcal.goal)) && (id !== "hc" || filled) && (id !== "acct" || filled) && <button data-ob-next disabled={!filled || busy} onClick={() => next()} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 22, opacity: filled && !busy ? 1 : 0.45 }}>{busy ? "…" : T("obNext")}</button>}
-        {id !== "hc" && (id !== "acct" || !filled) && <button data-ob-skip onClick={() => {
+        {(id !== "goal" || (cl("goal") && kcal && kcal.goal)) && (id !== "hc" || filled) && (id !== "acct" || filled) && <button data-ob-next disabled={!filled || busy} onClick={() => next()} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: three ? "min(22px, 2.4vh)" : 22, opacity: filled && !busy ? 1 : 0.45 }}>{busy ? "…" : T(id === "mine" ? "start" : id === "hurt" && !ans.hurt.length ? "ob3None" : "obNext")}</button>}
+        {id === "can" && onSignIn && acct.st !== "in" && <button type="button" data-ob-have onClick={() => { sfxTap(); setDir(1); setId("acct"); window.scrollTo(0, 0); }} style={roomQuiet()}>{T("ob3Have")}</button>}
+        {!three && id !== "hc" && (id !== "acct" || !filled) && <button data-ob-skip onClick={() => {
             sfxTap();
             // a name that came from Google stays when this step is skipped
             if (id === "name" && gName && name.trim() === gName) setProfile({ ...profile, name: gName });
@@ -4091,7 +4121,7 @@ function Onboarding({ start = 0, profile, setProfile, kcal, setKcal, onDone, acc
   return (
     <div data-onboard={step} data-ob-step={id}>
       {ask}
-      <RoomStage k="home" night={night} tail={0} cheer={id} lift={OB_LONG.includes(id) ? 1 : 0.4} minMid={OB_LONG.includes(id) ? "min(60vw, 40vh)" : "min(330px, 38vh)"} padTop={14} top={<div style={{ pointerEvents: "auto" }}>{head}</div>} deck={body} />
+      <RoomStage k={id === "can" ? "work" : "home"} id={id === "can" ? START_FIG[ans.can] : undefined} night={night} tail={0} cheer={id === "can" ? undefined : id} lift={OB_LONG.includes(id) ? 1 : 0.4} minMid={three ? `clamp(70px, calc(100vh - ${{ can: 560, time: 530, hurt: 500, mine: 500 }[id]}px), 330px)` : OB_LONG.includes(id) ? "min(60vw, 40vh)" : "min(330px, 38vh)"} padTop={14} top={<div style={{ pointerEvents: "auto" }}>{head}</div>} deck={body} />
     </div>
   );
   
@@ -4440,7 +4470,7 @@ function RecapCard({ recap: r, history, onClose }) {
 }
 // 1.11.0: what waits behind the bell. Lives next to the top bar on EVERY screen (Michael, Dec 25: "there's a lot more in the
 // bell than what was on Home, so have it everywhere"): messages, friend requests, updates, things to finish, chests, recaps.
-function Inbox({ screen, history, ui, setUi, active, profile, kcal, onGo, upd, apk, dl, onDlClose, onSetup, tourOffer, chestN = 0, soc = [], people = {}, onSoc }) {
+function Inbox({ screen, history, ui, setUi, active, profile, kcal, onGo, upd, apk, dl, onDlClose, onSetup, tourOffer, chestN = 0, soc = [], people = {}, onSoc, onLate }) {
   const today = dateKey(), last = history[history.length - 1];
   const lastTs = last ? entryTs(last) : 0;
   const showDone = !!last && last.date >= today && ui.doneHiddenTs !== lastTs;
@@ -4456,10 +4486,11 @@ function Inbox({ screen, history, ui, setUi, active, profile, kcal, onGo, upd, a
     ui.autoFz && ui.autoFz.day === today && ui.autoFzHidden !== ui.autoFz.day && "autofz",
     yearR && "year", // 1.10.0: the year in one card, Dec 15 to Jan 10
     recap && "recap", // 1.10.0: last week, Monday to Wednesday
-    chestN > 0 && ui.chestHidden !== weekKey(today) && "chest", // 1.9.0
+    chestN > 0 && !lateHidden(history.length) && ui.chestHidden !== weekKey(today) && "chest", // 1.9.0
     tourOffer && "tour",
+    setting("obNew") === 1 && history.length >= LATE_N && "late",
     screen !== "train" && !active && gearOf(levelInfo(totalXP(history)).lvl).some(g => !(ui.gearSeen || []).includes(g)) && "gear",
-    profile && !(ui && ui.setupHidden) && (() => { const m = missingSetup(profile, kcal); return m.name || m.kcal.length || m.goal; })() && "setup",
+    profile && !setting("obMore") && !(ui && ui.setupHidden) && (() => { const m = missingSetup(profile, kcal); return m.name || m.kcal.length || m.goal; })() && "setup",
   ].filter(Boolean);
   const inboxKeys = [soc.length && "soc", dl && "dl", apk && "apk", ...notices].filter(Boolean);
   const inboxId = k => k + ":" + ({ dl: dl && dl.kind + (dl.v || ""), apk: apk && apk.info && apk.info.version, upd: APP_VERSION, done: lastTs, recap: recap && recap.wk, year: yearR && yearR.y, chest: weekKey(today), autofz: ui.autoFz && ui.autoFz.day }[k] ?? "");
@@ -4537,6 +4568,14 @@ function Inbox({ screen, history, ui, setUi, active, profile, kcal, onGo, upd, a
           <button type="button" data-gear-go onClick={() => { sfxTap(); onGo("train"); }} style={{ ...btnBase, marginTop: 9, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 15 }}>{T("gearBellGo")}</button>
         </div>
       </>, () => setUi({ ...ui, gearSeen: gearOf(levelInfo(totalXP(history)).lvl) }), { "data-gear-notice": 1 })}
+      {has("late") && ntBox("late", C.signal, <>
+        <IcoBox n="gem" />
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontSize: 15, fontWeight: 800, color: C.chalk }}>{T("lateT")}</div>
+          <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 2 }}>{T("lateD", { a: navTitle("shop") })}</div>
+          <button type="button" data-late-go onClick={() => { sfxTap(); onLate(); onGo("shop"); }} style={{ ...btnBase, marginTop: 9, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 15 }}>{T("lateGo")}</button>
+        </div>
+      </>, onLate, { "data-late-notice": 1 })}
       {has("tour") && ntBox("tour", C.signal, <>
         <IcoBox n="compass" />
         <div style={{ minWidth: 0 }}>
@@ -4549,13 +4588,13 @@ function Inbox({ screen, history, ui, setUi, active, profile, kcal, onGo, upd, a
     </InboxPanel>
   );
 }
-function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, setUi, active, onResume, profile, onGo, onLamp, waits }) {
+function TrainTab({ history, onRounds, onStart, onStartPlan, onStartFree, onFreeze, ui, setUi, active, onResume, profile, onGo, onLamp, waits }) {
   const today = dateKey();
   // Make sure today's daily line and the "done" card texts are picked (and saved) before painting.
   useLayoutEffect(() => { const n = uiForToday(ui, history, today, profile); if (n !== ui) setUi(n); });
   const auto = nextDayIdx(history);
   const [dayIdx, setDayIdx] = useState(auto);
-  const [rounds, setRounds] = useState(3); // 3 rounds recommended (more weekly sets); 2 when short on time
+  const [rounds, setRounds0] = useState(() => START_MIN[setting("rounds")] ? setting("rounds") : 3), setRounds = n => { setRounds0(n); if (onRounds) onRounds(n); }; // 3 rounds recommended (more weekly sets); 2 when short on time
   // 1.8.2 (Michael): the floating bar with 19 / 13 min + Start is always on Home (no rounds row on the day card)
   const [howEx, setHowEx] = useState(null);
   const last = history[history.length - 1];
@@ -4617,7 +4656,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
           warm-up; it is a normal workout (streak, XP, history). 1.11.0: with an own plan it is that plan (one set of its
           first 4 exercises), not day A/B/C */}
       {!active && !offDay && (!doneToday || canSkip) && <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
-        {!doneToday && <button type="button" data-quick5 title={own ? undefined : T("quick5D", { d: day.id })} onClick={() => { unlockAudio(); sfxTap(); if (weekOn && own) onStartPlan(own, wdSel, true); else onStart(day.id, 1, true); }} style={quietBtn}><Ico n="bolt" size={17} color={C.signal} style={{ flexShrink: 0 }} /><span>{T("quick5")}</span></button>}
+        {!doneToday && (weekOn || hasOwn || rounds !== 1) && <button type="button" data-quick5 title={own ? undefined : T("quick5D", { d: day.id })} onClick={() => { unlockAudio(); sfxTap(); if (weekOn && own) onStartPlan(own, wdSel, true); else onStart(day.id, 1, true); }} style={quietBtn}><Ico n="bolt" size={17} color={C.signal} style={{ flexShrink: 0 }} /><span>{T("quick5")}</span></button>}
         {canSkip && <button type="button" data-skip-btn onClick={onFreeze} style={quietBtn}><Ico n="ice" size={17} color={C.sky} style={{ flexShrink: 0 }} /><span>{noEmo(T("skipBtn"))}</span></button>}
       </div>}
       {active && canSkip && <button type="button" data-skip-btn onClick={onFreeze} style={{ ...quietBtn, width: "100%", marginTop: 12 }}><Ico n="ice" size={17} color={C.sky} /><span>{noEmo(T("skipBtn"))}</span></button>}
@@ -4756,9 +4795,9 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
   useEffect(() => { if (off || active || show || !fresh.length || waits) return; const t = setInterval(() => { if (document.querySelector("[aria-modal=true],[data-tour-bubble]") || document.hidden) return; clearInterval(t); setShow({ list: fresh, i: 0 }); }, 700); return () => clearInterval(t); }, [off, !!active, !!show, fresh.join(), waits]);
   const endShow = () => { setUi({ ...ui, gearSeen: [...new Set([...seenG, ...have])] }); setShow(null); }, inRoom = have.filter(g => !fresh.includes(g) || (show && (show.pop ? !(show.list.length < 3) || show.list.indexOf(g) <= show.i : show.list.indexOf(g) < show.i)));
   if (stretch) return createPortal(<div data-off-stretch style={{ position: "fixed", inset: 0, zIndex: 60, background: C.ink, overflowY: "auto", fontFamily: BODY, color: C.chalk }}><Cool solo onFinish={any => { setStretch(false); if (any) setUi({ ...ui, offStretch: today }); }} /></div>, document.body);
-  const pl = weekOn || hasOwn, kn = kcalNow(history), num = own ? planItems.length : !weekOn ? day.ids.length : 0, mins = own ? planMinutes(planItems) : rounds === 3 ? 19 : 13;
+  const pl = weekOn || hasOwn, kn = kcalNow(history), num = own ? planItems.length : !weekOn ? day.ids.length : 0, mins = own ? planMinutes(planItems) : START_MIN[rounds];
     const title = off ? T("dayOffT") : weekOn && !own ? T("plRestDay") : own ? planTitle(own) : T("dayN", { d: day.id });
-    const go = () => { unlockAudio(); if (!pl) onStart(day.id, rounds); else if (own) onStartPlan(own, wdSel); else { sfxTap(); setPicker(true); } };
+    const go = () => { unlockAudio(); if (!pl) onStart(day.id, rounds, rounds === 1); else if (own) onStartPlan(own, wdSel); else { sfxTap(); setPicker(true); } };
     const cap = !pl ? T("startDay", { d: day.id }) : own ? (wdSel === todayWd ? T("start") : T("startWd", { d: wdLong(wdSel) })) : T("start");
     const goTo = (scr, o) => () => { sfxTap(); onGo && onGo(scr, o); };
     const sub = doneToday ? noEmo(L.doneTitles[((ui.doneVar && ui.doneVar.t) || 0) % L.doneTitles.length] || "") : num ? `${TP("exN", num)}, ${T("pvMin", { n: mins })}` : nxPlan ? T("plNext", { day: fmtWith(new Date(2024, 0, nxWd), { weekday: "long" }), name: planTitle(nxPlan) }) : T("tapInfo");
@@ -4785,7 +4824,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
         {off && <div data-off-xp style={{ fontSize: 15, fontWeight: 500, color: C.chalk, lineHeight: 1.4, textAlign: "center" }}>{T("offXp")}</div>}
       </div>
     );
-    const below = <><ChalkBoard history={history} /><div style={{ marginTop: 34 }}><TipTile onGo={onGo} /></div></>; // on the wall under the room; on a wide screen in the column with the numbers
+    const below = <><ChalkBoard history={history} /><div style={{ marginTop: 34 }}><TipTile onGo={onGo} n={history.length} /></div></>; // on the wall under the room; on a wide screen in the column with the numbers
     return (
       <div data-room-home>
         {howEx && <HowTo id={howEx} history={history} onClose={() => setHowEx(null)} />}
@@ -4806,7 +4845,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
           </div>
         </RoomStage>
         {!split && <Surface k="wall" pad={26} data-home-wall style={{ minHeight: 0, marginTop: 28, padding: "34px 20px 124px" }}><div style={{ maxWidth: 564, margin: "0 auto" }}>{below}</div></Surface>}
-        {daySheet && <Sheet title={weekOn ? T("tabPlans") : T("pickDay")} onClose={() => setDaySheet(false)}><div data-room-daysheet>{hero}{!weekOn && <Seg style={{ marginTop: 12 }} label={T("wsTitle")} value={rounds} items={[[3, T("roundsBtn", { n: 3, m: 19 }), { "data-rounds": 3 }], [2, T("roundsBtn", { n: 2, m: 13 }), { "data-rounds": 2 }]]} onPick={n => { sfxTap(); setRounds(n); }} />}{exPart}</div></Sheet>}
+        {daySheet && <Sheet title={weekOn ? T("tabPlans") : T("pickDay")} onClose={() => setDaySheet(false)}><div data-room-daysheet>{hero}{!weekOn && <Seg style={{ marginTop: 12 }} label={T("wsTitle")} value={rounds} items={[[3, T("roundsBtn", { n: 3, m: 19 }), { "data-rounds": 3 }], [2, T("roundsBtn", { n: 2, m: 13 }), { "data-rounds": 2 }], ...(rounds === 1 ? [[1, T("rounds1"), { "data-rounds": 1 }]] : [])]} onPick={n => { sfxTap(); setRounds(n); }} />}{exPart}</div></Sheet>}
         {startPart}
         {show && <GearShow list={show.list} lvl={lvlNow} phase={show} setPhase={setShow} onEnd={endShow} />}
       </div>
@@ -4844,7 +4883,7 @@ function TypeText({ text, onDone, mute, all }) { // the whole text is there from
 // His thought: a low poly cloud that grows with the letters. It comes once after the app was opened (one on Home, one on Level), a tap closes it, or it goes by itself.
 // home = what motivates and tips, level = only what motivates
 const SAID = {};
-function saySomething(kind) { const q = (L.quotes || []).filter(x => typeof x === "string"), tips = kind === "home" ? TIPS.map(x => T("hint_" + x.k)).filter(x => x.length < 125) : [], from = tips.length && Math.random() < 0.5 ? tips : q; return from[Math.floor(Math.random() * from.length)] || ""; }
+function saySomething(kind) { const q = (L.quotes || []).filter(x => typeof x === "string"), tips = kind === "home" ? ALL_TIPS.filter(x => setting("obNew") !== 1 || !LATE.includes(x.go)).map(x => T("hint_" + x.k)).filter(x => x.length < 125) : [], from = tips.length && Math.random() < 0.5 ? tips : q; return from[Math.floor(Math.random() * from.length)] || ""; }
 const PUFF_LIGHT = a => Math.cos(a + Math.PI * 0.72); // the light comes from the top left
 function puffs(w, h) { // where the puffs sit around the full-grown cloud, as a share of its size; each one a fan of flat triangles
   let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, P = [], per = 2 * (w + h), N = Math.max(9, Math.round(per / 29));
@@ -6307,7 +6346,7 @@ function Paper({ as: Tag = "div", pin, tilt = 0, children, style, ...rest }) {
 // the tabs of a room screen: under the top bar, always in sight (a phone on its side: they scroll away with the page)
 function RoomTabs({ name, items, active, onPick, extra = {}, light }) {
   return (
-    <div role="tablist" {...{ [`data-${name}-tabs`]: 1 }} style={{ display: "flex", gap: 4, padding: 4, borderRadius: 18, background: light ? "#fbf3e21f" : C.ink, pointerEvents: "auto" }}>
+    <div role="tablist" data-rtabs="" {...{ [`data-${name}-tabs`]: 1 }} style={{ display: "flex", gap: 4, padding: 4, borderRadius: 18, background: light ? "#fbf3e21f" : C.ink, pointerEvents: "auto" }}>
       {items.map((it, i) => <button key={i} type="button" role="tab" {...{ [`data-${name}-tab`]: it.data !== undefined ? it.data : i }} aria-selected={active === i} {...(extra.btn ? extra.btn(i) : {})} onClick={e => { if (extra.cancel && extra.cancel()) return; onPick(i, e); }}
         style={{ ...btnBase, position: "relative", flex: "1 1 auto", minWidth: 0, minHeight: 44, padding: "0 4px", borderRadius: 14, background: active === i ? C.chalk : "transparent", color: active === i ? C.ink : C.chalk, fontSize: items.length > 3 ? 15 : "min(16px, 4.1vw)", fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{it.label}{it.badge > 0 && <span data-badge={it.badge} style={{ marginLeft: 5, display: "inline-block", width: 8, height: 8, borderRadius: 9, background: SYS.alert, verticalAlign: "2px" }} />}</button>)}
     </div>
@@ -9960,7 +9999,7 @@ function ExercisesPage({ settings, set, history, onBack, backLabel }) {
                 const ex = EX[id];
                 const on = !off.has(id);
                 const d = dayOfMain(id);
-                const sub = d && !on ? effId(id, off) : null;
+                const sub = d && !on ? effId(id, off) : null, own = d && on && (settings.exSwap || {})[id], ownOn = own && own !== id && EX[own] && !off.has(own);
                 return (
                   <div key={id} style={{ display: "flex", alignItems: "center", borderTop: i ? `1px solid ${C.line}` : "none", opacity: on ? 1 : 0.72 }}>
                     <button onClick={() => setHowEx(id)} style={{ ...btnBase, flex: 1, minWidth: 0, textAlign: "left", background: "transparent", color: C.chalk, padding: "12px 8px 12px 16px", borderRadius: 0 }}>
@@ -9974,7 +10013,9 @@ function ExercisesPage({ settings, set, history, onBack, backLabel }) {
                         <span style={{ fontSize: 11, color: C.dim, padding: "2px 0" }}>{T("exInfo")}</span>
                       </div>
                       {sub && sub !== id && <div style={{ fontSize: 13, color: C.sky, fontWeight: 600, marginTop: 5 }}>{T("exReplacedBy", { d, name: EX[sub].name })}</div>}
+                      {ownOn && <div data-ex-own={own} style={{ fontSize: 13, color: C.signal, fontWeight: 600, marginTop: 5 }}>{T("exOwn", { d, name: EX[own].name })}</div>}
                     </button>
+                    {ownOn && <button type="button" data-ex-own-back={id} aria-label={T("exOwnBack", { name: ex.name })} title={T("exOwnBack", { name: ex.name })} onClick={() => { sfxTap(); const m = { ...settings.exSwap }; delete m[id]; set("exSwap", m); }} style={{ ...btnBase, background: "transparent", color: SYS.fg, padding: 0, width: 48, minHeight: 48, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="refresh" size={19} /></button>}
                     <button role="switch" aria-checked={on} aria-label={T("exCanDo", { name: ex.name })} onClick={() => toggle(id)}
                       style={{ ...btnBase, background: "transparent", padding: "12px 16px 12px 8px", borderRadius: 0, alignSelf: "stretch", display: "flex", alignItems: "center" }}>
                       <Toggle on={on} />
@@ -10141,7 +10182,9 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
       {/* 1.10.0 (Michael: "make it one row"): Appearance is one row with a small preview; its own page holds the
           themes, main colour, layout and Home pages (a group of many settings = a sub-page, like Exercises) */}
       <Sect title={T("appearance")} data-set-look flatTitle>
-        <div style={{ fontSize: 13, color: C.chalk, fontWeight: 800, margin: "2px 0 8px" }}>{T("roomLightT")}</div>
+        <div style={{ fontSize: 13, color: C.chalk, fontWeight: 800, margin: "2px 0 8px" }}>{T("personT")}</div>
+        <div data-person><Seg label={T("personT")} value={whoTrains(settings, META.kcal)} items={[["m", T("kcMale"), { "data-who": "m" }], ["f", T("kcFemale"), { "data-who": "f" }]]} onPick={v => { sfxTap(); set("person", v); }} /></div>
+        <div style={{ fontSize: 13, color: C.chalk, fontWeight: 800, margin: "16px 0 8px" }}>{T("roomLightT")}</div>
         <div data-room-light><Seg label={T("roomLightT")} value={settings.roomLight || "auto"} items={[["auto", T("roomLightAuto"), { "data-light": "auto" }], ["day", T("roomLightDay"), { "data-light": "day" }], ["night", T("roomLightNight"), { "data-light": "night" }]]} onPick={v => { sfxTap(); set("roomLight", v); setLight && setLight(); }} /></div>
         <div style={{ fontSize: 13, color: C.chalk, fontWeight: 800, margin: "16px 0 8px" }}>{T("wallT")}</div>
         <div data-room-wall role="radiogroup" aria-label={T("wallT")} style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
@@ -10226,12 +10269,12 @@ function Warmup({ done, setDone, onNext }) {
 const twoGood = (history, id) => { const at = LEVEL_UP_AT[id], L2 = at ? history.map(e => e.items.find(x => x.id === id)).filter(Boolean).slice(-2) : []; return L2.length === 2 && L2.every(x => { const n = x.res.map(numVal).filter(v => !isNaN(v)); return n.length && Math.min(...n) >= at; }); };
 const HARDER = { kIncl: "kKnee", kKnee: "k1", k1: "k3", k3: "k3e", r1: "r1e", bridge: "sbridge", n1: "n1q", b5: "b5l" };
 const DIFF_N = { easy: 0, mid: 1, hard: 2 };
-function SwapRoom({ item, exclude, history, onPick, onClose }) {
+function SwapRoom({ item, exclude, history, onPick, onClose, canEver }) {
   const night = useNight(), G = ALT_GROUPS.find(x => x.includes(item.slot)) || [], list = useMemo(() => [...new Set([item.id, ...altsFor(item.slot, exclude), ...(item.base !== item.id ? [item.base] : [])])].sort((a, b) => DIFF_N[EX[a].diff] - DIFF_N[EX[b].diff] || G.indexOf(a) - G.indexOf(b)), []), up = twoGood(history, item.id) && list.includes(HARDER[item.id]) ? HARDER[item.id] : null;
   const [id, setId] = useState(() => up || list[Math.min(list.length - 1, list.indexOf(item.id) + 1)]), ex = EX[id], l = lastFor(history, id), strip = useRef(null), nm = String(ex.name);
   useBack(onClose); useEffect(() => { window.scrollTo(0, 0); const k = e => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []); // onClose only puts the list away, so the first one is as good as the last
   useEffect(() => { const b = strip.current, e = b && b.querySelector(`[data-swap-id="${id}"]`); if (e) b.scrollTo({ left: e.offsetLeft - b.clientWidth / 2 + e.offsetWidth / 2, behavior: reducedMotion() ? "auto" : "smooth" }); }, [id]);
-  const pick = x => { sfxTap(); setId(x); };
+  const pick = x => { sfxTap(); setId(x); }, [ever, setEver] = useState(false); // for good (Michael, Jan 1, 2027: "more minimalistic, it takes too much room"): one tick next to Back, no row of its own
   return <RoomStage k="work" id={id} night={night} tail={52} minMid="min(230px, 30vh)" padTop={96} data-swap-room={id} fig={{ "aria-label": nm }} onFig={() => {}}
     top={<><div style={{ fontFamily: DISPLAY, fontSize: `min(${fitFont(nm, 38, 15)}, 6.4vh)`, fontWeight: 800, lineHeight: 1.04, letterSpacing: "-.02em", color: C.chalk, textWrap: "balance" }}>{nm}</div>
       <div data-swap-line style={{ fontSize: 16, fontWeight: 600, marginTop: 7, lineHeight: 1.35, color: id === up ? C.signal : C.chalk }}>{id === up ? T("swapUp") : capFirst([T("diff_" + ex.diff), id === item.id ? T("swapNow") : l ? T("lastShort", { v: l.res.map(r => fmtRes(r, "")).join("/") }).replace(/^[\s.·,]+/, "").replace(/^./, c => c.toLowerCase()) : T("swapNew")].join(", "))}</div></>}
@@ -10239,8 +10282,11 @@ function SwapRoom({ item, exclude, history, onPick, onClose }) {
       <div ref={strip} data-swap-strip className="noBar" style={{ position: "relative", display: "flex", gap: 8, overflowX: "auto", margin: "0 -20px", padding: "4px 20px", scrollbarWidth: "none" }}>
         {list.map(x => { const on = x === id; return <button type="button" key={x} data-swap-id={x} aria-pressed={on} aria-label={EX[x].name} onClick={() => pick(x)} style={{ ...btnBase, position: "relative", flex: "0 0 96px", padding: "5px 5px 8px", borderRadius: 16, background: on ? C.signal : `${C.ink}d9`, color: on ? C.signalInk : C.chalk, fontSize: 13, fontWeight: 700, lineHeight: 1.2, textAlign: "center" }}><PlanPic id={x} style={{ width: 86, borderRadius: 11 }} /><span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", minHeight: "2.4em", marginTop: 6 }}>{EX[x].name}</span>{x === up && <span aria-hidden="true" style={{ position: "absolute", right: 9, top: 9, width: 24, height: 24, borderRadius: 99, background: C.mint, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="up" size={14} /></span>}</button>; })}
       </div>
-      <button data-key-main data-swap-go onClick={() => (id === item.id ? onClose() : onPick(id))} className="b3d" style={roomMain()}>{T("swapHere")}</button>
-      <button type="button" data-swap-back onClick={() => { sfxBack(); onClose(); }} style={{ ...roomQuiet(), margin: "-6px auto 0" }}>{T("back")}</button>
+      <button data-key-main data-swap-go onClick={() => (id === item.id && !ever ? onClose() : onPick(id, ever))} className="b3d" style={roomMain()}>{T("swapHere")}</button>
+      <div style={{ display: "flex", justifyContent: canEver ? "space-between" : "center", alignItems: "center", gap: 12, margin: "-6px 0 0" }}>
+        <button type="button" data-swap-back onClick={() => { sfxBack(); onClose(); }} style={{ ...roomQuiet(), margin: 0, ...(canEver ? { paddingLeft: 4 } : {}) }}>{T("back")}</button>
+        {canEver && <button type="button" role="checkbox" aria-checked={ever} data-swap-ever onClick={() => { sfxTap(); setEver(!ever); }} style={{ ...roomQuiet(), margin: 0, paddingRight: 4, display: "flex", alignItems: "center", gap: 9 }}>{T("swapEver")}<span aria-hidden="true" style={{ width: 22, height: 22, boxSizing: "border-box", borderRadius: 7, flexShrink: 0, border: `2px solid ${ever ? C.chalk : `${C.chalk}99`}`, background: ever ? C.chalk : "transparent", color: C.ink, display: "flex", alignItems: "center", justifyContent: "center" }}>{ever && <Ico n="tick" size={14} />}</span></button>}
+      </div>
     </div>} />;
 }
 
@@ -10594,7 +10640,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
         </>
       )}
   </>;
-  if (swap) return <SwapRoom item={item} exclude={exclude || []} history={history} onClose={() => setSwap(false)} onPick={id => { setSwap(false); sfxCheck(); onSwap(item.slot, id); }} />;
+  if (swap) return <SwapRoom item={item} exclude={exclude || []} history={history} onClose={() => setSwap(false)} canEver={!item.extra} onPick={(id, ever) => { setSwap(false); sfxCheck(); onSwap(item.slot, id, ever); }} />;
   return (
     <>
       {modals}
@@ -13584,6 +13630,7 @@ const tourWait = ms => new Promise(r => setTimeout(r, ms));
 function tourFind(sel) {
   for (const e of document.querySelectorAll(sel)) {
     const r = e.getBoundingClientRect();
+    if (sel === "[data-gear]" && (r.top < 60 || r.bottom > innerHeight * 0.5 || r.left < 0 || r.right > innerWidth || [...document.querySelectorAll("[data-room-tag]")].some(t => { const q = t.getBoundingClientRect(); return q.width > 0 && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top; }))) continue; // one that is whole on the screen and not behind a board (a small phone cuts some off)
     if (r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden") return e;
   }
   return null;
@@ -13603,12 +13650,86 @@ function tourPageOf(e) {
 // 1.8.1 (Michael, 23:34: the Shop box was put right under the top bar and its top got cut): the space for the guide
 // starts under the real top bar (status bar included); the box and its bubble are centred in it.
 // 2.0.0: the tabs under the bar are fixed too: a lit box starts under them
-const tourTopGap = () => { const b = document.querySelector("[data-topbar]"), q = [...document.querySelectorAll("[data-ftabs] [role=tab]")].map(e => e.getBoundingClientRect()).filter(r => r.height && r.top < innerHeight / 3).map(r => r.bottom); const y = Math.max(b ? b.getBoundingClientRect().bottom : 0, ...q); return Math.max(56, Math.min(innerHeight * 0.3, y)) + 8; };
+const TOUR_FIXED = "[data-topbar], [data-ftabs], [data-rtabs], .drawerPanel, [data-side-nav]";
+const sabPx = () => { const k = innerWidth + "x" + innerHeight; if (sabPx.k !== k) { const d = document.createElement("div"); d.style.cssText = "position:fixed;visibility:hidden;width:0;height:var(--sab, 0px)"; document.body.appendChild(d); sabPx.v = d.offsetHeight || 0; sabPx.k = k; d.remove(); } return sabPx.v; }; // the phone's own bar at the bottom
+const tourTopGap = () => { const b = document.querySelector("[data-topbar]"), q = [...document.querySelectorAll("[data-ftabs] [role=tab], [data-rtabs] [role=tab]:first-child")].filter(e => { for (let z = e.closest("[data-ftabs], [data-rtabs]"); z && z !== document.body; z = z.parentElement) if (/fixed|sticky/.test(getComputedStyle(z).position)) return true; return false; }).map(e => e.getBoundingClientRect()).filter(r => r.height && r.top < innerHeight / 3).map(r => r.bottom); const y = Math.max(b ? b.getBoundingClientRect().bottom : 0, ...q); return Math.max(56, Math.min(innerHeight * 0.3, y)) + 8; };
 // the bubble's height, guessed from its text (it isn't drawn yet when the page is scrolled): ~7.6 px a character
 const tourBubH = (text, done) => { const w = Math.min(innerWidth - 24, 400) - 32; return 104 + Math.max(1, Math.ceil(((text || "").length * 7.6) / w)) * 22.5 + (done ? 56 : 0); };
 // too tall to show together with its bubble: lit from its top on down, the bubble floats at the bottom
 const tourTall = (h, bub = 230) => h + 14 + bub > innerHeight - tourTopGap() - 12;
 async function tourTab(name, i) { const b = tourFind(`[data-${name}-tab="${i}"]`); if (b && b.getAttribute("aria-selected") !== "true") { b.click(); await tourWait(420); } }
+// The bubbles of Home that come later, each by itself, at most one a day: when = is it of use now (n = workouts so far)
+const HINTS = [
+  { k: "off", sel: ["[data-off-go]"], text: () => [T("tourOff")], when: () => !!document.querySelector("[data-off-go]") },
+  { k: "bell", sel: ["[data-bell]"], text: () => [T("tourBell")], when: () => !!document.querySelector('[data-bell]:not([data-bell="0"])') },
+  { k: "week", sel: ["[data-home-week]"], text: () => [T("tourRoomWeek")], when: n => n >= 2 },
+  { k: "things", sel: ['[data-room-tag="trail"]'], text: () => [T("tourRoomTags")], when: n => n >= 1 },
+  { k: "chalk", sel: ["[data-home-ch]"], text: () => [T("tourChalk")], when: n => n >= 2 },
+  { k: "quick", sel: ["[data-quick5]"], text: () => [T("tourQuick5")], when: n => n >= 3 },
+  { k: "gear", sel: ["[data-gear]"], text: () => [T("tourGear")], when: n => n >= 3 },
+  { k: "tip", sel: ["[data-tip-tile]"], text: () => [T("tourTip")], when: n => n >= 4 },
+];
+const MENU_HINT = { k: "menu", menu: true, sel: [".drawerPanel [data-menu-me], [data-side-nav] [data-menu-me]", "[data-nav-pencil]", '.drawerPanel [data-screen="settings"], [data-side-nav] [data-screen="settings"]'], text: () => [T("tourMe"), T("tourMenuOrder"), T("tourRoomLight") + (/^(zh|ja)/.test(LANG) ? "" : " ") + T("tourSnd")] };
+HINTS.push({ ...MENU_HINT, when: n => n >= 1 && !!document.querySelector("[data-side-nav]") }); // on a phone it comes when the menu is opened, see the effect in AppMain
+// What is really seen of a lit thing, as distances from its own box: the thick lower edge of a button belongs to it, an empty part of a wide box doesn't
+// (Michael, Jan 1, 2027: the frame around "Start day A" was not in the middle: 6 px of air above, 1 px below). r = its corners
+const seenInk = new Map(); // where the ink of a word, or the picture in an image with empty edges, really is
+const inkOf = (txt, cs) => { const k = cs.font + "|" + txt; let v = seenInk.get(k); if (!v) { const x = (inkOf.c ||= document.createElement("canvas").getContext("2d")); x.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = x.measureText(txt); v = [m.fontBoundingBoxAscent, m.fontBoundingBoxDescent, m.actualBoundingBoxAscent, m.actualBoundingBoxDescent]; seenInk.set(k, v); } return v; };
+const imgInk = im => { // part of the image that is not empty: [left, top, right, bottom] as 0 to 1
+  if (!im.complete || !im.naturalWidth) return [0, 0, 1, 1]; let v = seenInk.get(im.src); if (v) return v; v = [0, 0, 1, 1];
+  try { const n = 200, c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0, n, n); const d = x.getImageData(0, 0, n, n).data; let l = n, t = n, r = -1, b = -1; for (let i = 0; i < n * n; i++) if (d[i * 4 + 3] > 150) { const q = i % n, y = (i / n) | 0; if (q < l) l = q; if (q > r) r = q; if (y < t) t = y; if (y > b) b = y; } if (r >= 0) v = [l / n, t / n, (r + 1) / n, (b + 1) / n]; } catch (e) {}
+  seenInk.set(im.src, v); return v;
+};
+function tourSeenBox(el) {
+  const R = el.getBoundingClientRect(), OUT = 24, parts = [], word = [Infinity, -Infinity], out = { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity };
+  const add = (l, t, r, b, k) => { l = Math.max(l, k.l); t = Math.max(t, k.t); r = Math.min(r, k.r); b = Math.min(b, k.b); if (r - l > 1.5 && b - t > 1.5) { out.l = Math.min(out.l, l); out.t = Math.min(out.t, t); out.r = Math.max(out.r, r); out.b = Math.max(out.b, b); } };
+  const clear = c => !c || c === "transparent" || /^rgba\(.*,\s*0(\.0([0-3]\d*)?)?\)$|\/\s*0(\.0([0-3]\d*)?)?\)$/.test(c);
+  const paints = cs => !clear(cs.backgroundColor) || cs.backgroundImage !== "none" || ["Top", "Left", "Bottom"].some(k => parseFloat(cs[`border${k}Width`]) > 0 && cs[`border${k}Style`] !== "none" && !clear(cs[`border${k}Color`]));
+  const box = (e, cs, k) => { // with its hard shadows (the thick edge of a button); a soft one is only air
+    const q = e.getBoundingClientRect(); let l = 0, t = 0, r = 0, b = 0;
+    if (cs.boxShadow !== "none") for (const z of cs.boxShadow.split(/,(?![^(]*\))/)) { if (/inset/.test(z)) continue; const m = /^(.*?\))\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+(-?[\d.]+)px/.exec(z.trim()); if (!m || clear(m[1]) || +m[4] > 1 || /^rgba\(.*,\s*0?\.[0-3]\d*\)$/.test(m[1])) continue; const x = +m[2], y = +m[3], s = +m[5]; l = Math.max(l, s - x); r = Math.max(r, s + x); t = Math.max(t, s - y); b = Math.max(b, s + y); }
+    if (e.tagName === "IMG") { const i = imgInk(e), W = q.width, H = q.height; add(q.left + W * i[0], q.top + H * i[1], q.left + W * i[2], q.top + H * i[3], k); if (H < 320) parts.push([q.top + H * i[1] - R.top, q.top + H * i[3] - R.top]); } else if (e.tagName.toLowerCase() === "svg") { const g = [...e.querySelectorAll("path, rect, circle, ellipse, line, polygon, polyline, image, text")].filter(z => !z.closest("defs, clipPath, mask, pattern, symbol")); if (!g.length || g.length > 120) add(q.left, q.top, q.right, q.bottom, k); else for (const z of g) { const w = z.getBoundingClientRect(); add(Math.max(w.left, q.left), Math.max(w.top, q.top), Math.min(w.right, q.right), Math.min(w.bottom, q.bottom), k); } }
+    else add(q.left - l, q.top - t, q.right + r, q.bottom + b, k);
+  };
+  const PIC = /^(svg|CANVAS|IMG|INPUT|TEXTAREA)$/i, own = getComputedStyle(el), tab = el.getAttribute("role") === "tab", sees = tab || paints(own), rect = e => { const q = e.getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom }; }; let n = 0;
+  const cut = (k, e, cs) => { if (cs.overflowX === "visible" && cs.overflowY === "visible") return k; const q = rect(e); return { l: Math.max(k.l, q.l), t: Math.max(k.t, q.t), r: Math.min(k.r, q.r), b: Math.min(k.b, q.b) }; };
+  const all = { l: R.left - OUT, t: R.top - OUT, r: R.right + OUT, b: R.bottom + OUT };
+  if (sees || PIC.test(el.tagName)) box(el, own, all);
+  if (!PIC.test(el.tagName)) (function walk(e, ecs, k) {
+    for (const c of e.childNodes) {
+      if (++n > 500) return;
+      if (c.nodeType === 3) { const x = c.data.trim(); if (x && ecs.color && !clear(ecs.color)) { const g = document.createRange(); g.selectNodeContents(c); const [fa, fd, aa, ad] = inkOf(x.slice(0, 60), ecs); for (const q of g.getClientRects()) { const z = q.height / (fa + fd || 1); add(q.left, q.top + (fa - aa) * z, q.right, q.bottom - (fd - ad) * z, k); word[0] = Math.min(word[0], q.left); word[1] = Math.max(word[1], q.right); parts.push([q.top - R.top, q.bottom - R.top]); } } continue; }
+      if (c.nodeType !== 1) continue;
+      const cs = getComputedStyle(c); if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < 0.05 || (cs.position === "absolute" && cs.clip !== "auto")) continue;
+      const deco = cs.pointerEvents === "none" && clear(cs.backgroundColor) && cs.backgroundImage.startsWith("url(") && c.getAttribute("aria-hidden") === "true"; // a picture laid over an edge has empty parts nobody sees
+      if (!deco && (paints(cs) || PIC.test(c.tagName))) { box(c, cs, k); if (c.tagName !== "IMG") { const q = c.getBoundingClientRect(); parts.push([q.top - R.top, Math.min(q.bottom, q.top + (q.height < 380 ? 380 : 60)) - R.top]); } } // a big board: the cut is never just under its top edge
+      if (!PIC.test(c.tagName)) walk(c, cs, cut(k, c, cs));
+    }
+  })(el, own, cut(all, el, own));
+  const rad = k => Math.max(10, sees ? parseFloat(own[k]) || 0 : 0); // never a sharp corner
+  if (out.r < out.l) return { l: 0, t: 0, r: 0, b: 0, parts, rad: [16, 16, 16, 16] };
+  return { parts, tight: tab && el.getAttribute("aria-selected") !== "true", loose: !sees && (word[0] < out.l + 4 || word[1] > out.r - 4), l: out.l - R.left, t: out.t - R.top, r: R.right - out.r, b: R.bottom - out.b, rad: ["borderTopLeftRadius", "borderTopRightRadius", "borderBottomRightRadius", "borderBottomLeftRadius"].map(rad) };
+}
+// what a step lights up: the thing itself, more that belongs to it (and = a function: the roof of the name plate) or only the person in the picture (ink)
+const figInk = new WeakMap();
+function tourSeen(el, step) {
+  const R = el.getBoundingClientRect(), A = [];
+  if (step.ink) {
+    const c = el.tagName === "CANVAS" ? el : (el.closest("[data-room-stage]") || document).querySelector("canvas[data-room-fig]");
+    if (c && c.width) { let v = figInk.get(c); const mv = step.ink === "moves"; if (!v || mv) { try { /* who moves: all of what was seen so far */ const old = v; const n = 120, k = document.createElement("canvas"); k.width = k.height = n; const x = k.getContext("2d", { willReadFrequently: true }); x.drawImage(c, 0, 0, n, n); const d = x.getImageData(0, 0, n, n).data; let l = n, t = n, r = -1, b = -1; for (let i = 0; i < n * n; i++) if (d[i * 4 + 3] > 200) { const q = i % n, y = (i / n) | 0; if (q < l) l = q; if (q > r) r = q; if (y < t) t = y; if (y > b) b = y; } if (r > l + 4) { v = [l / n, t / n, (r + 1) / n, (b + 1) / n]; if (old) v = [Math.min(v[0], old[0]), Math.min(v[1], old[1]), Math.max(v[2], old[2]), Math.max(v[3], old[3])]; figInk.set(c, v); } } catch (e) {} }
+      if (v) { const q = c.getBoundingClientRect(), m = 8; return { l: q.left + q.width * v[0] - m - R.left, t: q.top + q.height * v[1] - m - R.top, r: R.right - q.left - q.width * v[2] - m, b: R.bottom - q.top - q.height * v[3] - m, parts: [], rad: [18, 18, 18, 18] }; } }
+  }
+  const a = tourSeenBox(el); if (step.and) for (const e of [step.and(el)].flat()) if (e && e.getBoundingClientRect) A.push(e);
+  if (window.__hwTourEl) window.__hwTourAnd = A;
+  for (const e of A) { const q = e.getBoundingClientRect(), z = tourSeenBox(e); a.l = Math.min(a.l, q.left + z.l - R.left); a.t = Math.min(a.t, q.top + z.t - R.top); a.r = Math.min(a.r, R.right - q.right + z.r); a.b = Math.min(a.b, R.bottom - q.bottom + z.b); a.parts.push(...z.parts.map(p => [p[0] + q.top - R.top, p[1] + q.top - R.top])); }
+  return a;
+}
+// where a long thing is cut off: not through a word or a picture
+const tourCut = (parts, lim, min, cap) => { // whole boards first; when too much would be lost only what is smaller stays whole: pictures, then buttons and words
+  let y = lim;
+  for (let i = 0; i < 60; i++) { const p = parts.find(q => q[0] - 5 < y && y < q[1] + 7 && (!cap || q[1] - q[0] <= cap)); if (!p) return y; y = p[0] - 7; if (y < min) break; }
+  return min > 0 && !cap ? tourCut(parts, lim, min, 170) : cap === 170 ? tourCut(parts, lim, min, 90) : lim;
+};
 // The steps of a chapter. A step: sel (what to light up), t (text), tap (moves on with the real tap), opt (left out when
 // it isn't there), prep (runs first: go to a screen, open the menu…), done (the chapter's last bubble).
 function tourSteps(ch, x) {
@@ -13618,8 +13739,19 @@ function tourSteps(ch, x) {
   const screen = (id, page) => async () => { await x.go(id); if (page !== undefined) await tourTab(page[0], page[1]); };
   const pm = ch === 1 && x.plans ? x.plans() : { week: false, own: false };
   // 2.0.0: Home is a room: the person, the window, the week, the workout and its sheet, Start, what is under it
+  // 2.0.0 (an evaluation, Jan 1, 2027: "15 bubbles before the first workout"): somebody new gets three, the others come later, one at a time,
+  // each when it is of use (HINTS). Started by hand from the list of chapters the whole chapter runs (x.full)
+  const H1 = x.hint && HINTS.find(h => h.k === x.hint);
+  if (ch === 1 && H1) return H1.sel.map((q, i) => s(q, 4, { t: H1.text()[i], opt: true, ...(H1.menu ? { keepMenu: true, ...(i ? {} : { and: e => e.previousElementSibling }) } : {}) }));
+  if (ch === 1 && !x.full) return [
+    s("[data-room-day]", 1, { t: T("tourRoomDay"), prep: screen("train") }),
+    s("[data-fstart-go]", 3, { opt: true, t: pm.week || pm.own ? T("tourPlStart", { o: T("plOther") }) : T("tourRoomStart") }),
+    s("[data-off-go]", 3, { opt: true, t: T("tourOff") }),
+    s("[data-menu-btn], [data-side-nav] [data-menu-me]", 7, { opt: true, t: T("tourMenu1") }),
+    { done: true, t: T("tourShort") },
+  ];
   if (ch === 1) return [
-    s("[data-room-tap]", 4, { t: T("tourRoom"), prep: screen("train") }),
+    s("[data-room-tap]", 4, { ink: true, t: T("tourRoom"), prep: screen("train") }),
     s('[data-room-tag="trail"]', 4, { t: T("tourRoomTags") }),
     s("[data-bell]", 4, { t: T("tourBell") }),
     s("[data-gear]", 4, { opt: true, t: T("tourGear") }), // the thing that came last is in the room already (GearShow waits for the guide to end)
@@ -13631,7 +13763,7 @@ function tourSteps(ch, x) {
     s("[data-home-ch]", 10, { opt: true, t: T("tourChalk") }),
     s("[data-tip-tile]", 4, { t: T("tourTip") }),
     s("[data-menu-btn]", 7, { tap: true, opt: true, prep: async () => { window.scrollTo(0, 0); await tourWait(150); } }),
-    s(".drawerPanel [data-menu-me], [data-side-nav] [data-menu-me]", 7, { opt: true, keepMenu: true, wait: 400, t: T("tourMe") }),
+    s(".drawerPanel [data-menu-me], [data-side-nav] [data-menu-me]", 7, { opt: true, keepMenu: true, wait: 400, and: e => e.previousElementSibling, t: T("tourMe") }),
     s("[data-nav-pencil]", 7, { opt: true, keepMenu: true, wait: 200, t: T("tourMenuOrder") }),
     s('.drawerPanel [data-screen="settings"], [data-side-nav] [data-screen="settings"]', 7, { opt: true, keepMenu: true, wait: 200, t: T("tourRoomLight") + (/^(zh|ja)/.test(LANG) ? "" : " ") + T("tourSnd") }),
     { done: true, t: T("tourAutoD"), keepMenu: true },
@@ -13640,7 +13772,7 @@ function tourSteps(ch, x) {
     s('[data-claim-row="ach:guide"]', 0, { tap: true, opt: true, wait: 300, prep: screen("profile", ["pf", 1]) }),
     s('[data-ach-row="guide"]', 1, { opt: true, prep: async () => { if (!document.querySelector("[data-reveal], [data-claim-row]")) return; await tourWait(250); await tourWaitGone("[data-reveal]"); await tourWait(400); } }),
     s("[data-claim-row]", 2, { opt: true }),
-    s("[data-badge-shelf]", 2, { opt: true, t: T("tourShelf") }), // 2.0.0
+    s("[data-badge-shelf]", 2, { opt: true, and: () => document.querySelector("[data-cup-names]"), t: T("tourShelf") }), // 2.0.0
     { done: true, t: X[3] },
   ];
   // 2.0.0 (a tester, Jan 1, 2027: reading the guide with "Next" skipped the warm-up and logged the first set as 0): in a
@@ -13650,8 +13782,8 @@ function tourSteps(ch, x) {
     s("[data-warm-steps]", 0, { part: "warmup", opt: true, t: T("tourRoomWarm") }),
     s("[data-warm-open]", 0, { part: "warmup", opt: true, t: T("tourRoomHow") }), // 1.11.0: a tap on a picture opens it large, it can be turned
     s("[data-warm-skip]", 1, { part: "warmup", opt: true, t: T("tourRoomSkip") }),
-    s("[data-reps]", 2, { part: "work", opt: true, wait: 4000 }),
-    s("[data-work-fig]", 2, { part: "work", opt: true, t: T("tourWorkFig") }), // 1.11.0: the exercise shows itself
+    s("[data-reps]", 2, { part: "work", opt: true, wait: 4000, and: e => { const row = e.parentElement.parentElement, w = row.nextElementSibling; return [row, w && w.firstElementChild]; } }) /* − number + and the word under it */,
+    s("[data-work-fig]", 2, { part: "work", opt: true, ink: "moves", t: T("tourWorkFig") }), // 1.11.0: the exercise shows itself
     s("[data-kg-field]", 2, { part: "work", opt: true, t: T("tourKg") }), // 1.9.3: weights (1.9.0) had no bubble; only exercises with kg show it
     s("[data-goal]", 3, { part: "work", opt: true, wait: 400 }),
     s("[data-pace-btn]", 4, { part: "work", opt: true, wait: 400, t: T("tourPace") }),
@@ -13674,7 +13806,7 @@ function tourSteps(ch, x) {
     s("[data-pf-cards]", 2, { opt: true, t: T("tourPfCards") }), // 1.10.0: the card collection
     s('[data-pf-tab="2"]', 3, { tap: true, opt: true }),
     s("[data-rank-row]", 4, { opt: true, t: T("tourRack") }),
-    s("[data-pf-ranks]", 4, { opt: true }),
+    s("[data-pf-ranks]", 4, { opt: true, alt: { sel: "[data-rank-row]", and: e => [e.nextElementSibling, e.nextElementSibling && e.nextElementSibling.nextElementSibling] } }),
     s('[data-pf-tab="3"]', 5, { tap: true, opt: true }),
     s("[data-st-own] [data-st-card], [data-pf-stats]", 6, { opt: true }), // 1.9.0: the charts first (heat map)
     s("[data-week-body]", 6, { opt: true, wait: 800, t: T("tourWeekBody") }), // 2.0.0: the week on the person
@@ -13683,7 +13815,7 @@ function tourSteps(ch, x) {
     { done: true, t: X[7], prep: async () => { await tourTab("pf", 0); } },
   ];
   if (ch === 5) return [
-    s("[data-room-stage] [data-room-fig], [data-room=\"trail\"] [data-room-fig], [data-trail-title]", 0, { t: T("tourTrail"), prep: async () => { await screen("history", ["hist", 0])(); window.scrollTo(0, 0); } }),
+    s("[data-room-stage] [data-room-fig], [data-room=\"trail\"] [data-room-fig], body:not(:has([data-room-fig])) [data-trail-title]", 0, { ink: true, t: T("tourTrail"), prep: async () => { await screen("history", ["hist", 0])(); window.scrollTo(0, 0); } }),
     s("[data-add-workout]", 1, { opt: true }),
     s("[data-month-cal]", 0, { opt: true }),
     s('[data-hist-tab="1"]', 2, { tap: true, opt: true, wait: 400, t: T("tourWay"), prep: async () => window.scrollTo(0, 0) }),
@@ -13705,7 +13837,7 @@ function tourSteps(ch, x) {
     s('[data-kc-tab="1"]', 6, { tap: true, opt: true, wait: 400, t: tt(6, "kcTabCal") }),
     s("[data-kc-cal]", 7, { opt: true, wait: 800 }),
     s('[data-kc-tab="2"]', 8, { tap: true, opt: true, wait: 400, t: tt(8, "kcTabMe") }),
-    s("[data-weight]", 9, { opt: true, wait: 800, t: T("tourWeight") }), // 1.11.0
+    s("[data-weight]", 9, { opt: true, wait: 800, alt: { sel: "[data-weight] > div:first-child > div:nth-child(2)" }, t: T("tourWeight") }), // 1.11.0
     s("[data-kcsettings]", 9, { opt: true, wait: 800 }),
     { done: true, t: X[10], prep: async () => { await tourTab("kc", 0); } },
   ];
@@ -13742,12 +13874,12 @@ function tourSteps(ch, x) {
   if (ch === 9) return [ // Shop
     s("[data-shop-bal]", 0, { prep: screen("shop", ["shop", 0]) }),
     s("[data-shop-chest]", 1, { opt: true }),
-    s("[data-shop-items]", 2, { opt: true }), // 1.8.1 (Michael): the whole box, freezes and XP boosts
+    s("[data-shop-items]", 2, { opt: true, alt: { sel: "[data-shop-chest]", and: e => [e.previousElementSibling, e.nextElementSibling] } }), // 1.8.1 (Michael): the whole box, freezes and XP boosts
     s("[data-shop-code]", 5, { opt: true }), // 1.9.0: diamond codes
     s("[data-shop-today] [data-shop-look]", 3, { opt: true, wait: 800 }), // 1.8.2: the cards are big now: light the first one ("tap one")
     s("[data-shop-today] [data-shop-look]:has([data-sale])", 3, { opt: true, wait: 400, t: T("tourShSale") }), // 2.0.0: only in weeks with a sale
     s('[data-shop-tab="1"]', 3, { tap: true, opt: true, wait: 400, t: fmt(L.tour.c6[6] || "", { t: T("shInv") }) }), // 2.0.0: what you own
-    s("[data-inv-list]", 3, { opt: true, wait: 800, t: T("tourInv") }),
+    s("[data-inv-list]", 3, { opt: true, wait: 800, alt: { sel: "[data-inv-chest]" }, t: T("tourInv") }),
     s('[data-inv-kind="won"]', 3, { opt: true, wait: 400, t: T("tourShWon") }),
     { done: true, t: X[4], prep: async () => { await tourTab("shop", 0); } },
   ];
@@ -13771,7 +13903,7 @@ function tourSteps(ch, x) {
 // What comes after a chapter: the next one in the order that isn't done yet (the workout chapter waits for a workout).
 
 function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart, onPart }) {
-  const steps = useMemo(() => tourSteps(run.ch, x), [run.ch]);
+  const steps = useMemo(() => tourSteps(run.ch, { ...x, full: run.full, hint: run.hint }), [run.ch, run.full, run.hint]);
   const step = steps[run.i];
   const [el, setEl] = useState(null);
   const [ready, setReady] = useState(false);
@@ -13787,7 +13919,7 @@ function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart, onPart }) {
   const bubRef = useRef(null);
   const phase = useRef(""); // where a step is being prepared (shown small under Skip when it takes long: a clue for a bug report)
   const live = useRef({ run, steps }); live.current = { run, steps };
-  const shown = useRef(-1); // the last step whose target was really lit (a skipped tap step changed nothing)
+  const altOn = useRef(false), shown = useRef(-1); // the last step whose target was really lit (a skipped tap step changed nothing)
   const after = steps[run.i + 1], stops = !!(step && after && after.part && after.part !== step.part); // the next bubble belongs to a later phase of the workout
   const next = () => (stops ? onPart(after.part) : onStep(after ? run.i + 1 : null));
   // 1.8.1: its own back handler (Android back / Esc = skip), kept as a handle: anything opened above it (a sheet, the
@@ -13856,20 +13988,21 @@ function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart, onPart }) {
       const t0 = Date.now(); let e = null;
       for (let first = true; !dead && (first || Date.now() - t0 < lim); first = false) { e = tourFind(step.sel); if (e) break; if (step.skipIf && Date.now() - t0 > 120 && document.querySelector(step.skipIf)) break; await tourWait(40); }
       if (dead) return;
+      altOn.current = false; if (e && step.alt && innerWidth < 760 && tourTall(e.getBoundingClientRect().height, tourBubH(step.t, step.done))) { const a = tourFind(step.alt.sel); if (a) { e = a; altOn.current = true; } } // a small phone: a whole part of it says more than a cut piece
       if (!e) { fin = true; if (step.opt) next(); else setReady(true); return; }
       phase.current = "page";
       const pg = tourPageOf(e);
       if (pg) { await tourTab(pg[0], pg[1]); if (dead) return; }
       phase.current = "place";
-      const r = e.getBoundingClientRect(), TB = tourTopGap(), bub = tourBubH(step.t, step.done), avail = innerHeight - TB - 12;
+      const r0 = e.getBoundingClientRect(), sb = tourSeen(e, altOn.current ? step.alt : step), r = { top: r0.top + sb.t, bottom: r0.bottom - sb.b, height: r0.height - sb.t - sb.b }, TB = tourTopGap() + 8, bub = tourBubH(step.t, step.done), avail = innerHeight - TB - 12;
       let want = null;
-      if (tourTall(r.height, bub)) want = TB + 4; // its top just under the top bar, lit on down
+      if (tourTall(r.height, bub)) want = TB + 6; // its top just under the top bar, lit on down
       else {
         // fine where it is: fully under the top bar with room for the bubble below or above it
         const fine = r.top >= TB && r.bottom <= innerHeight - 12 && (innerHeight - r.bottom - 12 >= bub + 14 || r.top - TB >= bub + 14);
         if (!fine) want = TB + Math.max(0, (avail - (r.height + 14 + bub)) / 2); // the box and its bubble in the middle
       }
-      if (e.closest("[data-topbar], [data-ftabs], .drawerPanel, [data-side-nav]")) want = null; // fixed places: nothing to scroll
+      if (e.closest(TOUR_FIXED)) want = null; // fixed places: nothing to scroll
       { const box = e.closest(".drawerPanel, [data-side-nav]"); if (box && (r.bottom > innerHeight - 12 || r.top < 8)) { e.scrollIntoView({ block: "center" }); await tourWait(60); } } // 2.0.0: on a small phone the menu itself scrolls
       if (want !== null && Math.abs(r.top - want) > 4) { window.scrollBy(0, r.top - want); await tourWait(60); }
       if (dead) return;
@@ -13889,7 +14022,7 @@ function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart, onPart }) {
   // follow it (scrolling, layout changes); if it goes away (the screen moved on by itself), go on with the guide
   useEffect(() => {
     if (!ready) return;
-    let raf = 0, last = "", gone = 0, pulling = false;
+    let raf = 0, last = "", gone = 0, pulling = false, seen = null, tick = 0, under = 0; // under = how far down the top bar and the tabs reach: what is behind them is not lit
     const loop = () => {
       // the next step is already being prepared (1.11.0: one more frame of the old one pulled the Shop back to the page it had just left)
       if (live.current.run.i !== run.i || live.current.run.ch !== run.ch) return;
@@ -13901,17 +14034,21 @@ function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart, onPart }) {
         else {
           const pg = tourPageOf(el);
           if (pg && !pulling) { pulling = true; tourTab(pg[0], pg[1]).finally(() => { pulling = false; }); }
-          const r = el.getBoundingClientRect();
-          const open = tourTall(r.height, tourBubH(step.t, step.done)), h = open ? Math.min(r.height + 6, innerHeight + 60 - r.top) : r.height;
-          const k = [r.left, r.top, r.width, h, open].map(Math.round).join(",");
-          if (k !== last) { last = k; setRect({ l: r.left, t: r.top, w: r.width, h, open }); }
+          if (window.__hwTourEl) window.__hwTourEl = el; if (tick++ % 20 === 0) { seen = tourSeen(el, altOn.current ? step.alt : step); under = step.win || el.closest(TOUR_FIXED) || document.querySelector(".sheetWrap") ? 0 : tourTopGap(); } // the walk through a big box takes a moment: three times a second is enough
+          const r0 = el.getBoundingClientRect(), r = { left: r0.left + seen.l, top: r0.top + seen.t, width: r0.width - seen.l - seen.r, height: r0.height - seen.t - seen.b }; if (r.top < under && r.top + r.height > under + 60) { r.height -= under + 10 - r.top; r.top = under + 10; }
+          // a long thing: whole with the bubble next to it where there is room (a computer), otherwise cut above the bubble, never behind it
+          const bub = Math.max(tourBubH(step.t, step.done), bubRef.current ? bubRef.current.offsetHeight : 0), vh = innerHeight - 16 - sabPx(), bot = r.top + r.height, bw = Math.min(innerWidth - 24, 400) + 34;
+          const tall = tourTall(r.height, bub) || (bot + 14 + bub > vh && r.top - 14 - bub < 8 && vh - bub - 14 - r.top > 120), side = !tall ? 0 : innerWidth - r.left - r.width >= bw ? 1 : r.left >= bw ? -1 : 0;
+          let h = r.height; if (tall) { const lim = side ? vh : vh - bub - 14; if (bot > lim) h = tourCut(seen.parts, lim - r0.top, r.top + 110 - r0.top) + r0.top - r.top; }
+          const k = [r.left, r.top, r.width, h, tall, side, !!seen.tight, !!seen.loose, ...seen.rad].map(Math.round).join(",");
+          if (k !== last) { last = k; setRect({ l: r.left, t: r.top, w: r.width, h, open: tall, side, whole: bot <= r.top + h + 1, tight: seen.tight, loose: seen.loose, rad: seen.rad }); }
         }
       }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [ready, el]);
+  }, [ready, el, run.ch, run.i]);
   // a "tap here" step goes on after the real tap
   useEffect(() => {
     if (!ready || !el || !step || !step.tap) return;
@@ -13928,34 +14065,38 @@ function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart, onPart }) {
   </div>, document.body);
   const tap = step.tap && el;
   const go = () => { sfxTap(); if (tap) el.click(); else next(); };
-  const vw = innerWidth, vh = innerHeight, pad = 6;
-  const hole = rect && { l: Math.max(4, rect.l - pad), t: Math.max(4, rect.t - pad), r: Math.min(vw - 4, rect.l + rect.w + pad), b: rect.open ? rect.t + rect.h : Math.min(vh - 4, rect.t + rect.h + pad), open: rect.open };
+  const vw = innerWidth, vh = innerHeight, pad = rect && rect.tight ? 0 : rect && rect.loose ? 11 : 6; // words without a board of their own need more air than a board; a tab that is not picked: the picked one next to it must not show in the frame
+  // the same air on both sides: near an edge of the screen less of it, but on the opposite side too
+  const air = (a, b) => Math.max(0, Math.min(pad, a - 4, b - 4)), px = rect ? air(rect.l, vw - rect.l - rect.w) : 0, py = rect ? (rect.open ? Math.max(0, Math.min(pad, rect.t - 4)) : air(rect.t, vh - rect.t - rect.h)) : 0;
+  const hole = rect && { l: Math.max(4, rect.l - px), t: Math.max(4, rect.t - py), r: Math.min(vw - 4, rect.l + rect.w + px), b: Math.min(vh - 4, rect.t + rect.h + (rect.open && !rect.whole ? 0 : py)), open: rect.open, side: rect.side };
+  const holeR = hole ? (rect.rad || [16, 16, 16, 16]).map(q => `${Math.min(q + Math.min(px, py), (hole.b - hole.t) / 2, (hole.r - hole.l) / 2)}px`).join(" ") : 0;
   // below or above the lit box, where there is room; with room for neither it floats at the bottom like a tall box's
   const need = tourBubH(step.t, step.done) + 14, TB = tourTopGap();
-  const roomB = hole ? vh - hole.b - 8 : 0, roomA = hole ? hole.t - 12 : 0;
-  const below = hole && roomB >= need && (roomA < need || (hole.t + hole.b) / 2 < vh * 0.55);
+  const roomB = hole ? vh - sabPx() - hole.b - 8 : 0, roomA = hole ? hole.t - 12 : 0;
+  const below = hole && (hole.open || roomB >= need) && (hole.open || roomA < need || (hole.t + hole.b) / 2 < vh * 0.55);
   const float = hole && !hole.open && roomB < need && roomA < need;
   const dim = SCRIM(0.72, "rgba(3,8,20,.72)"), bg = "var(--pp1)", fg = INKP, soft = INKD; // 2.0.0: a note of paper
   const block = e => { e.stopPropagation(); e.preventDefault(); };
   const mine = z => !z.done && z.part === step.part, nSteps = steps.filter(mine).length, pos = steps.slice(0, run.i + 1).filter(mine).length;
-  const title = `${T("tourChN", { n: run.ch })} · ${tourName(run.ch)}`;
+  const title = run.hint ? T("hintTitle") : `${T("tourChN", { n: run.ch })} · ${tourName(run.ch)}`, lastHint = !!run.hint && !after;
   // 1.8.1: chapters come by themselves when a screen is first opened; "next" only for another chapter of the same screen
   const nxt = step.done && run.queue && run.queue.length ? run.queue.find(c => !done.has(c) && c !== run.ch) || null : null;
-  const bw = Math.min(vw - 24, 400), bl = hole ? Math.max(12, Math.min(vw - bw - 12, (hole.l + hole.r) / 2 - bw / 2)) : (vw - bw) / 2;
+  const bw = Math.min(vw - 24, 400), bl = hole && hole.side ? (hole.side > 0 ? hole.r + 16 : hole.l - 16 - bw) : hole ? Math.max(12, Math.min(vw - bw - 12, (hole.l + hole.r) / 2 - bw / 2)) : (vw - bw) / 2;
   const arrowX = hole ? Math.max(18, Math.min(bw - 18, (hole.l + hole.r) / 2 - bl)) : null;
-  const bubblePos = flt ? { bottom: "calc(16px + var(--sab, 0px))" } : !hole ? { top: "50%", transform: "translateY(-50%)" } : hole.open || float ? { bottom: "calc(16px + var(--sab, 0px))" } : below ? { top: hole.b + 14 } : { bottom: vh - hole.t + 14 };
+  const bubblePos = flt ? { bottom: "calc(16px + var(--sab, 0px))" } : !hole ? { top: "50%", transform: "translateY(-50%)" } : hole.side ? { top: Math.max(tourTopGap() + 8, Math.min(vh - 16 - sabPx() - need, (hole.t + hole.b) / 2 - need / 2)) } : float ? { bottom: "calc(16px + var(--sab, 0px))" } : below ? { top: hole.b + 14 } : { bottom: vh - hole.t + 14 };
   return createPortal(
-    <div data-tour={run.ch} data-tour-step={run.i} data-tour-done={step.done ? 1 : 0} style={{ position: "fixed", inset: 0, zIndex: 110, fontFamily: BODY, pointerEvents: "none" }}>
+    <div data-tour={run.ch} data-tour-step={run.i} data-tour-done={step.done ? 1 : 0} style={{ position: "fixed", inset: 0, zIndex: 110, fontFamily: BODY, pointerEvents: "none", overflow: "hidden" }}>
       {hole ? <>
-        <div onClick={block} style={{ position: "absolute", left: 0, top: 0, right: 0, height: hole.t, background: dim, pointerEvents: "auto" }} />
-        <div onClick={block} style={{ position: "absolute", left: 0, top: hole.b, right: 0, bottom: 0, background: dim, pointerEvents: "auto" }} />
-        <div onClick={block} style={{ position: "absolute", left: 0, top: hole.t, width: hole.l, height: hole.b - hole.t, background: dim, pointerEvents: "auto" }} />
-        <div onClick={block} style={{ position: "absolute", left: hole.r, top: hole.t, right: 0, height: hole.b - hole.t, background: dim, pointerEvents: "auto" }} />
+        <div onClick={block} style={{ position: "absolute", left: 0, top: 0, right: 0, height: hole.t, pointerEvents: "auto" }} />
+        <div onClick={block} style={{ position: "absolute", left: 0, top: hole.b, right: 0, bottom: 0, pointerEvents: "auto" }} />
+        <div onClick={block} style={{ position: "absolute", left: 0, top: hole.t, width: hole.l, height: hole.b - hole.t, pointerEvents: "auto" }} />
+        <div onClick={block} style={{ position: "absolute", left: hole.r, top: hole.t, right: 0, height: hole.b - hole.t, pointerEvents: "auto" }} />
+        <div aria-hidden="true" data-tour-hole={hole.open ? "open" : "1"} style={{ position: "absolute", left: hole.l, top: hole.t, width: hole.r - hole.l, height: hole.b - hole.t, borderRadius: holeR, boxShadow: `0 0 0 200vmax ${dim}`, pointerEvents: "none" }} />{/* the dimming with round corners; the four boxes only catch the taps */}
         {!tap && <div onClick={block} data-tour-shield style={{ position: "absolute", left: hole.l, top: hole.t, width: hole.r - hole.l, height: hole.b - hole.t, pointerEvents: "auto" }} />}
-        <div aria-hidden="true" className="tourRing" style={{ position: "absolute", left: hole.l, top: hole.t, width: hole.r - hole.l, height: hole.b - hole.t, borderRadius: 16, boxShadow: `0 0 0 2px ${C.signal}, 0 0 22px ${C.signal}88`, pointerEvents: "none" }} />
+        <div aria-hidden="true" className="tourRing" style={{ position: "absolute", left: hole.l, top: hole.t, width: hole.r - hole.l, height: hole.b - hole.t, borderRadius: holeR, boxShadow: `0 0 0 2px ${C.signal}, 0 0 22px ${C.signal}88`, pointerEvents: "none" }} />
       </> : <div onClick={block} style={{ position: "absolute", inset: 0, background: dim, pointerEvents: "auto" }} />}
       <div ref={bubRef} role="dialog" aria-live="polite" aria-label={title} data-tour-bubble data-tour-flt={flt ? 1 : undefined} className="tourIn" style={{ pointerEvents: "auto", position: "absolute", left: bl, width: bw, boxSizing: "border-box", ...bubblePos, background: bg, border: "none", borderRadius: 10, padding: "14px 16px 12px", color: fg, boxShadow: "0 18px 50px rgba(0,0,0,.55)" }}>
-        {hole && !hole.open && !float && !flt && <span aria-hidden="true" style={{ position: "absolute", left: arrowX - 8, [below ? "top" : "bottom"]: -9, width: 16, height: 16, background: bg, transform: `rotate(${below ? 45 : 225}deg)` }} />}
+        {hole && hole.side && !flt ? <span aria-hidden="true" style={{ position: "absolute", top: 32, [hole.side > 0 ? "left" : "right"]: -8, width: 16, height: 16, background: bg, transform: "rotate(45deg)" }} /> : hole && !float && !flt && <span aria-hidden="true" style={{ position: "absolute", left: arrowX - 8, [below ? "top" : "bottom"]: -9, width: 16, height: 16, background: bg, transform: `rotate(${below ? 45 : 225}deg)` }} />}
         <div style={{ display: "flex", alignItems: "baseline", gap: 8, fontSize: 13, fontWeight: 800, letterSpacing: 0, textTransform: "none", color: INKD }}>
           <span style={{ flex: 1, minWidth: 0 }}>{title}</span>
           {!step.done && <span data-tour-pos style={{ color: soft, flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{pos} / {nSteps}</span>}
@@ -13971,13 +14112,13 @@ function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart, onPart }) {
         <div data-tour-text style={{ fontSize: 15, lineHeight: 1.5, marginTop: 8 }}>{emo(step.t || "")}</div>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 14 }}>
           {step.done && <button type="button" data-tour-again onClick={() => { sfxTap(); onStart(run.ch, run.queue); }} aria-label={T("tourAgainBtn")} style={{ ...btnBase, background: "transparent", color: INKP, padding: "8px 2px", fontSize: 13, fontWeight: 800, display: "inline-flex", alignItems: "center", gap: 5 }}><Ico n="refresh" size={15} />{T("tourAgainBtn")}</button>}
-          {(!step.done || nxt) && <button key={"sk" + nudge} type="button" data-tour-skip className={nudge ? "gmShake" : undefined} onClick={() => { sfxTap(); onEnd(!step.done); }} style={{ ...btnBase, background: "transparent", color: soft, padding: "8px 2px", fontSize: 13, fontWeight: 700 }}>{step.done ? T("tourLater") : T("tourSkip")}</button>}
+          {(!step.done || nxt) && !run.hint && <button key={"sk" + nudge} type="button" data-tour-skip className={nudge ? "gmShake" : undefined} onClick={() => { sfxTap(); onEnd(!step.done); }} style={{ ...btnBase, background: "transparent", color: soft, padding: "8px 2px", fontSize: 13, fontWeight: 700 }}>{step.done ? T("tourLater") : T("tourSkip")}</button>}
           <span style={{ flex: 1 }} />
           {step.done ? (
             nxt ? <button type="button" data-tour-next onClick={() => { sfxTap(); onStart(nxt, run.queue.filter(c => c !== nxt)); }} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 15 }}>{T("tourNextCh", { t: tourName(nxt) })} <Arrow size={16} style={{ color: C.signalInk, verticalAlign: "-0.05em" }} /></button>
               : <button type="button" data-tour-next onClick={() => { sfxTap(); onEnd(false); }} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 18px", fontSize: 15 }}>{T("tourFinish")}</button>
           ) : (
-            <button type="button" data-tour-next onClick={go} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 18px", fontSize: 15 }}>{T(stops ? "tourPart" : "tourNext")}</button>
+            <button type="button" data-tour-next onClick={go} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 18px", fontSize: 15 }}>{T(stops || lastHint ? "tourPart" : "tourNext")}</button>
           )}
         </div>
       </div>
@@ -14294,6 +14435,7 @@ function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = []
   const [finishLine] = useState(() => (bdayToday() ? T("bdayFinish") : pick(L.finish)));
   // tests turn the card reveal off (window.__hwNoReveal) unless they test it
   const [rev] = useState(() => (window.__hwNoReveal ? [] : revealList(entry, newAch, xpBefore, gained)));
+  const top3 = rev.length > 4 ? rev.slice(-3) : rev, [more, setMore] = useState(false); // 2.0.0: a first workout brought 14 cards; the best three are turned, all of them are yours
   const [revOn, setRevOn] = useState(rev.length > 0);
   // the first workout of the day moves the streak: its own moment first (StreakCelebration), then the reward cards
   const [celeb, setCeleb] = useState(() => !window.__hwNoCeleb && !!entry && !history.some(e => e.date === entry.date && e.ts !== entry.ts) && streakInfo(history.some(e => e.ts === entry.ts) ? history : [...history, entry], entry.date).n > 0);
@@ -14341,6 +14483,8 @@ function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = []
     ...newAch.map(a => { const col = RANKS[a.tier - 1].color; return { key: "a" + a.k, ico: <BadgeIco n={a.icon} col={col} size={40} />, name: a.name, sub: a.single ? rarityName(a) : RANKS[a.tier - 1].name, col, kind: "ach" }; }),
     ...(entry.rankUps || []).map(ru => ({ key: "r" + ru.id, ico: <span style={{ width: 40, height: 40, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><RankIcon r={ru.to} size={34} /></span>, name: EX[ru.id] ? EX[ru.id].name : ru.id, sub: ru.u ? `${T("revUnlock")} · ${RANKS[ru.to].name}` : RANKS[ru.to].name, col: RANKS[ru.to].color, kind: "rank" })),
   ];
+  // the best of each kind first, three of them; the rest behind "n more"
+  const shownE = more || earned.length < 5 ? earned : [...earned].reverse().filter((x, i, a) => a.findIndex(y => y.kind === x.kind) === i).concat(earned).filter((x, i, a) => a.indexOf(x) === i).slice(0, 3);
   const kc = kcalNow(history.concat(history.some(e => e.ts === entry.ts) ? [] : [entry]));
   let k = 0; const d = () => ({ animationDelay: `${0.12 + 0.09 * k++}s` });
   // 2.0.0: the end of a workout is a step on the trail behind the window: today's stone lights up, under it are the days before
@@ -14361,7 +14505,7 @@ function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = []
         @media (prefers-reduced-motion: reduce) { .sumIn, .sumRing, .sumTick, .sumGlow { animation: none } }
       `}</style>
         {celeb ? <StreakCelebration n={streakInfo(history.some(e => e.ts === entry.ts) ? history : [...history, entry], entry.date).n} history={history} entry={entry} onDone={() => setCeleb(false)} />
-        : revOn ? <RewardReveal items={rev} onDone={() => { setRevOn(false); if (onClaim) onClaim(rev); }} /> : <Confetti />}
+        : revOn ? <RewardReveal items={top3} onDone={() => { setRevOn(false); if (onClaim) onClaim(rev); }} /> : <Confetti />}
         <RoomStage k="trail" night={night} cheer={!celeb && !revOn} tail={56} minMid="min(270px, 34vh)" under={(p, geo) => <Stones p={p} geo={geo} night={night} history={all} today={entry.date} next={entry.day ? DAYS[(DAYS.findIndex(x => x.id === entry.day) + 1) % DAYS.length].id : null} />}
           deck={<>
             <div data-sum-hero>
@@ -14391,7 +14535,7 @@ function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = []
         <div className="sumIn" data-newach style={d()}>
           <div style={{ ...sectionTitle, margin: "22px 4px 8px" }}>{T("sumEarned")}</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(150px, 100%), 1fr))", gap: 8 }}>
-            {earned.map((x, i) => (
+            {shownE.map((x, i) => (
               <div key={x.key} data-sum-earned={x.kind} className="sumIn" style={{ animationDelay: `${0.12 + 0.09 * k + 0.06 * i}s`, ...card, padding: "12px 12px", display: "flex", alignItems: "center", gap: 10, minWidth: 0, borderColor: `${x.col}55`, background: `linear-gradient(135deg, ${x.col}14, transparent 70%), ${C.panel}` }}>
                 {x.ico}
                 <div style={{ minWidth: 0 }}>
@@ -14400,6 +14544,7 @@ function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = []
                 </div>
               </div>
             ))}
+            {shownE.length < earned.length && <button type="button" data-sum-more={earned.length - shownE.length} onClick={() => { sfxTap(); setMore(true); }} style={{ ...btnBase, minHeight: 64, padding: "10px 14px", borderRadius: 18, background: `${C.chalk}14`, color: C.chalk, fontSize: 15, fontWeight: 700 }}>{TP("sumMore", earned.length - shownE.length)} <Arrow size="1.1em" /></button>}
           </div>
         </div>
       )}
@@ -14542,7 +14687,7 @@ function restAfter(session, it, next) {
   if (!session.plan && !it.extra && !next.extra) return next.r !== it.r ? REST_ROUND : REST_BETWEEN;
   return it.rest || restApp(it.id); // 2.0.0 (Michael, Dec 28): the rest you set in the plan
 }
-function Session({ session, setSession, history, onSave, onClose, onMinimize, onLive, onClaim }) {
+function Session({ session, setSession, history, onSave, onClose, onMinimize, onLive, onClaim, onSwapEver }) {
   useWakeLock();
   const [confirmQuit, setConfirmQuit] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -14561,7 +14706,7 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
   const day = session.day ? DAYS.find(d => d.id === session.day) : null;
   const base = day ? session.base || Object.fromEntries(day.ids.map(slot => [slot, effId(slot)])) : {};
   const seq = sessionSeq(session);
-  const doSwap = (slot, id) => setSession({ ...session, swaps: { ...swaps, [slot]: id === base[slot] ? undefined : id } });
+  const doSwap = (slot, id, ever) => { setSession({ ...session, swaps: { ...swaps, [slot]: id === base[slot] ? undefined : id } }); if (ever && onSwapEver) onSwapEver(slot, id); };
   const usedIds = [...new Set(seq.map(x => x.id))];
   const hasResults = Object.values(session.results).some(a => a && a.some(realSet)); // 1.9.0: only sets above 0 are saved
   const sKg = session.kg || {};
@@ -14871,7 +15016,7 @@ function AppMain() {
   GEAR_HAVE = useMemo(() => { const l = gearOf(levelInfo(totalXP(history)).lvl); return { list: l.filter(g => (ui.gearSeen || []).includes(g)) }; }, [history, ui.gearSeen]);
   META = { hour: useMemo(() => usualHour(history), [history]), kcal, skips: profile.skips || {}, freezeDays: profile.freezeDays || [], rest: profile.rest || [], streakResetTs: profile.streakResetTs || 0, boosts: EC.shopOf(profile).boosts, bonusFreezes: (profile.bdayGifts || []).length + EC.shopOf(profile).fz, giftThisYear: (profile.bdayGifts || []).includes(parseKey(dateKey()).getFullYear()), birth: profile.birth || null };
   window._wset = settings;
-  setWall(wallOf(settings));
+  setWall(wallOf(settings)); const who = whoTrains(settings, kcal); useEffect(() => setBody(who), [who]);
   applyTheme(settings.accent);
   const otherWall = WALL; // on the website the pictures of the other walls are not among the files saved at the first visit: fetched once, so they are there offline too
   useEffect(() => { if (!otherWall || isNative) return; const t = setTimeout(() => { for (const k of WALLED) for (const n of "dn") fetch(`room/${k}_${n}${otherWall}.webp`).catch(() => {}); }, 4000); return () => clearTimeout(t); }, [otherWall]);
@@ -15725,8 +15870,8 @@ function AppMain() {
   const tourDone = tourDoneSet(profile);
   // 1.8.1: "Again" restarts the whole guide: ui.tourAuto = chapters seen since then (the badge keeps profile.tourDone)
   const tourSeen = () => Array.isArray(uiRef.current.tourAuto) ? new Set(uiRef.current.tourAuto) : tourDoneSet(profRef.current);
-  const restartTour = () => { setTourSheet(false); setMenuOpen(false); setTourAsk(false); setUi({ ...uiRef.current, tourOff: false, tourAuto: [], tour3at: null, tourAskV: APP_VERSION }); setTourRun({ ch: 1, i: 0, queue: null }); };
-  const startTour = (ch, queue) => { setTourSheet(false); setMenuOpen(false); if (uiRef.current.tourOff) setUi({ ...uiRef.current, tourOff: false }); setTourRun({ ch, i: 0, queue: queue || null }); };
+  const restartTour = () => { setTourSheet(false); setMenuOpen(false); setTourAsk(false); setUi({ ...uiRef.current, tourOff: false, tourAuto: [], tour3at: null, tourAskV: APP_VERSION }); setTourRun({ ch: 1, i: 0, queue: null, full: true }); };
+  const startTour = (ch, queue, full) => { setTourSheet(false); setMenuOpen(false); if (uiRef.current.tourOff) setUi({ ...uiRef.current, tourOff: false }); setTourRun({ ch, i: 0, queue: queue || null, full }); };
   const tourX = {
     go: async id => { if (session && sessionOpen) setSessionOpen(false); go(id); await tourWait(450); },
     menu: open => { if (!sideOn) setMenuOpen(open); },
@@ -15735,6 +15880,7 @@ function AppMain() {
   };
   const tourChapterDone = ch => {
     const d = tourDoneSet(profRef.current);
+    if (ch === 1 && !(tourRun && tourRun.full) && !uiRef.current.hints1) setTimeout(() => setUi({ ...uiRef.current, hints1: { on: 1, d: dateKey() } }), 0);
     if (!d.has(ch)) { d.add(ch); setProfile({ ...profRef.current, tourDone: [...d].sort((a, b) => a - b) }); }
     const a = uiRef.current.tourAuto, more = Array.isArray(a) && !a.includes(ch), u3 = ch === 3 && (uiRef.current.tour3 || uiRef.current.tour3at);
     if (more || u3) setUi({ ...uiRef.current, ...(more ? { tourAuto: [...a, ch] } : {}), ...(u3 ? { tour3: false, tour3at: null } : {}) });
@@ -15751,6 +15897,22 @@ function AppMain() {
     const t = setTimeout(() => setTourRun({ ch: 3, i: Math.max(0, tourSteps(3, tourX).findIndex(z => z.part === part)) }), 600);
     return () => clearTimeout(t);
   }, [session && session.phase, sessionOpen, tourRun, tourDone.size, ui.tour3, ui.tour3at, ui.tourOff, tourWaits]);
+  // the later bubbles of Home: at most one a day, when the room is quiet; the menu's three when it is opened (not on the day of the first guide)
+  const hintSeen = k => setUi({ ...uiRef.current, hints1: { d: dateKey(), k: [...new Set([...((uiRef.current.hints1 || {}).k || []), k])] } });
+  useEffect(() => {
+    if (tourWaits || tourRun || tourSheet || onboard !== null || !profLoaded || tourOff() || ui.tourOff || (session && sessionOpen)) return;
+    const h = ui.hints1 || {}; if (!h.on && !h.k) return; // set when the short chapter was finished
+    if (h.d === dateKey()) return;
+    const has = h.k || [];
+    if (menuOpen) { if (has.includes("menu")) return; const t = setTimeout(() => setTourRun(r => r || { ch: 1, i: 0, hint: "menu" }), 700); return () => clearTimeout(t); }
+    if (screen !== "train") return;
+    const t = setInterval(() => {
+      if (document.hidden || document.querySelector("[aria-modal=true], [data-gear-show], [data-inbox-panel], [data-tour-bubble]")) return;
+      const q = HINTS.find(x => !has.includes(x.k) && x.when(history.length) && document.querySelector(x.sel[0])); clearInterval(t);
+      if (q) setTourRun(r => r || { ch: 1, i: 0, hint: q.k });
+    }, 1500);
+    return () => clearInterval(t);
+  }, [screen, menuOpen, tourRun, tourSheet, onboard, profLoaded, sessionOpen, !!session, tourWaits, ui.hints1, ui.tourOff, history.length]);
   // everyone who hasn't seen the guide gets it offered once on Home (new users get chapter 1 after the setup)
   const tourOffer = !tourOff() && profLoaded && tourDone.size === 0 && !ui.tourOff && !tourRun && history.length > 0;
   // 1.8.1: the first visit of a screen shows its chapter by itself (once the Home chapter was done, until skipped)
@@ -15807,6 +15969,7 @@ function AppMain() {
     setMenuOpen(false); setSessionOpen(false); setScreen("friends"); setAddSeq(n => n + 1);
   }), []);
 
+  const swapEver = (slot, id) => { const m = { ...(settings.exSwap || {}) }; if (id === slot) delete m[slot]; else m[slot] = id; setSettings({ ...settings, exSwap: m, exOff: (settings.exOff || []).filter(x => x !== id) }); };
   const start = (dayId, rounds, quick) => {
     const day = DAYS.find(d => d.id === dayId);
     // quick (1.10.0, "Only 5 minutes"): one round, straight to the first exercise
@@ -16111,14 +16274,18 @@ function AppMain() {
           {swOffer && <SwitchAccountSheet fresh={!!swOffer.fresh} onFresh={swFresh} onKeep={swKeep} onCancel={swCancel} />}
           {onboard !== null && !session ? (
             <Onboarding start={onboard} profile={profile} setProfile={setProfile} kcal={kcal} setKcal={setKcal} acct={acct} onSignIn={signIn} onCreate={createProfile}
-              onDone={() => { setOnboard(null); setUi({ ...ui, setupHidden: false }); if (!settings.onboarded) setSettings({ ...settings, onboarded: true }); window.scrollTo(0, 0);
-                if (!tourOff() && tourDoneSet(profRef.current).size === 0 && !ui.tourOff) setTimeout(() => setTourRun(r => r || { ch: 1, i: 0 }), 700); }} />
+              onGo={a => { // the three questions: saved, and straight to the first workout; the account and the calories come after it
+                const st = startSet(a), quick = a.time === 1; setSettings({ ...settings, ...st, onboarded: true, obNew: 1, obMore: acct.st !== "in" }); setOnboard(null); window.scrollTo(0, 0);
+                if (!tourOff() && !ui.tourOff) setUi({ ...ui, tour3: true, tour3at: quick ? "work" : null });
+                withSet(st, () => start("A", quick ? 1 : a.time, quick)); }}
+              onDone={() => { setOnboard(null); setUi({ ...ui, setupHidden: false }); if (!settings.onboarded) setSettings({ ...settings, onboarded: true, ...(history.length ? {} : { obNew: 1 }) }); window.scrollTo(0, 0);
+                if (!tourOff() && !tourDoneSet(profRef.current).has(1) && !ui.tourOff) setTimeout(() => setTourRun(r => r || { ch: 1, i: 0 }), 700); }} />
           ) : <>
           {session && (
             <div style={{ display: sessionOpen ? "block" : "none" }} aria-hidden={!sessionOpen}>
               <Session session={session} setSession={setSession} history={history}
-                onSave={entry => setHistory(h => [...h, entry])}
-                onClose={() => { setSession(null); setSessionOpen(true); setLive(null); setScreen("train"); reviewCheck(); }}
+                onSave={entry => setHistory(h => [...h, entry])} onSwapEver={swapEver}
+                onClose={() => { setSession(null); setSessionOpen(true); setLive(null); setScreen("train"); reviewCheck(); if (settings.obMore && history.length) { setSettings({ ...settings, obMore: false }); if (acct.st !== "in") setOnboard("acct"); } }}
                 onMinimize={() => { setSessionOpen(false); setMenuOpen(true); }}
                 onLive={setLive} onClaim={items => setProfile({ ...profile, claim2: withClaims(claimOf(profile), items) })} />
             </div>
@@ -16126,12 +16293,12 @@ function AppMain() {
           {(!session || !sessionOpen) && (
             <>
               <TopBar side={sideOn} head={screen === "friends" ? topHead : null} badge={socialCount + claimN + chestN} dlPct={dl && dl.kind === "downloading" ? dl.pct || 0 : null} screen={screen} history={history} menuOpen={menuOpen} onGo={go} onMenu={() => { sfxTap(); setMenuOpen(o => !o); }} />
-              <Inbox screen={screen} history={history} ui={ui} setUi={setUi} active={session} profile={profile} kcal={kcal} onGo={go} chestN={chestN} soc={inboxSoc} people={socPeople} onSoc={n => { go("friends"); setChatWith(n.kind === "msg" ? n.uid : null); }}
+              <Inbox onLate={() => setSettings({ ...settings, obNew: 2 })} screen={screen} history={history} ui={ui} setUi={setUi} active={session} profile={profile} kcal={kcal} onGo={go} chestN={chestN} soc={inboxSoc} people={socPeople} onSoc={n => { go("friends"); setChatWith(n.kind === "msg" ? n.uid : null); }}
                 tourOffer={tourOffer ? { start: () => startTour(1), close: () => setUi({ ...ui, tourOff: true }) } : null} onSetup={st => setOnboard(st)} dl={dlHidden ? null : dl} onDlClose={() => setDlHidden(true)}
                 upd={updCard ? { open: () => { setUpdCard(false); setNewsAt(APP_VERSION); setNewsOpen(true); }, close: () => setUpdCard(false) } : null} apk={apkUpd && !apkHidden ? { info: apkUpd, close: () => setApkHidden(true) } : null} />
               {/* 1.8.2: the screen's slide-in (translateY 14 px) must not leave 14 px of extra scroll at the end */}
               <div key={screen} style={{ overflowY: "clip" }}>
-                {screen === "train" && <TrainTab history={history} onStart={start} onStartPlan={startPlan} onStartFree={startFree} onFreeze={applyFreeze} ui={ui} setUi={setUi} active={session} onResume={resume} profile={profile} onGo={go} onLamp={foundLamp} waits={tourWaits || !!tourRun || menuOpen || onboard !== null} />}
+                {screen === "train" && <TrainTab history={history} onRounds={n => setSettings({ ...settings, rounds: n })} onStart={start} onStartPlan={startPlan} onStartFree={startFree} onFreeze={applyFreeze} ui={ui} setUi={setUi} active={session} onResume={resume} profile={profile} onGo={go} onLamp={foundLamp} waits={tourWaits || !!tourRun || menuOpen || onboard !== null} />}
                 {screen === "history" && <HistoryView history={history} profile={profile} editDate={histEdit} onEditOpened={() => setHistEdit(null)}
                   onDelete={idx => { const e = history[idx]; if (e) syncTomb("del", entryId(e)); editHistory(h => h.filter((_, i) => i !== idx)); }}
                   onSaveEntry={(idx, entry) => editHistory(h => (idx === null ? [...h, entry] : h.map((e, i) => (i === idx ? entry : e))))} />}
@@ -16163,9 +16330,9 @@ function AppMain() {
           {skipOpen && <SkipSheet freezes={freezesAvailable(history)} onSave={saveSkip} onClose={() => setSkipOpen(false)} />}
       {howId && <HowTo id={howId} history={history} onClose={() => setHowId(null)} />}
       {info && (info.at ? <InfoPop info={info} onClose={() => setInfo(null)} /> : <InfoSheet info={info} onClose={() => setInfo(null)} />)}
-          {tourRun && onboard === null && <Tour key={tourRun.ch} run={tourRun} x={tourX} done={tourDone} onStep={i => setTourRun(r => (r && i !== null ? { ...r, i } : null))} onEnd={endTour} onChapterDone={tourChapterDone} onStart={startTour} onPart={part => { setTourRun(null); setUi({ ...uiRef.current, tour3at: part }); }} />}
+          {tourRun && onboard === null && <Tour key={tourRun.ch + (tourRun.hint || "")} run={tourRun} x={tourX} done={tourDone} onStep={i => { if (i === null && tourRun.hint) hintSeen(tourRun.hint); setTourRun(r => (r && i !== null ? { ...r, i } : null)); }} onEnd={endTour} onChapterDone={tourChapterDone} onStart={startTour} onPart={part => { setTourRun(null); setUi({ ...uiRef.current, tour3at: part }); }} />}
           {tourAsk && <TourAsk onGo={() => { setTourAskDue(false); restartTour(); }} onNo={tourAskNo} />}
-          {tourSheet && <TourSheet onRestart={restartTour} done={tourDone} ui={ui} onStart={startTour} on3={() => { setUi({ ...uiRef.current, tour3: !ui.tour3, tour3at: null, tourOff: false }); }} onClose={() => setTourSheet(false)} />}
+          {tourSheet && <TourSheet onRestart={restartTour} done={tourDone} ui={ui} onStart={(ch, q) => startTour(ch, q, true)} on3={() => { setUi({ ...uiRef.current, tour3: !ui.tour3, tour3at: null, tourOff: false }); }} onClose={() => setTourSheet(false)} />}
           {lampCard && <RewardReveal items={lampCard} onDone={() => { setProfile({ ...profile, claim2: withClaims(claimOf(profile), lampCard) }); setLampCard(null); }} />}
           {newsOpen && <WhatsNew at={newsAt} onClose={() => { setNewsOpen(false); setNewsAt(null); if (settings.seenVersion !== APP_VERSION || !settings.seenApp) setSettings({ ...settings, seenVersion: APP_VERSION, seenApp: true }); }} />}
           </>}

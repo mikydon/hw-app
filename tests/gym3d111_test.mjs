@@ -1,9 +1,9 @@
 // 1.11.0 (Michael, Dec 24, fifth review: "let's do all 55 at once"): the gym machines and cables in 3D. Every exercise has a
 // figure; nobody goes through a machine, a lever keeps its length, the weights go up, one-sided exercises show both sides;
 // the Pallof presses are also shown from above; the greatest stretch keeps its legs still. Without 3D the muscles stay, as before.
-import { build } from "esbuild"; import { start, T, shot, entry } from "./harness.mjs"; import { tmpdir } from "os"; import { join } from "path"; import { pathToFileURL, fileURLToPath } from "url";
+import { build } from "esbuild"; import { who } from "./who.mjs"; import { start, T, shot, entry } from "./harness.mjs"; import { tmpdir } from "os"; import { join } from "path"; import { pathToFileURL, fileURLToPath } from "url";
 const src = fileURLToPath(new URL("../src/", import.meta.url)), out = join(tmpdir(), `hwgym3d_${process.pid}.mjs`);
-await build({ stdin: { contents: 'export * from "./fig3d.js"; export * from "./scene3d.js"; export { FIGS3 } from "./poses3d.js"; export { LIB } from "./exlib.js";', resolveDir: src }, bundle: true, format: "esm", outfile: out, logLevel: "error" });
+await build({ stdin: { contents: 'export * from "./fig3d.js"; export * from "./scene3d.js"; export { FIGS3 } from "./poses3d.js"; export { LIB } from "./exlib.js";', resolveDir: src }, bundle: true, plugins: [who], format: "esm", outfile: out, logLevel: "error" });
 const { solve, poseAt3, poseCount, FIGS3, LIB, skinPoints, stepsOf } = await import(pathToFileURL(out));
 const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a.reduce((n, v, i) => n + v * b[i], 0), len = a => Math.hypot(...a), D = (a, b) => len(sub(a, b));
 const seg = (p, a, b) => { const v = sub(b, a), t = Math.max(0, Math.min(1, dot(sub(p, a), v) / (dot(v, v) || 1))); return len(sub(sub(p, a), v.map(x => x * t))); };

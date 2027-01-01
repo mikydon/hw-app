@@ -1,9 +1,9 @@
 // 1.11.0 (Michael, Dec 24, seventh review: "most of the machines have odd handles, or the hands go through each other"): in every 3D
 // exercise the hands never go through each other, through the body or through the bar they hold; on the machines every closed hand
 // really holds something that lies along the fist; and no part of a machine hangs in the air: all of them are joined to each other.
-import { build } from "esbuild"; import { T } from "./harness.mjs"; import { tmpdir } from "os"; import { join } from "path"; import { pathToFileURL, fileURLToPath } from "url";
+import { build } from "esbuild"; import { who } from "./who.mjs"; import { T } from "./harness.mjs"; import { tmpdir } from "os"; import { join } from "path"; import { pathToFileURL, fileURLToPath } from "url";
 const src = fileURLToPath(new URL("../src/", import.meta.url)), out = join(tmpdir(), `hwhands_${process.pid}.mjs`);
-await build({ stdin: { contents: 'export * from "./fig3d.js"; export * from "./scene3d.js"; export { FIGS3 } from "./poses3d.js"; export { BODY } from "./body3d.js";', resolveDir: src }, bundle: true, format: "esm", outfile: out, logLevel: "error" });
+await build({ stdin: { contents: 'export * from "./fig3d.js"; export * from "./scene3d.js"; export { FIGS3 } from "./poses3d.js"; export { BODY } from "./body3d.js";', resolveDir: src }, bundle: true, plugins: [who], format: "esm", outfile: out, logLevel: "error" });
 const { solve, poseAt3, baseCount, FIGS3, skinPoints, gearOf, BODY } = await import(pathToFileURL(out));
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = a => Math.hypot(a[0], a[1], a[2]), mm = x => Math.round(x * 1000);
 const DIR = []; for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) if (x || y || z) { const l = Math.hypot(x, y, z); DIR.push([x / l, y / l, z / l]); }

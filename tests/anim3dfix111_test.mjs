@@ -1,8 +1,8 @@
 // 1.11.0 (Michael, Dec 23, second review of all 3D figures): what he found wrong stays fixed. Everything is measured in the
 // real tempo of the app: how fast arms turn around their own axis, how smooth every movement is, palms, hands and feet on their places.
-import { build } from "esbuild"; import { start, T, shot } from "./harness.mjs"; import { tmpdir } from "os"; import { join } from "path"; import { pathToFileURL, fileURLToPath } from "url";
+import { build } from "esbuild"; import { who } from "./who.mjs"; import { start, T, shot } from "./harness.mjs"; import { tmpdir } from "os"; import { join } from "path"; import { pathToFileURL, fileURLToPath } from "url";
 const src = fileURLToPath(new URL("../src/", import.meta.url)), out = join(tmpdir(), `hw3dfix_${process.pid}.mjs`);
-await build({ stdin: { contents: 'export * from "./fig3d.js"; export * from "./scene3d.js"; export * from "./flex3d.js"; export { FIGS3 } from "./poses3d.js"; export { BODY } from "./body3d.js";', resolveDir: src }, bundle: true, format: "esm", outfile: out, logLevel: "error" });
+await build({ stdin: { contents: 'export * from "./fig3d.js"; export * from "./scene3d.js"; export * from "./flex3d.js"; export { FIGS3 } from "./poses3d.js"; export { BODY } from "./body3d.js";', resolveDir: src }, bundle: true, plugins: [who], format: "esm", outfile: out, logLevel: "error" });
 const { solve, poseAt3, poseCount, FIGS3, BODY, path, FRONT, BACK, backOf, onBody, skinPoints } = await import(pathToFileURL(out));
 const sub = (a, b) => a.map((v, i) => v - b[i]), len = a => Math.hypot(...a), D = (a, b) => len(sub(a, b)), nrm = a => { const l = len(a); return a.map(x => x / l); }, dot = (a, b) => a.reduce((n, v, i) => n + v * b[i], 0);
 const h = await start({ init: () => { window.__hwTestHooks = 1; } }), p = h.page;

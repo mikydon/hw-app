@@ -1,10 +1,10 @@
 # The 3D person of the exercise figures (1.11.0): our own low poly model, no foreign files. Michael (Dec 23): "what about low
 # poly?" (grey picked), then "I like the low poly, but the guy should be muscular". So every ring of the body is written
 # down by hand: how far the surface is from the bone in every direction, with the edges on the lines of the muscles.
-# Needs Python 3 with numpy.   python tools/body3d/build.py   →  src/body3d.js (points, faces, bone weights, colours)
+# Needs Python 3 with numpy.   python tools/body3d/build.py   →  src/body3d.js (points, faces, bone weights, colours); with FEM=1  →  room/body_f.js (the woman)
 # Axes: x = forward, y = up, z = the person's right. Metres, 1.78 m tall, rest pose: arms 55° away from the body.
 import numpy as np, os, base64
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.environ.get("OUT", os.path.join(HERE, "..", "..", "src", "body3d.js"))
+HERE = os.path.dirname(os.path.abspath(__file__)); FEM = bool(os.environ.get("FEM")); OUT = os.environ.get("OUT", os.path.join(HERE, "..", "..", "room" if FEM else "src", "body_f.js" if FEM else "body3d.js"))
 MUS = ["", "chest", "delt_f", "delt_s", "delt_r", "triceps", "biceps", "forearm", "lats", "upback", "lowback", "quads", "hams", "glutes", "abduct", "adduct", "calves", "tib", "abs", "obl"]
 # joints (right side)
 J = dict(pelvis=(0, .94, 0), spine=(-.01, 1.05, 0), chest=(-.012, 1.20, 0), neck=(-.018, 1.475, 0), head=(.004, 1.57, 0), cla=(-.01, 1.44, .03), sh=(-.015, 1.402, .190), hip=(0, .92, .092), knee=(.005, .49, .10), ankle=(-.012, .085, .105), toe=(.105, .03, .112))
@@ -46,11 +46,32 @@ T = [  # y, then (x, z) eight times
     (1.446, (.050, 0), (.062, .042), (.056, .104), (.036, .158), (-.026, .176), (-.088, .130), (-.114, .056), (-.098, 0)),
     (1.482, (.030, 0), (.038, .036), (.024, .074), (.006, .102), (-.028, .112), (-.070, .090), (-.092, .048), (-.084, 0)),
 ]
+# FEM=1: the woman, every ring written down for her (the first try was the man with other girths: "on women the muscles show differently", Michael,
+# Jan 1, 2027). After photos of a tennis player, a heptathlete, pole vaulters and women in a gym: one smooth belly with a soft line down the middle
+# instead of a six-pack, the waist is the narrowest place and lies higher, the hips are the widest, round small shoulders, arms and thighs that get
+# thinner in one line, no hard edge between two muscles. The girths are those of 409 women in ANSUR II at the same height. The bones are the same, so
+# every exercise, grip and pad fits her too. She wears a sports top with straps and the same shorts
+if FEM: T = [
+    (1.010, (.093, 0), (.093, .046), (.076, .096), (.030, .143), (-.034, .146), (-.092, .108), (-.106, .050), (-.080, 0)),
+    (1.036, (.092, 0), (.093, .044), (.075, .092), (.030, .136), (-.030, .139), (-.080, .100), (-.094, .046), (-.070, 0)),
+    (1.070, (.085, 0), (.088, .042), (.072, .086), (.032, .127), (-.026, .130), (-.070, .094), (-.084, .043), (-.062, 0)),
+    (1.104, (.080, 0), (.084, .041), (.068, .082), (.032, .121), (-.024, .124), (-.066, .092), (-.082, .042), (-.058, 0)),
+    (1.140, (.076, 0), (.081, .041), (.067, .082), (.033, .121), (-.025, .125), (-.070, .094), (-.084, .042), (-.060, 0)),
+    (1.176, (.079, 0), (.085, .042), (.072, .085), (.035, .127), (-.028, .132), (-.078, .099), (-.089, .043), (-.066, 0)),
+    (1.216, (.084, 0), (.091, .044), (.079, .090), (.038, .135), (-.032, .141), (-.093, .106), (-.101, .044), (-.079, 0)),
+    (1.242, (.094, 0), (.114, .048), (.104, .094), (.046, .142), (-.034, .149), (-.100, .110), (-.107, .045), (-.085, 0)),
+    (1.290, (.106, 0), (.135, .060), (.124, .104), (.054, .150), (-.038, .158), (-.112, .115), (-.117, .047), (-.094, 0)),
+    (1.345, (.094, 0), (.118, .055), (.110, .104), (.056, .156), (-.040, .168), (-.120, .118), (-.126, .048), (-.101, 0)),
+    (1.402, (.068, 0), (.082, .050), (.078, .104), (.050, .156), (-.034, .177), (-.108, .124), (-.120, .050), (-.098, 0)),
+    (1.446, (.044, 0), (.053, .042), (.050, .080), (.032, .134), (-.026, .170), (-.085, .118), (-.106, .052), (-.092, 0)),
+    (1.482, (.026, 0), (.032, .034), (.020, .066), (.002, .092), (-.028, .102), (-.064, .080), (-.082, .044), (-.075, 0)),
+]
 # the lowest ring: from the front over the hip bone (high) to the buttock (low); the legs grow out of it and out of the crotch
-LOW = pts([(.076, .932, 0), (.086, .930, .044), (.084, .950, .094), (.050, .968, .144), (-.028, .962, .156), (-.104, .938, .124), (-.132, .912, .066), (-.092, .925, 0)], TRUNK)
+LOW = pts([(.082, .932, 0), (.088, .930, .046), (.082, .950, .098), (.044, .968, .150), (-.034, .962, .162), (-.106, .936, .128), (-.130, .910, .068), (-.094, .925, 0)] if FEM else [(.076, .932, 0), (.086, .930, .044), (.084, .950, .094), (.050, .968, .144), (-.028, .962, .156), (-.104, .938, .124), (-.132, .912, .066), (-.092, .925, 0)], TRUNK)
 # the waist of a lean, trained man (about 780 mm around; it was 716)
 WA = {1.010: 1.02, 1.036: 1.05, 1.070: 1.08, 1.104: 1.08, 1.140: 1.06, 1.176: 1.03}
-tr = [LOW] + [pts([(x * (1 + (WA.get(r[0], 1) - 1) * .8), r[0], z * WA.get(r[0], 1)) for x, z in r[1:]], TRUNK) for r in T]; CM, CB = pts([(.004, .826, 0), (-.052, .842, 0)], TRUNK)
+if FEM: WA = {1.036: 1.03, 1.070: 1.065, 1.104: 1.085, 1.140: 1.08, 1.176: 1.06, 1.216: 1.03}  # 720 mm around (lean women of this height: 773)
+tr = [LOW] + [pts([(x * (1 + (WA.get(r[0], 1) - 1) * .8), r[0], z * WA.get(r[0], 1)) for x, z in r[1:]], TRUNK) for r in T]; CM, CB = pts([(.030, .818, 0), (-.050, .832, 0)], TRUNK)  # the cloth between the legs
 face(LOW[1], LOW[0], CM, "", 1); face(LOW[7], LOW[6], CB, "glutes", 1)
 def tm(r, i):
     if r < 1: return ("", "", "abduct", "abduct", "glutes", "glutes", "glutes")[i]
@@ -61,16 +82,32 @@ def tm(r, i):
     if i == 3 and r == 12: return ("", "upback")
     if r < 11: return ("chest", "chest", "chest", "lats", "lats", "upback" if r > 8 else "lats", "upback" if r > 7 else "lowback")[i]
     return ("", "", "", "upback", "upback", "upback", "upback")[i]
-skin(tr, tm, lambda r, i: 1 if r < 1 else 0, closed=False)
-nk = [tr[-1]] + [pts([(x + dx, y, z) for x, z in ((.046 * k, 0), (.045 * k, .020 * k), (.036 * k, .040 * k), (.014 * k, .056 * k), (-.018 * k, .062 * k), (-.048 * k, .048 * k), (-.062 * k, .024 * k), (-.060 * k, 0))], NECK) for y, k, dx in ((1.515, 1.26, -.010), (1.542, 1.16, -.002), (1.574, 1.10, .004))]
+# the waistband of the shorts and the seam at the bottom of the legs (TRIM) keep their own colour when the muscles under the shorts light up: without them orange
+# shorts looked like bare skin, cut off (Michael, Jan 1, 2027)
+TRIM = 5
+def worn(r, i):
+    if r < 2: return 1 if r < 1 else TRIM
+    if not FEM: return 0
+    return TRIM if r == 7 else 1 if r in (8, 9, 10) or (r == 11 and i > 1) or (r == 12 and 1 < i < 6) else 0  # a round neck in front, the back is closed
+skin(tr, tm, worn, closed=False)
+nk = [tr[-1]] + [pts([(x + dx, y, z) for x, z in ((.046 * k, 0), (.045 * k, .020 * k), (.036 * k, .040 * k), (.014 * k, .056 * k), (-.018 * k, .062 * k), (-.048 * k, .048 * k), (-.062 * k, .024 * k), (-.060 * k, 0))], NECK) for y, k, dx in ((1.515, 1.26 * (.83 if FEM else 1), -.010), (1.542, 1.16 * (.80 if FEM else 1), -.002), (1.574, 1.10 * (.82 if FEM else 1), .004))]
 skin(nk, lambda r, i: "upback" if r < 1 and i > 2 else "", closed=False)
 # ── the head ──
 HR = [(1.549, .036, ((.056, 0), (.050, .026), (.024, .050), (-.020, .056), (-.062, .040), (-.070, 0))), (1.588, .020, ((.080, 0), (.070, .038), (.032, .066), (-.018, .072), (-.074, .052), (-.088, 0))), (1.628, .012, ((.090, 0), (.078, .044), (.038, .074), (-.018, .080), (-.082, .058), (-.100, 0))),
       (1.672, .006, ((.092, 0), (.082, .046), (.040, .078), (-.018, .085), (-.086, .062), (-.106, 0))), (1.722, .004, ((.088, 0), (.076, .046), (.036, .076), (-.018, .084), (-.084, .060), (-.102, 0))), (1.760, .000, ((.058, 0), (.050, .034), (.026, .054), (-.014, .060), (-.060, .044), (-.074, 0)))]
+if FEM: HR = [(1.549, .034, ((.050, 0), (.044, .022), (.020, .044), (-.020, .050), (-.058, .036), (-.066, 0))), (1.588, .020, ((.076, 0), (.066, .033), (.031, .060), (-.016, .067), (-.070, .050), (-.084, 0))), (1.628, .012, ((.086, 0), (.075, .042), (.037, .071), (-.016, .076), (-.079, .056), (-.097, 0))),
+      (1.672, .006, ((.088, 0), (.079, .045), (.039, .076), (-.016, .083), (-.084, .061), (-.104, 0))), (1.722, .004, ((.085, 0), (.074, .045), (.035, .075), (-.018, .083), (-.083, .060), (-.101, 0))), (1.760, .000, ((.057, 0), (.049, .034), (.025, .054), (-.014, .060), (-.060, .044), (-.074, 0)))]
 hd = [pts([(x + dx, y, z * .95) for x, z in r], HEAD) for y, dx, r in HR]
 hair = lambda r, i: 4 if r == 4 or (r == 3 and i > 1) or (r == 2 and i > 2) or (r == 1 and i > 3) else 0
 skin(hd, None, hair, closed=False); tp = pts([V(-.010, 1.782, 0)], HEAD)[0]; cb = pts([V(.020, 1.540, 0)], HEAD)[0]
 for i in range(5): face(hd[-1][i], hd[-1][i + 1], tp, "", 4); face(hd[0][i], hd[0][i + 1], cb)
+if FEM:  # the hair is tied up in a knot, high enough not to touch the floor when she lies on her back
+    c_, a_ = V(-.060, 1.798, 0), V(-.50, .866, 0); b_ = V(.866, .50, 0)
+    kn = [pts([c_ + a_ * h_ + b_ * (cs(t_) * q_) + V(0, 0, sn(t_) * q_) for t_ in (0, 36, 72, 108, 144, 180)], HEAD) for h_, q_ in ((-.040, .020), (-.022, .038), (.002, .044), (.026, .034))]
+    for q_ in kn:
+        for e_ in (q_[0], q_[-1]): VT[e_][2] = 0
+    skin(kn, None, lambda r, i: 4, closed=False); kt = pts([c_ + a_ * .036], HEAD)[0]
+    for i in range(5): face(kn[-1][i], kn[-1][i + 1], kt, "", 4)
 MV = len(VT)
 # ── the arm: rings along the arm; 0° = where the elbow bends to (biceps), 90° = outside, 180° = triceps, 270° = inside ──
 AA = [0, 45, 90, 135, 180, 225, 270, 315]
@@ -79,14 +116,18 @@ AR = [(-.046, (.026, .028, .026, .028, .026, .026, .024, .026)), (-.020, (.054, 
       (.152, (.069, .054, .046, .063, .072, .060, .046, .058)), (.196, (.069, .053, .042, .058, .064, .054, .044, .057)), (.240, (.050, .044, .039, .046, .048, .043, .040, .045)), (.285, (.038, .044, .043, .041, .041, .039, .041, .039)),
       (.322, (.049, .059, .055, .044, .040, .046, .052, .049)), (.366, (.052, .058, .054, .047, .043, .047, .052, .051)), (.425, (.040, .043, .040, .038, .036, .037, .039, .040)), (.485, (.033, .034, .029, .031, .031, .031, .028, .032)), (.511, (.0310, .0285, .0225, .0275, .0300, .0275, .0220, .0285)), (.534, (.0310, .0275, .0205, .0265, .0300, .0265, .0205, .0275))]
 AR = [(d if d < .3 else .285 + (d - .285) * FA / .25, tuple(q * (1.0 if d < .1 else 1.13 if d < .26 else 1.02 if d < .3 else 1.10 if d < .44 else 1.0) for q in r)) for d, r in AR]
-ar = [ring(S + AD * d, r, ARM) for d, r in AR]
+if FEM: AR = list(zip([d for d, _ in AR], [(.022, .024, .022, .024, .022, .022, .020, .022), (.044, .047, .045, .047, .044, .037, .030, .037), (.061, .069, .062, .060, .054, .042, .035, .046), (.059, .069, .064, .059, .053, .043, .036, .047), (.048, .048, .050, .050, .051, .046, .038, .044),
+      (.050, .046, .044, .049, .053, .047, .038, .046), (.049, .044, .040, .046, .049, .044, .037, .045), (.043, .040, .036, .040, .042, .038, .035, .040), (.035, .037, .036, .035, .036, .034, .035, .035),
+      (.040, .045, .043, .037, .035, .038, .042, .041), (.042, .046, .043, .038, .036, .039, .043, .042), (.035, .037, .035, .033, .032, .032, .034, .035), (.029, .030, .026, .028, .028, .028, .025, .028), (.0290, .0268, .0212, .0258, .0282, .0258, .0207, .0268), (.0300, .0267, .0199, .0257, .0291, .0257, .0199, .0267)]))
+SI = (-.006, -.006, -.006, -.005, -.003) if FEM else ()  # her shoulders are narrower: the round muscle sits closer to the neck and a little lower, the joint stays
+ar = [ring(S + AD * d, r, ARM, of=(0, SI[k] if k < len(SI) else 0)) for k, (d, r) in enumerate(AR)]
 def am(r, i):
     if r < 4: return ("delt_f", "delt_s", "delt_s", "delt_r", "delt_r", "", "", "delt_f")[i] if r < 3 or i in (1, 2) else ("biceps", "", "", "triceps", "triceps", "triceps", "biceps", "biceps")[i]
     if r < 8: return ("biceps", "triceps", "triceps", "triceps", "triceps", "triceps", "biceps", "biceps")[i]
     return "forearm" if r < 12 else ""
 skin(ar, am, ends=(True, False))
 # a ball in the shoulder fills the joint when the arm goes far away from the rest pose
-skin([ring(S + AD * d, [q] * 8, BALL) for d, q in ((-.030, .020), (-.010, .036), (.018, .042), (.050, .032))], lambda r, i: "delt_s")
+skin([ring(S + AD * d, [q * (.84 if FEM else 1)] * 8, BALL, of=(0, -.005 if FEM else 0)) for d, q in ((-.030, .020), (-.010, .036), (.018, .042), (.050, .032))], lambda r, i: "delt_s")
 # the fold of the armpit (lat behind, chest muscle in front): a band between the trunk and an arm that is up. Its points are copies of
 # points of the trunk and of the arm (same places, same bones), so it grows out of their edges and never cuts through them
 FA_ = [(tr[12][5], 45), (tr[11][5], 90), (tr[10][5], 90), (tr[10][4], 135), (tr[10][4], 180), (tr[10][3], 225), (tr[11][3], 270), (tr[12][3], 315)]
@@ -122,6 +163,11 @@ LR = [(.872, (.098, .100, .096, .110, .126, .106, .080, .088)), (.832, (.102, .1
       (.660, (.084, .088, .080, .075, .085, .079, .062, .077)), (.600, (.075, .084, .074, .068, .078, .072, .062, .086)), (.548, (.060, .072, .060, .056, .062, .058, .058, .082)), (.512, (.054, .054, .050, .048, .048, .048, .052, .062)), (.478, (.056, .049, .049, .048, .044, .048, .049, .050)), (.440, (.047, .046, .049, .052, .050, .052, .049, .046)),
       (.385, (.043, .048, .058, .073, .070, .076, .062, .046)), (.325, (.041, .045, .053, .066, .064, .071, .059, .043)), (.262, (.037, .039, .041, .046, .046, .049, .043, .038)), (.180, (.036, .036, .034, .037, .040, .037, .034, .036)), (.118, (.037, .036, .034, .037, .042, .037, .034, .036)), (.072, (.035, .035, .034, .036, .038, .036, .034, .035))]
 LR = [(y, tuple(q * (1.05 if .56 < y < .80 else 1.12 if .24 < y < .42 else 1.0) for q in r)) for y, r in LR]
+if FEM: LR = [(.872, (.098, .100, .096, .114, .130, .110, .080, .088)), (.832, (.101, .105, .101, .108, .117, .101, .080, .090)), (.775, (.100, .104, .099, .095, .100, .092, .077, .088)), (.715, (.095, .099, .094, .088, .092, .086, .074, .084)), (.664, (.091, .095, .090, .084, .089, .083, .072, .081)),
+      (.660, (.083, .087, .082, .077, .083, .077, .066, .074)), (.600, (.075, .080, .075, .069, .074, .069, .060, .070)), (.548, (.064, .068, .064, .060, .062, .057, .054, .063)), (.512, (.057, .056, .055, .052, .050, .049, .050, .055)), (.478, (.054, .051, .050, .049, .047, .047, .047, .050)), (.440, (.047, .047, .049, .052, .052, .050, .047, .046)),
+      (.385, (.043, .047, .055, .066, .070, .066, .055, .045)), (.325, (.041, .044, .051, .063, .067, .064, .052, .042)), (.262, (.037, .039, .042, .050, .053, .050, .042, .038)), (.180, (.033, .034, .034, .037, .040, .037, .034, .034)), (.118, (.034, .034, .032, .035, .039, .035, .032, .034)), (.072, (.034, .034, .033, .035, .037, .035, .033, .034))]
+if FEM: LR = [(y, tuple(q * (1.07 if .24 < y < .42 else 1.05 if y < .2 else 1.0) for q in r)) for y, r in LR]  # calves 365 mm, ankles 222 mm around
+LR.insert(4, (.684, tuple(a_ + (b_ - a_) * .62 for a_, b_ in zip(LR[3][1], LR[4][1]))))  # where the seam of the shorts begins
 SK = {.872: .040, .832: .022}  # the upper rings are lower on the inside, like the crease of the groin
 lg = [[LOW[2], LOW[3], LOW[4], LOW[5], LOW[6], CB, CM, LOW[1]]] + [ring(lc(y), r, LEG, (V(1, 0, 0), V(0, 0, 1))) for y, r in LR]
 for q_, (y, r) in zip(lg[1:], LR):
@@ -132,11 +178,12 @@ for k_, w_ in zip(LOW, ((1, 0), (.80, .20), (.75, .25), (.60, .40), (.55, .45), 
 for q_, W_ in ((lg[1], ((.10, .70, .20), (.10, .65, .25), (.05, .60, .35), (.10, .65, .25), (.15, .70, .15), (.35, .50, .15), (.40, .40, .20), (.25, .60, .15))), (lg[2], ((0, .30, .70), (0, .25, .75), (0, .20, .80), (0, .30, .70), (0, .40, .60), (.10, .35, .55), (.10, .30, .60), (0, .35, .65)))):
     for k_, w_ in zip(q_, W_): HW[k_] = w_
 def lm(r, i):
-    if r < 2: return ("", "abduct", "glutes", "glutes", "glutes", "adduct", "adduct", "")[i]
+    if r > 4: r -= 1  # the ring of the seam is one more
+    if r < 2: return ("quads" if r else "", "abduct", "glutes", "glutes", "glutes", "adduct", "adduct", "quads" if r else "")[i]  # the thigh muscle begins under the belt, or the shorts look like briefs
     if r < 9: return ("quads", "quads", "hams", "hams", "hams", "hams" if r > 3 else "adduct", "adduct" if r < 6 else "quads", "quads")[i]
     if r < 10: return ""
     return ("tib", "tib", "calves", "calves", "calves", "calves", "calves", "tib")[i] if r < 15 else ""
-skin(lg, lm, lambda r, i: 1 if r < 6 else 2 if r > 15 else 0, ends=(False, True))
+skin(lg, lm, lambda r, i: 1 if r < 5 else TRIM if r < 7 else 2 if r > 16 else 0, ends=(False, True))
 def fr(x, w0, w1, h, z=.108, top=.55): return pts([V(x, 0, z - w0), V(x, .022, z - w0 - .003), V(x, h, z - w0 * top), V(x, h, z + w1 * top), V(x, .022, z + w1 + .003), V(x, 0, z + w1)], LEG)
 skin([fr(-.080, .021, .021, .050), fr(-.058, .032, .032, .098), fr(.022, .036, .038, .108), fr(.055, .040, .044, .070), fr(.108, .044, .050, .048, .112), fr(.166, .036, .044, .036, .116), fr(.200, .018, .026, .022, .116)], None, lambda r, i: 3 if i == 5 else 2)
 # mirror the other side
@@ -211,5 +258,8 @@ fm, fcol = np.concatenate([FM, FM])[ok], np.concatenate([WEAR, WEAR])[ok]  # eve
 print("faces", len(f), "points", len(v), {MUS[k]: int((fm == k).sum()) for k in range(len(MUS))}, np.bincount(fcol))
 o3 = np.concatenate([np.frombuffer(np.round(v * 10000).astype("<i2").tobytes(), np.uint8), np.frombuffer(f.astype("<u2").tobytes(), np.uint8), idx.astype(np.uint8).ravel(), wq.astype(np.uint8).ravel(), np.stack([fm, fcol + 16 * pr + 32 * (piece[f[:, 0]] == FOLD)], 1).astype(np.uint8).ravel()])
 r = lambda t: "[" + ", ".join(f"{x:.4g}" for x in t) + "]"
-open(OUT, "w").write("// Made by tools/body3d/build.py (our own model): don't edit by hand.\nexport const BODY = {\n  n: %d, t: %d,\n  bones: %s,\n  mus: %s,\n  joints: { %s },\n  data: \"%s\",\n};\n" % (len(v), len(f), str(BONES).replace("'", '"'), str(MUS).replace("'", '"'), ", ".join(f"{k}: {r(x)}" for k, x in J.items()), base64.b64encode(o3.tobytes()).decode()))
-print("body3d.js", os.path.getsize(OUT) // 1024, "KB", "feet at", round(v[:, 1].min(), 4), "top", round(v[:, 1].max(), 3))
+d64 = base64.b64encode(o3.tobytes()).decode()
+# the woman has the same bones, joints and muscles, so her file holds only the skin; the app loads it when she trains (room/body_f.js)
+if FEM: open(OUT, "w").write('// Made by tools/body3d/build.py (our own model): don\'t edit by hand.\nself.__hwBodyF={fem:1,n:%d,t:%d,data:"%s"};\n' % (len(v), len(f), d64))
+else: open(OUT, "w").write("// Made by tools/body3d/build.py (our own model): don't edit by hand.\nexport const BODY = {\n  n: %d, t: %d,\n  bones: %s,\n  mus: %s,\n  joints: { %s },\n  data: \"%s\",\n};\n" % (len(v), len(f), str(BONES).replace("'", '"'), str(MUS).replace("'", '"'), ", ".join(f"{k}: {r(x)}" for k, x in J.items()), d64))
+print(os.path.basename(OUT), os.path.getsize(OUT) // 1024, "KB", "feet at", round(v[:, 1].min(), 4), "top", round(v[:, 1].max(), 3))

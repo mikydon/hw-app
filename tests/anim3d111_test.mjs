@@ -1,9 +1,9 @@
 // 1.11.0 (Michael, Dec 23: "make all the 3D people right away"): the 3D exercise figures. Every movement is measured in
 // small steps (hands and feet reach what they hold, nothing goes under the floor, no joint jumps or spins), then the app
 // itself: they are drawn, they move, they follow the theme, and a phone without WebGL gets the drawn figures.
-import { build } from "esbuild"; import { start, T, shot } from "./harness.mjs"; import { tmpdir } from "os"; import { join } from "path"; import { pathToFileURL, fileURLToPath } from "url";
+import { build } from "esbuild"; import { who, WHO } from "./who.mjs"; import { start, T, shot } from "./harness.mjs"; import { tmpdir } from "os"; import { join } from "path"; import { pathToFileURL, fileURLToPath } from "url";
 const src = fileURLToPath(new URL("../src/", import.meta.url)), out = join(tmpdir(), `hw3d_${process.pid}.mjs`);
-await build({ stdin: { contents: 'export * from "./fig3d.js"; export * from "./scene3d.js"; export { FIGS3 } from "./poses3d.js"; export { FIGS2, FIGS_WARM } from "./figs2.js";', resolveDir: src }, bundle: true, format: "esm", outfile: out, logLevel: "error" });
+await build({ stdin: { contents: 'export * from "./fig3d.js"; export * from "./scene3d.js"; export { FIGS3 } from "./poses3d.js"; export { FIGS2, FIGS_WARM } from "./figs2.js";', resolveDir: src }, bundle: true, plugins: [who], format: "esm", outfile: out, logLevel: "error" });
 const { solve, skinPoints, stepsOf, poseAt3, poseCount, baseCount, FIGS3, FIGS2, FIGS_WARM } = await import(pathToFileURL(out)), D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), all = {};
 T.eq([...Object.keys(FIGS2), ...Object.keys(FIGS_WARM)].filter(id => !FIGS3[id]), [], "every figure of the library and the warm-up has a 3D person");
 for (const id in FIGS3) {
@@ -12,7 +12,7 @@ for (const id in FIGS3) {
     const p = poseAt3(id, i, (i + 1) % n, q / 40), s = solve(p);
     if (s.M.some(m => [...m.R, ...m.t].some(x => !Number.isFinite(x)))) hit("NaN", 1);
     for (const h of [0, 1]) {
-      if (p.arms[h].to && D(p.arms[h].to, s.sh[h]) < 0.545 /* further = "stretch the arm there" */ && D(s.wr[h], p.arms[h].to) > (id === "bw_burpee" ? 0.045 : 0.03) && id !== "w4") hit("hand does not reach", D(s.wr[h], p.arms[h].to)); if (p.legs[h].to && D(s.an[h], p.legs[h].to) > 0.03) hit("foot does not reach", D(s.an[h], p.legs[h].to));
+      const aim = WHO === "f" && p.arms[h].toF || p.arms[h].to; if (aim && D(aim, s.sh[h]) < 0.545 /* further = "stretch the arm there" */ && D(s.wr[h], aim) > (id === "bw_burpee" ? 0.045 : 0.03) && id !== "w4") hit("hand does not reach", D(s.wr[h], aim)); if (p.legs[h].to && D(s.an[h], p.legs[h].to) > 0.03) hit("foot does not reach", D(s.an[h], p.legs[h].to));
       for (const [nm, pt, m] of [["palm", s.pal[h], -0.01], ["toes", s.tip[h], -0.022], ["knee", s.kn[h], -0.005], ["elbow", s.el[h], 0], ["ankle", s.an[h], 0.02]]) if (pt[1] < m) hit(nm + " under the floor", m - pt[1]);
     }
     if (s.hip[1] < 0.1) hit("hips under the floor", 0.1 - s.hip[1]); if (s.head[1] < 0.07) hit("head under the floor", 0.07 - s.head[1]);

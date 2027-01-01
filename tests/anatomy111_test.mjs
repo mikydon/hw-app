@@ -6,9 +6,9 @@
 // Sources: CDC joint range of motion study (men 20–44: hip 130° / −17°, knee 138°, ankle 55° down, shoulder 169°, elbow 145°,
 // forearm 77° in / 85° out), Luttgens & Hamilton 1997 (wrist, spine, neck, side movements of the hip), ankle with the weight of
 // the body on it: weight-bearing lunge test (35–45°); the body: ANSUR II, 1113 men 175.5–180.5 cm tall.
-import { build } from "esbuild"; import fs from "fs"; import path from "path";
+import { build } from "esbuild"; import { who } from "./who.mjs"; import fs from "fs"; import path from "path";
 const root = path.resolve(import.meta.dirname, ".."), out = path.join(root, "tests/out"); fs.mkdirSync(out, { recursive: true });
-const js = path.join(out, "anatomy111.mjs"); await build({ stdin: { contents: `export { FIGS3 } from "./src/poses3d.js"; import "./src/gym3d.js"; export { solve } from "./src/fig3d.js"; export { BODY } from "./src/body3d.js"; export { poseAt3, baseCount } from "./src/scene3d.js";`, resolveDir: root, loader: "js" }, bundle: true, format: "esm", outfile: js, logLevel: "error" });
+const js = path.join(out, "anatomy111.mjs"); await build({ stdin: { contents: `export { FIGS3 } from "./src/poses3d.js"; import "./src/gym3d.js"; export { solve } from "./src/fig3d.js"; export { BODY } from "./src/body3d.js"; export { poseAt3, baseCount } from "./src/scene3d.js";`, resolveDir: root, loader: "js" }, bundle: true, plugins: [who], format: "esm", outfile: js, logLevel: "error" });
 const { FIGS3, solve, BODY, poseAt3, baseCount } = await import(js + "?" + Date.now());
 let ok = 0, bad = 0; const eq = (n, c, x = "") => { c ? ok++ : bad++; console.log(`  ${c ? "✓" : "✗"} ${n}${c ? "" : "  " + x}`); };
 const J = BODY.joints, BI = Object.fromEntries(BODY.bones.map((b, i) => [b, i])), D = 180 / Math.PI;

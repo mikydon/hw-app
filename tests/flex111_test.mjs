@@ -2,9 +2,9 @@
 // ranks. 2.0.0: one person in front of the mirror; a part's icon (or a tap on the muscle) and the camera walks up to it, he turns round for the back.
 import { start, T, shot, entry } from "./harness.mjs";
 const it = (id, res) => ({ id, name: id, unit: "", res }), hist = [entry("2026-12-18", "A", [it("k1", [60, 50]), it("row1", [14, 12])]), entry("2026-12-20", "A", [it("k3", [25, 20]), it("bridge", [30, 28]), it("n2", [14, 12])])];
-import { build } from "esbuild"; import { tmpdir } from "os"; import { join } from "path"; import { pathToFileURL, fileURLToPath } from "url";
+import { build } from "esbuild"; import { who } from "./who.mjs"; import { tmpdir } from "os"; import { join } from "path"; import { pathToFileURL, fileURLToPath } from "url";
 { // the competition poses: on the way from one to the next no arm goes through the body or jumps
-  const src = fileURLToPath(new URL("../src/", import.meta.url)), out = join(tmpdir(), `hwflex_${process.pid}.mjs`); await build({ stdin: { contents: 'export * from "./fig3d.js"; export * from "./flex3d.js";', resolveDir: src }, bundle: true, format: "esm", outfile: out, logLevel: "error" });
+  const src = fileURLToPath(new URL("../src/", import.meta.url)), out = join(tmpdir(), `hwflex_${process.pid}.mjs`); await build({ stdin: { contents: 'export * from "./fig3d.js"; export * from "./flex3d.js";', resolveDir: src }, bundle: true, plugins: [who], format: "esm", outfile: out, logLevel: "error" });
   const { solve, FRONT, BACK, path } = await import(pathToFileURL(out)), D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), bad = [];
   const seg = (p, a, b) => { const ab = b.map((v, i) => v - a[i]), t = Math.max(0, Math.min(1, ab.reduce((u, v, i) => u + v * (p[i] - a[i]), 0) / ab.reduce((u, v) => u + v * v, 0))); return D(p, a.map((v, i) => v + ab[i] * t)); };
   T.eq([FRONT.length, BACK.length], [6, 2], "the eight mandatory poses"); for (const h of [0, 1]) { const s = solve(FRONT[0]); T.ok(Math.abs(s.el[h][1] - s.sh[h][1]) < 0.09, "double biceps: elbows as high as the shoulders"); }

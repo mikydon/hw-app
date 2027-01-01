@@ -7,7 +7,7 @@ import { start, T, shot } from "./harness.mjs";
   const p = h.page;
   await p.waitForSelector("[data-ob-step]", { timeout: 8000 });
   const segs = await p.$$eval("[data-ob-seg]", e => e.map(x => [x.getAttribute("data-ob-seg"), getComputedStyle(x).backgroundColor]));
-  T.eq(segs[0][0], "got", "the first piece stands for having the app");
+  T.eq(segs.map(s => s[0]), ["now", "todo", "todo"], "three questions, the first piece is the one you are at"); // 2.0.0
   T.ok(segs[0][1] === segs.find(s => s[0] !== "got" && s[0] !== "now" && s[0] !== "todo")?.[1] || segs[0][1] !== segs[segs.length - 1][1], "and it is filled (not the empty colour)");
   T.ok(segs.filter(s => s[0] === "todo").length >= 1, "later steps are still empty");
   await shot(p, "progress_onboard");

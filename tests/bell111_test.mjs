@@ -75,6 +75,8 @@ const mon = new Date(2026, 10, 16, 10, 0).getTime(); // Monday: last week's reca
   const p = h.page; await p.waitForTimeout(900);
   const u = await p.evaluate(() => JSON.parse(localStorage.getItem("domaci-trening-v1-ui")));
   T.ok(u.tour111 === 1 && !u.tourAuto.includes(1) && u.tourAuto.includes(7), "Home's chapter marked to show once more, the others not");
+  for (let i = 0; i < 6 && await p.waitForSelector("[data-tour-bubble]", { timeout: i ? 1500 : 8000 }).catch(() => null); i++) { await p.waitForTimeout(400); await p.evaluate(() => (document.querySelector("[data-tour-next]") || document.querySelector("[data-tour-bubble] button:last-child")).click()); await p.waitForTimeout(300); } // 2.0.0: three bubbles; the whole chapter (with the bell) is in the list
+  await p.evaluate(() => document.querySelector("[data-menu-btn]").click()); await p.waitForTimeout(450); await p.evaluate(() => document.querySelector("[data-tour-open]").click()); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('[data-tour-ch="1"]').click());
   let seenBell = false;
   for (let i = 0; i < 4 && !seenBell; i++) {
     await p.waitForSelector("[data-tour-bubble]", { timeout: 8000 }); await p.waitForTimeout(500);

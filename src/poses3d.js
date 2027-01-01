@@ -5,7 +5,7 @@
 import { solve, ball, onBody, mixPose3, mixArm, mixWay, mixLeg, LEN, GRIP } from "./fig3d.js";
 const { TH, SH } = LEN, L = TH + SH, FL = 0.035, A0 = 0.085; // wrist height of a flat hand, ankle height of a flat foot
 const cs = d => Math.cos((d * Math.PI) / 180), sn = d => Math.sin((d * Math.PI) / 180), asn = x => (Math.asin(x) * 180) / Math.PI;
-const mir = l => { const o = { ...l }; for (const k of ["to", "pole", "palm", "dir", "fw"]) if (o[k]) o[k] = [o[k][0], o[k][1], -o[k][2], ...o[k].slice(3)]; if (o.q) { const f = q => [-q[0], -q[1], q[2], q[3]]; o.q = { ...o.q, U: f(o.q.U), ...(o.q.H ? { H: f(o.q.H) } : { F: f(o.q.F) }) }; } return o; };
+const mir = l => { const o = { ...l }; for (const k of ["to", "toF", "pole", "palm", "dir", "fw"]) if (o[k]) o[k] = [o[k][0], o[k][1], -o[k][2], ...o[k].slice(3)]; if (o.q) { const f = q => [-q[0], -q[1], q[2], q[3]]; o.q = { ...o.q, U: f(o.q.U), ...(o.q.H ? { H: f(o.q.H) } : { F: f(o.q.F) }) }; } return o; };
 const P = ({ arm, leg, ...p }) => ({ ...p, arms: p.arms || [arm, mir(arm)], legs: p.legs || [leg, mir(leg)] });
 const two = l => [l, mir(l)], mir2 = (l, g) => (g > 0 ? l : mir(l));
 // worked out the first time it is needed, then kept
@@ -121,8 +121,8 @@ later("bw_scapular_push_up", () => { add("bw_scapular_push_up", [scap(-24, -6), 
 // the palm comes to the front of the other shoulder (the side that faces the floor) and lies on it
 // the palm lies on the front of the other shoulder, the fingers go around it (photos: the whole hand is flat on the shoulder)
 // (`TAP` was found by measuring: no point of the hand is inside the shoulder, the palm touches it)
-export const TAP = { at: [0.1527, 1.4250, -0.1446], dir: [-0.477, 0.298, -0.826], palm: [-0.627, -0.691, 0.109], pole: [1.026, -0.72, 0.491], fg: [15, 40, 58], th: 0.2 };
-const tap = k => { const p = pu(null, { hz: 0.17, z: 0.17 }), a = p.arm, q = { ...p, twist: k * 4 }; if (!k) return { ...q, arms: [a, mir(a)] }; const s = solve(P({ ...q, arm: a })); return { ...q, arms: [{ to: onBody(s, TAP.at), dir: vecOn(s, TAP.dir), palm: vecOn(s, TAP.palm), pole: vecOn(s, TAP.pole), fg: TAP.fg, th: TAP.th }, mir(a)] }; };
+export const TAP = { at: [0.1527, 1.4250, -0.1446], dir: [-0.477, 0.298, -0.826], palm: [-0.627, -0.691, 0.109], pole: [1.026, -0.72, 0.491], fg: [15, 40, 58], th: 0.2, f: 0.013 };
+const tap = k => { const p = pu(null, { hz: 0.17, z: 0.17 }), a = p.arm, q = { ...p, twist: k * 4 }; if (!k) return { ...q, arms: [a, mir(a)] }; const s = solve(P({ ...q, arm: a })); return { ...q, arms: [{ to: onBody(s, TAP.at), toF: onBody(s, TAP.at.map((v, i) => v + TAP.palm[i] * TAP.f)), dir: vecOn(s, TAP.dir), palm: vecOn(s, TAP.palm), pole: vecOn(s, TAP.pole), fg: TAP.fg, th: TAP.th }, mir(a)] }; };
 later("bw_plank_shoulder_tap", () => { add("bw_plank_shoulder_tap", both([tap(0), tap(1)]), { ...BOTH, yaw: 48 }); });
 const hs = { hip: [0.055, 1.09], tor: 180, hd: -8, arm: floor(0, 0.22, { dir: [-1, 0, 0.1], pole: [-0.2, 0, 1] }), leg: { up: -4, kn: 0, pf: 30, out: -3 } };
 later("bw_wall_handstand_hold", () => { add("bw_wall_handstand_hold", [lock(y => ({ ...hs, hip: [0.055, y] }), 0.95, 1.25)], { yaw: -40, things: wall(0.24, 0.5, 2.1) }); });
