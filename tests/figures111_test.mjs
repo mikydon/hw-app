@@ -50,7 +50,7 @@ await Promise.all([
   (async () => { // the guide: the Workout chapter
     const h = await start({ seed: { tour: true, ui: { tour3: true, tourPl3: 1, tour110: 1, tour111: 1, tourAuto: [1, 2, 4, 5, 6, 7, 8, 9, 10] }, profile: { tourDone: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] } } }); const p = h.page; await p.waitForTimeout(800);
     await p.click("[data-fstart-go]"); let saw = false;
-    for (let i = 0; i < 9 && !saw; i++) { await p.waitForSelector("[data-tour-bubble]", { timeout: 9000 }); await p.waitForTimeout(500); const t = await p.locator("[data-tour-bubble]").innerText(); if (t.includes("The figure shows the exercise")) { saw = true; await shot(p, "fig111_guide"); break; } if (t.includes("When you're warmed up, tap here")) await p.click("[data-warmup-go]", { force: true }); else await p.click("[data-tour-next]"); }
+    for (let i = 0; i < 9 && !saw; i++) { await p.waitForSelector("[data-tour-bubble]", { timeout: 9000 }); await p.waitForTimeout(500); const t = await p.locator("[data-tour-bubble]").innerText(); if (t.includes("The figure shows the exercise")) { saw = true; await shot(p, "fig111_guide"); break; } await p.click("[data-tour-next]"); await p.waitForTimeout(900); if (!(await p.locator("[data-tour-bubble], [data-tour-wait]").count())) await p.click("[data-warm-skip]"); }
     T.ok(saw, "guide: a bubble for the moving figure"); T.eq(h.errors, [], "no page errors (guide)"); await h.close();
   })(),
 ]);

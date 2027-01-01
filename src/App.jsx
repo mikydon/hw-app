@@ -3010,8 +3010,8 @@ function TopBar({ screen, history, menuOpen, onMenu, onGo, dlPct, badge, head, s
             <Ico n="cloudOff" size={17} />
           </button>
         )}
-        <button onClick={() => onGo && onGo("profile", { focus: "streak" })} data-chip="streak" style={{ ...btnBase, ...chip(st.n ? "#ffa94d" : C.dim), ...pill, fontSize: "calc(20px / var(--ts, 1))" }} aria-label={T("streakAria", { n: st.n })}><span className={st.n ? "wiggle" : ""}><IcoI n="flame" /></span><ChipNum n={st.n} /></button>
-        {tt.lv && <button onClick={() => onGo && onGo("profile", { focus: "level" })} data-chip="level" style={{ ...btnBase, ...chip(C.sky), ...pill, position: "relative", fontSize: "calc(20px / var(--ts, 1))" }} aria-label={T("levelAria", { n: lv.lvl })}><IcoI n="bolt" /><ChipNum n={lv.lvl} />{EC.boostUntil(META.boosts) > Date.now() && <span data-chip-boost aria-hidden="true" style={{ position: "absolute", top: -6, right: -6, fontFamily: BODY, fontSize: 11, fontWeight: 900, lineHeight: 1, color: C.signalInk, background: C.signal, borderRadius: 99, padding: "2px 4px" }}>2×</span>}</button>}
+        <button onClick={() => onGo && onGo("profile", { focus: "streak" })} data-chip="streak" className="hitPad" style={{ ...btnBase, "--hp": "9px", ...chip(st.n ? "#ffa94d" : C.dim), ...pill, fontSize: "calc(20px / var(--ts, 1))" }} aria-label={T("streakAria", { n: st.n })}><span className={st.n ? "wiggle" : ""}><IcoI n="flame" /></span><ChipNum n={st.n} /></button>
+        {tt.lv && <button onClick={() => onGo && onGo("profile", { focus: "level" })} data-chip="level" className="hitPad" style={{ ...btnBase, "--hp": "9px", ...chip(C.sky), ...pill, position: "relative", fontSize: "calc(20px / var(--ts, 1))" }} aria-label={T("levelAria", { n: lv.lvl })}><IcoI n="bolt" /><ChipNum n={lv.lvl} />{EC.boostUntil(META.boosts) > Date.now() && <span data-chip-boost aria-hidden="true" style={{ position: "absolute", top: -6, right: -6, fontFamily: BODY, fontSize: 11, fontWeight: 900, lineHeight: 1, color: C.signalInk, background: C.signal, borderRadius: 99, padding: "2px 4px" }}>2×</span>}</button>}
         <InboxBell />
         {!side && <MenuButton open={menuOpen} onClick={onMenu} badge={badge} />}
         </>}
@@ -4607,7 +4607,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
   // 1.11.0: one clear row for today; the two ways out (5 minutes, can't today) are two quiet buttons of the same shape
   // side by side (before: a sunken row, an outlined pill and another sunken row, all different)
   // 2.0.0: on a planned day off nothing presses you: no "5 minutes", no "can't today"; it says what comes next and that the streak is safe
-  const risk = !doneToday && st.gap === 2 && st.n > 0, offDay = weekOn && !own && !doneToday && !(risk && wdSel === todayWd);
+  const risk = !doneToday && st.gap === 2 && st.n > 0, fzSave = risk && freezesAvailable(history) > 0 /* a freeze is used by itself (autoFreezeDays), so nothing ends tomorrow */, offDay = weekOn && !own && !doneToday && !(risk && wdSel === todayWd);
   const nxWd = weekOn && !own ? [1, 2, 3, 4, 5, 6, 7].map(i => ((wdSel - 1 + i) % 7) + 1).find(d => PLN.planOn(P, d)) : 0, nxPlan = nxWd ? PLN.planOn(P, nxWd) : null;
   const canSkip = !doneToday && st.gap === 2 && st.n > 0 && !st.frozenToday && !(META.skips || {})[dateKey()];
   const quietBtn = { ...btnBase, flex: "1 1 136px", minWidth: 0, minHeight: 44, padding: "9px 12px", borderRadius: 14, background: SOFT(), color: C.chalk, fontSize: 13, fontWeight: 700, lineHeight: 1.2, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, textAlign: "left" };
@@ -4779,7 +4779,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
           </div>
         </div>
         {offDay && wdSel === todayWd && st.n > 0 && st.gap < 2 && !active && <div data-room-safe style={{ fontSize: 15, fontWeight: 500, color: C.chalk, lineHeight: 1.4 }}>{T("streakSafe", { n: st.n })}</div>}
-        {last && risk && !active && <div data-room-risk style={{ fontSize: 15, fontWeight: 600, color: C.signal, lineHeight: 1.35 }}>{noEmo(T(weekOn && PLN.isRest(P, todayWd) ? "streakOffRisk" : "streakAtRisk", { n: st.n }))}</div>}
+        {last && risk && !active && <div data-room-risk={fzSave ? "safe" : "risk"} style={{ fontSize: 15, fontWeight: fzSave ? 500 : 600, color: fzSave ? C.chalk : C.signal, lineHeight: 1.35 }}>{noEmo(T(fzSave ? "streakFz" : weekOn && PLN.isRest(P, todayWd) ? "streakOffRisk" : "streakAtRisk", { n: st.n }))}</div>}
         {off && <button type="button" data-off-go onClick={() => { unlockAudio(); sfxTap(); setStretch(true); }} className="b3d" style={roomMain()}>{ui.offStretch === today && <Ico n="check" size={20} />}{T("offStretch", { n: Math.round(COOL.reduce((a, c) => a + c.dur + COOL_PREP, 0) / 60) })}</button>}
         {!active && <button type="button" data-key-main data-fstart-go data-start onClick={go} className="b3d" style={off ? { ...roomSoft(), width: "100%", minHeight: 54, padding: "8px 16px", borderRadius: 18, fontSize: 17, fontWeight: 700 } : roomMain()}>{off ? T("offTrain") : cap}</button>}
         {off && <div data-off-xp style={{ fontSize: 15, fontWeight: 500, color: C.chalk, lineHeight: 1.4, textAlign: "center" }}>{T("offXp")}</div>}
@@ -4791,7 +4791,7 @@ function TrainTab({ history, onStart, onStartPlan, onStartFree, onFreeze, ui, se
         {howEx && <HowTo id={howEx} history={history} onClose={() => setHowEx(null)} />}
         <RoomStage k={off ? "rest" : "home"} sit={off} idle={!off} night={night} gear={off && !split ? undefined : { list: inRoom, pop: show && show.pop ? (show.list.length < 3 ? show.list[show.i] : null) : null }} eye={off || split ? undefined : show && show.list.length < 3 ? show.list[show.i] : null} tail={active ? 104 : 52} minMid={notice ? 230 : "min(210px, 32vh)"} padTop={78} fig={{ "data-room-man": 1, "aria-label": T("tapMan") }} deck={deck}
           top={<div data-notice={notice || "none"} style={{ pointerEvents: "auto" }}>{noticePart}</div>}
-          tags={off ? undefined : (p, g) => { const hi = g.a + 4, sm = split && g.W < 350, edge = roomy ? 20 : 8, tag = (k2, x, y, text, fn, right) => { const [l, t] = p(x, y); return <button type="button" key={k2} data-room-tag={k2} onClick={fn} className="hitPad" style={{ ...roomTag(), "--hp": "5px", ...(right ? { right: Math.max(edge, g.W - l) } : { left: Math.max(edge, l) }), top: Math.min(g.b - 40, Math.max(hi + (split && (!right || sm) ? 24 : 0), t)) }}>{text}</button>; }; // split: the date is above the labels on the left
+          tags={off ? undefined : (p, g) => { const hi = g.a + 4, sm = split && g.W < 350, edge = roomy ? 20 : 8, tag = (k2, x, y, text, fn, right) => { const [l, t] = p(x, y); return <button type="button" key={k2} data-room-tag={k2} onClick={fn} className="hitPad" style={{ ...roomTag(), "--hp": "7px", ...(right ? { right: Math.max(edge, g.W - l) } : { left: Math.max(edge, l) }), top: Math.min(g.b - 40, Math.max(hi + (split && (!right || sm) ? 24 : 0), t)) }}>{text}</button>; }; // split: the date is above the labels on the left
             const V = split ? { win: [192, 0, 151, 158], lamp: [152, 62], kcal: [112, 166, 72, 91], badges: [71, 29, 85, 125], t: [344, 30], tb: [72, 152], tk: [114, 238] } : { win: [212, 136, 176, 240], lamp: [100, 246], kcal: [16, 390, 104, 130], badges: [0, 222, 84, 130], t: [378, 122], tb: [8, inRoom.includes("radio") ? 322 : 349], tk: [24, inRoom.includes("ball") ? 440 : 492] } /* where the things are on the picture */, [wx, wy] = p(V.win[0], V.win[1]), [lx, ly] = p(...V.lamp), lw = split ? 48 : 72, goBadges = () => { PAGER_START.pf = 1; goTo("profile")(); };
             const thing = (k2, x, y, w, h, fn) => { const [l, t0] = p(x, y), t = Math.max(hi, t0), b = Math.min(g.b, t0 + h * g.s); return b - t > 20 && <button type="button" aria-hidden="true" tabIndex={-1} data-room-thing={k2} onClick={fn} style={{ ...btnBase, position: "absolute", zIndex: 1, background: "transparent", left: l, top: t, width: w * g.s, height: b - t }} />; }; // the thing itself can be tapped, not only its label
             return <>
@@ -5508,7 +5508,7 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
   const logForm = <>
             <div style={{ display: "flex", gap: 8 }}>
               <input value={amount} onChange={e => setAmount(e.target.value.replace(/[^0-9]/g, "").slice(0, 4))} onKeyDown={e => { if (e.key === "Enter") add(); }} inputMode="numeric" placeholder="kcal" aria-label={T("kcAmount")} style={{ ...field, flex: 1 }} />
-              <input value={note} onChange={e => setNote(e.target.value)} onKeyDown={e => { if (e.key === "Enter") add(); }} placeholder={T("kcNote")} aria-label={T("kcNote")} style={{ ...field, flex: 1.6, minWidth: 0, textOverflow: "ellipsis" }} />
+              <input data-kc-note value={note} onChange={e => setNote(e.target.value)} onKeyDown={e => { if (e.key === "Enter") add(); }} ref={phFit(T("kcNoteS"))} placeholder={T("kcNoteS")} aria-label={T("kcNote")} style={{ ...field, flex: 1.6, minWidth: 0, textOverflow: "ellipsis" }} />
             </div>
             <QuickFood kcal={kcal} typed={note} onAdd={(n, t) => { addFood(n, t); setTimeout(() => setFood(false), 450); }} />
             <button data-kc-add onClick={() => { if (!Number(amount)) return; add(); setFood(false); }} disabled={!Number(amount)} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 14, padding: 16, opacity: Number(amount) ? 1 : 0.5 }}>{Number(amount) ? T("kcAddBtn", { n: nf(Number(amount)) }) : T("kcAddBtn0")}</button>
@@ -7614,14 +7614,30 @@ function startKeys() {
     }
   });
 }
-function FilterBar({ q, setQ, placeholder, n, onOpen, data, autoFocus, noSearch, children, qData }) {
+// 2.0.0 (a tester, Jan 1, 2027: German hints were cut): a hint in a field is never cut. It gets smaller (to 13 px), and where even
+// that is not enough the short one stands there; what a person types keeps its size. ref={phFit(long, short)}
+const phFit = (long, short) => el => {
+  if (!el) return;
+  const fit = () => {
+    if (!el.isConnected) return;
+    const s = getComputedStyle(el), room = el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) - 1, px = parseFloat(s.fontSize), c = phFit.c || (phFit.c = document.createElement("canvas").getContext("2d"));
+    if (!(room > 20)) return;
+    c.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+    const size = t => Math.min(px, px * room / c.measureText(t).width), text = short && size(long) < 13 ? short : long;
+    if (el.placeholder !== text) el.placeholder = text;
+    el.style.setProperty("--ph", size(text) < px ? `${Math.max(11, Math.floor(size(text) * 2) / 2)}px` : "inherit");
+  };
+  fit();
+  if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(fit);
+};
+function FilterBar({ q, setQ, placeholder, short, n, onOpen, data, autoFocus, noSearch, children, qData }) {
   useEffect(startKeys, []);
   return (
     <div style={{ display: "flex", gap: 8 }}>
       {noSearch ? <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center" }}>{children}</div> : (
         <div style={{ position: "relative", flex: 1, minWidth: 0 }}>
           <Ico n="search" size={18} color={C.dim} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }} />
-          <input {...{ [qData || `data-${data}-q`]: true }} data-flt-q value={q} autoFocus={autoFocus} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === "Escape" && document.activeElement === e.target) { e.stopPropagation(); if (q) setQ(""); else e.target.blur(); } }} placeholder={placeholder} aria-label={placeholder} style={{ ...pwField(), width: "100%", paddingLeft: 38, paddingRight: q ? 38 : undefined }} />
+          <input {...{ [qData || `data-${data}-q`]: true }} data-flt-q ref={phFit(placeholder, short)} value={q} autoFocus={autoFocus} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === "Escape" && document.activeElement === e.target) { e.stopPropagation(); if (q) setQ(""); else e.target.blur(); } }} placeholder={placeholder} aria-label={placeholder} style={{ ...pwField(), width: "100%", paddingLeft: 38, paddingRight: q ? 38 : undefined }} />
           {q && <button type="button" {...{ [`data-${data}-clear`]: true }} aria-label={T("close")} onClick={() => setQ("")} style={{ ...btnBase, position: "absolute", right: 6, top: "50%", transform: "translateY(-50%)", background: "transparent", color: C.dim, padding: 6, display: "flex" }}><Ico n="x" size={16} /></button>}
         </div>
       )}
@@ -7831,7 +7847,7 @@ function PlanStore({ on, signedIn, P, history, openPid, friendIds = [], onSignIn
   const whoName = who === "friends" ? T("plStoreFriends") : who === "hwapp" ? T("plStoreOfficial") : null;
   return (
     <div data-store data-store-mode={tilesOn ? "tiles" : "list"}>
-      <FilterBar data="store" q={q} setQ={setQ} placeholder={T("plStoreSearch")} n={nActive} onOpen={() => setFOpen(true)} />
+      <FilterBar data="store" q={q} setQ={setQ} placeholder={T("plStoreSearch")} short={T("plSearchS")} n={nActive} onOpen={() => setFOpen(true)} />
       {!tilesOn && !local && (lv || who) && !nq && <div style={{ marginTop: 10 }}><BackPill data-store-tiles-back label={T("plStoreSections")} onBack={back} /></div>}
       <FilterTags tags={[whoName && !local && [whoName, () => setWho(null), { "data-store-tag": "who" }], grp && [T("bg_" + grp), () => setGrp(null), { "data-store-tag": "grp" }], eqOn && [eq.map(k => T("eq_" + k)).join(" · "), () => setEq(ALL_EQ), { "data-store-tag": "eq" }]].filter(Boolean)} />
       {tiles}
@@ -10415,7 +10431,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
 
   const best = bestFor(history, item.id);
   const lvl = levelUpFor(history, item.id);
-  const lastLine = last ? T("lastLine", { date: fmtDate(last.date), res: last.res.map((r, i) => fmtSet(item.id, r, last.kg && last.kg[i], ex.unit).replace(/ /g, "\u00a0")).join("\u00a0/ ") }) : T("newExHint");
+  const lastLine = last ? T("lastLine", { date: fmtDate(last.date), res: last.res.map((r, i) => fmtSet(item.id, r, last.kg && last.kg[i], ex.unit).replace(/ /g, "\u00a0")).join("\u00a0/ ") }) : isLastRound ? null : T("newExHint");
 
   // 1.11.0 (Michael, Dec 23: "people should be able to train on notebooks and tablets"): on a wide screen the figure is big
   // on the left with how it is done under it, the numbers and the button are on the right (.wkW, .wkL, .wkR)
@@ -10585,9 +10601,9 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
       <RoomStage k="work" id={item.id} night={night} tail={52} minMid={low && wt ? "min(150px, 19vh)" : wt || carry ? "min(170px, 24vh)" : "min(200px, 27vh)"} padTop={96} data-work-room={item.id} data-work-low={low ? 1 : 0} tempo={pace2 === "off" ? 0 : `${pace2}${paceN}`} freeze={pace2 === "prep"} onFig={() => { sfxTap(); setHow(true); }} fig={{ "data-work-fig": 1, "aria-label": `${T("howTo")}: ${ex.name}` }}
         top={<>
           <div data-work-name style={{ fontFamily: DISPLAY, fontSize: `min(${fitFont(ex.name, (String(ex.name).length > 24 ? (tiny ? 28 : 34) : snug && !low && String(ex.name).length > 15 ? 35 : 42) * (tiny ? (carry || (wt && ex.unit) ? 0.52 : 0.68) : low || wt || carry ? 0.8 : 1), 15)}, 7vh${low && !tiny ? `, max(23px, ${(172 / String(ex.name).length).toFixed(1)}vw - ${Math.round(125 / String(ex.name).length)}px)` : ""})`, fontWeight: 800, lineHeight: 1.02, letterSpacing: "-.02em", color: C.chalk, hyphens: "auto", overflowWrap: "break-word", textWrap: "balance" }}>{ex.name}<span aria-hidden="true" style={{ display: "inline-flex", verticalAlign: "0.12em", marginLeft: 9, color: `${C.chalk}b3` }}><Ico n="info" size={22} /></span></div>
-          {isLastRound && <div data-work-lastround style={{ fontSize: 16, fontWeight: 600, color: C.signal, marginTop: 7, lineHeight: 1.3 }}>{T("lastRoundS")}</div>}
+          {isLastRound && <div data-work-lastround={last ? 1 : 0} style={{ fontSize: 16, fontWeight: 600, color: C.signal, marginTop: 7, lineHeight: 1.3 }}>{T(last ? "lastRoundS" : "lastRoundNew")}</div> /* one advice at a time: a new exercise never says "give it all" next to "start easy" */}
           {goalOf(snug)}
-          {prevVal === null && !tiny && <div data-work-last={0} style={{ fontSize: 16, color: C.chalk, marginTop: 7, lineHeight: 1.3 }}>{lastLine}</div>}
+          {prevVal === null && !tiny && lastLine && <div data-work-last={0} style={{ fontSize: 16, color: C.chalk, marginTop: 7, lineHeight: 1.3 }}>{lastLine}</div>}
         </>}
         deck={<>{countPart}{(ph === "ready" && pace2 === "off") && <div style={{ display: "flex", justifyContent: "center" }}>{tools}</div>}</>}>
         <div data-work-more style={{ paddingTop: 6 }}>
@@ -10597,7 +10613,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
           {kgStartPart}
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginTop: 12 }}><RankBadge id={item.id} best={best} />{hasFig(item.id) && <MuscleIcons id={item.id} size={22} />}</div>
           {ex.tempo && !(isReps && TEMPO[item.id]) && <div style={{ fontSize: 15, color: C.dim, marginTop: 10 }}>{T("tempo")}: {ex.tempo}</div>}
-          {(prevVal !== null || tiny) && <div data-work-last={prevVal !== null ? 1 : 0} style={{ fontSize: 15, color: C.chalk, marginTop: 10, lineHeight: 1.45 }}>{lastLine}</div>}
+          {(prevVal !== null || tiny) && lastLine && <div data-work-last={prevVal !== null ? 1 : 0} style={{ fontSize: 15, color: C.chalk, marginTop: 10, lineHeight: 1.45 }}>{lastLine}</div>}
           {rankPart}
           {tail}
         </div>
@@ -12247,7 +12263,7 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
           {P.list.length > 0 && <>
           {/* the same filter as the Library; with a few plans the search leaves and the button stands next to their number */}
           <div style={{ marginTop: 26 }}>
-            <FilterBar data="plans" q={pq} setQ={setPq} placeholder={T("plSearch")} n={grp ? 1 : 0} onOpen={() => setPf(true)} noSearch={!many}>{!many && countRow}</FilterBar>
+            <FilterBar data="plans" q={pq} setQ={setPq} placeholder={T("plSearch")} short={T("plSearchS")} n={grp ? 1 : 0} onOpen={() => setPf(true)} noSearch={!many}>{!many && countRow}</FilterBar>
             <FilterTags tags={[grp && [grp === "-" ? T("plNoGroup") : ((P.groups.find(g => g.id === grp) || {}).name || ""), () => setGrp(""), { "data-plan-tag": "grp" }]].filter(Boolean)} />
             {many && <div style={{ marginTop: 12 }}>{countRow}</div>}
             {many && <button data-plan-new onClick={newPlan} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 12, padding: 14, fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}><Ico n="plus" size={18} />{T("plNew")}</button>}
@@ -12326,7 +12342,7 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
       <ClipBoard big style={{ marginTop: 32 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <PlanMark p={{ ...plan, name: name.trim() }} style={{ minWidth: 38, height: 32 }} />
-        <input data-plan-name value={name} maxLength={40} placeholder={T("planDefault", { n: plan.n })} aria-label={T("plName")} className="inkIn"
+        <input data-plan-name ref={phFit(T("planDefault", { n: plan.n }))} value={name} maxLength={40} placeholder={T("planDefault", { n: plan.n })} aria-label={T("plName")} className="inkIn"
           onChange={e => setName(e.target.value)} onBlur={() => { const v = name.trim(); if (v !== (plan.name || "")) upd(() => ({ name: v })); }}
           style={{ fontFamily: DISPLAY, fontSize: !wide && name.length > (window.innerWidth < 350 ? 11 : 18) ? 18 : 24, fontWeight: 800, padding: "8px 2px", minHeight: 44, border: "none", borderBottom: "1.5px solid #12251f66", borderRadius: 0, background: "transparent", color: INKP, outline: "none", flex: 1, minWidth: 0, boxSizing: "border-box" }} />
         <button data-plan-del onClick={() => { sfxTap(); setDel(true); }} aria-label={T("plDelete")} style={{ ...inkBtn(), width: 40, height: 40, borderRadius: 10 }}><Ico n="trash" size={18} color={DELP} /></button>
@@ -13627,22 +13643,25 @@ function tourSteps(ch, x) {
     s("[data-badge-shelf]", 2, { opt: true, t: T("tourShelf") }), // 2.0.0
     { done: true, t: X[3] },
   ];
+  // 2.0.0 (a tester, Jan 1, 2027: reading the guide with "Next" skipped the warm-up and logged the first set as 0): in a
+  // workout the guide only points at things, it never taps one. part = the phase a bubble belongs to: after the last one of
+  // a part the guide goes away, the person trains, and it comes back by itself when the next phase is really there
   if (ch === 3) return [
-    s("[data-warm-steps]", 0, { opt: true, t: T("tourRoomWarm") }),
-    s("[data-warm-open]", 0, { opt: true, t: T("tourRoomHow") }), // 1.11.0: a tap on a picture opens it large, it can be turned
-    s("[data-warm-skip]", 1, { tap: true, opt: true, t: T("tourRoomSkip") }),
-    s("[data-reps]", 2, { opt: true, wait: 4000 }),
-    s("[data-work-fig]", 2, { opt: true, t: T("tourWorkFig") }), // 1.11.0: the exercise shows itself
-    s("[data-kg-field]", 2, { opt: true, t: T("tourKg") }), // 1.9.3: weights (1.9.0) had no bubble; only exercises with kg show it
-    s("[data-goal]", 3, { opt: true, wait: 400 }),
-    s("[data-pace-btn]", 4, { opt: true, wait: 400, t: T("tourPace") }),
-    s("[data-work-swap]", 4, { opt: true, t: T("tourSwap") }),
-    s("[data-done-btn], [data-side-next]", 5, { tap: true, opt: true }),
-    s("[data-rest-timer]", 6, { opt: true, wait: 3000 }),
-    s("[data-note-open]", 6, { opt: true, t: T("tourNote") }), // 1.9.3: notes and adding an exercise (1.9.0) had no bubble
-    s("[data-add-extra]", 6, { opt: true, t: T("tourExtra") }),
-    s("[data-minimize]", 7, { opt: true }),
-    { done: true, t: X[8] },
+    s("[data-warm-steps]", 0, { part: "warmup", opt: true, t: T("tourRoomWarm") }),
+    s("[data-warm-open]", 0, { part: "warmup", opt: true, t: T("tourRoomHow") }), // 1.11.0: a tap on a picture opens it large, it can be turned
+    s("[data-warm-skip]", 1, { part: "warmup", opt: true, t: T("tourRoomSkip") }),
+    s("[data-reps]", 2, { part: "work", opt: true, wait: 4000 }),
+    s("[data-work-fig]", 2, { part: "work", opt: true, t: T("tourWorkFig") }), // 1.11.0: the exercise shows itself
+    s("[data-kg-field]", 2, { part: "work", opt: true, t: T("tourKg") }), // 1.9.3: weights (1.9.0) had no bubble; only exercises with kg show it
+    s("[data-goal]", 3, { part: "work", opt: true, wait: 400 }),
+    s("[data-pace-btn]", 4, { part: "work", opt: true, wait: 400, t: T("tourPace") }),
+    s("[data-work-swap]", 4, { part: "work", opt: true, t: T("tourSwap") }),
+    s("[data-done-btn], [data-side-next]", 5, { part: "work", opt: true }),
+    s("[data-rest-timer]", 6, { part: "rest", opt: true, wait: 3000 }),
+    s("[data-note-open]", 6, { part: "rest", opt: true, t: T("tourNote") }), // 1.9.3: notes and adding an exercise (1.9.0) had no bubble
+    s("[data-add-extra]", 6, { part: "rest", opt: true, t: T("tourExtra") }),
+    s("[data-minimize]", 7, { part: "rest", opt: true }),
+    { part: "rest", done: true, t: X[8] },
   ];
   if (ch === 4) return [
     s("[data-pf-hero]", 0, { prep: screen("profile", ["pf", 0]) }),
@@ -13751,7 +13770,7 @@ function tourSteps(ch, x) {
 }
 // What comes after a chapter: the next one in the order that isn't done yet (the workout chapter waits for a workout).
 
-function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart }) {
+function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart, onPart }) {
   const steps = useMemo(() => tourSteps(run.ch, x), [run.ch]);
   const step = steps[run.i];
   const [el, setEl] = useState(null);
@@ -13769,7 +13788,8 @@ function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart }) {
   const phase = useRef(""); // where a step is being prepared (shown small under Skip when it takes long: a clue for a bug report)
   const live = useRef({ run, steps }); live.current = { run, steps };
   const shown = useRef(-1); // the last step whose target was really lit (a skipped tap step changed nothing)
-  const next = () => onStep(run.i + 1 < steps.length ? run.i + 1 : null);
+  const after = steps[run.i + 1], stops = !!(step && after && after.part && after.part !== step.part); // the next bubble belongs to a later phase of the workout
+  const next = () => (stops ? onPart(after.part) : onStep(after ? run.i + 1 : null));
   // 1.8.1: its own back handler (Android back / Esc = skip), kept as a handle: anything opened above it (a sheet, the
   // chest…) while the guide runs is closed again with one "back", so it never covers what the guide shows
   const backH = useRef(null);
@@ -13831,7 +13851,7 @@ function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart }) {
       // 1.8.1 (Michael: "I tap Next and nothing happens for ~3 s"): a missing optional target was waited for every time.
       // Only right after something changed (the chapter's start, a prep, a tap) can a target still be on its way;
       // otherwise the screen is settled and a missing one is skipped at once. skipIf = proof it won't come.
-      const prev = steps[run.i - 1], moved = run.i === 0 || !!step.prep || !!(prev && prev.tap && shown.current === run.i - 1);
+      const prev = steps[run.i - 1], moved = run.i === 0 || shown.current < 0 || !!step.prep || !!(prev && prev.tap && shown.current === run.i - 1);
       const lim = moved || step.late ? (step.wait || 2500) : 30;
       const t0 = Date.now(); let e = null;
       for (let first = true; !dead && (first || Date.now() - t0 < lim); first = false) { e = tourFind(step.sel); if (e) break; if (step.skipIf && Date.now() - t0 > 120 && document.querySelector(step.skipIf)) break; await tourWait(40); }
@@ -13917,7 +13937,7 @@ function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart }) {
   const float = hole && !hole.open && roomB < need && roomA < need;
   const dim = SCRIM(0.72, "rgba(3,8,20,.72)"), bg = "var(--pp1)", fg = INKP, soft = INKD; // 2.0.0: a note of paper
   const block = e => { e.stopPropagation(); e.preventDefault(); };
-  const nSteps = steps.filter(z => !z.done).length, pos = steps.slice(0, run.i + 1).filter(z => !z.done).length;
+  const mine = z => !z.done && z.part === step.part, nSteps = steps.filter(mine).length, pos = steps.slice(0, run.i + 1).filter(mine).length;
   const title = `${T("tourChN", { n: run.ch })} · ${tourName(run.ch)}`;
   // 1.8.1: chapters come by themselves when a screen is first opened; "next" only for another chapter of the same screen
   const nxt = step.done && run.queue && run.queue.length ? run.queue.find(c => !done.has(c) && c !== run.ch) || null : null;
@@ -13957,7 +13977,7 @@ function Tour({ run, x, done, onStep, onEnd, onChapterDone, onStart }) {
             nxt ? <button type="button" data-tour-next onClick={() => { sfxTap(); onStart(nxt, run.queue.filter(c => c !== nxt)); }} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 16px", fontSize: 15 }}>{T("tourNextCh", { t: tourName(nxt) })} <Arrow size={16} style={{ color: C.signalInk, verticalAlign: "-0.05em" }} /></button>
               : <button type="button" data-tour-next onClick={() => { sfxTap(); onEnd(false); }} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 18px", fontSize: 15 }}>{T("tourFinish")}</button>
           ) : (
-            <button type="button" data-tour-next onClick={go} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 18px", fontSize: 15 }}>{T("tourNext")}</button>
+            <button type="button" data-tour-next onClick={go} style={{ ...btnBase, background: C.signal, color: C.signalInk, padding: "10px 18px", fontSize: 15 }}>{T(stops ? "tourPart" : "tourNext")}</button>
           )}
         </div>
       </div>
@@ -15705,7 +15725,7 @@ function AppMain() {
   const tourDone = tourDoneSet(profile);
   // 1.8.1: "Again" restarts the whole guide: ui.tourAuto = chapters seen since then (the badge keeps profile.tourDone)
   const tourSeen = () => Array.isArray(uiRef.current.tourAuto) ? new Set(uiRef.current.tourAuto) : tourDoneSet(profRef.current);
-  const restartTour = () => { setTourSheet(false); setMenuOpen(false); setTourAsk(false); setUi({ ...uiRef.current, tourOff: false, tourAuto: [], tourAskV: APP_VERSION }); setTourRun({ ch: 1, i: 0, queue: null }); };
+  const restartTour = () => { setTourSheet(false); setMenuOpen(false); setTourAsk(false); setUi({ ...uiRef.current, tourOff: false, tourAuto: [], tour3at: null, tourAskV: APP_VERSION }); setTourRun({ ch: 1, i: 0, queue: null }); };
   const startTour = (ch, queue) => { setTourSheet(false); setMenuOpen(false); if (uiRef.current.tourOff) setUi({ ...uiRef.current, tourOff: false }); setTourRun({ ch, i: 0, queue: queue || null }); };
   const tourX = {
     go: async id => { if (session && sessionOpen) setSessionOpen(false); go(id); await tourWait(450); },
@@ -15716,20 +15736,21 @@ function AppMain() {
   const tourChapterDone = ch => {
     const d = tourDoneSet(profRef.current);
     if (!d.has(ch)) { d.add(ch); setProfile({ ...profRef.current, tourDone: [...d].sort((a, b) => a - b) }); }
-    if (ch === 3 && uiRef.current.tour3) setUi({ ...uiRef.current, tour3: false });
-    const a = uiRef.current.tourAuto;
-    if (Array.isArray(a) && !a.includes(ch)) setUi({ ...uiRef.current, tourAuto: [...a, ch] });
+    const a = uiRef.current.tourAuto, more = Array.isArray(a) && !a.includes(ch), u3 = ch === 3 && (uiRef.current.tour3 || uiRef.current.tour3at);
+    if (more || u3) setUi({ ...uiRef.current, ...(more ? { tourAuto: [...a, ch] } : {}), ...(u3 ? { tour3: false, tour3at: null } : {}) });
     return d.size;
   };
   const endTour = skipped => { setTourRun(null); if (skipped) { setMenuOpen(false); setUi({ ...uiRef.current, tourOff: true }); } }; // finishing Home leaves the ☰ menu open
   // the workout chapter starts with a workout (after the guide was started, or when switched on in the chapter list)
   useEffect(() => {
-    if (tourWaits || tourOff() || tourRun || !session || !sessionOpen || session.phase !== "warmup") return;
+    if (tourWaits || tourOff() || tourRun || !session || !sessionOpen) return;
     const seen = tourSeen();
     if (!(ui.tour3 || (seen.size > 0 && !ui.tourOff && !seen.has(3)))) return;
-    const t = setTimeout(() => setTourRun({ ch: 3, i: 0 }), 600);
+    const part = ui.tour3at || "warmup"; // which part of it is next (kept over a restart and to the next workout)
+    if (session.phase !== part) return;
+    const t = setTimeout(() => setTourRun({ ch: 3, i: Math.max(0, tourSteps(3, tourX).findIndex(z => z.part === part)) }), 600);
     return () => clearTimeout(t);
-  }, [session && session.phase, sessionOpen, tourRun, tourDone.size, ui.tour3, ui.tourOff, tourWaits]);
+  }, [session && session.phase, sessionOpen, tourRun, tourDone.size, ui.tour3, ui.tour3at, ui.tourOff, tourWaits]);
   // everyone who hasn't seen the guide gets it offered once on Home (new users get chapter 1 after the setup)
   const tourOffer = !tourOff() && profLoaded && tourDone.size === 0 && !ui.tourOff && !tourRun && history.length > 0;
   // 1.8.1: the first visit of a screen shows its chapter by itself (once the Home chapter was done, until skipped)
@@ -15880,7 +15901,7 @@ function AppMain() {
         .appRoot{min-height:100vh;min-height:100dvh}
         .swPager:is([data-pf-pager],[data-shop-pager])>.swPage[aria-hidden="true"]{content-visibility:auto;contain-intrinsic-size:auto 900px}
         .bellHot svg{animation:bellRing 2.6s ease-in-out infinite;transform-origin:50% 12%} @keyframes bellRing{0%,72%,100%{transform:none}76%{transform:rotate(14deg)}81%{transform:rotate(-12deg)}86%{transform:rotate(8deg)}91%{transform:rotate(-4deg)}} @media (prefers-reduced-motion: reduce){.bellHot svg{animation:none}}
-        .hitPad{position:relative} .hitPad::before{content:"";position:absolute;left:0;right:0;top:calc(var(--hp,4px) * -1);bottom:calc(var(--hp,4px) * -1)}
+        input::placeholder{font-size:var(--ph,inherit)} .hitPad{position:relative} .hitPad::before{content:"";position:absolute;left:0;right:0;top:calc(var(--hp,4px) * -1);bottom:calc(var(--hp,4px) * -1)}
         .hwW{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start} .wkW{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:34px;align-items:start}.wkW .wkL,.wkW .wkR{min-width:0}
          
         
@@ -16142,9 +16163,9 @@ function AppMain() {
           {skipOpen && <SkipSheet freezes={freezesAvailable(history)} onSave={saveSkip} onClose={() => setSkipOpen(false)} />}
       {howId && <HowTo id={howId} history={history} onClose={() => setHowId(null)} />}
       {info && (info.at ? <InfoPop info={info} onClose={() => setInfo(null)} /> : <InfoSheet info={info} onClose={() => setInfo(null)} />)}
-          {tourRun && onboard === null && <Tour key={tourRun.ch} run={tourRun} x={tourX} done={tourDone} onStep={i => setTourRun(r => (r && i !== null ? { ...r, i } : null))} onEnd={endTour} onChapterDone={tourChapterDone} onStart={startTour} />}
+          {tourRun && onboard === null && <Tour key={tourRun.ch} run={tourRun} x={tourX} done={tourDone} onStep={i => setTourRun(r => (r && i !== null ? { ...r, i } : null))} onEnd={endTour} onChapterDone={tourChapterDone} onStart={startTour} onPart={part => { setTourRun(null); setUi({ ...uiRef.current, tour3at: part }); }} />}
           {tourAsk && <TourAsk onGo={() => { setTourAskDue(false); restartTour(); }} onNo={tourAskNo} />}
-          {tourSheet && <TourSheet onRestart={restartTour} done={tourDone} ui={ui} onStart={startTour} on3={() => { setUi({ ...uiRef.current, tour3: !ui.tour3, tourOff: false }); }} onClose={() => setTourSheet(false)} />}
+          {tourSheet && <TourSheet onRestart={restartTour} done={tourDone} ui={ui} onStart={startTour} on3={() => { setUi({ ...uiRef.current, tour3: !ui.tour3, tour3at: null, tourOff: false }); }} onClose={() => setTourSheet(false)} />}
           {lampCard && <RewardReveal items={lampCard} onDone={() => { setProfile({ ...profile, claim2: withClaims(claimOf(profile), lampCard) }); setLampCard(null); }} />}
           {newsOpen && <WhatsNew at={newsAt} onClose={() => { setNewsOpen(false); setNewsAt(null); if (settings.seenVersion !== APP_VERSION || !settings.seenApp) setSettings({ ...settings, seenVersion: APP_VERSION, seenApp: true }); }} />}
           </>}

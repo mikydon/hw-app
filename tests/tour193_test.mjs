@@ -4,6 +4,9 @@ import { start, T, shot } from "./harness.mjs";
 const clock = new Date(2026, 10, 4, 10, 0).getTime(); // Wednesday
 const bubble = async p => { await p.waitForSelector("[data-tour-bubble]", { timeout: 9000 }); await p.waitForTimeout(600); return p.locator("[data-tour-bubble]").innerText(); };
 
+// 2.0.0: the guide never presses anything in a workout: when a part is read, the person goes on and the next part comes by itself
+const step = async p => { await p.click("[data-tour-next]"); await p.waitForTimeout(900); if (!(await p.locator("[data-tour-bubble], [data-tour-wait]").count())) await p.evaluate(() => { const b = document.querySelector("[data-warm-skip]") || document.querySelector("[data-done-btn], [data-side-next]"); if (b) b.click(); }); };
+
 // ─── Home chapter: the last bubbles are the menu and the pencil ───
 {
   const h = await start({ clock, seed: { tour: true, profile: { tourDone: [2, 4, 5, 6, 7, 8, 9, 10] } } });
@@ -43,13 +46,11 @@ const bubble = async p => { await p.waitForSelector("[data-tour-bubble]", { time
   for (let i = 0; i < 16; i++) {
     const t = await bubble(p);
     seen.push(t);
-    if (t.includes("When you're warmed up, tap here")) { await p.click("[data-warmup-go]", { force: true }); continue; }
-    if (t.includes("When you finish a set, tap here")) { await p.click("[data-done-btn]", { force: true }); continue; }
     if (t.includes("With weights, set the kg here")) await shot(p, "tour193_kg");
     if (t.includes("Notes: write how it went")) await shot(p, "tour193_note");
     const last = t.includes("Good luck");
-    await p.click("[data-tour-next]");
-    if (last) break;
+    if (last) { await p.click("[data-tour-next]"); break; }
+    await step(p);
   }
   const all = seen.join("\n---\n");
   T.ok(all.includes("one finger turns it around"), "bubble: a tap on a picture opens the 3D person");
@@ -74,11 +75,9 @@ const bubble = async p => { await p.waitForSelector("[data-tour-bubble]", { time
   for (let i = 0; i < 16; i++) {
     const t = await bubble(p);
     seen.push(t);
-    if (t.includes("When you're warmed up, tap here")) { await p.click("[data-warmup-go]", { force: true }); continue; }
-    if (t.includes("When you finish a set, tap here")) { await p.click("[data-done-btn]", { force: true }); continue; }
     const last = t.includes("Good luck");
-    await p.click("[data-tour-next]");
-    if (last) break;
+    if (last) { await p.click("[data-tour-next]"); break; }
+    await step(p);
   }
   const all = seen.join("\n");
   T.ok(!all.includes("With weights, set the kg here"), "no kg bubble without weights");
