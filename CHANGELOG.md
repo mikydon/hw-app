@@ -63,6 +63,7 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 | Plank | The seconds were hard to see from the floor. | While you hold, the number takes the whole width and a strip shows how much is left. |
 | Shorter screens | The day's exercises were only names, all 89 jokers lay on the table at once and signing in began with a long form. | The person shows every exercise of the day. Of the locked jokers you see only those of the next level. You sign in with one button, with Google or by e-mail. |
 | Friends together | On the mountain your friends were only round pictures, and adding someone meant typing a code. | Your friends stand on the mountain as people. Every day one of you trains puts a log on your shared fire, a new one each week. Your code is also a QR code: a friend just points the phone's camera at it. |
+| Making a plan | You added exercises one at a time and moved them with little arrows. | Drag an exercise by its grip to where you want it, and tick several at once in the library. Or copy one sentence to any AI, paste its answer back and the whole plan is there; an exercise the app doesn't have is left out and it says so. |
 
 - Themes and the Appearance page are gone: the room has its own colours. The main colour, the text size, the colour of the wall (green, wine red, blue, purple, grey or brown) and the light of the room (by the clock, day or evening) are right in Settings.
 - In the evening fireflies fly around the trail, and between two sets the person drinks from a bottle now and then.

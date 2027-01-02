@@ -2368,6 +2368,7 @@ const en = {
     ["Plank", "The seconds were hard to see from the floor.", "While you hold, the number takes the whole width and a strip shows how much is left."],
     ["Shorter screens", "The day's exercises were only names, all 89 jokers lay on the table at once and signing in began with a long form.", "The person shows every exercise of the day. Of the locked jokers you see only those of the next level. You sign in with one button, with Google or by e-mail."],
     ["Friends together", "On the mountain your friends were only round pictures, and adding someone meant typing a code.", "Your friends stand on the mountain as people. Every day one of you trains puts a log on your shared fire, a new one each week. Your code is also a QR code: a friend just points the phone's camera at it."],
+    ["Making a plan", "You added exercises one at a time and moved them with little arrows.", "Drag an exercise to where you want it and tick several at once. Or ask any AI for a plan: the app gives you the sentence to copy, you paste the answer back and the whole plan is there."],
   ],
   news1_11_2: [
     "Scrolling: smoother at the top of every screen, most of all in the Liquid glass look. The top bar was drawn again, buttons and all, in every picture while it changed its shape.",

@@ -357,6 +357,7 @@ export default {
     ["Plank", "Sekundy byly ze země špatně vidět.", "Zatímco držíš, číslo je přes celou šířku a proužek ukazuje, kolik zbývá."],
     ["Kratší obrazovky", "Cviky dne byly jen názvy, na stole leželo najednou všech 89 jokerů a přihlášení začínalo dlouhým formulářem.", "Každý cvik dne ti ukáže postavička. Ze zamčených jokerů vidíš jen ty z dalšího levelu. Přihlásíš se jedním tlačítkem, přes Google nebo e-mailem."],
     ["Přátelé spolu", "Na hoře byly z přátel jen kulaté obrázky a při přidávání se musel opisovat kód.", "Přátelé stojí na hoře jako lidé. Za každý den, kdy někdo z vás cvičí, přibude poleno na společný oheň, každý týden nový. Tvůj kód je i jako QR kód: kamarád na něj jen namíří fotoaparát."],
+    ["Tvorba plánu", "Cviky se přidávaly po jednom a přesouvaly malými šipkami.", "Cvik přetáhneš prstem, kam chceš, a naráz zaškrtneš i více cviků. Nebo si nech plán udělat od AI: aplikace ti dá větu ke zkopírování, odpověď vložíš zpět a celý plán je hotový."],
   ],
   news1_11_2: [
     "Posouvání: nahoře na každé obrazovce je plynulejší, nejvíc ve vzhledu Tekuté sklo. Horní lišta se při změně tvaru kreslila pořád znovu i s tlačítky.",

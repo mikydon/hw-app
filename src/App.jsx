@@ -5043,7 +5043,7 @@ function TrainTab({ history, goal, onGoal, onRounds, onStart, onStartPlan, onSta
               {thing("kcal", ...V.kcal, goTo("calories"))}{thing("badges", ...V.badges, goBadges)}
               {wy + V.win[3] * g.s - Math.max(hi, wy) > 12 && <button type="button" aria-hidden="true" tabIndex={-1} data-room-window onClick={goTo("history")} style={{ ...btnBase, position: "absolute", zIndex: 1, background: "transparent", left: wx, top: Math.max(hi, wy), width: V.win[2] * g.s, height: Math.max(0, wy + V.win[3] * g.s - Math.max(hi, wy)) }} />}
               <button type="button" data-room-lamp={night ? 1 : 0} aria-label={T(night ? "lampN" : "lampD")} aria-pressed={night} onClick={() => { playSound("lamp", "room"); setUi({ ...ui, roomLamp: { k: lampKey(), n: !night } }); if (onLamp) onLamp(); }} style={{ ...btnBase, position: "absolute", zIndex: 2, background: "transparent", left: lx, top: Math.max(hi, ly), width: lw * g.s, height: lw * g.s, borderRadius: 99 }} />
-              {tag("trail", ...V.t, T("yourTrail"), goTo("history"), true)}{tag("badges", ...V.tb, T("badgesTitle"), goBadges)}{tag("kcal", ...V.tk, T("kcTile"), goTo("calories"))}<SayBubble kind="home" geo={g} hold={!!show || !!active || (fresh.length > 0 && !split) || waits} />
+              {tag("trail", ...V.t, T("yourTrail"), goTo("history"), true)}{tag("badges", ...V.tb, T("badgesTitle"), goBadges)}{tag("kcal", ...V.tk, T("kcTile"), goTo("calories"))}<SayBubble kind="home" geo={g} hold={!!show || !!active || (fresh.length > 0 && !split) || waits || !!notice} />
             </>; }}>
           <div className="rmHome" style={{ paddingTop: 4 }}>
             {todayBits}
@@ -13102,7 +13102,7 @@ What I want: `;
 };
 function aiPlan(text, had = []) { // → { items, skipped, over } or null when there is no code in it
   const m = /HW2[\s:]+/i.exec(text); if (!m) return null;
-  const ids = {}; Object.keys(LIB).forEach(id => { if (!LIB[id].way && EX[id]) ids[id.toLowerCase()] = id; });
+  const ids = Object.create(null); Object.keys(LIB).forEach(id => { if (!LIB[id].way && EX[id]) ids[id.toLowerCase()] = id; });
   const items = []; let skipped = 0, whole = true;
   for (const part of text.slice(m.index + m[0].length).split(/HW2[\s:]/i)[0].split(/[,;\n]/)) {
     const x = /^[\s`*]*([a-z][a-z0-9_]*)\s*[:x×]?\s*(\d{1,2})(?:\s*[x×]\s*(\d{1,4})(?:\s*(s)(?![a-z]))?)?(?:\s+(\d{1,4})\s*s(?![a-z]))?(?:\s+r\s*(\d{1,3}))?[\s`*.]*(.*)$/i.exec(part); if (!x) { whole = false; continue; }
@@ -13212,7 +13212,7 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
                     <span style={{ display: "block", fontSize: 15, fontWeight: 700, lineHeight: 1.25, overflowWrap: "anywhere" }}>{ex.name}<NameQ id={x.id} style={{ color: INKD }} /></span>
                     <span data-plan-item-sum style={clipSub}>{[TP("sets", x.sets || PLN.DEFAULT_SETS), timed && fmtHold(dur), T("plRestShort", { t: fmtHold(rest) })].filter(Boolean).join(" · ")}</span>
                   </span>
-                  {items.length > 1 ? <span data-plan-grip={x.id} role="button" tabIndex={0} aria-label={`${T("plMove")}: ${ex.name}`} onClick={e => e.stopPropagation()} onPointerDown={e => drag.start(e, i, () => setOpenIt(""))} onKeyDown={e => { const j = e.key === "ArrowUp" ? i - 1 : e.key === "ArrowDown" ? i + 1 : -1; if (j >= 0 && j < items.length) { e.preventDefault(); e.stopPropagation(); sfxTap(); shift(i, j); } }} style={{ display: "grid", gridTemplateColumns: "6px 6px", gap: 5, padding: "13px 9px", margin: "0 -5px 0 0", touchAction: "none", cursor: "grab", flexShrink: 0 }}>{Array.from({ length: 6 }, (_, j) => <span key={j} aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 3, background: INKP }} />)}</span>
+                  {items.length > 1 ? <span data-plan-grip={x.id} role="button" tabIndex={0} aria-label={`${T("plMove")}: ${ex.name}`} onClick={e => e.stopPropagation()} onPointerDown={e => drag.start(e, i, () => setOpenIt(""))} onKeyDown={e => { const j = e.key === "ArrowUp" ? i - 1 : e.key === "ArrowDown" ? i + 1 : -1; if (j >= 0 && j < items.length) { e.preventDefault(); e.stopPropagation(); sfxTap(); shift(i, j); } }} style={{ display: "grid", gridTemplateColumns: "6px 6px", gap: 5, padding: "13px 15px 13px 16px", margin: "0 -11px 0 -7px", touchAction: "none", cursor: "grab", flexShrink: 0 }}>{Array.from({ length: 6 }, (_, j) => <span key={j} aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 3, background: INKP }} />)}</span>
                     : <Arrow style={{ color: INKD, transform: on ? "rotate(-90deg)" : "rotate(90deg)", transition: `transform .2s ${MO.ease}` }} />}
                 </div>
                 {on && <div data-plan-item-more>

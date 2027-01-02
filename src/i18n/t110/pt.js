@@ -357,6 +357,7 @@ export default {
     ["Prancha", "Do chão era difícil ver os segundos.", "Enquanto você segura, o número ocupa toda a largura e uma barra mostra quanto falta."],
     ["Telas mais curtas", "Os exercícios do dia eram só nomes, os 89 curingas ficavam todos na mesa e o login começava com um formulário longo.", "O personagem mostra cada exercício do dia. Dos curingas bloqueados você vê só os do próximo nível. Você entra com um botão, com o Google ou por e-mail."],
     ["Amigos juntos", "Na montanha, seus amigos eram só imagens redondas, e para adicionar alguém era preciso digitar um código.", "Seus amigos estão na montanha como pessoas. Cada dia em que um de vocês treina põe uma lenha na fogueira de vocês, uma nova a cada semana. Seu código também é um QR: um amigo só aponta a câmera."],
+    ["Criar um plano", "Você adicionava os exercícios um por um e os movia com setinhas.", "Arraste um exercício para onde quiser e marque vários de uma vez. Ou peça um plano a qualquer IA: o app dá a frase para copiar, você cola a resposta e o plano inteiro está pronto."],
   ],
   news1_11_2: [
     "Rolagem: mais suave no topo de cada tela, principalmente no visual Vidro líquido. A barra superior era redesenhada sem parar, com os botões, enquanto mudava de forma.",

@@ -40,7 +40,8 @@ T.ok(await p.locator('[data-st-kcal-day][data-kind="hit"]').count() > 0 && await
 await p.click('[data-st-kcal-day="2026-11-07"]');
 T.ok(/kcal/.test(await p.textContent("[data-st-kcal-sel]")), "tap on a day: eaten / target (" + await p.textContent("[data-st-kcal-sel]") + ")");
 await shot(p, "stats_kcal");
-// weekdays
+// weekdays (2.0.0: the hours come first)
+await p.click('[data-st-when="d"]'); await p.waitForTimeout(300);
 T.eq((await p.locator("[data-st-wd]").evaluateAll(els => els.reduce((a, e) => a + Number(e.getAttribute("data-n")), 0))), 40, "the weekday bars count every workout");
 await p.locator("[data-pf-stats]").scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
 await shot(p, "stats_bottom");

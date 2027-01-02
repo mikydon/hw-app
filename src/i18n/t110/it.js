@@ -357,6 +357,7 @@ export default {
     ["Plank", "I secondi si vedevano male da terra.", "Mentre tieni la posizione il numero occupa tutta la larghezza e una barra mostra quanto manca."],
     ["Schermate più corte", "Gli esercizi del giorno erano solo nomi, tutti gli 89 jolly stavano insieme sul tavolo e l'accesso iniziava con un lungo modulo.", "Il personaggio ti mostra ogni esercizio del giorno. Dei jolly bloccati vedi solo quelli del prossimo livello. Accedi con un pulsante, con Google o con l'e-mail."],
     ["Amici insieme", "Sulla montagna i tuoi amici erano solo immagini rotonde, e per aggiungere qualcuno bisognava scrivere un codice.", "I tuoi amici stanno sulla montagna come persone. Ogni giorno in cui uno di voi si allena aggiunge un ceppo al vostro fuoco, uno nuovo ogni settimana. Il tuo codice è anche un QR: un amico ci punta la fotocamera."],
+    ["Creare un piano", "Aggiungevi gli esercizi uno alla volta e li spostavi con piccole frecce.", "Trascina un esercizio dove vuoi e spuntane più di uno insieme. Oppure chiedi un piano a qualsiasi IA: l'app ti dà la frase da copiare, incolli la risposta e il piano intero è pronto."],
   ],
   news1_11_2: [
     "Scorrimento: più fluido in cima a ogni schermata, soprattutto con l'aspetto Vetro liquido. La barra in alto si ridisegnava di continuo, pulsanti compresi, mentre cambiava forma.",

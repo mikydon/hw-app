@@ -26,7 +26,7 @@ await p.fill("[data-lib-search]", "leg press");
 T.ok(await p.locator("[data-lib-more]").count() === 1, "machines hidden by default, 'more' button shown");
 await p.click("[data-lib-more]");
 await p.click('[data-lib-pick="mc_leg_press"]');
-await p.locator(".sheetBox button[aria-label]").first().click();
+await p.click("[data-add-go]"); // 2.0.0: several at once, one button adds them
 await p.waitForTimeout(400);
 T.eq(await p.locator("[data-plan-item]").count(), 3, "three exercises");
 await p.click('[data-plan-item="k1"] [data-step="sets+"]');
@@ -37,7 +37,7 @@ T.eq(await p.getAttribute('[data-plan-item="b5"] [data-plan-dur]', "data-own"), 
 await p.click('[data-plan-item="b5"] [data-plan-dur-reset]');
 T.eq(await p.getAttribute('[data-plan-item="b5"] [data-plan-dur]', "data-own"), "0", "reset brings the recommended time back");
 await p.click('[data-plan-item-open="k1"]');
-await p.click('[data-plan-down="k1"]');
+await p.focus('[data-plan-grip="k1"]'); await p.keyboard.press("ArrowDown"); await p.waitForTimeout(400);
 T.eq(await p.locator("[data-plan-item]").evaluateAll(n => n.map(x => x.dataset.planItem)), ["b5", "k1", "mc_leg_press"], "move down");
 await p.fill("[data-plan-name]", "Push day");
 // the plan's days: Mon, Wed, Fri
@@ -56,7 +56,7 @@ T.ok(await p.locator("[data-week-rest]").count() === 1, "week warns about rest d
 // second plan, put on Tuesday and Thursday from the week card
 await p.click("[data-plan-new]");
 await p.click("[data-plan-add]"); await p.fill("[data-lib-search]", "squat"); await p.locator("[data-lib-pick]").first().click();
-await p.locator(".sheetBox button[aria-label]").first().click(); await p.waitForTimeout(300);
+await p.click("[data-add-go]"); await p.waitForTimeout(300);
 await p.fill("[data-plan-name]", "Legs");
 await p.click('[data-plan-day="3"]');
 T.eq(await p.getAttribute('[data-plan-day="1"]', "data-other"), "1", "Monday belongs to another plan (dot)");

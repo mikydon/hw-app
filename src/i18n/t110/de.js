@@ -357,6 +357,7 @@ export default {
     ["Unterarmstütz", "Die Sekunden waren vom Boden aus schlecht zu sehen.", "Während du hältst, ist die Zahl so breit wie der Bildschirm, und ein Streifen zeigt, wie viel noch bleibt."],
     ["Kürzere Bildschirme", "Die Übungen des Tages waren nur Namen, alle 89 Joker lagen auf einmal auf dem Tisch und die Anmeldung begann mit einem langen Formular.", "Jede Übung des Tages zeigt dir die Figur. Von den gesperrten Jokern siehst du nur die des nächsten Levels. Du meldest dich mit einem Knopf an, mit Google oder per E-Mail."],
     ["Freunde zusammen", "Auf dem Berg waren deine Freunde nur runde Bilder, und zum Hinzufügen musste man einen Code abtippen.", "Deine Freunde stehen als Menschen auf dem Berg. Jeder Tag, an dem jemand von euch trainiert, legt ein Scheit auf euer gemeinsames Feuer, jede Woche ein neues. Deinen Code gibt es auch als QR-Code: Ein Freund hält nur die Kamera darauf."],
+    ["Einen Plan machen", "Übungen kamen einzeln dazu und wurden mit kleinen Pfeilen verschoben.", "Zieh eine Übung dorthin, wo du sie willst, und hake mehrere auf einmal an. Oder lass dir von einer KI einen Plan machen: Die App gibt dir den Satz zum Kopieren, du fügst die Antwort ein und der ganze Plan ist da."],
   ],
   news1_11_2: [
     "Scrollen: oben auf jedem Bildschirm flüssiger, vor allem im Look Flüssigglas. Die obere Leiste wurde beim Verformen samt Knöpfen immer wieder neu gezeichnet.",
