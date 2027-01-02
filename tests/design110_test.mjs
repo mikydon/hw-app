@@ -28,7 +28,9 @@ const kcal = { sex: "m", height: 180, weight: 78, activity: 1.375, goal: { type:
   T.eq(await p.locator("[data-plans-filter], [data-plan-sort]").count(), 0, "no search, filter or order before the first plan");
   T.ok(await p.locator("[data-plans-empty] [data-plan-new]").isVisible(), "the empty card holds the New plan button");
   await p.click("[data-plan-new]"); await p.waitForTimeout(500); await p.click("[data-plan-back]"); await p.waitForTimeout(500);
-  T.ok(await p.locator("[data-plans-filter]").isVisible() && await p.locator("[data-plan-sort]").isVisible(), "with a plan the filter button and the order are there");
+  T.eq(await p.locator("[data-plans-filter], [data-plan-sort]").count(), 0, "one plan needs no filter and no order (2.0.0)");
+  for (let i = 0; i < 5; i++) { await p.click("[data-plan-new]"); await p.waitForTimeout(300); await p.click("[data-plan-back]"); await p.waitForTimeout(300); }
+  T.ok(await p.locator("[data-plans-filter]").isVisible() && await p.locator("[data-plan-sort]").isVisible(), "with six plans the filter button and the order are there");
   T.eq(h.errors, [], "no page errors (plans)");
   await h.close();
 }

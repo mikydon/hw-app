@@ -4086,7 +4086,7 @@ function Onboarding({ who, onWho, start = 0, profile, setProfile, kcal, setKcal,
   // 1.5.0 (Michael): sign in with Google first (fills in the nickname, offers the cloud backup), and values read from
   // Health Connect stay as their own steps, filled in, so they can just be confirmed or skipped.
   const [acctStep] = useState(() => acct.st !== "in" && !!onSignIn && (typeof start === "number" ? start === 0 : start === "acct"));
-  const [age16, setAge16] = useState(false);
+  const [age16, setAge16] = useState(false), [ageNeed, setAgeNeed] = useState(0);
   const [gName, setGName] = useState(""); // name from Google / the cloud profile, used when the name step is skipped
   const [fromCloud, setFromCloud] = useState([]); // steps filled in from the account's cloud backup (1.5.0)
   const signedIn = acct.st === "in";
@@ -4225,14 +4225,9 @@ function Onboarding({ who, onWho, start = 0, profile, setProfile, kcal, setKcal,
               <div style={{ fontSize: 15, fontWeight: 800, color: C.mint }}><IcoI n="tick" />{" "}{T("obAcctOk")}{gName || (acct.prof && acct.prof.nick) ? ` · ${gName || acct.prof.nick}` : ""}</div>
             </div>
           ) : <>
-            <button data-ob-age role="checkbox" aria-checked={age16} onClick={() => { sfxTap(); setAge16(v => !v); }}
-              style={{ ...btnBase, width: "100%", display: "flex", alignItems: "flex-start", gap: 12, padding: "6px 4px", background: "transparent", color: C.chalk, textAlign: "left", fontSize: 15, fontWeight: 600, lineHeight: 1.45 }}>
-              <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: 8, flexShrink: 0, border: `2px solid ${age16 ? C.mint : C.line}`, background: age16 ? C.mint : "transparent", color: C.ink, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, fontWeight: 900 }}>{age16 ? "✓" : ""}</span>
-              <span>{T("frAge", { n: ACCOUNT_AGE })}</span>
-            </button>
+            <AgeTick data-ob-age="" on={age16} set={setAge16} need={ageNeed} />
             <button onClick={() => { sfxTap(); openExternal(PRIVACY_URL); }} style={{ ...btnBase, background: "transparent", color: SYS.fg, textDecoration: "underline", textDecorationColor: SYS.line, textUnderlineOffset: 4, fontSize: 13, padding: "4px 4px 0 38px" }}>{T("privacyLink")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
-            <EmailSignIn ok={age16} busy={busy} onGo={signIn}
-              google={<button data-ob-signin onClick={() => signIn()} disabled={!age16 || busy} className="b3d" style={{ ...bigBtn(C.chalk, C.ink), opacity: age16 ? 1 : 0.45, display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}><GLogo />{T("frSignIn")}</button>} />
+            <EmailSignIn ok={age16} need={() => setAgeNeed(n => n + 1)} busy={busy} onGo={signIn} gid="ob" />
           </>}
         </>}
         {id === "name" && <>
@@ -4909,15 +4904,13 @@ function TrainTab({ history, goal, onGoal, onRounds, onStart, onStartPlan, onSta
                   const ex = EX[x.id]; if (!ex) return null;
                   const l = lastFor(history, x.id), b = bestFor(history, x.id);
                   return (
-                    <button key={x.id} onClick={() => setHowEx(x.id)} data-home-ex={i} style={{ ...btnBase, display: "flex", width: "100%", alignItems: "center", gap: 12, textAlign: "left", background: "transparent", color: C.chalk, padding: "14px 16px", borderRadius: 0, borderTop: i ? `1px solid ${C.line}` : "none" }}>
+                    <button key={x.id} onClick={() => setHowEx(x.id)} data-home-ex={i} style={{ ...btnBase, display: "flex", width: "100%", alignItems: "center", gap: 12, textAlign: "left", background: "transparent", color: C.chalk, padding: "14px 16px 14px 6px", borderRadius: 0, borderTop: i ? `1px solid ${C.line}` : "none" }}>
+                      <PlanPic id={x.id} style={{ width: 92, flexShrink: 0, margin: "-8px 0" }} />
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 16, fontWeight: 700 }}>{ex.name}<NameQ id={x.id} onOpen={() => setHowEx(x.id)} /></div>
-                        <div data-ex-sub style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: C.sky, fontWeight: 800, marginTop: 4 }}><span data-ex-sets>{x.sets}×</span>{x.dur ? <span style={{ color: C.dim, fontWeight: 700 }}>{fmtHold(x.dur)}</span> : null}<MuscleIcons id={x.id} /></div>
+                        <div data-ex-sub style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: C.sky, fontWeight: 800, marginTop: 4 }}><span data-ex-sets>{x.sets}×</span>{x.dur ? <span style={{ color: C.dim, fontWeight: 700 }}>{fmtHold(x.dur)}</span> : null}</div>
+                        {lastRow(l ? l.res.map((r, k) => fmtSet(x.id, r, l.kg && l.kg[k], "").replace(/ /g, "\u00a0")).join("\u00a0/ ") : null, "")}
                         {rankAt(x.id) && <div style={{ marginTop: 5 }}><RankBadge id={x.id} best={b} small /></div>}
-                      </div>
-                      <div style={{ textAlign: "right", flexShrink: 0, maxWidth: "45%" }}>
-                        <div style={{ fontFamily: DISPLAY, fontSize: 16, fontWeight: 800, color: l ? C.chalk : C.dim, overflowWrap: "anywhere" }}>{l ? l.res.map((r, k) => fmtSet(x.id, r, l.kg && l.kg[k], "").replace(/ /g, "\u00a0")).join("\u00a0/ ") : T("newEx")}</div>
-                        <div style={{ fontSize: 11, color: C.dim, fontWeight: 500 }}>{l ? T("lastTime") : T("tapInfo")}</div>
                       </div>
                     </button>
                   );
@@ -4935,22 +4928,17 @@ function TrainTab({ history, goal, onGoal, onRounds, onStart, onStartPlan, onSta
               const n = rankNext(id, b);
               return (
                 <button key={id} onClick={() => setHowEx(id)} data-home-ex={i}
-                  style={{ ...btnBase, display: "flex", width: "100%", alignItems: "center", gap: 12, textAlign: "left", background: "transparent", color: C.chalk, padding: "14px 16px", borderRadius: 0, borderTop: i ? `1px solid ${C.line}` : "none" }}>
+                  style={{ ...btnBase, display: "flex", width: "100%", alignItems: "center", gap: 12, textAlign: "left", background: "transparent", color: C.chalk, padding: "14px 16px 14px 6px", borderRadius: 0, borderTop: i ? `1px solid ${C.line}` : "none" }}>
+                  <PlanPic id={id} style={{ width: 92, flexShrink: 0, margin: "-8px 0" }} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 16, fontWeight: 700 }}>{ex.name}<NameQ id={id} onOpen={() => setHowEx(id)} /></div>
-                    <div data-ex-sub style={{ marginTop: 4 }}><MuscleIcons id={id} /></div>
+                    {lastRow(l ? l.res.map(r => fmtRes(r, "")).join(" / ") : null, ex.unit ? ` (${perUnit(ex.unit)})` : "")}
                     <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 5, flexWrap: "wrap" }}>
                       <RankBadge id={id} best={b} small />
                       {n && <span style={{ fontSize: 11, color: C.dim, fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 3 }}><RankIcon r={RANKS.indexOf(n.rank)} size={12} />{T("toNext", { n: n.need })}</span>}
                     </div>
                     {levelUpFor(history, id) && <div style={{ fontSize: 13, color: C.signal, fontWeight: 700, marginTop: 3 }}>{emo(T("harderShort"))}</div>}
                     {id !== slot && <div data-ex-for={hurts ? "sore" : ""} style={{ fontSize: hurts ? 15 : 13, color: C.sky, fontWeight: 600, marginTop: 3 }}>{T(hurts ? "soreFor" : "replacing", { name: EX[hurts ? effId(slot) : slot].name })}</div>}
-                  </div>
-                  <div style={{ textAlign: "right", flexShrink: 0 }}>
-                    <div style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, color: l ? C.chalk : C.dim }}>
-                      {l ? l.res.map(r => fmtRes(r, "")).join(" / ") : T("newEx")}
-                    </div>
-                    <div style={{ fontSize: 11, color: C.dim, fontWeight: 500 }}>{l ? `${T("lastTime")}${ex.unit ? ` (${perUnit(ex.unit)})` : ""}` : T("tapInfo")}</div>
                   </div>
                 </button>
               );
@@ -5128,6 +5116,15 @@ function Thought({ text, x, y, W, onGone }) { // (x, y) = just above his head, W
       <button type="button" data-say-box aria-label={text} onClick={() => { sfxBack(); close(); }} style={{ ...btnBase, position: "absolute", left: left - 18, top: top - 18, width: w + 36, height: h + 36, padding: 0, background: "transparent", borderRadius: 24 }} />
     </div>}
   </>;
+}
+// 2.0.0 (idea 57): in a plank the phone lies on the floor and you look at it from the side: the number takes the whole width, a strip under it shows how much is left
+function HoldNum({ n, up, total, low, tiny }) {
+  const v = up && n >= 60 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}` : String(n), len = Math.max(v.replace(":", "").length + (v.includes(":") ? 0.4 : 0), up ? 2 : String(total).length), box = useRef(null), W = useWidth(box) || 320;
+  const fs = Math.floor(Math.min(tiny ? 132 : low ? 168 : 250, (W - 6) / (0.62 * len)));
+  return <div ref={box} data-hold-num={fs}>
+    <div data-hold-up={up ? n : undefined} style={{ fontFamily: DISPLAY, fontSize: `calc(${fs}px / var(--ts, 1))`, fontWeight: 800, lineHeight: 0.86, letterSpacing: "-.04em", color: C.chalk, textShadow: "none", whiteSpace: "nowrap" }}><TabNum v={v} /></div>
+    {up ? <div style={{ fontSize: 16, fontWeight: 600, marginTop: 10 }}>{T("hold")}</div> : <div aria-hidden="true" data-hold-strip style={{ height: 14, borderRadius: 7, background: `${C.chalk}3d`, overflow: "hidden", marginTop: tiny ? 10 : 16 }}><div style={{ height: 14, borderRadius: 7, background: C.signal, transformOrigin: "0 0", transform: `scaleX(${total ? Math.max(0, Math.min(1, n / total)) : 0})`, transition: "transform 1s linear" }} /></div>}
+  </div>;
 }
 function SayBubble({ kind, geo, wait = 2600, hold }) {
   const [txt, setTxt] = useState(null);
@@ -5799,6 +5796,7 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
     if (e) undoSay(e.note || `${nf(e.kcal)} kcal`, () => { kcPlay(); LIVE.kcal(k => { const l = { ...(k.log || {}) }, L = l[day] || []; let t = ts + 1; while (L.some(x => x.ts === t)) t++; l[day] = [...L, { ...e, ts: t }].sort((a, b) => a.ts - b.ts); return { ...k, log: l }; }); });
   };
   const days = [...new Set([...Object.keys(kcal.log || {}), ...Object.keys(kcal.food || {}).filter(d => hcFood(kcal, d) > 0)])].filter(d => d !== today && d < today).sort().reverse().slice(0, 30);
+  const week7 = { n: days.length ? Math.min(7, daysBetween(days[days.length - 1], today)) : 0 }; week7.ok = Array.from({ length: week7.n }, (_, i) => kcalNow(history, addDays(today, -1 - i))).filter(q => q && q.hit).length;
   const goalName = kcal.goal.type === "maintain" ? T("kcMaintainT") : T(kcal.goal.type === "lose" ? "kcRateLose" : "kcRateGain", { kg: kcal.goal.rate.toLocaleString(LANG) });
   const field = { fontFamily: BODY, fontSize: 16, fontWeight: 700, padding: "12px 12px", borderRadius: 12, border: `1.5px solid ${C.line}`, background: C.ink, color: C.chalk, outline: "none", boxSizing: "border-box", minWidth: 0 };
   // 1.5.5 (Michael, Oct 13–14): the week on top, then three swipe pages like Home: Today (the day's number, Health
@@ -5842,10 +5840,10 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
             {roomy && <Slate mag data-kc-month style={{ marginTop: 26 }}><KcalCalendar history={history} kcal={kcal} profile={profile} age={age} sel={today} onSel={d => { sfxTap(); setOpenDay(d); pg.goPage(1); }} /></Slate>}</KcDoor>
           <div><WaterShelf kcal={kcal} setKcal={setKcal} day={today} />{isNative || window.__hwHealthSim ? <HealthCard kcal={kcal} setKcal={setKcal} /> : <HealthOff />}
           <TodayShelves kcal={kcal} day={today} onRemove={remove} busy={food} />
-          {days.length > 0 && <ColdShelves data-kc-notes={days.length}>
+          {days.length > 0 && <>{week7.n > 1 && <div data-kc-week7={`${week7.ok}/${week7.n}`} style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, color: INKP, padding: "14px 2px 8px" }}><span style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 800, lineHeight: 1.1 }}>{T("kcWeek7", { n: week7.n })}</span><span style={{ fontSize: 15, fontWeight: 700, textAlign: "right" }}>{T("kcWeekOk", { a: week7.ok, b: week7.n })}</span></div>}<ColdShelves data-kc-notes={days.length}>
             {days.slice(0, 14).map(d => { const tot = dayTotal(kcal, d), q = kcalNow(history, d); return (
-              <ColdItem key={d} data-kc-note={d} data-kc-boxes={boxesOf(tot)} pics={Array.from({ length: boxesOf(tot) }, (_, i) => boxesOf(tot) - 1 - i)} onClick={() => { sfxTap(); setOpenDay(d); pg.goPage(1); }} name={capFirst(fmtWith(parseKey(d), { weekday: "short", day: "numeric", month: "numeric" }))} n={tot} hit={!!(q && q.hit)} />); })}
-          </ColdShelves>}
+              <ColdItem key={d} data-kc-note={d} data-kc-boxes={boxesOf(tot)} pics={Array.from({ length: boxesOf(tot) }, (_, i) => boxesOf(tot) - 1 - i)} onClick={() => { sfxTap(); setOpenDay(d); pg.goPage(1); }} name={capFirst(fmtWith(parseKey(d), { weekday: "short", day: "numeric", month: "numeric" }))} n={tot} hit={!!(q && q.hit)} kept={q ? (q.hit ? "ok" : "no") : undefined} />); })}
+          </ColdShelves></>}
         </div></div></div>
         <div {...pg.pageProps(1)}>
           {pg.show(1) && <Slate mag style={{ marginTop: 12 }}><div className="wTwo"><div><KcalCalendar history={history} kcal={kcal} profile={profile} age={age} sel={openDay || today} onSel={d => { sfxTap(); setOpenDay(d); }} /></div>
@@ -6053,12 +6051,12 @@ function ColdShelves({ children, style, ...rest }) {
   const night = useNight();
   return <div {...rest} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(104px, 1fr))", gridAutoRows: COLD_H, margin: "0 -18px", padding: "0 14px", overflowX: "clip", background: `url(room/fr_shelf.webp) 50% 0 / ${780 * CZ}px ${COLD_H}px repeat`, ...(night ? COLD_NIGHT : {}), ...style }}>{children}</div>;
 }
-function ColdItem({ pics, size = 1, name, n, hit, dim, onClick, fresh, late, ...rest }) { // fresh = from which box on they are new and fall in (late = after the new shelf is there) // pics = the lids, from the lowest box up
+function ColdItem({ kept, pics, size = 1, name, n, hit, dim, onClick, fresh, late, ...rest }) { // fresh = from which box on they are new and fall in (late = after the new shelf is there) // pics = the lids, from the lowest box up
   const z = CZ * size, foot = (40 + 250 - 86) * CZ + 24 * z, up = 66 * z; // where it stands; up = the next box on top of the last one
   return (
     <button type="button" {...rest} onClick={onClick} style={{ ...btnBase, position: "relative", display: "block", height: COLD_H, minWidth: 0, padding: 0, borderRadius: 12, background: "transparent", color: INKP, textAlign: "center" }}>
       <span aria-hidden="true" style={{ position: "absolute", inset: 0, opacity: dim ? 0.5 : 1, pointerEvents: "none" }}>{pics.map((k, i) => <img key={i} data-box={k} className={fresh !== undefined && i >= fresh ? "bxIn" : undefined} src={`room/fd_box${k}.webp`} alt="" draggable={false} style={{ ...(fresh !== undefined && i >= fresh ? { animationDelay: `${(late ? 380 : 60) + (i - fresh) * 120}ms` } : {}), position: "absolute", left: "50%", top: foot - 125 * z - i * up, width: 230 * z, height: 125 * z, marginLeft: (-115 + (i % 2 ? 5 : 0)) * z }} />)}</span>
-      <span className={fresh === 0 ? "bxTag" : undefined} style={{ position: "absolute", left: 3, right: 3, top: 148, display: "flex", justifyContent: "center", ...(fresh === 0 ? { animationDelay: `${late ? 620 : 300}ms` } : {}) }}><span style={{ boxSizing: "border-box", maxWidth: "100%", minWidth: 62, background: "#dde9e6", borderRadius: 4, padding: "4px 7px 5px", boxShadow: "0 0 0 1px #8fa2a833, 0 3px 5px #3a525947", opacity: dim ? 0.75 : 1 }}>
+      <span className={fresh === 0 ? "bxTag" : undefined} style={{ position: "absolute", left: 3, right: 3, top: 148, display: "flex", justifyContent: "center", ...(fresh === 0 ? { animationDelay: `${late ? 620 : 300}ms` } : {}) }}><span style={{ boxSizing: "border-box", maxWidth: "100%", minWidth: 62, background: kept === "ok" ? "#8fdcae" : kept ? "#ffd591" : "#dde9e6", borderRadius: 4, padding: "4px 7px 5px", boxShadow: "0 0 0 1px #8fa2a833, 0 3px 5px #3a525947", opacity: dim ? 0.75 : 1 }}>
         <span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "anywhere", fontSize: 13, fontWeight: 600, lineHeight: 1.2 }}>{name}</span>
         <span style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 4, fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, lineHeight: 1.2, textDecoration: dim ? "line-through" : "none" }}>{nf(n)}{hit && <span style={{ color: "#1f7a4d", display: "flex" }}><Ico n="check" size={15} /></span>}</span>
       </span></span>
@@ -6579,6 +6577,18 @@ function EntryEditor({ entry, nextDay, onSave, onDelete, onClose, date: date0 })
   );
 }
 
+// 2.0.0 (idea 58): how much more than last time: {t: "s" | "kg" | "n", v}, or null when it was less, the same, or can't be compared fairly (another number of sets, a lighter
+// weight). `prev` = the workouts before this one, oldest first. Nobody is told that they did less.
+function moreThan(it, prev) {
+  let was = null; for (let i = prev.length - 1; i >= 0 && !was; i--) was = (prev[i].items || []).find(x => x.id === it.id && (x.res || []).some(v => typeof v === "number")) || null;
+  const nums = x => (x.res || []).filter(v => typeof v === "number"), sum = l => l.reduce((a, b) => a + b, 0), a = nums(it); if (!was || !a.length || !EX[it.id]) return null; const b = nums(was);
+  if (isW(it.id)) { const top = x => Math.max(0, ...(x.kg || []).filter(v => typeof v === "number")), d = Math.round((top(it) - top(was)) * 100) / 100; if (d > 0) return { t: "kg", v: d }; if (d < 0) return null; }
+  if (a.length !== b.length) return null; const d = sum(a) - sum(b); return d > 0 ? { t: EX[it.id].type === "time" ? "s" : "n", v: d } : null;
+}
+const moreText = (m, long) => T("moreN", { v: m.t === "kg" ? `${nf(m.v)} kg` : m.t === "s" ? `${nf(m.v)} s` : long ? TP("stRepsN", m.v) : nf(m.v) });
+// one sentence for the end of a workout: the reps of all its exercises together, else seconds, else kilos
+function moreLine(entry, prev) { const l = entry.items.map(it => moreThan(it, prev)).filter(Boolean); for (const t of ["n", "s"]) { const v = l.filter(x => x.t === t).reduce((a, x) => a + x.v, 0); if (v) return capFirst(moreText({ t, v }, true)) + FULL_STOP(); } return null; }
+const FULL_STOP = () => (LANG === "zh" || LANG === "ja" ? "。" : ".");
 // the exercises of one workout with their sets, and its buttons (plan, edit, delete)
 function WorkoutBody({ history, idx, profile, onEdit, onDel }) {
   const s = history[idx]; if (!s) return null;
@@ -6589,20 +6599,21 @@ function WorkoutBody({ history, idx, profile, onEdit, onDel }) {
                         const b = EX[it.id] ? bestUntil(history, it.id, idx) : null;
                         const r = RANKS[EX[it.id] ? rankIdx(it.id, b) : 0];
                         const done = it.res.map((v, k) => [v, k]).filter(([v]) => v !== null && v !== undefined);
-                        const pr = s.prs && s.prs.includes(it.id);
+                        const pr = s.prs && s.prs.includes(it.id), more = moreThan(it, history.slice(0, idx));
                         return (
                           <div key={it.id} style={{ padding: "10px 0", borderTop: `1px solid ${C.line}` }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                              <div data-hist-ex={it.id} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 7, fontSize: 15, fontWeight: 600, color: C.chalk }}>
+                            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 10px" }}>
+                              <div data-hist-ex={it.id} style={{ flex: "1 1 150px", minWidth: 0, display: "flex", alignItems: "center", gap: 7, fontSize: 15, fontWeight: 600, color: C.chalk }}>
                                 {rankAt(it.id) && <span title={T("rankThen", { rank: r.name })} style={{ display: "inline-flex" }}><RankIcon r={RANKS.indexOf(r)} size={16} /></span>}
                                 {pr && <Ico n="trophy" size={14} color={C.signal} />}
                                 <span style={{ minWidth: 0, overflowWrap: "anywhere", hyphens: "auto" }}>{exName(it)}</span>{EX[it.id] && <ExQ id={it.id} />}
                               </div>
-                              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center", gap: 4, flexShrink: 0, maxWidth: "58%" }}>
+                              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center", gap: 4, flexShrink: 0, maxWidth: "100%", marginLeft: "auto" }}>
                                 {done.map(([v, k]) => <span key={k} data-hist-set style={{ fontFamily: DISPLAY, fontSize: 15, fontWeight: 800, lineHeight: 1, color: C.chalk, background: C.panelHi, borderRadius: 8, padding: "6px 8px", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{isW(it.id) ? fmtSet(it.id, v, (it.kg || [])[k], "") : fmtRes(v, "")}</span>)}
                                 {!isW(it.id) && unitStr(it.unit) && <span style={{ fontSize: 11, color: C.dim, fontWeight: 700 }}>{unitStr(it.unit)}</span>}
                               </div>
                             </div>
+                            {more && <div data-hist-more={more.v} style={{ fontSize: 13, fontWeight: 600, color: C.mint, marginTop: 4 }}>{capFirst(moreText(more))}</div>}
                             {(it.note || (it.rn || []).some(Boolean)) && <div data-hist-note style={{ fontSize: 13, color: C.dim, marginTop: 5, lineHeight: 1.4, whiteSpace: "pre-wrap" }}>{it.note ? <div><Ico n="pencil" size={12} style={{ verticalAlign: "-1px", marginRight: 4 }} />{it.note}</div> : null}{(it.rn || []).map((t, k) => (t ? <div key={k}><Ico n="timer" size={12} style={{ verticalAlign: "-1px", marginRight: 4 }} />{t}</div> : null))}</div>}
                           </div>
                         );
@@ -7040,6 +7051,7 @@ const hyph = n => ({ hyphens: String(n).split(/[\s\u00a0-]/).some(w => w.length 
 function BadgeTable({ m, focus, claim, list, hid, inTier, val, secretLeft, setOpen, all, won, ach, sheet }) {
   const wide = useSplit(), night = useNight(), n = night ? "n" : "d", got = list.filter(a => !hid(a) && a.step), order = [...got].sort((a, b) => b.tier - a.tier || (b.single ? 1 : 0) - (a.single ? 1 : 0) || inTier(b) - inTier(a));
   const top = order.slice(0, 3), cups = top.length > 1 ? [top[1], top[0], top[2]].filter(Boolean) : top, rest = list.filter(a => !top.includes(a)), W = "min(33.3%, 170px)";
+  const near3 = list.filter(a => !hid(a) && !a.single && a.next !== null && !(a.k === "birthday") && a.v > 0 && inTier(a) >= 0.3).sort((a, b) => inTier(b) - inTier(a)).slice(0, 3); // 2.0.0 (idea 61): what you have within reach
   const sub = a => (a.single ? rarityName(a) : a.next === null ? RANKS[a.tier - 1].name : `${val(a, a.v)} / ${val(a, a.next)}`), attrs = a => ({ "data-ach-row": a.k, "data-ach": a.k, "data-tier": a.tier, "data-single": a.single ? 1 : undefined, "data-pct": Math.round(inTier(a) * 100), className: focus && focus.k === a.k ? "achFlash" : undefined, onClick: () => { sfxTap(); setOpen(a.k); } });
   return (
     <div data-pf-badges data-badge-table={rest.length} data-night={night ? 1 : 0} style={{ ...(wide ? { borderRadius: 20, overflow: "hidden" } : {}), background: `${dimWood("table", night)}url(room/surf_table_${n}.webp) 50% 0 / 780px 780px repeat ${SURF.table[night ? 1 : 0]}`, padding: wide ? "0 0 26px" : "0 0 124px", textShadow: "0 1px 2px #0009" }}>
@@ -7057,6 +7069,9 @@ function BadgeTable({ m, focus, claim, list, hid, inTier, val, secretLeft, setOp
       <div style={{ position: "relative", padding: "0 14px" }}>
         {/* the front of the shelf holds the names, then the table begins */}
         {cups.length > 0 && <div data-cup-names style={{ display: "flex", justifyContent: "center", position: "relative", margin: "-32px -14px 0", padding: "10px 6px 12px", background: shelfBoard()[night ? 1 : 0], boxShadow: "0 6px 0 #00000038" }}>{cups.map(a => <div key={a.k} style={{ width: W, padding: "0 4px", boxSizing: "border-box", textAlign: "center" }}><div style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.2, color: C.chalk, overflowWrap: "break-word", hyphens: "auto" }}>{a.name}</div><div style={{ fontSize: 13, fontWeight: 600, color: C.chalk, marginTop: 2 }}>{a.single ? rarityName(a) : RANKS[a.tier - 1].name}</div></div>)}</div>}
+        {m.own && near3.length > 0 && <div data-ach-near={near3.length} style={{ ...FRAME(6, 18), background: C.ink, margin: "20px 2px 4px", padding: "14px 14px 4px", textShadow: "none", color: C.chalk }}><div style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 700 }}>{T("achNear")}</div>{near3.map((a, i) => { const left = a.next - a.v; return <button type="button" key={a.k} data-near-row={a.k} onClick={() => { sfxTap(); setOpen(a.k); }} style={{ ...btnBase, width: "100%", display: "flex", alignItems: "center", gap: 13, padding: "11px 0", background: "transparent", color: C.chalk, textAlign: "left", borderRadius: 0, borderTop: i ? `1px solid ${C.line}` : 0, fontWeight: 600 }}>
+          <span aria-hidden="true" style={{ position: "relative", width: 52, height: 52, flexShrink: 0 }}><img src={`room/coin_${Math.min(8, a.step ? badgeRank(a) + 1 : 0)}.webp`} alt="" draggable={false} style={{ position: "absolute", inset: -3, width: 58, height: 58 }} /><span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "#12251fe0" }}><Ico n={a.icon} size={21} /></span></span>
+          <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontSize: 16, fontWeight: 700, lineHeight: 1.2 }}>{a.name}</span><span style={{ display: "block", fontSize: 15, marginTop: 2 }}>{capFirst(T("achLeft", { n: a.span ? val(a, left) : a.pl ? TP(a.pl, left) : val(a, left) }))}</span><span aria-hidden="true" style={{ display: "block", height: 6, borderRadius: 3, background: `${C.chalk}2e`, marginTop: 7, overflow: "hidden" }}><span style={{ display: "block", height: 6, borderRadius: 3, background: C.signal, transformOrigin: "0 0", transform: `scaleX(${inTier(a)})` }} /></span></span></button>; })}</div>}
         {rest.some(hid) && <div style={{ display: "flex", flexDirection: "column", gap: 8, margin: "14px 4px 0" }}>{rest.filter(hid).map(a => <ClaimRow key={a.k} it={claim.items.get("ach:" + a.k)} onOpen={claim.open} />)}</div>}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(104px, 1fr))", gap: "18px 6px", marginTop: 18, alignItems: "start" }}>
           {rest.filter(a => !hid(a)).map(a => { const r = badgeRank(a), near = !a.single && a.next !== null && inTier(a) >= 0.8, p = a.single ? 0 : inTier(a); return (
@@ -7289,13 +7304,13 @@ function StWeeks({ days, today }) {
   const ref = useRef(null), w = useWidth(ref) || 300, h = 132, padT = 30, padB = 20;
   const start = addDays(weekStart(today), -7 * (ST_WEEKS - 1));
   const wk = Array.from({ length: ST_WEEKS }, (_, i) => { const a = addDays(start, i * 7); let v = 0; for (let j = 0; j < 7; j++) { const x = days[addDays(a, j)]; if (x) v += x[mt]; } return { a, v }; });
-  const [sel, setSel] = useState(ST_WEEKS - 1);
+  const NOW_W = ST_WEEKS - 1, [sel, setSel] = useState(() => (wk.slice(0, -1).some(x => x.v) ? NOW_W - 1 : NOW_W)); // 2.0.0: this week has only begun, the line ends with the last whole one and this week is a ring next to it
   const max = Math.max(1, ...wk.map(x => x.v)), step = (w - 16) / (ST_WEEKS - 1);
   const X = i => 8 + i * step, Y = v => padT + (h - padT - padB) * (1 - v / max);
-  const pts = wk.map((x, i) => [X(i), Y(x.v)]);
+  const pts = wk.slice(0, -1).map((x, i) => [X(i), Y(x.v)]);
   // a smooth line through the points (monotone-ish: control points halfway, same height)
   const line = pts.reduce((d, [x, y], i) => (i ? `${d} C${pts[i - 1][0] + step / 2},${pts[i - 1][1]} ${x - step / 2},${y} ${x},${y}` : `M${x},${y}`), "");
-  const area = `${line} L${X(ST_WEEKS - 1)},${h - padB} L${X(0)},${h - padB} Z`;
+  const area = `${line} L${X(NOW_W - 1)},${h - padB} L${X(0)},${h - padB} Z`;
   const fmtV = v => (mt === "min" ? fmtMins(v) : mt === "reps" ? TP("stRepsN", v) : TP("stWorkoutsN", v));
   // the average of the finished weeks since the first workout in the chart (this week isn't over yet)
   const done = wk.slice(0, -1), first = done.findIndex(x => x.v > 0), avg = first < 0 ? 0 : Math.round(done.slice(first).reduce((a, x) => a + x.v, 0) / (done.length - first));
@@ -7313,6 +7328,7 @@ function StWeeks({ days, today }) {
           <line x1={0} x2={w} y1={h - padB} y2={h - padB} stroke={C.line} strokeWidth="1" />
           <path key={"a" + mt} className="stFade" d={area} fill={`url(#${gid})`} />
           <path key={"l" + mt} className="stDraw" d={line} pathLength="1" fill="none" stroke={C.signal} strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" />
+          <circle data-st-now cx={X(NOW_W)} cy={Y(wk[NOW_W].v)} r="5" fill="none" stroke={C.signal} strokeWidth="2.5" />
           <line x1={X(sel)} x2={X(sel)} y1={Y(cur.v)} y2={h - padB} stroke={C.signal} strokeWidth="1" strokeDasharray="3 3" opacity=".7" />
           <circle cx={X(sel)} cy={Y(cur.v)} r="5" fill={C.signal} stroke={C.panel} strokeWidth="2.5" />
           {[0, Math.floor((ST_WEEKS - 1) / 2), ST_WEEKS - 1].map(i => <text key={i} x={X(i)} y={h - 4} textAnchor={i ? (i === ST_WEEKS - 1 ? "end" : "middle") : "start"} fontSize="10" fontWeight="600" fill={C.dim} style={{ fontFamily: BODY }}>{i === ST_WEEKS - 1 ? T("stThisWeek") : fmtShortDM(parseKey(wk[i].a))}</text>)}
@@ -7322,12 +7338,20 @@ function StWeeks({ days, today }) {
     </StatCard>
   );
 }
-// which weekdays you train (all your history), the strongest day lit
+// when you train: the hour you start (2.0.0) or the weekday (all your history), the strongest one lit
 function StRhythm({ history }) {
+  const H = useMemo(() => { const h = Array(24).fill(0); history.forEach(e => { if (!e.manual && e.ts) h[new Date(e.ts - (e.dur || 0) * 1000).getHours()]++; }); return h; }, [history]), hn = H.reduce((a, v) => a + v, 0);
+  const [mode, setMode] = useState(hn > 2 ? "h" : "d"), on = H.map((v, i) => (v ? i : -1)).filter(i => i >= 0), from = Math.min(6, ...on), to = Math.max(22, ...on), hMax = Math.max(1, ...H), hTop = H.indexOf(Math.max(...H)), hh = h => fmtWith(new Date(2024, 0, 1, h), HM);
   const c = Array(7).fill(0); history.forEach(e => { c[(parseKey(e.date).getDay() + 6) % 7]++; });
   const max = Math.max(1, ...c), top = c.indexOf(Math.max(...c)), wd = weekdaysShort();
   return (
-    <StatCard data="rhythm" title={T("stRhythm")} meta={c[top] ? capFirst(wd[top]) : null}>
+    <StatCard data="rhythm" title={T("stWhen")} meta={mode === "h" ? hn > 0 ? <span data-st-hour={hTop}>{T("stWhenTop", { t: hh(hTop) })}</span> : null : c[top] ? capFirst(wd[top]) : null}>
+      {hn > 0 && <Seg label={T("stWhen")} value={mode} style={{ marginBottom: 12 }} items={[["h", T("stHours"), { "data-st-when": "h" }], ["d", T("stDays"), { "data-st-when": "d" }]]} onPick={(k, is) => { if (is) return; sfxTap(); setMode(k); }} />}
+      {mode === "h" ? <div data-st-hours={`${from}-${to}`}>
+        <div style={{ display: "flex", gap: 3, alignItems: "flex-end", height: 86 }}>{H.slice(from, to + 1).map((v, i) => <span key={i} data-st-h={from + i} data-n={v} title={`${hh(from + i)}: ${v}`} className="stGrow" style={{ flex: 1, minWidth: 0, height: v ? 12 + (v / hMax) * 74 : 4, borderRadius: "5px 5px 2px 2px", background: from + i === hTop ? C.signal : v ? `${C.chalk}40` : `${C.chalk}14`, animationDelay: `${i * 18}ms` }} />)}</div>
+        <div aria-hidden="true" style={{ position: "relative", height: 18, marginTop: 6, fontSize: 13, fontWeight: 600, color: C.dim }}>{[from, 12, 17, to].map((h, i, L) => <span key={i} style={{ position: "absolute", left: i === 0 ? 0 : undefined, right: i === 3 ? 0 : undefined, ...(i === 1 || i === 2 ? { left: `${((h - from + 0.5) / (to - from + 1)) * 100}%`, transform: "translateX(-50%)" } : {}), whiteSpace: "nowrap", color: h === hTop ? C.chalk : C.dim }}>{hh(h)}</span>)}</div>
+        {remindSupported() && setting("train") !== false && <div data-st-remind style={{ fontSize: 15, lineHeight: 1.45, marginTop: 10 }}>{T("stRemindAt", { t: hh(TRAIN_H(setting("trainAt") || usualHour(history))) })}</div>}
+      </div> : <>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 8, alignItems: "end", height: 86 }}>
         {c.map((v, i) => <div key={i} data-st-wd={i} data-n={v} title={`${wd[i]}: ${v}`} style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", gap: 5, height: "100%" }}>
           <span style={{ fontSize: 11, fontWeight: 800, color: v ? C.chalk : C.dim, fontVariantNumeric: "tabular-nums" }}>{v || ""}</span>
@@ -7336,7 +7360,7 @@ function StRhythm({ history }) {
       </div>
       <div aria-hidden="true" style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 8, marginTop: 6 }}>
         {wd.map((w, i) => <span key={i} style={{ textAlign: "center", fontSize: 11, fontWeight: 700, color: i === top && c[i] ? C.chalk : C.dim }}>{w.slice(0, 2)}</span>)}
-      </div>
+      </div></>}
     </StatCard>
   );
 }
@@ -8737,7 +8761,18 @@ function PwInput({ style, ...p }) {
   );
 }
 // 1.7.2 (Michael: "like most apps"): the e-mail form comes first, then "or" and the Google button (`google`).
-function EmailSignIn({ ok, busy, onGo, google }) {
+// "I'm 16": a tap on a sign-in button without it lights it up and says so, nothing is greyed out without a reason
+function AgeTick({ on, set, need, ...rest }) {
+  const ref = useRef(null), miss = need > 0 && !on;
+  useEffect(() => { if (miss && ref.current) try { ref.current.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" }); } catch (_) {} }, [need]);
+  return <div ref={ref} key={miss ? need : 0} className={miss ? "ageMiss" : undefined} style={{ margin: "0 -8px", borderRadius: 14, boxShadow: miss ? "inset 0 0 0 2px #ff8a80" : "none", background: miss ? "#ff8a801c" : "transparent" }}>{miss && <style>{`.ageMiss{animation:ageMiss .32s ${MO.ease}}@keyframes ageMiss{0%,100%{transform:none}25%{transform:translateX(-6px)}60%{transform:translateX(5px)}}@media (prefers-reduced-motion:reduce){.ageMiss{animation:none}}`}</style>}
+    <button {...rest} type="button" role="checkbox" aria-checked={on} onClick={() => { sfxTap(); set(v => !v); }} style={{ ...btnBase, width: "100%", display: "flex", alignItems: "flex-start", gap: 12, padding: "13px 12px", background: "transparent", color: C.chalk, textAlign: "left", fontSize: 15, fontWeight: 600, lineHeight: 1.45 }}>
+      <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: 8, flexShrink: 0, boxSizing: "border-box", border: `2px solid ${on ? C.mint : miss ? "#ff8a80" : C.dim}`, background: on ? C.mint : "transparent", color: C.ink, display: "flex", alignItems: "center", justifyContent: "center" }}>{on && <Ico n="tick" size={15} />}</span>
+      <span style={{ minWidth: 0 }}>{T("frAge", { n: ACCOUNT_AGE })}{miss && <span role="alert" data-age-miss="" style={{ display: "block", color: "#ff8a80", fontSize: 13, fontWeight: 700, marginTop: 3 }}>{T("frAgeNeed")}</span>}</span>
+    </button></div>;
+}
+function EmailSignIn({ ok, need, busy, onGo, gid }) {
+  const [open, setOpen] = useState(false); // the fields come only after "with e-mail"
   const [mode, setMode] = useState("in"); // in | new
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
@@ -8745,14 +8780,17 @@ function EmailSignIn({ ok, busy, onGo, google }) {
   const [note, setNote] = useState(null); // {ok, t}
   const [sending, setSending] = useState(false);
   const em = email.trim(), isNew = mode === "new";
-  const can = ok && !busy && EMAIL_RE.test(em) && (isNew ? pw.length >= PW_MIN && pw === pw2 : pw.length > 0);
-  const go = () => { if (!can) return; sfxTap(); setNote(null); onGo({ email: em, pw, create: isNew, lang: LANG }); };
+  const can = !busy && EMAIL_RE.test(em) && (isNew ? pw.length >= PW_MIN && pw === pw2 : pw.length > 0);
+  const go = () => { if (!can) return; sfxTap(); if (!ok) { need(); return; } setNote(null); onGo({ email: em, pw, create: isNew, lang: LANG }); };
   const forgot = () => {
     if (!EMAIL_RE.test(em)) { setNote({ ok: false, t: T("acEmailInvalid") }); return; }
     sfxTap(); setSending(true); setNote(null);
     cloud().resetPw(em, LANG).then(() => setNote({ ok: true, t: T("acResetSent", { email: em }) })).catch(e => setNote({ ok: false, t: cloudErr(e) })).finally(() => setSending(false));
   };
   const link = { ...btnBase, background: "transparent", color: C.dim, fontSize: 13, fontWeight: 700, padding: "8px 4px", textDecoration: "underline", textUnderlineOffset: 3 };
+  const google = <button type="button" {...{ [`data-${gid}-signin`]: "" }} onClick={() => { if (!ok) { sfxTap(); need(); return; } onGo(); }} disabled={busy} className="b3d" style={{ ...bigBtn(C.chalk, C.ink), display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}><GLogo />{busy && !open ? T("frSigning") : T("frSignIn")}</button>;
+  if (!open) return <div data-email-box="shut" style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 12 }}>{google}
+    <button type="button" data-email-open="" disabled={busy} onClick={() => { sfxTap(); if (!ok) { need(); return; } setOpen(true); }} style={{ ...btnBase, ...roomSoft(), width: "100%", minHeight: 54, borderRadius: 16, fontSize: 16, fontWeight: 700, gap: 10 }}><Ico n="chat" size={18} />{T("acEmailOpen")}</button></div>;
   return (
     <div data-email-box={mode} style={{ marginTop: 6 }}>
       {isNew && <div style={{ fontSize: 13, color: C.dim, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".04em", marginTop: 8 }}>{T("acNewTitle")}</div>}
@@ -8767,12 +8805,10 @@ function EmailSignIn({ ok, busy, onGo, google }) {
         <span style={{ fontSize: 15, color: C.dim }}>{isNew ? T("acHaveAcctQ") : T("acNoAcctQ")} </span>
         <button type="button" data-email-mode onClick={() => { sfxTap(); setMode(isNew ? "in" : "new"); setNote(null); setPw2(""); }} style={{ ...link, color: C.signal, textDecoration: "none", padding: "8px 2px", fontSize: 15 }}>{isNew ? T("acEmailGo") : T("acNewGo")}</button>
       </div>
-      {google && <>
-        <div aria-hidden="true" style={{ display: "flex", alignItems: "center", gap: 12, margin: "10px 0 12px", color: C.dim, fontSize: 13, fontWeight: 700 }}>
-          <span style={{ flex: 1, height: 1, background: C.line }} />{T("acOr")}<span style={{ flex: 1, height: 1, background: C.line }} />
-        </div>
-        {google}
-      </>}
+      <div aria-hidden="true" style={{ display: "flex", alignItems: "center", gap: 12, margin: "10px 0 12px", color: C.dim, fontSize: 13, fontWeight: 700 }}>
+        <span style={{ flex: 1, height: 1, background: C.line }} />{T("acOr")}<span style={{ flex: 1, height: 1, background: C.line }} />
+      </div>
+      {google}
     </div>
   );
 }
@@ -9113,7 +9149,7 @@ function FriendRows({ all, row }) {
   );
 }
 function FriendsTab({ acct, history, profile, social, chatWith, setChatWith, onBlocked, onSignIn, onCreate, onRename, setTopHead, fx, pvOpen, onPvUsed, onPvBack }) {
-  const [age16, setAge16] = useState(false);
+  const [age16, setAge16] = useState(false), [ageNeed, setAgeNeed] = useState(0);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const age = ageOn(profile.birth);
@@ -9135,18 +9171,9 @@ function FriendsTab({ acct, history, profile, social, chatWith, setChatWith, onB
           <div data-fr-young style={{ marginTop: 6, fontSize: 15, color: C.chalk, lineHeight: 1.5 }}>{T("frUnder16", { n: ACCOUNT_AGE })}</div>
         ) : (
           <>
-            <button data-fr-age role="checkbox" aria-checked={age16} onClick={() => { sfxTap(); setAge16(v => !v); }}
-              style={{ ...btnBase, width: "100%", display: "flex", alignItems: "flex-start", gap: 12, marginTop: 0, padding: "6px 4px", background: "transparent", color: C.chalk, textAlign: "left", fontSize: 15, fontWeight: 600, lineHeight: 1.45 }}>
-              <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: 8, flexShrink: 0, border: `2px solid ${age16 ? C.mint : C.line}`, background: age16 ? C.mint : "transparent", color: C.ink, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, fontWeight: 900 }}>{age16 ? "✓" : ""}</span>
-              <span>{T("frAge", { n: ACCOUNT_AGE })}</span>
-            </button>
-            <button data-privacy onClick={() => { sfxTap(); openExternal(PRIVACY_URL); }} style={{ ...btnBase, background: "transparent", color: SYS.fg, textDecoration: "underline", textDecorationColor: SYS.line, textUnderlineOffset: 4, fontSize: 13, padding: "4px 4px 0 38px" }}>{T("privacyLink")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
-            <EmailSignIn ok={age16} busy={busy} onGo={go}
-              google={<button data-fr-signin onClick={() => go()} disabled={!age16 || busy} className="b3d"
-                style={{ ...bigBtn(C.chalk, C.ink), display: "flex", alignItems: "center", justifyContent: "center", gap: 10, opacity: age16 ? 1 : 0.45 }}>
-                <GLogo />
-                {T("frSignIn")}
-              </button>} />
+            <AgeTick data-fr-age="" on={age16} set={setAge16} need={ageNeed} />
+            <button data-privacy onClick={() => { sfxTap(); openExternal(PRIVACY_URL); }} style={{ ...btnBase, background: "transparent", color: SYS.fg, textDecoration: "underline", textDecorationColor: SYS.line, textUnderlineOffset: 4, fontSize: 13, padding: "4px 4px 0 38px", marginTop: 6 }}>{T("privacyLink")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
+            <EmailSignIn ok={age16} need={() => setAgeNeed(n => n + 1)} busy={busy} onGo={go} gid="fr" />
           </>
         )}
         {err && <div role="alert" style={{ fontSize: 13, color: "#ff8a80", marginTop: 10 }}>{err}</div>}
@@ -11191,7 +11218,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
               {/* 1.9.0 (Michael): the time can be changed during the workout too, in 5 s steps (e.g. 1:00 → 1:15) */}
               <div data-dur-row style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, marginTop: (tiny && carry ? 2 : 6) }}>
                 {dur > 0 && <button data-key-less data-dur-minus className="b3d" onClick={() => { sfxTap(); setDur(Math.max(5, dur - 5)); }} aria-label="−5 s" style={{ ...stepBtn(), fontSize: 24 }}>−5</button>}
-                <div data-dur-value={dur} style={{ fontFamily: DISPLAY, fontSize: roomNum(low ? 76 : dur >= 100 ? 92 : 116), letterSpacing: "-.04em", fontWeight: 800, lineHeight: 0.98, color: C.chalk, textAlign: "center", minWidth: 120, flex: 1 }}>{dur || "∞"}</div>
+                <div data-dur-value={dur} style={{ fontFamily: DISPLAY, fontSize: roomNum(low ? 76 : dur >= 100 ? 92 : 116), letterSpacing: "-.01em", fontWeight: 800, lineHeight: 0.98, color: C.chalk, textAlign: "center", minWidth: 120, flex: 1 }}>{dur || "∞"}</div>
                 {dur > 0 && <button data-key-more data-dur-plus className="b3d" onClick={() => { sfxTap(); setDur(Math.min(1800, dur + 5)); }} aria-label="+5 s" style={{ ...stepBtn(), fontSize: 24 }}>+5</button>}
               </div>
               <div style={{ fontSize: 15, color: `${C.chalk}e6`, textAlign: "center", marginTop: 0, marginBottom: 6, lineHeight: 1.35 }}>{snug ? (dur && !tiny ? "s" : null) : carry ? T("carryHint") : dur ? T("secondsHint") : T("holdMaxHint")}</div>
@@ -11209,10 +11236,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
           )}
           {ph === "hold" && (
             <div style={{ marginTop: 0, textAlign: "center" }}>
-              <Ring value={upFrom ? (upSecs % 60 || (upSecs ? 60 : 0)) : left} total={upFrom ? 60 : dur} size={190} color={upFrom ? C.signal : C.chalk}>
-                <div data-hold-up={upFrom ? upSecs : undefined} style={{ fontFamily: DISPLAY, fontSize: (upFrom && upSecs >= 60 ? 84 : 110) * 0.72, fontWeight: 900, lineHeight: 0.85, color: C.chalk, fontVariantNumeric: "tabular-nums" }}><TabNum v={upFrom ? (upSecs >= 60 ? `${Math.floor(upSecs / 60)}:${String(upSecs % 60).padStart(2, "0")}` : upSecs) : left} /></div>
-                <div style={{ fontSize: 15, color: C.dim, marginTop: 4 }}>{T("hold")}</div>
-              </Ring>
+              <HoldNum n={upFrom ? upSecs : left} up={!!upFrom} total={dur} low={low} tiny={tiny} />
               <button data-key-main onClick={stopHold} style={{ ...ghostBtn, ...roomSoft(), width: "100%", minHeight: 56, fontSize: 18, marginTop: 14 }}>{T("giveUp")}</button>
             </div>
           )}
@@ -11747,7 +11771,7 @@ function RoomJoker({ id, w, h, r, onClick, glow, sellP, Tag, pop, lock }) {
       style={{ ...btnBase, position: "relative", display: "block", width: w, height: h, flexShrink: 0, padding: 0, borderRadius: rr, overflow: "hidden", background: lock ? "#7b5636" : "#f7efdc", boxShadow: `0 ${Math.max(2, Math.round(w * 0.045))}px 0 #00000045`, color: INKP, textShadow: "none", "--gc": col }}>
       <span aria-hidden="true" style={{ position: "absolute", inset: e, borderRadius: rr - e, overflow: "hidden", background: col }}>
         <Facets col={col} seed={id.length + id.charCodeAt(0) + id.charCodeAt(id.length - 1)} soft nx={3} ny={4} />
-        <span style={{ position: "absolute", left: "50%", top: named ? "35%" : "50%", width: z, height: z, marginLeft: -z / 2, marginTop: -z / 2, display: "flex", alignItems: "center", justifyContent: "center", background: lock ? "#c9a274" : "#fdf7ea", clipPath: "polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%)" }}>{lock ? <Ico n="lock" size={Math.round(z * 0.5)} color="#4a3019" /> : <JkIco id={id} size={Math.round(z * 0.66)} />}</span>
+        <span style={{ position: "absolute", left: "50%", top: named ? "35%" : "50%", width: z, height: z, marginLeft: -z / 2, marginTop: -z / 2, display: "flex", alignItems: "center", justifyContent: "center", background: lock ? "#c9a274" : "#fdf7ea", clipPath: "polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%)" }}>{lock ? <span data-jk-dark style={{ filter: "brightness(0) sepia(1) hue-rotate(-20deg)", opacity: 0.62, display: "flex" }}><JkIco id={id} size={Math.round(z * 0.66)} /></span> : <JkIco id={id} size={Math.round(z * 0.66)} />}</span>
         <span style={{ position: "absolute", left: Math.round(w * 0.06), top: Math.round(w * 0.06), display: "flex", gap: Math.max(1, Math.round(w * 0.03)) }}>{Array.from({ length: r + 1 }, (_, k) => <span key={k} style={{ width: Math.max(4, Math.round(w * 0.08)), height: Math.max(4, Math.round(w * 0.08)), background: INKP, clipPath: "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)" }} />)}</span>
         {named && <span style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: Math.round(h * 0.33), padding: `0 ${Math.round(w * 0.04)}px`, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", background: lock ? "#c9a274" : "#f7efdc" }}>
           <span lang={LANG} style={{ fontSize: jkFs(id, w), fontWeight: 800, lineHeight: 1.08, textAlign: "center", hyphens: jkFit(id, w) ? "manual" : "auto", WebkitHyphens: jkFit(id, w) ? "manual" : "auto", overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", color: lock ? "#3a2412" : INKP }}>{jName(id)}</span>
@@ -12517,7 +12541,7 @@ function ChestOpen({ res, onClose, onEquip }) {
   };
   const key = useRef(null); key.current = tap; useEffect(() => { const f = e => { if ((e.key === " " || e.key === "Enter") && !e.repeat && !e.target.closest?.("[data-chest-open] button")) { e.preventDefault(); key.current(); } }; window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f); }, []); // on a PC the space bar shakes it too
   return createPortal(
-    <div data-chest-open={st} data-chest-n={n} data-chest-lv={lv} onClick={tap} style={{ position: "fixed", inset: 0, zIndex: 96, background: `radial-gradient(70% 46% at 50% 46%, ${col}3d, transparent), ${C.ink}f5`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 18, padding: "calc(var(--sat, 0px) + 20px) 16px calc(var(--sab, 0px) + 20px)", fontFamily: BODY, color: C.chalk, cursor: st === "shut" ? "pointer" : "default" }}>
+    <div data-chest-open={st} data-chest-n={n} data-chest-lv={lv} onClick={tap} style={{ position: "fixed", inset: 0, zIndex: 96, background: `radial-gradient(75% 34% at 50% 47%, ${col}26, transparent), linear-gradient(${C.ink}f5 14%, ${C.ink}33 36%, ${C.ink}1a 52%, ${C.ink}f0 60%, ${C.ink}f5), url(room/surf_table_d.webp) 50% 50% / 780px 780px repeat`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 18, padding: "calc(var(--sat, 0px) + 20px) 16px calc(var(--sab, 0px) + 20px)", fontFamily: BODY, color: C.chalk, cursor: st === "shut" ? "pointer" : "default" }}>
       {st === "open" && <><div className="revRays" aria-hidden="true" style={{ position: "absolute", left: "50%", top: "40%", width: 520, height: 520, marginLeft: -260, marginTop: -260, background: `repeating-conic-gradient(${col}33 0 8deg, transparent 8deg 22deg)`, borderRadius: 999, pointerEvents: "none", WebkitMaskImage: "radial-gradient(closest-side, #000, transparent)", maskImage: "radial-gradient(closest-side, #000, transparent)" }} /><RevBurst col={col} n={18} /><Confetti count={res.kind === "look" || res.lv > 2 ? 80 : 40} /></>}
       <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 900, textAlign: "center", position: "relative" }}>{st === "open" ? (res.kind === "dia" ? T("shGotDia", { n: res.n }) : res.kind === "boost" ? T("shGotBoost") : T("shGotLook")) : <span key={lv} data-chest-name className={up ? "gmPop" : undefined} style={{ display: "inline-block", color: lv ? col : C.chalk }}>{L.ui.shChestL[lv]}</span>}</div>
       <div className={st === "shake" ? "chShake" : st === "shut" && n < 3 ? "chBob" : ""} style={{ position: "relative" }}>
@@ -12633,6 +12657,8 @@ function BodyIco({ spec, size = 22, hi, title, style }) {
   return <svg data-body-ico={spec[1].join(",")} viewBox={viewBox} width={size} height={size} role={title ? "img" : undefined} aria-hidden={title ? undefined : "true"} aria-label={title} style={{ flexShrink: 0, display: "block", ...style }} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 // an exercise's main muscles as icons (one per picture); the names stay in the how-to sheet
+// what you did last time, on one line under the exercise's name
+const lastRow = (v, unit) => <div data-ex-last style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "0 7px", marginTop: 3 }}><span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, color: v ? C.chalk : C.dim, overflowWrap: "anywhere" }}>{v || T("newEx")}</span>{v && <span style={{ fontSize: 13, color: C.dim, fontWeight: 500 }}>{T("lastTime")}{unit}</span>}</div>;
 function MuscleIcons({ id, size = 26, gap = 4 }) {
   const x = LIB[id]; if (!x) return null;
   const seen = new Set(), list = [];
@@ -12907,7 +12933,7 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
       {(
         <>
           <WeekCard history={history} P={P} setP={setP} onTips={() => setTips(true)} />
-          {P.list.length > 0 && <>
+          {(many || P.groups.length > 0) && <>
           {/* the same filter as the Library; with a few plans the search leaves and the button stands next to their number */}
           <div style={{ marginTop: 26 }}>
             <FilterBar data="plans" q={pq} setQ={setPq} placeholder={T("plSearch")} short={T("plSearchS")} n={grp ? 1 : 0} onOpen={() => setPf(true)} noSearch={!many}>{!many && countRow}</FilterBar>
@@ -13410,17 +13436,20 @@ function MatBox({ children, style, ...rest }) {
 // all jokers: the ones your game level has unlocked first, then wooden ones with the level that opens them
 function JokerBook({ lvl }) {
   const ids = useMemo(() => [...RUN_ALL].sort((a, b) => GM.JOKERS[a].lv - GM.JOKERS[b].lv || GM.JOKERS[a].r - GM.JOKERS[b].r), []), have = ids.filter(id => GM.JOKERS[id].lv <= lvl).length;
-  const [n, setN] = useState(6); useEffect(() => { if (n >= ids.length) return; const t = setTimeout(() => setN(n + 10), n > 6 ? 40 : 320); return () => clearTimeout(t); }, [n]); // drawn in small parts, or opening the screen waits for all 89
+  const nextLv = have < ids.length ? GM.JOKERS[ids[have]].lv : 0, next = ids.filter(id => GM.JOKERS[id].lv === nextLv), later = ids.slice(have + next.length), [all, setAll] = useState(false), shown = have + next.length + (all ? later.length : 0); // 2.0.0 (idea 73): only those of the next level, the others after a tap
+  const [n, setN] = useState(6); useEffect(() => { if (n >= shown) return; const t = setTimeout(() => setN(n + 10), n > 6 ? 40 : 320); return () => clearTimeout(t); }, [n, shown]); // drawn in small parts, or opening the screen waits for all 89
   return (
     <section data-gm-book={ids.length} data-have={have} style={{ marginTop: 26, textShadow: "0 1px 2px #0009" }}>
       <div style={{ display: "flex", alignItems: "baseline", gap: 8, color: C.chalk }}><span style={{ flex: 1, fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.1 }}>{T("gmJokersT")}</span><span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 700 }}>{have}/{ids.length}</span></div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(76px, 1fr))", gap: "14px 6px", marginTop: 14 }}>
-        {ids.map((id, i) => { const J = GM.JOKERS[id], lock = J.lv > lvl; if (i >= n) return <span key={id} style={{ height: lock ? 128 : 105 }} />; return (
-          <span key={id} data-book-joker={id} style={{ display: "flex", flexDirection: "column", alignItems: "center", minWidth: 0 }}>
-            <JokerCard id={id} w={74} lock={lock} onClick={() => { sfxTap(); if (openInfoGlobal) openInfoGlobal({ title: jName(id), text: [`${T("gmRar" + J.r)}${lock ? " · " + T("gmLevel", { n: J.lv }) : ""}`, withK(jDesc(id))] }); }} />
-            {lock && <span style={{ fontSize: 13, fontWeight: 600, color: C.chalk, marginTop: 6 }}>{T("gmLevel", { n: J.lv })}</span>}
-          </span>); })}
-      </div>
+      {(() => { const cell = (id, i, lv) => { const J = GM.JOKERS[id], lock = J.lv > lvl; if (i >= n) return <span key={id} style={{ height: lv ? 128 : 105 }} />; return (
+        <span key={id} data-book-joker={id} style={{ display: "flex", flexDirection: "column", alignItems: "center", minWidth: 0 }}>
+          <JokerCard id={id} w={74} lock={lock} onClick={() => { sfxTap(); if (openInfoGlobal) openInfoGlobal({ title: jName(id), text: [`${T("gmRar" + J.r)}${lock ? " · " + T("gmLevel", { n: J.lv }) : ""}`, withK(jDesc(id))] }); }} />
+          {lv && <span style={{ fontSize: 13, fontWeight: 600, color: C.chalk, marginTop: 6 }}>{T("gmLevel", { n: J.lv })}</span>}
+        </span>); }, grid = (list, from, lv) => <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(76px, 1fr))", gap: "14px 6px", marginTop: 14 }}>{list.map((id, i) => cell(id, from + i, lv))}</div>; return <>
+        {grid(ids.slice(0, have), 0)}
+        {next.length > 0 && <div data-book-next={nextLv}><div style={{ display: "flex", alignItems: "baseline", gap: 8, margin: "26px 0 0", color: C.chalk }}><span style={{ flex: 1, fontSize: 18, fontWeight: 700 }}>{T("gmNextLv", { n: nextLv })}</span><span style={{ fontSize: 15, fontWeight: 600 }}>{next.length}</span></div>{grid(next, have)}</div>}
+        {later.length > 0 && (all ? <div data-book-later={later.length} style={{ marginTop: 26 }}>{grid(later, have + next.length, true)}</div> : <button type="button" data-book-all onClick={() => { sfxTap(); setAll(true); }} style={{ ...roomSoft(), background: `${C.ink}d9`, width: "100%", minHeight: 48, borderRadius: 14, fontSize: 16, fontWeight: 600, marginTop: 20, gap: 8 }}>{T("gmShowLater", { n: later.length })}<Ico n="down" size={14} /></button>)}
+      </>; })()}
     </section>
   );
 }
@@ -14379,6 +14408,7 @@ function tourSteps(ch, x) {
     s('[data-ach-row="guide"]', 1, { opt: true, prep: async () => { if (!document.querySelector("[data-reveal], [data-claim-row]")) return; await tourWait(250); await tourWaitGone("[data-reveal]"); await tourWait(400); } }),
     s("[data-claim-row]", 2, { opt: true }),
     s("[data-badge-shelf]", 2, { opt: true, and: () => document.querySelector("[data-cup-names]"), t: T("tourShelf") }), // 2.0.0
+    s("[data-ach-near]", 2, { opt: true, t: T("tourNear") }),
     { done: true, t: X[3] },
   ];
   // 2.0.0 (a tester, Jan 1, 2027: reading the guide with "Next" skipped the warm-up and logged the first set as 0): in a
@@ -14419,6 +14449,7 @@ function tourSteps(ch, x) {
     s("[data-week-body]", 6, { opt: true, wait: 800, t: T("tourWeekBody") }), // 2.0.0: the week on the person
     s("[data-fill]", 6, { opt: true, wait: 400, t: T("tourFill") }),
     s("[data-photos]", 6, { opt: true, wait: 400, t: T("tourPhotos"), alt: { sel: "[data-ph-add]" } }),
+    s('[data-st-card="rhythm"]', 6, { opt: true, wait: 800, t: T("tourWhen") }),
     s('[data-st-card="muscles"]', 6, { opt: true, wait: 800, t: T("tourMuscles") }), // 2.0.0: all numbers are here, not on the Level page
     s('[data-st-card="progress"]', 6, { opt: true, wait: 800, t: T("tourHsProg") }),
     { done: true, t: X[7], prep: async () => { await tourTab("pf", 0); } },
@@ -15089,7 +15120,7 @@ function Summary({ since, onSince, entry, trial, xpBefore = 0, xpGained, newCh =
   const lvNow = levelInfo(xpBefore + shown);
   const leveledUp = levelInfo(xpBefore + gained).lvl > levelInfo(xpBefore).lvl;
   const st = entry ? streakInfo(history, entry.date) : { n: 0 };
-  const [finishLine] = useState(() => (bdayToday() ? T("bdayFinish") : pick(L.finish)));
+  const [finishLine] = useState(() => (bdayToday() ? T("bdayFinish") : (entry && moreLine(entry, history.filter(e => e !== entry && !(e.ts && e.ts === entry.ts) && (e.ts || 0) <= (entry.ts || Infinity)))) || pick(L.finish)));
   // tests turn the card reveal off (window.__hwNoReveal) unless they test it
   const [rev] = useState(() => (window.__hwNoReveal ? [] : revealList(entry, newAch, xpBefore, gained)));
   const [sinceD] = useState(() => (entry && (!since || since.ts === entry.ts || since.d <= addDays(entry.date, -SINCE_GAP)) ? sinceStart(history, entry) : null));
@@ -15170,7 +15201,7 @@ function Summary({ since, onSince, entry, trial, xpBefore = 0, xpGained, newCh =
           deck={<>
             <div data-sum-hero>
               <div style={{ fontFamily: DISPLAY, fontSize: roomNum(46), fontWeight: 800, lineHeight: 1.02, letterSpacing: "-.02em", color: C.chalk }}>{noEmo(T("great"))}</div>
-              <div style={{ fontSize: 16, lineHeight: 1.4, color: C.chalk, marginTop: 6, ...roomLines(3) }}>{noEmo(finishLine)}</div>
+              <div style={{ fontSize: 16, lineHeight: 1.4, color: C.chalk, marginTop: 6, ...roomLines(3) }} data-sum-line>{noEmo(finishLine)}</div>
             </div>
             <div data-sum-stats style={{ display: "grid", gridTemplateColumns: `repeat(${entry.dur > 0 ? 3 : 2}, auto)`, justifyContent: "space-between", gap: 12, marginTop: "min(14px, 1.8vh)" }}>
               {entry.dur > 0 && stat("time", fmtDur(entry.dur), T("stM_min"))}{stat("sets", cSets, T("sumSets"))}{stat("reps", cReps, T("stM_reps"))}
@@ -15191,7 +15222,7 @@ function Summary({ since, onSince, entry, trial, xpBefore = 0, xpGained, newCh =
             </div>
             {(shareSt === "saved" || shareSt === "err") && <div role="status" data-sum-share-msg style={{ fontSize: 13, color: shareSt === "err" ? "#ff8a80" : C.mint, textAlign: "center", marginTop: 8 }}>{T(shareSt === "err" ? "frErr" : "shareSaved")}</div>}
           </>}>
-          {wayUp && <div data-sum-way={wayUp} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 16, fontWeight: 600, lineHeight: 1.35, color: C.chalk, borderRadius: 16, background: `${C.ink}8c`, padding: "11px 14px", marginTop: 18 }}><img src="room/stone_done_d.webp" alt="" style={{ width: 40, flexShrink: 0 }} /><span>{wayUp >= WAY.length ? T("wayDone") : T("wayUp", { a: EX[WAY[wayUp - 1].id].name, b: EX[WAY[wayUp].id].name })}</span></div>}
+          {wayUp > 0 && <div data-sum-way={wayUp} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 16, fontWeight: 600, lineHeight: 1.35, color: C.chalk, borderRadius: 16, background: `${C.ink}8c`, padding: "11px 14px", marginTop: 18 }}><img src="room/stone_done_d.webp" alt="" style={{ width: 40, flexShrink: 0 }} /><span>{wayUp >= WAY.length ? T("wayDone") : T("wayUp", { a: EX[WAY[wayUp - 1].id].name, b: EX[WAY[wayUp].id].name })}</span></div>}
           {sinceD && <SinceBoard d={sinceD} />}
           {earned.length > 0 && (
         <div className="sumIn" data-newach style={d()}>

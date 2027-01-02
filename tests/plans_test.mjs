@@ -81,6 +81,9 @@ await p.locator("[data-plan-card]").filter({ hasText: "Workout Plan 3" }).click(
 }
 T.eq(await p.locator("[data-plan-card]").count(), 2, "deleted one");
 await p.click("[data-plan-new]"); T.eq(await p.getAttribute("[data-plan-name]", "placeholder"), "Workout Plan 4", "numbers not reused: 4"); await p.click("[data-plan-back]");
+// 2.0.0 (idea 70): a few plans need no search, filter or groups; the row comes with the sixth plan
+T.eq(await p.locator("[data-plans-filter]").count(), 0, "three plans: no filter row");
+for (let i = 5; i < 8; i++) { await p.click("[data-plan-new]"); await p.click("[data-plan-back]"); await p.waitForTimeout(250); }
 // groups + sorting
 await p.click("[data-plans-filter]"); await p.waitForTimeout(400);
 await p.click("[data-plan-newgrp]"); await p.fill("[data-plan-grp-input]", "Gym"); await p.click("[data-plan-grp-save]"); await p.waitForTimeout(300);
@@ -90,7 +93,7 @@ await p.click("[data-plan-new]"); T.ok(await p.locator('[data-plan-setgrp][aria-
 await p.click('[data-plan-tag="grp"] button');
 await p.click("[data-plans-filter]"); await p.waitForTimeout(400); await p.click('[data-plan-order="name-desc"]'); await p.click("[data-plans-show]"); await p.waitForTimeout(300);
 const byName = await p.locator("[data-plan-card]").allInnerTexts();
-T.ok(byName[0].includes("Workout Plan 5"), "name desc: Workout Plan 5 first");
+T.ok(byName[0].includes("Workout Plan 8"), "name desc: Workout Plan 8 first");
 // stored: v2, week, and the mirror for 1.9.x phones (Push day on Monday only)
 const st = await p.evaluate(() => JSON.parse(localStorage.getItem("domaci-trening-v1-profile")).plans);
 const push = st.list.find(x => x.name === "Push day"), legs = st.list.find(x => x.name === "Legs");
@@ -99,7 +102,7 @@ T.eq(Object.keys(push.days), ["1"], "mirror: Push day shows on Monday for 1.9.x 
 T.eq(Object.keys(legs.days), ["3", "4"], "mirror: Legs on Wednesday and Thursday");
 await p.reload(); await p.waitForTimeout(800);
 await go("plans");
-T.eq(await p.locator("[data-plan-card]").count(), 4, "plans kept after reload");
+T.eq(await p.locator("[data-plan-card]").count(), 7, "plans kept after reload");
 
 // ─── Home with the week (today = Wednesday = Legs) ───
 await go("train");

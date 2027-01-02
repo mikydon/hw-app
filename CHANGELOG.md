@@ -58,6 +58,10 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 | Does anything hurt today? | A sore wrist or knee meant swapping exercises one by one. | Tap it in the day's window. Exercises that load it the most are swapped for today; tomorrow everything is as before. |
 | What do you have at home? | You had to find out by yourself which exercises need a table, a bar or a band. | In Settings → Exercises tap what you don't have at home and the app swaps those exercises for others. |
 | Right and wrong | Only the plank showed the most common mistake. | Push-ups, squats and other basic exercises now show it too: two pictures next to each other, like this and not like this. |
+| More than last time | The end of a workout praised you with a random sentence. | It says how much more you did than last time, and so does every exercise in your history. When it was less, it stays quiet. |
+| Clearer numbers | Every Monday the chart fell to zero, and nothing said when you train. | The line ends with your last full week, this week is a ring next to it. Stats show at what hour you train most, and above the badges are the three you are closest to. |
+| Plank | The seconds were hard to see from the floor. | While you hold, the number takes the whole width and a strip shows how much is left. |
+| Shorter screens | The day's exercises were only names, all 89 jokers lay on the table at once and signing in began with a long form. | The person shows every exercise of the day. Of the locked jokers you see only those of the next level. You sign in with one button, with Google or by e-mail. |
 
 - Themes and the Appearance page are gone: the room has its own colours. The main colour, the text size, the colour of the wall (green, wine red, blue, purple, grey or brown) and the light of the room (by the clock, day or evening) are right in Settings.
 - In the evening fireflies fly around the trail, and between two sets the person drinks from a bottle now and then.
@@ -71,6 +75,10 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 - When a streak freeze would save your streak, Home says so calmly instead of warning you that the streak ends.
 - The first time you do an exercise, its last round asks you to keep a little in reserve; before, one line said "give it everything" and the next one "start easy".
 - Hints in text fields fit on small phones in every language, and the signs in the room and the chips in the top bar are easier to hit with a finger.
+- What you do today shows every exercise with the person.
+- Calories: the sum of your last 7 days stands over the days, and a green label marks a day on target.
+- The weekly chest opens on the wooden table of the room.
+- Your age is asked only when you make an account, in one line, and the line itself says what is missing.
 - On Home the person strikes a pose by themselves now and then, only for a moment, like in the main menu of a game.
 - The person always stays on the mat, in every exercise, warm-up and stretch.
 - Your Muscle Deck cards lie on the table of your Profile in full size: leaf through them with the arrows, or open all of them at once.
