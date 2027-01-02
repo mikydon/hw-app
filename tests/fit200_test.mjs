@@ -18,6 +18,6 @@ const run = async ([w, hh, lang]) => {
   }
   T.eq(bad, [], `${w}x${hh} ${lang}: the number and the main button on the screen, ✕ in the window (${names} names)`); T.eq(h.errors, [], `${w}x${hh}: no page errors`); await h.close();
 };
-const L = [[320, 568, "hu"], [360, 640, "de"], [844, 390, "de"], [667, 375, "uk"], [360, 740, "uk"], [390, 844, "de"]];
+const L = [[320, 568, "hu"], [360, 640, "de"], [844, 390, "de"], [667, 375, "uk"], [360, 740, "uk"], [390, 844, "de"]].filter((_, i) => !process.argv[2] || process.argv[2].split("").includes(String(i))); // node tests/fit200_test.mjs 03 = the sizes 0 and 3 only
 await Promise.all([0, 1, 2].map(async k => { for (let i = k; i < L.length; i += 3) await run(L[i]); }));
 T.done();

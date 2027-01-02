@@ -4,10 +4,11 @@ import { start, T, shot } from "./harness.mjs";
 const setReps = async p => { if (await p.locator("[data-reps]").count()) { await p.click("[data-reps]"); await p.fill("[data-reps-input]", "10"); await p.keyboard.press("Enter"); await p.waitForTimeout(150); } };
 const h = await start({ viewport: { width: 380, height: 820 }, seed: { profile: { name: "Michael" } } });
 const p = h.page;
-await p.waitForSelector("[data-quick5]");
-T.ok((await p.textContent("[data-quick5]")).includes("Only 5 minutes"), "Home offers Only 5 minutes");
+await p.waitForSelector("[data-len]");
+T.eq(await p.locator("[data-len] [data-rounds]").allTextContents(), ["5 min", "13 min", "19 min"], "Home offers 5, 13 and 19 minutes over Start"); // 2.0.0: one switch for the length
+T.eq(await p.locator("[data-quick5]").count(), 0, "and no second button for 5 minutes");
 await shot(p, "quick5_home");
-await p.click("[data-quick5]");
+await p.click('[data-rounds="1"]'); T.eq(await p.evaluate(() => (JSON.parse(localStorage.getItem("domaci-trening-v1-settings") || "{}")).rounds || 3), 3, "5 minutes is for today only"); await p.click("[data-fstart-go]");
 await p.waitForSelector("[data-done-btn]", { timeout: 6000 });
 T.eq(await p.locator("[data-warmup-go]").count(), 0, "no warm-up: straight to the first exercise");
 const ses = await p.evaluate(() => JSON.parse(localStorage.getItem("domaci-trening-v1")).session);
@@ -22,7 +23,7 @@ T.eq(e.rounds, 1, "saved as one round");
 T.ok(e.items.every(it => it.res.length <= 1), "at most one set per exercise: " + e.items.map(it => it.res.length).join(","));
 await p.click("[data-sum-home]"); await p.waitForTimeout(700);
 T.eq((await p.textContent('[data-chip="streak"]')).replace(/\D/g, ""), "1", "counts for the streak");
-T.eq(await p.locator("[data-quick5]").count(), 0, "trained today: no quick offer");
+T.eq(await p.locator("[data-quick5], [data-len]").count(), 0, "trained today: no quick offer");
 T.eq(h.errors, [], "no page errors");
 await h.close();
 // 1.11.0: with an own plan, 5 minutes is that plan: one set of its first 4 exercises

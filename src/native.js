@@ -98,9 +98,9 @@ export async function shareImage(b64, name, text) {
   }
   const bin = atob(b64), u8 = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-  const blob = new Blob([u8], { type: "image/png" });
+  const type = /\.jpe?g$/.test(name) ? "image/jpeg" : "image/png", blob = new Blob([u8], { type });
   try {
-    const f = new File([blob], name, { type: "image/png" });
+    const f = new File([blob], name, { type });
     if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text }); return "shared"; }
   } catch (e) { if (cancel(e)) return "cancelled"; }
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;

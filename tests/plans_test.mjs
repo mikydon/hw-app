@@ -139,7 +139,7 @@ await h.close();
 // ─── no plans at all: everything as before ───
 {
   const g = await start({ clock: new Date(2026, 10, 4, 10, 0).getTime() });
-  await g.page.click("[data-room-day]"); T.ok(await g.page.locator("[data-rounds]").count() === 2, "no plans: 19 / 13 min on the day's sheet");
+  T.ok(await g.page.locator("[data-len] [data-rounds]").count() === 3, "no plans: 5 / 13 / 19 min over Start"); await g.page.click("[data-room-day]");
   T.eq(await g.page.locator("[data-home-other]").count(), 0, "no 'train something else' without plans");
   await g.close();
 }

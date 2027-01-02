@@ -5,7 +5,7 @@ const now = new Date(2026, 10, 4, 18, 0).getTime();
 const h = await start({ clock: now, seed: { history: [entry("2026-11-02", "C", [{ id: "k3", name: "Diamond push-up", unit: "", res: [10, 9] }])] } });
 const p = h.page;
 T.ok((await p.locator("[data-day-title]").innerText()).includes("A"), "next day after C is A");
-await p.click("[data-room-day]"); await p.click('[data-rounds="2"]'); await p.keyboard.press("Escape"); await p.waitForTimeout(400); // 2.0.0: the length is on the day's sheet
+await p.click('[data-rounds="2"]'); await p.waitForTimeout(300); // 2.0.0: the length is over Start
 await p.click("[data-fstart-go]");
 await p.click("[data-warmup-go]");
 const ids = ["k1", "row1", "n1", "b5"];
@@ -44,6 +44,7 @@ await p.click("[data-done-btn]"); await p.click("[data-rest-ready]");
 await p.click('[data-dur="15"]'); await p.locator("button", { hasText: "Start" }).last().click();
 await p.clock.runFor(5500); await p.clock.runFor(16000);
 await p.click("[data-cool-finish]");
+await p.click("[data-confirm-no]"); // 2.0.0: "keep the lunge in your plan?", only today
 await p.waitForTimeout(500);
 const saved = await p.evaluate(() => JSON.parse(localStorage.getItem("domaci-trening-v1")).history.slice(-1)[0]);
 T.eq(saved.day, "A", "saved as day A"); T.eq(saved.rounds, 2, "2 rounds");
