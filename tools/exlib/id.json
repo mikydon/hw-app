@@ -696,5 +696,6 @@
 "Smith machine split squat",
 "split squat mesin Smith",
 "Smith lunge"
-]
+],
+"fw_negative_chin_up": ["Chin-up negatif", "turun perlahan dari palang", "pull-up negatif"]
 }

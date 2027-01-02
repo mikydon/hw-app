@@ -698,5 +698,6 @@
 "id": "mx_smith_machine_split_squat",
 "en": "Smith machine split squat",
 "set": "mx"
-}
+},
+{"id": "fw_negative_chin_up", "en": "Negative chin-up", "set": "fw"}
 ]

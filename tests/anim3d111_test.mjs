@@ -22,7 +22,7 @@ for (const id in FIGS3) {
     // hands and elbows not through the trunk or the head
     for (const h of [0, 1]) for (const [nm, a, b, r] of [["trunk", s.hip, s.chest, 0.10], ["chest", s.chest, s.neck, 0.12], ["head", s.head, s.top, 0.08]]) for (const [pn, pt, pr] of [["hand", s.pal[h], 0.02], ["wrist", s.wr[h], 0.024], ["elbow", s.el[h], 0.03]]) { const ab = b.map((v, i) => v - a[i]), t = Math.max(0, Math.min(1, ab.reduce((u, v, i) => u + v * (pt[i] - a[i]), 0) / ab.reduce((u, v) => u + v * v, 0))), d = r + pr - D(pt, a.map((v, i) => v + ab[i] * t)); if (d > 0.03) hit(pn + " through the " + nm, d); }
     if (prev) { for (const g of ["el", "wr", "kn", "an"]) for (const h of [0, 1]) if (D(prev[g][h], s[g][h]) > 0.16) hit(g + " jumps", D(prev[g][h], s[g][h])); s.M.forEach((m, b) => { let t = 0; const lw = Math.hypot(...m.R.slice(0, 3)) * Math.hypot(...prev.M[b].R.slice(0, 3)); /* the thumb gets shorter in a fist */ for (let x = 0; x < 9; x++) t += prev.M[b].R[x] * m.R[x] / lw; const an = Math.acos(Math.max(-1, Math.min(1, (t - 1) / 2))) * 57.3; if (an > 32) hit("bone " + b + " spins", an); }); }
-    prev = s;
+    prev = p.fade < 0.1 ? null : s; // a cut while the picture is faded out
   }
   if (Object.keys(bad).length) all[id] = bad;
 }

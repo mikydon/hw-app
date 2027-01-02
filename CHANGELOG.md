@@ -52,6 +52,12 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 | How am I doing? | You didn't know whether your number was good. | Push-ups in Ranks show what is a good number for your age. And now and then the end of a workout shows how much you did when you started and how much you do today. |
 | Search in Settings | You had to look for everything yourself. | Write what you want, for example “dark mode”, and it takes you there, even when it is on another screen. |
 | Your own time | Home showed the same minutes to everybody. After a long break a window asked whether to count it. | After three workouts you see how long it really takes you, also for your own plans. Had to leave? Tap “I was away” and that time isn't counted. |
+| The way to your first pull-up | No pull-up yet? The app had no help for you. | Five steps lead to it: hanging, rows, slow lowering, chin-ups, the pull-up. Only the step you are on joins your workout. It's in the Pull-up exercise, under the picture. |
+| The phone counts | After every set you typed the number in yourself. | Put the phone under your face and touch it with your nose at the bottom of each push-up. It counts out loud and you see the number. |
+| My goal | Nothing on Home told you where you are heading. | A board shows the next number of an exercise, for example 15 push-ups, where you are now and roughly how long it will take. You can choose the goal yourself. |
+| Does anything hurt today? | A sore wrist or knee meant swapping exercises one by one. | Tap it in the day's window. Exercises that load it the most are swapped for today; tomorrow everything is as before. |
+| What do you have at home? | You had to find out by yourself which exercises need a table, a bar or a band. | In Settings → Exercises tap what you don't have at home and the app swaps those exercises for others. |
+| Right and wrong | Only the plank showed the most common mistake. | Push-ups, squats and other basic exercises now show it too: two pictures next to each other, like this and not like this. |
 
 - Themes and the Appearance page are gone: the room has its own colours. The main colour, the text size, the colour of the wall (green, wine red, blue, purple, grey or brown) and the light of the room (by the clock, day or evening) are right in Settings.
 - In the evening fireflies fly around the trail, and between two sets the person drinks from a bottle now and then.

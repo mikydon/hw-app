@@ -704,5 +704,6 @@
 "Split squat al multipower",
 "affondo alla Smith machine",
 "Smith split squat"
-]
+],
+"fw_negative_chin_up": ["Trazione negativa", "discesa lenta dalla sbarra", "negative"]
 }

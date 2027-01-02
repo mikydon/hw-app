@@ -148,6 +148,11 @@ const BAR = 2.3, pull = (y, x, z, palm, o = {}) => ({ hip: [x, y], tor: 2, hd: -
 const low_ = (o, z, palm) => { const X = 0.03, g = pull(1, X, z, palm).arm.to; return find(y => dist(g, solve(P(pull(2.14 - y, X, z, palm, o))).sh[0]) - ARM, 0.7, 1.1); }, hangY = (z, palm, o = {}) => 2.14 - low_(o, z, palm);
 later("fw_pull_up", () => { add("fw_pull_up", [pull(hangY(0.30, 1), 0.03, 0.30, 1, { pole: [0.42, -0.6, 0.9] }), pull(1.595, -0.12, 0.30, 1, { tor: 6, hd: -14 })], { yaw: -36, pitch: 4, things: pbar(BAR) }); });
 later("fw_chin_up", () => { add("fw_chin_up", [pull(hangY(0.17, -1), 0.03, 0.17, -1), pull(1.595, -0.13, 0.17, -1, { tor: 0, hd: -14 })], { yaw: 34, pitch: 4, things: pbar(BAR) }); });
+// only the way down of the chin-up (photos: Garage Gym Reviews): from the top slowly to straight arms, the legs hang almost straight, at the end the feet come onto the
+// box under the bar, which is also how you get up again (the cut: nobody can pull themselves up here)
+later("fw_negative_chin_up", () => { const B = 0.14, y1 = hangY(0.17, -1), leg = q => ({ up: 4 + q * 0.52, kn: 8 + q, pf: 30 - q * 0.5 }), Q = find(q => solve(P(pull(y1, 0.03, 0.17, -1, { leg: leg(q) }))).tip[0][1] - B - 0.05, 0, 80);
+  const pose = k => pull(1.595 + (y1 - 1.595) * k, -0.13 + 0.16 * k, 0.17, -1, { tor: 2 * k, hd: -14 + 8 * k, leg: leg(Q * Math.max(0, (k - 0.55) / 0.45) ** 1.6) });
+  add("fw_negative_chin_up", t => { const i = Math.floor(t), k = t - i; return i === 0 ? pose(k) : i === 1 ? { ...pose(k > 0.5 ? 0 : 1), fade: Math.min(1, Math.max(0, Math.abs(2 * k - 1) * 1.25 - 0.1)) } : pose(0); }, { n: 3, lab: [0, 1, 0], steps: [[0, 0, 0.8], [0, 1, 5], [1, 1, 0.7], [1, 2, 0.8, "lin"], [2, 0, 0.05, "lin"]], yaw: 34, pitch: 4, things: [...pbar(BAR), ["box", [0.10, B / 2, 0], [0.46, B, 0.5], "wood"]] }); });
 later("fw_dead_hang", () => { add("fw_dead_hang", [pull(hangY(0.24, 1), 0.03, 0.24, 1, { hd: 0, leg: H0 })], { yaw: 34, pitch: 4, things: pbar(BAR) }); });
 const hk = { hd: 8, tor: -8, bend: 26, leg: { up: 100, kn: 105, pf: 30 } };
 later("fw_hanging_knee_raise", () => { add("fw_hanging_knee_raise", [pull(hangY(0.24, 1), 0.03, 0.24, 1, { hd: 0, leg: H0 }), pull(hangY(0.24, 1, hk), 0.03, 0.24, 1, hk)], { yaw: 34, pitch: 4, things: pbar(BAR) }); });
@@ -383,6 +388,24 @@ const w4 = t => { if (t > 2) t = 4 - t; const F0 = w4F(), bd = w4bd, on = (k, a,
     return { ...down, arms: q >= 1 ? land.arms : q > 0 ? [0, 1].map(h => mixArm(down, land, h, q)) : down.arms }; }
   return w4out(t - 1); };
 later("w4", () => { add("w4", t => ({ ...w4(t), fold: 0 }), { n: 4, yaw: 30, steps: [[0, 0, 0.3], [0, 1, 2.6, "lin"], [1, 2, 4.8, "lin"], [2, 2, 0.6], [2, 3, 4.8, "lin"], [3, 0, 2.6, "lin"]] }); });
+// ── right and wrong (2.0.0, round 8) ── the most common mistake of an exercise next to the right pose: WRONG_OF = {exercise: kind of mistake}; the poses are
+// FIGS3[id + "_x"] = [right, wrong], not in its list of keys, so nothing that goes through all the figures takes them for exercises.
+const wrong = (id, f) => { const g = once(() => { const [a, b, o] = f(); return oneKind({ yaw: C.front, pitch: 6, ...o, poses: [P(a), P({ ...b, bad: true })] }); }); Object.defineProperty(FIGS3, id + "_x", { configurable: true, enumerable: false, get: g }); };
+// the hips go down by d: the feet and the hands stay where they are, the back bends. The leg stays straight (hip on a circle around the ankle)
+const sagged = (p, a, d, o) => { const l = Math.hypot(p.hip[0] - a[0], p.hip[1] - a[1]), y = p.hip[1] - d; return { ...p, ...o, hip: [a[0] + Math.sign(p.hip[0] - a[0]) * Math.sqrt(l * l - (y - a[1]) ** 2), y] }; };
+const sagPu = (p, d, tor, o = {}) => sagged(p, p.leg.to, d, { tor: p.tor + tor, bend: -42, hd: 14, ...o });
+wrong("k1", () => { const a = pu(0.36); return [a, sagPu(a, 0.13, -9), { yaw: 18 }]; });
+wrong("k3", () => { const a = pu(0.38, dia, diaH); return [a, sagPu(a, 0.13, -9), { yaw: 18 }]; });
+wrong("kKnee", () => { const g = y => ({ ...knees(y), arm: floor(knees(TOP).sx, 0.25, { pole: [-1, 0.15, 0.95] }) }), a = g(0.38), y = a.hip[1] - 0.10, th = asn((y - 0.055) / TH); return [a, { ...a, hip: [TH * cs(th), y], tor: a.tor - 9, bend: -40, hd: 14, leg: { w: 1, up: -(90 - th), kn: 62, pf: 38 } }, { yaw: 18 }]; });
+wrong("kIncl", () => { const a = inc(0.86); return [a, sagPu(a, 0.14, -10), { yaw: 22, things: bench(1.13, 1.75, 0.45, 0.36) }]; });
+const BX = -ball(0, 0, 0.1)[0];
+const squatX = (x, y, tor) => () => { const g = (px, py, t, leg) => clasp({ hip: [px, py], tor: t, hd: -t * 0.45, leg }); return [g(-0.30, 0.44, 38, flat(0, 0.145, { fy: 16, pole: [1, 0, 0.34] })), g(x, y, tor, toes(BX, 34, 0.145, 0, { fy: 16, pole: [1, 0, 0.34] })), { yaw: 14, fit: [[0.05, 1.5, 0]] }]; };
+["n1", "n1q", "bw_bodyweight_squat"].forEach(i => wrong(i, squatX(-0.13, 0.46, 30)));
+wrong("row2", () => { const a = tr(20, [0.25, 1.04, 0.12], [-0.6, -0.8, 0.2], -0.25), b = { ...a, hip: [a.hip[0] - 0.16, a.hip[1] - 0.09], tor: a.tor + 34, bend: 20, hd: 0 }; return [a, b, { yaw: 12, pitch: 8, things: doorE, tie: { k: "towel", to: DH, pair: 1 } }]; });
+wrong("bw_inverted_row_table", () => { const a = inv(0.45); return [a, sagged(a, a.leg.to, 0.15, { tor: a.tor + 10, bend: 26, hd: 16 }), { yaw: 24, pitch: 5, things: table(-0.185, 0.66, 0.79, 0.64) }]; });
+// the phone on the floor under the face (the window of "the phone counts")
+Object.defineProperty(FIGS3, "k1_nose", { configurable: true, enumerable: false, get: once(() => { const d = pu(0.205), x = solve(P(d)).head[0] + 0.02; return oneKind({ yaw: 32, pitch: 12, poses: [P(pu(null)), P(d)], gear: () => [["box", [x, 0.006, 0], [0.165, 0.011, 0.078], "rubber", 0, 0.01], ["box", [x, 0.0125, 0], [0.15, 0.002, 0.068], "shoe", 0, 0.006]] }); }) });
+export const WRONG_OF = { k1: "sag", k3: "sag", kKnee: "sag", kIncl: "sag", n1: "heel", n1q: "heel", bw_bodyweight_squat: "heel", row2: "sag", bw_inverted_row_table: "sag" };
 // what the poses on machines (gym3d.js) are made of
 export { add, later, crossed, P, mir, two, find, dist, flat, toes, hang, at, vecOn, onHips, chestPt, curve, A0, L, ARM, cs, sn, asn };
 export default FIGS3;

@@ -558,5 +558,6 @@
 "mx_smith_machine_split_squat": [
 "legs",
 "machine"
-]
+],
+"fw_negative_chin_up": ["back", "free"]
 }

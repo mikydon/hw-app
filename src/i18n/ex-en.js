@@ -170,6 +170,7 @@ export default {
     how: "Hang from a bar with palms facing you, hands shoulder-width apart. Pull until your chin is over the bar, elbows going down along your body. Lower all the way to straight arms.",
     tip: "Usually a bit easier than the pull-up because the biceps help more.",
   },
+  fw_negative_chin_up: { muscles: "Back (lats), biceps", how: "Put a sturdy box or chair under the bar and hold the bar with palms facing you, hands shoulder-width apart. Step or hop up so your chin is over the bar and take your feet off. Lower yourself slowly for about five seconds, all the way to straight arms. Step up again for the next one.", tip: "If you drop at the end, do fewer, but slow ones. The box must not slide." },
   fw_dead_hang: {
     muscles: "Grip, forearms, shoulders",
     how: "Hang from a bar with straight arms, shoulder-width grip, feet off the floor. Relax but keep your shoulders from shrugging up to your ears completely. Hold.",

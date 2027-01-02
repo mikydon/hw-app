@@ -818,5 +818,6 @@
 "Smith machine split squat",
 "Smith split squat",
 "Smith machine lunge"
-]
+],
+"fw_negative_chin_up": ["Negative chin-up", "lowering from the bar", "eccentric chin-up"]
 }
