@@ -12546,7 +12546,7 @@ const clipSub = { display: "block", fontSize: 13, lineHeight: 1.35, color: INKD,
 
 // 1.9.2 (Michael, Nov 8: "each day I pick one of the workout plans I made"): the week. A tap on a day picks one of your plans
 // for it or a rest day. Under it: how many rest days in a row (the streak allows 1). 2.0.0: a wire bound wall calendar.
-function WeekCard({ P, setP, onTips }) {
+function WeekCard({ P, setP, onTips, history }) {
   const [day, setDay] = useState(null), [clear, setClear] = useState(false), night = useNight() ? "n" : "d";
   const wdNames = weekdaysShort(), todayWd = PLN.weekdayOf(dateKey());
   const on = PLN.hasWeek(P), run = PLN.maxRestRun(P);
@@ -12675,7 +12675,7 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
       </div><div {...pg.pageProps(1)}>
       {(
         <>
-          <WeekCard P={P} setP={setP} onTips={() => setTips(true)} />
+          <WeekCard history={history} P={P} setP={setP} onTips={() => setTips(true)} />
           {P.list.length > 0 && <>
           {/* the same filter as the Library; with a few plans the search leaves and the button stands next to their number */}
           <div style={{ marginTop: 26 }}>
