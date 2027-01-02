@@ -144,8 +144,8 @@ function lensOver(cv, id, F, look, mus) {
 
 // 2.0.0: the exercise in a painted room (room.js). The room gives the camera and its light; the machine, the pose and the change of
 // sides are the same as everywhere. cam = { yaw, pitch, box }, mx = the pixel the other side is mirrored around, light(flip) = the look
-export function drawInRoom(cv, id, i, j, k, light, mus, cam, mx) {
-  const F = FIGS3[id], p = poseAt3(id, i, j, k), s = solve(p), look = light(!!p.flip), m = things(F, s, look, p); if (!p.flip && (p.fade ?? 1) >= 1) return draw3(cv, s, cam, look, mus, m);
+export function drawInRoom(cv, id, i, j, k, light, mus, cam, mx, other) { // other = the same exercise with the other leg
+  const F = FIGS3[id], p = other ? { ...poseAt3(id, i, j, k), flip: 1 } : poseAt3(id, i, j, k), s = solve(p), look = light(!!p.flip), m = things(F, s, look, p); if (!p.flip && (p.fade ?? 1) >= 1) return draw3(cv, s, cam, look, mus, m);
   cutCv = cutCv || document.createElement("canvas"); if (cutCv.width !== cv.width || cutCv.height !== cv.height) { cutCv.width = cv.width; cutCv.height = cv.height; }
   const q = p.flip ? { ...cam, box: [cam.box[0] + (cam.box[1] - cam.box[0]) * (2 * mx - cv.width) / cv.width, cam.box[1] + (cam.box[1] - cam.box[0]) * (2 * mx - cv.width) / cv.width, cam.box[2], cam.box[3]] } : cam; // moved, so that mirrored around the middle it lands on its place
   if (!draw3(cutCv, s, q, look, mus, m)) return false; const c = cv.getContext("2d"), W = cv.width, H = cv.height; c.clearRect(0, 0, W, H); c.save(); c.globalAlpha = p.fade ?? 1; if (p.flip) { c.translate(W, 0); c.scale(-1, 1); } c.drawImage(cutCv, 0, 0); c.restore(); return true;

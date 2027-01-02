@@ -297,10 +297,10 @@ const START_OFF = { knee: ["n1", "n1q", "n2", "lunge", "wallsit", "kKnee"], wris
 const START_FIG = { no: "kIncl", some: "kKnee", many: "k1" }, START_MIN = { 1: 5, 2: 13, 3: 19 };
 const startSet = a => ({ exSwap: { ...START_SWAP[a.can] }, exOff: [...new Set(a.hurt.flatMap(h => START_OFF[h]))], rounds: a.time });
 const WARMUP = [
-  { id: "w1" },
-  { id: "w2" },
-  { id: "w3" },
-  { id: "w4" },
+  { id: "w1", dur: 40, half: 1 }, // dur = seconds when it runs by itself; half = at half time the other way (1) or the other leg (2)
+  { id: "w2", dur: 40, half: 2 },
+  { id: "w3", dur: 60 },
+  { id: "w4", dur: 60 },
 ];
 
 const COOL = [
@@ -1465,7 +1465,7 @@ function RoomPic({ k, night, style }) {
 }
 // the person: `id` = an exercise, otherwise he stands (a tap = a pose) or sits. g = the box of the picture on the stage in px, the
 // place of his floor point in it (ox, oy) and px in one metre
-function RoomFig({ k, id, sit, night, g, st, tempo, freeze, onPose, glug }) {
+function RoomFig({ k, id, sit, night, g, st, tempo, freeze, onPose, glug, turn }) { // turn = 1: the movement backwards (arm circles), 2: with the other leg
   const ref = useRef(null), [, redraw] = useState(0), who = useBody(), cb = useRef(onPose), own = useRef({ n: 0, k: 0, want: 0 }); cb.current = onPose; st = st || own;
   const steps = useMemo(() => (id && canMove(id) ? moveSteps(id) : null), [id]), run = !reducedMotion() && !freeze && (!id || !!steps);
   useEffect(() => {
@@ -1473,7 +1473,7 @@ function RoomFig({ k, id, sit, night, g, st, tempo, freeze, onPose, glug }) {
     const cam = { yaw, pitch: R.pitch, box: [-g.ox / g.ppm, (g.w - g.ox) / g.ppm, -(g.h - g.oy) / g.ppm, g.oy / g.ppm] }, light = lightOf(night, R.yaw - yaw, cam, k), mus = id ? mus3(id) : null, flow = id ? FIGS[id][0].flow : 0;
     const draw = t => {
       const d = Math.min(pace.res, window.devicePixelRatio || 1), w = Math.round(g.w * d), h = Math.round(g.h * d); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-      let ok; if (id) { const [a, b, q] = steps ? moment(steps, t, flow) : [0, 0, 0], p = labelOf(id, q < 0.5 ? a : b); if (p !== shown) { shown = p; if (cb.current) cb.current(p); } if (st.current.mat) st.current.mat(flipOf(id, a, b, q)); ok = drawInRoom(cv, id, a, b, q, light, mus, cam, w / 2); if (ok && g.up) { const c = cv.getContext("2d"), q2 = c.createLinearGradient(0, 0, 0, g.up * d); q2.addColorStop(0, "#000"); q2.addColorStop(1, "#0000"); c.globalCompositeOperation = "destination-out"; c.fillStyle = q2; c.fillRect(0, 0, w, g.up * d); c.globalCompositeOperation = "source-over"; } }
+      let ok; if (id) { const [a, b, q] = steps ? moment(steps, turn === 1 ? 1e5 - (t % 1e5) : t, flow) : [0, 0, 0], p = labelOf(id, q < 0.5 ? a : b); if (p !== shown) { shown = p; if (cb.current) cb.current(p); } if (st.current.mat) st.current.mat(flipOf(id, a, b, q)); ok = drawInRoom(cv, id, a, b, q, light, mus, cam, w / 2, turn === 2); if (ok && g.up) { const c = cv.getContext("2d"), q2 = c.createLinearGradient(0, 0, 0, g.up * d); q2.addColorStop(0, "#000"); q2.addColorStop(1, "#0000"); c.globalCompositeOperation = "destination-out"; c.fillStyle = q2; c.fillRect(0, 0, w, g.up * d); c.globalCompositeOperation = "source-over"; } }
       else ok = drawMan(cv, st.current, t, sit, light, cam);
       if (!ok) redraw(x => x + 1);
     };
@@ -1490,7 +1490,7 @@ function RoomFig({ k, id, sit, night, g, st, tempo, freeze, onPose, glug }) {
       if (sit && glug) { const n = gulpsAt((ts - t0) / 1000); if (n === gulps + 1 && ts - last < 400 && !document.hidden && !restNativeBeeps()) playSound("gulp", "room", (n - 1) % 2); gulps = n; }
       const c0 = performance.now(); step(Math.min(0.07, last ? (ts - last) / 1000 : 0)); last = ts; draw(Math.max(0, (ts - t0) / 1000)); cost = performance.now() - c0; pace.add(cost); if (pace.slow && !window.__hwTestHooks) { slow3 = true; redraw(x => x + 1); } };
     raf = requestAnimationFrame(loop); return () => { cancelAnimationFrame(raf); if (io) io.disconnect(); };
-  }, [k, id, sit, night, run, tempo, g.w, g.h, g.ox, g.oy, g.ppm, g.up, slow3, who]);
+  }, [k, id, sit, night, run, tempo, turn, g.w, g.h, g.ox, g.oy, g.ppm, g.up, slow3, who]);
   return <canvas ref={ref} data-room-fig={id || (sit ? "sit" : "man")} data-fig-move={id || undefined} data-fig3={id || undefined} data-fig-run={run ? 1 : 0} data-fig-ppm={id ? `${g.ppm.toFixed(1)}/${g.one.toFixed(1)}` : undefined} aria-hidden="true" style={{ position: "absolute", left: g.x, top: g.y, width: g.w, height: g.h, zIndex: 1, pointerEvents: "none", ...(g.fade ? { WebkitMaskImage: g.fade, maskImage: g.fade } : {}) }} />;
 }
 const fadeOf = (a, b) => `linear-gradient(${a > 0 ? `transparent ${Math.max(0, Math.round(a - 34))}px, #000 ${Math.round(a)}px` : "#000 0"}, #000 ${Math.round(b - 4)}px, transparent ${Math.round(b + 24)}px)`;
@@ -1508,7 +1508,7 @@ function RoomMat({ id, k, night, g, geo, st }) {
 }
 const can3 = id => (id ? is3(id) : !slow3 && !(typeof window !== "undefined" && window.__hwNo3d) && has3d());
 // tags(p) = what hangs on the things in the room: p(x, y) turns a place on the picture (390 × 844) into px of the stage
-function RoomStage({ k: k0, id, at, sit, night, cheer, idle, under, top, deck, tail = 56, minMid = 190, fig: figProps, onFig, tags, tempo, freeze, gear, eye, children, padTop = 0, sticky, mirror, boxed, glug, airy, lift = 0.4, ...rest }) { // lift = how much of the part under him the picture may leave to plain colour (1 = all of it, for long steps)
+function RoomStage({ k: k0, id, at, sit, night, cheer, idle, under, top, deck, tail = 56, minMid = 190, fig: figProps, onFig, tags, tempo, turn, freeze, gear, eye, children, padTop = 0, sticky, mirror, boxed, glug, airy, lift = 0.4, ...rest }) { // lift = how much of the part under him the picture may leave to plain colour (1 = all of it, for long steps)
   const big = useParts() && !boxed, split = useSplit() && !boxed, inn = split && INDOOR.includes(k0), k = inn ? (sit ? "widesit" : "wide") : k0, R = ROOMS[k], RW = R.w || PW, RH = R.h || PH, near = !!(mirror && mirror.hold), box = useRef(null), mid = useRef(null), scene = useRef(null), isNear = useRef(near); isNear.current = near;
   const st = useRef({ n: 0, k: 0, want: 0 }), [m, setM] = useState(null); st.current.idle = !!idle;
   useLayoutEffect(() => {
@@ -1570,7 +1570,7 @@ function RoomStage({ k: k0, id, at, sit, night, cheer, idle, under, top, deck, t
       {geo && !split && !(out && !top) && shade("top", Math.max(130, geo.a + 46), airy ? `linear-gradient(${SHADE}f0, ${SHADE}c4 ${Math.round(100 * Math.max(40, geo.a - 20) / Math.max(130, geo.a + 46))}%, ${SHADE}00)` : `linear-gradient(${SHADE}f5, ${SHADE}e0 ${Math.round(geo.a > 90 ? 100 * (geo.a - 24) / (geo.a + 46) : 45)}%, ${SHADE}00)`)}
       {geo && !split && shade("bottom", geo.H - geo.b + 70, `linear-gradient(${out ? `${SHADE}00, #12302ae6` : "#24140600, #211509e8"} ${Math.round(9000 / Math.max(1, geo.H - geo.b + 70))}%, ${out ? "#122b25f5" : "#1b1a10f5"} 82%, ${C.ink})`)}
       {geo && geo.g && mirror && <MirrorFig k={k} night={night} geo={geo} st={st} mus={mirror.mus} part={mirror.part || null} scene={scene} />}
-      {geo && geo.g && !mirror && <RoomFig k={k} id={id} sit={sit} night={night} g={geo.g} st={st} tempo={tempo} freeze={freeze} glug={glug} />}
+      {geo && geo.g && !mirror && <RoomFig k={k} id={id} sit={sit} night={night} g={geo.g} st={st} tempo={tempo} freeze={freeze} glug={glug} turn={turn} />}
       {geo && id && !geo.g && <div style={{ position: "absolute", left: 0, right: 0, top: geo.a, height: geo.b - geo.a, zIndex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>{hasFig(id) ? <Fig2 id={id} style={{ width: "auto", height: "100%", maxWidth: "100%" }} /> : <MuscleIcons id={id} size={110} gap={4} />}</div>}
       {hit && <button type="button" {...figProps} data-room-tap={id || "man"} onClick={tap} style={{ ...btnBase, position: "absolute", zIndex: 2, background: "transparent", padding: 0, borderRadius: 24, color: C.chalk, ...hit }} />}
       {geo && tags && tags((x, y) => [geo.ox + x * geo.s, geo.y + y * geo.s], geo)}
@@ -1636,8 +1636,8 @@ function RoomHow({ id, def, sub, onClose }) {
   return <Sheet title={def.name} onClose={onClose} wide={640}>
     <FigOpen id={id} name={def.name} data-warm-fig={def.id} style={{ width: "min(100%, 300px)", margin: "0 auto" }}><MovingFigure id={id} /></FigOpen>
     {sub && <div style={{ fontSize: 18, fontWeight: 700, color: C.signal, marginTop: 12 }}>{sub}</div>}
-    <div data-warm-how style={{ fontSize: 15, lineHeight: 1.55, color: C.chalk, marginTop: 8 }}>{def.how}</div>
-    <div style={{ fontSize: 15, lineHeight: 1.5, color: C.dim, marginTop: 8 }}>{def.why}</div>
+    <div data-warm-how style={{ marginTop: 12 }}><HowSteps text={def.how} /></div>
+    <div style={{ fontSize: 15, lineHeight: 1.5, color: C.dim, marginTop: 14 }}>{def.why}</div>
     <button type="button" data-search-howto onClick={() => { sfxTap(); searchHowTo(def.name); }} style={{ ...btnBase, marginTop: 8, background: "transparent", color: SYS.fg, textDecoration: "underline", textDecorationColor: SYS.line, textUnderlineOffset: 4, fontSize: 15, padding: "10px 0" }}>{emo(T("searchWeb"))}</button>
     <GuideNote />
   </Sheet>;
@@ -1897,6 +1897,12 @@ function InfoSheet({ info, onClose }) {
 // 1.11.0 (Michael, Dec 25: "say that the exercises are only a demonstration, the descriptions too"): the quiet line under
 // every how-to, the warm-up and the stretches. Google Play asks fitness apps for such a reminder as well.
 const GuideNote = ({ style }) => <div data-guide-note style={{ fontSize: 13, lineHeight: 1.5, color: C.dim, marginTop: 14, overflowWrap: "anywhere", ...style }}>{T("guideNote")}</div>;
+// 2.0.0 (approved Jan 1, 2027): the text of an exercise as numbered steps, one sentence each. No look-behind in the pattern: old Safari can't read it.
+const howSteps = t => String(t || "").replace(/([.!?])\s+(?=[\p{Lu}\p{Lo}\d"„«¿¡(])/gu, "$1\n").replace(/([。！？])\s*(?=\S)/g, "$1\n").split("\n").filter(Boolean);
+function HowSteps({ text, style }) {
+  const l = howSteps(text);
+  return <ol data-how-steps={l.length} style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 12, fontSize: 15, color: C.chalk, ...style }}>{l.map((x, i) => <li key={i} style={{ display: "flex", gap: 12, alignItems: "flex-start", lineHeight: 1.45 }}>{l.length > 1 && <span aria-hidden="true" style={{ flexShrink: 0, width: 28, height: 28, borderRadius: 99, background: C.chalk, color: C.ink, fontFamily: DISPLAY, fontSize: 17, fontWeight: 900, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</span>}<span style={{ paddingTop: l.length > 1 ? 3 : 0, minWidth: 0, overflowWrap: "anywhere" }}>{x}</span></li>)}</ol>;
+}
 function HowTo({ id, history, onClose, onSwap }) {
   const ex = EX[id];
   const best = bestFor(history, id);
@@ -1908,7 +1914,7 @@ function HowTo({ id, history, onClose, onSwap }) {
       <div><ExFigure id={id} /></div>
       <div>
       {ex.tempo && <div style={{ background: C.panelHi, borderRadius: 12, padding: "10px 14px", marginBottom: 14, fontSize: 15 }}><b style={{ color: C.signal }}>{T("tempo")}:</b> {ex.tempo}</div>}
-      <div>{ex.how}</div>
+      <HowSteps text={ex.how} />
       <div style={{ marginTop: 14, paddingTop: 12, borderTop: `1px solid ${C.line}`, color: C.chalk, display: "flex", gap: 8, alignItems: "flex-start" }}><Ico n="bulb" size={19} color={C.signal} style={{ marginTop: 2 }} /><span>{ex.tip}</span></div>
       {onSwap && ex.swapTip && <button onClick={onSwap} style={{ ...ghostBtn, marginTop: 10, padding: "10px 14px", color: SYS.fg, borderColor: SYS.line }}>{T("swap")}</button>}
       <button data-search-howto onClick={() => { sfxTap(); searchHowTo(ex.name); }} className="b3d" style={{ ...bigBtn(C.panelHi, C.chalk), marginTop: 16, fontSize: 15, padding: 14 }}>{emo(T("searchWeb"))}</button>
@@ -10242,26 +10248,49 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
 }
 
 // ─── SESSION: WARM-UP ───────────────────────────────────────────────────────
-function Warmup({ done, setDone, onNext }) {
+function Warmup({ done, setDone, onNext, auto, onAuto }) {
   const night = useNight(), [at, setAt] = useState(() => Math.max(0, WARMUP.findIndex((_, i) => !done[i]))), [how, setHow] = useState(false);
   // 2.0.0: one exercise at a time, shown in the room; "Done" goes on to the next one, the last one starts the workout
-  const w = WARMUP[at], n = done.map((v, i) => v || i === at), left = WARMUP.findIndex((_, i) => !n[i]), next = [1, 2, 3].map(k => (at + k) % WARMUP.length).find(i => !n[i]);
+  const w = WARMUP[at], after = d => [1, 2, 3].map(k => (at + k) % WARMUP.length).find(i => !d[i]), n = done.map((v, i) => v || i === at), left = WARMUP.findIndex((_, i) => !n[i]), next = after(n);
+  // "By itself" (Michael, Jan 1, 2027: "as an option, some people like to have control"): like the stretches, 5 s to get ready, then the time of the
+  // exercise, a sound at half time and at the end. The choice is kept for the next workout.
+  const [run, setRun] = useState(null), go = i => { setAt(i); setRun({ ph: "prep", endAt: Date.now() + COOL_PREP * 1000 }); }, half = useRef(false);
+  const on = d => { const k = after(d); if (k === undefined) { onNext(d); return; } setDone(d); go(k); };
+  const secs0 = useCountdown(run && run.endAt,
+    () => { if (!run || !run.endAt) return; soundExercise(); if (run.ph === "prep") { half.current = false; setRun({ ph: "go", endAt: Date.now() + w.dur * 1000 }); } else { vibrate([250]); on(n); } },
+    k => { if (!run) return; if (run.ph === "prep") { if (k <= 3) soundPrepEnd(); } else if (w.half && !half.current && k <= w.dur / 2) { half.current = true; soundExercise(); vibrate([120]); } });
+  useEffect(() => { if (auto) go(at); }, []);
+  const secs = run ? (run.endAt ? secs0 : Math.ceil(run.rest / 1000)) : 0, prep = run && run.ph === "prep", turned = run && !prep && w.half && secs <= w.dur / 2;
+  const pause = () => { sfxTap(); setRun(run.endAt ? { ph: run.ph, rest: Math.max(500, run.endAt - Date.now()) } : { ph: run.ph, endAt: Date.now() + run.rest }); };
+  const swapMode = () => { unlockAudio(); sfxTap(); if (run) { setRun(null); onAuto(false); } else { go(at); onAuto(true); } };
     return (
-      <RoomStage k="work" id={w.id} night={night} tail={18} minMid="min(200px, 27vh)" padTop={96} data-warmup-list data-warm-step={w.id} onFig={() => { sfxTap(); setHow(true); }} fig={{ "aria-label": `${T("howTo")}: ${w.name}` }}
+      <RoomStage k="work" id={w.id} night={night} tail={18} minMid="min(200px, 27vh)" padTop={96} data-warmup-list data-warm-step={w.id} turn={turned ? w.half : undefined} onFig={() => { sfxTap(); setHow(true); }} fig={{ "aria-label": `${T("howTo")}: ${w.name}` }}
         top={<>
           <button type="button" data-warm-open onClick={() => { sfxTap(); setHow(true); }} style={{ ...btnBase, background: "transparent", padding: 0, textAlign: "left", pointerEvents: "auto", ...roomTitle(w.name) }}>{w.name}{roomInfo()}</button>
           <div data-warm-text style={{ fontSize: 16, lineHeight: 1.4, color: C.chalk, marginTop: 8, ...roomLines(4) }}>{w.how}</div>
         </>}
         deck={<>
-          <div data-warm-dose style={{ fontFamily: DISPLAY, fontSize: "min(calc(27px / var(--ts, 1)), 4.2vh)", fontWeight: 800, lineHeight: 1.12, letterSpacing: "-.01em", color: C.chalk, textAlign: "center", textWrap: "balance", marginBottom: "min(16px, 2vh)" }}>{w.dose}</div>
-          <RoomSteps list={WARMUP} done={done} at={at} name={x => x.name} onGo={i => { sfxTap(); setAt(i); }} data={{ "data-warm-steps": true }} />
-          <button data-key-main data-warm-done data-warmup-go={left < 0 || undefined} onClick={() => { sfxCheck(); if (left < 0) { onNext(n); return; } setDone(n); setAt(next); }} className="b3d" style={{ ...roomMain(), marginTop: "min(14px, 2vh)" }}>{left < 0 ? T("letsGo") : T("noteDone")}</button>
-          <button type="button" data-warmup-go={left >= 0 || undefined} data-warm-skip onClick={() => onNext(done)} style={{ ...roomQuiet(), ...(left < 0 ? { visibility: "hidden" } : {}) }}>{T("skipWarmup")}</button>
+          {run ? <div data-warm-run={run.ph} data-paused={run.endAt ? 0 : 1}>
+            <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+              <div data-warm-left style={{ fontFamily: DISPLAY, fontSize: roomNum(96), fontWeight: 800, lineHeight: 0.98, letterSpacing: "-.04em", color: prep ? C.signal : C.chalk, flexShrink: 0 }}><TabNum v={secs} /></div>
+              <div style={{ flex: 1, minWidth: 0, fontSize: 18, fontWeight: 600, lineHeight: 1.3, color: C.chalk }}><span data-warm-dose aria-live="polite">{prep ? capFirst(T("coolPrep", { n: secs }).split(/[,，、]/)[0]) : turned ? T("warmHalf" + w.half) : w.dose}</span>
+                {next !== undefined && <span style={{ display: "block", fontSize: 15, fontWeight: 500, color: `${C.chalk}cc`, marginTop: 3 }}>{T("next")}: {WARMUP[next].name}</span>}</div>
+            </div>
+            <div aria-hidden="true" style={{ height: 12, borderRadius: 6, background: `${C.chalk}3d`, overflow: "hidden", margin: "8px 0 min(14px, 2vh)" }}><div style={{ height: 12, borderRadius: 6, background: C.signal, transformOrigin: "0 0", transform: `scaleX(${Math.max(0, Math.min(1, secs / (prep ? COOL_PREP : w.dur)))})`, transition: "transform .9s linear" }} /></div>
+          </div> : <div data-warm-dose style={{ fontFamily: DISPLAY, fontSize: "min(calc(27px / var(--ts, 1)), 4.2vh)", fontWeight: 800, lineHeight: 1.12, letterSpacing: "-.01em", color: C.chalk, textAlign: "center", textWrap: "balance", marginBottom: "min(16px, 2vh)" }}>{w.dose}</div>}
+          <RoomSteps list={WARMUP} done={done} at={at} name={x => x.name} onGo={i => { sfxTap(); if (run) go(i); else setAt(i); }} data={{ "data-warm-steps": true }} />
+          {run ? <div style={{ display: "flex", gap: 8, marginTop: "min(14px, 2vh)" }}>
+            <button data-key-main data-warm-pause onClick={pause} className="b3d" style={{ ...roomMain(), flex: 1 }}>{run.endAt ? T("tp_pause") : T("start")}</button>
+            <button data-warm-next onClick={() => { sfxTap(); on(n); }} aria-label={T("newsNext")} style={{ ...roomSoft(), width: 72, borderRadius: 18, flexShrink: 0 }}><Arrow size="1.9em" style={{ color: C.chalk }} /></button>
+          </div> : <button data-key-main data-warm-done data-warmup-go={left < 0 || undefined} onClick={() => { sfxCheck(); if (left < 0) { onNext(n); return; } setDone(n); setAt(next); }} className="b3d" style={{ ...roomMain(), marginTop: "min(14px, 2vh)" }}>{left < 0 ? T("letsGo") : T("noteDone")}</button>}
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
+            <button type="button" data-warmup-go={left >= 0 || run || undefined} data-warm-skip onClick={() => onNext(done)} style={{ ...roomQuiet(), margin: "2px 0 0", padding: "8px 4px", textAlign: "left", lineHeight: 1.2, ...(left < 0 && !run ? { visibility: "hidden" } : {}) }}>{T("skipWarmup")}</button>
+            <button type="button" data-warm-auto={run ? 1 : 0} onClick={swapMode} style={{ ...roomQuiet(), margin: "2px 0 0", padding: "8px 4px", textAlign: "right", lineHeight: 1.2, display: "inline-flex", alignItems: "center", gap: 7 }}><Ico n={run ? "hand" : "play"} size={15} />{T(run ? "warmHand" : "warmAuto")}</button>
+          </div>
         </>}>
         {how && <RoomHow id={w.id} def={w} sub={w.dose} onClose={() => setHow(false)} />}
       </RoomStage>
     );
-  
 }
 
 // ─── SESSION: WORK ──────────────────────────────────────────────────────────
@@ -10269,12 +10298,20 @@ function Warmup({ done, setDone, onNext }) {
 const twoGood = (history, id) => { const at = LEVEL_UP_AT[id], L2 = at ? history.map(e => e.items.find(x => x.id === id)).filter(Boolean).slice(-2) : []; return L2.length === 2 && L2.every(x => { const n = x.res.map(numVal).filter(v => !isNaN(v)); return n.length && Math.min(...n) >= at; }); };
 const HARDER = { kIncl: "kKnee", kKnee: "k1", k1: "k3", k3: "k3e", r1: "r1e", bridge: "sbridge", n1: "n1q", b5: "b5l" };
 const DIFF_N = { easy: 0, mid: 1, hard: 2 };
-function SwapRoom({ item, exclude, history, onPick, onClose, canEver }) {
+// 2.0.0 (approved Jan 1, 2027): a set far under what makes muscles grow (about 5 to 30 reps close to failure) was too hard: the rest offers the next easier
+// exercise of the same kind. HARDER read backwards first (the same movement), then the hardest of the easier ones. Null = nothing easier is free.
+const TOO_FEW = 5, TOO_SHORT = 10;
+const tooHard = (id, v) => { const n = numVal(v), t = EX[id] && EX[id].type; return !isNaN(n) && n > 0 && (t === "reps" ? n < TOO_FEW : t === "time" ? n < TOO_SHORT : false); };
+function easierFor(slot, id, used) {
+  const can = altsFor(slot, used).filter(x => x !== id), own = Object.keys(HARDER).find(x => HARDER[x] === id); if (own && can.includes(own)) return own;
+  return can.filter(x => DIFF_N[EX[x].diff] < DIFF_N[EX[id].diff]).sort((a, b) => DIFF_N[EX[b].diff] - DIFF_N[EX[a].diff])[0] || null;
+}
+function SwapRoom({ item, exclude, history, onPick, onClose }) {
   const night = useNight(), G = ALT_GROUPS.find(x => x.includes(item.slot)) || [], list = useMemo(() => [...new Set([item.id, ...altsFor(item.slot, exclude), ...(item.base !== item.id ? [item.base] : [])])].sort((a, b) => DIFF_N[EX[a].diff] - DIFF_N[EX[b].diff] || G.indexOf(a) - G.indexOf(b)), []), up = twoGood(history, item.id) && list.includes(HARDER[item.id]) ? HARDER[item.id] : null;
   const [id, setId] = useState(() => up || list[Math.min(list.length - 1, list.indexOf(item.id) + 1)]), ex = EX[id], l = lastFor(history, id), strip = useRef(null), nm = String(ex.name);
   useBack(onClose); useEffect(() => { window.scrollTo(0, 0); const k = e => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []); // onClose only puts the list away, so the first one is as good as the last
   useEffect(() => { const b = strip.current, e = b && b.querySelector(`[data-swap-id="${id}"]`); if (e) b.scrollTo({ left: e.offsetLeft - b.clientWidth / 2 + e.offsetWidth / 2, behavior: reducedMotion() ? "auto" : "smooth" }); }, [id]);
-  const pick = x => { sfxTap(); setId(x); }, [ever, setEver] = useState(false); // for good (Michael, Jan 1, 2027: "more minimalistic, it takes too much room"): one tick next to Back, no row of its own
+  const pick = x => { sfxTap(); setId(x); }; // whether it stays in the plan is asked once, at the end of the workout (KeepSwaps; Michael, Jan 1, 2027)
   return <RoomStage k="work" id={id} night={night} tail={52} minMid="min(230px, 30vh)" padTop={96} data-swap-room={id} fig={{ "aria-label": nm }} onFig={() => {}}
     top={<><div style={{ fontFamily: DISPLAY, fontSize: `min(${fitFont(nm, 38, 15)}, 6.4vh)`, fontWeight: 800, lineHeight: 1.04, letterSpacing: "-.02em", color: C.chalk, textWrap: "balance" }}>{nm}</div>
       <div data-swap-line style={{ fontSize: 16, fontWeight: 600, marginTop: 7, lineHeight: 1.35, color: id === up ? C.signal : C.chalk }}>{id === up ? T("swapUp") : capFirst([T("diff_" + ex.diff), id === item.id ? T("swapNow") : l ? T("lastShort", { v: l.res.map(r => fmtRes(r, "")).join("/") }).replace(/^[\s.·,]+/, "").replace(/^./, c => c.toLowerCase()) : T("swapNew")].join(", "))}</div></>}
@@ -10282,11 +10319,8 @@ function SwapRoom({ item, exclude, history, onPick, onClose, canEver }) {
       <div ref={strip} data-swap-strip className="noBar" style={{ position: "relative", display: "flex", gap: 8, overflowX: "auto", margin: "0 -20px", padding: "4px 20px", scrollbarWidth: "none" }}>
         {list.map(x => { const on = x === id; return <button type="button" key={x} data-swap-id={x} aria-pressed={on} aria-label={EX[x].name} onClick={() => pick(x)} style={{ ...btnBase, position: "relative", flex: "0 0 96px", padding: "5px 5px 8px", borderRadius: 16, background: on ? C.signal : `${C.ink}d9`, color: on ? C.signalInk : C.chalk, fontSize: 13, fontWeight: 700, lineHeight: 1.2, textAlign: "center" }}><PlanPic id={x} style={{ width: 86, borderRadius: 11 }} /><span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", minHeight: "2.4em", marginTop: 6 }}>{EX[x].name}</span>{x === up && <span aria-hidden="true" style={{ position: "absolute", right: 9, top: 9, width: 24, height: 24, borderRadius: 99, background: C.mint, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="up" size={14} /></span>}</button>; })}
       </div>
-      <button data-key-main data-swap-go onClick={() => (id === item.id && !ever ? onClose() : onPick(id, ever))} className="b3d" style={roomMain()}>{T("swapHere")}</button>
-      <div style={{ display: "flex", justifyContent: canEver ? "space-between" : "center", alignItems: "center", gap: 12, margin: "-6px 0 0" }}>
-        <button type="button" data-swap-back onClick={() => { sfxBack(); onClose(); }} style={{ ...roomQuiet(), margin: 0, ...(canEver ? { paddingLeft: 4 } : {}) }}>{T("back")}</button>
-        {canEver && <button type="button" role="checkbox" aria-checked={ever} data-swap-ever onClick={() => { sfxTap(); setEver(!ever); }} style={{ ...roomQuiet(), margin: 0, paddingRight: 4, display: "flex", alignItems: "center", gap: 9 }}>{T("swapEver")}<span aria-hidden="true" style={{ width: 22, height: 22, boxSizing: "border-box", borderRadius: 7, flexShrink: 0, border: `2px solid ${ever ? C.chalk : `${C.chalk}99`}`, background: ever ? C.chalk : "transparent", color: C.ink, display: "flex", alignItems: "center", justifyContent: "center" }}>{ever && <Ico n="tick" size={14} />}</span></button>}
-      </div>
+      <button data-key-main data-swap-go onClick={() => (id === item.id ? onClose() : onPick(id))} className="b3d" style={roomMain()}>{T("swapHere")}</button>
+      <button type="button" data-swap-back onClick={() => { sfxBack(); onClose(); }} style={{ ...roomQuiet(), margin: "-6px auto 0" }}>{T("back")}</button>
     </div>} />;
 }
 
@@ -10377,8 +10411,12 @@ function KgField({ id, value, onChange, low }) { // low = a short screen: the un
   );
 }
 
-function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSwap, exclude, onLive, tail }) { // tail (2.0.0) = what the workout puts under the room (note, add an exercise)
+// 2.0.0 (approved Jan 1, 2027; Michael: "everywhere, but it jumps out only the first time, then only a text that warns"): what an exercise leans on or hangs from.
+const HOLD_ON = { frame: ["row1", "row3"], door: ["row2"], chair: ["n2", "r1e", "k3e", "bw_chair_dip", "bw_decline_push_up", "bw_pistol_squat_to_box", "bw_copenhagen_plank", "bw_short_lever_copenhagen_plank", "bw_step_up", "fw_dumbbell_bulgarian_split_squat", "fw_one_arm_dumbbell_row"], edge: ["kIncl", "bw_bodyweight_triceps_extension", "bw_single_leg_hip_thrust", "fw_dumbbell_hip_thrust"], table: ["bw_inverted_row_table"], sofa: ["bw_nordic_hamstring_curl"], bar: ["fw_pull_up", "fw_chin_up", "fw_dead_hang", "fw_hanging_knee_raise"], band: ["fw_band_pallof_press"] };
+const holdOn = id => Object.keys(HOLD_ON).find(k => HOLD_ON[k].includes(id));
+function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSwap, exclude, onLive, tail, held, onHeld, quiet }) { // tail (2.0.0) = what the workout puts under the room (note, add an exercise)
   const [swap, setSwap] = useState(false);
+  const thing = holdOn(item.id), [heldLater, setHeldLater] = useState(false), askHold = !!thing && !heldLater && !quiet && !(held || []).includes(thing);
   const ex = EX[item.id];
   const last = lastFor(history, item.id);
   const isLastRound = item.r === (item.n || rounds) - 1;
@@ -10488,7 +10526,10 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
         {canPace && <button data-pace-btn onClick={paceGo} style={workChip(false)}><Ico n="play" size={15} />{T("paceBtn")}</button>}
       </div>
   );
+  const holdNote = thing && item.r === 0 ? <div data-hold-note={thing} style={{ display: "flex", gap: 7, alignItems: "flex-start", fontSize: 15, fontWeight: 600, color: C.chalk, marginTop: 7, lineHeight: 1.3 }}><Ico n="shield" size={17} style={{ marginTop: 1, flexShrink: 0 }} />{T("heldNote")}</div> : null;
   const modals = <>
+      {askHold && !swap && <ConfirmBox icon="shield" title={T("heldT")} text={T("held_" + thing)} yes={T("heldYes")} no={T(onSwap ? "heldNo" : "heldLater")} yesData={{ "data-held": thing }}
+        onYes={() => { setHeldLater(true); if (onHeld) onHeld(thing); }} onNo={() => { setHeldLater(true); if (onSwap) setSwap(true); }} onDismiss={() => setHeldLater(true)} />}
       {how && <HowTo id={item.id} history={history} onClose={() => setHow(false)} onSwap={onSwap && ph === "ready" ? () => { sfxTap(); setHow(false); setSwap(true); } : null} />}
       {fast && (
         <Sheet short title={T("fastT")} onClose={() => setFast(null)}>
@@ -10640,7 +10681,7 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
         </>
       )}
   </>;
-  if (swap) return <SwapRoom item={item} exclude={exclude || []} history={history} onClose={() => setSwap(false)} canEver={!item.extra} onPick={(id, ever) => { setSwap(false); sfxCheck(); onSwap(item.slot, id, ever); }} />;
+  if (swap) return <SwapRoom item={item} exclude={exclude || []} history={history} onClose={() => setSwap(false)} onPick={id => { setSwap(false); sfxCheck(); onSwap(item.slot, id); }} />;
   return (
     <>
       {modals}
@@ -10649,10 +10690,12 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
           <div data-work-name style={{ fontFamily: DISPLAY, fontSize: `min(${fitFont(ex.name, (String(ex.name).length > 24 ? (tiny ? 28 : 34) : snug && !low && String(ex.name).length > 15 ? 35 : 42) * (tiny ? (carry || (wt && ex.unit) ? 0.52 : 0.68) : low || wt || carry ? 0.8 : 1), 15)}, 7vh${low && !tiny ? `, max(23px, ${(172 / String(ex.name).length).toFixed(1)}vw - ${Math.round(125 / String(ex.name).length)}px)` : ""})`, fontWeight: 800, lineHeight: 1.02, letterSpacing: "-.02em", color: C.chalk, hyphens: "auto", overflowWrap: "break-word", textWrap: "balance" }}>{ex.name}<span aria-hidden="true" style={{ display: "inline-flex", verticalAlign: "0.12em", marginLeft: 9, color: `${C.chalk}b3` }}><Ico n="info" size={22} /></span></div>
           {isLastRound && <div data-work-lastround={last ? 1 : 0} style={{ fontSize: 16, fontWeight: 600, color: C.signal, marginTop: 7, lineHeight: 1.3 }}>{T(last ? "lastRoundS" : "lastRoundNew")}</div> /* one advice at a time: a new exercise never says "give it all" next to "start easy" */}
           {goalOf(snug)}
+          {!snug && holdNote}
           {prevVal === null && !tiny && lastLine && <div data-work-last={0} style={{ fontSize: 16, color: C.chalk, marginTop: 7, lineHeight: 1.3 }}>{lastLine}</div>}
         </>}
         deck={<>{countPart}{(ph === "ready" && pace2 === "off") && <div style={{ display: "flex", justifyContent: "center" }}>{tools}</div>}</>}>
         <div data-work-more style={{ paddingTop: 6 }}>
+          {snug && holdNote}
           {snug && !isReps && <div data-hold-hint style={{ fontSize: 15, color: C.dim, lineHeight: 1.45, marginTop: 8 }}>{carry ? T("carryHint") : dur ? `${dur} ${T("secondsHint")}` : T("holdMaxHint")}</div>}
           {(low || wt || split) && history.length < 3 && isReps && <div data-count-hint style={{ fontSize: 15, color: C.dim, lineHeight: 1.45, marginTop: 8 }}>{T(prevVal !== null ? "countHint" : "countHint0")}</div>}
           {snug && wt && levelUpNow && <div data-goal-full>{goalOf(false)}</div> /* only where it says more than the short one under the name (Michael, Dec 28: "why is it there twice") */}
@@ -10789,7 +10832,7 @@ function RestPermCard({ perm, onPerm }) {
   );
 }
 const workChip = on => ({ ...ghostBtn, minHeight: 44, fontSize: 15, display: "inline-flex", alignItems: "center", gap: 7, padding: "9px 14px", color: on ? C.ink : C.chalk, background: on ? C.chalk : "transparent", borderColor: "transparent" });
-function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm, tail }) {
+function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm, tail, onEasier }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(iv); }, []);
   const left = Math.ceil((rest.endAt - now) / 1000);
@@ -10832,7 +10875,9 @@ function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm, tail }) {
     <>
       {askBox}{rest.pr && <Confetti count={55} />}
       <RoomStage k="rest" sit glug night={night} tail={52} minMid={tiny ? "min(210px, 22vh)" : "min(210px, 29vh)"} padTop={96} data-rest-room
-        top={<div data-rest-cheer style={{ fontFamily: DISPLAY, fontSize: tiny ? 24 : "clamp(24px, 3.9vh, 30px)", textShadow: `0 0 3px ${C.ink}, 0 0 9px ${C.ink}, 0 0 16px ${C.ink}`, fontWeight: 800, lineHeight: 1.05, letterSpacing: "-.015em", color: rest.pr ? C.signal : C.chalk, textWrap: "balance" }}>{noEmo(rest.cheer || T("cheerDefault"))}{newRound && <div style={{ fontSize: tiny ? 15 : 16, fontWeight: 500, letterSpacing: 0, lineHeight: 1.3, marginTop: tiny ? 3 : 6, color: C.chalk }}>{T("roundDone", { r: nextItem.r + 1, n: rounds })}</div>}</div>}
+        top={<div data-rest-cheer style={{ fontFamily: DISPLAY, fontSize: tiny ? 24 : "clamp(24px, 3.9vh, 30px)", textShadow: `0 0 3px ${C.ink}, 0 0 9px ${C.ink}, 0 0 16px ${C.ink}`, fontWeight: 800, lineHeight: 1.05, letterSpacing: "-.015em", color: rest.pr ? C.signal : C.chalk, textWrap: "balance" }}>{rest.easier ? T("hardT") : noEmo(rest.cheer || T("cheerDefault"))}{rest.easier && <>
+          <div style={{ fontSize: tiny ? 15 : 16, fontWeight: 500, letterSpacing: 0, lineHeight: 1.35, marginTop: 6, color: C.chalk, textWrap: "pretty", ...(tiny ? { display: "none" } : {}) }}>{T(rest.easier.on ? "hardOn" : "hardD")}</div>
+          <button type="button" data-easier={rest.easier.id} aria-pressed={!!rest.easier.on} onClick={() => { sfxTap(); onEasier(!rest.easier.on); }} style={{ ...btnBase, pointerEvents: "auto", display: "inline-flex", alignItems: "center", gap: 8, marginTop: 10, minHeight: 48, maxWidth: "100%", padding: "8px 16px", borderRadius: 16, background: rest.easier.on ? C.chalk : `${C.ink}e0`, color: rest.easier.on ? C.ink : C.chalk, fontFamily: BODY, fontSize: 16, fontWeight: 700, lineHeight: 1.2, letterSpacing: 0, textShadow: "none", textAlign: "left" }}><Ico n={rest.easier.on ? "tick" : "repeat"} size={17} style={{ flexShrink: 0 }} />{EX[rest.easier.id].name}</button></>}{!rest.easier && newRound && <div style={{ fontSize: tiny ? 15 : 16, fontWeight: 500, letterSpacing: 0, lineHeight: 1.3, marginTop: tiny ? 3 : 6, color: C.chalk }}>{T("roundDone", { r: nextItem.r + 1, n: rounds })}</div>}</div>}
         deck={<div data-rest-timer data-rest-left={left}>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
             <div className={left <= 3 && left > 0 ? "pulse" : ""} data-rest-over={over || undefined} style={{ fontFamily: DISPLAY, fontSize: roomNum(left > 0 ? (left >= 100 ? 84 : 112) : 64), fontWeight: 800, lineHeight: 0.98, letterSpacing: "-.04em", color: left <= 3 ? C.signal : C.chalk, flexShrink: 0 }}><TabNum v={left > 0 ? left : `−${mmss(over)}`} /></div>
@@ -13781,7 +13826,7 @@ function tourSteps(ch, x) {
   if (ch === 3) return [
     s("[data-warm-steps]", 0, { part: "warmup", opt: true, t: T("tourRoomWarm") }),
     s("[data-warm-open]", 0, { part: "warmup", opt: true, t: T("tourRoomHow") }), // 1.11.0: a tap on a picture opens it large, it can be turned
-    s("[data-warm-skip]", 1, { part: "warmup", opt: true, t: T("tourRoomSkip") }),
+    s("[data-warm-auto]", 1, { part: "warmup", opt: true, t: T("tourWarmAuto") }),
     s("[data-reps]", 2, { part: "work", opt: true, wait: 4000, and: e => { const row = e.parentElement.parentElement, w = row.nextElementSibling; return [row, w && w.firstElementChild]; } }) /* − number + and the word under it */,
     s("[data-work-fig]", 2, { part: "work", opt: true, ink: "moves", t: T("tourWorkFig") }), // 1.11.0: the exercise shows itself
     s("[data-kg-field]", 2, { part: "work", opt: true, t: T("tourKg") }), // 1.9.3: weights (1.9.0) had no bubble; only exercises with kg show it
@@ -14185,7 +14230,7 @@ function TourAsk({ onGo, onNo }) {
 // 1.8.2 (Michael: "a window in the middle to confirm, where it says what it is"): one centred question for a
 // button that can't be undone in one tap (remove, block, report, delete a chat, end a friend streak).
 // 1.9.0: `no` = own label for the second button, `onDismiss` = what back / a tap outside do (default: onNo)
-function ConfirmBox({ icon, title, text, yes, no, danger, onYes, onNo, onDismiss, yesData, children }) {
+function ConfirmBox({ icon, title, text, yes, no, danger, onYes, onNo, onDismiss, yesData, children, above }) {
   const dismiss = onDismiss || onNo;
   const [on, setOn] = useState(false);
   useEffect(() => { const r = requestAnimationFrame(() => setOn(true)); return () => cancelAnimationFrame(r); }, []);
@@ -14199,6 +14244,7 @@ function ConfirmBox({ icon, title, text, yes, no, danger, onYes, onNo, onDismiss
         <div style={{ display: "flex", justifyContent: "center" }}><BadgeIco n={icon} col={col} size={56} /></div>
         <div data-confirm-title style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: CJK.test(title) ? 24 : 28, lineHeight: 1.05, color: C.chalk, marginTop: 14, overflowWrap: "anywhere" }}>{title}</div>
         {text && <div data-confirm-text style={{ fontSize: 15, color: C.dim, marginTop: 10, lineHeight: 1.5 }}>{emo(text)}</div>}
+        {above}
         <div style={{ display: "flex", gap: 8, alignItems: "stretch", marginTop: 18 }}>
           <button type="button" data-confirm-no onClick={() => { sfxBack(); onNo(); }} style={{ ...btnBase, flex: 1, padding: "12px 12px", borderRadius: 14, ...SUNK(), color: C.chalk, fontSize: 15, fontWeight: 800 }}>{no || T("cancel")}</button>
           <button type="button" data-confirm-yes {...(yesData || {})} onClick={() => { sfxTap(); onYes(); }} className="b3d" style={{ ...(danger ? bigBtn("#d64545", "#fff") : bigBtn(C.signal, C.signalInk)), ...(danger ? { "--e": "#8a1f1f" } : {}), flex: 1, minWidth: 0, fontSize: 15, padding: "12px 10px", borderRadius: 14 }}>{yes}</button>
@@ -14414,7 +14460,15 @@ function TrialSave({ trial }) {
     </div>
   );
 }
-function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = [], history, onClose, onClaim }) {
+// 2.0.0 (Michael, Jan 1, 2027: "at the end of the workout he can choose whether his plan stays changed"): one question about all exercises swapped today
+function KeepSwaps({ list, onKeep }) {
+  const [on, setOn] = useState(() => list.map(() => true)), many = list.length > 1;
+  return <ConfirmBox icon="repeat" title={T("keepT")} text={many ? T("keepMany") : T("keepD", { a: EX[list[0][1]].name, b: EX[list[0][2]].name })} yes={T("keepYes")} no={T("keepNo")} yesData={{ "data-keep-yes": true }} onYes={() => onKeep(list.filter((_, i) => on[i]))} onNo={() => onKeep([])}
+    above={many && <div style={{ display: "grid", gap: 8, marginTop: 14 }}>{list.map((x, i) => <button type="button" key={x[0]} role="checkbox" aria-checked={on[i]} data-keep={x[0]} onClick={() => { sfxTap(); setOn(on.map((v, k) => (k === i ? !v : v))); }} style={{ ...btnBase, display: "flex", alignItems: "center", gap: 10, minHeight: 52, padding: "8px 12px", borderRadius: 14, ...SUNK(), color: C.chalk, textAlign: "left" }}>
+      <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontSize: 15, fontWeight: 700, lineHeight: 1.25 }}>{EX[x[2]].name}</span><span style={{ display: "block", fontSize: 13, fontWeight: 500, color: C.dim, lineHeight: 1.3, marginTop: 2 }}>{T("keepFor", { name: EX[x[1]].name })}</span></span>
+      <span aria-hidden="true" style={{ width: 24, height: 24, boxSizing: "border-box", borderRadius: 7, flexShrink: 0, border: `2px solid ${on[i] ? C.chalk : `${C.chalk}99`}`, background: on[i] ? C.chalk : "transparent", color: C.ink, display: "flex", alignItems: "center", justifyContent: "center" }}>{on[i] && <Ico n="tick" size={15} />}</span></button>)}</div>} />;
+}
+function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = [], history, onClose, onClaim, keep = [], onKeep }) {
   const gained = entry ? (xpGained ?? xpFor(entry)) : 0;
   const [shown, setShown] = useState(0);
   useEffect(() => {
@@ -14506,6 +14560,7 @@ function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = []
       `}</style>
         {celeb ? <StreakCelebration n={streakInfo(history.some(e => e.ts === entry.ts) ? history : [...history, entry], entry.date).n} history={history} entry={entry} onDone={() => setCeleb(false)} />
         : revOn ? <RewardReveal items={top3} onDone={() => { setRevOn(false); if (onClaim) onClaim(rev); }} /> : <Confetti />}
+        {!celeb && !revOn && keep.length > 0 && onKeep && <KeepSwaps list={keep} onKeep={onKeep} />}
         <RoomStage k="trail" night={night} cheer={!celeb && !revOn} tail={56} minMid="min(270px, 34vh)" under={(p, geo) => <Stones p={p} geo={geo} night={night} history={all} today={entry.date} next={entry.day ? DAYS[(DAYS.findIndex(x => x.id === entry.day) + 1) % DAYS.length].id : null} />}
           deck={<>
             <div data-sum-hero>
@@ -14687,7 +14742,7 @@ function restAfter(session, it, next) {
   if (!session.plan && !it.extra && !next.extra) return next.r !== it.r ? REST_ROUND : REST_BETWEEN;
   return it.rest || restApp(it.id); // 2.0.0 (Michael, Dec 28): the rest you set in the plan
 }
-function Session({ session, setSession, history, onSave, onClose, onMinimize, onLive, onClaim, onSwapEver }) {
+function Session({ session, setSession, history, onSave, onClose, onMinimize, onLive, onClaim, onSwapEver, held, onHeld, quiet, warmAuto, onWarmAuto }) {
   useWakeLock();
   const [confirmQuit, setConfirmQuit] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -14706,13 +14761,16 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
   const day = session.day ? DAYS.find(d => d.id === session.day) : null;
   const base = day ? session.base || Object.fromEntries(day.ids.map(slot => [slot, effId(slot)])) : {};
   const seq = sessionSeq(session);
-  const doSwap = (slot, id, ever) => { setSession({ ...session, swaps: { ...swaps, [slot]: id === base[slot] ? undefined : id } }); if (ever && onSwapEver) onSwapEver(slot, id); };
+  const doSwap = (slot, id) => setSession({ ...session, swaps: { ...swaps, [slot]: id === base[slot] ? undefined : id } });
+  // the easier exercise from the rest: from the next round on; in the last round only the question at the end offers it (session.want)
+  const doEasier = on => setSession(s => { const e = s.rest && s.rest.easier; if (!e) return s; const k = { ...(s.want || {}) }; if (on) k[e.slot] = e.id; else delete k[e.slot]; return { ...s, want: k, swaps: { ...(s.swaps || {}), [e.slot]: on ? e.id : e.was === base[e.slot] ? undefined : e.was }, rest: { ...s.rest, easier: { ...e, on } } }; });
+  const keep = day && session.phase === "summary" && !session.kept ? day.ids.map(slot => [slot, base[slot], (session.want || {})[slot] || swaps[slot]]).filter(x => x[2] && x[2] !== x[1] && EX[x[2]] && effId(x[0]) !== x[2]) : [];
   const usedIds = [...new Set(seq.map(x => x.id))];
   const hasResults = Object.values(session.results).some(a => a && a.some(realSet)); // 1.9.0: only sets above 0 are saved
   const sKg = session.kg || {};
 
   const finish = (coolDone = false) => {
-    const ids = [...new Set([...(day ? day.ids.flatMap(slot => [slot, base[slot], swaps[slot]].filter(Boolean)) : []), ...seq.map(x => x.id)])];
+    const ids = [...new Set([...(day ? day.ids.flatMap(slot => [slot, base[slot], swaps[slot]].filter(Boolean)) : []), ...seq.map(x => x.id), ...Object.keys(session.results)])].filter(id => EX[id]); // also what was swapped away after a set
     const len = id => Math.max(session.rounds || 0, ...seq.filter(x => x.id === id).map(x => x.r + 1));
     const items = ids
       .map(id => {
@@ -14779,6 +14837,7 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
     const cheer = rankUp ? `${T("newRank", { rank: RANKS[newRank].name })}` : pr ? T("newPR") : pick(L.cheers);
     if (rankUp) { sfxLevel(); vibrate([120, 60, 120, 60, 260]); } else if (pr) { sfxRecord(); vibrate([80, 40, 80]); } else if (seq.slice(session.pos + 1).some(x => x.id === it.id)) sfxCheck(); else sfxSet();
     playSound("rest", "timer", 0, rankUp ? 1.5 : pr ? 1.1 : 0.55);
+    const ease = day && !it.extra && !pr && tooHard(it.id, val) && !(session.want || {})[it.slot] && !(session.eased || []).includes(it.slot) ? easierFor(it.slot, it.id, usedIds) : null;
     // 1.9.0 (Michael, Nov 6): the weight level is shown after the set, on the rest, as a reward: the bar fills from
     // what this weight had before (an earlier set today, else last time's set at the same weight) to this set's reps
     let lvl = null;
@@ -14790,7 +14849,7 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
       else { const l = lastFor(history, it.id); if (l && l.kg) l.res.forEach((v, i) => { if (l.kg[i] === k && !isNaN(numVal(v))) from = Math.max(from, numVal(v)); }); }
       lvl = { id: it.id, kg: k, from: Math.min(from, n), to: n };
     }
-    setSession({ ...session, results, kg: kgs, phase: "rest", rest: { lvl, own: it.rest && secs === it.rest ? 1 : undefined, endAt: Date.now() + secs * 1000, total: secs, startAt: Date.now(), nextPos: session.pos + 1, newRound: !session.plan && next.r !== it.r && !next.extra, pr, cheer, tip: pick(L.facts), moti: pick([...L.moti, ...L.quotes]) } });
+    setSession({ ...session, results, kg: kgs, phase: "rest", ...(ease ? { eased: [...(session.eased || []), it.slot] } : {}), rest: { ...(ease ? { easier: { slot: it.slot, id: ease, was: it.id } } : {}), lvl, own: it.rest && secs === it.rest ? 1 : undefined, endAt: Date.now() + secs * 1000, total: secs, startAt: Date.now(), nextPos: session.pos + 1, newRound: !session.plan && next.r !== it.r && !next.extra, pr, cheer, tip: pick(L.facts), moti: pick([...L.moti, ...L.quotes]) } });
   };
   // 1.9.0: more exercises during the workout (not tired yet): straight sets after the rest, they count for today
   const addExtra = id => {
@@ -14835,7 +14894,7 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
   const flowTail = (
     <>
       {inFlow && (() => {
-        const prev = session.phase === "rest" && session.rest ? seq[session.rest.nextPos - 1] : null, nx = session.phase === "rest" && session.rest ? seq[session.rest.nextPos] : cur;
+        const q = session.phase === "rest" && session.rest ? seq[session.rest.nextPos - 1] : null, prev = q && session.rest.easier ? { ...q, id: session.rest.easier.was } : q, nx = session.phase === "rest" && session.rest ? seq[session.rest.nextPos] : cur;
         const targets = prev ? [{ key: `rest:${prev.id}:${prev.r}`, label: T("noteRest") }, { key: "ex:" + prev.id, label: EX[prev.id].name }, ...(nx && nx.id !== prev.id ? [{ key: "ex:" + nx.id, label: EX[nx.id].name }] : [])] : [{ key: "ex:" + cur.id, label: EX[cur.id].name }];
         return <NoteBox notes={session.notes || {}} targets={targets} onChange={(k, v) => setSession(s => ({ ...s, notes: { ...(s.notes || {}), [k]: v.slice(0, 300) } }))} />;
       })()}
@@ -14876,17 +14935,17 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
 
       <div key={`${session.phase}-${session.pos}`}>
       {session.phase === "warmup" && (
-        <Warmup done={session.warm} setDone={w => setSession({ ...session, warm: w })} onNext={w => { unlockAudio(); setSession({ ...session, ...(Array.isArray(w) ? { warm: w } : {}), phase: "work", pos: 0 }); }} />
+        <Warmup done={session.warm} setDone={w => setSession({ ...session, warm: w })} onNext={w => { unlockAudio(); setSession({ ...session, ...(Array.isArray(w) ? { warm: w } : {}), phase: "work", pos: 0 }); }} auto={warmAuto && !quiet} onAuto={onWarmAuto} />
       )}
       {session.phase === "work" && (
-        <Work key={`${session.pos}-${seq[session.pos].id}`} item={seq[session.pos]} rounds={session.rounds} history={history} sessionResults={session.results} sessionKg={sKg} onRecord={record} onSwap={day && !seq[session.pos].extra ? doSwap : null} exclude={usedIds} onLive={onLive} tail={flowTail} />
+        <Work key={`${session.pos}-${seq[session.pos].id}`} item={seq[session.pos]} rounds={session.rounds} history={history} sessionResults={session.results} sessionKg={sKg} onRecord={record} onSwap={day && !seq[session.pos].extra ? doSwap : null} exclude={usedIds} onLive={onLive} tail={flowTail} held={held} onHeld={onHeld} quiet={quiet} />
       )}
       {session.phase === "rest" && session.rest && (
-        <Rest key={session.rest.nextPos} rest={session.rest} nextItem={seq[session.rest.nextPos]} rounds={session.rounds} perm={restPerm} onPerm={restSupported() ? setRestPerm : null} tail={flowTail}
+        <Rest key={session.rest.nextPos} onEasier={doEasier} rest={session.rest} nextItem={seq[session.rest.nextPos]} rounds={session.rounds} perm={restPerm} onPerm={restSupported() ? setRestPerm : null} tail={flowTail}
           onEnd={(real, countAll) => setSession(s => {
             if (s.phase !== "rest" || !s.rest) return s;
             // the real rest is saved with the set before it: rests[exercise][set]
-            const prev = seq[s.rest.nextPos - 1], rests = { ...(s.rests || {}) };
+            const q = seq[s.rest.nextPos - 1], prev = q && s.rest.easier ? { ...q, id: s.rest.easier.was } : q, rests = { ...(s.rests || {}) };
             if (prev && typeof real === "number") { const a = [...(rests[prev.id] || [])]; a[prev.r] = countAll === false ? s.rest.total : real; rests[prev.id] = a; }
             const pause = countAll === false ? Math.max(0, real - s.rest.total) : 0;
             return { ...s, phase: "work", pos: s.rest.nextPos, rest: null, rests, ...(pause ? { startTs: s.startTs + pause * 1000 } : {}) };
@@ -14905,7 +14964,7 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
           <ExLibrary picked={usedIds} onPick={id => { addExtra(id); }} />
         </Sheet>
       )}
-      {session.phase === "summary" && <Summary entry={session.entry} trial={session.plan && session.plan.trial} xpBefore={session.xpBefore || 0} xpGained={session.xpGained} newCh={session.newCh || []} newAch={session.newAch || []} history={history} onClose={onClose} onClaim={onClaim} />}
+      {session.phase === "summary" && <Summary entry={session.entry} trial={session.plan && session.plan.trial} xpBefore={session.xpBefore || 0} xpGained={session.xpGained} newCh={session.newCh || []} newAch={session.newAch || []} history={history} onClose={onClose} onClaim={onClaim} keep={keep} onKeep={l => { if (l.length) onSwapEver(l.map(x => [x[0], x[2]])); setSession(s => ({ ...s, kept: 1 })); }} />}
       </div>
     </div>
   );
@@ -15887,13 +15946,12 @@ function AppMain() {
     return d.size;
   };
   const endTour = skipped => { setTourRun(null); if (skipped) { setMenuOpen(false); setUi({ ...uiRef.current, tourOff: true }); } }; // finishing Home leaves the ☰ menu open
+  // which part of the workout chapter is next (kept over a restart and to the next workout), null = none; windows of the workout wait for it
+  const tour3Part = () => { const seen = tourSeen(); return !tourOff() && (ui.tour3 || (seen.size > 0 && !ui.tourOff && !seen.has(3))) ? ui.tour3at || "warmup" : null; };
   // the workout chapter starts with a workout (after the guide was started, or when switched on in the chapter list)
   useEffect(() => {
-    if (tourWaits || tourOff() || tourRun || !session || !sessionOpen) return;
-    const seen = tourSeen();
-    if (!(ui.tour3 || (seen.size > 0 && !ui.tourOff && !seen.has(3)))) return;
-    const part = ui.tour3at || "warmup"; // which part of it is next (kept over a restart and to the next workout)
-    if (session.phase !== part) return;
+    if (tourWaits || tourRun || !session || !sessionOpen) return;
+    const part = tour3Part(); if (session.phase !== part) return;
     const t = setTimeout(() => setTourRun({ ch: 3, i: Math.max(0, tourSteps(3, tourX).findIndex(z => z.part === part)) }), 600);
     return () => clearTimeout(t);
   }, [session && session.phase, sessionOpen, tourRun, tourDone.size, ui.tour3, ui.tour3at, ui.tourOff, tourWaits]);
@@ -15969,7 +16027,7 @@ function AppMain() {
     setMenuOpen(false); setSessionOpen(false); setScreen("friends"); setAddSeq(n => n + 1);
   }), []);
 
-  const swapEver = (slot, id) => { const m = { ...(settings.exSwap || {}) }; if (id === slot) delete m[slot]; else m[slot] = id; setSettings({ ...settings, exSwap: m, exOff: (settings.exOff || []).filter(x => x !== id) }); };
+  const swapEver = l => { const m = { ...(settings.exSwap || {}) }; l.forEach(([slot, id]) => { if (id === slot) delete m[slot]; else m[slot] = id; }); const ids = l.map(x => x[1]); setSettings({ ...settings, exSwap: m, exOff: (settings.exOff || []).filter(x => !ids.includes(x)) }); };
   const start = (dayId, rounds, quick) => {
     const day = DAYS.find(d => d.id === dayId);
     // quick (1.10.0, "Only 5 minutes"): one round, straight to the first exercise
@@ -16284,7 +16342,7 @@ function AppMain() {
           {session && (
             <div style={{ display: sessionOpen ? "block" : "none" }} aria-hidden={!sessionOpen}>
               <Session session={session} setSession={setSession} history={history}
-                onSave={entry => setHistory(h => [...h, entry])} onSwapEver={swapEver}
+                onSave={entry => setHistory(h => [...h, entry])} onSwapEver={swapEver} held={ui.held} onHeld={k => setUi({ ...uiRef.current, held: [...new Set([...(uiRef.current.held || []), k])] })} quiet={!!tourRun || tour3Part() === session.phase} warmAuto={!!settings.warmAuto} onWarmAuto={v => setSettings({ ...settings, warmAuto: v })}
                 onClose={() => { setSession(null); setSessionOpen(true); setLive(null); setScreen("train"); reviewCheck(); if (settings.obMore && history.length) { setSettings({ ...settings, obMore: false }); if (acct.st !== "in") setOnboard("acct"); } }}
                 onMinimize={() => { setSessionOpen(false); setMenuOpen(true); }}
                 onLive={setLive} onClaim={items => setProfile({ ...profile, claim2: withClaims(claimOf(profile), items) })} />

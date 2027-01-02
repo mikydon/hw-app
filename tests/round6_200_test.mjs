@@ -30,13 +30,8 @@ const P = {
     if (await has(p, "[data-ob-have]")) { await tap(p, "[data-ob-have]"); await wait(p, 600); ok(!(await has(p, "[data-ob3]")), "the account step"); await tap(p, "[data-ob-back]"); await wait(p, 600); ok(await has(p, '[data-ob3="no"]'), "back leads to the questions"); } else ok(false, "the link to the account is there");
     await end(h, "have");
   },
-  swap: async () => {
-    const h = await open({ history: hist(3) }), p = h.page; await wait(p, 600); await tap(p, "[data-fstart-go]"); await wait(p, 900); await tap(p, "[data-warm-skip]"); await wait(p, 800); const was = (await get(p, "")).session;
-    await tap(p, "[data-work-swap]"); await wait(p, 800); ok(await has(p, "[data-swap-ever]"), "the tick is there"); const b = await p.evaluate(() => [...document.querySelectorAll("[data-swap-back], [data-swap-ever]")].map(e => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2))); ok(Math.abs(b[0] - b[1]) < 3, "on the same line as Back", b);
-    await shot(p, "r6_swap"); await tap(p, '[data-swap-strip] [data-swap-id][aria-pressed="false"]'); await wait(p, 500); await tap(p, "[data-swap-ever]"); await wait(p, 200); await tap(p, "[data-swap-go]"); await wait(p, 800);
-    const s = await get(p, "-settings"), slot = Object.keys(s.exSwap || {})[0], now = (await get(p, "")).session; ok(slot && s.exSwap[slot] !== slot && Object.values(now.swaps || {}).includes(s.exSwap[slot]), "replaced now and for good", [s.exSwap, now.swaps]);
-    await p.evaluate(() => { const k = "domaci-trening-v1", d = JSON.parse(localStorage.getItem(k)); d.session = null; localStorage.setItem(k, JSON.stringify(d)); }); await p.reload(); await p.waitForSelector("[data-fstart-go]"); await wait(p, 600); await tap(p, "[data-fstart-go]"); await wait(p, 800); const again = (await get(p, "")).session;
-    ok(again.base[slot] === s.exSwap[slot] && was.base[slot] === slot, "the next workout has it too", again.base); await end(h, "swap");
+  swap: async () => { // for good is asked once, at the end of the workout (round7_200_test keep); here: what is kept is there in the next workout
+    const h = await open({ history: hist(3), settings: { exSwap: { k1: "kKnee" } } }), p = h.page; await wait(p, 600); await tap(p, "[data-fstart-go]"); await wait(p, 900); ok((await get(p, "")).session.base.k1 === "kKnee", "the kept exercise is in the next workout", (await get(p, "")).session.base); await end(h, "swap");
   },
   rewards: async () => { // the first workout ends with more than four rewards: three cards are turned, all are counted, the summary shows three and "n more"
     const s = { day: "A", rounds: 3, phase: "cool", pos: 11, startTs: NOW.getTime() - 1140e3, base: { k1: "k1", row1: "row1", n1: "n1", b5: "b5" }, swaps: {}, warm: [true, true, true, true], results: { k1: [14, 13, 12], row1: [12, 12, 11], n1: [15, 14, 14], b5: ["45s", "40s", "40s"] } };
