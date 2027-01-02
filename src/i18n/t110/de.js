@@ -356,6 +356,7 @@ export default {
     ["Klarere Zahlen", "Jeden Montag fiel das Diagramm auf null, und nirgends stand, wann du trainierst.", "Die Linie endet mit deiner letzten vollen Woche, diese Woche ist ein Ring daneben. Die Statistik zeigt, zu welcher Uhrzeit du am meisten trainierst, und über den Abzeichen stehen die drei, denen du am nächsten bist."],
     ["Unterarmstütz", "Die Sekunden waren vom Boden aus schlecht zu sehen.", "Während du hältst, ist die Zahl so breit wie der Bildschirm, und ein Streifen zeigt, wie viel noch bleibt."],
     ["Kürzere Bildschirme", "Die Übungen des Tages waren nur Namen, alle 89 Joker lagen auf einmal auf dem Tisch und die Anmeldung begann mit einem langen Formular.", "Jede Übung des Tages zeigt dir die Figur. Von den gesperrten Jokern siehst du nur die des nächsten Levels. Du meldest dich mit einem Knopf an, mit Google oder per E-Mail."],
+    ["Freunde zusammen", "Auf dem Berg waren deine Freunde nur runde Bilder, und zum Hinzufügen musste man einen Code abtippen.", "Deine Freunde stehen als Menschen auf dem Berg. Jeder Tag, an dem jemand von euch trainiert, legt ein Scheit auf euer gemeinsames Feuer, jede Woche ein neues. Deinen Code gibt es auch als QR-Code: Ein Freund hält nur die Kamera darauf."],
   ],
   news1_11_2: [
     "Scrollen: oben auf jedem Bildschirm flüssiger, vor allem im Look Flüssigglas. Die obere Leiste wurde beim Verformen samt Knöpfen immer wieder neu gezeichnet.",

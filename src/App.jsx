@@ -31,6 +31,7 @@ import * as GM from "./game/engine.js";
 import { fairStats } from "./fair.js";
 import { restBridges, nextRest, REST_MAX } from "./restdays.js";
 import EN from "./i18n/en.js";
+import { qr, qrPath } from "./qr.js";
 import * as EC from "./economy.js";
 import { field as fxField, frames as fxFrames } from "./lookfx.js";
 import { water, waveForce } from "./water.js";
@@ -2062,13 +2063,19 @@ function exMatch(id, q) {
 }
 // 1.10.0 (idea 3, Michael approved Nov 14): a list's filters and order stay as you left them until the app closes
 // (search text does not: an old word in the field would hide things). Module memory, per list.
+const PickTick = ({ s = 20 }) => <svg viewBox="0 0 20 20" width={s} height={s} aria-hidden="true"><path d="M4.5 10.5l3.8 3.8 7.4-8" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const FLT_MEM = {};
 function useFltMem(list, key, init) {
   const k = list + "." + key, [v, setV] = useState(() => (k in FLT_MEM ? FLT_MEM[k] : typeof init === "function" ? init() : init));
   return [v, x => setV(cur => { const n = typeof x === "function" ? x(cur) : x; FLT_MEM[k] = n; return n; })];
 }
-function ExLibrary({ onPick, picked = [], exclude = [], autoFocus }) {
-  const [q, setQ] = useState("");
+// 2.0.0 (idea 69): every row has an empty circle that fills with a tick; what is picked stands on top too, so you can go on searching.
+// had = already in the plan (a pale tick, can't be tapped), max = how many more fit, onCode = a plan's code was pasted into the search.
+function ExLibrary({ onPick, picked = [], had = [], max = Infinity, exclude = [], autoFocus, onCode }) {
+  const [q, setQ0] = useState(""), setQ = v => { if (onCode && /HW2\s/i.test(v)) { setQ0(""); onCode(v); } else setQ0(v); };
+  const box = useRef(null), top = useRef(null), topH = useRef(0);
+  // the list must not move under the finger when the part on top grows above what is seen
+  useLayoutEffect(() => { const h = top.current ? top.current.offsetHeight + 10 : 0, d = h - topH.current, sc = box.current && box.current.closest(".sheetBox"); topH.current = h; if (d && sc && sc.scrollTop > 0) { const a = box.current.getBoundingClientRect().top + 56, v = sc.getBoundingClientRect().top; if (a + Math.max(0, h - d) < v) sc.scrollTop += d; } });
   const [eq, setEq] = useState(exEqLoad);
   const [grp, setGrp] = useFltMem("lib", "grp", null);
   const nq = normTxt(q);
@@ -2081,21 +2088,22 @@ function ExLibrary({ onPick, picked = [], exclude = [], autoFocus }) {
   const toggleEq = k => { const v = eq.includes(k) ? eq.filter(x => x !== k) : EQUIP_ORDER.filter(x => x === k || eq.includes(x)); const nv = v.length ? v : [k]; setEq(nv); exEqSave(nv); };
   const [fOpen, setFOpen] = useState(false);
   const row = m => {
-    const id = m.id, on = picked.includes(id);
+    const id = m.id, was = had.includes(id), on = was || picked.includes(id), off = was || (!on && picked.length >= max), pick = () => { if (off) return; sfxTap(); onPick(id); };
     return (
-      <div key={id} data-lib-row={id} onClick={() => { sfxTap(); if (openHowToGlobal) openHowToGlobal(id); }} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 12, background: C.panelHi, cursor: "pointer" }}>
+      <div key={id} data-lib-row={id} data-on={on ? 1 : 0} role="checkbox" aria-checked={on} aria-disabled={off} aria-label={EX[id].name} tabIndex={0} onClick={pick} onKeyDown={e => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pick(); } }} style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 12px 6px 4px", minHeight: 66, boxSizing: "border-box", borderRadius: 14, background: on && !was ? `${C.mint}24` : SOFT(), cursor: off ? "default" : "pointer" }}>
+        <PlanPic id={id} style={{ width: "clamp(56px, 18vw, 70px)", flexShrink: 0 }} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 15, fontWeight: 700, color: C.chalk, lineHeight: 1.25 }}>{EX[id].name}</div>
+          <div style={{ fontSize: 15, fontWeight: 700, color: C.chalk, lineHeight: 1.25, overflowWrap: "anywhere" }}>{EX[id].name}<NameQ id={id} /></div>
           {m.aka && <div data-lib-aka style={{ fontSize: 13, color: C.dim, marginTop: 2 }}>{T("exAka", { name: m.aka })}</div>}
-          <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 5, flexWrap: "wrap" }}><DiffChip id={id} pad="0 7px" />{LIB[id].eq !== "none" && <span style={{ fontSize: 11, color: C.dim }}>{T("eq_" + LIB[id].eq)}</span>}</div>
+          <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 4, flexWrap: "wrap" }}>{was ? <span data-lib-had style={{ fontSize: 13, color: C.dim }}>{T("exHad")}</span> : <><DiffChip id={id} pad="0 7px" />{LIB[id].eq !== "none" && <span style={{ fontSize: 11, color: C.dim }}>{T("eq_" + LIB[id].eq)}</span>}</>}</div>
         </div>
-        {onPick && <button data-lib-pick={id} aria-pressed={on} onClick={e => { e.stopPropagation(); sfxTap(); onPick(id); }} style={{ ...btnBase, flexShrink: 0, padding: "8px 12px", fontSize: 13, borderRadius: 12, display: "inline-flex", alignItems: "center", gap: 5, ...(on ? { background: `${C.mint}22`, color: C.mint, border: `1px solid ${C.mint}66` } : { background: C.signal, color: C.signalInk || C.ink }) }}><Ico n={on ? "check" : "plus"} size={15} />{T(on ? "exAdded" : "exAdd")}</button>}
+        <span data-lib-pick={id} aria-hidden="true" style={{ width: 30, height: 30, borderRadius: 15, flexShrink: 0, boxSizing: "border-box", border: on ? 0 : `2.5px solid ${C.chalk}80`, background: on ? C.mint : "transparent", color: C.ink, opacity: was ? 0.45 : off ? 0.3 : 1, display: "flex", alignItems: "center", justifyContent: "center" }}>{on && <PickTick />}</span>
       </div>
     );
   };
   const groups = nq ? [[null, shown]] : GROUPS_ORDER.map(g => [g, shown.filter(m => LIB[m.id].g === g)]).filter(x => x[1].length);
   return (
-    <div data-exlib style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+    <div ref={box} data-exlib style={{ display: "flex", flexDirection: "column", gap: 10, overflowAnchor: "none" }}>
       <FilterBar data="lib" qData="data-lib-search" q={q} setQ={setQ} placeholder={T("exSearch")} autoFocus={autoFocus} n={(grp ? 1 : 0) + (eq.length < EQUIP_ORDER.length ? 1 : 0)} onOpen={() => setFOpen(true)} />
       <FilterTags tags={[eq.length < EQUIP_ORDER.length && [eq.map(k => T("eq_" + k)).join(" · "), () => { setEq(EQUIP_ORDER); exEqSave(EQUIP_ORDER); }, { "data-lib-tag": "eq" }], grp && [T("bg_" + grp), () => setGrp(null), { "data-lib-tag": "grp" }]].filter(Boolean)} />
       {fOpen && <FilterSheet data="lib" onClose={() => setFOpen(false)} show={T("plStoreShow", { n: nf(shown.length) })}
@@ -2104,6 +2112,11 @@ function ExLibrary({ onPick, picked = [], exclude = [], autoFocus }) {
           [T("eqHint"), EQUIP_ORDER.map(k => [T("eq_" + k), eq.includes(k), () => toggleEq(k), { "data-lib-eq": k }])],
           [T("plStoreFocus"), [[T("eqAll"), !grp, () => setGrp(null), { "data-lib-grp": "" }], ...GROUPS_ORDER.map(g => [T("bg_" + g), grp === g, () => setGrp(grp === g ? null : g), { "data-lib-grp": g }])]],
         ]} />}
+      {picked.length > 0 && <div ref={top} data-lib-top={picked.length}>
+        <div style={{ ...sectionTitle, margin: "4px 4px 8px" }}>{T("exPicked", { n: nf(picked.length) })}</div>
+        {nq ? <div className="noBar" style={{ display: "flex", gap: 6, overflowX: "auto" }}>{picked.filter(id => LIB[id]).map(id => <button key={id} type="button" data-lib-chip={id} aria-label={`${T("plRemove")}: ${EX[id].name}`} onClick={() => { sfxTap(); onPick(id); }} style={{ ...btnBase, position: "relative", width: 66, height: 56, padding: 0, flexShrink: 0, borderRadius: 12, background: `${C.mint}24`, color: C.ink }}><PlanPic id={id} style={{ width: 62, margin: "0 auto" }} /><span aria-hidden="true" style={{ position: "absolute", right: 3, top: 3, width: 20, height: 20, borderRadius: 10, background: C.mint, display: "flex", alignItems: "center", justifyContent: "center" }}><PickTick s={14} /></span></button>)}</div>
+          : <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>{picked.filter(id => LIB[id]).map(id => row({ id }))}</div>}
+      </div>}
       {groups.map(([g, list]) => (
         <div key={g || "all"} data-lib-group={g || ""}>
           {g && <div style={{ ...sectionTitle, margin: "8px 4px 8px" }}>{T("bg_" + g)}</div>}
@@ -9228,12 +9241,63 @@ function hillSpots(board, me, deep = 1e9) { // deep = how far down the picture i
   const out = L.map(p => { const y = Math.max(last + gap, yOf(0.2 + 0.8 * Math.sqrt((p.xp || 0) / best))); last = y; return { p, y }; }); let low = y0; for (let k = out.length - 1; k >= 0; k--) { out[k].y = Math.min(out[k].y, low); low = out[k].y - gap; }
   return out.map(({ p, y }) => ({ p, t: tOf(y) }));
 }
+// 2.0.0 (idea 64): your friend code as a QR code: a tab under the paper, the code slides down over the whole screen, as wide as
+// it fits, white with a quiet edge, so the usual phone camera reads it (the link opens the app, or the website). No words.
+function QrPull({ me, pfp, link }) {
+  const [st, setSt] = useState(""), low = useMQ("(max-height: 560px)"), m = useMemo(() => (st ? qr(link) : null), [!!st, link]), t = useRef(0), btn = useRef(null);
+  const close = () => { if (st !== "in") return; sfxTap(); setSt("out"); t.current = setTimeout(() => { setSt(""); btn.current && btn.current.focus({ preventScroll: true }); }, reducedMotion() ? 0 : 250); };
+  useEffect(() => () => clearTimeout(t.current), []); useBack(close, st === "in");
+  const n = m ? m.length : 0, arrow = <span style={{ display: "flex", justifyContent: "center", padding: "10px 0 16px", transform: "rotate(180deg)" }}><Ico n="down" size={24} /></span>;
+  const who = <div style={{ display: "flex", alignItems: "center", gap: 14, minWidth: 0 }}><Avatar profile={{ name: me.nick, pfp }} size={52} /><span style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 800, lineHeight: 1.05, minWidth: 0, overflowWrap: "anywhere" }}>{me.nick}</span></div>;
+  const code = <div data-qr-code style={{ textAlign: "center", fontFamily: DISPLAY, fontSize: 28, fontWeight: 800, letterSpacing: ".03em", whiteSpace: "nowrap" }}>{fmtCode(me.code)}</div>;
+  const pic = m && <svg data-qr={n} role="img" aria-label={`QR ${fmtCode(me.code)}`} viewBox={`-4 -4 ${n + 8} ${n + 8}`} shapeRendering="crispEdges" style={{ display: "block", width: low ? "min(56vw, calc(100dvh - var(--sat, 0px) - 52px))" : "min(100%, calc(100dvh - var(--sat, 0px) - 300px))", flexShrink: 0, margin: "0 auto", background: "#fff", borderRadius: 12 }}><path d={qrPath(m)} fill="#000" /></svg>;
+  return <><button ref={btn} type="button" data-qr-pull onClick={() => { sfxTap(); setSt("in"); }} aria-label={`QR ${fmtCode(me.code)}`} style={{ ...btnBase, position: "absolute", left: "50%", bottom: -42, marginLeft: -62, width: 124, height: 50, padding: "4px 0 0", borderRadius: "0 0 16px 16px", background: "linear-gradient(#0002, transparent 24%), var(--pp2)", color: INKP, boxShadow: "0 6px 12px #0004", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, clipPath: "inset(8px -20px -24px)" }}><svg viewBox="0 0 7 7" width="21" height="21" aria-hidden="true" shapeRendering="crispEdges"><path d="M0 0h3v3h-3zM4 0h3v3h-3zM0 4h3v3h-3zM4 4h1v1h-1zM6 4h1v1h-1zM5 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1z" fill={INKP} /><path d="M1 1h1v1h-1zM5 1h1v1h-1zM1 5h1v1h-1z" fill="var(--pp2)" /></svg><Ico n="down" size={17} /></button>
+    {st && createPortal(<div data-qr-full={st} role="dialog" aria-modal="true" aria-label={fmtCode(me.code)} onClick={close} style={{ position: "fixed", inset: 0, zIndex: 95, background: SCRIM(0.88), overflow: "hidden", fontFamily: BODY, cursor: "pointer", opacity: st === "out" ? 0 : 1, transition: "opacity .25s ease-in" }}><style>{`@keyframes qrIn{from{transform:translateY(-104%)}}@media (prefers-reduced-motion:reduce){[data-qr-paper]{animation:none!important;transition:none!important}}`}</style>
+      <div data-qr-paper style={{ position: "absolute", left: 8, right: 8, top: 0, maxWidth: low ? 720 : 560, margin: "0 auto", boxSizing: "border-box", padding: `calc(var(--sat, 0px) + ${low ? 14 : 22}px) 14px 0`, borderRadius: "0 0 20px 20px", background: "linear-gradient(170deg, var(--pp1), var(--pp2))", color: INKP, animation: `qrIn .46s ${MO.ease} backwards`, transform: st === "out" ? "translateY(-104%)" : "none", transition: `transform .25s ${MO.exit}`, boxShadow: "0 18px 40px #0007" }}>
+        {low ? <div style={{ display: "flex", alignItems: "center", gap: 20, paddingBottom: 14 }}>{pic}<div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 16 }}>{who}<div style={{ display: "flex" }}>{code}</div>{arrow}</div></div>
+          : <><div style={{ padding: "0 6px 20px" }}>{who}</div><div style={{ position: "relative", borderTop: `3px dashed ${INKP}40`, margin: "0 -14px 18px" }}>{[0, 1].map(i => <span key={i} style={{ position: "absolute", [i ? "right" : "left"]: -13, top: -14, width: 26, height: 26, borderRadius: 13, background: "#07100d" }} />)}</div>{pic}<div style={{ paddingTop: 16 }}>{code}</div>{arrow}</>}
+      </div></div>, document.body)}</>;
+}
+// 2.0.0 (idea 62): friends stand on the mountain themselves, everybody the same height, no letters in circles
+const HillMan = ({ geo, q, X, Y, night }) => { const ppm = q.ppm * geo.s * (ROOMS.peak.mz || 1), w = 4 * ppm, up = 2.3 * ppm; return <RoomFig k="peak" night={night} g={{ x: X - w / 2, y: Y - up, w, h: up + 0.5 * ppm, ox: w / 2, oy: up, ppm }} />; };
+// 2.0.0 (idea 63): "Your fire". Every day you or a friend trained this week (from Monday) is one log; FIRE_MAX logs = the
+// biggest flame. The days are the ones the server checked (vdays: s = sets of a day, so a frozen day or a day off is never
+// a log); a friend without them (no backup yet) counts by the last workout on the list (days/{uid}, older versions).
+// They are read only when Together is open, at most every 10 minutes a friend, and never more than FIRE_N friends.
+const FIRE_MAX = 12, FIRE_N = 40, FIRE_EVERY = 10 * 60 * 1000;
+const weekLogs = (v, from, today) => { const ok = d => typeof d === "string" && d >= from && d <= today, s = v && v.s ? Object.keys(v.s).filter(d => v.s[d] > 0) : []; return new Set((s.length || !v || !v.old ? s : v.d || []).filter(ok)).size; };
+function useFire(on, friends) {
+  const today = dateKey(), from = weekStart(today), [got, setGot] = useState(() => { const m = cloudMem().fire || {}; return m.w === from ? m.p || {} : {}; }), ids = (friends || []).slice(0, FIRE_N).map(f => f.uid).join();
+  useEffect(() => {
+    if (!on || !ids) return; let dead = false; const m = cloudMem().fire || {}, have = m.w === from ? m.p || {} : {}, ask = ids.split(",").filter(u => !(have[u] && Date.now() - have[u].at < FIRE_EVERY));
+    if (!ask.length) return;
+    Promise.all(ask.map(u => Promise.resolve().then(() => cloud().getVdays(u)).catch(() => null).then(v => v || cloud().getDays(u).then(d => ({ d: d || [], old: true })).catch(() => null)).then(v => [u, v]))).then(L => {
+      const next = { ...have }; L.forEach(([u, v]) => { if (v) next[u] = { n: weekLogs(v, from, today), at: Date.now() }; });
+      setCloudMem({ fire: { w: from, p: next } }); if (!dead) setGot(next);
+    });
+    return () => { dead = true; };
+  }, [on, ids, from]);
+  return { from, today, n: u => (got[u] ? got[u].n : 0) };
+}
+function OurFire({ friends, history, on }) {
+  const f = useFire(on, friends), box = useRef(null), W = useWidth(box), mine = new Set(history.map(e => e.date).filter(d => d >= f.from && d <= f.today)).size;
+  const L = [{ uid: "", nick: T("fsYou"), n: mine }, ...(friends || []).map(x => ({ uid: x.uid, nick: x.nick, n: f.n(x.uid) })).sort((a, b) => b.n - a.n)], n = L.reduce((a, x) => a + x.n, 0), who = L.filter(x => x.n > 0), more = who.length - 6;
+  return <section ref={box} data-fire={n} style={{ ...FRAME(6, 18), background: C.ink, color: C.chalk, textAlign: "center", padding: "18px 16px 20px", margin: "0 0 20px", overflow: "hidden" }}>
+    <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.1 }}>{T("fireT")}</div>
+    <div style={{ display: "flex", justifyContent: "center", margin: "-6px 0 0" }}>{W > 0 && <FireCamp w={Math.min(330, W - 20)} logs={n} />}</div>
+    <div style={{ fontSize: 18, fontWeight: 700, marginTop: 6 }}>{n ? TP("fireN", n) : T("fireNone")}</div>
+    <div style={{ fontSize: 15, lineHeight: 1.45, color: C.dim, margin: "4px auto 0", maxWidth: 420 }}>{T(n >= FIRE_MAX ? "fireFull" : "fireD", { n: FIRE_MAX })}</div>
+    <div aria-hidden="true" style={{ display: "flex", gap: 5, margin: "14px auto 0", maxWidth: 320 }}>{Array.from({ length: FIRE_MAX }, (_, i) => <span key={i} style={{ flex: 1, height: 9, borderRadius: 5, background: i < n ? "#ffa94d" : `${C.chalk}2e` }} />)}</div>
+    {who.length > 0 && <div data-fire-who={who.length} style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "4px 18px", fontSize: 15, fontWeight: 600, marginTop: 14 }}>{who.slice(0, 6).map(x => <span key={x.uid} style={{ maxWidth: "100%", display: "inline-flex", gap: 6 }}><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{x.nick}</span>{x.n}</span>)}{more > 0 && <span style={{ color: C.dim }}>+{more}</span>}</div>}
+  </section>;
+}
 function FriendsHill({ board, me, onPick, tabs, title = true, children }) { // tabs, children = on its side: what stands on the right of the mountain
   const night = useNight(), split = useSplit(), W = (window.innerWidth - (useParts() ? 276 : 0)) / 2, H = window.innerHeight, L = board ? hillSpots(board, me, split ? 60 + (0.92 * H - 44) / Math.max((W + 56) / PW, H / PH) : 1e9) : [], low = Math.max(420, ...L.map(x => spot("peak", peakAt(x.t)).y)), mine = L.find(x => x.p.uid === me) || { t: 0.3 }, n = board ? board.findIndex(p => p.uid === me) + 1 : 0;
   return (
     <div data-fr-hill={L.length} style={{ containerType: "inline-size" }}><RoomStage k="peak" at={peakAt(mine.t)} sticky={!!tabs} top={tabs || <span />} night={night} tail={190} minMid={`calc(${((low - 60) / 3.9).toFixed(1)}cqw + 50px)`} /* from the flag to the last one: everybody fits */ padTop={split ? 78 : ROOM_PAD}
       tags={(p, geo) => L.map(({ p: x, t }) => { const q = spot("peak", peakAt(t)), [X, Y] = p(q.x, q.y), own = x.uid === me, l = X > geo.W / 2, z = 44; return own
         ? <span key={x.uid} data-hill-me={board.indexOf(x) + 1} style={{ ...roomTag(), pointerEvents: "none", display: "flex", alignItems: "center", minHeight: 32, fontWeight: 700, background: C.signal, color: C.signalInk, top: Y - 40 * geo.s, ...(l ? { right: geo.W - X + 26 * geo.s } : { left: X + 26 * geo.s }) }}>{T("trYou")}</span>
+        : can3() ? <Fragment key={x.uid}><HillMan geo={geo} q={q} X={X} Y={Y} night={night} /><button type="button" data-hill={x.uid} onClick={() => onPick(x)} style={{ ...btnBase, position: "absolute", zIndex: 3, padding: 0, background: "transparent", color: C.chalk, display: "flex", alignItems: "center", flexDirection: l ? "row-reverse" : "row", height: 48, top: Y - 48 * geo.s, maxWidth: l ? X + 24 * geo.s - 8 : geo.W - X + 24 * geo.s - 8, ...(l ? { right: geo.W - X - 24 * geo.s } : { left: X - 24 * geo.s }) }}><span aria-hidden="true" style={{ width: 50 * geo.s, flexShrink: 0 }} /><span style={{ ...roomTag(), position: "static", display: "flex", alignItems: "center", gap: 7, minHeight: 32, minWidth: 0, fontWeight: 600, boxSizing: "border-box" }}><span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{x.nick}</span>{x.lvl > 0 && <span data-hill-lvl={x.lvl} style={{ color: C.sky, fontWeight: 700, flexShrink: 0 }}>{x.lvl}</span>}</span></button></Fragment>
         : <button key={x.uid} type="button" data-hill={x.uid} onClick={() => onPick(x)} style={{ ...btnBase, position: "absolute", zIndex: 3, left: l ? undefined : X - z / 2, right: l ? geo.W - X - z / 2 : undefined, top: Y - z - 5, maxWidth: geo.W * 0.5, padding: 0, background: "transparent", color: C.chalk, display: "flex", flexDirection: l ? "row-reverse" : "row", alignItems: "center", gap: 6 }}>
             <span style={{ position: "relative", width: z, height: z, flexShrink: 0, borderRadius: 99, boxShadow: `0 0 0 3px ${C.chalk}, 0 5px 0 3px #1f150d38` }}><PersonAvatar p={x} size={z} /></span>
             <span style={{ minWidth: 0, padding: "6px 10px", borderRadius: 10, background: `${C.ink}e8`, fontSize: "calc(15px / var(--ts, 1))", fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{x.nick}</span></button>; })}
@@ -9359,7 +9423,7 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
         // 1.7.0 (tablet/PC): you and your friends on the left; the leaderboard and messages on the right
         // 2.0.0: your code and "add a friend" on one sheet of paper pinned to the wall, under the people
         const addPaper = (
-          <Paper data-fr-paper pin={2} style={{ margin: "6px 0 26px", padding: "20px 16px 16px" }}>
+          <Paper data-fr-paper pin={2} style={{ margin: "6px 0 60px", padding: "20px 16px 16px" }}>
             <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.1 }}>{T("frAdd")}</div>
             <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
               <input data-fr-add value={add} onChange={e => { setAdd(e.target.value); setAddMsg(""); }} onKeyDown={e => { if (e.key === "Enter") addFriend(); }} placeholder={T("frAddPh")} aria-label={T("frAddPh")}
@@ -9376,6 +9440,7 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
               <button data-fr-share onClick={share} style={{ ...btnBase, padding: "0 16px", minHeight: 50, borderRadius: 12, background: INKP, color: "#fdf7ea", fontSize: 15, flexShrink: 0 }}>{T("frShare")}</button>
             </div>
             {shareMsg && <div role="status" style={{ fontSize: 15, color: "#1f7a3f", marginTop: 8 }}>{shareMsg}</div>}
+            <QrPull me={me} pfp={profile.pfp} link={link} />
           </Paper>
         );
         const boardView = (
@@ -9394,6 +9459,7 @@ function FriendsMain({ acct, history, profile, social, onRename, chatWith, setCh
         const invN = EC.invCount(fx.rew);
         const togetherView = (
         <>
+          {friends && friends.length > 0 && <OurFire friends={friends} history={history} on={tab === "together"} />}
           {/* the code card above already has Share; this row says what a shared link earns and shares it too */}
           <Sect data-tg-invite style={{ padding: 0, overflow: "hidden" }}>
             <button type="button" data-tg-invite-share onClick={share} style={{ ...btnBase, width: "100%", display: "flex", alignItems: "center", gap: 12, padding: ROW_I, background: "transparent", color: C.chalk, textAlign: "left", borderRadius: 0 }}>
@@ -12983,6 +13049,95 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
   );
 }
 
+// 2.0.0 (idea 69): rows that are dragged by their dots. Heights may differ, the page rolls along at its edges, an unfolded row folds
+// first and the dragged one stays under the finger. Returns what each row needs and the start of a drag.
+function useRowDrag(n, move) {
+  const rows = useRef([]), box = useRef(null), [d, setD] = useState(null), stop = useRef(null);
+  useEffect(() => () => { if (stop.current) stop.current(); }, []);
+  useLayoutEffect(() => { if (!d || !d.drop) return; const el = rows.current[d.at]; if (el) el.getBoundingClientRect(); const id = requestAnimationFrame(() => setD({ rest: true, at: d.at })); setTimeout(() => setD(c => (c && c.from !== undefined ? c : null)), 260); return () => cancelAnimationFrame(id); }, [d && d.drop]);
+  const start = (e, i, fold) => {
+    if (e.button > 0 || stop.current) return; e.preventDefault(); e.stopPropagation();
+    const was = rows.current[i].getBoundingClientRect().top, bx = box.current; bx.style.transition = "none"; bx.style.minHeight = bx.offsetHeight + "px"; /* folding must not make the page shorter, it would roll under the finger */ flushSync(fold);
+    const R = rows.current.slice(0, n).map(x => { const b = x.getBoundingClientRect(); return { t: b.top, b: b.bottom, h: b.height, m: b.top + b.height / 2 }; }), base = was - R[i].t, s0 = window.scrollY, y0 = e.clientY;
+    let y = y0, to = i, dy = base, raf = 0;
+    const put = () => { dy = base + y - y0 + window.scrollY - s0; let t = i; for (let j = 0; j < n; j++) { if (j < i && R[i].t + dy < R[j].m) { t = j; break; } if (j > i && R[i].b + dy > R[j].m) t = j; } if (t !== to) { to = t; sfxTap(); } setD({ from: i, to, dy, h: R[i].h }); };
+    const roll = () => { const v = y < 130 ? -Math.min(12, (130 - y) / 6) : y > window.innerHeight - 90 ? Math.min(12, (y - window.innerHeight + 90) / 6) : 0; if (v) { const a = window.scrollY; window.scrollBy(0, v); if (window.scrollY !== a) put(); } raf = requestAnimationFrame(roll); };
+    const mv = ev => { y = ev.clientY; put(); };
+    const end = keep => { stop.current = null; cancelAnimationFrame(raf); window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", no); requestAnimationFrame(() => { bx.style.transition = "min-height .28s ease-out"; bx.style.minHeight = "0px"; }); if (!keep) return setD(null);
+      const slot = to > i ? R.slice(i + 1, to + 1).reduce((a, x) => a + x.h, 0) : -R.slice(to, i).reduce((a, x) => a + x.h, 0);
+      if (to !== i) { move(i, to); vibrate([20]); } setD({ drop: true, at: to, dy: dy - slot }); };
+    const up = () => end(true), no = () => end(false); stop.current = () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", no); };
+    window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", no); raf = requestAnimationFrame(roll); vibrate([12]); put();
+  };
+  const style = i => {
+    if (!d) return {};
+    const ease = `transform ${MO.t1} ${MO.ease}`;
+    if (d.drop || d.rest) return d.at === i ? { position: "relative", zIndex: 2, transform: d.drop ? `translateY(${d.dy}px)` : "translateY(0)", transition: d.drop ? "none" : ease } : {};
+    if (i === d.from) return { position: "relative", zIndex: 3, transform: `translateY(${d.dy}px) rotate(-1.4deg)`, background: "var(--pp1)", borderRadius: 12, boxShadow: "0 10px 22px #1f150d59", borderTopColor: "transparent", margin: "0 -8px", paddingLeft: 8, paddingRight: 8 };
+    return { position: "relative", transform: `translateY(${d.from < d.to && i > d.from && i <= d.to ? -d.h : d.from > d.to && i < d.from && i >= d.to ? d.h : 0}px)`, transition: ease };
+  };
+  return { box, ref: i => el => { rows.current[i] = el; }, style, start, on: !!(d && d.from !== undefined) };
+}
+// 2.0.0 (idea 69): a plan from an AI. The app sends nothing anywhere: you copy the text (the list of exercises and how to answer) into
+// your own AI and paste the code it gives you. The code = "HW2 k1 3, row1 3 r90, b5 3 40s": exercise, sets, seconds of a hold, rest.
+const aiText = () => {
+  const off = exOff(), one = id => `${id} = ${EX[id].name} (${LIB[id].g}, ${{ none: "no equipment", free: "free weights", machine: "machine" }[LIB[id].eq]}, ${{ easy: "easy", mid: "medium", hard: "hard" }[LIB[id].d]}${"tc".includes(LIB[id].k) ? ", held for seconds" : ""})`;
+  const L = Object.keys(LIB).filter(id => !LIB[id].way && !off.has(id) && EX[id]);
+  return `You make workout plans for the app HW App. Use only the exercises from the list below and write them by their code (the word before "=").
+
+Answer with a code on a line of its own, like this:
+HW2 k1 3, row1 3 r90, b5 3 40s
+
+- The number after the exercise is the number of sets (1 to ${PLN.MAX_SETS}).
+- "40s" is the hold time in seconds, only for exercises that are held.
+- "r90" is the rest after a set in seconds (${PLN.MIN_REST} to ${PLN.MAX_REST}). Leave it out when the usual rest is fine.
+- One code is one workout with at most ${PLN.MAX_ITEMS} exercises. If I want more workouts, write one code for each of them.
+- The app counts the repetitions itself, so don't write them into the code.
+- If you need to know something (equipment, pain, experience, time), ask me first. Talk to me in this language: ${(LANGS.find(l => l.code === LANG) || LANGS[0]).name}.
+
+Exercises:
+${L.map(one).join("\n")}
+
+What I want: `;
+};
+function aiPlan(text, had = []) { // → { items, skipped, over } or null when there is no code in it
+  const m = /HW2[\s:]+/i.exec(text); if (!m) return null;
+  const ids = {}; Object.keys(LIB).forEach(id => { if (!LIB[id].way && EX[id]) ids[id.toLowerCase()] = id; });
+  const items = []; let skipped = 0, whole = true;
+  for (const part of text.slice(m.index + m[0].length).split(/HW2[\s:]/i)[0].split(/[,;\n]/)) {
+    const x = /^[\s`*]*([a-z][a-z0-9_]*)\s*[:x×]?\s*(\d{1,2})(?:\s*[x×]\s*(\d{1,4})(?:\s*(s)(?![a-z]))?)?(?:\s+(\d{1,4})\s*s(?![a-z]))?(?:\s+r\s*(\d{1,3}))?[\s`*.]*(.*)$/i.exec(part); if (!x) { whole = false; continue; }
+    const id = ids[x[1].toLowerCase()], end = !x[7]; if (!id) { if (whole && end) skipped++; continue; } whole = end;
+    if (items.some(y => y.id === id)) continue;
+    const held = "tc".includes(LIB[id].k), sec = held ? +(x[5] || (x[4] && x[3]) || 0) : 0;
+    items.push({ id, sets: Math.max(1, Math.min(PLN.MAX_SETS, +x[2] || PLN.DEFAULT_SETS)), ...(sec ? { dur: Math.max(5, Math.min(1800, sec)) } : {}), ...PLN.restOf(x[6]) });
+  }
+  if (!items.length && !skipped) return null;
+  const fresh = items.filter(x => !had.includes(x.id)), room = Math.max(0, PLN.MAX_ITEMS - had.length);
+  return { items: fresh.slice(0, room), skipped, over: fresh.length - Math.min(fresh.length, room) };
+}
+function AiPlanSheet({ had, first = "", onAdd, onClose }) {
+  const [v, setV] = useState(first), [done, setDone] = useState(false), r = useMemo(() => aiPlan(v, had), [v, had]), t = useRef(0);
+  useEffect(() => () => clearTimeout(t.current), []);
+  const step = (n, a, b, x) => <div style={{ display: "flex", gap: 14, padding: "10px 0" }}><span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: 17, flexShrink: 0, background: C.panelHi, color: C.chalk, fontFamily: DISPLAY, fontWeight: 800, fontSize: 18, display: "flex", alignItems: "center", justifyContent: "center" }}>{n}</span><span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontSize: 16, fontWeight: 700, lineHeight: 1.3, paddingTop: 6, color: C.chalk }}>{a}</span>{b && <span style={{ display: "block", fontSize: 15, lineHeight: 1.45, color: C.dim, marginTop: 3 }}>{b}</span>}{x}</span></div>;
+  const note = (k, x) => <div {...{ [k]: "" }} role="status" style={{ fontSize: 15, lineHeight: 1.45, color: C.dim, margin: "10px 2px 0" }}>{x}</div>;
+  const copy = () => { sfxTap(); copyText(aiText()).then(() => { setDone(true); clearTimeout(t.current); t.current = setTimeout(() => setDone(false), 2500); }); };
+  return <Sheet title={T("aiPlT")} onClose={onClose}><div data-ai-plan={r ? r.items.length : ""}>
+    {!r ? <>{step(1, T("aiPl1"), T("aiPl1D"))}{step(2, T("aiPl2"), T("aiPl2D"))}{step(3, T("aiPl3"), null, <><input data-ai-code value={v} onChange={e => setV(e.target.value)} placeholder="HW2 …" aria-label={T("aiPl3")} autoCapitalize="off" autoCorrect="off" spellCheck={false} style={{ ...pwField(), width: "100%", marginTop: 10 }} />{v.trim() && <span data-ai-bad role="alert" style={{ display: "block", fontSize: 15, lineHeight: 1.45, color: C.dim, marginTop: 8 }}>{T("aiPlBad")}</span>}</>)}
+      <button type="button" data-ai-copy={done ? 1 : 0} onClick={copy} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 12, padding: 16, fontSize: 18, display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}><Ico n={done ? "check" : "copy"} size={19} />{T(done ? "copied" : "aiPlCopy")}</button></>
+    : <><div style={{ display: "flex", flexDirection: "column", gap: 8 }}>{r.items.map(x => <div key={x.id} data-ai-item={x.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "6px 14px 6px 6px", borderRadius: 14, background: SOFT(), minHeight: 66, boxSizing: "border-box" }}><PlanPic id={x.id} style={{ width: 70, flexShrink: 0 }} /><span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontSize: 16, fontWeight: 700, lineHeight: 1.25, color: C.chalk, overflowWrap: "anywhere" }}>{EX[x.id].name}<NameQ id={x.id} /></span><span style={{ display: "block", fontSize: 13, color: C.dim, marginTop: 2 }}>{[TP("sets", x.sets), x.dur && fmtHold(x.dur), x.rest && T("plRestShort", { t: fmtHold(x.rest) })].filter(Boolean).join(" · ")}</span></span></div>)}</div>
+      {!r.items.length && note("data-ai-none", T("aiPlNone"))}{r.skipped > 0 && note("data-ai-skip", TP("aiPlSkip", r.skipped))}{r.over > 0 && note("data-ai-over", T("plFullN", { n: PLN.MAX_ITEMS }))}
+      {r.items.length > 0 ? <button type="button" data-ai-add onClick={() => { sfxCheck(); onAdd(r.items); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 16, padding: 16, fontSize: 18 }}>{TP("plAddN", r.items.length)}</button> : <button type="button" data-ai-again onClick={() => { sfxTap(); setV(""); }} style={{ ...ghostBtn, marginTop: 14 }}>{T("plBack")}</button>}</>}
+  </div></Sheet>;
+}
+// 2.0.0 (idea 69): tick as many exercises as you like, one button adds them all
+function AddExSheet({ had, onAdd, onCode, onClose }) {
+  const [sel, setSel] = useState([]), max = PLN.MAX_ITEMS - had.length;
+  return <Sheet title={T("plAddEx")} onClose={onClose}><div data-add-many={sel.length}>
+    <ExLibrary picked={sel} had={had} max={max} onCode={onCode} onPick={id => setSel(s => (s.includes(id) ? s.filter(x => x !== id) : s.length < max ? [...s, id] : s))} />
+    {sel.length > 0 && <div style={{ position: "sticky", bottom: -26, padding: "12px 0 4px", background: `linear-gradient(transparent, ${C.over} 14px)`, marginTop: 4, zIndex: 2 }}>{sel.length >= max && <div data-add-full style={{ fontSize: 13, color: C.dim, textAlign: "center", marginBottom: 8 }}>{T("plFullN", { n: PLN.MAX_ITEMS })}</div>}<button type="button" data-add-go onClick={() => { sfxCheck(); onAdd(sel); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), padding: 16, fontSize: 18 }}>{TP("plAddN", sel.length)}</button></div>}
+  </div></Sheet>;
+}
+
 // 1.9.2: a plan is one workout: its name, group, exercises, and (Michael: "pick for Mon, Wed, Fri") the weekdays it is
 // in your week. A day that had another plan takes this one instead.
 function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, onPub }) {
@@ -12993,12 +13148,13 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
   const toggleShare = () => { if (!onShare || shBusy || !(plan.items || []).length) return; sfxTap(); setShBusy(true); setShErr("");
     onShare(plan, !shared).then(() => sfxCheck()).catch(e => setShErr(e && e.message === "full" ? T("plShareFull", { n: PLN.SHARE_MAX }) : e && e.message === "bad" ? T("plNameBad") : cloudErr(e) || T("frErr"))).finally(() => setShBusy(false)); };
   const wdNames = weekdaysShort();
-  const [adding, setAdding] = useState(false), [hints, setHints] = useState(false), [del, setDel] = useState(false);
+  const [adding, setAdding] = useState(false), [ai, setAi] = useState(null), [hints, setHints] = useState(false), [del, setDel] = useState(false);
   const [name, setName] = useState(plan.name || "");
   const [linkMsg, setLinkMsg] = useState("");
   useBack(onBack);
   const upd = fn => setP(cur => PLN.updatePlan(cur, plan.id, fn(cur.list.find(p => p.id === plan.id) || plan)));
   const items = plan.items || [], [sel, setOpenIt] = useState(undefined), openIt = sel === undefined ? (items[0] || {}).id : sel, wide = useWide(); // one exercise is unfolded at a time
+  const shift = (i, j) => upd(p => ({ items: PLN.moveItem(p, i, j).items })), drag = useRowDrag(items.length, shift);
   const warn = PLN.planHints(plan, LIB).length > 0 || weekHintsOf(P).some(h => h.kind === "rest");
   const chipS = on => ({ ...btnBase, padding: "7px 12px", fontSize: 13, borderRadius: 8, whiteSpace: "nowrap", flexShrink: 0, ...(on ? { background: INKP, border: `1px solid ${INKP}`, color: "#fdf7ea" } : { background: "transparent", border: "1px solid #12251f4d", color: INKP }) });
   const step = (on, label, data) => <button data-step={data} onClick={e => { e.stopPropagation(); sfxTap(); on(); }} aria-label={label} style={{ ...inkBtn(), width: 36, height: 36, borderRadius: 9, fontSize: 18 }}>{data.endsWith("-") ? "−" : "+"}</button>;
@@ -13044,19 +13200,20 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
       </div>
       <div data-plan-dayview style={{ marginTop: 20 }}>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 }}><span style={{ ...head, whiteSpace: "nowrap" }}>{T("secExercises")}</span><span style={{ display: "inline-flex", alignItems: "center", gap: 8, marginLeft: "auto" }}>{items.length > 0 && <span style={{ background: C.ink, borderRadius: 8, padding: "6px 7px", display: "inline-flex" }}><TypeMarks items={items} data="day" onTap={() => setHints(true)} /></span>}<button data-plan-tips onClick={() => { sfxTap(); setHints(true); }} aria-label={T("plTips")} style={{ ...inkBtn(), width: 40, height: 40, borderRadius: 10, position: "relative" }}><Ico n="bulb" size={19} color={INKP} />{warn && <span data-plan-warn style={{ position: "absolute", top: 5, right: 5, width: 8, height: 8, borderRadius: 99, background: "#c2452d" }} />}</button></span></div>
-        <div style={{ marginTop: 4 }}>
+        <div ref={drag.box} style={{ marginTop: 4 }}>
           {items.map((x, i) => {
             const ex = EX[x.id]; if (!ex) return null;
             const timed = ex.type === "time" || ex.type === "carry", dur = x.dur || ex.dur, rest = x.rest || restApp(x.id), on = openIt === x.id, patch = o => upd(p => ({ items: PLN.patchItem(p, x.id, o).items }));
             return (
-              <div key={x.id} data-plan-item={x.id} data-open={on ? 1 : 0} style={{ borderTop: i ? INKL : "none", padding: "8px 0" }}>
+              <div key={x.id} ref={drag.ref(i)} data-plan-item={x.id} data-open={on ? 1 : 0} style={{ borderTop: i ? INKL : "none", padding: "8px 0", ...drag.style(i) }}>
                 <div role="button" tabIndex={0} data-plan-item-open={x.id} aria-expanded={on} aria-label={ex.name} onClick={() => { sfxTap(); setOpenIt(on ? "" : x.id); }} onKeyDown={e => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setOpenIt(on ? "" : x.id); } }} style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}>
                   <PlanPic id={x.id} style={{ width: 66, flexShrink: 0 }} />
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: "block", fontSize: 15, fontWeight: 700, lineHeight: 1.25, overflowWrap: "anywhere" }}>{ex.name}<NameQ id={x.id} style={{ color: INKD }} /></span>
                     <span data-plan-item-sum style={clipSub}>{[TP("sets", x.sets || PLN.DEFAULT_SETS), timed && fmtHold(dur), T("plRestShort", { t: fmtHold(rest) })].filter(Boolean).join(" · ")}</span>
                   </span>
-                  <Arrow style={{ color: INKD, transform: on ? "rotate(-90deg)" : "rotate(90deg)", transition: `transform .2s ${MO.ease}` }} />
+                  {items.length > 1 ? <span data-plan-grip={x.id} role="button" tabIndex={0} aria-label={`${T("plMove")}: ${ex.name}`} onClick={e => e.stopPropagation()} onPointerDown={e => drag.start(e, i, () => setOpenIt(""))} onKeyDown={e => { const j = e.key === "ArrowUp" ? i - 1 : e.key === "ArrowDown" ? i + 1 : -1; if (j >= 0 && j < items.length) { e.preventDefault(); e.stopPropagation(); sfxTap(); shift(i, j); } }} style={{ display: "grid", gridTemplateColumns: "6px 6px", gap: 5, padding: "13px 9px", margin: "0 -5px 0 0", touchAction: "none", cursor: "grab", flexShrink: 0 }}>{Array.from({ length: 6 }, (_, j) => <span key={j} aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 3, background: INKP }} />)}</span>
+                    : <Arrow style={{ color: INKD, transform: on ? "rotate(-90deg)" : "rotate(90deg)", transition: `transform .2s ${MO.ease}` }} />}
                 </div>
                 {on && <div data-plan-item-more>
                   {line("repeat", capFirst(T("plSets")), <>
@@ -13075,8 +13232,6 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
                     {val(fmtHold(rest), !!x.rest, { "data-plan-resttime": rest, "data-own": x.rest ? 1 : 0 })}
                     {step(() => patch({ rest: Math.min(PLN.MAX_REST, rest + 15) }), `${T("plRestSet")} +15 s`, "rest+")}</>, { "data-plan-restrow": "" })}
                   <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-                    {act("data-plan-up", x.id, "arrowUp", T("plUp"), !i, () => upd(p => ({ items: PLN.moveItem(p, i, i - 1).items })))}
-                    {act("data-plan-down", x.id, "arrowDown", T("plDown"), i === items.length - 1, () => upd(p => ({ items: PLN.moveItem(p, i, i + 1).items })))}
                     <span style={{ flex: 1 }} />
                     {act("data-plan-rm", x.id, "trash", T("plRemove"), false, () => { upd(p => ({ items: PLN.removeItem(p, x.id).items })); setOpenIt(""); })}
                   </div>
@@ -13085,7 +13240,10 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
             );
           })}
         </div>
-        <button data-plan-add onClick={() => { sfxTap(); setAdding(true); }} disabled={items.length >= PLN.MAX_ITEMS} style={{ ...btnBase, width: "100%", marginTop: 8, padding: "13px 12px", borderRadius: 10, border: "1.5px dashed #12251f73", background: "#12251f0a", color: INKP, fontSize: 15, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Ico n="plus" size={17} color={INKP} />{T("plAddEx")}</button>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
+          <button data-plan-add onClick={() => { sfxTap(); setAdding(true); }} disabled={items.length >= PLN.MAX_ITEMS} style={{ ...btnBase, flex: "1 1 130px", minHeight: 48, padding: "10px 10px", borderRadius: 10, border: "1.5px dashed #12251f73", background: "#12251f0a", color: INKP, fontSize: 15, fontWeight: 700, lineHeight: 1.2, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Ico n="plus" size={17} color={INKP} />{T("plAddEx")}</button>
+          <button data-plan-ai onClick={() => { sfxTap(); setAi(""); }} disabled={items.length >= PLN.MAX_ITEMS} style={{ ...btnBase, flex: "1 1 130px", minHeight: 48, padding: "10px 10px", borderRadius: 10, border: "1.5px dashed #12251f73", background: "#12251f0a", color: INKP, fontSize: 15, fontWeight: 700, lineHeight: 1.2, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Ico n="bot" size={19} color={INKP} />{T("aiPlT")}</button>
+        </div>
       </div>
       </ClipBoard>
       {/* 1.10.0 plan library: show this plan on your profile, so friends can save a copy (never your weights) */}
@@ -13109,10 +13267,9 @@ function PlanEditor({ plan, P, setP, onBack, shared, nShared = 0, onShare, pub, 
       </Sect>
       </div>
       {adding && (
-        <Sheet title={T("plAddEx")} onClose={() => setAdding(false)}>
-          <ExLibrary picked={items.map(x => x.id)} onPick={id => upd(p => ({ items: (items.some(x => x.id === id) ? PLN.removeItem(p, id) : PLN.addItem(p, id)).items }))} />
-        </Sheet>
+        <AddExSheet had={items.map(x => x.id)} onClose={() => setAdding(false)} onCode={v => { setAdding(false); setAi(v); }} onAdd={ids => { upd(p => ({ items: ids.reduce((a, id) => PLN.addItem(a, id), p).items })); setAdding(false); }} />
       )}
+      {ai !== null && <AiPlanSheet had={items.map(x => x.id)} first={ai} onClose={() => setAi(null)} onAdd={list => { upd(p => ({ items: list.reduce((a, x) => PLN.patchItem(PLN.addItem(a, x.id), x.id, x), p).items })); setAi(null); }} />}
       {hints && <PlanHintsSheet plan={plan} P={P} onClose={() => setHints(false)} />}
       {del && <ConfirmBox icon="trash" danger title={T("plDeleteQ", { name: planTitle(plan) })} text={T("plDeleteD")} yes={T("plDelete")} yesData={{ "data-plan-del-yes": true }} onNo={() => setDel(false)} onYes={() => { setDel(false); setP(cur => PLN.delPlan(cur, plan.id)); undoSay(planTitle(plan), () => LIVE.plans(cur => planBack(cur, plan, P))); onBack(); }} />}
     </Screen>
@@ -14506,6 +14663,7 @@ function tourSteps(ch, x) {
     s("[data-plan-card]", 6, { tap: true, opt: true }),
     s("[data-plan-days-set]", 7, { opt: true, wait: 450 }),
     s("[data-plan-dayview]", 8, { opt: true }),
+    s("[data-plan-grip]", 8, { opt: true, t: T("tourGrip") }), s("[data-plan-ai]", 8, { opt: true, t: T("tourAiPl") }), // 2.0.0
     s("[data-plan-restrow]", 8, { opt: true, t: T("tourPlRest") }), // 2.0.0: your own rest after an exercise
     s("[data-plan-tips]", 9, { opt: true }),
     s("[data-plan-share-box]", 9, { opt: true, t: T("tourPlShare") }), // 1.10.0: show the plan on your profile / in the store
@@ -14531,11 +14689,13 @@ function tourSteps(ch, x) {
     ...[],
     s('[data-seg="friends"]', 2, { tap: true, opt: true, wait: 400, t: tt(2, "frFriends") }),
     s("[data-fr-code]", 1, { opt: true, wait: 600 }), // 2.0.0: the code is on the paper above the list
+    s("[data-qr-pull]", 1, { opt: true, wait: 400, t: T("tourQr") }),
     s('[data-fr-view="friends"]', 3, { opt: true, wait: 600 }),
     s("[data-fr-row]", 3, { opt: true, wait: 400, t: T("tourPins") }), // 2.0.0: up to four friends stay on top
     // 1.10.0 Together: invite, duos, the friends leaderboard
     s('[data-seg="together"]', 4, { tap: true, opt: true, wait: 400, t: tt(4, "frTogether") }),
     s("[data-hill], [data-hill-me]", 5, { opt: true, wait: 600, t: T("tourHill") }),
+    s("[data-fire]", 5, { opt: true, wait: 600, t: T("tourFire") }), // 2.0.0
     s("[data-tg-invite]", 5, { opt: true, wait: 600 }),
     s("[data-tg-duos]", 5, { opt: true, wait: 400, t: T("tourTgDuos") }),
     s('[data-fr-view="board"]', 5, { opt: true, wait: 400, t: T("tourTgBoard") }),
@@ -15321,13 +15481,14 @@ function Stones({ p, geo, night, history, today, next, onPick, open }) {
   return out;
 }
 // a camp by the trail: he sits at a fire (the streak); w = its width in px
-function FireCamp({ w, style }) {
+function FireCamp({ w, style, logs }) { // logs: how big the fire is (undefined = the usual one, 0 = not burning)
+  const big = logs === undefined ? 1 : logs ? 0.5 + 0.9 * Math.min(1, logs / 12) : 0;
   const s = w / 390, q = spot("fire", ROOMS.fire.at), f = spot("fire", [0.58, -0.12, 0.1]), ppm = q.ppm * s, fw = 2.3 * ppm, up = 2.2 * ppm, x = q.x * s, y = (q.y - 227) * s;
   return <div data-fire-camp aria-hidden="true" style={{ position: "relative", width: w, height: 390 * s, flexShrink: 0, ...style }}>
-    <span className="fcGlow" style={{ position: "absolute", left: f.x * s - 130 * s, top: (f.y - 227) * s - 140 * s, width: 260 * s, height: 260 * s, background: "radial-gradient(closest-side, #ff9a3d59, #ff9a3d00)" }} />
+    {big > 0 && <span className="fcGlow" style={{ transform: `scale(${Math.max(0.6, big)})`, position: "absolute", left: f.x * s - 130 * s, top: (f.y - 227) * s - 140 * s, width: 260 * s, height: 260 * s, background: "radial-gradient(closest-side, #ff9a3d59, #ff9a3d00)" }} />}
     <img src="room/fire.webp" alt="" draggable={false} style={{ position: "absolute", left: 0, top: 0, width: w, display: "block" }} />
     {can3() && <RoomFig k="fire" sit night g={{ x: x - fw / 2, y: y - up, w: fw, h: up + 0.5 * ppm, ox: fw / 2, oy: up, ppm }} />}
-    <span style={{ position: "absolute", zIndex: 2, left: f.x * s - 25 * s, top: (f.y - 227) * s - 61 * s, width: 50 * s, height: 67 * s }}><img className="fcFlame" src="room/flame.webp" alt="" draggable={false} style={{ width: "100%", display: "block" }} /></span>
+    {big > 0 && <span data-flame={big.toFixed(2)} style={{ position: "absolute", zIndex: 2, left: f.x * s - 25 * s, top: (f.y - 227) * s - 61 * s, width: 50 * s, height: 67 * s, transform: `scale(${big})`, transformOrigin: "50% 92%", transition: "transform .6s" }}><img className="fcFlame" src="room/flame.webp" alt="" draggable={false} style={{ width: "100%", display: "block" }} /></span>}
   </div>;
 }
 // One of the summary's three numbers: icon, value, label
@@ -15661,7 +15822,7 @@ class CrashGuard extends Component {
 export default function App() { return <CrashGuard><AppMain /></CrashGuard>; }
 function AppMain() {
   // 1.11.0: Esc closes the sheet or the question on top, like Android's back button (the menu, the bell, ⓘ and the guide have their own)
-  useEffect(() => { const k = e => { if (e.key === "Escape" && !e.defaultPrevented && document.querySelector(".sheetWrap:not([data-ghost]), [data-confirm], [data-body-near], [data-chest-open], [data-nose], [data-way-screen]")) backTopRun(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
+  useEffect(() => { const k = e => { if (e.key === "Escape" && !e.defaultPrevented && document.querySelector(".sheetWrap:not([data-ghost]), [data-confirm], [data-body-near], [data-chest-open], [data-nose], [data-way-screen], [data-qr-full=in]")) backTopRun(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
   useEffect(() => { startDecoWatch(); }, []); // 1.11.0: loops pause off the screen
   const [history, setHistory] = useState(SEED_HISTORY);
   const [session, setSession] = useState(null);

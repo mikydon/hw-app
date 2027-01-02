@@ -356,6 +356,7 @@ export default {
     ["Numeri più chiari", "Ogni lunedì il grafico scendeva a zero e niente diceva quando ti alleni.", "La linea finisce con la tua ultima settimana intera e questa settimana è un anello accanto. Le statistiche mostrano a che ora ti alleni di più, e sopra i distintivi ci sono i tre a cui sei più vicino."],
     ["Plank", "I secondi si vedevano male da terra.", "Mentre tieni la posizione il numero occupa tutta la larghezza e una barra mostra quanto manca."],
     ["Schermate più corte", "Gli esercizi del giorno erano solo nomi, tutti gli 89 jolly stavano insieme sul tavolo e l'accesso iniziava con un lungo modulo.", "Il personaggio ti mostra ogni esercizio del giorno. Dei jolly bloccati vedi solo quelli del prossimo livello. Accedi con un pulsante, con Google o con l'e-mail."],
+    ["Amici insieme", "Sulla montagna i tuoi amici erano solo immagini rotonde, e per aggiungere qualcuno bisognava scrivere un codice.", "I tuoi amici stanno sulla montagna come persone. Ogni giorno in cui uno di voi si allena aggiunge un ceppo al vostro fuoco, uno nuovo ogni settimana. Il tuo codice è anche un QR: un amico ci punta la fotocamera."],
   ],
   news1_11_2: [
     "Scorrimento: più fluido in cima a ogni schermata, soprattutto con l'aspetto Vetro liquido. La barra in alto si ridisegnava di continuo, pulsanti compresi, mentre cambiava forma.",

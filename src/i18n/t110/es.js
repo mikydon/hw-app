@@ -356,6 +356,7 @@ export default {
     ["Números más claros", "Cada lunes el gráfico caía a cero y nada decía cuándo entrenas.", "La línea acaba en tu última semana completa y esta semana es un anillo al lado. Las estadísticas muestran a qué hora entrenas más, y sobre las insignias están las tres que tienes más cerca."],
     ["Plancha", "Los segundos se veían mal desde el suelo.", "Mientras aguantas, el número ocupa todo el ancho y una barra muestra cuánto queda."],
     ["Pantallas más cortas", "Los ejercicios del día eran solo nombres, los 89 comodines estaban todos a la vez en la mesa y el inicio de sesión empezaba con un formulario largo.", "El personaje te muestra cada ejercicio del día. De los comodines bloqueados ves solo los del siguiente nivel. Entras con un botón, con Google o por e-mail."],
+    ["Amigos juntos", "En la montaña tus amigos eran solo imágenes redondas, y para añadir a alguien había que escribir un código.", "Tus amigos están en la montaña como personas. Cada día que entrena alguno de vosotros echa un leño a vuestro fuego, uno nuevo cada semana. Tu código también es un QR: un amigo solo tiene que apuntarle con la cámara."],
   ],
   news1_11_2: [
     "Desplazamiento: más fluido en la parte de arriba de cada pantalla, sobre todo con el aspecto Cristal líquido. La barra superior se dibujaba de nuevo una y otra vez, con sus botones, mientras cambiaba de forma.",

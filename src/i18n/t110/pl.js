@@ -356,6 +356,7 @@ export default {
     ["Czytelniejsze liczby", "W każdy poniedziałek wykres spadał do zera i nigdzie nie było widać, kiedy ćwiczysz.", "Linia kończy się na ostatnim pełnym tygodniu, a ten tydzień to kółko obok. Statystyki pokazują, o której ćwiczysz najczęściej, a nad odznakami są trzy, do których masz najbliżej."],
     ["Plank", "Sekundy były źle widoczne z podłogi.", "Kiedy trzymasz, liczba zajmuje całą szerokość, a pasek pokazuje, ile zostało."],
     ["Krótsze ekrany", "Ćwiczenia dnia były tylko nazwami, na stole leżało naraz 89 jokerów, a logowanie zaczynało się długim formularzem.", "Każde ćwiczenie dnia pokazuje postać. Z zablokowanych jokerów widzisz tylko te z następnego poziomu. Logujesz się jednym przyciskiem, przez Google lub e-mail."],
+    ["Znajomi razem", "Na górze znajomi byli tylko okrągłymi obrazkami, a dodanie kogoś wymagało przepisania kodu.", "Znajomi stoją na górze jako ludzie. Każdy dzień, w którym ktoś z was ćwiczy, dokłada polano do wspólnego ogniska, co tydzień nowego. Twój kod jest też kodem QR: znajomy tylko kieruje na niego aparat."],
   ],
   news1_11_2: [
     "Przewijanie: płynniejsze u góry każdego ekranu, najbardziej w wyglądzie Płynne szkło. Górny pasek podczas zmiany kształtu rysował się ciągle od nowa razem z przyciskami.",

@@ -356,6 +356,7 @@ export default {
     ["Angka yang lebih jelas", "Setiap Senin grafik jatuh ke nol, dan tidak terlihat kapan kamu latihan.", "Garisnya berakhir di minggu penuh terakhirmu, dan minggu ini adalah lingkaran di sebelahnya. Statistik menunjukkan jam berapa kamu paling sering latihan, dan di atas lencana ada tiga yang paling dekat denganmu."],
     ["Plank", "Detiknya susah dilihat dari lantai.", "Selama kamu menahan, angkanya selebar layar dan sebuah garis menunjukkan sisanya."],
     ["Layar yang lebih pendek", "Gerakan hari itu hanya nama, ke-89 joker terhampar sekaligus di meja, dan masuk akun dimulai dengan formulir panjang.", "Tokohnya memperagakan setiap gerakan hari itu. Dari joker yang terkunci, kamu hanya melihat yang dari level berikutnya. Masuk dengan satu tombol, lewat Google atau e-mail."],
+    ["Teman bersama", "Di gunung, temanmu hanya gambar bulat, dan menambah seseorang berarti mengetik kode.", "Temanmu berdiri di gunung sebagai orang. Setiap hari salah satu dari kalian latihan menambah sebatang kayu ke api bersama, baru setiap minggu. Kodemu juga ada sebagai kode QR: teman cukup mengarahkan kamera."],
   ],
   news1_11_2: [
     "Gulir: lebih mulus di bagian atas setiap layar, terutama pada tampilan Kaca cair. Bilah atas dulu terus digambar ulang bersama tombolnya saat berubah bentuk.",

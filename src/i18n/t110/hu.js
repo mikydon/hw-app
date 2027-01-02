@@ -356,6 +356,7 @@ export default {
     ["Érthetőbb számok", "Minden hétfőn nullára esett a grafikon, és sehol sem látszott, mikor edzel.", "A vonal az utolsó teljes hétnél ér véget, ez a hét egy karika mellette. A statisztika megmutatja, hány órakor edzel a leggyakrabban, a jelvények fölött pedig ott az a három, amelyhez a legközelebb vagy."],
     ["Plank", "A másodperceket a földről nehéz volt látni.", "Amíg tartod, a szám teljes szélességű, és egy csík mutatja, mennyi van hátra."],
     ["Rövidebb képernyők", "A nap gyakorlatai csak nevek voltak, az asztalon egyszerre feküdt mind a 89 joker, a bejelentkezés pedig hosszú űrlappal kezdődött.", "A nap minden gyakorlatát megmutatja a figura. A zárt jokerekből csak a következő szintűeket látod. Egy gombbal lépsz be, Google-lel vagy e-maillel."],
+    ["Barátok együtt", "A hegyen a barátaid csak kerek képek voltak, és a hozzáadáshoz kódot kellett beírni.", "A barátaid emberként állnak a hegyen. Minden nap, amikor valamelyikőtök edz, egy hasábot tesz a közös tűzre, hetente újra. A kódod QR-kódként is megvan: a barátod csak ráirányítja a kamerát."],
   ],
   news1_11_2: [
     "Görgetés: minden képernyő tetején simább, leginkább a Folyékony üveg megjelenésnél. A felső sáv alakváltás közben a gombokkal együtt folyton újrarajzolódott.",

@@ -356,6 +356,7 @@ export default {
     ["Des chiffres plus clairs", "Chaque lundi, le graphique tombait à zéro et rien ne disait quand tu t'entraînes.", "La ligne s'arrête à ta dernière semaine complète, cette semaine est un anneau à côté. Les stats montrent à quelle heure tu t'entraînes le plus, et au-dessus des badges se trouvent les trois dont tu es le plus proche."],
     ["Gainage", "Les secondes se voyaient mal depuis le sol.", "Pendant que tu tiens, le chiffre prend toute la largeur et une barre montre ce qu'il reste."],
     ["Des écrans plus courts", "Les exercices du jour n'étaient que des noms, les 89 jokers étaient tous sur la table et la connexion commençait par un long formulaire.", "Le personnage te montre chaque exercice du jour. Parmi les jokers verrouillés, tu ne vois que ceux du prochain niveau. Tu te connectes avec un bouton, avec Google ou par e-mail."],
+    ["Les amis ensemble", "Sur la montagne, tes amis n'étaient que des images rondes, et pour ajouter quelqu'un il fallait taper un code.", "Tes amis sont sur la montagne en personne. Chaque jour où l'un de vous s'entraîne ajoute une bûche à votre feu, un nouveau chaque semaine. Ton code existe aussi en QR : un ami le vise avec son appareil photo."],
   ],
   news1_11_2: [
     "Défilement : plus fluide en haut de chaque écran, surtout avec le style Verre liquide. La barre du haut se redessinait sans cesse, boutons compris, pendant qu'elle changeait de forme.",

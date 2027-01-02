@@ -356,6 +356,7 @@ export default {
     ["Jasnější čísla", "Každé pondělí spadl graf na nulu a nikde nebylo, kdy cvičíš.", "Čára končí posledním celým týdnem a tento týden je kroužek vedle ní. Statistiky ukážou, v kolik hodin cvičíš nejčastěji, a nad odznaky jsou tři, ke kterým máš nejblíž."],
     ["Plank", "Sekundy byly ze země špatně vidět.", "Zatímco držíš, číslo je přes celou šířku a proužek ukazuje, kolik zbývá."],
     ["Kratší obrazovky", "Cviky dne byly jen názvy, na stole leželo najednou všech 89 jokerů a přihlášení začínalo dlouhým formulářem.", "Každý cvik dne ti ukáže postavička. Ze zamčených jokerů vidíš jen ty z dalšího levelu. Přihlásíš se jedním tlačítkem, přes Google nebo e-mailem."],
+    ["Přátelé spolu", "Na hoře byly z přátel jen kulaté obrázky a při přidávání se musel opisovat kód.", "Přátelé stojí na hoře jako lidé. Za každý den, kdy někdo z vás cvičí, přibude poleno na společný oheň, každý týden nový. Tvůj kód je i jako QR kód: kamarád na něj jen namíří fotoaparát."],
   ],
   news1_11_2: [
     "Posouvání: nahoře na každé obrazovce je plynulejší, nejvíc ve vzhledu Tekuté sklo. Horní lišta se při změně tvaru kreslila pořád znovu i s tlačítky.",

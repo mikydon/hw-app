@@ -1,6 +1,7 @@
 // 2.0.0, ninth round (Michael, Jan 2, 2027): more than last time, the wide number while holding, charts without this week, when you
-// train, the three nearest badges, 7 days of calories, signing in, the day's exercises, the jokers of the next level, the chest.
-// node tests/round9_200_test.mjs [sum hold stats near kc sign day jokers chest fit]
+// train, the three nearest badges, 7 days of calories, signing in, the day's exercises, the jokers of the next level, the chest, friends on the
+// mountain, your fire, the QR code.
+// node tests/round9_200_test.mjs [sum hold stats near kc sign day jokers chest hill qr fit]
 import { start, entry, T } from "./harness.mjs";
 const want = process.argv.slice(2), ok = (a, b, x) => T.ok(a, b + (a || x === undefined ? "" : " → " + JSON.stringify(x)));
 const NOW = new Date(2026, 11, 29, 14), key = i => { const d = new Date(NOW); d.setDate(d.getDate() - i); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -11,7 +12,7 @@ const KC = { sex: "m", height: 180, weight: 80, activity: "light", goal: { type:
 const wait = (p, t) => p.waitForTimeout(t), has = (p, q) => p.evaluate(q => [...document.querySelectorAll(q)].some(x => x.getClientRects().length), q), txt = (p, q) => p.evaluate(q => { const e = [...document.querySelectorAll(q)].find(x => x.getClientRects().length); return e ? e.innerText : ""; }, q);
 const tap = (p, q, i = 0) => p.evaluate(([q, i]) => { const e = [...document.querySelectorAll(q)].filter(x => x.getClientRects().length)[i]; if (e) e.click(); return !!e; }, [q, i]);
 const go = async (p, k) => { await p.evaluate(() => scrollTo(0, 0)); if (!(await tap(p, `[data-side-nav] ${k}`))) { await tap(p, "[data-menu-btn]"); await wait(p, 500); await tap(p, k); } await wait(p, 1000); };
-const open = async (o = {}) => start({ lang: o.lang || "en", clock: NOW.getTime(), mobile: !(o.w > 900), viewport: { width: o.w || 390, height: o.h || 844 }, init: () => { window.__hwNo3d = 1; window.__hwNoReveal = 1; window.__hwNoCeleb = 1; window.__hwTestHooks = true; }, seed: { history: o.history || hist, kcal: KC, profile: { birth: { y: 2000, m: 3, d: 5 }, ...o.profile }, settings: { sndFx: false, ...o.settings }, ...(o.session ? { session: o.session } : {}) } });
+const open = async (o = {}) => start({ lang: o.lang || "en", clock: NOW.getTime(), mobile: !(o.w > 900), viewport: { width: o.w || 390, height: o.h || 844 }, gl: o.gl || 0, cloud: o.cloud, init: o.gl ? () => { window.__hwNoReveal = 1; window.__hwNoCeleb = 1; window.__hwTestHooks = true; } : () => { window.__hwNo3d = 1; window.__hwNoReveal = 1; window.__hwNoCeleb = 1; window.__hwTestHooks = true; }, seed: { history: o.history || hist, kcal: KC, profile: { birth: { y: 2000, m: 3, d: 5 }, ...o.profile }, settings: { sndFx: false, ...o.settings }, ...(o.session ? { session: o.session } : {}) } });
 const end = async (h, n) => { ok(!h.errors.length, n + ": no errors", h.errors); await h.close(); };
 // what sticks out of a box: its words against its own edges and the screen's
 const over = (p, q) => p.evaluate(q => { const b = [...document.querySelectorAll(q)].find(x => x.getClientRects().length); if (!b) return "none"; const R = b.getBoundingClientRect(), out = R.right > innerWidth + 1 || R.left < -1 ? ["box"] : []; b.querySelectorAll("*").forEach(e => { if (!e.children.length && e.textContent.trim() && e.getClientRects().length) { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(); if (t.right > R.right + 1 || t.left < R.left - 1) out.push(e.textContent.slice(0, 24)); } }); return out.join("|"); }, q);
@@ -55,6 +56,24 @@ const P = {
   // 74: the chest stands on the table, on any screen
   chest: async () => { for (const [w, hh] of [[390, 844], [1280, 800]]) { const h = await open({ w, h: hh }), p = h.page; await go(p, '[data-screen="shop"]'); await tap(p, "[data-chest-btn]"); await wait(p, 500); ok(/surf_table/.test(await p.evaluate(() => getComputedStyle(document.querySelector("[data-chest-open]")).backgroundImage)), "on the table " + w); await end(h, "chest " + w); } },
   // every language fits on the smallest phone
+  // 62, 63: friends stand on the mountain as people; a log for every day when one of you really trained (frozen days don't count)
+  hill: async () => {
+    const mon = i => key(i), D = (days, fr) => ({ d: [...days, ...fr].map(mon), s: Object.fromEntries(days.map(i => [mon(i), 9])), k: [], f: fr.map(mon), r: [] });
+    const cloud = { friends: [{ uid: "f1", nick: "Zuzka", xp: 9000, lvl: 14, streak: 9 }, { uid: "f2", nick: "Peter", xp: 4000, lvl: 9, streak: 3 }], vdays: { f1: D([0], [1]), f2: D([9], [0]) }, days: {} };
+    for (const gl of [1, 0]) {
+      const h = await open({ cloud, gl, history: [...hist, { ...hist[39], date: key(1), ts: NOW.getTime() - 864e5 }] }), p = h.page; await go(p, '[data-screen="friends"]'); await tap(p, '[data-seg="together"]'); await wait(p, 2200);
+const men = await p.evaluate(() => [...document.querySelectorAll("canvas")].filter(x => x.getClientRects().length && x.width > 20).length); ok(men === (gl ? 4 : 0), gl ? "three people on the mountain and one at the fire" : "without 3D the round pictures", men);
+      if (gl) ok(/Zuzka[\s\S]*14/.test(await txt(p, '[data-hill="f1"]')), "the name with the level", await txt(p, '[data-hill="f1"]')); ok((await over(p, "[data-fire]")).length === 0, "the fire's board fits", await over(p, "[data-fire]"));
+      // Tuesday Dec 29: I trained on Monday (key 1), Zuzka on Tuesday; her frozen Monday and Peter's frozen Tuesday are no logs
+      ok((await p.evaluate(() => +document.querySelector("[data-fire]").dataset.fire)) === 2, "two logs this week, frozen days don't count", await txt(p, "[data-fire]"));
+      await tap(p, '[data-hill="f1"]'); await wait(p, 900); ok(await has(p, ".sheetWrap, [data-profile-page], [data-fr-profile]"), "a tap opens the friend"); await end(h, "hill"); } },
+  // 64: the code slides down over the whole screen, a tap or Esc puts it away
+  qr: async () => {
+    for (const [w, hh] of [[390, 844], [320, 568], [740, 360], [1280, 800]]) {
+      const h = await open({ w, h: hh, cloud: { friends: [{ uid: "f1", nick: "Zuzka", xp: 9000, lvl: 14, streak: 9 }] } }), p = h.page; await go(p, '[data-screen="friends"]'); await wait(p, 600); ok(await tap(p, "[data-qr-pull]"), `${w}: the tab under the paper`); await wait(p, 900);
+      const r = await p.evaluate(() => { const b = document.querySelector("[data-qr]").getBoundingClientRect(), c = document.querySelector("[data-qr-code]").getBoundingClientRect(); return [b.left, b.top, innerWidth - b.right, innerHeight - b.bottom, b.width / (+document.querySelector("[data-qr]").dataset.qr + 8), innerHeight - c.bottom, b.width - b.height]; });
+      ok(r.slice(0, 4).every(x => x >= 0) && r[4] >= 4 && r[5] >= 0 && Math.abs(r[6]) < 1, `${w}: all of it in sight, big enough squares`, r);
+      await p.keyboard.press("Escape"); await wait(p, 600); ok(!(await has(p, "[data-qr-full]")), `${w}: Esc puts it away`); await tap(p, "[data-qr-pull]"); await wait(p, 900); await tap(p, "[data-qr-full]"); await wait(p, 600); ok(!(await has(p, "[data-qr-full]")) && (await has(p, "[data-fr-paper]")), `${w}: a tap too`); await end(h, "qr " + w); } },
   fit: async () => {
     for (const lang of ["en", "sk", "cs", "pl", "hu", "uk", "de", "es", "fr", "it", "pt", "zh", "ja", "ko", "id"]) { const h = await open({ lang, w: 320, h: 568 }), p = h.page, bad = [], look = async (n, q) => { const o = await over(p, q); if (o) bad.push(n + ": " + o); };
       await tap(p, "[data-room-day]"); await wait(p, 600); await look("day", ".sheetWrap > *"); await p.keyboard.press("Escape"); await wait(p, 300); await go(p, '[data-screen="calories"]'); await look("kc", "[data-kc-week7]");

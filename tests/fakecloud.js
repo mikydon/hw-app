@@ -24,6 +24,7 @@
     watchFStreaks: watch("fstreaks"),
     // 1.10.0 Friends together
     getVdays: u => ok((F.vdays || {})[u] || null),
+    getDays: u => ok((F.days || {})[u] || null),
     getRew: () => ok(F.rew || null),
     vday: () => ok({ why: "ok" }),
     nudge: u => ok({ why: (F.nudgeWhy || {})[u] || "ok", sent: 1 }),
