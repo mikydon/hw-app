@@ -52,11 +52,11 @@ await p.click('[data-lib-pick="bw_calf_raise"]');
 await p.locator(".sheetBox button[aria-label]").first().click(); await p.waitForTimeout(400);
 await p.locator("text=Start").last().click();
 await p.clock.runFor(5500); await p.clock.runFor(21000);
-// rest after the plank; then wait 11 minutes to get the long-rest question
+// rest after the plank; then 11 minutes away: one button, no question (2.0.0)
 await p.clock.fastForward(11 * 60 * 1000); await p.clock.runFor(1000);
-await p.click("[data-rest-ready]");
-T.ok(await p.locator("[data-confirm]").count() === 1, "long break asks whether to count it");
-await p.click("[data-confirm-no]");
+T.ok(await p.locator("[data-rest-away]").count() === 1, "after a long break: I was away");
+await p.click("[data-rest-away]"); await p.click("[data-rest-ready]");
+T.ok(await p.locator("[data-confirm]").count() === 0, "no question");
 // carry: weight + time
 T.ok(await p.locator("[data-kg-field]").count() === 1, "carry has a weight");
 await p.click("[data-kg-plus]"); await p.click("[data-kg-plus]");

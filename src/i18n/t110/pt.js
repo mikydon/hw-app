@@ -339,6 +339,12 @@ export default {
     ["Registrar comida", "Você precisava saber as calorias e digitar.", "Escreva o que você comeu e escolha: 140 alimentos comuns com calorias, também sem internet. Você muda a porção com + e −."],
     ["O que falta", "Um músculo esquecido era só um número.", "Em Perfil → Estatísticas, um toque adiciona um exercício para esse músculo ao próximo treino. Em Sua trilha → Nível você vê o que chega em seguida ao seu quarto."],
     ["Fotos de antes e depois", "Você só podia guardá-las na galeria.", "Elas têm um lugar em Perfil → Estatísticas: deslize entre duas fotos e compare. Ficam só no seu aparelho."],
+    ["Água e proteínas", "Em Calorias só havia calorias.", "Na geladeira há oito copos de água: toque em um e ele já foi bebido. As proteínas são ativadas em Calorias → Dados, e o cálculo da meta agora é um desenho."],
+    ["Medidas do corpo", "Só dava para anotar o peso.", "Embaixo da balança há uma fita métrica: anote cintura, braço ou coxa e veja quanto mudou."],
+    ["Um só calendário", "A semana, o mês e o ano ficavam em lugares diferentes.", "Sua trilha tem um calendário para tudo: uma semana, um mês, dois meses, meio ano ou o ano inteiro."],
+    ["Como estou indo?", "Você não sabia se o seu número era bom.", "Nas flexões em Patentes você vê qual número é bom para a sua idade. E de vez em quando o fim do treino mostra quanto você fazia no começo e quanto faz hoje."],
+    ["Busca nos Ajustes", "Você tinha que achar tudo por conta própria.", "Escreva o que quer, por exemplo “modo escuro”, e o app leva você até lá, mesmo que seja em outra tela."],
+    ["O seu tempo", "O Início mostrava os mesmos minutos para todos. Depois de uma pausa longa, uma janela perguntava se devia contar.", "Depois de três treinos você vê quanto tempo leva de verdade, também nos seus planos. Precisou sair? Toque em “Eu saí” e esse tempo não conta."],
   ],
   news1_11_2: [
     "Rolagem: mais suave no topo de cada tela, principalmente no visual Vidro líquido. A barra superior era redesenhada sem parar, com os botões, enquanto mudava de forma.",

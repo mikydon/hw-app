@@ -46,6 +46,12 @@ Everything before the Android app is **Browser beta** (the website), numbered 1.
 | Logging food | You had to know the calories and type them in. | Type what you ate and pick it: 140 common foods with their calories (averages from USDA FoodData Central), also without the internet. + and − change the portion, and what you eat often stands on top. By hand works as before. |
 | What you're missing | A muscle you skipped was only a number. | In Profile → Stats one tap adds an exercise for the missing muscle to your next workout. In Your trail → Level you see what comes into your room next and in about how many workouts. |
 | Photos before and after | You could only keep them in your gallery. | Profile → Stats has a place for them: slide between two photos and compare. They stay only in your device: they are not in the backup, not in the cloud, and nobody else sees them. |
+| Water and protein | Only calories were in Calories. | Eight glasses of water stand in the fridge: tap one and it's drunk. You switch protein on in Calories → Details, and how your goal is worked out is now a drawing. |
+| Body measurements | You could only log your weight. | A tape measure lies under the scale: log your waist, arm or thigh and see how much it changed. |
+| One calendar | A week, a month and a year were in different places. | Your trail has one calendar for all: a week, a month, two months, half a year or the whole year. |
+| How am I doing? | You didn't know whether your number was good. | Push-ups in Ranks show what is a good number for your age. And now and then the end of a workout shows how much you did when you started and how much you do today. |
+| Search in Settings | You had to look for everything yourself. | Write what you want, for example “dark mode”, and it takes you there, even when it is on another screen. |
+| Your own time | Home showed the same minutes to everybody. After a long break a window asked whether to count it. | After three workouts you see how long it really takes you, also for your own plans. Had to leave? Tap “I was away” and that time isn't counted. |
 
 - Themes and the Appearance page are gone: the room has its own colours. The main colour, the text size, the colour of the wall (green, wine red, blue, purple, grey or brown) and the light of the room (by the clock, day or evening) are right in Settings.
 - In the evening fireflies fly around the trail, and between two sets the person drinks from a bottle now and then.

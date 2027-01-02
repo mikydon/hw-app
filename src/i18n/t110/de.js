@@ -339,6 +339,12 @@ export default {
     ["Essen eintragen", "Du musstest die Kalorien kennen und eintippen.", "Tippe ein, was du gegessen hast, und wähle es aus: 140 gängige Lebensmittel mit Kalorien, auch ohne Internet. Die Portion änderst du mit + und −."],
     ["Was dir fehlt", "Ein ausgelassener Muskel war nur eine Zahl.", "Unter Profil → Statistik fügst du mit einem Tipp eine Übung für den fehlenden Muskel zum nächsten Training hinzu. Unter Dein Weg → Level siehst du, was als Nächstes in dein Zimmer kommt."],
     ["Fotos vorher und nachher", "Du konntest sie nur in der Galerie haben.", "Unter Profil → Statistik haben sie ihren Platz: Schiebe zwischen zwei Fotos und vergleiche. Sie bleiben nur auf deinem Gerät."],
+    ["Wasser und Eiweiß", "Bei den Kalorien gab es nur Kalorien.", "Im Kühlschrank stehen acht Gläser Wasser: Tippe auf eins, und es ist getrunken. Eiweiß schaltest du unter Kalorien → Daten ein, und wie dein Ziel entsteht, ist jetzt gezeichnet."],
+    ["Körperumfänge", "Eintragen konntest du nur dein Gewicht.", "Unter der Waage liegt ein Maßband: Trag Taille, Oberarm oder Oberschenkel ein und sieh, wie viel sich geändert hat."],
+    ["Ein Kalender", "Woche, Monat und Jahr waren an verschiedenen Stellen.", "Dein Weg hat einen Kalender für alles: eine Woche, einen Monat, zwei Monate, ein halbes oder ganzes Jahr."],
+    ["Wie stehe ich da?", "Du wusstest nicht, ob deine Zahl gut ist.", "Bei den Liegestützen in Ränge siehst du, was in deinem Alter gut ist. Und ab und zu zeigt das Ende des Trainings, was du am Anfang geschafft hast und was heute."],
+    ["Suche in den Einstellungen", "Du musstest alles selbst finden.", "Schreib, was du willst, zum Beispiel „Dunkelmodus“, und du landest dort, auch wenn es auf einem anderen Bildschirm ist."],
+    ["Deine eigene Zeit", "„Start“ zeigte allen dieselben Minuten. Nach einer langen Pause fragte ein Fenster, ob sie zählt.", "Nach drei Trainings siehst du, wie lange du wirklich brauchst, auch bei eigenen Plänen. Musstest du weg? Tippe auf „Ich war weg“, und die Zeit zählt nicht."],
   ],
   news1_11_2: [
     "Scrollen: oben auf jedem Bildschirm flüssiger, vor allem im Look Flüssigglas. Die obere Leiste wurde beim Verformen samt Knöpfen immer wieder neu gezeichnet.",

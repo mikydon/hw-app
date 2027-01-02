@@ -20,7 +20,7 @@ import { jokerArt, handArt, suitArt } from "./jokerart.js";
 import { picto } from "./picto.js";
 import { ART as ICONS, icon } from "./icons.js";
 import * as PLN from "./plans.js";
-import { FOODS } from "./foods.js";
+import { FOODS, FOOD_P } from "./foods.js";
 import { photoAll, photoAdd, photoDel, photoPut, photoB64 } from "./photos.js";
 import { playScore, scoreOf, levelOf as loudOf, PICK, MORE } from "./sounds.js";
 import { isDefOwner, DEF_PLANS, DEF_OWNER, DEF_NICK } from "./defplans.js";
@@ -33,7 +33,7 @@ import EN from "./i18n/en.js";
 import * as EC from "./economy.js";
 import { field as fxField, frames as fxFrames } from "./lookfx.js";
 import { water, waveForce } from "./water.js";
-import { L, LANG, t as T, tp as TP, fmt, setLang, detectLang, langReady, loadLang, LANGS, fmtLong, fmtShortDM, fmtMonthYear, fmtWith, weekdaysShort, capFirst } from "./i18n/index.js";
+import { L, LANG, t as T, tp as TP, fmt, setLang, detectLang, langReady, loadLang, LANGS, fmtLong, fmtShortDM, fmtMonthYear, fmtWith, fmtDays, fmtMonths, weekdaysShort, capFirst } from "./i18n/index.js";
 
 // ─── DESIGN TOKENS ──────────────────────────────────────────────────────────
 // Scoreboard look: deep navy, chalk-white type, one signal yellow for "do this
@@ -569,7 +569,7 @@ function usualHour(history) {
 function trainPlan(history, profile, today, hour, busy) {
   if (!history.length) return [];
   const P = plansOfP(profile), did = history.some(e => e.date === today) || busy, out = [], add = (day, name, min) => { const d = parseKey(day); d.setHours(hour, 0, 0, 0); if (d.getTime() > Date.now()) out.push({ day, at: d.getTime(), name, min }); };
-  if (PLN.hasWeek(P)) { for (let i = did ? 1 : 0; i < 15 && out.length < 3; i++) { const day = addDays(today, i), pl = PLN.planOn(P, PLN.weekdayOf(day)); if (pl) add(day, planTitle(pl), planMinutes(pl.items.filter(x => EX[x.id]))); } return out; }
+  if (PLN.hasWeek(P)) { for (let i = did ? 1 : 0; i < 15 && out.length < 3; i++) { const day = addDays(today, i), pl = PLN.planOn(P, PLN.weekdayOf(day)); if (pl) add(day, planTitle(pl), planMin(history, pl)); } return out; }
   const last = history[history.length - 1].date, due = addDays(last, 2), day = busy ? addDays(today, 2) : due < today ? today : due; // every other day, like the app's own plan
   if (daysBetween(last, today) < 8) add(day, T("dayN", { d: DAYS[nextDayIdx(history)].id }), 13);
   return out;
@@ -1671,6 +1671,17 @@ function RoomHow({ id, def, sub, onClose }) {
   </Sheet>;
 }
 const roomTitle = t => ({ fontFamily: DISPLAY, fontSize: `min(${fitFont(t, String(t).length > 24 ? 32 : 40, 15)}, 6.4vh)`, fontWeight: 800, lineHeight: 1.04, letterSpacing: "-.02em", color: C.chalk, hyphens: "auto", overflowWrap: "break-word", textWrap: "balance" });
+// one line whatever the language: letters get smaller down to `min`, only then it may break
+function OneLine({ max, min, k, style, children }) { // k = the text, measured again only when it changes
+  const el = useRef(null);
+  useLayoutEffect(() => {
+    const e = el.current; if (!e) return;
+    const fit = () => { e.style.whiteSpace = "nowrap"; let f = max; e.style.fontSize = f + "px"; const w = e.scrollWidth, c = e.clientWidth; if (w > c) { f = Math.max(min, Math.floor(max * c / w * 2) / 2); e.style.fontSize = f + "px"; while (f > min && e.scrollWidth > e.clientWidth) { f -= 0.5; e.style.fontSize = f + "px"; } } if (e.scrollWidth > e.clientWidth) e.style.whiteSpace = "normal"; };
+    fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit).catch(() => {});
+    const ro = typeof ResizeObserver === "function" ? new ResizeObserver(fit) : null; if (ro && e.parentElement) ro.observe(e.parentElement); return () => { if (ro) ro.disconnect(); };
+  }, [k, max, min]);
+  return <span ref={el} data-one-line style={{ display: "block", ...style }}>{children}</span>;
+}
 const roomInfo = () => <span aria-hidden="true" style={{ display: "inline-flex", verticalAlign: "0.12em", marginLeft: 9, color: `${C.chalk}b3` }}><Ico n="info" size={20} /></span>;
 const roomQuiet = () => ({ ...btnBase, display: "block", margin: "2px auto 0", minHeight: 48, padding: "8px 16px", background: "transparent", color: C.chalk, fontSize: 16, fontWeight: 600 });
 const roomTag = () => ({ ...btnBase, position: "absolute", zIndex: 3, minHeight: 34, padding: "0 12px", borderRadius: 10, background: `${C.ink}e8`, color: C.chalk, fontSize: "calc(15px / var(--ts, 1))", fontWeight: 600, whiteSpace: "nowrap" });
@@ -3808,6 +3819,22 @@ function FloatTabs({ name, items, active, onPick, knob, extra = {} }) {
 }
 // 1.9.0: minutes an own plan's day takes: 3 min warm-up + every set (≈40 s a set of reps, the hold time for holds) and
 // its rest (REST_SET_BW / REST_SET_W).
+// How long it takes this person (Michael, Jan 2, 2027: "your own time", also for plans they made): the middle one of the
+// last five whole workouts, so one very long day moves nothing. Fewer than three of them = the app's own guess.
+const TIMES = new WeakMap();
+const midMin = (list, est) => { const a = list.slice(-5).sort((x, y) => x - y); return a.length < 3 ? null : Math.max(0.4 * est, Math.min(3 * est, a[Math.floor(a.length / 2)])); };
+function timesOf(history) {
+  if (TIMES.has(history)) return TIMES.get(history);
+  const app = [], plan = {};
+  (history || []).forEach(e => {
+    if (e.manual || !(e.dur > 60) || kcalSkipped(e)) return; const n = setsIn(e), m = e.dur / 60;
+    if (e.plan && e.plan.id) (plan[e.plan.id] = plan[e.plan.id] || []).push([n, m]);
+    else if (e.day && START_MIN[e.rounds] && Math.abs(n - 4 * e.rounds) <= 1) app.push(m / START_MIN[e.rounds]);
+  });
+  const x = { app: midMin(app, 1) || 1, plan }; TIMES.set(history, x); return x;
+}
+const appMin = (history, n) => Math.max(1, Math.round(START_MIN[n] * timesOf(history).app)); // the same pace for all three lengths, so a shorter one is never longer
+const planMin = (history, p) => { const items = p.items.filter(x => EX[x.id]), est = planMinutes(items), n = items.reduce((a, x) => a + (x.sets || PLN.DEFAULT_SETS), 0), m = midMin((timesOf(history).plan[p.id] || []).filter(x => Math.abs(x[0] - n) <= 1).map(x => x[1]), est); return m ? Math.max(1, Math.round(m)) : est; };
 function planMinutes(items) {
   let s = 180;
   (items || []).forEach(x => { const ex = EX[x.id]; if (!ex) return; const n = x.sets || PLN.DEFAULT_SETS, work = ex.type === "time" || ex.type === "carry" ? x.dur || ex.dur || 30 : 40, rest = x.rest || restApp(x.id); s += n * work + Math.max(0, n - 1) * rest + rest; });
@@ -3912,7 +3939,8 @@ const OB_LONG = ["acct", "birth", "activity", "goal", "hc"]; // steps with more 
 function Onboarding({ who, onWho, start = 0, profile, setProfile, kcal, setKcal, onDone, onGo, acct = { st: "out" }, onSignIn, onCreate }) {
   const thisYear = parseKey(dateKey()).getFullYear();
   const k0 = kcal || {}, b0 = profile.birth || {};
-  const [id, setId] = useState(typeof start === "number" ? (start === 0 ? "can" : OB_STEPS[start] || "name") : start);
+  const one = start === "birth1" ? "birth" : null; // only one question, asked from somewhere else (your age, from the push-ups)
+  const [id, setId] = useState(one || (typeof start === "number" ? (start === 0 ? "can" : OB_STEPS[start] || "name") : start));
   const [dir, setDir] = useState(1);
   // App only: offer Health Connect right after the name (steps, weight and height come from there; age and gender don't).
   const [hcAvail, setHcAvail] = useState(false);
@@ -3929,7 +3957,7 @@ function Onboarding({ who, onWho, start = 0, profile, setProfile, kcal, setKcal,
   const needNick = signedIn && !acct.prof && !!onCreate;
   // 2.0.0: three questions, the first workout, then the account and the calories (after the workout, start = "acct")
   const [ans, setAns] = useState({ can: "some", time: 3, hurt: [] }), three = OB_THREE.includes(id), back3 = start === 0 && !three;
-  const steps = three ? OB_THREE : [...(acctStep ? ["acct"] : []), "name", ...(hcAvail ? ["hc"] : []), "sex", "birth", "height", "weight", "activity", "goal"];
+  const steps = one ? [one] : three ? OB_THREE : [...(acctStep ? ["acct"] : []), "name", ...(hcAvail ? ["hc"] : []), "sex", "birth", "height", "weight", "activity", "goal"];
   const step = Math.max(0, steps.indexOf(id));
   const [name, setName] = useState(profile.name && profile.name !== "User" ? profile.name : "");
   const [sex, setSex] = useState(k0.sex || "");
@@ -4033,13 +4061,13 @@ function Onboarding({ who, onWho, start = 0, profile, setProfile, kcal, setKcal,
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6, minHeight: 34 }}>
         {step > 0 || back3 ? <button data-ob-back onClick={() => { sfxBack(); if (step > 0) goTo(step - 1); else { setErr(""); setDir(-1); setId("can"); window.scrollTo(0, 0); } }} aria-label={T("back")} style={{ ...btnBase, background: "transparent", color: C.chalk, fontSize: 15, padding: "6px 2px", flexShrink: 0 }}><IcoI n="left" />{" "}{T("back")}</button> : id === "can" ? <span data-ob-who role="radiogroup" aria-label={T("personT")} style={{ display: "flex", padding: 4, gap: 4, borderRadius: 16, background: `${C.ink}d9` }}>{[["m", "kcMale"], ["f", "kcFemale"]].map(([k, t]) => <button type="button" role="radio" key={k} data-who={k} aria-checked={who === k} onClick={() => { sfxTap(); onWho(k); }} style={{ ...btnBase, minHeight: 40, padding: "4px 16px", borderRadius: 12, fontSize: 15, fontWeight: 700, background: who === k ? C.chalk : "transparent", color: who === k ? C.ink : C.chalk }}>{T(t)}</button>)}</span> : <span />}
         <span style={{ flex: 1 }} />
-        <button data-ob-skipall onClick={() => { sfxTap(); onDone(); }} style={{ ...btnBase, background: "transparent", color: C.dim, fontSize: 13, padding: "6px 2px", flexShrink: 0 }}>{T("obSkipAll")}</button>
-      </div>
+        <button data-ob-skipall onClick={() => { sfxTap(); onDone(); }} style={{ ...btnBase, background: "transparent", color: C.dim, fontSize: 13, padding: "6px 2px", flexShrink: 0 }}>{T(one ? "back" : "obSkipAll")}</button>
+      </div>{!one && <>
       <div aria-label={T("obStep", { n: Math.min(step + 1, three ? 3 : 99), m: three ? 3 : steps.length })} role="img" style={{ display: "flex", gap: 5, marginBottom: 8 }}>
         {/* 2.0.0: as many pieces as there are steps (an extra one that was always full read as a mistake) */}
         {steps.slice(0, three ? 3 : 99).map((_, i) => <span key={i} data-ob-seg={i < step ? "done" : i === step ? "now" : "todo"} style={{ flex: 1, height: 5, borderRadius: 99, background: i < step ? C.signal : i === step ? `${C.signal}aa` : C.panelHi, transition: "background .3s" }} />)}
       </div>
-      <div style={{ fontSize: 13, color: C.dim, fontWeight: 700, marginBottom: three ? "clamp(4px, 2.6vh - 8px, 18px)" : 18 }}>{id === "mine" ? T("ob3Ready") : T("obStep", { n: step + 1, m: three ? 3 : steps.length })}</div>
+      <div style={{ fontSize: 13, color: C.dim, fontWeight: 700, marginBottom: three ? "clamp(4px, 2.6vh - 8px, 18px)" : 18 }}>{id === "mine" ? T("ob3Ready") : T("obStep", { n: step + 1, m: three ? 3 : steps.length })}</div></>}
   </>;
   const body = (
       <div key={id} className={dir > 0 ? "obIn" : "obBack"}>
@@ -4831,7 +4859,7 @@ function TrainTab({ history, onRounds, onStart, onStartPlan, onStartFree, onFree
   useEffect(() => { if (off || active || show || !fresh.length || waits) return; const t = setInterval(() => { if (document.querySelector("[aria-modal=true],[data-tour-bubble]") || document.hidden) return; clearInterval(t); setShow({ list: fresh, i: 0 }); }, 700); return () => clearInterval(t); }, [off, !!active, !!show, fresh.join(), waits]);
   const endShow = () => { setUi({ ...ui, gearSeen: [...new Set([...seenG, ...have])] }); setShow(null); }, inRoom = have.filter(g => !fresh.includes(g) || (show && (show.pop ? !(show.list.length < 3) || show.list.indexOf(g) <= show.i : show.list.indexOf(g) < show.i)));
   if (stretch) return createPortal(<div data-off-stretch style={{ position: "fixed", inset: 0, zIndex: 60, background: C.ink, overflowY: "auto", fontFamily: BODY, color: C.chalk }}><Cool solo onFinish={any => { setStretch(false); if (any) setUi({ ...ui, offStretch: today }); }} /></div>, document.body);
-  const pl = weekOn || hasOwn, kn = kcalNow(history), num = own ? planItems.length : !weekOn ? day.ids.length : 0, mins = own ? planMinutes(planItems) : START_MIN[rounds];
+  const pl = weekOn || hasOwn, kn = kcalNow(history), num = own ? planItems.length : !weekOn ? day.ids.length : 0, mins = own ? planMin(history, own) : appMin(history, rounds);
     const title = off ? T("dayOffT") : weekOn && !own ? T("plRestDay") : own ? planTitle(own) : T("dayN", { d: day.id });
     const go = () => { unlockAudio(); if (!pl) onStart(day.id, rounds, rounds === 1); else if (own) onStartPlan(own, wdSel); else { sfxTap(); setPicker(true); } };
     const cap = !pl ? T("startDay", { d: day.id }) : own ? (wdSel === todayWd ? T("start") : T("startWd", { d: wdLong(wdSel) })) : T("start");
@@ -4858,7 +4886,7 @@ function TrainTab({ history, onRounds, onStart, onStartPlan, onStartFree, onFree
         {last && risk && !active && <div data-room-risk={fzSave ? "safe" : "risk"} style={{ fontSize: 15, fontWeight: fzSave ? 500 : 600, color: fzSave ? C.chalk : C.signal, lineHeight: 1.35 }}>{noEmo(T(fzSave ? "streakFz" : weekOn && PLN.isRest(P, todayWd) ? "streakOffRisk" : "streakAtRisk", { n: st.n }))}</div>}
         {off && <button type="button" data-off-go onClick={() => { unlockAudio(); sfxTap(); setStretch(true); }} className="b3d" style={roomMain()}>{ui.offStretch === today && <Ico n="check" size={20} />}{T("offStretch", { n: Math.round(COOL.reduce((a, c) => a + c.dur + COOL_PREP, 0) / 60) })}</button>}
         {lenOn && backN >= BACK_DAYS && <div data-back={backN} style={{ fontSize: 16, fontWeight: 500, color: C.chalk, lineHeight: 1.4 }}>{T("backHome", { n: backN })}</div>}
-        {lenOn && <div data-len role="radiogroup" aria-label={T("wsTitle")} style={{ display: "flex", gap: 4, padding: 4, borderRadius: 16, background: `${C.ink}b3` }}>{[1, 2, 3].map(n => <button type="button" role="radio" key={n} data-rounds={n} aria-checked={rounds === n} onClick={() => { sfxTap(); setRounds(n); }} style={{ ...btnBase, flex: 1, minWidth: 0, minHeight: split ? 40 : 44, padding: "4px 2px", borderRadius: 12, fontSize: 16, fontWeight: 700, background: rounds === n ? C.chalk : "transparent", color: rounds === n ? C.ink : C.chalk, transition: `background ${MO.t1}` }}>{T("pvMin", { n: START_MIN[n] + (xNext && n > 1 ? fillMin(xNext.id) : 0) })}</button>)}</div>}
+        {lenOn && <div data-len role="radiogroup" aria-label={T("wsTitle")} style={{ display: "flex", gap: 4, padding: 4, borderRadius: 16, background: `${C.ink}b3` }}>{[1, 2, 3].map(n => <button type="button" role="radio" key={n} data-rounds={n} aria-checked={rounds === n} onClick={() => { sfxTap(); setRounds(n); }} style={{ ...btnBase, flex: 1, minWidth: 0, minHeight: split ? 40 : 44, padding: "4px 2px", borderRadius: 12, fontSize: 16, fontWeight: 700, background: rounds === n ? C.chalk : "transparent", color: rounds === n ? C.ink : C.chalk, transition: `background ${MO.t1}` }}>{T("pvMin", { n: appMin(history, n) + (xNext && n > 1 ? fillMin(xNext.id) : 0) })}</button>)}</div>}
         {!active && <button type="button" data-key-main data-fstart-go data-start onClick={go} className="b3d" style={off ? { ...roomSoft(), width: "100%", minHeight: 54, padding: "8px 16px", borderRadius: 18, fontSize: 17, fontWeight: 700 } : roomMain()}>{off ? T("offTrain") : cap}</button>}
         {off && <div data-off-xp style={{ fontSize: 15, fontWeight: 500, color: C.chalk, lineHeight: 1.4, textAlign: "center" }}>{T("offXp")}</div>}
       </div>
@@ -5478,37 +5506,89 @@ function TargetBreakdown({ kcal, age, history, day, target }) {
   const steps = (kcal.steps || {})[day] || 0, lvl = LEVEL_STEPS[kcal.activity] || 5000;
   const goalName = kcal.goal.type === "maintain" ? T("kcMaintainT") : T(kcal.goal.type === "lose" ? "kcRateLose" : "kcRateGain", { kg: kcal.goal.rate.toLocaleString(LANG) });
   const sign = n => (n > 0 ? "+" : n < 0 ? "−" : "±") + nf(Math.abs(n));
-  const rows = [
-    ["base", T("kcB_base"), nf(base), null],
-    ["goal", goalName, sign(goal), null],
-    ["workout", T("kcB_workout"), sign(wk), wk ? null : T("kcB_workout0")],
-    ...(kcal.healthOn ? [["steps", T("kcB_steps"), sign(stp), T("kcB_stepsD", { s: nf(steps), n: nf(lvl) })]] : []),
-  ];
+  // 2.0.0 (idea 36): drawn. What you burn is the whole bar; the goal takes a piece away (an empty frame) or adds one, a workout and steps add theirs.
+  const mid = base + Math.min(0, goal), max = Math.max(1, base + Math.max(0, goal) + wk + stp), W = v => `${Math.max(0, Math.min(100, (v / max) * 100))}%`, OR = "#ffb347";
+  const bar = (x, w, c, out) => <span aria-hidden="true" style={{ position: "relative", display: "block", height: 20, marginTop: 7, borderRadius: 6, background: "#0c1c1766" }}><span style={{ position: "absolute", top: 0, bottom: 0, left: W(x), width: W(w), minWidth: 6, boxSizing: "border-box", borderRadius: 6, ...(out ? { border: `2px dashed ${c}`, background: `${c}22` } : { background: `linear-gradient(${c} 62%, ${mixHex(c, "#000000", 0.22)} 62%)` }) }} /></span>;
+  const line = (k, n, t, v, c, sub, b) => <div data-kc-b={k} style={{ marginTop: 18 }}><div style={{ display: "flex", alignItems: "center", gap: 10 }}><Ico n={n} size={24} color={c} /><span style={{ flex: 1, minWidth: 0, fontSize: 16, fontWeight: 700, lineHeight: 1.2 }}>{t}</span><span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, color: c, whiteSpace: "nowrap" }}>{v}</span></div>{b}{sub && <div style={{ fontSize: 15, lineHeight: 1.4, marginTop: 6 }}>{sub}</div>}</div>;
   return (
-    <div data-kc-breakdown style={{ ...card, padding: "12px 16px", marginTop: 10 }}>
-      {rows.map(([k, label, v, sub]) => (
-        <div key={k} data-kc-b={k} style={{ display: "flex", alignItems: "baseline", gap: 10, padding: "6px 0", borderBottom: `1px solid ${C.line}` }}>
-          <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: "block", fontSize: 13, color: C.chalk }}>{label}</span>
-            {sub && <span style={{ display: "block", fontSize: 11, color: C.dim, lineHeight: 1.4, marginTop: 1 }}>{sub}</span>}
-          </span>
-          <span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, color: k === "base" ? C.chalk : C.sky, whiteSpace: "nowrap" }}>{v}</span>
-        </div>
-      ))}
-      <div data-kc-b="total" style={{ display: "flex", alignItems: "baseline", gap: 10, paddingTop: 8 }}>
-        <span style={{ flex: 1, fontSize: 13, fontWeight: 800, color: C.chalk }}>{T("kcB_total")}</span>
-        <span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 900, color: C.mint }}>{nf(target)} kcal</span>
-      </div>
+    <div data-kc-breakdown style={{ marginTop: -8, paddingBottom: 6, color: C.chalk }}>
+      {line("base", "runner", T("kcB_base"), nf(base), C.chalk, null, bar(0, base, C.chalk))}
+      {line("goal", "target", goalName, sign(goal), OR, null, goal ? bar(goal < 0 ? mid : base, Math.abs(goal), OR, goal < 0) : null)}
+      {line("workout", "squat", T("kcB_workout"), sign(wk), C.sky, wk ? null : T("kcB_workout0"), wk ? bar(base + goal, wk, C.sky) : null)}
+      {kcal.healthOn && line("steps", "steps", T("kcB_steps"), sign(stp), C.sky, T("kcB_stepsD", { s: nf(steps), n: nf(lvl) }), stp ? bar(base + goal + wk, stp, C.sky) : null)}
+      <div style={{ marginTop: 20, paddingTop: 2, borderTop: `2px solid ${C.chalk}24` }}>{line("total", "plate", T("kcB_total"), `${nf(target)} kcal`, C.mint, null, bar(0, target, C.mint))}</div>
     </div>
   );
 }
-
+// ─── PROTEIN, WATER, MEASUREMENTS (2.0.0, eighth round: ideas 36, 35, 49) ───
+// Protein: 1.6 g a kilo, more didn't add muscle in the 49 studies of Morton 2018. Optional (kcal.prot); only the food logged here counts
+// (Health Connect gives the app calories only). Every entry may carry `p` grams; older versions keep it and don't show it.
+const protGoal = kcal => Math.round(1.6 * (Number(kcal.weight) || 0)), dayProt = (kcal, d) => Math.round(((kcal.log || {})[d] || []).reduce((a, e) => a + (e.p || 0), 0));
+function ProtBar({ kcal, day }) {
+  const n = dayProt(kcal, day), g = protGoal(kcal); if (!kcal.prot || !g) return null;
+  return <div data-kc-prot={n} style={{ margin: "14px 0 10px" }}><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, fontSize: 16, fontWeight: 700 }}><span>{T("prot")}<InfoQ id="prot" title={T("prot")} text={[T("protD"), T("protD2")]} style={{ color: INKD }} /></span><span style={{ whiteSpace: "nowrap" }}>{T("protOf", { a: nf(n), b: nf(g) })}</span></div><div role="progressbar" aria-label={T("prot")} aria-valuenow={n} aria-valuemax={g} style={{ height: 9, borderRadius: 6, background: "#12251f26", overflow: "hidden", marginTop: 7 }}><div style={{ height: 9, borderRadius: 6, background: "#b5502f", transformOrigin: "0 0", transform: `scaleX(${Math.min(1, n / g)})`, transition: `transform ${MO.fill} ${MO.ease}` }} /></div></div>;
+}
+// Water: eight glasses of a quarter of a litre, 2 litres for everybody (Michael). kcal.water = {day: [glasses, when]}; the newer one wins between devices.
+const GLASS = 0.25, GLASSES = 8, waterN = (kcal, d) => { const v = (kcal.water || {})[d]; return Array.isArray(v) ? Math.max(0, Math.min(20, v[0] || 0)) : 0; };
+const setWaterN = (kcal, d, n) => ({ ...kcal, water: { ...(kcal.water || {}), [d]: [Math.max(0, Math.min(20, n)), Date.now()] } });
+function WaterShelf({ kcal, setKcal, day }) {
+  const n = waterN(kcal, day), all = Math.min(20, Math.max(GLASSES, n >= GLASSES ? n + 1 : 0)), rows = Math.ceil(all / 8), L = v => (v * GLASS).toLocaleString(LANG, { maximumFractionDigits: 2 });
+  const tap = i => { sfxTap(); setKcal(setWaterN(kcal, day, i + 1 === n ? i : i + 1)); };
+  return <div data-water={n} style={{ margin: "0 0 4px", padding: "16px 10px 18px", color: INKP }}>
+    <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, padding: "0 8px" }}><span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800 }}>{T("water")}</span><span data-water-sum style={{ fontSize: 16, fontWeight: 600, whiteSpace: "nowrap" }}>{T("waterOf", { a: L(n), b: L(GLASSES) })}</span></div>
+    {Array.from({ length: rows }, (_, r) => <div key={r} style={{ marginTop: r ? 8 : 4 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(8, minmax(0, 1fr))", maxWidth: 440 }}>{Array.from({ length: Math.min(8, all - r * 8) }, (_, k) => r * 8 + k).map(i => { const full = i < n; return (
+        <button key={i} type="button" data-glass={full ? 1 : 0} aria-pressed={full} aria-label={T("waterGlass", { n: i + 1 })} onClick={() => tap(i)} style={{ ...btnBase, minWidth: 0, minHeight: 56, padding: "6px 3.5px 0", background: "transparent", borderRadius: 8, display: "flex", alignItems: "flex-end" }}>
+          <svg viewBox="0 0 40 52" width="100%" aria-hidden="true" style={{ display: "block", overflow: "hidden" }}><path d="M5 3H35L31 49H9Z" fill="#ffffff66" stroke="#4f7d84" strokeWidth="1.6" strokeLinejoin="round" /><g className="wtFill" style={{ transform: full ? "none" : "scaleY(0)", opacity: full ? 1 : 0 }}><path d="M7 14H33L30.300 47H9.700Z" fill="#4da3dd" /><path d="M7 14H20L17 47H9.700Z" fill="#7cc3ee" /><path d="M7 14H33L27 18H12Z" fill="#b7e0f7" /></g></svg>
+        </button>); })}</div>
+      <div aria-hidden="true" style={{ height: 9, borderRadius: 3, background: "linear-gradient(#f4fbfb, #a9c3c5)", boxShadow: "0 3px 5px #4a636a40" }} /></div>)}
+  </div>;
+}
+// The tape measure (from photos of a tailor's tape): under the scale, in the same frame. Nothing measured or not wanted = one rolled up row (ui on this device).
+// kcal.tape = {part: {day: [cm, when]}}, [0, when] = deleted, like the weigh-ins.
+const TAPE = ["waist", "chest", "arm", "thigh", "hips"], TAPE_UI = "domaci-trening-v1-tape", tapeList = (kcal, p) => Object.entries((kcal.tape || {})[p] || {}).filter(([, v]) => Array.isArray(v) && v[0] > 0).map(([d, v]) => ({ d, v: v[0], ts: v[1] || 0 })).sort((a, b) => (a.d < b.d ? -1 : 1));
+const setTape = (kcal, p, d, v, ts) => ({ ...kcal, tape: { ...(kcal.tape || {}), [p]: { ...((kcal.tape || {})[p] || {}), [d]: [v, ts] } } });
+function TapePiece({ v }) {
+  const u = 9, W0 = 330, h = 40, L = []; for (let k = Math.round(v) - 24; k <= Math.round(v) + 24; k++) { if (k < 0) continue; const x = W0 / 2 + (k - v) * u, big = k % 5 === 0; L.push(<g key={k}><path d={`M${x} 0V${big ? 15 : 9}`} stroke="#2a2413" strokeWidth={big ? 2 : 1.4} />{big && x > 12 && x < W0 - 12 && <text x={x} y={h - 8} textAnchor="middle" fontSize="15" fontWeight="800" fill="#2a2413" style={{ fontFamily: BODY }}>{k}</text>}</g>); }
+  return <svg viewBox={`0 0 ${W0} ${h}`} width="100%" aria-hidden="true" data-keep-color="" style={{ display: "block", borderRadius: 4, boxShadow: "0 4px 0 #b98a1d, 0 7px 8px #00000045" }}><path d={`M0 0H${W0}V${h / 2}H0Z`} fill="#ffdb7c" /><path d={`M0 ${h / 2}H${W0}V${h}H0Z`} fill="#f5c850" />{L}<path d={`M${W0 / 2 - 10} 0h20l-10 15z`} fill="#d5452c" /></svg>;
+}
+function TapeCard({ kcal, setKcal }) {
+  const [open, setOpen] = useState(() => { try { return localStorage.getItem(TAPE_UI) === "1"; } catch (_) { return false; } }), [log, setLog] = useState(false), have = TAPE.map(p => [p, tapeList(kcal, p)]).filter(([, l]) => l.length), cm = v => fmtW0(v);
+  const flip = () => { sfxTap(); const v = !open; setOpen(v); try { localStorage.setItem(TAPE_UI, v ? "1" : "0"); } catch (_) {} };
+  const first = have[0], now = l => l[l.length - 1].v;
+  return <div data-tape={open ? 1 : 0} style={{ borderRadius: 22, padding: 9, margin: "20px auto 22px", maxWidth: 372, boxSizing: "border-box", background: "linear-gradient(155deg, #9ad6b4, #6db392 45%, #4f9273)", boxShadow: "7px 9px 0 #00000038" }}><div style={{ borderRadius: 15, padding: "6px 14px", background: "repeating-linear-gradient(#4b6154 0 6px, #465b4e 6px 9px)", color: C.chalk }}>
+    <button type="button" data-tape-open aria-expanded={open} onClick={flip} style={{ ...btnBase, display: "flex", alignItems: "center", gap: 14, width: "100%", minHeight: 66, padding: 0, background: "transparent", color: C.chalk, textAlign: "left" }}>
+      <svg width="54" height="54" viewBox="0 0 58 58" aria-hidden="true" data-keep-color="" style={{ flexShrink: 0 }}><ellipse cx="31" cy="33" rx="26" ry="24" fill="#00000040" /><circle cx="28" cy="28" r="26" fill="#d39f28" /><circle cx="28" cy="27" r="25" fill="#ffd564" />{[20.5, 16, 11.5].map(q => <circle key={q} cx="28" cy="27" r={q} fill="none" stroke="#c28f20" strokeWidth="1.8" />)}<circle cx="28" cy="27" r="7" fill="#3c5347" /></svg>
+      <span style={{ flex: 1, minWidth: 0, fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.1 }}>{T("tapeT")}</span>{!open && first && <span style={{ fontSize: 16, fontWeight: 600, textAlign: "right" }}>{T("tape_" + first[0])} {cm(now(first[1]))} cm</span>}<Arrow size={22} style={{ color: C.chalk, transform: `rotate(${open ? -90 : 90}deg)`, transition: `transform ${MO.sheet || ".2s"}` }} /></button>
+    {open && <div data-tape-in style={{ paddingBottom: 10 }}>
+      {have.map(([p, l]) => { const v = now(l), d = Math.round((v - l[0].v) * 10) / 10; return <div key={p} data-tape-part={p} style={{ marginTop: 14 }}><div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 7, textShadow: "0 1px 0 #00000059" }}><span style={{ flex: 1, minWidth: 0, fontSize: 18, fontWeight: 700 }}>{T("tape_" + p)}</span>{l.length > 1 && <span data-tape-d={d} style={{ fontSize: 15, fontWeight: 600, whiteSpace: "nowrap" }}>{d ? `${signed(d, fmtW0)} cm` : T("tapeSame")}</span>}<span style={{ fontFamily: DISPLAY, fontSize: 26, fontWeight: 800, lineHeight: 1, whiteSpace: "nowrap" }}>{cm(v)}<span style={{ fontSize: 16, marginLeft: 4 }}>cm</span></span></div><TapePiece v={v} /></div>; })}
+      {!have.length && <div style={{ fontSize: 16, lineHeight: 1.45, marginTop: 6, textShadow: "0 1px 0 #00000059" }}>{T("tapeNone")}</div>}
+      <button type="button" data-tape-log onClick={() => { sfxTap(); setLog(true); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), width: "62%", margin: "24px auto 6px", minHeight: 48, padding: "10px 20px", fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center", gap: 7 }}><Ico n="plus" size={16} color={C.signalInk} />{T("wtLog")}</button></div>}
+    {log && <TapeSheet kcal={kcal} setKcal={setKcal} onClose={() => setLog(false)} />}
+  </div></div>;
+}
+function TapeSheet({ kcal, setKcal, onClose }) {
+  const today = dateKey(), [date, setDate] = useState(today), [v, setV] = useState({}), [err, setErr] = useState(""), sep = (1.1).toLocaleString(LANG)[1];
+  const field = { fontFamily: BODY, fontSize: 16, fontWeight: 700, padding: "10px 10px", borderRadius: 12, border: `1.5px solid ${C.line}`, background: C.ink, color: C.chalk, outline: "none", boxSizing: "border-box" };
+  const num = x => Math.round(parseFloat(String(x).replace(",", ".")) * 10) / 10, got = TAPE.filter(p => String(v[p] || "").trim());
+  const save = () => { if (got.some(p => !(num(v[p]) >= 10 && num(v[p]) <= 300))) { setErr(T("tapeErr")); return; } let k = kcal; const ts = Date.now(); got.forEach(p => { k = setTape(k, p, date, num(v[p]), ts); }); sfxCheck(); setKcal(k); onClose(); };
+  const days = {}; TAPE.forEach(p => tapeList(kcal, p).forEach(x => { (days[x.d] = days[x.d] || []).push([p, x.v]); })); const rows = Object.keys(days).sort().reverse().slice(0, 40);
+  const del = d => { sfxTap(); const was = days[d], ts = Date.now(); let k = kcal; was.forEach(([p]) => { k = setTape(k, p, d, 0, ts); }); setKcal(k); undoSay(fmtDate(d, true), () => LIVE.kcal(x => was.reduce((a, [p, c]) => setTape(a, p, d, c, Date.now()), x))); };
+  return <Sheet title={T("tapeT")} onClose={onClose}><div data-tape-sheet>
+    <DateField value={date} max={today} label={T("fDate")} field={field} onChange={d => { setDate(d); setErr(""); }} />
+    <div style={{ marginTop: 8 }}>{TAPE.map((p, i) => { const l = tapeList(kcal, p), at = l.filter(x => x.d <= date), last = at[at.length - 1]; return <label key={p} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 60, borderTop: i ? `1px solid ${C.line}` : "none", fontSize: 16, fontWeight: 600, color: C.chalk }}><span style={{ flex: 1, minWidth: 0 }}>{T("tape_" + p)}</span><input data-tape-in-part={p} inputMode="decimal" value={String(v[p] || "").replace(".", sep)} placeholder={last ? cmOf(last.v) : ""} onChange={e => { setErr(""); setV({ ...v, [p]: e.target.value.replace(/[^0-9.,]/g, "").replace(",", ".").slice(0, 5) }); }} onKeyDown={e => { if (e.key === "Enter" && got.length) save(); }} aria-label={`${T("tape_" + p)} (cm)`} style={{ ...field, width: 92, textAlign: "center", fontSize: 18 }} /><span style={{ color: C.dim }}>cm</span></label>; })}</div>
+    {err && <div role="alert" style={{ fontSize: 15, color: "#ff8a80", textAlign: "center", marginTop: 8 }}>{err}</div>}
+    <button type="button" data-tape-save disabled={!got.length} onClick={save} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 14, opacity: got.length ? 1 : 0.5 }}>{T("save")}</button>
+    {rows.length > 0 && <div style={{ marginTop: 18 }}>{rows.map(d => <div key={d} data-tape-row={d} style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 52, padding: "6px 0", borderTop: `1px solid ${C.line}` }}><span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontSize: 15, fontWeight: 700 }}>{capFirst(fmtDate(d, true))}</span><span style={{ display: "block", fontSize: 15, color: C.dim, lineHeight: 1.35 }}>{days[d].map(([p, c]) => `${T("tape_" + p)} ${cmOf(c)}`).join(", ")}</span></span><button type="button" data-tape-del={d} onClick={() => del(d)} aria-label={T("kcDelete")} style={{ ...btnBase, width: 44, height: 44, padding: 0, background: "transparent", color: DELC, display: "inline-flex", alignItems: "center", justifyContent: "center" }}><Ico n="trash" size={18} /></button></div>)}</div>}
+  </div></Sheet>;
+}
+const cmOf = v => fmtW0(v);
 function Calories({ history, profile, setProfile, kcal, setKcal }) {
   const today = dateKey();
   const [editing, setEditing] = useState(false);
   const [changingGoal, setChangingGoal] = useState(false);
   const [amount, setAmount] = useState("");
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(""), [grams, setGrams] = useState(""); // grams = protein typed in by hand
   const [openDay, setOpenDay] = useState(null);
   const pg = usePager("kc", 3);
   const age = ageOn(profile.birth, today);
@@ -5557,17 +5637,17 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
   const left = target - eaten;
   const pct = Math.min(1, eaten / Math.max(1, target));
   const over = left < 0;
-  const addFood = (n, txt) => {
+  const addFood = (n, txt, p) => {
     sfxTap(); kcPlay();
     const log = { ...(kcal.log || {}) };
-    log[today] = [...(log[today] || []), { ts: Date.now(), kcal: n, note: txt }];
+    log[today] = [...(log[today] || []), { ts: Date.now(), kcal: n, note: txt, ...(p > 0 ? { p: Math.min(500, Math.round(p * 10) / 10) } : {}) }];
     setKcal({ ...kcal, log });
   };
   const add = () => {
     const n = Number(amount);
     if (!n || n < 1 || n > 9999) return;
-    addFood(n, note.trim().slice(0, 40));
-    setAmount(""); setNote("");
+    addFood(n, note.trim().slice(0, 40), Number(String(grams).replace(",", ".")) || 0);
+    setAmount(""); setNote(""); setGrams("");
   };
   const remove = (day, ts) => {
     sfxTap(); kcPlay();
@@ -5586,11 +5666,12 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
   // Connect, logging food), Calendar (every day's calories, tap a day for its entries) and Details (your data and goal).
   // Health Connect and logging fold away; when food comes from Health Connect both start folded (nothing to type).
   // folded or not is decided when Calories opens (connecting food right here doesn't snap the box shut)
-  const logForm = !hand ? <FoodPick log={kcal.log} field={field} typed={note} setTyped={setNote} onHand={() => setHand(true)} onAdd={(n, t) => { addFood(n, t); setNote(""); setTimeout(() => setFood(false), 450); }} /> : <>
+  const logForm = !hand ? <FoodPick log={kcal.log} field={field} typed={note} setTyped={setNote} onHand={() => setHand(true)} prot={!!kcal.prot} onAdd={(n, t, p) => { addFood(n, t, p); setNote(""); setTimeout(() => setFood(false), 450); }} /> : <>
             <div style={{ display: "flex", gap: 8 }}>
               <input value={amount} onChange={e => setAmount(e.target.value.replace(/[^0-9]/g, "").slice(0, 4))} onKeyDown={e => { if (e.key === "Enter") add(); }} inputMode="numeric" placeholder="kcal" aria-label={T("kcAmount")} style={{ ...field, flex: 1 }} />
               <input data-kc-note value={note} onChange={e => setNote(e.target.value)} onKeyDown={e => { if (e.key === "Enter") add(); }} ref={phFit(T("kcNoteS"))} placeholder={T("kcNoteS")} aria-label={T("kcNote")} style={{ ...field, flex: 1.6, minWidth: 0, textOverflow: "ellipsis" }} />
             </div>
+            {kcal.prot && <input data-kc-grams value={grams} onChange={e => setGrams(e.target.value.replace(/[^0-9.,]/g, "").slice(0, 5))} onKeyDown={e => { if (e.key === "Enter") add(); }} inputMode="decimal" ref={phFit(T("protG"))} placeholder={T("protG")} aria-label={T("protG")} style={{ ...field, width: "100%", marginTop: 8 }} />}
             <button data-kc-add onClick={() => { if (!Number(amount)) return; add(); setFood(false); }} disabled={!Number(amount)} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), marginTop: 14, padding: 16, opacity: Number(amount) ? 1 : 0.5 }}>{Number(amount) ? T("kcAddBtn", { n: nf(Number(amount)) }) : T("kcAddBtn0")}</button>
             <button type="button" data-food-search onClick={() => { sfxTap(); setHand(false); }} style={{ ...btnBase, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", margin: "6px 0 -6px", minHeight: 48, background: "transparent", color: C.chalk, fontSize: 16, fontWeight: 600 }}><Ico n="search" size={17} />{T("foodFind")}</button>
   </>;
@@ -5605,6 +5686,7 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
               <span style={{ display: "block", fontSize: 13, color: C.dim }}>{T("kcGoalNow")}</span>
               <span data-kc-goal-name style={{ fontWeight: 800 }}>{goalName}</span>
             </div>
+            <div data-prot-row style={{ margin: "12px -16px 0", borderTop: `1px solid ${C.line}` }}><SettingRow first title={T("prot")} desc={T("protRow", { n: nf(protGoal(kcal)) })} on={!!kcal.prot} onClick={() => { sfxTap(); setKcal({ ...kcal, prot: !kcal.prot }); }} /></div>
             <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
               <button onClick={() => { sfxTap(); setEditing(true); }} style={{ ...ghostBtn, flex: 1 }}>{T("kcEdit")}</button>
               <button onClick={() => { sfxTap(); setChangingGoal(true); }} style={{ ...ghostBtn, flex: 1, color: SYS.fg, borderColor: SYS.line }}>{T("kcChangeGoal")}</button>
@@ -5619,7 +5701,7 @@ function Calories({ history, profile, setProfile, kcal, setKcal }) {
           <KcDoor kcal={kcal} age={age} history={history} today={today} target={target} eaten={eaten} left={left} pct={pct} over={over} wk={wk} goalName={goalName} onAdd={() => { sfxTap(); setHand(false); setNote(""); setAmount(""); setFood(true); }}>
             {/* idea 22: on a wide screen the month stands under today, the place was empty */}
             {roomy && <Slate mag data-kc-month style={{ marginTop: 26 }}><KcalCalendar history={history} kcal={kcal} profile={profile} age={age} sel={today} onSel={d => { sfxTap(); setOpenDay(d); pg.goPage(1); }} /></Slate>}</KcDoor>
-          <div>{isNative || window.__hwHealthSim ? <HealthCard kcal={kcal} setKcal={setKcal} /> : <HealthOff />}
+          <div><WaterShelf kcal={kcal} setKcal={setKcal} day={today} />{isNative || window.__hwHealthSim ? <HealthCard kcal={kcal} setKcal={setKcal} /> : <HealthOff />}
           <TodayShelves kcal={kcal} day={today} onRemove={remove} busy={food} />
           {days.length > 0 && <ColdShelves data-kc-notes={days.length}>
             {days.slice(0, 14).map(d => { const tot = dayTotal(kcal, d), q = kcalNow(history, d); return (
@@ -5654,15 +5736,15 @@ function findFood(typed) {
   const q = normTxt(typed).split(" ").filter(Boolean); if (!q.length) return [];
   return foodList().map(f => { let s = 0; for (const w of q) { const a = f.words.findIndex(x => x.startsWith(w)); if (a >= 0) s += a === 0 ? 3 : 2; else if (w.length > 2 || /[^a-z]/.test(w) ? f.all.includes(w) : false) s += 1; else return null; } return { f, s }; }).filter(Boolean).sort((a, b) => b.s - a.s || a.f.i - b.f.i).map(x => x.f);
 }
-function FoodPick({ log, field, onAdd, onHand, typed, setTyped }) {
+function FoodPick({ log, field, prot, onAdd, onHand, typed, setTyped }) {
   const low = useMQ("(max-height: 480px)");
   const own = useMemo(() => usualFood(log, Date.now(), typed), [log, typed]), hour = new Date().getHours(), part = hour < 11 ? 1 : hour < 15 || (hour >= 17 && hour < 21) ? 2 : 3, q = normTxt(typed);
   const list = useMemo(() => { const lib = q ? findFood(typed) : foodList().filter(f => f.when === part).concat(foodList().filter(f => f.when && f.when !== part)), mine = own.slice(0, q ? 2 : 3).map(o => { const f = foodList().find(x => x.key === o.k); return f ? { ...f, g0: Math.max(1, Math.round((o.kcal / f.k) * 100)), mine: 1 } : { own: o, key: o.k, name: o.name }; }), have = new Set(mine.map(m => m.key)); return [...mine, ...lib.filter(f => !have.has(f.key))].slice(0, 5); }, [own, q, part, LANG]);
   const [at, setAt] = useState(null), cur = list.find(f => f.key === at) || list[0], [g, setG] = useState(null), [did, setDid] = useState(false); // g = the grams (or how many times, for a food of your own) of the open row; null = one portion
-  const units = String(T("foodU")).split("|"), step = cur && !cur.own ? cur.g / 2 : 0.5, now = cur ? (g !== null ? g : cur.own ? 1 : cur.g0 || cur.g) : 0, kc = !cur ? 0 : Math.round(cur.own ? cur.own.kcal * now : (cur.k * now) / 100), ok = kc >= 1 && kc <= 9999;
+  const units = String(T("foodU")).split("|"), step = cur && !cur.own ? cur.g / 2 : 0.5, now = cur ? (g !== null ? g : cur.own ? 1 : cur.g0 || cur.g) : 0, kc = !cur ? 0 : Math.round(cur.own ? cur.own.kcal * now : (cur.k * now) / 100), ok = kc >= 1 && kc <= 9999, pr = !cur ? 0 : cur.own ? (cur.own.p || 0) * now : (FOOD_P[cur.i] * now) / 100;
   const pick = f => { sfxTap(); setAt(f.key); setG(null); }, move = d => { sfxTap(); setG(Math.max(step, Math.min(cur.own ? 9 : 2000, Math.round(now / step + d) * step))); }, nIn = v => (Math.round(v * 100) / 100).toLocaleString(LANG);
   const pm = { ...btnBase, width: 48, height: 48, borderRadius: 14, background: SYS.bg, color: C.chalk, padding: 0, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" };
-  const add = () => { if (!ok || did) return; setDid(true); onAdd(kc, cur.name.slice(0, 40)); };
+  const add = () => { if (!ok || did) return; setDid(true); onAdd(kc, cur.name.slice(0, 40), pr); };
   const addBtn = <button type="button" data-food-add onClick={add} disabled={!ok} className="b3d" style={{ ...bigBtn(did ? C.mint : C.signal, did ? C.ink : C.signalInk), ...(low ? { width: "auto", flexShrink: 0, minHeight: 50, padding: "6px 16px", fontSize: 16 } : { padding: 16 }), opacity: ok ? 1 : 0.5 }}>{did ? <Ico n="check" size={20} /> : ok ? T("kcAddBtn", { n: nf(kc) }) : T("kcAddBtn0")}</button>;
   return <div data-food-pick>
     <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}><div style={{ position: "relative", flex: 1, minWidth: 0 }}><input data-food-q enterKeyHint="done" autoComplete="off" value={typed} onChange={e => { setTyped(e.target.value.slice(0, 40)); setAt(null); setG(null); }} onKeyDown={e => { if (e.key === "Enter") e.currentTarget.blur(); }} ref={phFit(T("foodQ"))} placeholder={T("foodQ")} aria-label={T("foodQ")} style={{ ...field, width: "100%", minHeight: 50, paddingLeft: 44 }} /><Ico n="search" size={18} color={C.dim} style={{ position: "absolute", left: 15, top: 16, pointerEvents: "none" }} /></div>{low && list.length > 0 && addBtn /* a phone on its side has no room for a button under the list */}</div>
@@ -5672,7 +5754,7 @@ function FoodPick({ log, field, onAdd, onHand, typed, setTyped }) {
           <span aria-hidden="true" style={{ width: 20, height: 20, boxSizing: "border-box", borderRadius: 99, border: on ? `6px solid ${C.signal}` : `2px solid ${C.dim}`, flexShrink: 0 }} /><span data-food-name style={{ flex: 1, minWidth: 0, fontSize: 16, lineHeight: 1.25, fontWeight: on ? 800 : 600, overflowWrap: "anywhere" }}>{f.name}</span><span style={{ fontSize: 15, color: C.dim, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{f.own ? "" : "≈ "}{nf(v)}</span></button>
         {on && <div data-food-size className="titleIn" style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 0 12px 32px" }}>
           <button type="button" data-food-less aria-label="−" disabled={now <= step} onClick={() => move(-1)} style={{ ...pm, opacity: now <= step ? 0.45 : 1 }}><Ico n="minus" size={18} /></button>
-          <span style={{ flex: 1, minWidth: 0, textAlign: "center", fontSize: 16, fontWeight: 700, lineHeight: 1.3 }}>{f.own ? <span data-food-n>{nIn(now)}×</span> : <><span data-food-n>{nIn(now / f.g)} × {units[f.u]}</span><span style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 5, marginTop: 3, fontSize: 15, fontWeight: 600, color: C.dim }}><input data-food-g inputMode="numeric" value={now ? Math.round(now) : ""} onFocus={e => e.target.select()} onChange={e => setG(Math.min(2000, Number(e.target.value.replace(/[^0-9]/g, "").slice(0, 4))))} aria-label={f.u === 3 ? "ml" : "g"} style={{ ...field, width: 62, padding: "5px 4px", textAlign: "center", fontSize: 16, borderRadius: 9 }} />{f.u === 3 ? "ml" : "g"}</span></>}</span>
+          <span style={{ flex: 1, minWidth: 0, textAlign: "center", fontSize: 16, fontWeight: 700, lineHeight: 1.3 }}>{f.own ? <span data-food-n>{nIn(now)}×</span> : <><span data-food-n>{nIn(now / f.g)} × {units[f.u]}</span><span style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 5, marginTop: 3, fontSize: 15, fontWeight: 600, color: C.dim }}><input data-food-g inputMode="numeric" value={now ? Math.round(now) : ""} onFocus={e => e.target.select()} onChange={e => setG(Math.min(2000, Number(e.target.value.replace(/[^0-9]/g, "").slice(0, 4))))} aria-label={f.u === 3 ? "ml" : "g"} style={{ ...field, width: 62, padding: "5px 4px", textAlign: "center", fontSize: 16, borderRadius: 9 }} />{f.u === 3 ? "ml" : "g"}</span></>}{prot && pr >= 0.5 && <span data-food-prot style={{ display: "block", marginTop: 4, fontSize: 15, fontWeight: 600, color: C.dim }}>{T("prot")} {nf(pr)} g</span>}</span>
           <button type="button" data-food-more aria-label="+" onClick={() => move(1)} style={pm}><Ico n="plus" size={18} /></button></div>}
       </div>; })}
       {!list.length && <div data-food-none style={{ fontSize: 16, lineHeight: 1.45, color: C.chalk, padding: "14px 2px 8px" }}>{T("foodNone")}</div>}
@@ -5688,7 +5770,7 @@ function usualFood(log, now, typed = "") {
   Object.entries(log || {}).forEach(([d, list]) => { if (d < from) return; (list || []).forEach(e => {
     const name = String((e && e.note) || "").trim(), k = normTxt(name); if (!k || !(e.kcal > 0) || (q && !k.includes(q))) return;
     const h = Math.abs(new Date(e.ts).getHours() - hour), near = Math.min(h, 24 - h) <= 2 ? 1 : 0, age = Math.max(0, (now - e.ts) / 86400000);
-    const x = by[k] || (by[k] = { k, ts: 0, s: 0 }); x.s += (1 + 2 * near) * Math.pow(0.5, age / 14); if (e.ts > x.ts) Object.assign(x, { ts: e.ts, name, kcal: e.kcal }); // the newest name and number
+    const x = by[k] || (by[k] = { k, ts: 0, s: 0 }); x.s += (1 + 2 * near) * Math.pow(0.5, age / 14); if (e.ts > x.ts) Object.assign(x, { ts: e.ts, name, kcal: e.kcal, p: e.p || 0 }); // the newest name and number
   }); });
   return Object.values(by).sort((a, b) => b.s - a.s || b.ts - a.ts).slice(0, 6);
 }
@@ -5739,7 +5821,7 @@ function WeightCard({ kcal, setKcal, children }) { // children = the rest of the
           <div data-weight-now style={{ fontFamily: DISPLAY, fontSize: "min(46px, 11.500cqw)", fontWeight: 900, lineHeight: 1, color: C.chalk, textShadow: "0 2px 0 #00000059" }}>{fmtW(last ? last.kg : kcal.weight)}<span style={{ fontSize: 18, marginLeft: 5 }}>kg</span></div>
           <button type="button" data-weight-log onClick={() => { sfxTap(); setLog(true); }} className="b3d" style={{ ...bigBtn(C.signal, C.signalInk), width: "auto", minWidth: "62%", minHeight: 44, padding: "10px 20px", fontSize: 16, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7 }}><Ico n="plus" size={16} color={C.signalInk} />{T("wtLog")}</button>
         </div>
-      </DialScale></div>
+      </DialScale><TapeCard kcal={kcal} setKcal={setKcal} /></div>
     <Slate tray style={{ marginTop: 10 }}><StatCard data="weight" title={T("progress")} meta={null}>
       {delta !== null && <div data-weight-delta style={{ fontSize: 15, color: C.dim }}><b style={{ color: C.chalk }}>{signed(delta, fmtW)} kg</b> · {T("wtSince", { d: fmtShortDM(parseKey(first.d)) })}</div>}
       {pts.length > 1 ? <WeightChart pts={pts} /> : <div data-weight-empty style={{ fontSize: 13, color: C.dim, lineHeight: 1.5, marginTop: 12 }}>{T("wtNeed")}</div>}
@@ -5883,10 +5965,11 @@ function KcToday({ kcal, age, history, today, target, eaten, left, pct, over, wk
       <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "0 12px" }}><span key={eaten} className="bump" data-kc-eaten style={{ fontFamily: DISPLAY, fontSize: `calc(min(64px, 17vw) / var(--ts, 1))`, fontWeight: 800, lineHeight: 1, letterSpacing: "-.02em" }}>{nf(eaten)}</span><span style={{ fontSize: 16, fontWeight: 600, color: INKD }}>{T("kcOf", { n: nf(target) })}</span></div>
       <div role="progressbar" aria-valuenow={eaten} aria-valuemax={target} style={{ height: 12, borderRadius: 6, background: "#12251f26", overflow: "hidden", margin: "12px 0 10px" }}><div style={{ height: 12, borderRadius: 6, background: over ? "#c23b2e" : "#2f8f5b", transformOrigin: "0 0", transform: `scaleX(${pct})`, transition: `transform ${MO.fill} ${MO.ease}` }} /></div>
       <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.15, color: over ? "#a82a1f" : "#1f6b45" }}>{over ? T("kcOver", { n: nf(-left) }) : T("kcLeft", { n: nf(left) })}</div>
+      <ProtBar kcal={kcal} day={today} />
       <div style={{ ...row, marginTop: 4 }}>{goalName}</div>
       {wk > 0 && <div style={row}>{T("kcWorkoutToday", { n: nf(wk) })}</div>}
       {st > 0 && <div data-steps-kcal style={row}>{T("hcStepsKcal", { n: nf(st) })}</div>}
-      <button type="button" data-kc-how onClick={() => { sfxTap(); setHow(true); }} aria-haspopup="dialog" style={{ ...btnBase, minHeight: 40, background: "transparent", color: INKP, fontSize: 15, fontWeight: 600, padding: 0, textAlign: "left", textWrap: "wrap", textDecoration: "underline", textUnderlineOffset: 3 }}>{T("kcHowTitle")}</button>
+      <button type="button" data-kc-how onClick={() => { sfxTap(); setHow(true); }} aria-haspopup="dialog" style={{ ...btnBase, display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 48, margin: "6px 0 2px", background: "transparent", color: INKP, fontSize: 15, fontWeight: 600, padding: 0, textAlign: "left", textWrap: "wrap" }}><Ico n="bulb" size={20} color={INKP} /><span style={{ flex: 1 }}>{T("kcHowTitle")}</span><Arrow style={{ color: INKP }} /></button>
       <button type="button" data-kc-open onClick={onAdd} className="b3d" style={{ ...roomMain(), marginTop: 6 }}>{T("kcAddTitle")}</button>
       {how && <Sheet title={T("kcHowTitle")} onClose={() => setHow(false)} short><TargetBreakdown kcal={kcal} age={age} history={history} day={today} target={target} /></Sheet>}
       <span aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, bottom: 7, height: 7, background: "repeating-linear-gradient(#8fa2a8 0 1px, #f7fbfb 1px 3px)" }} />
@@ -5999,61 +6082,80 @@ function CalLegend() {
     </div>
   );
 }
+// 2.0.0 (idea 48): one calendar for everything: a week, a month, two months, half a year, a year. The arrows always move by what
+// you see; a month of the long views opens as the big one.
+const CAL_Z = { v: 1 }, CAL_ZS = [0, 1, 2, 6, 12];
+const monOf = k => addDays(k, -((parseKey(k).getDay() + 6) % 7));
 function MonthCalendar({ history, ym, setYm, sel, onPick }) {
   const today = dateKey();
-  const [y, m] = ym;
+  const [z, setZ0] = useState(CAL_Z.v), [wk, setWk] = useState(() => monOf(today)); // wk = the Monday of the week you look at
+  const tNow = parseKey(today), nowY = tNow.getFullYear(), nowM = tNow.getMonth(), nowWk = monOf(today);
+  const [y, m0] = ym, m = z === 12 && y === nowY ? Math.max(m0, nowM) : m0; // the year always ends today
   const dir = useRef(1);
-  const first = new Date(y, m, 1);
-  const days = new Date(y, m + 1, 0).getDate();
-  const lead = (first.getDay() + 6) % 7;
-  const pre = `${y}-${pad(m + 1)}`;
-  const byDate = {};
+  const months = z < 1 ? [] : z === 12 ? Array.from({ length: 12 }, (_, i) => [y, i]) : Array.from({ length: z }, (_, i) => { const d = new Date(y, m - z + 1 + i, 1); return [d.getFullYear(), d.getMonth()]; });
+  const pre = (a, b) => `${a}-${pad(b + 1)}`, byDate = {}, count = {}, inMs = new Set(months.map(x => pre(...x))), wkEnd = addDays(wk, 6);
   let n = 0, secs = 0, sets = 0;
-  history.forEach(e => { byDate[e.date] = entryMark(e); if (e.date.startsWith(pre)) { n++; secs += e.dur || 0; sets += setsIn(e); } });
-  const cells = [];
-  for (let i = 0; i < lead; i++) cells.push(null);
-  for (let d = 1; d <= days; d++) cells.push(d);
-  const tNow = parseKey(today), atNow = y === tNow.getFullYear() && m === tNow.getMonth();
-  const shift = k => { if (k > 0 && atNow) return; sfxPage(); dir.current = k; const d = new Date(y, m + k, 1); setYm([d.getFullYear(), d.getMonth()]); };
+  history.forEach(e => { byDate[e.date] = entryMark(e); const p = e.date.slice(0, 7); count[p] = (count[p] || 0) + 1; if (z ? inMs.has(p) : e.date >= wk && e.date <= wkEnd) { n++; secs += e.dur || 0; sets += setsIn(e); } });
+  const atNow = z === 0 ? wk >= nowWk : z === 12 ? y >= nowY : y > nowY || (y === nowY && m >= nowM);
+  const shift = k => {
+    if (k > 0 && atNow) return; sfxPage(); dir.current = k;
+    if (z === 0) { setWk(addDays(wk, 7 * k)); return; }
+    if (z === 12) { setYm([y + k, y + k === nowY ? nowM : 11]); return; }
+    const d = new Date(y, m + k * z, 1), over = k > 0 && (d.getFullYear() > nowY || (d.getFullYear() === nowY && d.getMonth() > nowM)); setYm(over ? [nowY, nowM] : [d.getFullYear(), d.getMonth()]);
+  };
+  const setZ = v => { // the same time stays in sight: a week opens on the last one of the month, a month on the month of the week
+    if (v === z) return; sfxTap(); CAL_Z.v = v; setZ0(v); dir.current = v < z ? -1 : 1;
+    if (v === 0) setWk(y === nowY && m === nowM ? nowWk : monOf(`${pre(y, m)}-${pad(new Date(y, m + 1, 0).getDate())}`));
+    else if (z === 0) { const d = parseKey(wkEnd > today ? today : wkEnd); setYm([d.getFullYear(), d.getMonth()]); }
+    else if (z === 12 && m !== ym[1]) setYm([y, m]);
+  };
+  const open = (a, b) => { sfxTap(); CAL_Z.v = 1; setZ0(1); dir.current = -1; setYm([a, b]); };
   const sw = useSwipeX(() => shift(-1), () => shift(1));
-  const nav = (k, label) => <button onClick={() => shift(k)} aria-label={label} disabled={k > 0 && atNow} data-cal-nav={k} style={{ ...btnBase, width: 38, height: 38, borderRadius: 12, padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", background: "transparent", color: CHK, opacity: k > 0 && atNow ? 0.35 : 1 }}><Arrow dir={k < 0 ? "‹" : "›"} size={20} /></button>;
-  const stat = (ic, v, col) => <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><Ico n={ic} size={13} color={col} />{v}</span>;
+  const short = (a, b) => fmtWith(new Date(a, b, 1), { month: "short" }).replace(/\.$/, ""), long = (a, b) => capFirst(fmtWith(new Date(a, b, 1), { month: "long" }));
+  const title = z === 1 ? capFirst(fmtMonthYear(new Date(y, m, 1))) : z === 12 ? T("calYear", { y }) : z === 0 ? capFirst(fmtDays(parseKey(wk), parseKey(wkEnd))) : capFirst(fmtMonths(new Date(...months[0], 1), new Date(y, m, 1)));
+  const nav = (k, label) => <button onClick={() => shift(k)} aria-label={label} disabled={k > 0 && atNow} data-cal-nav={k} style={{ ...btnBase, width: 38, height: 38, borderRadius: 12, padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", background: "transparent", color: CHK, flexShrink: 0, opacity: k > 0 && atNow ? 0.35 : 1 }}><Arrow dir={k < 0 ? "‹" : "›"} size={20} /></button>;
+  const stat = (ic, v, col) => <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><Ico n={ic} size={13} color={col} /><span style={{ whiteSpace: "nowrap" }}>{v}</span></span>;
+  const cell = (k, d) => { // one day as a button; on two months it is smaller and without the dots of the calories
+    const two = z === 2, on = byDate[k], isToday = k === today, future = k > today, picked = sel === k;
+    const sk = !on && (META.skips || {})[k], fz = !on && (META.freezeDays || []).includes(k);
+    const kc = future || two ? null : kcalNow(history, k);
+    const kind = kc && kc.hit ? "hit" : kc && kc.logged ? "log" : null;
+    const label = [capFirst(fmtDate(k, true)), on ? T("calLegTrain") : null, sk ? T("skip_" + sk.r) : fz ? T("shFreeze") : null, kind ? T(kind === "hit" ? "calKcalHit" : "calKcalLog") : null].filter(Boolean).join(", ");
+    const mark = on ? CHG : sk || fz ? "#a9d4f5" : null; // chalk circles: a workout, a day off or a freeze, today
+    const st = { ...btnBase, position: "relative", ...(two ? { height: 34 } : z === 0 ? { height: 48, width: "100%" } : { aspectRatio: "1" }), minWidth: 0, padding: 0, borderRadius: 10, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, fontFamily: BODY, fontSize: z === 0 ? 18 : 15, lineHeight: 1, fontVariantNumeric: "tabular-nums", background: picked ? `${CHK}26` : "transparent", color: mark || (future ? `${CHK}a6` : CHK), fontWeight: on || sk || fz || isToday ? 800 : 500, cursor: future ? "default" : "pointer" };
+    const attrs = sk || fz ? { "data-cal-skip": k } : { "data-cal-day": k, "data-cal-train": on ? 1 : 0, "data-cal-kcal": kind || "none" };
+    return (
+      <button key={k} type="button" {...attrs} data-cal-cell={k} aria-label={label} aria-pressed={picked} disabled={future} onClick={() => { sfxTap(); onPick(picked ? null : k); }} style={st}>
+        {(mark || isToday) && <svg aria-hidden="true" viewBox="0 0 44 44" style={{ position: "absolute", ...(z === 1 ? { inset: 0, width: "100%", height: "100%" } : { left: "50%", top: "50%", width: z ? 34 : 46, height: z ? 34 : 46, transform: "translate(-50%, -50%)" }), overflow: "visible" }}><path d={KC_RING[d % 3]} fill={on ? `${CHG}33` : "none"} stroke={mark || CHK} strokeWidth={on ? 2.8 : mark ? 2 : 1.8} strokeDasharray={mark ? undefined : "4 5"} strokeLinecap="round" /></svg>}
+        <span style={{ position: "relative", color: on ? mixHex(CHG, "#ffffff", 0.45) : undefined }}>{d}</span>
+        {!two && (sk || fz) && <Ico n={sk ? skipIcon(sk.r) : "ice"} size={10} />}
+        {kind && <span aria-hidden="true" style={{ position: "absolute", bottom: z ? 4 : 2, width: kind === "hit" ? 6 : 5, height: kind === "hit" ? 6 : 5, borderRadius: 3, background: kind === "hit" ? CHO : CHY }} />}
+      </button>
+    );
+  };
+  const names = z < 2 && <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 5, marginBottom: 5 }}>{weekdaysShort().map(d => <div key={d} style={{ fontSize: z ? 11 : 14, color: `${CHK}cc`, textAlign: "center", fontWeight: 600 }}>{d}</div>)}</div>;
+  const grid = (a, b) => { const lead = (new Date(a, b, 1).getDay() + 6) % 7, days = new Date(a, b + 1, 0).getDate(); return { lead, days, keys: Array.from({ length: days }, (_, i) => `${pre(a, b)}-${pad(i + 1)}`) }; };
+  const head = (a, b, big) => <span style={{ display: "flex", justifyContent: "space-between", gap: 6, fontSize: big ? 18 : 15, fontWeight: 700, marginBottom: big ? 8 : 6, color: a === nowY && b === nowM ? CHY : CHK }}><span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{z === 12 ? short(a, b) : long(a, b)}</span><span style={{ color: CHG }}>{count[pre(a, b)] || ""}</span></span>;
+  const key = z === 0 ? wk : `${z}:${pre(y, m)}`;
   return (
-    <Slate tray data-month-cal style={{ marginBottom: 26 }}>
+    <Slate tray data-month-cal data-cal-range={z} style={{ marginBottom: 26 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 12 }}>
-        {nav(-1, T("prevMonth"))}
+        {nav(-1, T(z === 1 ? "prevMonth" : "newsPrev"))}
         <div style={{ textAlign: "center", minWidth: 0 }}>
-          <div data-cal-title style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, color: CHK, lineHeight: 1.1, whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 2 }}>{capFirst(fmtMonthYear(first))}<InfoQ id="histcal" title={T("kcTabCal")} text={<CalLegend />} /></div>
+          <div data-cal-title style={{ fontFamily: DISPLAY, fontSize: `min(${fitFont(title, 24, 24)}px, 5.9vw)`, fontWeight: 800, color: CHK, lineHeight: 1.1, whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 2 }}>{title}<InfoQ id="histcal" title={T("kcTabCal")} text={<CalLegend />} /></div>
           <div data-cal-month-sum aria-label={`${TP("workouts", n)}, ${TP("sets", sets)}`} style={{ display: "flex", justifyContent: "center", gap: 12, marginTop: 5, fontSize: 13, fontWeight: 700, color: `${CHK}e6`, fontVariantNumeric: "tabular-nums" }}>
-            {stat("dumbbell", n, `${CHK}e6`)}{n > 0 && stat("layers", sets, `${CHK}e6`)}{secs >= 60 && stat("timer", fmtMins(Math.floor(secs / 60)), `${CHK}e6`)}
+            {stat("dumbbell", n, `${CHK}e6`)}{n > 0 && stat("layers", nf(sets), `${CHK}e6`)}{secs >= 60 && stat("timer", fmtMins(Math.floor(secs / 60)), `${CHK}e6`)}
           </div>
         </div>
-        {nav(1, T("nextMonth"))}
+        {nav(1, T(z === 1 ? "nextMonth" : "newsNext"))}
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 5, marginBottom: 5 }}>
-        {weekdaysShort().map(d => <div key={d} style={{ fontSize: 11, color: `${CHK}cc`, textAlign: "center", fontWeight: 600 }}>{d}</div>)}
-      </div>
-      <div key={pre} className={dir.current < 0 ? "hsInL" : "hsInR"} data-cal-swipe {...sw} style={{ ...sw.style, display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 5 }}>
-        {cells.map((d, i) => {
-          if (!d) return <div key={i} />;
-          const k = `${pre}-${pad(d)}`;
-          const on = byDate[k], isToday = k === today, future = k > today, picked = sel === k;
-          const sk = !on && (META.skips || {})[k], fz = !on && (META.freezeDays || []).includes(k);
-          const kc = future ? null : kcalNow(history, k);
-          const kind = kc && kc.hit ? "hit" : kc && kc.logged ? "log" : null;
-          const label = [capFirst(fmtDate(k, true)), on ? T("calLegTrain") : null, sk ? T("skip_" + sk.r) : fz ? T("shFreeze") : null, kind ? T(kind === "hit" ? "calKcalHit" : "calKcalLog") : null].filter(Boolean).join(", ");
-          const mark = on ? CHG : sk || fz ? "#a9d4f5" : null; // chalk circles: a workout, a day off or a freeze, today
-          const st = { ...btnBase, position: "relative", aspectRatio: "1", minWidth: 0, padding: 0, borderRadius: 10, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, fontFamily: BODY, fontSize: 15, lineHeight: 1, fontVariantNumeric: "tabular-nums",             background: picked ? `${CHK}26` : "transparent", color: mark || (future ? `${CHK}a6` : CHK), fontWeight: on || sk || fz || isToday ? 800 : 500, cursor: future ? "default" : "pointer" };
-          const attrs = sk || fz ? { "data-cal-skip": k } : { "data-cal-day": k, "data-cal-train": on ? 1 : 0, "data-cal-kcal": kind || "none" };
-          return (
-            <button key={i} type="button" {...attrs} data-cal-cell={k} aria-label={label} aria-pressed={picked} disabled={future} onClick={() => { sfxTap(); onPick(picked ? null : k); }} style={st}>
-              {(mark || isToday) && <svg aria-hidden="true" viewBox="0 0 44 44" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}><path d={KC_RING[d % 3]} fill={on ? `${CHG}33` : "none"} stroke={mark || CHK} strokeWidth={on ? 2.8 : mark ? 2 : 1.8} strokeDasharray={mark ? undefined : "4 5"} strokeLinecap="round" /></svg>}
-              <span style={{ position: "relative", color: on ? mixHex(CHG, "#ffffff", 0.45) : undefined }}>{d}</span>
-              {(sk || fz) && <Ico n={sk ? skipIcon(sk.r) : "ice"} size={10} />}
-              {kind && <span aria-hidden="true" style={{ position: "absolute", bottom: 4, width: kind === "hit" ? 6 : 5, height: kind === "hit" ? 6 : 5, borderRadius: 3, background: kind === "hit" ? CHO : CHY }} />}
-            </button>
-          );
-        })}
+      <div role="tablist" data-cal-zoom style={{ display: "flex", gap: 2, margin: "0 0 14px", borderBottom: `2px solid ${CHK}33` }}>{CAL_ZS.map(v => <button key={v} type="button" role="tab" data-cal-z={v} aria-selected={v === z} onClick={() => setZ(v)} style={{ ...btnBase, flex: "1 1 auto", minWidth: 0, minHeight: 48, padding: 0, background: "transparent", borderRadius: 0, fontSize: "clamp(13px, 3.9vw, 15px)", fontWeight: v === z ? 800 : 600, color: v === z ? CHY : CHK, position: "relative", whiteSpace: "nowrap" }}>{T("calZ" + v)}{v === z && <span aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, bottom: -2, height: 3, borderRadius: 2, background: CHY }} />}</button>)}</div>
+      {names}
+      <div key={key} className={dir.current < 0 ? "hsInL" : "hsInR"} data-cal-swipe {...sw} style={{ ...sw.style, display: "grid", ...(z < 2 ? { gridTemplateColumns: "repeat(7, 1fr)", gap: 5 } : z === 2 ? { gap: 18 } : z === 6 ? { gridTemplateColumns: "1fr 1fr", gap: "16px 20px" } : { gridTemplateColumns: "repeat(3, 1fr)", gap: 15 }) }}>
+        {z === 0 && Array.from({ length: 7 }, (_, i) => { const k = addDays(wk, i), on = byDate[k], nm = on && on.length === 1 && on !== "+" ? T("dayN", { d: on }) : on; return <div key={k} style={{ minWidth: 0, textAlign: "center" }}>{cell(k, parseKey(k).getDate())}<span style={{ display: "block", minHeight: 18, marginTop: 3, fontSize: 14, fontWeight: 700, lineHeight: 1.25, color: CHG, whiteSpace: "nowrap" }}>{on ? (nm.length > 6 ? on : nm) : ""}</span></div>; })}
+        {z === 1 && (g => <>{Array.from({ length: g.lead }, (_, i) => <div key={i} />)}{g.keys.map((k, i) => cell(k, i + 1))}</>)(grid(y, m))}
+        {z === 2 && months.map(([a, b]) => { const g = grid(a, b); return <div key={pre(a, b)} data-cal-month={pre(a, b)}>{head(a, b, true)}<div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "2px 5px" }}>{Array.from({ length: g.lead }, (_, i) => <span key={i} />)}{g.keys.map((k, i) => cell(k, i + 1))}</div></div>; })}
+        {z > 2 && months.map(([a, b]) => { const g = grid(a, b), p = pre(a, b), fut = p > today.slice(0, 7); return <button key={p} type="button" data-cal-month={p} disabled={fut} aria-label={`${long(a, b)} ${a}, ${TP("workouts", count[p] || 0)}`} onClick={() => open(a, b)} style={{ ...btnBase, display: "block", width: "100%", minWidth: 0, padding: 0, background: "transparent", color: CHK, textAlign: "left", alignSelf: "start", opacity: fut ? 0.5 : 1 }}>{head(a, b)}<span style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: z === 6 ? 4 : 2.5 }}>{Array.from({ length: g.lead }, (_, i) => <span key={i} />)}{g.keys.map(k => <span key={k} style={{ aspectRatio: "1", borderRadius: z === 6 ? 5 : 3, background: byDate[k] ? CHG : (META.skips || {})[k] || (META.freezeDays || []).includes(k) ? "#a9d4f5b3" : `${CHK}24`, boxShadow: k === today ? `0 0 0 2px ${CHY}` : "none" }} />)}</span></button>; })}
       </div>
     </Slate>
   );
@@ -6343,6 +6445,7 @@ function WorkoutBody({ history, idx, profile, onEdit, onDel }) {
   const s = history[idx]; if (!s) return null;
   return (
     <>
+                      {s.away >= 60 && <div data-hist-away={s.away} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 15, color: C.chalk, padding: "0 0 12px" }}><Ico n="clock" size={17} color={SYS.fg} />{T("awayLine", { n: Math.round(s.away / 60) })}</div>}
                       {s.items.map(it => {
                         const b = EX[it.id] ? bestUntil(history, it.id, idx) : null;
                         const r = RANKS[EX[it.id] ? rankIdx(it.id, b) : 0];
@@ -6560,7 +6663,7 @@ function TrailTab({ history, profile = {}, onDelete, onSaveEntry, editDate, onEd
   </>;
   const e = show !== null ? history[show] : null, last = history[history.length - 1], next = last && last.day ? DAYS[nextDayIdx(history)].id : null;
   // idea 25: two zeros on Monday make nobody happy, so the empty week says what comes first
-  const P1 = plansOfP(profile), wn = PLN.hasWeek(P1) ? trainPlan(history.length ? history : [{ date: addDays(today, -2) }], profile, today, 23, false)[0] : null, go1 = wn ? { name: wn.name, n: wn.min } : { name: T("dayN", { d: DAYS[nextDayIdx(history)].id }), n: START_MIN[setting("rounds")] || 19 };
+  const P1 = plansOfP(profile), wn = PLN.hasWeek(P1) ? trainPlan(history.length ? history : [{ date: addDays(today, -2) }], profile, today, 23, false)[0] : null, go1 = wn ? { name: wn.name, n: wn.min } : { name: T("dayN", { d: DAYS[nextDayIdx(history)].id }), n: appMin(history, START_MIN[setting("rounds")] ? setting("rounds") : 3) };
   const base = Math.floor(lv.lvl / PEAK) * PEAK, frac = lv.into / lv.need, tail = 56;
   return (
     <div data-trail={page} style={{ paddingBottom: page === 1 || split ? 0 : 84 }}>
@@ -6901,7 +7004,20 @@ function BadgeSheet({ a, onClose, share }) {
 }
 // 1.8.2 (Michael): an exercise's rank in a sheet: the emblem, your best set, every rank with what it needs; the exercise
 // itself (picture, how to) one tap further.
-function RankSheet({ id, best, onClose, onHowTo }) {
+// 2.0.0 (idea 46): how good is your number for your age. Canadian norms (CSEP): men do full push-ups, women push-ups on the knees,
+// as many as they can without a break; the lowest number of the four better groups: fair, good, very good, excellent.
+const PUSH_NORM = { m: { 15: [18, 23, 29, 39], 20: [17, 22, 29, 36], 30: [12, 17, 22, 30], 40: [10, 13, 17, 25], 50: [7, 10, 13, 21], 60: [5, 8, 11, 18] }, f: { 15: [12, 18, 25, 33], 20: [10, 15, 21, 30], 30: [8, 13, 20, 27], 40: [5, 11, 15, 24], 50: [2, 7, 11, 21], 60: [2, 5, 12, 17] } };
+const normFor = (id, me) => { if (!me || id !== (me.sex === "f" ? "kKnee" : "k1") || (me.age != null && (me.age < 15 || me.age > 69))) return null; if (me.age == null) return { ask: true }; const a = me.age < 20 ? 15 : Math.floor(me.age / 10) * 10; return { a, b: a === 15 ? 19 : a + 9, at: [0, ...PUSH_NORM[me.sex === "f" ? "f" : "m"][a]], f: me.sex === "f" }; };
+function NormSteps({ n, best, onAge }) {
+  if (n.ask) return onAge ? <button type="button" data-norm-ask onClick={() => { sfxTap(); onAge(); }} style={{ ...btnBase, display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 52, margin: "0 0 14px", padding: "10px 14px", borderRadius: 14, background: RAISE, color: C.chalk, textAlign: "left", fontSize: 16, fontWeight: 600, lineHeight: 1.3 }}><Ico n="bars" size={20} /><span style={{ flex: 1 }}>{T("normAsk")}</span><Arrow /></button> : null;
+  const me = n.at.reduce((a, v, i) => ((best || 0) >= v ? i : a), 0), H = [26, 44, 62, 80, 98];
+  return <div data-norm={me} style={{ margin: "4px 4px 22px", color: C.chalk }}>
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}><span style={{ fontSize: 18, fontWeight: 700 }}>{T("normT")}<InfoQ id="norm" title={T("normT")} text={T(n.f ? "normF" : "normM", { a: n.a, b: n.b })} /></span><span data-norm-word style={{ fontFamily: DISPLAY, fontSize: 26, fontWeight: 800, lineHeight: 1.1, color: C.mint, textAlign: "right" }}>{T("norm" + me)}</span></div>
+    <div style={{ display: "flex", alignItems: "flex-end", gap: 5, marginTop: 10 }}>{n.at.map((v, i) => { const on = i === me, c = on ? C.mint : i < me ? "#4f8a70" : "#3a5f52", h = H[i]; return <div key={i} style={{ flex: 1, minWidth: 0 }}>{on && <div style={{ textAlign: "center", marginBottom: 7 }}><span data-norm-me style={{ display: "inline-block", fontFamily: DISPLAY, fontSize: 22, fontWeight: 800, lineHeight: 1, color: C.signalInk, background: C.signal, borderRadius: 9, padding: "6px 11px" }}>{best || 0}</span></div>}<svg aria-hidden="true" width="100%" height={h} viewBox={`0 0 60 ${h}`} preserveAspectRatio="none" style={{ display: "block" }}><path d="M0 10L9 0H60L51 10Z" fill={mixHex(c, "#ffffff", 0.35)} /><path d={`M51 10L60 0V${h}H51Z`} fill={mixHex(c, "#000000", 0.28)} /><path d={`M0 10H51V${h}H0Z`} fill={c} /></svg><div style={{ textAlign: "center", fontSize: 15, fontWeight: 700, marginTop: 7, color: on ? C.chalk : `${C.chalk}cc` }}>{v}{i === 4 ? "+" : ""}</div></div>; })}</div>
+  </div>;
+}
+function RankSheet({ id, best, me, onAge, onClose, onHowTo }) {
+  const norm = normFor(id, me);
   const at = rankAt(id), ri = rankIdx(id, best), rk = RANKS[ri], next = ri < at.length ? at[ri] : null, prev = ri ? at[ri - 1] : 0;
   const p = next === null ? 1 : Math.max(0, Math.min(1, ((best || 0) - prev) / (next - prev)));
   return (
@@ -6916,6 +7032,7 @@ function RankSheet({ id, best, onClose, onHowTo }) {
           </div>}
           {next === null && <div style={{ fontSize: 13, color: rk.color, fontWeight: 800, marginTop: 6 }}>{T("topRank")}</div>}
         </SheetHero>
+        {norm && <NormSteps n={norm} best={best} onAge={onAge} />}
         <div data-rank-levels style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           {RANKS.map((r, i) => {
             const done = i <= ri, now = i === ri + 1;
@@ -6936,14 +7053,14 @@ function RankSheet({ id, best, onClose, onHowTo }) {
 }
 // Ranks page: every exercise you have done, with its rank, best set and how far to the next rank; the best first.
 // 1.8.0: all exercises have ranks; the ones you haven't done yet stay hidden (one line says how many).
-function RanksList({ m, onPick, focus, claim }) {
+function RanksList({ m, onPick, focus, claim, me, onAge }) {
   const hid = id => !!(claim && claim.hid.has("rank:" + id)); // 1.7.4: still face down (first in the list)
   const has = id => m.rk[id] !== null && m.rk[id] !== undefined;
   const ids = RANKED_IDS.filter(id => rankAt(id) && has(id)).sort((a, b) => hid(b) - hid(a) || rankIdx(b, m.rk[b]) - rankIdx(a, m.rk[a]) || (m.rk[b] || 0) / rk0(b) - (m.rk[a] || 0) / rk0(a));
   const left = RANKED_IDS.filter(id => rankAt(id)).length - ids.length;
   const lv = ids.reduce((x, id) => x + (hid(id) ? 0 : rankIdx(id, m.rk[id]) + 1), 0);
   const [open, setOpen] = useState(null); // 1.8.2: a rank opens its own sheet (levels, how far), the exercise from there
-  return <>{open && <RankSheet id={open} best={m.rk[open]} onClose={() => setOpen(null)} onHowTo={onPick ? id => { setOpen(null); onPick(id); } : null} />}<RankRack m={m} ids={ids} hid={hid} claim={claim} focus={focus} setOpen={setOpen} lv={lv} left={left} /></>;
+  return <>{open && <RankSheet id={open} best={m.rk[open]} me={me} onAge={onAge && (() => { setOpen(null); onAge(); })} onClose={() => setOpen(null)} onHowTo={onPick ? id => { setOpen(null); onPick(id); } : null} />}<RankRack m={m} ids={ids} hid={hid} claim={claim} focus={focus} setOpen={setOpen} lv={lv} left={left} /></>;
   
 }
 function StatsGrid({ m }) {
@@ -7451,7 +7568,7 @@ function BodyRanks({ br, onPick, onClose }) {
     {open && <Sheet title={T("fam_" + open)} onClose={() => setOpen(null)} short><BodyInfo part={open} f={br.fam[open]} ico onPick={onPick && (id => { setOpen(null); onPick(id); })} /></Sheet>}
   </div></Sheet>;
 }
-function ProfilePage({ jump, m, own, onEditProfile, onEditSlot, onStreak, onPhoto, onPickRank, onLooks, extra, top, claim, stats, plansEl, foot }) {
+function ProfilePage({ me, onAge, jump, m, own, onEditProfile, onEditSlot, onStreak, onPhoto, onPickRank, onLooks, extra, top, claim, stats, plansEl, foot }) {
   const split = useSplit(), pg = usePager("pf", 4, { flat: split });
   const [focus, setFocus] = useState(null);
   // 1.11.0 (Michael, Dec 21: "I tap the level, it takes me to the profile, but I don't know why"): the chip you tapped
@@ -7498,7 +7615,7 @@ function ProfilePage({ jump, m, own, onEditProfile, onEditSlot, onStreak, onPhot
   const labels = [[T("tabProfile"), "idcard"], [T("badgesTitle"), "medal"], [T("ranksTitle"), "shield"], [T("pfStats"), "bars"]];
   // on the page Stats the person next to it (on its side) wears the week: how many sets every muscle got
   const wkMus = useMemo(() => (split && pg.page === 3 && stats ? weekLook(stats.props.history).mus : null), [split, pg.page, stats && stats.props.history]);
-  const badges = i => pg.show(i) && <BadgesList m={m} focus={focus} claim={claim} />, ranks = i => pg.show(i) && <RanksList m={m} focus={focus} onPick={onPickRank} claim={claim} />;
+  const badges = i => pg.show(i) && <BadgesList m={m} focus={focus} claim={claim} />, ranks = i => pg.show(i) && <RanksList m={m} focus={focus} onPick={onPickRank} claim={claim} me={own ? me : null} onAge={onAge} />;
   const nums = i => pg.show(i) && <SurfPage k="wall" wide={split}>{stats ? cloneElement(stats, { all: <StatCard data="all" title={T("stAllTime")}><StatsGrid m={m} /></StatCard> }) : <Slate tray><StatsGrid m={m} /></Slate>}</SurfPage>;
   const hero = <>{top}{claimBan}<ProfileHero m={m} own={own} onPhoto={onPhoto} onEditProfile={onEditProfile} onLooks={onLooks} onStreak={onStreak} extra={extra} badges={heroBadges(sm)} onAllBadges={() => pg.goPage(1)} /></>;
   const table = <SurfPage k="table" full wide={split} data-under-shelf="" style={split ? { marginTop: 14 } : {}}>{plansEl}<CardCollection cs={m.cs || []} on={(m.look || {}).card || null} own={own} />{foot}</SurfPage>;
@@ -7700,7 +7817,7 @@ function ProfileEditSheet({ profile, setProfile, acct, vis, onVis, onFriends, hi
     </Sheet>
   );
 }
-function ProfileTab({ jump, history, profile, setProfile, onFreeze, kcal, acct, vis, onVis, onFriends, onShop, onKcal, plans, onPlans }) {
+function ProfileTab({ who, onAge, jump, history, profile, setProfile, onFreeze, kcal, acct, vis, onVis, onFriends, onShop, onKcal, plans, onPlans }) {
   const fz = freezesAvailable(history);
   const [howEx, setHowEx] = useState(null);
   const [err, setErr] = useState("");
@@ -7726,7 +7843,7 @@ function ProfileTab({ jump, history, profile, setProfile, onFreeze, kcal, acct, 
       {howEx && <HowTo id={howEx} history={history} onClose={() => setHowEx(null)} />}
       {rev && <RewardReveal items={rev} onDone={() => { setProfile({ ...profile, claim2: withClaims(claimOf(profile), rev) }); setRev(null); setParty(Date.now()); }} />}
       {party > 0 && <Confetti key={party} />}
-      <ProfilePage jump={jump} m={m} own claim={claim} plansEl={acct && acct.st === "in" ? <ProfilePlans own plans={plans || []} onOpen={x => onPlans(x.id)} onMore={() => onPlans(null)} /> : null} extra={{ fz }} stats={<OwnStats history={history} onKcal={onKcal} />} onPhoto={() => { sfxTap(); setSheet("edit"); }} onEditProfile={() => setSheet("edit")}
+      <ProfilePage jump={jump} m={m} own claim={claim} me={{ sex: (kcal && kcal.sex) || who, age: ageOn(profile.birth) }} onAge={onAge} plansEl={acct && acct.st === "in" ? <ProfilePlans own plans={plans || []} onOpen={x => onPlans(x.id)} onMore={() => onPlans(null)} /> : null} extra={{ fz }} stats={<OwnStats history={history} onKcal={onKcal} />} onPhoto={() => { sfxTap(); setSheet("edit"); }} onEditProfile={() => setSheet("edit")}
         onStreak={() => setSheet("freeze")} onEditSlot={() => setSheet("show")} onPickRank={setHowEx} onLooks={() => setSheet("looks")}
         top={err ? <div role="alert" style={{ fontSize: 13, color: "#ff8a80", marginBottom: 10 }}>{err}</div> : null} />
       {sheet && sheet.slot !== undefined && <SlotSheet m={sm} i={sheet.slot} cur={(showcase(sm)[sheet.slot] || {}).set ? slotStr(showcase(sm)[sheet.slot]) : ""} onSave={v => saveSlot(sheet.slot, v)} onClose={() => setSheet("show")} />}
@@ -7734,17 +7851,13 @@ function ProfileTab({ jump, history, profile, setProfile, onFreeze, kcal, acct, 
       {sheet === "looks" && <ProfileEditSheet profile={profile} setProfile={setProfile} acct={acct} vis={vis} onVis={onVis} onFriends={onFriends} history={history} own={econState(history, profile).own} onShop={onShop} onClose={() => setSheet(null)} />}
       {sheet === "freeze" && (
         <Sheet title={T("streak")} onClose={() => setSheet(null)} short>
-          <div data-freeze-card style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 15, fontWeight: 700, color: C.chalk }}>{T("freezeTitle", { n: fz, max: META.giftThisYear ? 3 : 2 })}</div>
-              <div style={{ fontSize: 13, color: C.dim, lineHeight: 1.45, marginTop: 2 }}>{T("freezeDesc")}</div>
-            </div>
-            <button disabled={!fz || st.frozenToday || (history.length && history[history.length - 1].date === today)} onClick={() => { onFreeze(); setSheet(null); }}
-              style={{ ...btnBase, background: fz && !st.frozenToday ? C.sky : C.panelHi, color: fz && !st.frozenToday ? C.ink : C.dim, padding: "10px 14px", fontSize: 13, opacity: !fz || st.frozenToday ? 0.6 : 1, flexShrink: 0 }}>
-              {st.frozenToday ? T("freezeToday") : T("freezeUse")}
-            </button>
-          </div>
-          <div style={{ fontSize: 13, color: st.gap === 2 ? C.signal : C.dim, marginTop: 12 }}>{st.gap === 2 ? T("streakRisk") : PLN.hasWeek(plansOfP(profile)) ? T("streakPlanned") : T("streakHold")}</div>
+          {(() => { const max = Math.max(fz, META.giftThisYear ? 3 : 2), off = !fz || st.frozenToday || (history.length && history[history.length - 1].date === today); return <div data-freeze-card style={{ color: C.chalk }}>
+            <div aria-hidden="true" style={{ display: "flex", justifyContent: "center", gap: 14 }}>{Array.from({ length: max }, (_, i) => <div key={i} style={{ flex: "0 1 138px", aspectRatio: "1", borderRadius: 20, background: "#0c1c1766", display: "flex", alignItems: "center", justifyContent: "center", minWidth: 0 }}><img src="room/sh_ice.webp" alt="" draggable={false} style={{ width: "88%", height: "88%", objectFit: "contain", ...(i < fz ? {} : { opacity: 0.22, filter: "grayscale(1)" }) }} /></div>)}</div>
+            <div data-freeze-n={fz} style={{ fontFamily: DISPLAY, fontSize: 26, fontWeight: 800, lineHeight: 1.15, textAlign: "center", textWrap: "balance", marginTop: 14 }}>{fz ? TP("freezeHave", fz) : T("freezeNone")}</div>
+            <div style={{ fontSize: 16, lineHeight: 1.45, textAlign: "center", textWrap: "balance", marginTop: 6 }}>{T("freezeDesc")}</div>
+            {st.gap === 2 && !fz && <div style={{ fontSize: 16, fontWeight: 700, textAlign: "center", color: C.signal, marginTop: 10 }}>{T("streakRisk")}</div>}
+            {(!off || st.frozenToday) && <button type="button" data-freeze-use disabled={!!off} className="b3d" onClick={() => { onFreeze(); setSheet(null); }} style={{ ...bigBtn(C.sky, C.ink), marginTop: 16, opacity: off ? 0.6 : 1 }}>{st.frozenToday ? T("freezeToday") : T("freezeUse")}</button>}
+          </div>; })()}
         </Sheet>
       )}
       {sheet === "edit" && <ProfileEditSheet profile={profile} setProfile={setProfile} acct={acct} vis={vis} onVis={onVis} onFriends={onFriends} history={history} own={econState(history, profile).own} onShop={onShop} onClose={() => setSheet(null)} />}
@@ -10199,7 +10312,32 @@ function FxRow({ settings, set, flip }) {
 }
 // 2.0.0: Settings hang on a pegboard, the tools under them
 const PegPage = ({ max = "var(--colMax)", children, tools }) => <Surface k="peg" pad={92}><div style={{ padding: "0 18px", maxWidth: max, margin: "0 auto" }}>{children}</div></Surface>;
-function SettingsTab({ initPage, ret, settings, setSettings, history, profile, setProfile, onImport, kcal, autoBk, onAutoBackup, acct, cloudBk, onAcctOpen, onCloudRestore, onCloudPoint, onCloudBackupNow, onSignOut, onDeleteAccount, setLight }) {
+// Searching Settings (2.0.0, idea 47): what is written on the page, in its windows, and the few settings that live on other screens.
+// An entry = [name, where it is, more words it is found by, what to do]. do: a name = only go there, {press} = press it too, {go} = another screen.
+function SetSearch({ items, root, onGo }) {
+  const [q, setQ] = useState(""), n = normTxt(q), words = n.split(" ").filter(Boolean);
+  const hits = !n ? [] : items.map((it, i) => { const t = normTxt(it[0]), all = `${t} ${normTxt(it[1])} ${normTxt([].concat(it[2] || "").join(" "))}`; return [it, !words.every(w => all.includes(w)) ? 0 : t.startsWith(n) ? 4 : t.split(" ").some(x => x.startsWith(n)) ? 3 : words.every(w => t.includes(w)) ? 2 : 1, i]; }).filter(x => x[1]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).slice(0, 7).map(x => x[0]);
+  const pick = ([name, , , act]) => {
+    sfxTap(); setQ(""); document.activeElement && document.activeElement.blur && document.activeElement.blur();
+    if (act && act.go) { act.go(); return; }
+    if (act && act.run) { act.run(); return; }
+    setTimeout(() => { const el = (act && act.at && setFind(root.current, act.at)) || setFind(root.current, name); if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY - Math.max(110, (window.innerHeight - el.offsetHeight) / 2); window.scrollTo({ top, behavior: calmNow() ? "auto" : "smooth" });
+      el.classList.remove("setHit"); void el.offsetWidth; el.classList.add("setHit"); setTimeout(() => el.classList.remove("setHit"), 2200);
+      if (act && act.press) setTimeout(() => el.click(), 380); }, 40);
+  };
+  return <div data-set-search style={{ ...FRAME(8, 16), background: C.panel, padding: 12, margin: "0 0 20px" }}>
+    <label style={{ display: "flex", alignItems: "center", gap: 11, minHeight: 50, padding: "0 6px 0 15px", borderRadius: 13, background: C.ink, color: C.dim }}><Ico n="search" size={19} />
+      <input value={q} onChange={e => setQ(e.target.value.slice(0, 40))} onKeyDown={e => { if (e.key === "Enter" && hits[0]) pick(hits[0]); }} ref={phFit(T("setFind"))} placeholder={T("setFind")} aria-label={T("setFind")} autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="search" style={{ flex: 1, minWidth: 0, minHeight: 48, border: "none", outline: "none", background: "transparent", color: C.chalk, fontFamily: BODY, fontSize: 16, padding: 0 }} />
+      {q && <button type="button" data-set-clear aria-label={T("close")} onClick={e => { e.preventDefault(); sfxTap(); setQ(""); }} style={{ ...btnBase, width: 44, height: 44, padding: 0, background: "transparent", color: SYS.fg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ico n="x" size={15} /></button>}</label>
+    {n && <div data-set-hits={hits.length} style={{ marginTop: 6 }}>{hits.map((it, i) => <button key={it[0] + it[1]} type="button" data-set-hit onClick={() => pick(it)} style={{ ...btnBase, display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 58, padding: "7px 4px", borderRadius: 0, borderTop: i ? `1px solid ${C.line}` : "none", background: "transparent", color: C.chalk, textAlign: "left", fontWeight: 400 }}><span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontSize: 16, fontWeight: 700, lineHeight: 1.25 }}>{it[0]}</span><span style={{ display: "block", fontSize: 13, color: C.dim, marginTop: 2 }}>{it[1]}</span></span><Arrow /></button>)}
+      {!hits.length && <div style={{ padding: "12px 4px 8px", fontSize: 15, color: C.chalk }}>{T("exNone")}</div>}</div>}
+  </div>;
+}
+// the row or the part of the page that carries this name (or a selector), never a hidden one
+const setFind = (root, k) => { if (!root) return null; if (/^\[/.test(k)) return root.querySelector(k); const t = normTxt(k); for (const el of root.querySelectorAll("button, div, span")) if (!el.closest("[data-set-search]") && el.offsetHeight && normTxt(el.textContent) === t) return el.closest("button") || el; return null; };
+const calmNow = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } };
+function SettingsTab({ onOther, initPage, ret, settings, setSettings, history, profile, setProfile, onImport, kcal, autoBk, onAutoBackup, acct, cloudBk, onAcctOpen, onCloudRestore, onCloudPoint, onCloudBackupNow, onSignOut, onDeleteAccount, setLight }) {
   const night = useNight(), wideSet = useWide(); // 1.10.0: before any early return (hooks keep their order)
   const [page, setPage] = useState(initPage === "look" ? null : initPage || null); // null | "exercises" | "look" (1.10.0: Appearance has its own page)
   // 1.10.0 (Michael, Nov 13): no "Support the app" row in any build (hidden on Google Play since 1.9.4): every build
@@ -10207,7 +10345,7 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
   // opened from somewhere else (Home → Exercises → workout settings): back goes back there, not to Settings
   const back = () => (ret && initPage === page ? ret.go() : setPage(null));
   useBack(back, page === "exercises" || page === "look");
-  const [langOpen, setLangOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false), setRoot = useRef(null);
   const [msg, setMsg] = useState("");
   const [pending, setPending] = useState(null);
   const fileRef = useRef(null);
@@ -10292,8 +10430,30 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
         {pending && <ConfirmBox icon="download" title={T("cfRestoreT")} text={`${pending.exportedAt ? fmtDate(dateKey(new Date(pending.exportedAt)), true) : T("unknownDate")} · ${TP("workouts", pending.history.length)}. ${T("cfRestoreD")}`} yes={T("yesRestore")} yesData={{ "data-restore-yes": true }} onNo={() => setPending(null)} onYes={() => { onImport(pending); setPending(null); setMsg(T("msgRestored")); sfxCheck(); }} />}
 
   </>);
+  const setItems = () => {
+    const look = T("appearance"), tr = T("trainingSettings"), snd = T("sounds"), nt = T("notifTitle"), kc = navTitle("calories"), at = a => ({ at: a }), press = a => ({ at: a, press: true }), other = (s, pager, page) => ({ go: () => { if (pager) PAGER_START[pager] = page; onOther(s); } }), sheet = press("[data-notif-open]");
+    return [
+      [T("language"), navTitle("settings"), LANGS.map(l => l.name), { run: () => setLangOpen(true) }],
+      [T("personT"), look, [T("kcMale"), T("kcFemale")], at("[data-person]")],
+      [T("roomLightT"), look, [T("roomLightDay"), T("roomLightNight"), T("roomLightAuto"), T("setAlsoDark")], at("[data-room-light]")],
+      [T("wallT"), look, [...Object.keys(WALLS).map(id => T("wall" + id[0].toUpperCase() + id.slice(1))), T("setAlsoDark")], at("[data-room-wall]")],
+      [T("accentTitle"), look, [...Object.keys(ACCENTS).map(id => T("accent_" + id)), T("setAlsoDark")], at("[data-accents]")],
+      textZoomSupported() && [T("textSizeT"), look], hzSupported() && [T("hzTitle"), look, "Hz fps"],
+      [T("sndTap"), snd], [T("sndFx"), snd, FX_KINDS.map(([k]) => T("fx_" + k)), press("[data-fx-row=\"0\"] [data-fx-open], [data-fx-row]")], [T("sndTimer"), snd, T("sndTimerD")], [T("volume"), snd, [T("volLow"), T("volHigh")], at("[data-vol]")],
+      [T("exMenu"), tr, T("exIntro"), { run: () => openPage("exercises") }], [T("vibrate"), tr, T("vibrateD")], [T("keepAwake"), tr], isPlay() && [T("setReview"), tr],
+      [nt, tr, T("setAlsoNotif"), pushSupported() ? sheet : at(T("notifTitle"))], remindSupported() && [T("trDay"), nt, T("setAlsoNotif"), sheet], remindSupported() && [T("remindRow"), nt, T("setAlsoNotif"), sheet], pushSupported() && [T("updNotif"), nt, "", sheet], pushSupported() && [T("pushTitle"), nt, [navTitle("friends"), T("setAlsoNotif")], sheet],
+      restSupported() && [T("restRow"), tr, [T("restRowD"), T("setAlsoNotif")], at("[data-rest-row]")],
+      [T("acTitle"), navTitle("settings"), [T("acSignIn"), T("acSignOut"), T("acDelete"), T("setAlsoAcc")], at("[data-acct], [data-acct-signin]")],
+      [T("bkBoard"), navTitle("settings"), [T("bkSave"), T("bkBack"), T("autoBk"), T("setAlsoBk")], at("[data-bk-open]")], [T("bkCsv"), T("bkBoard"), [T("bkCsvD"), "CSV Excel"], { at: "[data-bk-save]", press: true }],
+      [T("privacyLink"), navTitle("settings"), "", at("[data-privacy]")], [T("about", { v: APP_VERSION }), navTitle("settings"), "", at("[data-about]")],
+      [T("kcSettings"), kc, [T("wtT")], other("calories", "kc", 2)], [T("prot"), kc, "", other("calories", "kc", 2)], [T("tapeT"), kc, TAPE.map(p => T("tape_" + p)), other("calories", "kc", 2)], [T("hcTitle"), kc, T("kcB_steps"), other("calories", "kc", 0)], [T("water"), kc, "", other("calories", "kc", 0)],
+      [T("plRestSet"), navTitle("plans"), T("plMine"), other("plans", "plans", 1)], [T("plMine"), navTitle("plans"), "", other("plans", "plans", 1)],
+      [T("setProf"), navTitle("profile"), T("setProfAlso"), other("profile", "pf", 0)], [T("shInv"), navTitle("shop"), "", other("shop", "shop", 1)],
+    ].filter(Boolean);
+  };
   return (
-    <PegPage key="main">
+    <PegPage key="main"><div ref={setRoot}>
+      <SetSearch items={setItems()} root={setRoot} />
       <input ref={fileRef} type="file" accept="application/json,.json" onChange={readBackup} style={{ display: "none" }} />
       {bkOpen && <BackupsSheet onClose={() => setBkOpen(false)} onRestore={txt => { if (loadBackupText(txt)) setBkOpen(false); }} autoOn={!!settings.autoBackup} myId={String(cloudMem().owner || (acct.st === "in" ? acct.uid : "")).replace(/[^A-Za-z0-9]/g, "").slice(0, 8)} />}
 
@@ -10386,7 +10546,7 @@ function SettingsTab({ initPage, ret, settings, setSettings, history, profile, s
         <div data-about style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>{T("about", { v: APP_VERSION })}<InfoQ id="privacy" title={T("privacyLink")} text={T("privacy")} /></div>
         <div data-made-ai style={{ maxWidth: 380, lineHeight: 1.5, textWrap: "balance", overflowWrap: "anywhere" }}>{T("madeAi")}</div>
         <button data-privacy onClick={() => { sfxTap(); openExternal(PRIVACY_URL); }} style={{ ...btnBase, background: "transparent", color: SYS.fg, textDecoration: "underline", textDecorationColor: SYS.line, textUnderlineOffset: 4, fontSize: 13, padding: "2px 0" }}>{T("privacyLink")} <Arrow size="1.25em" style={{ verticalAlign: "-0.08em" }} /></button>
-      </div>
+      </div></div>
     </PegPage>
   );
 }
@@ -10861,10 +11021,10 @@ function Work({ item, rounds, history, sessionResults, sessionKg, onRecord, onSw
 
 // Small workout clock in the header: time since the workout started (m:ss, h:mm:ss after an hour).
 const fmtDur = secs => { const h = Math.floor(secs / 3600), m = Math.floor(secs / 60) % 60, x = secs % 60; return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`; };
-function Elapsed({ since, line }) {
+function Elapsed({ since, line, stop }) { // stop = the moment the person went away
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(iv); }, []);
-  const secs = Math.max(0, Math.round((now - since) / 1000));
+  const secs = Math.max(0, Math.round(((stop || now) - since) / 1000));
   if (secs >= 4 * 3600) return null;
   return <span data-elapsed aria-label={T("elapsedAria")} style={{ display: line ? "inline" : "block", whiteSpace: "nowrap", fontSize: 13, fontWeight: 600, color: C.dim, marginTop: line ? 0 : 2, fontVariantNumeric: "tabular-nums" }}><IcoI n="timer" /> {fmtDur(secs)}</span>;
 }
@@ -10959,7 +11119,8 @@ function TempoGuide({ seq }) {
 // 1.9.0 (Michael, Nov 1): the rest no longer moves on by itself. At 0 it beeps and counts on into minus; that time is
 // added to the rest and the real rest is saved with the set. +15 / +30 / +60 s add time before 0. After 10 minutes
 // over, "Ready" asks whether to count the whole break in the workout's time (else total time and calories go wrong).
-const LONG_REST = 600;
+const LONG_REST = 600; // the phone reminds once more after this long
+const restEnd = rest => (rest.startAt || rest.endAt - rest.total * 1000) + rest.total * 1000;
 // 1.9.0: asked once, at the first rest (Michael: not at app start), with one line why
 const RESTPERM_KEY = "domaci-trening-v1-restperm";
 const restAsked = () => { try { return !!localStorage.getItem(RESTPERM_KEY); } catch (_) { return true; } };
@@ -10979,7 +11140,7 @@ function RestPermCard({ perm, onPerm }) {
   );
 }
 const workChip = on => ({ ...ghostBtn, minHeight: 44, fontSize: 15, display: "inline-flex", alignItems: "center", gap: 7, padding: "9px 14px", color: on ? C.ink : C.chalk, background: on ? C.chalk : "transparent", borderColor: "transparent" });
-function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm, tail, onEasier }) {
+function Rest({ rest, nextItem, rounds, onEnd, onAdd, onAway, perm, onPerm, tail, onEasier }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(iv); }, []);
   const left = Math.ceil((rest.endAt - now) / 1000);
@@ -10991,9 +11152,8 @@ function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm, tail, onEasi
     if (left <= 0 && !beeped.current) { beeped.current = true; if (!quiet) { soundExercise(); vibrate([250, 120, 250]); } }
   }, [left]);
   const over = Math.max(0, -left);
-  const [askLong, setAskLong] = useState(false);
   const realSecs = () => Math.max(0, Math.round((Date.now() - (rest.startAt || rest.endAt - rest.total * 1000)) / 1000));
-  const ready = () => { unlockAudio(); if (over >= LONG_REST) { setAskLong(true); return; } onEnd(realSecs(), true); };
+  const ready = () => { unlockAudio(); onEnd(realSecs(), !rest.away); };
   const ex = EX[nextItem.id];
   const newRound = !!rest.newRound;
   // 1.11.0: on a small phone "I'm ready" and +15 s were under the fold (you had to scroll with tired hands). What you
@@ -11007,9 +11167,7 @@ function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm, tail, onEasi
           {rest.moti && <div style={{ fontSize: 16, color: C.chalk, fontWeight: 800, marginTop: 6 }}>{emo(rest.moti)}</div>}
         </div>
   ) : null;
-  const askBox = <>
-      {askLong && <ConfirmBox icon="timer" title={T("restLongQ", { t: mmss(realSecs()) })} text={T("restLongD")} yes={T("restLongYes")} no={T("restLongNo")} onDismiss={() => setAskLong(false)} yesData={{ "data-rest-long-yes": true }} onYes={() => { setAskLong(false); onEnd(realSecs(), true); }} onNo={() => { setAskLong(false); onEnd(realSecs(), false); }} />}
-  </>, lvlBox = <>
+  const lvlBox = <>
       {rest.lvl && <div data-rest-level style={{ ...card, marginTop: 16, padding: "12px 14px 10px", textAlign: "left" }}>
         <div style={{ fontSize: 13, color: C.dim, fontWeight: 700 }}>{EX[rest.lvl.id].name}</div>
         <LevelBar id={rest.lvl.id} kg={rest.lvl.kg} reps={rest.lvl.to} from={rest.lvl.from} />
@@ -11020,23 +11178,32 @@ function Rest({ rest, nextItem, rounds, onEnd, onAdd, perm, onPerm, tail, onEasi
   </>;
   return (
     <>
-      {askBox}{rest.pr && <Confetti count={55} />}
+      {rest.pr && <Confetti count={55} />}
       <RoomStage k="rest" sit glug night={night} tail={52} minMid={tiny ? "min(210px, 22vh)" : "min(210px, 29vh)"} padTop={96} data-rest-room
         top={<div data-rest-cheer style={{ fontFamily: DISPLAY, fontSize: tiny ? 24 : "clamp(24px, 3.9vh, 30px)", textShadow: `0 0 3px ${C.ink}, 0 0 9px ${C.ink}, 0 0 16px ${C.ink}`, fontWeight: 800, lineHeight: 1.05, letterSpacing: "-.015em", color: rest.pr ? C.signal : C.chalk, textWrap: "balance" }}>{rest.easier ? T("hardT") : noEmo(rest.cheer || T("cheerDefault"))}{rest.easier && <>
           <div style={{ fontSize: tiny ? 15 : 16, fontWeight: 500, letterSpacing: 0, lineHeight: 1.35, marginTop: 6, color: C.chalk, textWrap: "pretty", ...(tiny ? { display: "none" } : {}) }}>{T(rest.easier.on ? "hardOn" : "hardD")}</div>
           <button type="button" data-easier={rest.easier.id} aria-pressed={!!rest.easier.on} onClick={() => { sfxTap(); onEasier(!rest.easier.on); }} style={{ ...btnBase, pointerEvents: "auto", display: "inline-flex", alignItems: "center", gap: 8, marginTop: 10, minHeight: 48, maxWidth: "100%", padding: "8px 16px", borderRadius: 16, background: rest.easier.on ? C.chalk : `${C.ink}e0`, color: rest.easier.on ? C.ink : C.chalk, fontFamily: BODY, fontSize: 16, fontWeight: 700, lineHeight: 1.2, letterSpacing: 0, textShadow: "none", textAlign: "left" }}><Ico n={rest.easier.on ? "tick" : "repeat"} size={17} style={{ flexShrink: 0 }} />{EX[rest.easier.id].name}</button></>}{!rest.easier && newRound && <div style={{ fontSize: tiny ? 15 : 16, fontWeight: 500, letterSpacing: 0, lineHeight: 1.3, marginTop: tiny ? 3 : 6, color: C.chalk }}>{T("roundDone", { r: nextItem.r + 1, n: rounds })}</div>}</div>}
         deck={<div data-rest-timer data-rest-left={left}>
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <div className={left <= 3 && left > 0 ? "pulse" : ""} data-rest-over={over || undefined} style={{ fontFamily: DISPLAY, fontSize: roomNum(left > 0 ? (left >= 100 ? 84 : 112) : 64), fontWeight: 800, lineHeight: 0.98, letterSpacing: "-.04em", color: left <= 3 ? C.signal : C.chalk, flexShrink: 0 }}><TabNum v={left > 0 ? left : `−${mmss(over)}`} /></div>
-            <button type="button" data-rest-fig data-rest-next onClick={() => { sfxTap(); if (openHowToGlobal) openHowToGlobal(nextItem.id); }} aria-label={`${T("howTo")}: ${ex.name}`} style={{ ...btnBase, background: "transparent", color: C.chalk, padding: "8px 0", minHeight: 44, textAlign: "left", fontSize: String(ex.name).length > 26 || tiny ? 16 : 19, fontWeight: 500, lineHeight: 1.25, minWidth: 0, flex: 1, overflowWrap: "break-word" }}>
-              {T("restThen", { name: ex.name })}<Ico n="info" size={17} color={`${C.chalk}b3`} style={{ display: "inline-block", verticalAlign: "-0.15em", marginLeft: 6 }} />
-              {(nextItem.n || left <= 0) && <span style={{ display: "block", fontSize: 15, color: `${C.chalk}cc`, marginTop: 2 }}>{left <= 0 ? T("restOver") : T("setN", { r: nextItem.r + 1, n: nextItem.n })}</span>}
-            </button>
+          <button type="button" data-rest-fig data-rest-next onClick={() => { sfxTap(); if (openHowToGlobal) openHowToGlobal(nextItem.id); }} aria-label={`${T("howTo")}: ${ex.name}`} style={{ ...btnBase, display: "block", width: "100%", background: "transparent", color: C.chalk, padding: 0, minHeight: 48, textAlign: "left" }}>
+            <span data-rest-label style={{ display: "block", fontSize: 15, fontWeight: 600, lineHeight: 1.25, color: `${C.chalk}cc` }}>{T("restNextT")}{nextItem.n ? <span style={{ fontWeight: 400 }}>, {T("setN", { r: nextItem.r + 1, n: nextItem.n })}</span> : null}</span>
+            <OneLine k={ex.name} max={tiny ? 21 : 25} min={15} style={{ fontWeight: 700, lineHeight: 1.2, marginTop: 2 }}>{ex.name}{roomInfo()}</OneLine>
+          </button>
+          {left > 0 ? <>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, marginTop: "min(10px, 1.3vh)" }}>
+            <div className={left <= 3 ? "pulse" : ""} style={{ fontFamily: DISPLAY, fontWeight: 800, color: left <= 3 ? C.signal : C.chalk, flexShrink: 0, whiteSpace: "nowrap", display: "flex", alignItems: "baseline" }}><span style={{ fontSize: roomNum(left >= 100 ? 78 : 100), lineHeight: 0.98, letterSpacing: "-.04em" }}><TabNum v={left} /></span><span aria-hidden="true" style={{ fontSize: roomNum(34), marginLeft: 6, position: "relative", top: "-.26em" }}>s</span></div>
+            <div data-rest-adds style={{ display: "flex", gap: 7, flex: "0 1 194px", minWidth: 0 }}>
+              {[15, 30, 60].map(n => <button key={n} data-key-more={n === 15 || undefined} data-rest-add={n} aria-label={`+${n} s`} onClick={() => { sfxTap(); onAdd(n); }} style={{ ...roomSoft(), flex: 1, minWidth: 0, minHeight: "min(60px, max(48px, 8vh))", padding: 0, borderRadius: 18, fontSize: tiny ? 17 : 19, fontWeight: 700 }}>+{n}</button>)}
+            </div>
           </div>
-          <div aria-hidden="true" style={{ height: 12, borderRadius: 6, background: `${C.chalk}3d`, overflow: "hidden", margin: "8px 0 min(16px, 2vh)" }}><div data-rest-bar style={{ height: 12, borderRadius: 6, background: C.signal, transformOrigin: "0 0", transform: `scaleX(${Math.max(0, Math.min(1, (rest.endAt - now) / 1000 / rest.total))})`, transition: "transform .25s linear" }} /></div>
-          <div data-rest-adds style={{ display: "flex", gap: 8 }}>
-            {[15, 30, 60].map(n => <button key={n} data-key-more={n === 15 || undefined} data-rest-add={n} onClick={() => { sfxTap(); if (left <= 0) beeped.current = false; onAdd(n); }} style={{ ...roomSoft(), flex: 1, minHeight: "min(52px, 8vh)", padding: "6px 4px", borderRadius: 16, fontSize: 17, fontWeight: 600 }}>+{n} s</button>)}
-          </div>
+          <div aria-hidden="true" style={{ height: 12, borderRadius: 6, background: `${C.chalk}3d`, overflow: "hidden", margin: "min(12px, 1.6vh) 0 min(16px, 2vh)" }}><div data-rest-bar style={{ height: 12, borderRadius: 6, background: C.signal, transformOrigin: "0 0", transform: `scaleX(${Math.max(0, Math.min(1, (rest.endAt - now) / 1000 / rest.total))})`, transition: "transform .25s linear" }} /></div>
+          </> : <>
+            {/* the rest is over: how long ago, and one button for whoever was away (Michael, Jan 2, 2027) */}
+            <div data-rest-over={over} data-away={rest.away ? 1 : 0} style={{ display: "flex", alignItems: "flex-end", gap: 14, margin: "min(10px, 1.3vh) 0 min(14px, 1.8vh)", color: C.chalk }}>
+              <span style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: roomNum(over >= 3600 ? 62 : over >= 600 ? 74 : 84), lineHeight: 0.95, letterSpacing: "-.04em", whiteSpace: "nowrap", color: rest.away ? `${C.chalk}99` : C.signal }}>+<TabNum v={mmss(over)} /></span>
+              <span style={{ fontSize: 16, fontWeight: 500, lineHeight: 1.25, paddingBottom: 4, minWidth: 0, maxWidth: 120 }}>{T(rest.away ? "overAway" : "overRest")}</span>
+            </div>
+            <button type="button" data-rest-away aria-pressed={!!rest.away} onClick={() => { sfxTap(); onAway(!rest.away); }} style={{ ...roomSoft(), width: "100%", boxSizing: "border-box", minHeight: "min(54px, max(48px, 7.4vh))", padding: "6px 14px", borderRadius: 16, fontSize: 17, fontWeight: 700, lineHeight: 1.2, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, ...(rest.away ? { background: C.chalk, color: C.ink } : {}) }}>{rest.away && <Ico n="tick" size={18} />}{T(rest.away ? "awayOn" : "awayAsk")}</button>
+          </>}
           <button data-key-main data-rest-ready onClick={ready} className="b3d" style={{ ...roomMain(), marginTop: 10, ...(left > 0 ? { background: C.chalk, color: C.ink, "--e": "#a59c86" } : {}) }}>{T("ready")}</button>
         </div>}>
         {lvlBox}
@@ -12311,7 +12478,7 @@ function StartPicker({ P, history, recDay, onRec, onPlan, onFree, onClose }) {
         <ClipGrid>
           {plans.map(p => <ClipBoard as="button" type="button" key={p.id} data-pick-plan={p.id} data-pick-today={p === todayPl ? 1 : 0} onClick={() => { sfxTap(); onPlan(p); }}>
             {p === todayPl && <span style={{ position: "absolute", right: 7, top: 25, zIndex: 1, padding: "3px 8px", borderRadius: "5px 0 0 5px", background: C.signal, color: C.signalInk, fontSize: 13, fontWeight: 800, lineHeight: 1.3 }}>{capFirst(T("today"))}</span>}
-            <PlanFace p={p}><span style={clipSub}>{`${TP("exN", knownEx(p.items).length)}, ~${planMinutes(p.items)} min`}</span>{p.grp ? <span style={{ ...clipSub, marginTop: 1, overflowWrap: "anywhere" }}>{groupName(P, p.grp)}</span> : null}{done(p.id, ld[p.id])}</PlanFace>
+            <PlanFace p={p}><span style={clipSub}>{`${TP("exN", knownEx(p.items).length)}, ~${planMin(history, p)} min`}</span>{p.grp ? <span style={{ ...clipSub, marginTop: 1, overflowWrap: "anywhere" }}>{groupName(P, p.grp)}</span> : null}{done(p.id, ld[p.id])}</PlanFace>
           </ClipBoard>)}
           <ClipBoard as="button" type="button" data-pick-free onClick={() => { sfxTap(); onFree(); }}><span style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, minHeight: 130, textAlign: "center" }}><span style={{ width: 46, height: 46, borderRadius: 14, background: C.signal, display: "flex", alignItems: "center", justifyContent: "center" }}><Ico n="plus" size={22} color={C.signalInk} /></span><span style={{ ...name, fontSize: 18 }}>{T("freeWorkout")}</span><span style={{ ...clipSub, marginTop: -6 }}>{T("freePick")}</span></span></ClipBoard>
         </ClipGrid>
@@ -12424,7 +12591,7 @@ function WeekCard({ P, setP, onTips }) {
                   <PlanMark p={p} style={{ minWidth: 42, height: 38 }} />
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: "block", fontSize: 15, fontWeight: 800, overflowWrap: "anywhere" }}>{planTitle(p)}</span>
-                    <span style={{ display: "block", fontSize: 13, color: C.dim, marginTop: 2 }}>{[TP("exN", knownEx(p.items).length), `~${planMinutes(p.items)} min`, groupName(P, p.grp)].filter(Boolean).join(" · ")}</span>
+                    <span style={{ display: "block", fontSize: 13, color: C.dim, marginTop: 2 }}>{[TP("exN", knownEx(p.items).length), `~${planMin(history, p)} min`, groupName(P, p.grp)].filter(Boolean).join(" · ")}</span>
                   </span>
                   <TypeMarks items={p.items} size={15} />
                   {sel && <Ico n="check" size={18} color={C.signal} />}
@@ -12535,7 +12702,7 @@ function PlansTab({ profile, setProfile, history, open, onOpened, shared = [], o
               return (
                 <ClipBoard as="button" type="button" key={p.id} data-plan-card={p.id} data-flash={flash === p.id ? 1 : undefined} className={flash === p.id ? "plFlash" : undefined} onClick={() => { sfxTap(); setEdit(p.id); window.scrollTo(0, 0); }}>
                   <PlanFace p={p}>
-                    <span data-plan-sub style={clipSub}>{p.items.length ? [TP("exN", knownEx(p.items).length), `~${planMinutes(p.items)} min`, groupName(P, p.grp)].filter(Boolean).join(", ") : [T("plNoEx"), groupName(P, p.grp)].filter(Boolean).join(", ")}</span>
+                    <span data-plan-sub style={clipSub}>{p.items.length ? [TP("exN", knownEx(p.items).length), `~${planMin(history, p)} min`, groupName(P, p.grp)].filter(Boolean).join(", ") : [T("plNoEx"), groupName(P, p.grp)].filter(Boolean).join(", ")}</span>
                     {days.length > 0 && <span data-plan-days={days.join(",")} style={{ display: "flex", flexWrap: "wrap", gap: "2px 7px", marginTop: 6, fontSize: 13, fontWeight: 800, color: INKP }}>{days.map(d => <span key={d} data-plan-wd={d}>{wd[d - 1]}</span>)}</span>}
                   </PlanFace>
                 </ClipBoard>
@@ -12983,8 +13150,9 @@ function ShopTab({ history, profile, setProfile, onGo }) {
       <div className="scr" data-shop style={{ padding: 0 }}>
         {pg.tabs([[T("tabShop"), "bag"], [T("shInv"), "medal"]], null, true)}
         {wide ? <Surface k="wall" pad={78 + 52 + 4}><div {...pg.pagerProps} data-shop-room="">{pages}</div></Surface> : <div {...pg.pagerProps} data-shop-room="">{pages}</div>}
-        {howOpen && <Sheet title={T("shGet")} onClose={() => setHowOpen(false)} short><div data-shop-parts style={{ display: "flex", flexDirection: "column" }}>
-          {[...parts.map(([k, v]) => [k, T("shE_" + k, v), earned.parts[k]]), ["spent", T("shSpent"), sh.spent ? -sh.spent : 0]].map(([k, t, n], i) => <div key={k} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, fontSize: 15, padding: "11px 0", borderTop: i ? `1px solid ${C.line}` : "none" }}><span style={{ color: C.dim }}>{t}</span><DiaNum n={n} /></div>)}
+        {howOpen && <Sheet title={T("shGet")} onClose={() => setHowOpen(false)} short><div data-shop-parts style={{ display: "grid", gap: 15 }}>
+          {(() => { const IC = { workouts: "dumbbell", streak: "flame", badges: "medal", ranks: "kettle", deck: "cards", chests: "chest", codes: "gift", gift: "gift", inv: "duo" }, mx = Math.max(1, ...parts.map(([k]) => earned.parts[k] || 0)); return parts.map(([k, v]) => { const n = earned.parts[k] || 0; return <div key={k} data-shop-part={k}><div style={{ display: "flex", alignItems: "center", gap: 11 }}><Ico n={IC[k]} size={22} color={k === "streak" ? "#ffa94d" : undefined} /><span style={{ flex: 1, minWidth: 0, fontSize: 16, fontWeight: 600, lineHeight: 1.25 }}>{T("shE_" + k, v)}</span><span data-shop-n={n} style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, color: n ? C.sky : C.dim }}>{n ? `+${nf(n)}` : 0}</span></div>{n > 0 && <div aria-hidden="true" style={{ height: 14, marginTop: 7, borderRadius: 5, background: "#0c1c1766" }}><div style={{ height: 14, width: `${Math.max(3, (n / mx) * 100)}%`, borderRadius: 5, background: `linear-gradient(${C.sky} 62%, ${mixHex(C.sky, "#000000", 0.22)} 62%)` }} /></div>}</div>; }); })()}
+          <div data-shop-part="spent" style={{ display: "flex", alignItems: "center", gap: 11, borderTop: `2px solid ${C.chalk}33`, paddingTop: 14 }}><Ico n="bag" size={22} /><span style={{ flex: 1, fontSize: 16, fontWeight: 600 }}>{T("shSpent")}</span><span data-shop-n={-sh.spent || 0} style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800 }}>{sh.spent ? `−${nf(sh.spent)}` : 0}</span></div>
         </div></Sheet>}
         {sheets}
       </div>);
@@ -14024,7 +14192,7 @@ function tourSteps(ch, x) {
   if (ch === 5) return [
     s("[data-room-stage] [data-room-fig], [data-room=\"trail\"] [data-room-fig], body:not(:has([data-room-fig])) [data-trail-title]", 0, { ink: true, t: T("tourTrail"), prep: async () => { await screen("history", ["hist", 0])(); window.scrollTo(0, 0); } }),
     s("[data-add-workout]", 1, { opt: true }),
-    s("[data-month-cal]", 0, { opt: true }),
+    s("[data-month-cal]", 0, { opt: true, t: T("tourCal") }),
     s('[data-hist-tab="1"]', 2, { tap: true, opt: true, wait: 400, t: T("tourWay"), prep: async () => window.scrollTo(0, 0) }),
     s('[data-hist-tab="2"]', 2, { tap: true, opt: true, wait: 400, t: T("tourPeak"), prep: async () => window.scrollTo(0, 0) }),
     s("[data-next-gear]", 2, { opt: true, wait: 400, t: T("tourNextGear") }),
@@ -14040,12 +14208,14 @@ function tourSteps(ch, x) {
       s("[data-kc-open]", isNative ? 4 : 5, { opt: true, tap: true, win: true, wait: 400 }), // 2.0.0: today's sheet; its button opens the form
       s("[data-food-list]", 5, { opt: true, win: true, wait: 700, and: e => [e.previousElementSibling], t: T("tourFood"), alt: { sel: "[data-food-q]", up: 1 } }),
       s("[data-kc-today-list]", 5, { opt: true, wait: 600, t: T("tourCold"), prep: async () => { if (document.querySelector("[data-kc-log]")) { window.dispatchEvent(new CustomEvent("hw-kc-close")); await tourWait(450); } } }),
+      s("[data-water]", 5, { opt: true, wait: 600, t: T("tourWater"), prep: async () => { if (document.querySelector("[data-kc-log]")) { window.dispatchEvent(new CustomEvent("hw-kc-close")); await tourWait(450); } } }),
       s("[data-kc-notes]", 5, { opt: true, wait: 600, t: T("tourNotes"), prep: async () => { if (document.querySelector("[data-kc-log]")) { window.dispatchEvent(new CustomEvent("hw-kc-close")); await tourWait(450); } } }),
     ],
     s('[data-kc-tab="1"]', 6, { tap: true, opt: true, wait: 400, t: tt(6, "kcTabCal") }),
     s("[data-kc-cal]", 7, { opt: true, wait: 800 }),
     s('[data-kc-tab="2"]', 8, { tap: true, opt: true, wait: 400, t: tt(8, "kcTabMe") }),
     s("[data-weight]", 9, { opt: true, wait: 800, alt: { sel: "[data-weight] > div:first-child > div:nth-child(2)" }, t: T("tourWeight") }), // 1.11.0
+    s("[data-tape]", 9, { opt: true, wait: 800, t: T("tourTape") }),
     s("[data-kcsettings]", 9, { opt: true, wait: 800 }),
     { done: true, t: X[10], prep: async () => { await tourTab("kc", 0); } },
   ];
@@ -14642,7 +14812,31 @@ function NextWhen({ at, onWhen }) {
     <div role="radiogroup" aria-label={T("whenT")} style={{ display: "flex", gap: 8 }}>{list.map(x => <button type="button" role="radio" key={x} data-when={x} aria-checked={on && x === h} onClick={() => { sfxTap(); onWhen(x); }} style={{ ...btnBase, flex: 1, minWidth: 0, minHeight: 50, padding: "4px 2px", borderRadius: 14, fontSize: 18, fontWeight: 800, background: on && x === h ? C.chalk : SYS.bg, color: on && x === h ? C.ink : C.chalk }}>{fmtWith(new Date(2026, 0, 1, x), { hour: "numeric", minute: "2-digit" })}</button>)}</div>
   </div>;
 }
-function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = [], history, onClose, onClaim, keep = [], onKeep, nextAt, onWhen }) {
+// 2.0.0 (idea 34): what you started with and where you are today. Not after every workout: three weeks after the first one at
+// the soonest, then once in four weeks, and only what really got better.
+const SINCE_FROM = 21, SINCE_GAP = 28;
+function sinceStart(history, entry) {
+  const old = history.filter(e => e.ts !== entry.ts && e.date < entry.date); if (old.length < 5 || entry.manual) return null;
+  if (old[0].date > addDays(entry.date, -SINCE_FROM)) return null;
+  const top = it => { let b = null, t = -Infinity; (it.res || []).forEach((v, i) => { const x = setScore(it.id, v, (it.kg || [])[i]); if (!isNaN(x) && x > t) { t = x; b = [v, (it.kg || [])[i]]; } }); return b && { t, b }; };
+  const rows = entry.items.map(it => {
+    const now = top(it), e0 = old.find(e => e.items.some(x => x.id === it.id && top(x))); if (!now || !e0 || e0.date > addDays(entry.date, -14)) return null;
+    const was = top(e0.items.find(x => x.id === it.id)); return now.t > was.t && was.t > 0 ? { id: it.id, unit: it.unit, was, now, k: now.t / was.t } : null;
+  }).filter(Boolean).sort((a, b) => b.k - a.k).slice(0, 3);
+  return rows.length ? { from: old[0].date, rows } : null;
+}
+function SinceBoard({ d }) {
+  const val = (x, v) => (isW(x.id) ? fmtSet(x.id, v.b[0], v.b[1], "") : EX[x.id] && EX[x.id].type === "time" ? fmtHold(numVal(v.b[0])) : nf(numVal(v.b[0]))), y = d.from.slice(0, 4) !== dateKey().slice(0, 4);
+  return <div data-sum-since style={{ marginTop: 22, padding: "16px 18px 8px", ...FRAME(8, 16), background: C.panel, color: C.chalk }}>
+    <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 1.1 }}>{T("sinceT")}</div>
+    <div style={{ fontSize: 15, marginTop: 4, color: `${C.chalk}cc` }}>{T("sinceFirst", { d: fmtWith(parseKey(d.from), { day: "numeric", month: "long", ...(y ? { year: "numeric" } : {}) }) })}</div>
+    {d.rows.map((x, i) => <div key={x.id} data-since={x.id} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 50, padding: "6px 0", borderTop: i ? `1px solid ${C.line}` : "none", marginTop: i ? 0 : 6 }}>
+      <span style={{ flex: 1, minWidth: 0, fontSize: 16, fontWeight: 600, lineHeight: 1.25, overflowWrap: "break-word" }}>{EX[x.id].name}</span>
+      <span style={{ fontFamily: DISPLAY, fontSize: isW(x.id) ? 16 : 22, color: `${C.chalk}cc`, whiteSpace: "nowrap" }}>{val(x, x.was)}</span><Arrow size="1.1em" /><span style={{ fontFamily: DISPLAY, fontSize: isW(x.id) ? 18 : 28, fontWeight: 800, color: C.mint, minWidth: 34, textAlign: "right", whiteSpace: "nowrap" }}>{val(x, x.now)}</span>
+    </div>)}
+  </div>;
+}
+function Summary({ since, onSince, entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = [], history, onClose, onClaim, keep = [], onKeep, nextAt, onWhen }) {
   const gained = entry ? (xpGained ?? xpFor(entry)) : 0;
   const [shown, setShown] = useState(0);
   useEffect(() => {
@@ -14663,6 +14857,8 @@ function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = []
   const [finishLine] = useState(() => (bdayToday() ? T("bdayFinish") : pick(L.finish)));
   // tests turn the card reveal off (window.__hwNoReveal) unless they test it
   const [rev] = useState(() => (window.__hwNoReveal ? [] : revealList(entry, newAch, xpBefore, gained)));
+  const [sinceD] = useState(() => (entry && (!since || since.ts === entry.ts || since.d <= addDays(entry.date, -SINCE_GAP)) ? sinceStart(history, entry) : null));
+  useEffect(() => { if (sinceD && onSince && !(since && since.ts === entry.ts)) onSince({ ts: entry.ts, d: entry.date }); }, []);
   const top3 = rev.length > 4 ? rev.slice(-3) : rev, [more, setMore] = useState(false); // 2.0.0: a first workout brought 14 cards; the best three are turned, all of them are yours
   const [revOn, setRevOn] = useState(rev.length > 0);
   // the first workout of the day moves the streak: its own moment first (StreakCelebration), then the reward cards
@@ -14760,6 +14956,7 @@ function Summary({ entry, trial, xpBefore = 0, xpGained, newCh = [], newAch = []
             </div>
             {(shareSt === "saved" || shareSt === "err") && <div role="status" data-sum-share-msg style={{ fontSize: 13, color: shareSt === "err" ? "#ff8a80" : C.mint, textAlign: "center", marginTop: 8 }}>{T(shareSt === "err" ? "frErr" : "shareSaved")}</div>}
           </>}>
+          {sinceD && <SinceBoard d={sinceD} />}
           {earned.length > 0 && (
         <div className="sumIn" data-newach style={d()}>
           <div style={{ ...sectionTitle, margin: "22px 4px 8px" }}>{T("sumEarned")}</div>
@@ -14917,7 +15114,7 @@ function restAfter(session, it, next) {
   if (!session.plan && !it.extra && !next.extra) return next.r !== it.r ? REST_ROUND : REST_BETWEEN;
   return it.rest || restApp(it.id); // 2.0.0 (Michael, Dec 28): the rest you set in the plan
 }
-function Session({ session, setSession, history, onSave, onClose, onMinimize, onLive, onClaim, onSwapEver, held, onHeld, quiet, warmAuto, onWarmAuto, next, onWhen }) {
+function Session({ since, onSince, session, setSession, history, onSave, onClose, onMinimize, onLive, onClaim, onSwapEver, held, onHeld, quiet, warmAuto, onWarmAuto, next, onWhen }) {
   useWakeLock();
   const [confirmQuit, setConfirmQuit] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -14943,6 +15140,7 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
   const nextAt = session.phase === "summary" && session.entry && next ? next(session.entry) : null;
   const usedIds = [...new Set(seq.map(x => x.id))];
   const hasResults = Object.values(session.results).some(a => a && a.some(realSet)); // 1.9.0: only sets above 0 are saved
+  const awayAt = session.phase === "rest" && session.rest && session.rest.away ? restEnd(session.rest) : null; // the workout's clock stands still from the end of that rest
   const sKg = session.kg || {};
 
   const finish = (coolDone = false, feel = 0) => {
@@ -14967,10 +15165,11 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
       if (b === null || b === undefined) return { id: it.id, to, u: 1 }; // 1.8.0: a new exercise = Iron (or more) unlocked
       return to > rankIdx(it.id, b) ? { id: it.id, to } : null;
     }).filter(Boolean);
-    const secs = session.startTs ? Math.round((Date.now() - session.startTs) / 1000) : 0;
+    const gone = awayAt ? Math.max(0, Math.round((Date.now() - awayAt) / 1000)) : 0, away = (session.away || 0) + gone;
+    const secs = session.startTs ? Math.round((Date.now() - session.startTs) / 1000) - gone : 0;
     const pl = session.plan ? { plan: { id: session.plan.id, name: session.plan.name, ...(session.plan.gname ? { grp: session.plan.gname } : {}), wd: session.plan.wd, ...(session.plan.trial ? { t: session.plan.trial.pid || 1 } : {}) } } : {};
     // 1.9.0 (Michael, Nov 7): at least one set above 0, else nothing is saved (no XP, no streak, no badge)
-    const entry = hasRealSet(items) ? { date: dateKey(), ts: Date.now(), day: session.day || null, ...pl, ...(session.day ? { rounds: session.rounds } : {}), items, prs, rankUps, warm: session.warm.every(Boolean), cool: !!coolDone, ...(feel ? { feel } : {}), ...(secs > 0 && secs < 4 * 3600 ? { dur: secs } : {}), ...(session.rests ? { rests: session.rests } : {}) } : null;
+    const entry = hasRealSet(items) ? { date: dateKey(), ts: Date.now(), day: session.day || null, ...pl, ...(session.day ? { rounds: session.rounds } : {}), items, prs, rankUps, warm: session.warm.every(Boolean), cool: !!coolDone, ...(feel ? { feel } : {}), ...(secs > 0 && secs < 4 * 3600 ? { dur: secs } : {}), ...(away >= 60 ? { away } : {}), ...(session.rests ? { rests: session.rests } : {}) } : null;
     const xpBefore = totalXP(history);
     let xpGained = 0, newCh = [], newAch = [];
     if (entry) {
@@ -15089,8 +15288,8 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
               {/* always two lines: the plan's name (a long one ends with …), under it the set and the time (1.11.0: "Set 1 of" and "4" used to break apart) */}
               {setHead
                 ? <><div data-ses-name style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{session.plan ? session.plan.name : T("dayN", { d: session.day })}</div>
-                  <div data-ses-set style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", columnGap: 8, fontSize: 13, marginTop: 2 }}><span style={{ whiteSpace: "nowrap" }}>{T("setN", { r: cur.r + 1, n: cur.n })}</span>{session.startTs && <Elapsed since={session.startTs} line />}</div></>
-                : <>{inFlow ? T("dayRound", { d: session.day, r: cur.r + 1, n: session.rounds }) : session.phase === "warmup" ? T("warmup") : session.phase === "cool" ? T("miniCool") : sessionTitle(session)}{session.startTs && <Elapsed since={session.startTs} />}</>}
+                  <div data-ses-set style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", columnGap: 8, fontSize: 13, marginTop: 2 }}><span style={{ whiteSpace: "nowrap" }}>{T("setN", { r: cur.r + 1, n: cur.n })}</span>{session.startTs && <Elapsed since={session.startTs} stop={awayAt} line />}</div></>
+                : <>{inFlow ? T("dayRound", { d: session.day, r: cur.r + 1, n: session.rounds }) : session.phase === "warmup" ? T("warmup") : session.phase === "cool" ? T("miniCool") : sessionTitle(session)}{session.startTs && <Elapsed since={session.startTs} stop={awayAt} />}</>}
             </div>
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
               {inFlow && <button data-ses-back onClick={goBack} aria-label={T("back")} title={T("back")} style={{ ...ghostBtn, padding: "8px 11px", fontSize: 13, display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 38, minHeight: 36 }}><Arrow dir="‹" size="1.4em" /></button>}
@@ -15117,20 +15316,20 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
         <Work key={`${session.pos}-${seq[session.pos].id}`} item={seq[session.pos]} rounds={session.rounds} history={history} sessionResults={session.results} sessionKg={sKg} onRecord={record} onSwap={day && !seq[session.pos].extra ? doSwap : null} exclude={usedIds} onLive={onLive} tail={flowTail} held={held} onHeld={onHeld} quiet={quiet} own={!!day && !seq[session.pos].extra} />
       )}
       {session.phase === "rest" && session.rest && (
-        <Rest key={session.rest.nextPos} onEasier={doEasier} rest={session.rest} nextItem={seq[session.rest.nextPos]} rounds={session.rounds} perm={restPerm} onPerm={restSupported() ? setRestPerm : null} tail={flowTail}
+        <Rest key={session.rest.nextPos} onEasier={doEasier} rest={session.rest} nextItem={seq[session.rest.nextPos]} rounds={session.rounds} perm={restPerm} onPerm={restSupported() ? setRestPerm : null} tail={flowTail} onAway={on => setSession(s => (s.rest ? { ...s, rest: { ...s.rest, away: on } } : s))}
           onEnd={(real, countAll) => setSession(s => {
             if (s.phase !== "rest" || !s.rest) return s;
             // the real rest is saved with the set before it: rests[exercise][set]
             const q = seq[s.rest.nextPos - 1], prev = q && s.rest.easier ? { ...q, id: s.rest.easier.was } : q, rests = { ...(s.rests || {}) };
             if (prev && typeof real === "number") { const a = [...(rests[prev.id] || [])]; a[prev.r] = countAll === false ? s.rest.total : real; rests[prev.id] = a; }
             const pause = countAll === false ? Math.max(0, real - s.rest.total) : 0;
-            return { ...s, phase: "work", pos: s.rest.nextPos, rest: null, rests, ...(pause ? { startTs: s.startTs + pause * 1000 } : {}) };
+            return { ...s, phase: "work", pos: s.rest.nextPos, rest: null, rests, ...(pause ? { startTs: s.startTs + pause * 1000, away: (s.away || 0) + pause } : {}) };
           })}
           onAdd={n => setSession(s => {
             if (!s.rest) return s;
             // after 0, + adds from now (a new short rest), before 0 to the end
-            const base = Math.max(s.rest.endAt, Date.now());
-            return { ...s, rest: { ...s.rest, endAt: base + n * 1000, total: Math.round((base + n * 1000 - (s.rest.startAt || s.rest.endAt - s.rest.total * 1000)) / 1000) } };
+            const base = Math.max(s.rest.endAt, Date.now()), { away, ...R } = s.rest;
+            return { ...s, rest: { ...R, endAt: base + n * 1000, total: Math.round((base + n * 1000 - (s.rest.startAt || s.rest.endAt - s.rest.total * 1000)) / 1000) } };
           })} />
       )}
       {session.phase === "cool" && <Cool onFinish={finish} tail={flowTail} />}
@@ -15140,7 +15339,7 @@ function Session({ session, setSession, history, onSave, onClose, onMinimize, on
           <ExLibrary picked={usedIds} onPick={id => { addExtra(id); }} />
         </Sheet>
       )}
-      {session.phase === "summary" && <Summary entry={session.entry} trial={session.plan && session.plan.trial} xpBefore={session.xpBefore || 0} xpGained={session.xpGained} newCh={session.newCh || []} newAch={session.newAch || []} history={history} nextAt={nextAt} onWhen={onWhen} onClose={onClose} onClaim={onClaim} keep={keep} onKeep={l => { if (l.length) onSwapEver(l.map(x => [x[0], x[2]])); setSession(s => ({ ...s, kept: 1 })); }} />}
+      {session.phase === "summary" && <Summary since={since} onSince={onSince} entry={session.entry} trial={session.plan && session.plan.trial} xpBefore={session.xpBefore || 0} xpGained={session.xpGained} newCh={session.newCh || []} newAch={session.newAch || []} history={history} nextAt={nextAt} onWhen={onWhen} onClose={onClose} onClaim={onClaim} keep={keep} onKeep={l => { if (l.length) onSwapEver(l.map(x => [x[0], x[2]])); setSession(s => ({ ...s, kept: 1 })); }} />}
       </div>
     </div>
   );
@@ -16301,7 +16500,7 @@ function AppMain() {
         .appRoot{min-height:100vh;min-height:100dvh}
         .swPager:is([data-pf-pager],[data-shop-pager])>.swPage[aria-hidden="true"]{content-visibility:auto;contain-intrinsic-size:auto 900px}
         .bellHot svg{animation:bellRing 2.6s ease-in-out infinite;transform-origin:50% 12%} @keyframes bellRing{0%,72%,100%{transform:none}76%{transform:rotate(14deg)}81%{transform:rotate(-12deg)}86%{transform:rotate(8deg)}91%{transform:rotate(-4deg)}} @media (prefers-reduced-motion: reduce){.bellHot svg{animation:none}}
-        input::placeholder{font-size:var(--ph,inherit)} .hitPad{position:relative} .hitPad::before{content:"";position:absolute;left:0;right:0;top:calc(var(--hp,4px) * -1);bottom:calc(var(--hp,4px) * -1)}
+        input::placeholder{font-size:var(--ph,inherit)} .setHit{animation:setHit 2s ease;border-radius:12px} @keyframes setHit{0%,100%{box-shadow:0 0 0 0 transparent}20%,70%{box-shadow:0 0 0 3px ${C.signal}}} .wtFill{transform-box:fill-box;transform-origin:50% 100%;transition:transform .32s cubic-bezier(.2,.8,.3,1),opacity .12s} .hitPad{position:relative} .hitPad::before{content:"";position:absolute;left:0;right:0;top:calc(var(--hp,4px) * -1);bottom:calc(var(--hp,4px) * -1)}
         .hwW{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start} .wkW{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:34px;align-items:start}.wkW .wkL,.wkW .wkR{min-width:0}
          
         
@@ -16517,12 +16716,12 @@ function AppMain() {
                 const st = startSet(a), quick = a.time === 1; setSettings({ ...settings, ...st, onboarded: true, obNew: 1, obMore: acct.st !== "in" }); setOnboard(null); window.scrollTo(0, 0);
                 if (!tourOff() && !ui.tourOff) setUi({ ...ui, tour3: true, tour3at: quick ? "work" : null });
                 withSet(st, () => start("A", quick ? 1 : a.time, quick)); }}
-              onDone={() => { setOnboard(null); setUi({ ...ui, setupHidden: false }); if (!settings.onboarded) setSettings({ ...settings, onboarded: true, ...(history.length ? {} : { obNew: 1 }) }); window.scrollTo(0, 0);
+              onDone={() => { setOnboard(null); if (onboard === "birth1") return; setUi({ ...ui, setupHidden: false }); if (!settings.onboarded) setSettings({ ...settings, onboarded: true, ...(history.length ? {} : { obNew: 1 }) }); window.scrollTo(0, 0);
                 if (!tourOff() && !tourDoneSet(profRef.current).has(1) && !ui.tourOff) setTimeout(() => setTourRun(r => r || { ch: 1, i: 0 }), 700); }} />
           ) : <>
           {session && (
             <div style={{ display: sessionOpen ? "block" : "none" }} aria-hidden={!sessionOpen}>
-              <Session session={session} setSession={setSession} history={history}
+              <Session session={session} setSession={setSession} history={history} since={ui.since} onSince={v => setUi({ ...uiRef.current, since: v })}
                 onSave={entry => { setHistory(h => [...h, entry]); const a = uiRef.current.addNext; if (a && entry.items.some(it => it.x && LIB[it.id] && LIB[it.id].m.some(m => PLN.MUSCLE_FAMILY[m] === a.f))) setUi({ ...uiRef.current, addNext: null }); }} onSwapEver={swapEver} held={ui.held} onHeld={k => setUi({ ...uiRef.current, held: [...new Set([...(uiRef.current.held || []), k])] })} quiet={!!tourRun || tour3Part() === session.phase} next={e => { // the next training day: A/B/C every other day, or the days of your week
                   if (!remindSupported() || !(e.day || PLN.hasWeek(plansOfP(profile)))) return null; const n = trainPlan(history, profile, dateKey(), 21, false)[0];
                   return n ? { day: fmtWith(parseKey(n.day), { weekday: "long" }), name: n.name } : null; }}
@@ -16545,9 +16744,9 @@ function AppMain() {
                 {screen === "history" && <HistoryView history={history} profile={profile} editDate={histEdit} onEditOpened={() => setHistEdit(null)}
                   onDelete={idx => { const e = history[idx]; if (e) syncTomb("del", entryId(e)); editHistory(h => h.filter((_, i) => i !== idx)); if (e) undoSay(`${entryTitle(e)}, ${fmtDate(e.date)}`, () => LIVE.hist(h => [...h, { ...e, id: `${entryId(e)}r${Date.now()}`, mts: Date.now() }])); }}
                   onSaveEntry={(idx, entry) => editHistory(h => (idx === null ? [...h, entry] : h.map((e, i) => (i === idx ? entry : e))))} />}
-                {screen === "profile" && <ProfileTab jump={pfJump} history={history} profile={profile} setProfile={setProfile} onFreeze={applyFreeze} kcal={kcal} acct={acct} vis={myVis} onVis={setVis} onFriends={() => go("friends")} onShop={() => go("shop")} onKcal={() => go("calories")} plans={plib ? plib.plans : null} onPlans={pid => go("plans", pid ? { plan: pid } : { mine: true })} />}
+                {screen === "profile" && <ProfileTab jump={pfJump} who={who} onAge={() => setOnboard("birth1")} history={history} profile={profile} setProfile={setProfile} onFreeze={applyFreeze} kcal={kcal} acct={acct} vis={myVis} onVis={setVis} onFriends={() => go("friends")} onShop={() => go("shop")} onKcal={() => go("calories")} plans={plib ? plib.plans : null} onPlans={pid => go("plans", pid ? { plan: pid } : { mine: true })} />}
                 {screen === "calories" && <Calories history={history} profile={profile} setProfile={setProfile} kcal={kcal} setKcal={setKcal} />}
-                {screen === "settings" && <SettingsTab setLight={() => ui.roomLamp && setUi({ ...ui, roomLamp: null })} initPage={setPage0} ret={setRet ? { label: navTitle(setRet.screen), go: () => { if (setRet.pager) PAGER_START[setRet.pager] = setRet.page; go(setRet.screen); } } : null} settings={settings} setSettings={setSettings} history={history} profile={profile} setProfile={setProfile}
+                {screen === "settings" && <SettingsTab onOther={id => go(id)} setLight={() => ui.roomLamp && setUi({ ...ui, roomLamp: null })} initPage={setPage0} ret={setRet ? { label: navTitle(setRet.screen), go: () => { if (setRet.pager) PAGER_START[setRet.pager] = setRet.page; go(setRet.screen); } } : null} settings={settings} setSettings={setSettings} history={history} profile={profile} setProfile={setProfile}
                   kcal={kcal} autoBk={autoBk} onAutoBackup={runAutoBackup}
                   onImport={importAll} acct={acct} cloudBk={cloudBk} onAcctOpen={() => go("friends")} onCloudRestore={restoreFromCloud} onCloudPoint={restorePoint} onCloudBackupNow={cloudBackupNow} onSignOut={signOut} onDeleteAccount={deleteAccount} />}
                 {screen === "plans" && <PlansTab onSignIn={() => go("friends")} friendIds={(social.friends || []).map(f => f.uid)} profile={profile} setProfile={setProfile} history={history} open={plansOpen} onOpened={() => setPlansOpen(null)} shared={plib ? plib.plans.map(x => x.id) : []} onShare={sharePlan} pub={pubIds} onPub={publishPlan} signedIn={acct.st === "in" && !!acct.prof} />}

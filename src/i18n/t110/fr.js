@@ -339,6 +339,12 @@ export default {
     ["Noter un repas", "Il fallait connaître les calories et les écrire.", "Écris ce que tu as mangé et choisis-le : 140 aliments courants avec leurs calories, même sans internet. Tu changes la portion avec + et −."],
     ["Ce qui te manque", "Un muscle oublié n'était qu'un chiffre.", "Dans Profil → Statistiques, tu ajoutes d'un geste un exercice pour ce muscle à la prochaine séance. Dans Ton sentier → Niveau, tu vois ce qui arrivera ensuite dans ta pièce."],
     ["Photos avant et après", "Tu ne pouvais les garder que dans ta galerie.", "Elles ont leur place dans Profil → Statistiques : fais glisser entre deux photos et compare. Elles restent uniquement sur ton appareil."],
+    ["Eau et protéines", "Dans Calories, il n'y avait que des calories.", "Huit verres d'eau attendent dans le frigo : touche un verre et il est bu. Les protéines s'activent dans Calories → Données, et le calcul de l'objectif est maintenant dessiné."],
+    ["Mensurations", "On ne pouvait noter que le poids.", "Un mètre ruban se trouve sous la balance : note ta taille, ton bras ou ta cuisse et vois ce qui a changé."],
+    ["Un seul calendrier", "La semaine, le mois et l'année étaient à des endroits différents.", "Ton sentier a un calendrier pour tout : une semaine, un mois, deux mois, six mois ou toute l'année."],
+    ["Où j'en suis ?", "Tu ne savais pas si ton chiffre était bon.", "Aux pompes dans Rangs, tu vois quel chiffre est bon pour ton âge. Et de temps en temps, la fin de la séance montre ce que tu faisais au début et aujourd'hui."],
+    ["Recherche dans les Réglages", "Il fallait tout trouver par toi-même.", "Écris ce que tu veux, par exemple « mode sombre », et tu y arrives, même si c'est sur un autre écran."],
+    ["Ton temps à toi", "L'accueil montrait les mêmes minutes à tout le monde. Après une longue pause, une fenêtre demandait s'il fallait la compter.", "Après trois séances, tu vois combien de temps il te faut vraiment, aussi pour tes programmes. Tu as dû partir ? Touche « J'étais ailleurs » et ce temps ne compte pas."],
   ],
   news1_11_2: [
     "Défilement : plus fluide en haut de chaque écran, surtout avec le style Verre liquide. La barre du haut se redessinait sans cesse, boutons compris, pendant qu'elle changeait de forme.",

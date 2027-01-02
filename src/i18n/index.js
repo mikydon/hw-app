@@ -97,6 +97,19 @@ export function fmtLong(d, withYear) {
 // Any other date/time text. 1.11.0: always through here, never `new Intl.DateTimeFormat` or toLocaleTimeString in a render:
 // making a formatter is slow (the "Your year" card made 24 of them every time Home was drawn, a chat one per message).
 export const fmtWith = (d, opts) => dtf(opts).format(d);
+// "21. – 27. december", "28. 12. – 3. 1.", "Jul – Dec 2026" (2.0.0). Languages that put the year or the month first get the form of the browser.
+const firstBig = () => /^(hu|zh|ja|ko)/.test(LANG);
+export const fmtDays = (a, b) => {
+  const same = a.getMonth() === b.getMonth(), o = { day: "numeric", month: same ? "long" : "short" }, f = dtf(o), x = f.format(a), y = f.format(b);
+  if (!same) return `${x} – ${y}`;
+  const m = y.match(/^(\d+)(\.?)/); if (m) return `${a.getDate()}${m[2]} – ${y}`; // the day stands first
+  return firstBig() ? f.formatRange ? f.formatRange(a, b) : `${x} – ${y}` : `${x} – ${b.getDate()}`;
+};
+export const fmtMonths = (a, b) => {
+  const f = dtf({ month: "short", year: "numeric" }), m = d => dtf({ month: "short" }).format(d).replace(/\.$/, "");
+  if (firstBig() && f.formatRange) return f.formatRange(a, b);
+  return a.getFullYear() === b.getFullYear() ? `${m(a)} – ${m(b)} ${b.getFullYear()}` : `${m(a)} ${a.getFullYear()} – ${m(b)} ${b.getFullYear()}`;
+};
 export const fmtShortDM = d => dtf({ day: "numeric", month: "numeric" }).format(d);
 export const fmtMonthYear = d => dtf({ month: "long", year: "numeric" }).format(d);
 const cap = s => s.charAt(0).toLocaleUpperCase(LANG) + s.slice(1);

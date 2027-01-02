@@ -339,6 +339,12 @@ export default {
     ["Zapisywanie jedzenia", "Trzeba było znać kalorie i je wpisać.", "Wpisz, co jesz, i wybierz: 140 popularnych produktów z kaloriami, także bez internetu. Porcję zmieniasz przez + i −."],
     ["Czego ci brakuje", "Pominięty mięsień był tylko liczbą.", "W Profil → Statystyki jednym stuknięciem dodasz ćwiczenie na brakujący mięsień do następnego treningu. W Twój szlak → Poziom widzisz, co następne trafi do twojego pokoju."],
     ["Zdjęcia przed i po", "Można je było trzymać tylko w galerii.", "Mają swoje miejsce w Profil → Statystyki: przesuwaj między dwoma zdjęciami i porównaj. Zostają tylko na twoim urządzeniu."],
+    ["Woda i białko", "W Kaloriach były tylko kalorie.", "W lodówce stoi osiem szklanek wody: stuknij szklankę i jest wypita. Białko włączysz w Kalorie → Dane, a sposób liczenia celu jest teraz narysowany."],
+    ["Obwody ciała", "Można było zapisać tylko wagę.", "Pod wagą leży miarka: zapisz talię, ramię albo udo i zobacz, o ile się zmieniły."],
+    ["Jeden kalendarz", "Tydzień, miesiąc i rok były w różnych miejscach.", "Twój szlak ma jeden kalendarz na wszystko: tydzień, miesiąc, dwa miesiące, pół roku albo cały rok."],
+    ["Jak ci idzie?", "Nie było wiadomo, czy twój wynik jest dobry.", "Przy pompkach w Rangach widzisz, jaki wynik jest dobry w twoim wieku. A co jakiś czas koniec treningu pokaże, ile było na początku, a ile jest dziś."],
+    ["Szukanie w Ustawieniach", "Wszystkiego trzeba było szukać samemu.", "Wpisz, czego chcesz, na przykład „tryb ciemny”, a trafisz tam, nawet jeśli to inny ekran."],
+    ["Twój własny czas", "Ekran główny pokazywał każdemu te same minuty. Po długiej przerwie okno pytało, czy ją liczyć.", "Po trzech treningach widzisz, ile to naprawdę trwa u ciebie, także w twoich planach. Trzeba było wyjść? Stuknij „Byłem gdzie indziej”, a ten czas się nie liczy."],
   ],
   news1_11_2: [
     "Przewijanie: płynniejsze u góry każdego ekranu, najbardziej w wyglądzie Płynne szkło. Górny pasek podczas zmiany kształtu rysował się ciągle od nowa razem z przyciskami.",

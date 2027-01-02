@@ -339,6 +339,12 @@ export default {
     ["Segnare il cibo", "Dovevi sapere le calorie e scriverle.", "Scrivi che cosa hai mangiato e sceglilo: 140 cibi comuni con le calorie, anche senza internet. Cambi la porzione con + e −."],
     ["Che cosa ti manca", "Un muscolo saltato era solo un numero.", "In Profilo → Statistiche aggiungi con un tocco un esercizio per quel muscolo al prossimo allenamento. In Il tuo sentiero → Livello vedi che cosa arriverà nella tua stanza."],
     ["Foto prima e dopo", "Potevi tenerle solo nella galleria.", "Hanno un posto in Profilo → Statistiche: scorri tra due foto e confronta. Restano solo sul tuo dispositivo."],
+    ["Acqua e proteine", "In Calorie c'erano solo le calorie.", "Nel frigo ci sono otto bicchieri d'acqua: toccane uno ed è bevuto. Le proteine si attivano in Calorie → Dati, e il calcolo dell'obiettivo ora è un disegno."],
+    ["Misure del corpo", "Potevi segnare solo il peso.", "Sotto la bilancia c'è un metro: segna vita, braccio o coscia e guarda quanto sono cambiati."],
+    ["Un solo calendario", "Settimana, mese e anno erano in posti diversi.", "Il tuo sentiero ha un calendario per tutto: una settimana, un mese, due mesi, sei mesi o l'anno intero."],
+    ["Come sto andando?", "Non sapevi se il tuo numero era buono.", "Ai piegamenti in Ranghi vedi qual è un buon numero per la tua età. E ogni tanto la fine dell'allenamento mostra quanto facevi all'inizio e quanto fai oggi."],
+    ["Cerca nelle Impostazioni", "Dovevi trovare tutto da solo.", "Scrivi cosa vuoi, per esempio «modalità scura», e ci arrivi, anche se è in un'altra schermata."],
+    ["Il tuo tempo", "La Home mostrava gli stessi minuti a tutti. Dopo una lunga pausa una finestra chiedeva se contarla.", "Dopo tre allenamenti vedi quanto ci metti davvero, anche con le tue schede. Sei dovuto andare via? Tocca «Ero via» e quel tempo non conta."],
   ],
   news1_11_2: [
     "Scorrimento: più fluido in cima a ogni schermata, soprattutto con l'aspetto Vetro liquido. La barra in alto si ridisegnava di continuo, pulsanti compresi, mentre cambiava forma.",

@@ -339,6 +339,12 @@ export default {
     ["Étel beírása", "Tudnod kellett a kalóriát, és be kellett írnod.", "Írd be, mit ettél, és válaszd ki: 140 gyakori étel kalóriával, internet nélkül is. Az adagot a + és − gombbal állítod."],
     ["Ami hiányzik", "A kihagyott izom csak egy szám volt.", "A Profil → Statisztika oldalon egy koppintással gyakorlatot adsz a hiányzó izomra a következő edzéshez. Az ösvényed → Szint oldalon látod, mi kerül legközelebb a szobádba."],
     ["Fotók előtte és utána", "Csak a galériában tarthattad őket.", "Helyük van a Profil → Statisztika oldalon: húzd a két fotó között, és hasonlítsd össze. Csak a készülékeden maradnak."],
+    ["Víz és fehérje", "A Kalóriákban csak kalória volt.", "Nyolc pohár víz áll a hűtőben: koppints egyre, és megittad. A fehérjét a Kalóriák → Adatok alatt kapcsolod be, a cél kiszámítása pedig most rajzon látszik."],
+    ["Testméretek", "Csak a testsúlyt lehetett beírni.", "A mérleg alatt mérőszalag van: írd be a derekad, karod vagy combod, és látod, mennyit változott."],
+    ["Egyetlen naptár", "A hét, a hónap és az év külön helyen volt.", "Az ösvényed egy naptárban mutat mindent: hét, hónap, két hónap, fél év vagy az egész év."],
+    ["Hogy állok?", "Nem tudtad, jó-e az eredményed.", "A Rangokban a fekvőtámasznál látod, mi számít jónak a korodban. Néha pedig az edzés vége megmutatja, mennyit bírtál az elején és mennyit ma."],
+    ["Keresés a Beállításokban", "Mindent magadnak kellett megkeresni.", "Írd be, mit szeretnél, például „sötét mód”, és odavisz, akkor is, ha másik képernyőn van."],
+    ["A te időd", "A Kezdőlap mindenkinek ugyanannyi percet mutatott. Hosszú szünet után egy ablak kérdezte, beszámítson-e.", "Három edzés után látod, neked valójában mennyi ideig tart, a saját terveidnél is. El kellett menned? Koppints a „Nem itt voltam” gombra, és az az idő nem számít."],
   ],
   news1_11_2: [
     "Görgetés: minden képernyő tetején simább, leginkább a Folyékony üveg megjelenésnél. A felső sáv alakváltás közben a gombokkal együtt folyton újrarajzolódott.",

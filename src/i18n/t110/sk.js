@@ -339,6 +339,12 @@ export default {
     ["Zapísanie jedla", "Kalórie si musel vedieť a napísať.", "Napíš, čo si jedol, a vyber to: 140 bežných jedál s kalóriami, aj bez internetu. Porciu zmeníš cez + a −."],
     ["Čo ti chýba", "Vynechaný sval bol len číslo.", "V Profil → Štatistiky pridáš jedným ťukom cvik na chýbajúci sval do ďalšieho tréningu. V Tvoja cesta → Level vidíš, čo ti najbližšie pribudne do izby."],
     ["Fotky pred a po", "Mohol si ich mať len v galérii.", "V Profil → Štatistiky majú svoje miesto: posúvaj medzi dvoma fotkami a porovnaj. Ostanú len v tvojom zariadení."],
+    ["Voda a bielkoviny", "V Kalóriách boli len kalórie.", "V chladničke stojí osem pohárov vody: ťukni na pohár a je vypitý. Bielkoviny si zapneš v Kalórie → Údaje a výpočet cieľa je teraz nakreslený."],
+    ["Obvody tela", "Zapísať sa dala len hmotnosť.", "Pod váhou je meter: zapíš si pás, ruku alebo stehno a uvidíš, o koľko sa to zmenilo."],
+    ["Jeden kalendár", "Týždeň, mesiac a rok boli na rôznych miestach.", "Tvoja cesta má jeden kalendár na všetko: týždeň, mesiac, dva mesiace, pol roka alebo celý rok."],
+    ["Ako si na tom?", "Nevedel si, či je tvoje číslo dobré.", "Pri kľukoch v Rankoch vidíš, aké číslo je na tvoj vek dobré. A z času na čas ti koniec tréningu ukáže, koľko si dal na začiatku a koľko dnes."],
+    ["Hľadanie v Nastaveniach", "Všetko si si musel nájsť sám.", "Napíš, čo chceš, napríklad „tmavý režim“, a dovedie ťa to tam, aj keď je to na inej obrazovke."],
+    ["Čas podľa teba", "Úvod ukazoval každému rovnaké minúty. Po dlhej pauze sa okno pýtalo, či ju rátať.", "Po troch tréningoch vidíš, koľko to naozaj trvá tebe, aj pri vlastných plánoch. Musel si odísť? Ťukni „Bol som preč“ a ten čas sa neráta."],
   ],
   news1_11_2: [
     "Posúvanie: hore na každej obrazovke je plynulejšie, najviac vo vzhľade Tekuté sklo. Horná lišta sa pri zmene tvaru kreslila stále nanovo aj s tlačidlami.",

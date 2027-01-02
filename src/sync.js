@@ -153,6 +153,8 @@ export function mergeKcal(lk, rk, ml, mr, kdel, first) {
     else if (rk[v]) { shared[v] = rk[v]; if (rk[ts] !== undefined) shared[ts] = rk[ts]; if (rk[src] !== undefined) shared[src] = rk[src]; }
   });
   const wl = mergeWlog(lk.wlog, rk.wlog); if (wl) shared.wlog = wl; // 1.11.0: weigh-ins, day by day
+  const wt = mergeWlog(lk.water, rk.water); if (wt) shared.water = wt; // 2.0.0: glasses of water and body measurements, day by day too
+  if (lk.tape || rk.tape) { const o = {}; [...new Set([...Object.keys(lk.tape || {}), ...Object.keys(rk.tape || {})])].forEach(p => { o[p] = mergeWlog((lk.tape || {})[p], (rk.tape || {})[p]); }); shared.tape = o; }
   const device = pickKeys(lk, KCAL_DEVICE);
   return fixNow({ ...shared, ...device, log: mergeLog(lk.log, rk.log, kdel) });
 }

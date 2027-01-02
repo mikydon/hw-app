@@ -339,6 +339,12 @@ export default {
     ["Anotar comida", "Tenías que saber las calorías y escribirlas.", "Escribe lo que has comido y elígelo: 140 alimentos comunes con sus calorías, también sin internet. Cambias la ración con + y −."],
     ["Lo que te falta", "Un músculo olvidado era solo un número.", "En Perfil → Estadísticas añades con un toque un ejercicio para ese músculo al próximo entrenamiento. En Tu camino → Nivel ves qué llegará a tu habitación."],
     ["Fotos de antes y después", "Solo podías tenerlas en la galería.", "Tienen su sitio en Perfil → Estadísticas: desliza entre dos fotos y compara. Se quedan solo en tu dispositivo."],
+    ["Agua y proteínas", "En Calorías solo había calorías.", "En la nevera hay ocho vasos de agua: toca uno y ya está bebido. Las proteínas se activan en Calorías → Datos, y el cálculo del objetivo ahora es un dibujo."],
+    ["Medidas del cuerpo", "Solo podías apuntar el peso.", "Bajo la báscula hay una cinta métrica: apunta cintura, brazo o muslo y mira cuánto han cambiado."],
+    ["Un solo calendario", "La semana, el mes y el año estaban en sitios distintos.", "Tu camino tiene un calendario para todo: una semana, un mes, dos meses, medio año o el año entero."],
+    ["¿Cómo voy?", "No sabías si tu número era bueno.", "En las flexiones de Rangos ves qué número es bueno para tu edad. Y de vez en cuando el final del entrenamiento te enseña cuánto hacías al empezar y cuánto haces hoy."],
+    ["Buscar en Ajustes", "Tenías que encontrarlo todo por tu cuenta.", "Escribe lo que quieres, por ejemplo «modo oscuro», y te lleva allí, aunque esté en otra pantalla."],
+    ["Tu propio tiempo", "Inicio mostraba los mismos minutos a todos. Tras un descanso largo, una ventana preguntaba si contarlo.", "Después de tres entrenos ves cuánto tardas de verdad, también con tus planes. ¿Has tenido que irte? Toca «No estaba» y ese tiempo no cuenta."],
   ],
   news1_11_2: [
     "Desplazamiento: más fluido en la parte de arriba de cada pantalla, sobre todo con el aspecto Cristal líquido. La barra superior se dibujaba de nuevo una y otra vez, con sus botones, mientras cambiaba de forma.",

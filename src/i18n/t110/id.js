@@ -339,6 +339,12 @@ export default {
     ["Mencatat makanan", "Kamu harus tahu kalorinya dan mengetiknya.", "Ketik apa yang kamu makan lalu pilih: 140 makanan umum dengan kalorinya, juga tanpa internet. Porsi diubah dengan + dan −."],
     ["Yang masih kurang", "Otot yang terlewat hanya berupa angka.", "Di Profil → Statistik, satu ketukan menambahkan gerakan untuk otot itu ke latihan berikutnya. Di Jalurmu → Level terlihat apa yang berikutnya hadir di kamarmu."],
     ["Foto sebelum dan sesudah", "Dulu hanya bisa disimpan di galeri.", "Ada tempatnya di Profil → Statistik: geser di antara dua foto dan bandingkan. Foto hanya tersimpan di perangkatmu."],
+    ["Air dan protein", "Di Kalori hanya ada kalori.", "Delapan gelas air ada di kulkas: ketuk satu dan gelas itu sudah diminum. Protein diaktifkan di Kalori → Data, dan cara menghitung target kini berupa gambar."],
+    ["Lingkar tubuh", "Hanya berat badan yang bisa dicatat.", "Di bawah timbangan ada pita ukur: catat pinggang, lengan, atau paha dan lihat perubahannya."],
+    ["Satu kalender", "Minggu, bulan, dan tahun ada di tempat berbeda.", "Jalurmu punya satu kalender untuk semuanya: seminggu, sebulan, dua bulan, setengah tahun, atau setahun penuh."],
+    ["Seberapa bagus aku?", "Kamu tidak tahu apakah angkamu bagus.", "Pada push-up di Rank, kamu lihat angka berapa yang bagus untuk usiamu. Sesekali akhir latihan juga menunjukkan berapa yang kamu bisa saat mulai dan hari ini."],
+    ["Cari di Pengaturan", "Semua harus kamu cari sendiri.", "Tulis yang kamu mau, misalnya “mode gelap”, dan kamu dibawa ke sana, meskipun ada di layar lain."],
+    ["Waktumu sendiri", "Beranda menampilkan menit yang sama untuk semua orang. Setelah jeda panjang, sebuah jendela bertanya apakah mau dihitung.", "Setelah tiga latihan kamu lihat berapa lama sebenarnya, juga untuk rencanamu sendiri. Harus pergi? Ketuk “Aku pergi” dan waktu itu tidak dihitung."],
   ],
   news1_11_2: [
     "Gulir: lebih mulus di bagian atas setiap layar, terutama pada tampilan Kaca cair. Bilah atas dulu terus digambar ulang bersama tombolnya saat berubah bentuk.",
